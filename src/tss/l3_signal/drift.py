@@ -37,6 +37,20 @@ contract's names.  One receive channel (channel 0).  Steps:
     echo's carrier phase then, at the frequency transmitted for it,
     ``f_eff = f_start + K (t_ref - tau)`` (D8 condition 2): velocities are
     converted at ``f_eff``, not at the sub-band's centre.
+    **The gate follows the beat** (``gate="follow"``, the default since
+    2026-11-28; ``docs/drift-tier.md`` section 19).  The beat of an echo moves
+    during the window, by its range and its Doppler, and a value demodulated at
+    one frequency loses amplitude as it does, unevenly about the power peak,
+    which biases ``t_pk``.  So an echo that step 5 accepts is formed again at
+    each sweep's predicted beat (:func:`beat_walk_hz`, from that first pass's
+    ``t_pk``, ``t_zc`` and ``P'`` and the prior), the phase at ``t_ref`` kept, and
+    steps 5 and 6 are taken from the second set of values.  ``gate_walk_hz`` is
+    the largest shift over the echo's lobe.  An echo the first pass declines
+    keeps its fixed-gate products.  ``far_power_over_noise`` and
+    ``edge_power_over_noise`` are the first pass's for every echo, so that they
+    compare between echoes; ``slope_ratio`` and ``peak_contrast`` are those of
+    the pass the decision was taken on.  ``gate="fixed"`` is the tier as
+    ``data/reference/wp5_route_one`` ran it.
 4.  **Platform Doppler.**  ``f_D,plat = (2 f_eff / c) mu_sat v_down`` for a
     local-down wave normal is removed by a phase ramp (section 2, step 1).
 5.  **Route one** (:func:`estimate_route_one`, reused): Doppler from phase
@@ -131,8 +145,8 @@ from tss.l3_signal.novel.route_one_joint import (
 from tss.platform.orbits import RE
 from tss.registry import register
 
-__all__ = ["OnboardPrior", "DriftProcessing", "effective_speed_ratio", "onboard_prior_from_ionogram",
-           "range_gate_from_ionogram"]
+__all__ = ["OnboardPrior", "DriftProcessing", "effective_speed_ratio", "beat_walk_hz",
+           "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
 
 #: ``f_N^2 / N_e``, Hz^2 m^3.
 _FN2_PER_NE = 80.6163
@@ -145,6 +159,7 @@ _FAR_WIDTHS = 1.5
 _EDGE_SHARE = 0.2
 
 ESTIMATORS = ("pinned", "joint", "joint_fading")
+GATES = ("follow", "fixed")
 
 
 @dataclass(frozen=True)
@@ -229,6 +244,43 @@ def effective_speed_ratio(prior: OnboardPrior, f_hz: float, alt_p: float, group_
     depth = 0.5 * (lo + hi)
     g, g_flat = _group_integrals(prior, f_hz, alt_p, depth, r_p)
     return math.sqrt(g / g_flat), depth
+
+
+def group_curvature_factor(prior: OnboardPrior, f_hz: float, alt_p: float, group_path_m: float,
+                           r_p: float) -> float:
+    """The group path's curvature along track over the phase path's, ``g``.
+
+    For a point at depth ``D`` in a stratified, field-free medium the phase path
+    grows as ``x^2 / (2 P')`` and the group path as ``g x^2 / (2 P')`` with
+    ``g = int mu^-3 dz / int mu^-1 dz`` over the path: 1 in free space, more in
+    plasma.  ``D`` is the prior's depth for ``P'``
+    (:func:`effective_speed_ratio`); 1 where the prior cannot reach ``P'``.
+    """
+    _, depth = effective_speed_ratio(prior, f_hz, alt_p, group_path_m, r_p)
+    x, w = np.polynomial.legendre.leggauss(400)
+    z = 0.5 * depth * (1.0 + x)
+    m2 = prior.mu_squared(f_hz, alt_p - z)
+    if np.any(m2 <= 0.0):
+        return 1.0
+    first = float(np.sum(0.5 * depth * w / np.sqrt(m2)))
+    if not first >= 0.99 * float(group_path_m):
+        return 1.0
+    return float(np.sum(0.5 * depth * w / m2**1.5)) / first
+
+
+def beat_walk_hz(t_s: np.ndarray, *, t_anchor_s: float, t_zero_crossing_s: float, k_f_hz_per_s: float,
+                 f_hz: float, v_mps: float, group_path_m: float, group_curvature: float) -> np.ndarray:
+    """An echo's predicted beat at ``t_s`` less its beat at ``t_anchor_s``.
+
+    The beat is ``K tau - f_D`` with the group path
+    ``P' + g v^2 (t - t_zc)^2 / (2 P')`` and ``f_D = S (t_zc - t)``,
+    ``S = 2 f v^2 / (c P')`` (route one's law).
+    """
+    t = np.asarray(t_s, dtype=float)
+    curve = float(v_mps) ** 2 / (C_LIGHT * float(group_path_m))
+    from_zc = (t - t_zero_crossing_s) ** 2 - (t_anchor_s - t_zero_crossing_s) ** 2
+    return curve * (float(group_curvature) * float(k_f_hz_per_s) * from_zc
+                    + 2.0 * float(f_hz) * (t - t_anchor_s))
 
 
 def onboard_prior_from_ionogram(
@@ -351,6 +403,19 @@ def range_gate_from_ionogram(
     return r + float(margin_m), rep
 
 
+def _unit_peak(field_e: np.ndarray) -> tuple[np.ndarray, float]:
+    """The field scaled to a unit peak power, and the peak power it had.
+
+    The envelope fit (scipy least_squares, absolute gradient tolerance) stops
+    early on physical-scale powers (a peak of about -66 dB in the tier's units on
+    the test scenes) and returns the width it started from: with noise that put
+    ``t_pk``'s spread at 66 ms against the parameter-level 10 ms at 20 dB
+    (2026-11-25).  A scale changes nothing else route one forms.
+    """
+    peak = float(np.max(np.abs(field_e) ** 2))
+    return (field_e / math.sqrt(peak) if peak > 0.0 else field_e), peak
+
+
 @register("l3", "drift")
 class DriftProcessing:
     """Route one at signal level on a drift-mode sequence.  See the module docstring."""
@@ -380,7 +445,11 @@ class DriftProcessing:
         pfa_per_sequence: float = 1.0e-2,
         estimator: str = "pinned",
         ambiguity_margin: float | None = None,
+        gate: str = "follow",
     ) -> None:
+        if gate not in GATES:
+            raise ValueError(f"gate must be one of {GATES}")
+        self.gate = gate
         if estimator not in ESTIMATORS:
             raise ValueError(f"estimator must be one of {ESTIMATORS}")
         self.estimator = estimator
@@ -425,7 +494,7 @@ class DriftProcessing:
                 "min_contrast": self.min_contrast, "use_effective_speed": self.use_effective_speed,
                 "detector": self.detector, "window_sweeps": self.window_sweeps, "pfa": self.pfa,
                 "pfa_per_sequence": self.pfa_per_sequence, "estimator": self.estimator,
-                "ambiguity_margin": self.ambiguity_margin,
+                "ambiguity_margin": self.ambiguity_margin, "gate": self.gate,
                 "prior_source": None if self.prior is None else self.prior.source}
 
     # -- steps 1 to 3 ----------------------------------------------------------------
@@ -606,7 +675,7 @@ class DriftProcessing:
             "prior": {} if prior is None else {kk: vv for kk, vv in dict(prior.extra).items()
                                                if isinstance(vv, (str, int, float, type(None)))},
             "channel": 0, "n_sweeps": len(recs), "detected": len(beats),
-            "estimator": self.estimator,
+            "estimator": self.estimator, "gate": self.gate,
             "not_done": [n for n in not_done if n not in formed],
         }
         ids, rows = [], []
@@ -686,15 +755,7 @@ class DriftProcessing:
         fd_plat = 2.0 * f_eff * mu_sat * v_down / C_LIGHT
         ramp = 2.0 * math.pi * np.concatenate([[0.0], np.cumsum(0.5 * (fd_plat[1:] + fd_plat[:-1]) * np.diff(times))])
         field_e = np.conj(z) * np.exp(-1j * ramp)  # plate convention exp(-j 2 k0 P): closing -> +Doppler
-        # Scale to a unit peak.  The envelope fit (scipy least_squares, absolute
-        # gradient tolerance) stops early on physical-scale powers (a peak of
-        # about -66 dB in the tier's units on the test scenes) and returns the
-        # width it started from: with noise that put t_pk's spread at 66 ms
-        # against the parameter-level 10 ms at 20 dB (2026-11-25).  A scale
-        # changes nothing else route one forms.
-        peak_power = float(np.max(np.abs(field_e) ** 2))
-        if peak_power > 0.0:
-            field_e = field_e / math.sqrt(peak_power)
+        field_e, peak_power = _unit_peak(field_e)
         power = np.abs(field_e) ** 2
         ipk = int(np.argmax(power))
         # Apparent range at the peak, debiased for the Doppler (beat = K tau - f_D).
@@ -737,6 +798,26 @@ class DriftProcessing:
             far = np.abs(times - centre) > _FAR_WIDTHS * width
             if far.any():
                 far_power = float(np.mean(power[far]) / field_var)
+        walk_max = math.nan
+        if self.gate == "follow" and est.separable:
+            # Second pass: each sweep at its predicted beat (module docstring, step 3).
+            r_p = self.earth_radius_m + alt_p if geometry == "orbit" and self.use_effective_speed else 1.0e12
+            walk = beat_walk_hz(
+                times, t_anchor_s=est.t_power_peak_s, t_zero_crossing_s=est.t_zero_crossing_s,
+                k_f_hz_per_s=k, f_hz=f_eff, v_mps=v_eff, group_path_m=p_group,
+                group_curvature=group_curvature_factor(prior, f_eff, alt_p, p_group, r_p))
+            # The platform's own vertical motion: its range and, relative to the anchor, its Doppler.
+            down = np.concatenate([[0.0], np.cumsum(0.5 * (v_down[1:] + v_down[:-1]) * np.diff(times))])
+            walk = (walk - 2.0 * k * (down - np.interp(est.t_power_peak_s, times, down)) / (C_LIGHT * mu_sat)
+                    - (fd_plat - np.interp(est.t_power_peak_s, times, fd_plat)))
+            z = np.sum(x[:, g] * osc * np.exp(-2j * math.pi * np.outer(walk, tt[g] - t_ref)), axis=1)
+            field_e, peak_power = _unit_peak(np.conj(z) * np.exp(-1j * ramp))
+            power = np.abs(field_e) ** 2
+            walk_max = float(np.max(np.abs(walk[power > 0.1])))
+            est = estimate_route_one(times, field_e, f_hz=f_eff, group_path_m=p_group, mu_sat=mu_sat,
+                                     v_s_mps=v_eff, slope_tolerance=self.slope_tolerance,
+                                     min_contrast=self.min_contrast)
+        field_var = (n - i0) * sample_var / peak_power if peak_power > 0.0 else math.nan
         if not est.separable:
             echo_flags.append("DECLINED: " + est.reason)
         elif self.estimator != "pinned":
@@ -756,6 +837,7 @@ class DriftProcessing:
             "v_mps": v, "v_eff_mps": v_eff, "facet_depth_m": depth, "geometry": geometry,
             "power_peak_db": 10.0 * math.log10(peak_power) if peak_power > 0 else -math.inf,
             "echo_class": echo_class, "far_power_over_noise": far_power, "edge_power_over_noise": edge_power,
+            "gate_walk_hz": walk_max,
             "flags": echo_flags,
         }
         row.update(joint)
