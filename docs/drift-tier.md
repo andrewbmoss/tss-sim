@@ -1166,7 +1166,7 @@ is unchanged.
 an echo that route one accepts on the fixed gate is formed again with each sweep
 demodulated at its predicted beat (`beat_walk_hz`: range and Doppler from the
 first pass's `t_pk`, `t_zc` and `P'`, the group path's curvature in plasma from
-the prior), and the estimates are taken from that.  The compact-facet decision
+the prior, taken as 1 above 5), and the estimates are taken from that.  The compact-facet decision
 is taken once, on the fixed gate, with the numbers it rests on (slope ratio,
 contrast, far and edge power), so the same echoes form a drift as before.  A
 first version tested again on the followed values; away from the lobe the shift
@@ -1177,6 +1177,50 @@ on the first pass, so an echo the walk makes the first pass decline stays
 declined.  The scripts of sections 8 to 18
 now run the following gate by default; their stated numbers are from the commits
 they name.
+
+### The reruns
+
+`--strict`, 2026-11-28, the reference run's jobs and seeds: `scenes`, and the
+Monte Carlo without fading and at 0.5 s (100 trials), at commit 3d093bd;
+`orbit` at a964580.  2217 jobs, none failed, about 4 h 15 min.  The first orbit
+rerun found one echo whose curvature factor from the 100 km prior was 2e8 (a
+walk of 3.5 GHz, drift wrong by up to 318 m/s): the prior put the facet at its
+reflection level.  The factor is now taken as 1 above 5, as where the prior
+cannot reach `P'`; against 3d093bd that changes 3 of the 5409 orbit rows, that
+echo's.  Scenes with the truth prior have 1 to 2.1.  Output in
+`data/reference/wp5_gate_follow`; the pinned `wp5_route_one` is untouched.  The
+comparison (`comparison/`, made by `scripts/wp5_gate_compare.py`): in all
+38325 echo rows the decision and the numbers it rests on are identical.
+
+* Noise free: untilted within 1 m/s on 56/56 for all three, worst 0.06 m/s (was
+  0.70 / 1.05 / 0.41); tilt within 1 % on 32/32 (was 18 / 13 / 22); the plates of
+  0.5 to 2 km within 0.15 m/s except `joint` at 0.5 km (1.1); extended plates and
+  sheets declined as before.
+* The M3 table, `joint_fading` over the bound at 10 / 15 / 20 dB / link, fixed
+  then following gate:
+
+  | | fixed | following | beyond 3 bounds, % | without those |
+  |---|---|---|---|---|
+  | no fading | 1.19 / 1.16 / 2.07 / 1.54 | 1.16 / 1.07 / 2.00 / 1.41 | 1.2 / 0.3 / 2.3 / 3.8 | 1.11 / 1.05 / 1.16 / 1.24 |
+  | 0.5 s | 1.69 / 1.52 / 1.44 / 1.32 | 1.71 / 1.45 / 1.52 / 1.34 | 6.9 / 2.4 / 3.5 / 2.6 | 1.08 / 1.14 / 1.12 / 1.11 |
+
+  Without fading every level improves; at 20 dB and the link SNR the RMS is
+  still over 1.2, so the gate was a small part of that.  Under fading the change
+  is within the scatter that single outliers make.
+* `pinned` moves little in the Monte Carlo; `joint` without fading goes from 1.07
+  / 0.98 / 0.99 / 1.15 to 1.04 / 0.96 / 0.97 / 1.07.  At 5 dB, where 5 % form a
+  drift, three `joint` fits of 49 run away (to 465 m/s): it has no bound on the
+  drift.
+* Budget points at 10 dB, `joint_fading`: 3.6 to 3.4 and 1.7 to 1.7 m/s without
+  fading; 12.5 to 16.9 and 8.4 to 8.7 m/s at 0.5 s.  The 16.9 is one echo of 31
+  going from -0.7 to -64 m/s; without it both gates give 12.7.
+* Orbit, all three scale heights: the same drifts formed; at 20 dB the errors
+  are lower or within 0.003 m/s (`joint_fading` 2.31 to 1.68 m/s at 3 MHz,
+  200 km); at 10 dB `joint` and `joint_fading` fall or hold to within 0.1 m/s,
+  while `pinned` at 3 MHz rises by 2.1 to 2.7 m/s (12.2 to 14.3 at 200 km, its
+  bias going from -3.0 to -0.2).
+* Not rerun, still on the fixed gate: fading of 0.1 and 1 s, the oscillator block
+  and the halo block.
 
 ### Field-aligned sheets: extended along track, declined by the slope test
 
