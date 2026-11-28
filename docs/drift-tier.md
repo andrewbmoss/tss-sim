@@ -1166,10 +1166,15 @@ is unchanged.
 an echo that route one accepts on the fixed gate is formed again with each sweep
 demodulated at its predicted beat (`beat_walk_hz`: range and Doppler from the
 first pass's `t_pk`, `t_zc` and `P'`, the group path's curvature in plasma from
-the prior), and the estimators run on that.  `gate="fixed"` is the tier of the
-reference run.  Limits: it rests on the first pass, so an echo the walk makes the
-first pass decline stays declined; `far_power_over_noise` and
-`edge_power_over_noise` stay the first pass's.  The scripts of sections 8 to 18
+the prior), and the estimates are taken from that.  The compact-facet decision
+is taken once, on the fixed gate, with the numbers it rests on (slope ratio,
+contrast, far and edge power), so the same echoes form a drift as before.  A
+first version tested again on the followed values; away from the lobe the shift
+reaches other noise, and on the orbit scenes at 10 dB per sweep the drifts
+formed fell from 32-37 % to 11-24 % (rerun of 83e31da, stopped and not kept as
+reference).  `gate="fixed"` is the tier of the reference run.  Limits: it rests
+on the first pass, so an echo the walk makes the first pass decline stays
+declined.  The scripts of sections 8 to 18
 now run the following gate by default; their stated numbers are from the commits
 they name.
 

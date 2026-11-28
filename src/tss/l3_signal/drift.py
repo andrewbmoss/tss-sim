@@ -44,12 +44,13 @@ contract's names.  One receive channel (channel 0).  Steps:
     which biases ``t_pk``.  So an echo that step 5 accepts is formed again at
     each sweep's predicted beat (:func:`beat_walk_hz`, from that first pass's
     ``t_pk``, ``t_zc`` and ``P'`` and the prior), the phase at ``t_ref`` kept, and
-    steps 5 and 6 are taken from the second set of values.  ``gate_walk_hz`` is
-    the largest shift over the echo's lobe.  An echo the first pass declines
-    keeps its fixed-gate products.  ``far_power_over_noise`` and
-    ``edge_power_over_noise`` are the first pass's for every echo, so that they
-    compare between echoes; ``slope_ratio`` and ``peak_contrast`` are those of
-    the pass the decision was taken on.  ``gate="fixed"`` is the tier as
+    the estimates of steps 5 and 6 are taken from the second set of values.
+    **The decision is taken once, on the first pass**: which echoes form a drift,
+    their class, ``slope_ratio``, ``peak_contrast``, ``far_power_over_noise`` and
+    ``edge_power_over_noise`` are the fixed gate's.  (Away from the lobe the
+    shift reaches another range bin and so other noise; testing again there
+    formed about half as many drifts at 10 dB per sweep.)  ``gate_walk_hz`` is
+    the largest shift over the echo's lobe.  ``gate="fixed"`` is the tier as
     ``data/reference/wp5_route_one`` ran it.
 4.  **Platform Doppler.**  ``f_D,plat = (2 f_eff / c) mu_sat v_down`` for a
     local-down wave normal is removed by a phase ramp (section 2, step 1).
@@ -126,6 +127,7 @@ rate is now stated per sequence (section 10).
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -814,9 +816,10 @@ class DriftProcessing:
             field_e, peak_power = _unit_peak(np.conj(z) * np.exp(-1j * ramp))
             power = np.abs(field_e) ** 2
             walk_max = float(np.max(np.abs(walk[power > 0.1])))
-            est = estimate_route_one(times, field_e, f_hz=f_eff, group_path_m=p_group, mu_sat=mu_sat,
-                                     v_s_mps=v_eff, slope_tolerance=self.slope_tolerance,
-                                     min_contrast=self.min_contrast)
+            # The estimate from these values; the decision, and the numbers it was taken on, stay.
+            second = estimate_route_one(times, field_e, f_hz=f_eff, group_path_m=p_group, mu_sat=mu_sat,
+                                        v_s_mps=v_eff, slope_tolerance=math.inf, min_contrast=0.0)
+            est = dataclasses.replace(second, slope_ratio=est.slope_ratio, peak_contrast=est.peak_contrast)
         field_var = (n - i0) * sample_var / peak_power if peak_power > 0.0 else math.nan
         if not est.separable:
             echo_flags.append("DECLINED: " + est.reason)

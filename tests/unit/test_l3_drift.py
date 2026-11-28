@@ -611,3 +611,22 @@ def test_an_echo_the_first_pass_declines_keeps_the_fixed_gates_products():
     assert follow.products["echo_class"][0] == "extended"
     assert follow.products["slope_ratio"][0] == fixed.products["slope_ratio"][0]
     assert math.isnan(follow.products["gate_walk_hz"][0])
+
+
+def test_following_the_beat_refines_the_estimate_and_never_decides_again(short_plate_run):
+    """The compact-facet tests are taken once, on the fixed gate.  A second test on
+    the followed values redraws the noise away from the lobe and, at 10 dB, formed
+    about half as many drifts on the orbit scenes (2026-11-28)."""
+    free = OnboardPrior.exponential(f_n_sat_hz=1.0e3, scale_height_m=200e3, ref_alt_m=600e3, source="truth")
+    sig2, _ = _sigma2_for(short_plate_run.sequence, 10.0)
+    formed = 0
+    for seed in range(12):
+        noisy = _with_noise(short_plate_run.sequence, sig2, 4100 + seed)
+        got = {gate: DriftProcessing(prior=free, gate=gate).process_sequence(noisy) for gate in ("fixed", "follow")}
+        fixed, follow = (got[g].products for g in ("fixed", "follow"))
+        np.testing.assert_array_equal(follow["slope_ratio"], fixed["slope_ratio"])
+        np.testing.assert_array_equal(follow["peak_contrast"], fixed["peak_contrast"])
+        np.testing.assert_array_equal(follow["echo_class"], fixed["echo_class"])
+        np.testing.assert_array_equal(np.isfinite(follow["drift_mps"]), np.isfinite(fixed["drift_mps"]))
+        formed += int(np.isfinite(fixed["drift_mps"]).sum())
+    assert formed > 0
