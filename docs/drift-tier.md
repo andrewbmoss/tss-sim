@@ -1011,6 +1011,21 @@ overhead.
 
 The same command resumes an interrupted run from the same commit.
 
+**The reference run** (`data/reference/wp5_route_one`) was launched on
+2026-11-27 with that command, `--strict` included, from a clean tree at commit
+e7c98f5: 5517 jobs, none failed, 12 h 44 min on 14 processes.  Its
+`manifest.json` records the commit and the clean tree but not the flag, so this
+note is the record of it.  The derived tables (pooled error over the bound,
+availability, the budget points, halo, orbit) are in its `analysis/` folder,
+made from the reference files without simulating, and checked by the test suite:
+
+    python scripts/wp5_route_one_tables.py data/reference/wp5_route_one/analysis
+
+`analysis/m3.csv` is the scoring table for M3: per fading time and level,
+`joint_fading` with `pinned` and `joint` as comparators, the RMS drift error over
+the matching bound (Rayleigh-fading under fading), the share of errors beyond
+three bounds and the RMS over the bound without them, and the availability.
+
 The second halo length is 4 facet lengths (the plan's decision (dd) asks for two
 lengths).  A one-seed trial put the run near 11 h without it; the second length
 adds about 1 h.

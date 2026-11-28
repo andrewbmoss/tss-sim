@@ -834,10 +834,14 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   window's ends over the noise rises with halo strength (medians clean 2.3,
   K 10 9, K 3 25, K 0 68); no rejection rule chosen.
 * Orbit, prior's scale height 100-300 km: `pinned` and `joint` RMS move by at
-  most 0.01 m/s at 20 dB and 0.17 m/s at 10 dB (the formed sets differ there);
+  most 0.02 m/s at 20 dB and 0.17 m/s at 10 dB (the formed sets differ there);
   `joint_fading` at 100 km is up to 0.46 m/s worse.
-* The pooled figures above were computed from the echo file with a throwaway
-  script; per-scene figures are in the reference `summary.md`.  Before the TV
-  cites a pooled figure, put its calculation in the repository.
+* Pooled figures, medians, availability and the halo and orbit tables:
+  `scripts/wp5_route_one_tables.py`, output in the reference's `analysis/`
+  folder (`tables.md`; the M3 scoring table, `joint_fading` against `pinned` and
+  `joint`, is `m3.csv`); per-scene figures are in the reference `summary.md`.
+  Without the errors beyond three bounds `joint_fading` is 1.05-1.22 of the bound
+  under fading and 1.10-1.31 without it, from 10 dB.
+  The run's `--strict` launch is recorded in `docs/drift-tier.md` section 17.
 * The Technical Volume is not edited.
 
