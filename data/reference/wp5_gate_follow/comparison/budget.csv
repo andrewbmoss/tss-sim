@@ -1,0 +1,13 @@
+scene_id,tau_c_s,estimator,formed_fixed,rms_mps_fixed,formed_follow,rms_mps_follow
+E_plasma_5MHz_P500km_v25,none,joint_fading,36,3.61653,36,3.3603
+E_plasma_5MHz_P500km_v25,none,pinned,36,5.23776,36,6.3164
+E_plasma_5MHz_P500km_v25,none,joint,36,3.21872,36,3.00069
+E_plasma_5MHz_P500km_v25,0.5,joint_fading,31,12.4536,31,16.9439
+E_plasma_5MHz_P500km_v25,0.5,pinned,31,19.9804,31,20.7052
+E_plasma_5MHz_P500km_v25,0.5,joint,31,22.9051,31,23.4534
+E_plasma_10MHz_P500km_v25,none,joint_fading,33,1.67143,33,1.65635
+E_plasma_10MHz_P500km_v25,none,pinned,33,4.32506,33,4.12942
+E_plasma_10MHz_P500km_v25,none,joint,33,1.63265,33,1.63705
+E_plasma_10MHz_P500km_v25,0.5,joint_fading,26,8.36624,26,8.68576
+E_plasma_10MHz_P500km_v25,0.5,pinned,26,12.5747,26,10.7396
+E_plasma_10MHz_P500km_v25,0.5,joint,26,11.2345,26,10.4109
