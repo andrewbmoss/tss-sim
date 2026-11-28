@@ -845,3 +845,17 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   The run's `--strict` launch is recorded in `docs/drift-tier.md` section 17.
 * The Technical Volume is not edited.
 
+## WP5 Phase 3, the oscillator cancellation check (2026-11-28)
+
+* `scripts/wp5_oscillator_check.py` (393c044), output pinned in
+  `data/reference/wp5_oscillator_check`; `docs/drift-tier.md` section 18.
+* Theory (`4 sin^2(pi f tau) S_phi` through the tier's sensitivity) and
+  simulation agree: sweep phase steps 0.995-1.007, drift RMS 0.91-1.06
+  (`pinned`, `joint`).  At the INS-26 threshold the error is 0.01-0.10 m/s
+  (500 km, 3-10 MHz) against 8.7-9.1 m/s from `c sigma_y / 2 mu`; with an
+  independent reference the simulator gives 7.6-12.6 m/s.
+* Not modelled: phase added in one path only, and a sample clock on its own
+  oscillator (estimated 0.07 m/s at 5 MHz).  Proposed: require the sample clock
+  from the same reference, budget the unshared phase, measure it on the bench.
+* The Technical Volume is not edited; the credit goes in at the M3 TV update.
+

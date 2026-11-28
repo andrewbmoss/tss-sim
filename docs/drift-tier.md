@@ -1034,3 +1034,79 @@ Not in it: phase-wander and Rician fading, open item 12 (the range-correlation
 credit), clutter, a halo with fading, a halo that rises and falls with the
 pass, the onboard f_N from an ionogram, and Poole's comparator (section 15).
 
+## 18. The oscillator cancellation, theory against simulation
+
+Report only (2026-11-28).  `scripts/wp5_oscillator_check.py` at commit 393c044,
+`--strict`, output in `data/reference/wp5_oscillator_check`; 15 minutes on 14
+processes.
+
+The de-chirp reference and the chirp share the oscillator, so an echo of delay
+`tau` keeps `phi(t) - phi(t - tau)`, of spectrum `4 sin^2(pi f tau) S_phi(f)`.
+The drift error follows from the tier's own sensitivity to each sweep's phase,
+measured on the noise-free sequence (`pinned`, `joint`).  The simulator is run
+with the oscillator as its only impairment: flicker FM at the INS-26 threshold
+(400 draws) and goal (200).  Six straight scenes: 3, 5, 10 MHz at 500 km, 5 MHz at
+1000 km, and the two plasma budget points.
+
+**They agree.**
+
+| Compared | Simulated over predicted |
+|---|---|
+| phase step between sweeps, shared reference | 0.995 to 1.007 |
+| RMS drift error, `pinned` | 0.92 to 1.06 |
+| RMS drift error, `joint` | 0.91 to 1.06 |
+| control, independent reference: phase step | 1.00 to 1.02 |
+| control, independent reference: `pinned` drift | 1.06 to 1.09 |
+
+The scenes at one frequency use the same random draws, and the goal draws are the
+threshold's first 200 scaled, so these are not independent trials.
+
+Simulated RMS drift error at the threshold, m/s (500 km unless stated):
+
+| Scene | `pinned` | `joint` | `joint_fading` (simulated only) | budget `c sigma_y / 2 mu` |
+|---|---|---|---|---|
+| 3 MHz | 0.031 | 0.016 | 0.012 | 8.7 |
+| 5 MHz | 0.056 | 0.027 | 0.018 | 8.7 |
+| 10 MHz | 0.099 | 0.050 | 0.032 | 8.7 |
+| 5 MHz, 1000 km | 0.057 | 0.029 | 0.018 | 8.7 |
+| 5 MHz plasma | 0.056 | 0.027 | 0.019 | 9.1 |
+| 10 MHz plasma | 0.100 | 0.050 | 0.032 | 8.8 |
+
+At the goal they are 18 times smaller.  The error grows with frequency as the
+window shortens, and is the same at 500 and 1000 km, where the delay and the
+window both double.
+
+**With an independent reference** the simulator gives 11.7 and 12.0 m/s (`pinned`,
+5 and 10 MHz) and 7.6 and 8.2 (`joint_fading`): the size of the budget term, which
+is therefore the no-cancellation figure.  Only 66 and 40 % of draws form a drift
+there, and `joint` (12.5 m/s) is 1.8 times its linear prediction.
+
+**Other noise types**, theory only, the threshold anchored at 0.05 s and the goal
+at 1.15 s, `pinned`: white FM 0.008 to 0.041 m/s, flicker 0.032 to 0.107, random
+walk 0.16 to 0.30 at the threshold; at the goal 0.011 m/s at most.
+
+**What could decorrelate the two paths.**  In the simulator the oscillator, the
+-123 dBc/Hz synthesiser floor, the PM spurs and the sweep law are shared; AM
+noise (-140 dBc/Hz) and thermal noise are not.  Not modelled: a separate
+synthesiser channel or retimed digital reference for the receive side; phase
+added in one path only (power amplifier, antenna and matching network, filters,
+their thermal or sheath-driven drift); and the sample clock, since samples are
+taken at ideal times, which is what a clock locked to the same reference gives.
+The unshared phase that would move the drift by 0.1 m/s:
+
+| | frequency offset | white phase per sweep, rms (`pinned` / `joint`) |
+|---|---|---|
+| 5 MHz, 500 km | 3.3 mHz (1.2 deg/s) | 62 / 179 mrad |
+| 10 MHz, 500 km | 6.7 mHz (2.4 deg/s) | 47 / 128 mrad |
+
+Estimate, not simulated: a sample clock on its own oscillator of the same
+specification would add about `sqrt(2) f_b / f` of the independent-reference error
+(`f_b` the beat, 22.5 kHz at 500 km): about 0.07 m/s at 5 MHz, the size of what is
+left now.  A constant fractional offset of 1 ppm in such a clock would read as
+0.7 m/s there.
+
+**Limits.**  The simulator makes its noise from the same power law the theory
+uses, so this verifies the cancellation as modelled (delay, gate, estimator), not
+the oscillator's spectrum or the hardware's two paths.  The theory takes the
+carrier as constant over the chirp.
+
