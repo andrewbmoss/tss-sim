@@ -630,3 +630,14 @@ def test_following_the_beat_refines_the_estimate_and_never_decides_again(short_p
         np.testing.assert_array_equal(np.isfinite(follow["drift_mps"]), np.isfinite(fixed["drift_mps"]))
         formed += int(np.isfinite(fixed["drift_mps"]).sum())
     assert formed > 0
+
+
+def test_near_the_priors_reflection_level_the_curvature_factor_falls_back_to_one():
+    """The factor diverges as the prior's index at the facet goes to zero: at 3 MHz
+    with this prior a group path of 528 km gives 1700.  One orbit echo with the
+    100 km prior got a walk of 3.5 GHz from it (2026-11-28)."""
+    from tss.l3_signal.drift import group_curvature_factor
+
+    for group in (500e3, 528e3, 531e3):
+        assert group_curvature_factor(PRIOR, 3.0e6, 600e3, group, 1e12) == 1.0
+    assert 1.5 < group_curvature_factor(PRIOR, 3.0e6, 600e3, 300e3, 1e12) < 2.6

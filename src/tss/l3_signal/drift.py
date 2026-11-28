@@ -162,6 +162,11 @@ _EDGE_SHARE = 0.2
 
 ESTIMATORS = ("pinned", "joint", "joint_fading")
 GATES = ("follow", "fixed")
+#: The largest group-path curvature factor the following gate takes from the
+#: prior.  It diverges as the prior's index at the facet goes to zero (5 is an
+#: index of about 0.2); the scenes with the facet where the wave propagates well
+#: have 1 to 2.5.
+_CURVATURE_MAX = 5.0
 
 
 @dataclass(frozen=True)
@@ -256,7 +261,9 @@ def group_curvature_factor(prior: OnboardPrior, f_hz: float, alt_p: float, group
     grows as ``x^2 / (2 P')`` and the group path as ``g x^2 / (2 P')`` with
     ``g = int mu^-3 dz / int mu^-1 dz`` over the path: 1 in free space, more in
     plasma.  ``D`` is the prior's depth for ``P'``
-    (:func:`effective_speed_ratio`); 1 where the prior cannot reach ``P'``.
+    (:func:`effective_speed_ratio`).  1 where the prior cannot reach ``P'``, and
+    where the factor exceeds :data:`_CURVATURE_MAX`: the facet is then at the
+    prior's reflection level and the prior says nothing usable about it.
     """
     _, depth = effective_speed_ratio(prior, f_hz, alt_p, group_path_m, r_p)
     x, w = np.polynomial.legendre.leggauss(400)
@@ -267,7 +274,8 @@ def group_curvature_factor(prior: OnboardPrior, f_hz: float, alt_p: float, group
     first = float(np.sum(0.5 * depth * w / np.sqrt(m2)))
     if not first >= 0.99 * float(group_path_m):
         return 1.0
-    return float(np.sum(0.5 * depth * w / m2**1.5)) / first
+    factor = float(np.sum(0.5 * depth * w / m2**1.5)) / first
+    return factor if factor <= _CURVATURE_MAX else 1.0
 
 
 def beat_walk_hz(t_s: np.ndarray, *, t_anchor_s: float, t_zero_crossing_s: float, k_f_hz_per_s: float,
