@@ -790,3 +790,72 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   against halo strength; the rejection rule is chosen afterwards.
 * The study is not started: its run time goes to Andrew first.
 
+## WP5 Phase 3, the study `wp5_route_one` (2026-11-27)
+
+* Branch `claude/wp5-p3-study`, from master 53859b9 (PR #5 merged).  Andrew:
+  "full study now", the approved layout with 100 seeds, no instrument speed-up.
+* `src/tss/studies/wp5_route_one.py`: five blocks (`docs/drift-tier.md`
+  section 17), checkpointed per job and resumable; one row per echo and
+  estimator.  The tier records `far_power_over_noise`.
+* The reference run goes to `data/reference/wp5_route_one`, committed
+  separately.
+* Halo lengths (plan decision (dd), "two halo lengths"): 2 and 4 facet lengths
+  at K = 10 and 3, the patch alone at 2; 600 halo jobs.  Andrew chose 4 as the
+  second length ("go 4").  Estimated run about 12 h on 14 processes.
+
+## WP5 Phase 3, the `wp5_route_one` reference run (2026-11-27)
+
+* `data/reference/wp5_route_one` (commit 545c00e), run `--strict` at e7c98f5:
+  5517 jobs, none failed, 79950 rows, 100 seeds, 12 h 44 min on 14 processes.
+  `manifest.json` shows a clean tree; it does not record the `--strict` flag.
+* Noise free: untilted within 1 m/s on 56/56 (`pinned` max 0.70,
+  `joint_fading` 0.41), `joint` 54/56 (max 1.05); extended plates 12/12
+  declined; all 8 sheet scenes declined as extended; the 0.5 km plate reads
+  +4.7 to +10.4 m/s (parameter level 0.007), cause not examined.
+* RMS error over the Cramer-Rao bound, pooled over nine scenes, formed echoes
+  (`pinned` / `joint` / `joint_fading`), no fading: 10 dB 2.78 / 1.07 / 1.19;
+  15 dB 1.89 / 0.98 / 1.16; 20 dB 1.63 / 0.99 / 2.07; link 1.69 / 1.15 / 1.54.
+  Rayleigh 0.1 s: `joint_fading` 1.08-1.12 from 10 dB; 0.5 s: 1.32-1.69;
+  1.0 s: 1.68-2.20; the other two 1.8-9.2 under fading from 10 dB.
+* Share of facet echoes forming a drift (same for all three), at
+  5 / 10 / 15 / 20 dB / link: no fading 5 / 36 / 95 / 100 / 100 %; 0.1 s
+  6 / 22 / 29 / 29 / 28 %; 0.5 s 7 / 35 / 61 / 70 / 70 %; 1.0 s
+  8 / 36 / 67 / 76 / 80 %.  From 15 dB the rest are declined by the slope test;
+  lower, some are also not detected.
+* Link-budget drift-mode SNR per sweep: 23.8 to 35.8 dB.
+* Budget points at 10 dB against TV `c3r1budget` (only 5 and 10 MHz at 500 km
+  simulated): without fading the simulated RMS is 0.15 to 0.48 of the TV total.
+  The TV oscillator term (8.8 and 9.1 m/s) does not appear: the chain de-chirps
+  with the transmitter's own oscillator, so the range-correlation credit (open
+  item 12, undecided) is in effect taken.  Median RMS ratio, threshold over goal
+  oscillator, at the link SNR: 1.04 to 1.08.
+* Halo, 20 dB, median error `joint`: K 10 8.8 (2 lengths) and 5.4 m/s (4);
+  K 3 20.9 and 13.0; K 0 patch 123, and it forms a drift on 51 %.  Power in the
+  window's ends over the noise rises with halo strength (medians clean 2.3,
+  K 10 9, K 3 25, K 0 68); no rejection rule chosen.
+* Orbit, prior's scale height 100-300 km: `pinned` and `joint` RMS move by at
+  most 0.02 m/s at 20 dB and 0.17 m/s at 10 dB (the formed sets differ there);
+  `joint_fading` at 100 km is up to 0.46 m/s worse.
+* Pooled figures, medians, availability and the halo and orbit tables:
+  `scripts/wp5_route_one_tables.py`, output in the reference's `analysis/`
+  folder (`tables.md`; the M3 scoring table, `joint_fading` against `pinned` and
+  `joint`, is `m3.csv`); per-scene figures are in the reference `summary.md`.
+  Without the errors beyond three bounds `joint_fading` is 1.05-1.22 of the bound
+  under fading and 1.10-1.31 without it, from 10 dB.
+  The run's `--strict` launch is recorded in `docs/drift-tier.md` section 17.
+* The Technical Volume is not edited.
+
+## WP5 Phase 3, the oscillator cancellation check (2026-11-28)
+
+* `scripts/wp5_oscillator_check.py` (393c044), output pinned in
+  `data/reference/wp5_oscillator_check`; `docs/drift-tier.md` section 18.
+* Theory (`4 sin^2(pi f tau) S_phi` through the tier's sensitivity) and
+  simulation agree: sweep phase steps 0.995-1.007, drift RMS 0.91-1.06
+  (`pinned`, `joint`).  At the INS-26 threshold the error is 0.01-0.10 m/s
+  (500 km, 3-10 MHz) against 8.7-9.1 m/s from `c sigma_y / 2 mu`; with an
+  independent reference the simulator gives 7.6-12.6 m/s.
+* Not modelled: phase added in one path only, and a sample clock on its own
+  oscillator (estimated 0.07 m/s at 5 MHz).  Proposed: require the sample clock
+  from the same reference, budget the unshared phase, measure it on the bench.
+* The Technical Volume is not edited; the credit goes in at the M3 TV update.
+

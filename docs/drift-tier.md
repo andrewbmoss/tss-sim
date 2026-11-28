@@ -8,8 +8,8 @@ night; decisions (i) to (l), Option A): noise (section 6), the onboard prior
 Part 3 (decisions (m) to (u), 2026-11-27): the false-alarm rate stated per
 sequence (10), the joint estimators (11), the fading outliers (12), the power
 cut (13), the diffuse halo (14), Poole's velocity as the comparator (15), a look
-at spotting rough patches (16).
-Not yet done in Phase 3: the study `wp5_route_one`.
+at spotting rough patches (16), the study (17).
+The study `wp5_route_one` is section 17.
 
 ## 1. Rays on a sphere (`l1_propagation/sphere.py`)
 
@@ -981,6 +981,132 @@ No rejection rule is adopted.  The study `wp5_route_one`:
 * records route one's peak contrast and the far-from-peak power over the noise
   for **every echo**;
 * reports availability and drift error against halo strength, in the cases
-  without a halo, with halos of 2 facet lengths at K = 10 and K = 3, and K = 0;
+  without a halo, with halos of two lengths (2 and 4 facet lengths, section 17)
+  at K = 10 and K = 3, and K = 0;
 * leaves the choice of a rejection rule until its results are in.
+
+## 17. The study `wp5_route_one`
+
+Layout approved by Andrew, 2026-11-27 ("full study now": 100 seeds).  The
+definitions are in the docstring of `src/tss/studies/wp5_route_one.py`.
+
+| Block | Scenes | Noise and what varies | Jobs |
+|---|---|---|---|
+| `scenes` | all 117 Phase 0 scenes | none; receiver without impairments | 117 |
+| `monte_carlo` | 7 environments at nadir, 25 m/s, and the 2 budget points | 0, 5, 10, 15, 20 dB per sweep and the link budget; no fading and Rayleigh 0.1, 0.5, 1.0 s; oscillator at the INS-26 threshold | 3600 |
+| `oscillator` | the same 9 | 10 dB and link budget, no fading; oscillator at the INS-26 goal | 900 |
+| `halo` | plasma 5 MHz | no halo; K 10 and K 3 at 2 and 4 facet lengths; K 0 at 2; 10 and 20 dB | 600 |
+| `orbit` | 3 plasma facets, 600 km orbit | 10 and 20 dB; prior scale height 100, 200, 300 km | 300 |
+
+Every echo's row carries route one's peak contrast and two measures of power
+away from the peak (section 16's decision).  `far_power_over_noise` is section
+16's, taken with the centre and width of the power fit (section 16's script
+used the joint fit's); it is blank for a patch, whose fitted envelope fills the
+window, as the trial run showed.  `edge_power_over_noise` is the mean over the
+window's first and last fifths, needs no fit and is there for every echo; in
+this study's windows (+/-2.5 widths) it covers the same region for a facet
+overhead.
+
+    tss study wp5_route_one --out results/wp5_route_one --strict
+
+The same command resumes an interrupted run from the same commit.
+
+**The reference run** (`data/reference/wp5_route_one`) was launched on
+2026-11-27 with that command, `--strict` included, from a clean tree at commit
+e7c98f5: 5517 jobs, none failed, 12 h 44 min on 14 processes.  Its
+`manifest.json` records the commit and the clean tree but not the flag, so this
+note is the record of it.  The derived tables (pooled error over the bound,
+availability, the budget points, halo, orbit) are in its `analysis/` folder,
+made from the reference files without simulating, and checked by the test suite:
+
+    python scripts/wp5_route_one_tables.py data/reference/wp5_route_one/analysis
+
+`analysis/m3.csv` is the scoring table for M3: per fading time and level,
+`joint_fading` with `pinned` and `joint` as comparators, the RMS drift error over
+the matching bound (Rayleigh-fading under fading), the share of errors beyond
+three bounds and the RMS over the bound without them, and the availability.
+
+The second halo length is 4 facet lengths (the plan's decision (dd) asks for two
+lengths).  A one-seed trial put the run near 11 h without it; the second length
+adds about 1 h.
+
+Not in it: phase-wander and Rician fading, open item 12 (the range-correlation
+credit), clutter, a halo with fading, a halo that rises and falls with the
+pass, the onboard f_N from an ionogram, and Poole's comparator (section 15).
+
+## 18. The oscillator cancellation, theory against simulation
+
+Report only (2026-11-28).  `scripts/wp5_oscillator_check.py` at commit 393c044,
+`--strict`, output in `data/reference/wp5_oscillator_check`; 15 minutes on 14
+processes.
+
+The de-chirp reference and the chirp share the oscillator, so an echo of delay
+`tau` keeps `phi(t) - phi(t - tau)`, of spectrum `4 sin^2(pi f tau) S_phi(f)`.
+The drift error follows from the tier's own sensitivity to each sweep's phase,
+measured on the noise-free sequence (`pinned`, `joint`).  The simulator is run
+with the oscillator as its only impairment: flicker FM at the INS-26 threshold
+(400 draws) and goal (200).  Six straight scenes: 3, 5, 10 MHz at 500 km, 5 MHz at
+1000 km, and the two plasma budget points.
+
+**They agree.**
+
+| Compared | Simulated over predicted |
+|---|---|
+| phase step between sweeps, shared reference | 0.995 to 1.007 |
+| RMS drift error, `pinned` | 0.92 to 1.06 |
+| RMS drift error, `joint` | 0.91 to 1.06 |
+| control, independent reference: phase step | 1.00 to 1.02 |
+| control, independent reference: `pinned` drift | 1.06 to 1.09 |
+
+The scenes at one frequency use the same random draws, and the goal draws are the
+threshold's first 200 scaled, so these are not independent trials.
+
+Simulated RMS drift error at the threshold, m/s (500 km unless stated):
+
+| Scene | `pinned` | `joint` | `joint_fading` (simulated only) | budget `c sigma_y / 2 mu` |
+|---|---|---|---|---|
+| 3 MHz | 0.031 | 0.016 | 0.012 | 8.7 |
+| 5 MHz | 0.056 | 0.027 | 0.018 | 8.7 |
+| 10 MHz | 0.099 | 0.050 | 0.032 | 8.7 |
+| 5 MHz, 1000 km | 0.057 | 0.029 | 0.018 | 8.7 |
+| 5 MHz plasma | 0.056 | 0.027 | 0.019 | 9.1 |
+| 10 MHz plasma | 0.100 | 0.050 | 0.032 | 8.8 |
+
+At the goal they are 18 times smaller.  The error grows with frequency as the
+window shortens, and is the same at 500 and 1000 km, where the delay and the
+window both double.
+
+**With an independent reference** the simulator gives 11.7 and 12.0 m/s (`pinned`,
+5 and 10 MHz) and 7.6 and 8.2 (`joint_fading`): the size of the budget term, which
+is therefore the no-cancellation figure.  Only 66 and 40 % of draws form a drift
+there, and `joint` (12.5 m/s) is 1.8 times its linear prediction.
+
+**Other noise types**, theory only, the threshold anchored at 0.05 s and the goal
+at 1.15 s, `pinned`: white FM 0.008 to 0.041 m/s, flicker 0.032 to 0.107, random
+walk 0.16 to 0.30 at the threshold; at the goal 0.011 m/s at most.
+
+**What could decorrelate the two paths.**  In the simulator the oscillator, the
+-123 dBc/Hz synthesiser floor, the PM spurs and the sweep law are shared; AM
+noise (-140 dBc/Hz) and thermal noise are not.  Not modelled: a separate
+synthesiser channel or retimed digital reference for the receive side; phase
+added in one path only (power amplifier, antenna and matching network, filters,
+their thermal or sheath-driven drift); and the sample clock, since samples are
+taken at ideal times, which is what a clock locked to the same reference gives.
+The unshared phase that would move the drift by 0.1 m/s:
+
+| | frequency offset | white phase per sweep, rms (`pinned` / `joint`) |
+|---|---|---|
+| 5 MHz, 500 km | 3.3 mHz (1.2 deg/s) | 62 / 179 mrad |
+| 10 MHz, 500 km | 6.7 mHz (2.4 deg/s) | 47 / 128 mrad |
+
+Estimate, not simulated: a sample clock on its own oscillator of the same
+specification would add about `sqrt(2) f_b / f` of the independent-reference error
+(`f_b` the beat, 22.5 kHz at 500 km): about 0.07 m/s at 5 MHz, the size of what is
+left now.  A constant fractional offset of 1 ppm in such a clock would read as
+0.7 m/s there.
+
+**Limits.**  The simulator makes its noise from the same power law the theory
+uses, so this verifies the cancellation as modelled (delay, gate, estimator), not
+the oscillator's spectrum or the hardware's two paths.  The theory takes the
+carrier as constant over the chirp.
 
