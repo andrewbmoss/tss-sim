@@ -918,3 +918,25 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   shared), from `route_one_credit`; not yet copied to the Dissertation.
 * The Technical Volume is not edited.
 
+## WP5 M3 package: the oscillator credit propagated (2026-11-29)
+
+* Branch `claude/wp5-m3-credit-propagate` from master 55c30b0 (PR #9 merged).
+  Everything that took route one's total now takes `total_shared_mps`; it
+  assumes one reference for the sample clock and both chains (decision (hh)).
+* `route_one_tilt_map` (TV `c3tiltallow`): residual interpolated between 3, 5 and
+  10 MHz, scaled by f/10 above.  `aoa_options` (TV `c3aoa`, `c3baseline`,
+  `c3aoaopts`): the rest of the budget is 6.97 m/s, baseline angles derived, and
+  the graded table is now written by the study (`aoa_graded.csv`); the printed
+  one was computed by hand and comes back to 2 m/s at the former 12 m/s.
+* New study `route_one_multifreq` (TV `c3multifreq`), 7.0 and 32.1 m/s; with 12
+  and 30 it gives the former table.
+* Route two's tilt pass mark 0.29 to 0.32 deg (TV `c3network`).  Its rate error
+  amplitude, 5 m/s at 1000 km, is unchanged.
+* Campaign pins, the `wp5_route_one` summary and
+  `scripts/wp5_route_one_tables.py` compare against the shared totals.  The
+  committed analyses are made again with `--budget` set to `wp5_baseline`;
+  `wp5_route_one_follow` is untouched and stays the cited M3 set.
+* Not changed: the line-of-sight-rate accuracy in `docs/drift-mode.md` (screen
+  part A, oscillator with no cancellation).  The Technical Volume and its
+  figures are not edited.
+

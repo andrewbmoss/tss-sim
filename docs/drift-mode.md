@@ -197,14 +197,14 @@ imported from the ephemeris; drift `w = v_s^2 (t_zc - t_pk) / (mu_sat P')`.
 
 | Product | Units | Definition | Accuracy (parameter level) and conditions | Source |
 |---|---|---|---|---|
-| `drift_mps` | m/s | Route-one drift of the facet | 2 km facet, 10 dB per sweep, 45 Hz, 3-10 MHz, P' 500-1000 km: **10.4-12.2 m/s** without fading, **14.5-33.7 m/s** at tau_c 0.5 s (oscillator at the INS-26 threshold; 5.1-7.0 m/s at the goal, no fading).  A 0.5 km facet at tau_c 0.5 s: 59 m/s.  Noise-free: within 0.027 m/s (56/56).  **Biased by facet tilt and not flagged** unless the several-frequency lever runs | `route_one` study, TV Table `c3r1budget`; `c3_verify` |
+| `drift_mps` | m/s | Route-one drift of the facet | 2 km facet, 10 dB per sweep, 45 Hz, 3-10 MHz, P' 500-1000 km: **5.1-7.0 m/s** without fading, **11.5-32.1 m/s** at tau_c 0.5 s (oscillator at the INS-26 threshold, with the sample clock and both chains on one reference, decisions (gg) and (hh); with no cancellation 10.4-12.2 and 14.5-33.7 m/s).  A 0.5 km facet at tau_c 0.5 s: 59 m/s.  Noise-free: within 0.027 m/s (56/56).  **Biased by facet tilt and not flagged** unless the several-frequency lever runs | `route_one` study (`data/reference/route_one_credit`), TV Table `c3r1budget`; `c3_verify` |
 | `drift_sigma_mps` | m/s | Budget RSS | | `route_one_budget` |
 | `t_pk_s`, `t_zc_s` | s | Overflight time and Doppler zero crossing | `sigma_t0` 0.023-0.054 s without fading, 0.091-0.434 s at tau_c 0.5 s | `route_one` |
 | `slope_ratio`, `peak_contrast` | - | The classification statistics | | Section 3 |
 | `along_track_m` | m | Along-track position where the spacecraft crosses the **facet normal**, `v_s t_pk` | **175-410 m** without fading, **0.7-3.3 km** at tau_c 0.5 s.  It is the facet's position only for an untilted facet; a tilt of `alpha` moves it by `h tan(alpha)` | Screen part D from the `route_one` budget; `c3_verify` finding |
 | `facet_range_m` | m | Apparent range at the power peak | As `range_m`; true height needs the WP6 inversion | Phase 2; WP6 |
 | `facet_size_m` | m | **Data product.**  Along-track size of the specular region, `L = 0.443 lambda P' / (W v_s)` from the fitted envelope width `W` | **3-9 %** (1-sigma) without fading for W 0.44-2.9 s; **14-51 %** with fading at tau_c 0.1-1.0 s, biased low by 3-30 % (fading narrows the fitted envelope).  It measures the coherent specular region, which a curved or rough facet makes smaller than the facet | Screen part E; `route_one.envelope_width_s` |
-| `tilt_allowance_deg` | deg | Facet tilt at which the unflagged bias `v_s (mu_f/mu_sat) sin(alpha)` plus the random budget reaches 50 or 100 m/s | Goal / threshold: about 0.3 / 0.7 deg near the spacecraft (`mu_f` = `mu_sat`), 0.6 / 1.3 deg at `mu_f` 0.5, 1.5 / 3.3 deg near reflection (`mu_f` 0.2); 0.06-0.35 deg at 3 MHz with fading | `route_one_tilt_map`, TV Table `c3tiltallow` |
+| `tilt_allowance_deg` | deg | Facet tilt at which the unflagged bias `v_s (mu_f/mu_sat) sin(alpha)` plus the random budget reaches 50 or 100 m/s | Goal / threshold without fading, 3-20 MHz, f_N,sat 1.5 MHz: 0.29-0.41 / 0.70-0.88 deg near the spacecraft (`mu_f` 0.8), 0.55-0.66 / 1.2-1.4 deg at `mu_f` 0.5, 1.4-1.65 / 3.0-3.5 deg near reflection (`mu_f` 0.2); at 3 MHz with fading the goal allows 0.07-0.39 deg.  Random budget with the shared-reference oscillator term | `route_one_tilt_map`, TV Table `c3tiltallow` |
 | `arrival_angle_deg` | deg | Along-track arrival angle, by-product for a facet of known orientation | 0.02-0.45 deg | `route_one` study note (2026-10-06) |
 | `tau_c_s`, `doppler_spread_hz` | | As for every echo, with the envelope divided out | | Section 4 |
 
@@ -218,9 +218,9 @@ density enhancement (Dyson 1969: 5-70 %), separate them.
 
 | Product | Units | Accuracy (parameter level), three frequencies, `f_Nf` 2.5-4 MHz | Source |
 |---|---|---|---|
-| `drift_mf_mps` | m/s | delta >= 20 %: **18-28 m/s** without fading, **46-69 m/s** at tau_c 0.5 s.  delta 10 %: 47-48 and 118-121 m/s | Screen part F; TV Table `c3multifreq` |
-| `tilt_term_mps` | m/s | delta >= 20 %: 35-80 m/s without fading, 86-199 m/s at tau_c 0.5 s.  delta 10 %: 160-179 and 400-448 m/s | Screen part F |
-| `facet_tilt_deg` | deg | delta >= 20 %: **0.26-0.60 deg** without fading, 0.65-1.5 deg at tau_c 0.5 s.  delta 10 %: 1.2-1.4 and 3.0-3.4 deg | Screen part F |
+| `drift_mf_mps` | m/s | delta >= 20 %: **11-16 m/s** without fading, **49-74 m/s** at tau_c 0.5 s.  delta 10 %: 28 and 126-129 m/s (one frequency 7.0 and 32.1 m/s, shared reference) | `route_one_multifreq` (screen part F); TV Table `c3multifreq` |
+| `tilt_term_mps` | m/s | delta >= 20 %: 20-46 m/s without fading, 92-213 m/s at tau_c 0.5 s.  delta 10 %: 93-105 and 428-479 m/s | `route_one_multifreq` |
+| `facet_tilt_deg` | deg | delta >= 20 %: **0.15-0.35 deg** without fading, 0.70-1.6 deg at tau_c 0.5 s.  delta 10 %: 0.70-0.79 and 3.2-3.6 deg | `route_one_multifreq` |
 | `along_track_corrected_m` | m | `along_track_m` minus `h tan(alpha)` with the measured tilt, so the facet's position rather than its normal's crossing | Follows `facet_tilt_deg` | Derived |
 
 The lever is the only single-channel route to a facet drift without the tilt
@@ -611,7 +611,7 @@ scheduler.  Recorded 2026-11-24; not part of the WP5 baseline.
 
 ## Sources
 
-- Studies: `c3_verify`, `route_one`, `route_one_tilt_map` (this repository);
+- Studies: `c3_verify`, `route_one`, `route_one_tilt_map`, `route_one_multifreq` (this repository);
   `tss.l3_signal.novel.route_one_estimator`; `tss.l1_propagation.doppler`.
 - TV Ch. 8: Tables `c3r1budget`, `c3tiltallow`, `c3multifreq`, `c3onechannel`;
   §8.9.3, §8.10.2.
