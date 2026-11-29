@@ -939,4 +939,10 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Not changed: the line-of-sight-rate accuracy in `docs/drift-mode.md` (screen
   part A, oscillator with no cancellation).  The Technical Volume and its
   figures are not edited.
+* Reference runs, `--strict` at 414cec8, in `data/reference/`:
+  `route_one_tilt_map_credit`, `aoa_options_credit`, `route_one_multifreq`,
+  `route_two_network_credit` and `wp5_campaign_credit` (reproduced).
+  `wp5_route_one` was not rerun (hours; only its summary table changed).
+  Fast suite 1215 passed; the slow tests of `route_one` and `wp5_route_one`
+  pass.
 
