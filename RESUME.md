@@ -946,4 +946,7 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   Fast suite 1215 passed; the slow tests of `route_one` and `wp5_route_one`
   pass.
 * Figure `c3_multifreq` (drift error against density enhancement), from
-  `route_one_multifreq`; not yet copied to the Dissertation.
+  `route_one_multifreq`.
+* `c3_budget` and `c3_m3` redrawn for the page (6.0 in, lettering 8 pt or more),
+  the budget's legend naming the independent and the shared reference; the goal
+  label of `c3_multifreq` moved off the curves.

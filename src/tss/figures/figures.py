@@ -287,6 +287,10 @@ def _fig_requirements_scorecard(out: Path, *, configuration: str | None = None) 
 _ROUTE_ONE_TABLES = "data/reference/wp5_route_one_follow/analysis"
 #: Estimators in fixed colour slots, so that a colour means the same in both figures.
 _ESTIMATORS = (("pinned", 0, "o"), ("joint", 1, "s"), ("joint_fading", 2, "D"))
+#: Drawing size, in, of the figures that fill a page of the Technical Volume.
+#: Trimmed, they come out close to its 6.0 in text width, so the lettering on
+#: the page is the size set here, and short enough to share it with a caption.
+_PAGE_FIGSIZE = (6.65, 7.0)
 #: Points of ``c3_m3`` need this many formed echoes.
 _M3_MIN_FORMED = 20
 
@@ -325,7 +329,7 @@ def m3_points(rows: list[dict[str, str]]) -> list[dict[str, str]]:
 def _fig_c3_m3(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """RMS drift error over the matching Cramer-Rao bound against SNR per sweep.
 
-    (a) ``joint_fading``, one colour per fading case: solid over every formed
+    (a), above: ``joint_fading``, one colour per fading case: solid over every formed
     echo, dashed without the errors beyond three bounds.  (b) The three
     estimators without fading (solid) and at ``tau_c`` = 0.5 s (dashed), on a
     logarithmic axis.  At the link-budget SNR, which is not joined to the lines,
@@ -340,7 +344,7 @@ def _fig_c3_m3(out: Path, *, source: str | Path | None = None) -> list[Path]:
 
     points = m3_points(_route_one_table("m3.csv", source))
     style.use()
-    fig, (left, right) = style.figure(1, 2, figsize=(10.0, 4.2))
+    fig, (left, right) = style.figure(2, 1, figsize=_PAGE_FIGSIZE)
     from matplotlib.lines import Line2D
 
     snr = ("5.0", "10.0", "15.0", "20.0")
@@ -380,7 +384,6 @@ def _fig_c3_m3(out: Path, *, source: str | Path | None = None) -> list[Path]:
         ax.set_xlabel("SNR per sweep (dB)")
         ax.set_title(title)
         style.grid(ax, axis="y")
-    left.set_ylabel("RMS drift error / Cramér-Rao bound")
 
     handles = [Line2D([], [], color=style.SERIES[slot], marker="o", label=label) for _, label, slot in fading]
     solid = {"color": style.INK_2, "linestyle": "-", "marker": "o"}
@@ -388,13 +391,15 @@ def _fig_c3_m3(out: Path, *, source: str | Path | None = None) -> list[Path]:
     handles += [Line2D([], [], label="every echo", **solid),
                 Line2D([], [], label="without outliers", **dashed),
                 Line2D([], [], color=style.INK, linewidth=1.0, label="M3 exit, 1.2")]
-    left.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
+    left.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.31), ncol=3)
     handles = [Line2D([], [], color=style.SERIES[slot], marker=marker, label=est)
                for est, slot, marker in _ESTIMATORS]
     handles += [Line2D([], [], label="no fading", **solid),
                 Line2D([], [], label=r"$\tau_c$ = 0.5 s", **dashed)]
-    right.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
-    fig.subplots_adjust(wspace=0.22)
+    right.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.31), ncol=3)
+    for ax in (left, right):
+        ax.set_ylabel("RMS error / bound")
+    fig.subplots_adjust(hspace=0.8)
     return style.savefig(fig, Path(out) / "c3_m3", formats=("pdf", "png"))
 
 
@@ -478,11 +483,11 @@ def _fig_c3_halo(out: Path, *, source: str | Path | None = None) -> list[Path]:
 #: The reference run of ``route_one`` with the shared-reference oscillator term.
 _BUDGET_TABLE = "data/reference/route_one_credit/route_one_budget.csv"
 #: Budget terms of ``c3_budget``: ``(column, label, colour slot or None for grey, marker)``.
-#: The old oscillator term and total are grey, the shared-reference ones blue.
+#: The independent-reference oscillator term and total are grey, the shared-reference ones blue.
 _BUDGET_TERMS = (
     ("overflight_mps", "overflight", 1, "o"),
     ("doppler_mps", "Doppler", 2, "s"),
-    ("oscillator_mps", "oscillator, old", None, "D"),
+    ("oscillator_mps", "oscillator, independent reference", None, "D"),
     ("oscillator_shared_mps", "oscillator, shared reference", 0, "D"),
     ("ephemeris_mps", "ephemeris", 6, "^"),
     ("range_scale_mps", "range scale", 3, "v"),
@@ -499,73 +504,86 @@ def budget_rows(rows: list[dict[str, str]], faded: bool) -> list[dict[str, str]]
     "c3_budget",
     description=(
         "Route one's drift budget at its six (frequency, group range) cases: the total "
-        "with the old and the shared-reference oscillator term, and every term."
+        "with an independent and a shared reference for the oscillator, and every term."
     ),
     inputs=(_BUDGET_TABLE,),
     status="implemented",
     produced_by="tss study route_one",
 )
 def _fig_c3_budget(out: Path, *, source: str | Path | None = None) -> list[Path]:
-    """Route one's drift budget with and without the shared reference.
+    """Route one's drift budget with a shared and with an independent reference.
 
-    Columns: without fading, and with fading at ``tau_c`` = 0.5 s.  Top: the
-    total with the old oscillator term (no cancellation) beside the total with
-    the shared-reference term.  Bottom: the terms, on a logarithmic axis.  A
-    total is the root sum square of overflight, Doppler, one oscillator term,
-    ephemeris and range scale, so it is not the sum of the markers.  Source:
-    ``route_one_budget.csv``; nothing is computed here.
+    (a) without fading and (b) with fading at ``tau_c`` = 0.5 s: the total with
+    an independent reference for the oscillator (no cancellation) beside the
+    total with a shared one.  (c) the terms, on a logarithmic axis; the
+    overflight term is filled without fading and open with it, and the other
+    terms do not depend on fading.  A total is the root sum square of
+    overflight, Doppler, one oscillator term, ephemeris and range scale, so it
+    is not the sum of the markers.  Source: ``route_one_budget.csv``; nothing is
+    computed here.
     """
     from tss.config import repo_root
     from tss.figures import style
 
     rows = read_table(repo_root() / _BUDGET_TABLE if source is None else source)
     style.use()
-    fig, axes = style.figure(2, 2, figsize=(10.0, 6.8), sharex="col", sharey="row",
-                             gridspec_kw={"height_ratios": [1.0, 1.15]})
+    fig, (clear_ax, faded_ax, terms_ax) = style.figure(3, 1, figsize=_PAGE_FIGSIZE, sharex=True,
+                                                       gridspec_kw={"height_ratios": [1.0, 1.0, 1.5]})
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
 
-    totals = (("total_mps", "old oscillator term", style.INK_MUTED, -0.2),
+    totals = (("total_mps", "independent reference", style.INK_MUTED, -0.2),
               ("total_shared_mps", "shared reference", style.SERIES[0], 0.2))
-    columns = ((False, "no fading", "(a)", "(c)"), (True, r"$\tau_c$ = 0.5 s", "(b)", "(d)"))
     highest = max(float(r["total_mps"]) for r in rows)
-    for k, (faded, title, upper, lower) in enumerate(columns):
+    panels = ((clear_ax, False, "(a) total, no fading"), (faded_ax, True, r"(b) total, $\tau_c$ = 0.5 s"))
+    for ax, faded, title in panels:
         chosen = budget_rows(rows, faded)
-        top, bottom = axes[0][k], axes[1][k]
         for column, _, colour, shift in totals:
             values = [float(r[column]) for r in chosen]
             xs = [i + shift for i in range(len(chosen))]
-            top.bar(xs, values, width=0.38, color=colour, zorder=3)
+            ax.bar(xs, values, width=0.38, color=colour, zorder=3)
             for x, v in zip(xs, values, strict=True):
-                top.text(x, v + 0.012 * highest, f"{v:.1f}", ha="center", va="bottom", fontsize=7.5,
-                         color=style.INK_2, zorder=4)
-        for j, (column, _, slot, marker) in enumerate(_BUDGET_TERMS):
-            colour = style.INK_MUTED if slot is None else style.SERIES[slot]
-            bottom.plot([i + 0.13 * (j - 2.5) for i in range(len(chosen))], [float(r[column]) for r in chosen],
-                        linestyle="none", marker=marker, markersize=6, color=colour, zorder=3)
-        top.set_title(f"{upper} total, {title}")
-        bottom.set_title(f"{lower} terms, {title}")
-        bottom.set_xticks(range(len(chosen)))
-        bottom.set_xticklabels([f"{float(r['f_mhz']):g} MHz\n{float(r['p_group_km']):g} km" for r in chosen],
-                               fontsize=8.5)
-        bottom.set_xlim(-0.55, len(chosen) - 0.45)
-        for ax in (top, bottom):
-            style.grid(ax, axis="y")
-        for i in range(1, len(chosen)):
-            bottom.axvline(i - 0.5, color=style.GRID, linewidth=0.8, zorder=1)
-    axes[0][0].set_ylim(0.0, 1.12 * highest)
-    axes[0][0].set_ylabel("total drift error (m/s)")
-    axes[1][0].set_yscale("log")
-    axes[1][0].set_yticks([0.03, 0.1, 0.3, 1, 3, 10, 30])
-    axes[1][0].set_yticklabels(["0.03", "0.1", "0.3", "1", "3", "10", "30"])
-    axes[1][0].set_ylabel("term (m/s)")
+                ax.text(x, v + 0.015 * highest, f"{v:.1f}", ha="center", va="bottom", fontsize=8.5,
+                        color=style.INK_2, zorder=4)
+        ax.set_title(title)
+        ax.set_ylim(0.0, 1.18 * highest)
+        ax.set_ylabel("total (m/s)")
+        style.grid(ax, axis="y")
     handles = [Patch(color=colour, label=label) for _, label, colour, _ in totals]
-    axes[0][0].legend(handles=handles, loc="upper right")
-    handles = [Line2D([], [], linestyle="none", marker=marker, markersize=6, label=label,
-                      color=style.INK_MUTED if slot is None else style.SERIES[slot])
-               for _, label, slot, marker in _BUDGET_TERMS]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.035), ncol=3)
-    fig.subplots_adjust(wspace=0.08, hspace=0.24)
+    clear_ax.legend(handles=handles, loc="upper right", ncol=2)
+
+    clear = budget_rows(rows, False)
+    faded_rows = budget_rows(rows, True)
+    for j, (column, _, slot, marker) in enumerate(_BUDGET_TERMS):
+        colour = style.INK_MUTED if slot is None else style.SERIES[slot]
+        xs = [i + 0.13 * (j - 2.5) for i in range(len(clear))]
+        terms_ax.plot(xs, [float(r[column]) for r in clear], linestyle="none", marker=marker, markersize=6,
+                      color=colour, zorder=3)
+        if column == "overflight_mps":
+            terms_ax.plot(xs, [float(r[column]) for r in faded_rows], linestyle="none", marker=marker, markersize=6,
+                          color=colour, markerfacecolor=style.SURFACE, markeredgewidth=1.4, zorder=3)
+    terms_ax.set_title("(c) terms")
+    terms_ax.set_yscale("log")
+    terms_ax.set_yticks([0.03, 0.1, 0.3, 1, 3, 10, 30])
+    terms_ax.set_yticklabels(["0.03", "0.1", "0.3", "1", "3", "10", "30"])
+    terms_ax.set_ylabel("term (m/s)")
+    terms_ax.set_xticks(range(len(clear)))
+    terms_ax.set_xticklabels([f"{float(r['f_mhz']):g} MHz\n{float(r['p_group_km']):g} km" for r in clear])
+    terms_ax.set_xlim(-0.55, len(clear) - 0.45)
+    style.grid(terms_ax, axis="y")
+    for i in range(1, len(clear)):
+        terms_ax.axvline(i - 0.5, color=style.GRID, linewidth=0.8, zorder=1)
+
+    def mark(label: str, slot: int | None, marker: str, filled: bool = True) -> Line2D:
+        colour = style.INK_MUTED if slot is None else style.SERIES[slot]
+        return Line2D([], [], linestyle="none", marker=marker, markersize=6, label=label, color=colour,
+                      markerfacecolor=colour if filled else style.SURFACE)
+
+    handles = [mark("overflight, no fading", 1, "o"), mark(r"overflight, $\tau_c$ = 0.5 s", 1, "o", False)]
+    handles += [mark(label, slot, marker) for column, label, slot, marker in _BUDGET_TERMS
+                if column != "overflight_mps"]
+    terms_ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.46, -0.2), ncol=2)
+    fig.subplots_adjust(hspace=0.34)
     return style.savefig(fig, Path(out) / "c3_budget", formats=("pdf", "png"))
 
 
@@ -573,6 +591,9 @@ def _fig_c3_budget(out: Path, *, source: str | Path | None = None) -> list[Path]
 
 #: The reference run of ``route_one_multifreq``.
 _MULTIFREQ_TABLE = "data/reference/route_one_multifreq/route_one_multifreq.csv"
+#: Where the SCI-15 lines are labelled, in per cent enhancement: between the points
+#: at 20 and 40, where both labels are clear of the curves.
+_MULTIFREQ_LABEL_AT = 29.0
 #: The case the Technical Volume tabulates: this many frequencies.
 _MULTIFREQ_N = 3
 
@@ -624,7 +645,8 @@ def _fig_c3_multifreq(out: Path, *, source: str | Path | None = None) -> list[Pa
                     color=colour, markerfacecolor=colour if k == 0 else style.SURFACE, zorder=3)
     for limit, name in ((50.0, "SCI-15 goal"), (100.0, "SCI-15 threshold")):
         ax.axhline(limit, color=style.INK_MUTED, linewidth=0.9, linestyle=":", zorder=2)
-        ax.text(max(ticks), limit + 2.0, name, ha="right", va="bottom", fontsize=8.5, color=style.INK_2)
+        ax.text(_MULTIFREQ_LABEL_AT, limit + 2.0, name, ha="center", va="bottom", fontsize=8.5,
+                color=style.INK_2)
     ax.set_xticks(ticks)
     ax.set_xticklabels([f"{t:g}" for t in ticks])
     ax.set_ylim(0.0, None)

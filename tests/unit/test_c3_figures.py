@@ -116,3 +116,31 @@ def test_a_missing_table_is_reported_not_drawn(name, tmp_path):
     assert regenerate(name, tmp_path / "out", stream=said, source=tmp_path / "absent.csv") == 3
     assert "absent.csv" in said.getvalue()
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("name", ["c3_m3", "c3_budget"])
+def test_the_lettering_is_at_least_8_pt_on_the_page(name, tmp_path, m3_csv, budget_csv, monkeypatch):
+    pytest.importorskip("matplotlib")
+    from matplotlib.text import Text
+
+    from tss.figures import style
+
+    seen = {}
+    save = style.savefig
+
+    def keep(fig, path, formats=("png",)):
+        fig.canvas.draw()
+        box = fig.get_tightbbox()
+        seen["width_in"], seen["height_in"] = box.width, box.height
+        seen["sizes"] = [t.get_fontsize() for t in fig.findobj(Text) if t.get_text() and t.get_visible()]
+        return save(fig, path, formats)
+
+    monkeypatch.setattr(style, "savefig", keep)
+    source = {"c3_m3": m3_csv, "c3_budget": budget_csv}[name]
+    assert regenerate(name, tmp_path, stream=io.StringIO(), source=source) == 0
+    # Placed at the 6.0 in text width, the lettering shrinks by the ratio of the widths.
+    scale = min(1.0, 6.0 / seen["width_in"])
+    assert min(seen["sizes"]) * scale >= 8.0, (seen["width_in"], min(seen["sizes"]))
+    # Scaled to that width it leaves room for a caption on the 9 in text height.
+    assert seen["height_in"] * 6.0 / seen["width_in"] <= 7.4, seen
+
