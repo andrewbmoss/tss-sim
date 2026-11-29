@@ -52,17 +52,18 @@ def _import_srm():
 # ---------------------------------------------------------------------------
 
 
-def test_the_catalogue_is_the_full_rev_g_set():
+def test_the_catalogue_is_the_full_rev_h_set():
     reqs = load_requirements()
     cov = reqs.coverage()
-    assert cov["catalog_revision"] == "G"
+    assert cov["catalog_revision"] == "H"
     # 72 since the 2026-10-20 amendment (WP0 closure) added INS-28 and MIS-11;
     # 75 since the 2026-10-28 amendment (WP3 Phase 5) added INS-29 to INS-31;
-    # 76 since the 2026-11-06 amendment (WP4 Phase 6) added INS-32.
-    assert cov["n_catalog"] == 76
+    # 76 since the 2026-11-06 amendment (WP4 Phase 6) added INS-32;
+    # 78 since Rev H (2026-11-29) added INS-33 and INS-34.
+    assert cov["n_catalog"] == 78
     families = [rid.split("-")[0] for rid in reqs.catalog]
     assert {f: families.count(f) for f in set(families)} == {
-        "SCI": 28, "INS": 33, "MIS": 11, "SW": 4,
+        "SCI": 28, "INS": 35, "MIS": 11, "SW": 4,
     }
 
 
@@ -160,7 +161,7 @@ def test_the_report_lists_every_not_scored_requirement_with_its_reason():
         assert rid in text
         assert entry.category in text
     assert '"not_scored"' in render_json(assessment)
-    assert assessment.flags["coverage"]["n_catalog"] == 76
+    assert assessment.flags["coverage"]["n_catalog"] == 78
 
 
 # ---------------------------------------------------------------------------
