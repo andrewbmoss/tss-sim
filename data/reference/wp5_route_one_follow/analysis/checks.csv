@@ -1,0 +1,8 @@
+check,value
+rows,79950
+cases,792
+trials_per_case_min,100
+trials_per_case_max,100
+max_snr_offset_from_level_db,0.113
+other_echoes,133
+other_echoes_with_a_drift,7

@@ -1,0 +1,42 @@
+{
+  "config": {
+    "draws": 400,
+    "scenes": [
+      "A_free_3MHz_500km_x0_v25",
+      "A_free_5MHz_500km_x0_v25",
+      "A_free_10MHz_500km_x0_v25",
+      "A_free_5MHz_1000km_x0_v25",
+      "E_plasma_5MHz_P500km_v25",
+      "E_plasma_10MHz_P500km_v25"
+    ]
+  },
+  "config_sha256": "f7be04eaeb35e178e75af51902c77915d054cf4aef09c1b5bedc23ecd4e72809",
+  "configuration": "",
+  "created_utc": "2026-11-29T14:21:55+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/wp5-p3-remaining-blocks",
+    "commit": "de1a554d93d432990beff2555ed193bd8b731eb3",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [],
+  "notes": "",
+  "outputs": [
+    "results\\wp5_oscillator_check_follow\\drift.csv",
+    "results\\wp5_oscillator_check_follow\\phase_step.csv",
+    "results\\wp5_oscillator_check_follow\\noise_types.csv",
+    "results\\wp5_oscillator_check_follow\\tolerance.csv",
+    "results\\wp5_oscillator_check_follow\\summary.md"
+  ],
+  "seed": 20261128,
+  "seeds": {},
+  "study": "wp5_oscillator_check",
+  "tiers": {}
+}

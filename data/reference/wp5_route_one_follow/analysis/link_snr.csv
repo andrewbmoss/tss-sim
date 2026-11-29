@@ -1,0 +1,10 @@
+scene_id,snr_db_per_sweep
+A_free_3MHz_500km_x0_v25,25.8176
+A_free_5MHz_500km_x0_v25,30.5977
+A_free_10MHz_500km_x0_v25,35.8447
+A_free_5MHz_1000km_x0_v25,23.7701
+A_plasma_3MHz_mu0.5_x0_v25,30.2609
+A_plasma_5MHz_mu0.5_x0_v25,30.1049
+A_plasma_10MHz_mu0.8_x0_v25,34.2215
+E_plasma_5MHz_P500km_v25,30.5984
+E_plasma_10MHz_P500km_v25,35.8401
