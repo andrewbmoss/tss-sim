@@ -1,0 +1,45 @@
+{
+  "study": "route_one",
+  "status": "implemented",
+  "run_directory": "data\\reference\\route_one_credit",
+  "manifest": "data\\reference\\route_one_credit\\manifest.json",
+  "outputs": [
+    "data\\reference\\route_one_credit\\route_one_overflight_mc.csv",
+    "data\\reference\\route_one_credit\\route_one_budget.csv",
+    "data\\reference\\route_one_credit\\summary.md"
+  ],
+  "metrics": {
+    "f_n_sat_hz": 1500000.0,
+    "n_trials": 1000,
+    "seed": 20261006,
+    "mu_sat_3mhz": 0.8660254037844386,
+    "mu_sat_5mhz": 0.9539392014169457,
+    "mu_sat_10mhz": 0.9886859966642595,
+    "zero_crossing_shift_s_25mps_5mhz_500km": 0.20644459864459522,
+    "total_mps_no_fading_min": 10.396731543895338,
+    "total_mps_no_fading_max": 12.188442854061408,
+    "total_mps_fading_min": 14.467816922431554,
+    "total_mps_fading_max": 33.66866597325734,
+    "oscillator_shared_mps_3mhz": 0.031052875247197454,
+    "oscillator_shared_mps_5mhz": 0.056551941719992165,
+    "oscillator_shared_mps_10mhz": 0.10054995372169809,
+    "total_shared_mps_no_fading_min": 5.067311170666181,
+    "total_shared_mps_no_fading_max": 6.9684362297277085,
+    "total_shared_mps_fading_min": 11.515272210555548,
+    "total_shared_mps_fading_max": 32.14933953753697,
+    "drift_error_mps_no_fading_min": 2.820697979411123,
+    "drift_error_mps_no_fading_max": 7.380945048503463,
+    "drift_error_mps_tau_0p5_max": 58.88294179441953,
+    "kappa_tau_0p5_min": 0.13914405743189065,
+    "kappa_tau_0p5_max": 0.20785141339220548,
+    "halo_km_tau_0p5_5mhz_500km": 2.7612566368822877,
+    "halo_km_tau_0p1_5mhz_500km": 13.806283184411438,
+    "extended_fading_cases": "tau_0p1"
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
