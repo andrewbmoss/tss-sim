@@ -901,3 +901,19 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Open for Andrew: the M3 reading of these numbers; sheets A or B (section 19).
 * The Technical Volume is not edited.
 
+## WP5 M3 package, step one: the budget's oscillator credit (2026-11-29)
+
+* Branch `claude/wp5-m3-budget-credit` from master 2d46df3.
+* `route_one` keeps `oscillator_mps` and `total_mps` (TV `c3r1budget`, no
+  cancellation) and adds `oscillator_shared_mps` and `total_shared_mps`
+  (decision (gg)): the largest simulated shared-reference residual at each
+  frequency, read from `wp5_oscillator_check_follow/drift.csv` (0.031, 0.057 and
+  0.101 m/s at 3, 5 and 10 MHz) and listed in the manifest's inputs.  It assumes
+  one reference for the sample clock and both chains (Rev H item, decision (hh)).
+* Reference run `data/reference/route_one_credit` (`--strict`, bd1c929): the TV
+  totals reproduce; shared totals 5.1-7.0 m/s without fading, 11.5-32.1 m/s at
+  0.5 s.
+* Figures `c3_m3` and `c3_halo` (`tss figure <name>`, PDF and PNG), from
+  `wp5_route_one_follow/analysis`; not yet copied to the Dissertation.
+* The Technical Volume is not edited.
+
