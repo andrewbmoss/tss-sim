@@ -849,6 +849,7 @@ from tss.studies import (  # noqa: E402,F401
     min_frequency,
     reference_echo,
     route_one,
+    route_one_multifreq,
     route_one_tilt_map,
     route_two,
     route_two_network,
