@@ -50,6 +50,26 @@ the floor Requirements Rev G sizes the Doppler mode at, twice the plasma
 frequency at the spacecraft, where ``mu_sat`` is 0.87.  The magnetic field is
 neglected, as it is everywhere the analytic tier is used.
 
+The oscillator, with and without the shared reference
+-----------------------------------------------------
+``oscillator_mps`` and ``total_mps`` are the figures of TV Table c3r1budget:
+``c sigma_y / 2 mu_sat`` at the INS-26 threshold, which is the error with no
+cancellation between the transmitted chirp and the de-chirp reference (the
+independent-reference control of :file:`scripts/wp5_oscillator_check.py` comes
+out at that size).  Beside them (decision (gg), 2026-11-28)
+``oscillator_shared_mps`` and ``total_shared_mps`` take the residual left when
+both are derived from one oscillator: for each frequency the largest simulated
+RMS drift error among the three estimators, over every shared-reference scene at
+the threshold, in ``data/reference/wp5_oscillator_check_follow/drift.csv``
+(:func:`shared_oscillator_residuals`), which the run records as an input.  The
+root sum square is otherwise the same.  The residual was measured at 3 and
+10 MHz at 500 km only (at 5 MHz, 500 and 1000 km agree), mostly in free space
+(``mu_sat`` 1; it is not rescaled to the budget's ``mu_sat``), and at a threshold
+of 5.8e-8, 0.4 per cent above :data:`INS26_THRESHOLD`.  The credit assumes that
+the sample clock and both chains share one reference (a Requirements Rev H item,
+decision (hh)); the simulation verifies the cancellation as modelled, not the
+hardware.
+
 What is assumed and not shown
 -----------------------------
 The facet is an ideal uniformly illuminated strip, so its pattern is a sinc.
@@ -78,12 +98,15 @@ their seeds and case codes, so their numbers are unchanged.
 
 from __future__ import annotations
 
+import csv
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from tss.config import repo_root
 from tss.constants import C_LIGHT, doppler_range_bias
 from tss.l1_propagation.doppler import (
     doppler_shift_hz,
@@ -118,6 +141,8 @@ __all__ = [
     "doppler_precision_mps",
     "oscillator_term_mps",
     "ephemeris_term_mps",
+    "oscillator_check_csv",
+    "shared_oscillator_residuals",
     "BudgetRow",
     "route_one_budget",
     "range_bias_table_m",
@@ -365,6 +390,30 @@ def ephemeris_term_mps(
     return float(np.hypot(float(sigma_velocity_mps), from_position))
 
 
+def oscillator_check_csv() -> Path:
+    """The pinned oscillator check the shared-reference term is read from."""
+    return repo_root() / "data" / "reference" / "wp5_oscillator_check_follow" / "drift.csv"
+
+
+def shared_oscillator_residuals(
+    path: str | Path, f_mhz: tuple[float, ...] = (3.0, 5.0, 10.0)
+) -> dict[float, float]:
+    """The shared-reference oscillator residual by frequency, m/s.
+
+    The largest ``simulated_rms_mps`` of the rows at the INS-26 threshold with a
+    shared reference, over estimators and scenes (see the module docstring).
+    """
+    with open(path, newline="", encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["oscillator"] == "threshold" and r["reference"] == "shared"]
+    out = {}
+    for f in f_mhz:
+        values = [float(r["simulated_rms_mps"]) for r in rows if float(r["f_mhz"]) == float(f)]
+        if not values or not all(math.isfinite(v) for v in values):
+            raise ValueError(f"{path} has no shared-reference threshold residual at {f:g} MHz")
+        out[float(f)] = max(values)
+    return out
+
+
 @dataclass(frozen=True)
 class BudgetRow:
     """One row of the route-one drift error budget.  Velocities in m/s."""
@@ -380,6 +429,10 @@ class BudgetRow:
     ephemeris_mps: float
     range_scale_mps: float
     total_mps: float
+    #: The oscillator term with one reference shared by both chains, and the
+    #: total with it in place of ``oscillator_mps``; NaN when not given.
+    oscillator_shared_mps: float = math.nan
+    total_shared_mps: float = math.nan
 
 
 def route_one_budget(
@@ -395,11 +448,14 @@ def route_one_budget(
     n_trials: int = 400,
     seed: int = 0,
     v_s_mps: float = PLATFORM_SPEED_MPS,
+    oscillator_shared_mps: float | None = None,
 ) -> BudgetRow:
     """Evaluate the six-term budget for one frequency and apparent range.
 
     The range-and-Doppler coupling of the sixth term enters only through the
-    range scale and is not carried separately.
+    range scale and is not carried separately.  With ``oscillator_shared_mps``
+    the total is also formed with it in the oscillator term's place
+    (:func:`shared_oscillator_residuals`).
     """
     mu = float(mu_sat(f_hz, f_n_sat_hz))
     width = float(envelope_width_s(f_hz, p_group_m, facet_m, v_s_mps))
@@ -412,6 +468,8 @@ def route_one_budget(
     eph = ephemeris_term_mps(p_group_m, mu, v_s_mps=v_s_mps)
     scale = float(range_scale_fraction) * float(drift_for_range_scale_mps)
     total = float(np.sqrt(overflight**2 + doppler**2 + osc**2 + eph**2 + scale**2))
+    shared = math.nan if oscillator_shared_mps is None else float(oscillator_shared_mps)
+    total_shared = float(np.sqrt(overflight**2 + doppler**2 + shared**2 + eph**2 + scale**2))
     return BudgetRow(
         f_hz=float(f_hz),
         p_group_m=float(p_group_m),
@@ -424,6 +482,8 @@ def route_one_budget(
         ephemeris_mps=eph,
         range_scale_mps=scale,
         total_mps=total,
+        oscillator_shared_mps=shared,
+        total_shared_mps=total_shared,
     )
 
 
@@ -532,23 +592,28 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         header="facet_km,fading_case,width_s,sigma_t0_s,drift_error_mps,kappa",
     )
 
+    check = Path(opts.get("oscillator_check", oscillator_check_csv()))
+    residual = shared_oscillator_residuals(check, tuple(dict.fromkeys(f for f, _ in BUDGET_CASES)))
+    manifest.add_input(check, role="shared-reference oscillator residual (wp5_oscillator_check)")
+
     budget_rows = []
     for i, (f_mhz, p_km) in enumerate(BUDGET_CASES):
         for j, tau in enumerate((None, 0.5)):
             row = route_one_budget(
                 f_mhz * 1e6, p_km * 1e3, fading_tau_s=tau, f_n_sat_hz=f_n_sat,
-                n_trials=n_trials, seed=seed + 1000 + 10 * i + j,
+                n_trials=n_trials, seed=seed + 1000 + 10 * i + j, oscillator_shared_mps=residual[f_mhz],
             )
             budget_rows.append(
                 (f_mhz, p_km, j, row.mu_sat, row.width_s, row.sigma_t0_s, row.overflight_mps,
                  row.doppler_mps, row.oscillator_mps, row.ephemeris_mps, row.range_scale_mps,
-                 row.total_mps)
+                 row.total_mps, row.oscillator_shared_mps, row.total_shared_mps)
             )
     budget_path = out_dir / "route_one_budget.csv"
     np.savetxt(
         budget_path, np.array(budget_rows), delimiter=",", comments="",
         header=("f_mhz,p_group_km,fading,mu_sat,width_s,sigma_t0_s,overflight_mps,doppler_mps,"
-                "oscillator_mps,ephemeris_mps,range_scale_mps,total_mps"),
+                "oscillator_mps,ephemeris_mps,range_scale_mps,total_mps,"
+                "oscillator_shared_mps,total_shared_mps"),
     )
 
     b = np.array(budget_rows)
@@ -566,6 +631,13 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         "total_mps_no_fading_max": float(clear[:, 11].max()),
         "total_mps_fading_min": float(faded[:, 11].min()),
         "total_mps_fading_max": float(faded[:, 11].max()),
+        "oscillator_shared_mps_3mhz": residual[3.0],
+        "oscillator_shared_mps_5mhz": residual[5.0],
+        "oscillator_shared_mps_10mhz": residual[10.0],
+        "total_shared_mps_no_fading_min": float(clear[:, 13].min()),
+        "total_shared_mps_no_fading_max": float(clear[:, 13].max()),
+        "total_shared_mps_fading_min": float(faded[:, 13].min()),
+        "total_shared_mps_fading_max": float(faded[:, 13].max()),
         "drift_error_mps_no_fading_min": float(mc[mc[:, 1] == 0][:, 4].min()),
         "drift_error_mps_no_fading_max": float(mc[mc[:, 1] == 0][:, 4].max()),
         "drift_error_mps_tau_0p5_max": float(mc[mc[:, 1] == 2][:, 4].max()),
@@ -588,6 +660,14 @@ For a 2 km facet at 10 dB per sweep and 45 Hz the total drift error is
 {metrics["total_mps_fading_min"]:.1f} to {metrics["total_mps_fading_max"]:.1f} m/s with fading at a correlation time of
 0.5 s, over 3 to 10 MHz and 500 to 1000 km.  The oscillator allocation of
 INS-26 dominates the first figure and the overflight time dominates the second.
+
+Those totals take the oscillator with no cancellation.  With the shared-reference
+term, {metrics["oscillator_shared_mps_3mhz"]:.3f}, {metrics["oscillator_shared_mps_5mhz"]:.3f} and {metrics["oscillator_shared_mps_10mhz"]:.3f} m/s at 3, 5 and
+10 MHz (measured, wp5_oscillator_check), the total is
+{metrics["total_shared_mps_no_fading_min"]:.1f} to {metrics["total_shared_mps_no_fading_max"]:.1f} m/s without fading and
+{metrics["total_shared_mps_fading_min"]:.1f} to {metrics["total_shared_mps_fading_max"]:.1f} m/s with it.  The shared term assumes that the
+sample clock and both chains share one reference (a Requirements Rev H item,
+decision (hh)).
 
 A fading case at 0.1 s is not run: read as the spacecraft's motion past random
 scatter it is a patch about {metrics["halo_km_tau_0p1_5mhz_500km"]:.0f} km long at 5 MHz and 500 km, an

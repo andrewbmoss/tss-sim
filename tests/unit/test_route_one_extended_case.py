@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from tss.l2_instrument.fading import halo_extent_m
+from tss.provenance import Manifest
 from tss.studies import route_one as r1
 
 
@@ -24,10 +25,8 @@ def test_the_moved_case_is_wider_than_a_compact_facet():
 
 
 def test_mc_table_has_only_the_compact_cases(tmp_path):
-    class _Manifest:
-        outputs: list = []
-
-    result = r1.run(tmp_path, config={"route_one": {"n_trials": 8, "seed": 1}}, manifest=_Manifest())
+    result = r1.run(tmp_path, config={"route_one": {"n_trials": 8, "seed": 1}},
+                    manifest=Manifest(study="route_one"))
     mc = np.loadtxt(tmp_path / "route_one_overflight_mc.csv", delimiter=",", skiprows=1)
     assert set(mc[:, 1].tolist()) == {0.0, 2.0}
     assert mc.shape == (2 * len(r1.FACETS_KM), 6)

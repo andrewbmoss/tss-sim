@@ -26,14 +26,15 @@ Asking for an implemented figure whose input is not on disk returns 3 and names
 the file and the study that writes it.  Neither draws anything, which is the
 point: a figure drawn from data that is not there would be a figure of nothing.
 
-The two implemented figures both read files this package writes itself, so
-their data shape is fixed by :mod:`tss.verify.report` and
-:mod:`tss.l5_assessment.report` rather than guessed at.  The rest wait on the
-studies that produce their inputs.
+The implemented figures read files this package writes itself, so their data
+shape is fixed by the code that writes them (:mod:`tss.verify.report`,
+:mod:`tss.l5_assessment.report`, ``scripts/wp5_route_one_tables.py``) rather
+than guessed at.  The rest wait on the studies that produce their inputs.
 """
 
 from __future__ import annotations
 
+import csv
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -47,6 +48,8 @@ __all__ = [
     "available_figures",
     "default_figure_dir",
     "results_dir",
+    "read_table",
+    "m3_points",
 ]
 
 
@@ -275,6 +278,295 @@ def _fig_requirements_scorecard(out: Path, *, configuration: str | None = None) 
         "the requirement was met.  Source: " + str(path.name),
     )
     return style.savefig(fig, Path(out) / f"requirements_{payload['configuration']}")
+
+
+# -- route one at signal level (WP5, M3) ---------------------------------------
+
+#: The tables of ``scripts/wp5_route_one_tables.py`` for the study with the
+#: following gate (``wp5_route_one``).
+_ROUTE_ONE_TABLES = "data/reference/wp5_route_one_follow/analysis"
+#: Estimators in fixed colour slots, so that a colour means the same in both figures.
+_ESTIMATORS = (("pinned", 0, "o"), ("joint", 1, "s"), ("joint_fading", 2, "D"))
+#: Points of ``c3_m3`` need this many formed echoes.
+_M3_MIN_FORMED = 20
+
+
+def read_table(path: str | Path) -> list[dict[str, str]]:
+    """The rows of a CSV table; ``FileNotFoundError`` naming it when absent."""
+    if not Path(path).exists():
+        raise FileNotFoundError(str(path))
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _route_one_table(name: str, source: str | Path | None) -> list[dict[str, str]]:
+    from tss.config import repo_root
+
+    return read_table(repo_root() / _ROUTE_ONE_TABLES / name if source is None else source)
+
+
+def m3_points(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The rows of ``m3.csv`` that ``c3_m3`` plots: not 0 dB, at least 20 formed echoes."""
+    return [r for r in rows
+            if r["level_db"] != "0.0"
+            and float(r["formed_pct"]) * float(r["echoes"]) / 100.0 >= _M3_MIN_FORMED - 1e-6]
+
+
+@register_figure(
+    "c3_m3",
+    description=(
+        "Route one at signal level against the M3 exit: RMS drift error over the "
+        "Cramer-Rao bound against SNR per sweep, by fading and by estimator."
+    ),
+    inputs=(f"{_ROUTE_ONE_TABLES}/m3.csv",),
+    status="implemented",
+    produced_by="scripts/wp5_route_one_tables.py on the wp5_route_one study",
+)
+def _fig_c3_m3(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """RMS drift error over the matching Cramer-Rao bound against SNR per sweep.
+
+    (a) ``joint_fading``, one colour per fading case: solid over every formed
+    echo, dashed without the errors beyond three bounds.  (b) The three
+    estimators without fading (solid) and at ``tau_c`` = 0.5 s (dashed), on a
+    logarithmic axis.  At the link-budget SNR, which is not joined to the lines,
+    a filled marker stands for the solid line and an open one for the dashed.
+    The line at 1.2 is the M3 exit.  The bound is the
+    Rayleigh-fading one under fading.  The link-budget SNR is plotted apart, at
+    the right.  The 0 dB level and any point formed from fewer than 20 echoes
+    are left out.  Source: ``m3.csv``; nothing is computed here beyond that
+    selection.
+    """
+    from tss.figures import style
+
+    points = m3_points(_route_one_table("m3.csv", source))
+    style.use()
+    fig, (left, right) = style.figure(1, 2, figsize=(10.0, 4.2))
+    from matplotlib.lines import Line2D
+
+    snr = ("5.0", "10.0", "15.0", "20.0")
+    link_x = 26.0
+
+    def draw(ax: Any, rows: list[dict[str, str]], column: str, colour: str, line: str, marker: str) -> None:
+        at = {r["level_db"]: float(r[column]) for r in rows}
+        xs = [float(s) for s in snr if s in at]
+        if xs:
+            ax.plot(xs, [at[s] for s in snr if s in at], linestyle=line, color=colour, marker=marker, zorder=3)
+        if "link" in at:
+            filled = colour if line == "-" else style.SURFACE
+            ax.plot([link_x], [at["link"]], linestyle="none", marker=marker, color=colour,
+                    markerfacecolor=filled, zorder=3)
+
+    fading = (("none", "no fading", 3), ("0.1", r"$\tau_c$ = 0.1 s", 4), ("0.5", r"$\tau_c$ = 0.5 s", 6),
+              ("1.0", r"$\tau_c$ = 1 s", 7))
+    for tau, _, slot in fading:
+        rows = [r for r in points if r["estimator"] == "joint_fading" and r["tau_c_s"] == tau]
+        draw(left, rows, "rms_over_bound", style.SERIES[slot], "-", "o")
+        draw(left, rows, "rms_over_bound_inliers", style.SERIES[slot], "--", "o")
+    for est, slot, marker in _ESTIMATORS:
+        for tau, line in (("none", "-"), ("0.5", "--")):
+            rows = [r for r in points if r["estimator"] == est and r["tau_c_s"] == tau]
+            draw(right, rows, "rms_over_bound", style.SERIES[slot], line, marker)
+    right.set_yscale("log")
+    right.set_yticks([1, 2, 5, 10])
+    right.set_yticklabels(["1", "2", "5", "10"])
+
+    for ax, title in ((left, "(a) joint_fading"), (right, "(b) estimators")):
+        ax.axhline(1.2, color=style.INK, linewidth=1.0, zorder=2)
+        ax.axhline(1.0, color=style.INK_MUTED, linewidth=0.7, linestyle=":", zorder=2)
+        ax.axvline(23.0, color=style.GRID, linewidth=1.0, zorder=1)
+        ax.set_xticks([5, 10, 15, 20, link_x])
+        ax.set_xticklabels(["5", "10", "15", "20", "link\nbudget"])
+        ax.set_xlim(3.5, 28.0)
+        ax.set_xlabel("SNR per sweep (dB)")
+        ax.set_title(title)
+        style.grid(ax, axis="y")
+    left.set_ylabel("RMS drift error / Cramér-Rao bound")
+
+    handles = [Line2D([], [], color=style.SERIES[slot], marker="o", label=label) for _, label, slot in fading]
+    solid = {"color": style.INK_2, "linestyle": "-", "marker": "o"}
+    dashed = {"color": style.INK_2, "linestyle": "--", "marker": "o", "markerfacecolor": style.SURFACE}
+    handles += [Line2D([], [], label="every echo", **solid),
+                Line2D([], [], label="without outliers", **dashed),
+                Line2D([], [], color=style.INK, linewidth=1.0, label="M3 exit, 1.2")]
+    left.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
+    handles = [Line2D([], [], color=style.SERIES[slot], marker=marker, label=est)
+               for est, slot, marker in _ESTIMATORS]
+    handles += [Line2D([], [], label="no fading", **solid),
+                Line2D([], [], label=r"$\tau_c$ = 0.5 s", **dashed)]
+    right.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
+    fig.subplots_adjust(wspace=0.22)
+    return style.savefig(fig, Path(out) / "c3_m3", formats=("pdf", "png"))
+
+
+#: Halo cases of ``c3_halo`` in plotting order: ``(halo, halo_ratio, label)``.
+_HALO_CASES = (("none", "nan", "none"), ("K10", "2.0", "K = 10\n2 lengths"), ("K10", "4.0", "K = 10\n4 lengths"),
+               ("K3", "2.0", "K = 3\n2 lengths"), ("K3", "4.0", "K = 3\n4 lengths"),
+               ("K0", "2.0", "K = 0, no facet\n2 lengths"))
+
+
+@register_figure(
+    "c3_halo",
+    description=(
+        "Route one with a diffuse halo around the facet: median drift error and "
+        "the share of draws forming a drift, by halo strength and length."
+    ),
+    inputs=(f"{_ROUTE_ONE_TABLES}/halo.csv",),
+    status="implemented",
+    produced_by="scripts/wp5_route_one_tables.py on the wp5_route_one study",
+)
+def _fig_c3_halo(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Drift error and availability against the halo around the facet.
+
+    (a) Median absolute drift error over the draws that formed one, for the three
+    estimators, at 10 dB (filled) and 20 dB (open) per sweep; the dotted line is
+    the true drift, 25 m/s.  (b) The share of the draws that formed a drift, the
+    same for all three estimators.  ``K`` is the facet's power over the halo's at
+    overflight, and the lengths are the halo's in facet lengths; ``K = 0`` is the
+    halo with no facet.  Source: ``halo.csv``.
+    """
+    from tss.figures import style
+
+    rows = _route_one_table("halo.csv", source)
+    at = {(r["level_db"], r["halo"], r["halo_ratio"], r["estimator"]): r for r in rows}
+    style.use()
+    fig, (top, bottom) = style.figure(2, 1, figsize=(7.4, 6.0), sharex=True,
+                                      gridspec_kw={"height_ratios": [2.2, 1.0]})
+    from matplotlib.lines import Line2D
+
+    xs = range(len(_HALO_CASES))
+    for k, (est, slot, marker) in enumerate(_ESTIMATORS):
+        for level, filled in (("10.0", True), ("20.0", False)):
+            got = [(x + 0.18 * (k - 1), at.get((level, halo, ratio, est)))
+                   for x, (halo, ratio, _) in zip(xs, _HALO_CASES, strict=True)]
+            got = [(x, float(r["median_abs_err_mps"])) for x, r in got if r is not None]
+            top.plot([x for x, _ in got], [v for _, v in got], linestyle="none", marker=marker, markersize=7,
+                     color=style.SERIES[slot], markerfacecolor=style.SERIES[slot] if filled else style.SURFACE,
+                     markeredgewidth=1.5, zorder=3)
+    top.axhline(25.0, color=style.INK_MUTED, linewidth=0.9, linestyle=":", zorder=2)
+    top.set_yscale("log")
+    top.set_ylabel("median |drift error| (m/s)")
+    top.set_title("(a) drift error")
+    handles = [Line2D([], [], color=style.SERIES[slot], marker=marker, linestyle="none", label=est)
+               for est, slot, marker in _ESTIMATORS]
+    handles += [Line2D([], [], color=style.INK_2, marker="o", linestyle="none", label="10 dB"),
+                Line2D([], [], color=style.INK_2, marker="o", linestyle="none", markerfacecolor=style.SURFACE,
+                       label="20 dB"),
+                Line2D([], [], color=style.INK_MUTED, linestyle=":", label="true drift, 25 m/s")]
+    top.legend(handles=handles, loc="lower right", ncol=2)
+
+    for level, slot, line, filled in (("10.0", 6, "-", True), ("20.0", 6, "--", False)):
+        got = [(x, at.get((level, halo, ratio, "pinned")))
+               for x, (halo, ratio, _) in zip(xs, _HALO_CASES, strict=True)]
+        got = [(x, 100.0 * float(r["formed"]) / float(r["n"])) for x, r in got if r is not None]
+        bottom.plot([x for x, _ in got], [v for _, v in got], linestyle=line, marker="o", color=style.SERIES[slot],
+                    markerfacecolor=style.SERIES[slot] if filled else style.SURFACE,
+                    label=f"{float(level):g} dB", zorder=3)
+    bottom.set_ylim(0.0, 108.0)
+    bottom.set_ylabel("draws forming\na drift (%)")
+    bottom.set_title("(b) availability")
+    bottom.legend(loc="lower right", ncol=2)
+    bottom.set_xticks(list(xs))
+    bottom.set_xticklabels([label for _, _, label in _HALO_CASES])
+    bottom.set_xlim(-0.5, len(_HALO_CASES) - 0.5)
+    for ax in (top, bottom):
+        style.grid(ax, axis="y")
+    return style.savefig(fig, Path(out) / "c3_halo", formats=("pdf", "png"))
+
+
+# -- route one's drift budget (WP5, M3) ----------------------------------------
+
+#: The reference run of ``route_one`` with the shared-reference oscillator term.
+_BUDGET_TABLE = "data/reference/route_one_credit/route_one_budget.csv"
+#: Budget terms of ``c3_budget``: ``(column, label, colour slot or None for grey, marker)``.
+#: The old oscillator term and total are grey, the shared-reference ones blue.
+_BUDGET_TERMS = (
+    ("overflight_mps", "overflight", 1, "o"),
+    ("doppler_mps", "Doppler", 2, "s"),
+    ("oscillator_mps", "oscillator, old", None, "D"),
+    ("oscillator_shared_mps", "oscillator, shared reference", 0, "D"),
+    ("ephemeris_mps", "ephemeris", 6, "^"),
+    ("range_scale_mps", "range scale", 3, "v"),
+)
+
+
+def budget_rows(rows: list[dict[str, str]], faded: bool) -> list[dict[str, str]]:
+    """The rows of ``route_one_budget.csv`` with or without fading, by frequency and group range."""
+    chosen = [r for r in rows if bool(float(r["fading"])) is faded]
+    return sorted(chosen, key=lambda r: (float(r["f_mhz"]), float(r["p_group_km"])))
+
+
+@register_figure(
+    "c3_budget",
+    description=(
+        "Route one's drift budget at its six (frequency, group range) cases: the total "
+        "with the old and the shared-reference oscillator term, and every term."
+    ),
+    inputs=(_BUDGET_TABLE,),
+    status="implemented",
+    produced_by="tss study route_one",
+)
+def _fig_c3_budget(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Route one's drift budget with and without the shared reference.
+
+    Columns: without fading, and with fading at ``tau_c`` = 0.5 s.  Top: the
+    total with the old oscillator term (no cancellation) beside the total with
+    the shared-reference term.  Bottom: the terms, on a logarithmic axis.  A
+    total is the root sum square of overflight, Doppler, one oscillator term,
+    ephemeris and range scale, so it is not the sum of the markers.  Source:
+    ``route_one_budget.csv``; nothing is computed here.
+    """
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _BUDGET_TABLE if source is None else source)
+    style.use()
+    fig, axes = style.figure(2, 2, figsize=(10.0, 6.8), sharex="col", sharey="row",
+                             gridspec_kw={"height_ratios": [1.0, 1.15]})
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    totals = (("total_mps", "old oscillator term", style.INK_MUTED, -0.2),
+              ("total_shared_mps", "shared reference", style.SERIES[0], 0.2))
+    columns = ((False, "no fading", "(a)", "(c)"), (True, r"$\tau_c$ = 0.5 s", "(b)", "(d)"))
+    highest = max(float(r["total_mps"]) for r in rows)
+    for k, (faded, title, upper, lower) in enumerate(columns):
+        chosen = budget_rows(rows, faded)
+        top, bottom = axes[0][k], axes[1][k]
+        for column, _, colour, shift in totals:
+            values = [float(r[column]) for r in chosen]
+            xs = [i + shift for i in range(len(chosen))]
+            top.bar(xs, values, width=0.38, color=colour, zorder=3)
+            for x, v in zip(xs, values, strict=True):
+                top.text(x, v + 0.012 * highest, f"{v:.1f}", ha="center", va="bottom", fontsize=7.5,
+                         color=style.INK_2, zorder=4)
+        for j, (column, _, slot, marker) in enumerate(_BUDGET_TERMS):
+            colour = style.INK_MUTED if slot is None else style.SERIES[slot]
+            bottom.plot([i + 0.13 * (j - 2.5) for i in range(len(chosen))], [float(r[column]) for r in chosen],
+                        linestyle="none", marker=marker, markersize=6, color=colour, zorder=3)
+        top.set_title(f"{upper} total, {title}")
+        bottom.set_title(f"{lower} terms, {title}")
+        bottom.set_xticks(range(len(chosen)))
+        bottom.set_xticklabels([f"{float(r['f_mhz']):g} MHz\n{float(r['p_group_km']):g} km" for r in chosen],
+                               fontsize=8.5)
+        bottom.set_xlim(-0.55, len(chosen) - 0.45)
+        for ax in (top, bottom):
+            style.grid(ax, axis="y")
+        for i in range(1, len(chosen)):
+            bottom.axvline(i - 0.5, color=style.GRID, linewidth=0.8, zorder=1)
+    axes[0][0].set_ylim(0.0, 1.12 * highest)
+    axes[0][0].set_ylabel("total drift error (m/s)")
+    axes[1][0].set_yscale("log")
+    axes[1][0].set_yticks([0.03, 0.1, 0.3, 1, 3, 10, 30])
+    axes[1][0].set_yticklabels(["0.03", "0.1", "0.3", "1", "3", "10", "30"])
+    axes[1][0].set_ylabel("term (m/s)")
+    handles = [Patch(color=colour, label=label) for _, label, colour, _ in totals]
+    axes[0][0].legend(handles=handles, loc="upper right")
+    handles = [Line2D([], [], linestyle="none", marker=marker, markersize=6, label=label,
+                      color=style.INK_MUTED if slot is None else style.SERIES[slot])
+               for _, label, slot, marker in _BUDGET_TERMS]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.035), ncol=3)
+    fig.subplots_adjust(wspace=0.08, hspace=0.24)
+    return style.savefig(fig, Path(out) / "c3_budget", formats=("pdf", "png"))
 
 
 def _load_json(path: Path) -> dict[str, Any]:
