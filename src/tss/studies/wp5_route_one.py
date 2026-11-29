@@ -746,7 +746,7 @@ def _report(rows: list[dict[str, Any]], summary: list[dict[str, Any]], s: Settin
         for r in mc:
             if r["group"] == "E_budget" and r["level_db"] == 10.0 and r["tau_c_s"] in ("none", 0.5):
                 f = 5.0 if "5MHz" in r["scene_id"] and "10MHz" not in r["scene_id"] else 10.0
-                total = EXPECTED["budget_total_mps"][(f, 500.0)][0 if r["tau_c_s"] == "none" else 1]
+                total = EXPECTED["budget_total_shared_mps"][(f, 500.0)][0 if r["tau_c_s"] == "none" else 1]
                 budget.append({**r, "budget_mps": total})
         if budget:
             lines += ["", "## The budget points at 10 dB beside TV Table c3r1budget", "",
@@ -755,7 +755,7 @@ def _report(rows: list[dict[str, Any]], summary: list[dict[str, Any]], s: Settin
             lines += _table(budget, [("scene", "scene_id", ""), ("tau_c s", "tau_c_s", "g"),
                                      ("estimator", "estimator", ""), ("formed", "formed", "d"),
                                      ("n", "n", "d"), ("RMS m/s", "rms_mps", ".2f"),
-                                     ("TV budget total m/s", "budget_mps", ".1f")])
+                                     ("TV budget total, shared reference, m/s", "budget_mps", ".1f")])
         lines += ["", "## Drift-mode SNR per sweep at the link budget (TV assumption 1)", "",
                   "| scene | SNR per sweep, dB (median) |", "|---|---|"]
         for sid in dict.fromkeys(r["scene_id"] for r in mc):

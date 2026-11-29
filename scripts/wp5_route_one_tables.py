@@ -4,7 +4,11 @@
     python scripts/wp5_route_one_tables.py OUT_DIR [--reference DIR] [--budget CSV]
 
 Reads ``data/reference/wp5_route_one`` (the echo and summary files) and, for the
-budget comparison, ``wp5_campaign_budget.csv`` of ``data/reference/wp5_baseline``.
+budget comparison, ``route_one_budget.csv`` of ``data/reference/route_one_credit``,
+whose shared-reference total it compares against.  The committed analyses of
+``wp5_route_one`` and ``wp5_route_one_follow`` were made against the total with no
+cancellation; ``--budget data/reference/wp5_baseline/wp5_campaign_budget.csv``
+makes them again.
 Nothing is simulated.  Writes one CSV per table and ``tables.md``.  The committed
 copy is ``data/reference/wp5_route_one/analysis``; the test suite checks that the
 script still makes it.  A few seconds.
@@ -30,10 +34,12 @@ drift was formed; errors are over formed echoes.
                 and the counts of scenes within 1.2 bounds take only scenes with at
                 least 20 drifts formed (``scenes_ranged``).  The bound has no
                 oscillator term.
-``budget``      The two budget points at 10 dB against TV Table c3r1budget (the
-                parameter-level reproduction in ``wp5_baseline``): its total, and
-                its overflight and Doppler terms alone (no oscillator, ephemeris
-                or range scale).
+``budget``      The two budget points at 10 dB against TV Table c3r1budget: its
+                total, and its overflight and Doppler terms alone (no oscillator,
+                ephemeris or range scale).  From a budget with shared-reference
+                totals the columns of the total, the oscillator term and the
+                ratio carry ``_shared`` and hold those; from an older one they
+                hold the figures with no cancellation.
 ``oscillator``  RMS and robust spread with the oscillator at the INS-26 threshold
                 over the same at the goal, per scene (independent noise draws).
 ``halo``        Drift error by halo strength and length.
@@ -202,20 +208,23 @@ def m3(pooled_table: Table) -> Table:
 
 def budget(summary: Rows, baseline: Rows) -> Table:
     out = []
+    suffix = "_shared" if "total_shared_mps" in baseline[0] else ""
+    range_key = "p_km" if "p_km" in baseline[0] else "p_group_km"
     for f_mhz, scene in ((5.0, "E_plasma_5MHz_P500km_v25"), (10.0, "E_plasma_10MHz_P500km_v25")):
         for fading, tau in ((0, "none"), (1, "0.5")):
-            (b,) = [r for r in baseline if float(r["f_mhz"]) == f_mhz and float(r["p_km"]) == 500.0
-                    and int(r["fading"]) == fading]
-            total = float(b["total_mps"])
+            (b,) = [r for r in baseline if float(r["f_mhz"]) == f_mhz and float(r[range_key]) == 500.0
+                    and int(float(r["fading"])) == fading]
+            total = float(b[f"total{suffix}_mps"])
             simple = math.hypot(float(b["overflight_mps"]), float(b["doppler_mps"]))
             for est in ESTIMATORS:
                 (s,) = [r for r in summary if r["block"] == "monte_carlo" and r["scene_id"] == scene
                         and r["level_db"] == "10.0" and _tau(r) == tau and r["estimator"] == est]
                 rms = float(s["rms_mps"])
                 out.append({"f_mhz": f_mhz, "p_km": 500, "tau_c_s": tau, "estimator": est, "formed": int(s["formed"]),
-                            "n": int(s["n"]), "rms_mps": rms, "tv_total_mps": total,
-                            "tv_oscillator_mps": float(b["oscillator_mps"]), "tv_overflight_doppler_mps": simple,
-                            "rms_over_tv_total": rms / total, "rms_over_tv_overflight_doppler": rms / simple})
+                            "n": int(s["n"]), "rms_mps": rms, f"tv_total{suffix}_mps": total,
+                            f"tv_oscillator{suffix}_mps": float(b[f"oscillator{suffix}_mps"]),
+                            "tv_overflight_doppler_mps": simple, f"rms_over_tv_total{suffix}": rms / total,
+                            "rms_over_tv_overflight_doppler": rms / simple})
     return out
 
 
@@ -377,7 +386,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("out", type=Path)
     ap.add_argument("--reference", type=Path, default=ROOT / "data" / "reference" / "wp5_route_one")
     ap.add_argument("--budget", type=Path,
-                    default=ROOT / "data" / "reference" / "wp5_baseline" / "wp5_campaign_budget.csv")
+                    default=ROOT / "data" / "reference" / "route_one_credit" / "route_one_budget.csv")
     a = ap.parse_args(argv)
     echoes = _read(a.reference / "wp5_route_one_echoes.csv.gz")
     summary = _read(a.reference / "wp5_route_one_summary.csv")

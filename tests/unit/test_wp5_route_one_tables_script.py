@@ -85,7 +85,8 @@ def test_the_m3_table_scores_the_fading_fit_and_lists_the_others_beside_it(scrip
 @pytest.fixture(scope="module")
 def regenerated(script, tmp_path_factory):
     out = tmp_path_factory.mktemp("tables")
-    script.main([str(out)])
+    # The committed analysis was made against the budget with no cancellation.
+    script.main([str(out), "--budget", str(ROOT / "data" / "reference" / "wp5_baseline" / "wp5_campaign_budget.csv")])
     return out
 
 
@@ -130,3 +131,14 @@ def test_the_reference_numbers_quoted_in_resume(regenerated):
     checks = {r["check"]: r["value"] for r in _table(regenerated, "checks")}
     assert checks["rows"] == "79950" and checks["cases"] == "792"
     assert checks["trials_per_case_min"] == checks["trials_per_case_max"] == "100"
+
+
+def test_by_default_the_budget_table_compares_against_the_shared_reference_total(script, tmp_path):
+    script.main([str(tmp_path)])
+    rows = _table(tmp_path, "budget")
+    assert {"tv_total_shared_mps", "tv_oscillator_shared_mps", "rms_over_tv_total_shared"} <= set(rows[0])
+    assert "tv_total_mps" not in rows[0]
+    (first,) = [r for r in rows if r["f_mhz"] == "5" and r["tau_c_s"] == "none" and r["estimator"] == "pinned"]
+    assert float(first["tv_total_shared_mps"]) == pytest.approx(5.872, abs=0.001)
+    assert float(first["rms_over_tv_total_shared"]) == pytest.approx(float(first["rms_mps"]) / 5.872342, rel=1e-4)
+
