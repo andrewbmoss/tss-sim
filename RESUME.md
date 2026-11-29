@@ -914,6 +914,7 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   totals reproduce; shared totals 5.1-7.0 m/s without fading, 11.5-32.1 m/s at
   0.5 s.
 * Figures `c3_m3` and `c3_halo` (`tss figure <name>`, PDF and PNG), from
-  `wp5_route_one_follow/analysis`; not yet copied to the Dissertation.
+  `wp5_route_one_follow/analysis`, and `c3_budget` (totals and terms, old and
+  shared), from `route_one_credit`; not yet copied to the Dissertation.
 * The Technical Volume is not edited.
 

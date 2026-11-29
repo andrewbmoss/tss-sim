@@ -473,6 +473,102 @@ def _fig_c3_halo(out: Path, *, source: str | Path | None = None) -> list[Path]:
     return style.savefig(fig, Path(out) / "c3_halo", formats=("pdf", "png"))
 
 
+# -- route one's drift budget (WP5, M3) ----------------------------------------
+
+#: The reference run of ``route_one`` with the shared-reference oscillator term.
+_BUDGET_TABLE = "data/reference/route_one_credit/route_one_budget.csv"
+#: Budget terms of ``c3_budget``: ``(column, label, colour slot or None for grey, marker)``.
+#: The old oscillator term and total are grey, the shared-reference ones blue.
+_BUDGET_TERMS = (
+    ("overflight_mps", "overflight", 1, "o"),
+    ("doppler_mps", "Doppler", 2, "s"),
+    ("oscillator_mps", "oscillator, old", None, "D"),
+    ("oscillator_shared_mps", "oscillator, shared reference", 0, "D"),
+    ("ephemeris_mps", "ephemeris", 6, "^"),
+    ("range_scale_mps", "range scale", 3, "v"),
+)
+
+
+def budget_rows(rows: list[dict[str, str]], faded: bool) -> list[dict[str, str]]:
+    """The rows of ``route_one_budget.csv`` with or without fading, by frequency and group range."""
+    chosen = [r for r in rows if bool(float(r["fading"])) is faded]
+    return sorted(chosen, key=lambda r: (float(r["f_mhz"]), float(r["p_group_km"])))
+
+
+@register_figure(
+    "c3_budget",
+    description=(
+        "Route one's drift budget at its six (frequency, group range) cases: the total "
+        "with the old and the shared-reference oscillator term, and every term."
+    ),
+    inputs=(_BUDGET_TABLE,),
+    status="implemented",
+    produced_by="tss study route_one",
+)
+def _fig_c3_budget(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Route one's drift budget with and without the shared reference.
+
+    Columns: without fading, and with fading at ``tau_c`` = 0.5 s.  Top: the
+    total with the old oscillator term (no cancellation) beside the total with
+    the shared-reference term.  Bottom: the terms, on a logarithmic axis.  A
+    total is the root sum square of overflight, Doppler, one oscillator term,
+    ephemeris and range scale, so it is not the sum of the markers.  Source:
+    ``route_one_budget.csv``; nothing is computed here.
+    """
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _BUDGET_TABLE if source is None else source)
+    style.use()
+    fig, axes = style.figure(2, 2, figsize=(10.0, 6.8), sharex="col", sharey="row",
+                             gridspec_kw={"height_ratios": [1.0, 1.15]})
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    totals = (("total_mps", "old oscillator term", style.INK_MUTED, -0.2),
+              ("total_shared_mps", "shared reference", style.SERIES[0], 0.2))
+    columns = ((False, "no fading", "(a)", "(c)"), (True, r"$\tau_c$ = 0.5 s", "(b)", "(d)"))
+    highest = max(float(r["total_mps"]) for r in rows)
+    for k, (faded, title, upper, lower) in enumerate(columns):
+        chosen = budget_rows(rows, faded)
+        top, bottom = axes[0][k], axes[1][k]
+        for column, _, colour, shift in totals:
+            values = [float(r[column]) for r in chosen]
+            xs = [i + shift for i in range(len(chosen))]
+            top.bar(xs, values, width=0.38, color=colour, zorder=3)
+            for x, v in zip(xs, values, strict=True):
+                top.text(x, v + 0.012 * highest, f"{v:.1f}", ha="center", va="bottom", fontsize=7.5,
+                         color=style.INK_2, zorder=4)
+        for j, (column, _, slot, marker) in enumerate(_BUDGET_TERMS):
+            colour = style.INK_MUTED if slot is None else style.SERIES[slot]
+            bottom.plot([i + 0.13 * (j - 2.5) for i in range(len(chosen))], [float(r[column]) for r in chosen],
+                        linestyle="none", marker=marker, markersize=6, color=colour, zorder=3)
+        top.set_title(f"{upper} total, {title}")
+        bottom.set_title(f"{lower} terms, {title}")
+        bottom.set_xticks(range(len(chosen)))
+        bottom.set_xticklabels([f"{float(r['f_mhz']):g} MHz\n{float(r['p_group_km']):g} km" for r in chosen],
+                               fontsize=8.5)
+        bottom.set_xlim(-0.55, len(chosen) - 0.45)
+        for ax in (top, bottom):
+            style.grid(ax, axis="y")
+        for i in range(1, len(chosen)):
+            bottom.axvline(i - 0.5, color=style.GRID, linewidth=0.8, zorder=1)
+    axes[0][0].set_ylim(0.0, 1.12 * highest)
+    axes[0][0].set_ylabel("total drift error (m/s)")
+    axes[1][0].set_yscale("log")
+    axes[1][0].set_yticks([0.03, 0.1, 0.3, 1, 3, 10, 30])
+    axes[1][0].set_yticklabels(["0.03", "0.1", "0.3", "1", "3", "10", "30"])
+    axes[1][0].set_ylabel("term (m/s)")
+    handles = [Patch(color=colour, label=label) for _, label, colour, _ in totals]
+    axes[0][0].legend(handles=handles, loc="upper right")
+    handles = [Line2D([], [], linestyle="none", marker=marker, markersize=6, label=label,
+                      color=style.INK_MUTED if slot is None else style.SERIES[slot])
+               for _, label, slot, marker in _BUDGET_TERMS]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.035), ncol=3)
+    fig.subplots_adjust(wspace=0.08, hspace=0.24)
+    return style.savefig(fig, Path(out) / "c3_budget", formats=("pdf", "png"))
+
+
 def _load_json(path: Path) -> dict[str, Any]:
     if not Path(path).exists():
         raise FileNotFoundError(str(path))

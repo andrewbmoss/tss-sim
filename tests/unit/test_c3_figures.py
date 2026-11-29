@@ -1,4 +1,4 @@
-"""The M3 figures of route one (``c3_m3``, ``c3_halo``), drawn from small made-up tables."""
+"""The M3 figures of route one (``c3_m3``, ``c3_halo``, ``c3_budget``), from small made-up tables."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from tss.figures import FIGURES, figures, regenerate
 M3_COLUMNS = "tau_c_s,level_db,estimator,role,echoes,formed_pct,rms_over_bound,outlier_pct,rms_over_bound_inliers"
 HALO_COLUMNS = ("level_db,halo,halo_ratio,estimator,n,detected,formed,median_abs_err_mps,rms_mps,robust_mps,"
                 "bias_mps,over_10mps_pct,over_50mps_pct")
+BUDGET_COLUMNS = ("f_mhz,p_group_km,fading,mu_sat,width_s,sigma_t0_s,overflight_mps,doppler_mps,oscillator_mps,"
+                  "ephemeris_mps,range_scale_mps,total_mps,oscillator_shared_mps,total_shared_mps")
 
 
 def _write(path, header, rows):
@@ -39,6 +41,29 @@ def halo_csv(tmp_path):
     return _write(tmp_path / "halo.csv", HALO_COLUMNS, rows)
 
 
+@pytest.fixture
+def budget_csv(tmp_path):
+    rows = [(f, p, faded, 0.9, 1.0, 0.04, 4.0 + 10 * faded, 3.0, 10.0, 0.2, 2.5, 12.0 + 10 * faded, 0.05,
+             6.0 + 10 * faded)
+            for f in (10.0, 3.0, 5.0) for p in (1000.0, 500.0) for faded in (0.0, 1.0)]
+    return _write(tmp_path / "route_one_budget.csv", BUDGET_COLUMNS, rows)
+
+
+def test_the_budget_figure_reads_the_reference_run():
+    record = FIGURES["c3_budget"]
+    assert record.status == "implemented" and record.draw is not None
+    assert record.inputs == ("data/reference/route_one_credit/route_one_budget.csv",)
+
+
+def test_the_budget_rows_split_by_fading_in_case_order(budget_csv):
+    rows = figures.read_table(budget_csv)
+    for faded in (False, True):
+        chosen = figures.budget_rows(rows, faded)
+        assert [(float(r["f_mhz"]), float(r["p_group_km"])) for r in chosen] == [
+            (f, p) for f in (3.0, 5.0, 10.0) for p in (500.0, 1000.0)]
+        assert {float(r["fading"]) for r in chosen} == {float(faded)}
+
+
 def test_both_figures_are_registered_with_the_reference_inputs():
     for name, table in (("c3_m3", "m3.csv"), ("c3_halo", "halo.csv")):
         record = FIGURES[name]
@@ -54,17 +79,17 @@ def test_the_m3_points_leave_out_zero_db_and_thin_cases(m3_csv):
     assert len(points) == 4 * 3 * 3
 
 
-@pytest.mark.parametrize("name", ["c3_m3", "c3_halo"])
-def test_the_figure_draws_a_pdf_and_a_png(name, tmp_path, m3_csv, halo_csv):
+@pytest.mark.parametrize("name", ["c3_m3", "c3_halo", "c3_budget"])
+def test_the_figure_draws_a_pdf_and_a_png(name, tmp_path, m3_csv, halo_csv, budget_csv):
     pytest.importorskip("matplotlib")
-    source = m3_csv if name == "c3_m3" else halo_csv
+    source = {"c3_m3": m3_csv, "c3_halo": halo_csv, "c3_budget": budget_csv}[name]
     out = tmp_path / "figures"
     assert regenerate(name, out, stream=io.StringIO(), source=source) == 0
     for ext in ("pdf", "png"):
         assert (out / f"{name}.{ext}").stat().st_size > 1000
 
 
-@pytest.mark.parametrize("name", ["c3_m3", "c3_halo"])
+@pytest.mark.parametrize("name", ["c3_m3", "c3_halo", "c3_budget"])
 def test_a_missing_table_is_reported_not_drawn(name, tmp_path):
     pytest.importorskip("matplotlib")
     said = io.StringIO()
