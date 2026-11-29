@@ -64,8 +64,14 @@ tss figure <name>
    characters, body ending `Refs: WPx, Cx, REQ-IDs`.  Docs move with the code
    (`docs/architecture.md`, `docs/work-packages.md` and the README table
    together, ADRs for lasting decisions).
-7. **Never push**, tag, rewrite history or delete branches without asking.
-   Local commits are fine.
+7. **Revision-controlled files may be changed without asking** (Andrew,
+   29 November 2026).  Tracked files may be edited, moved, renamed or deleted
+   without a separate yes, because every change can be reviewed and undone.
+   Stop and ask only when a change significantly alters the direction of the
+   work or cannot be undone.  Pushing a `claude/` branch and opening a pull
+   request need no permission, and Andrew merges.  Ask before pushing to
+   master, tagging, rewriting history or deleting branches.  Rule 3 still
+   holds for pinned reference results.
 8. **Ask before long runs.**  Many studies take minutes to hours; state the
    expected run time and run a smoke or reduced case first.
 9. **Keep RESUME.md current**: update it at the end of each phase or piece of
