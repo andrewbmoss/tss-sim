@@ -113,15 +113,64 @@ def test_range_bias_and_tilt_tables():
 
 
 def test_study_is_registered_and_writes_its_tables(tmp_path):
+    from tss.provenance import Manifest
     from tss.studies import available_studies
 
     assert available_studies()["route_one"]["status"] == "implemented"
-
-    class _Manifest:
-        outputs: list = []
-
-    result = r1.run(tmp_path, config={"route_one": {"n_trials": 12, "seed": 1}}, manifest=_Manifest())
+    manifest = Manifest(study="route_one")
+    result = r1.run(tmp_path, config={"route_one": {"n_trials": 12, "seed": 1}}, manifest=manifest)
     assert {p.name for p in result.outputs} == {"route_one_overflight_mc.csv", "route_one_budget.csv"}
+    header = (tmp_path / "route_one_budget.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+    # The earlier columns keep their places; the shared-reference pair follows them.
+    assert header[8] == "oscillator_mps" and header[11] == "total_mps"
+    assert header[12:] == ["oscillator_shared_mps", "total_shared_mps"]
     budget = np.loadtxt(tmp_path / "route_one_budget.csv", delimiter=",", skiprows=1)
-    assert budget.shape == (12, 12)
+    assert budget.shape == (12, 14)
+    parts = budget[:, [6, 7, 12, 9, 10]]
+    np.testing.assert_allclose(budget[:, 13], np.sqrt(np.sum(parts**2, axis=1)))
+    assert np.all(budget[:, 12] <= 0.11) and np.all(budget[:, 13] < budget[:, 11])
     assert result.metrics["mu_sat_3mhz"] == pytest.approx(np.sqrt(0.75))
+    (used,) = manifest.inputs
+    assert used["path"].replace("\\", "/").endswith("data/reference/wp5_oscillator_check_follow/drift.csv")
+    assert len(used["sha256"]) == 64
+    assert "sample clock" in result.summary and "(hh)" in result.summary
+
+
+def test_the_shared_reference_residual_is_the_oscillator_checks_largest(tmp_path):
+    path = r1.oscillator_check_csv()
+    got = r1.shared_oscillator_residuals(path)
+    assert sorted(got) == [3.0, 5.0, 10.0]
+    # The largest simulated RMS of the three estimators at the threshold, shared reference.
+    assert got[3.0] == pytest.approx(0.0311, abs=5e-4)
+    assert got[5.0] == pytest.approx(0.0566, abs=5e-4)
+    assert got[10.0] == pytest.approx(0.1006, abs=5e-4)
+    assert max(got.values()) <= 0.11
+    lines = path.read_text(encoding="utf-8").splitlines()
+    short = tmp_path / "drift.csv"
+    kept = [lines[0], *(x for x in lines[1:] if x.split(",")[1] != "3.0")]
+    short.write_text("\n".join(kept), encoding="utf-8")
+    with pytest.raises(ValueError, match="3"):
+        r1.shared_oscillator_residuals(short, f_mhz=(3.0, 5.0))
+
+
+def test_a_budget_row_carries_the_shared_reference_total_beside_the_old_one():
+    plain = r1.route_one_budget(3.0e6, 5.0e5, n_trials=60, seed=3)
+    assert np.isnan(plain.oscillator_shared_mps) and np.isnan(plain.total_shared_mps)
+    row = r1.route_one_budget(3.0e6, 5.0e5, n_trials=60, seed=3, oscillator_shared_mps=0.05)
+    assert row.total_mps == plain.total_mps and row.oscillator_mps == plain.oscillator_mps
+    parts = (row.overflight_mps, row.doppler_mps, 0.05, row.ephemeris_mps, row.range_scale_mps)
+    assert row.oscillator_shared_mps == 0.05
+    assert row.total_shared_mps == pytest.approx(float(np.sqrt(np.sum(np.square(parts)))))
+
+
+@pytest.mark.slow
+def test_the_default_run_reproduces_the_technical_volumes_totals(tmp_path):
+    """TV Table c3r1budget: totals without fading and at 0.5 s, 1000 trials."""
+    from tss.provenance import Manifest
+
+    r1.run(tmp_path, config={}, manifest=Manifest(study="route_one"))
+    budget = np.loadtxt(tmp_path / "route_one_budget.csv", delimiter=",", skiprows=1)
+    got = {(row[0], row[1], int(row[2])): round(float(row[11]), 1) for row in budget}
+    table = {(3, 500): (12.2, 33.7), (3, 1000): (11.3, 30.9), (5, 500): (10.8, 23.1),
+             (5, 1000): (10.4, 20.1), (10, 500): (10.6, 14.8), (10, 1000): (10.5, 14.5)}
+    assert got == {(f, p, j): v[j] for (f, p), v in table.items() for j in (0, 1)}
