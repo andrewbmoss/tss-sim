@@ -1219,8 +1219,9 @@ comparison (`comparison/`, made by `scripts/wp5_gate_compare.py`): in all
   200 km); at 10 dB `joint` and `joint_fading` fall or hold to within 0.1 m/s,
   while `pinned` at 3 MHz rises by 2.1 to 2.7 m/s (12.2 to 14.3 at 200 km, its
   bias going from -3.0 to -0.2).
-* Not rerun, still on the fixed gate: fading of 0.1 and 1 s, the oscillator block
-  and the halo block.
+* Not rerun here: fading of 0.1 and 1 s, the oscillator block and the halo
+  block.  The whole study was run again from one commit afterwards (section 20),
+  which supersedes this set for citation.
 
 ### Field-aligned sheets: extended along track, declined by the slope test
 
@@ -1252,4 +1253,81 @@ Options, for Andrew to decide (nothing changed):
 * **B.** Add a field-aligned branch to the drift tier now: the sheet's slope from
   heading and curvature (IGRF), the rotation about B from outside, with its own
   tests; several days, and the rotation's source is open.
+
+## 20. The whole study again with the following gate (2026-11-28 to 29)
+
+Andrew, 2026-11-28: every block from one commit, for clean citation.
+`tss study wp5_route_one --strict` at 16d2572 (master, PR #7 merged), clean
+tree: 5517 jobs, none failed, 79950 rows, 100 seeds per case, 12 h 32 min on 14
+processes.  Output and its tables (`analysis/`, made by
+`scripts/wp5_route_one_tables.py`) in `data/reference/wp5_route_one_follow`.
+
+    python scripts/wp5_route_one_tables.py data/reference/wp5_route_one_follow/analysis \
+        --reference data/reference/wp5_route_one_follow
+
+Against `wp5_route_one` (fixed gate) the same echoes form a drift and the
+numbers each decision rests on are identical on all rows.  The scenes, orbit and
+the Monte Carlo without fading and at 0.5 s repeat `wp5_gate_follow` cell for
+cell.
+
+**Noise free.** Untilted within 1 m/s 56/56 for all three (worst 0.06); extended
+plates 12/12 and sheets 8/8 declined; tilt within 1 % 32/32.
+
+**M3, `joint_fading`**, at 10 / 15 / 20 dB per sweep / link:
+
+| fading | RMS over the bound | beyond 3 bounds, % | RMS over the bound without them | forming, % |
+|---|---|---|---|---|
+| none | 1.16 / 1.07 / 2.00 / 1.41 | 1.2 / 0.3 / 2.3 / 3.8 | 1.11 / 1.05 / 1.16 / 1.24 | 36 / 95 / 100 / 100 |
+| 0.1 s | 1.09 / 1.06 / 1.09 / 1.08 | 0.5 / 0.4 / 0.8 / 0.4 | 1.08 / 1.05 / 1.03 / 1.06 | 22 / 29 / 29 / 28 |
+| 0.5 s | 1.71 / 1.45 / 1.52 / 1.34 | 6.9 / 2.4 / 3.5 / 2.6 | 1.08 / 1.14 / 1.12 / 1.11 | 35 / 61 / 70 / 70 |
+| 1 s | 1.63 / 1.84 / 1.99 / 1.93 | 7.1 / 7.0 / 6.5 / 3.5 | 1.12 / 1.09 / 1.23 / 1.14 | 36 / 67 / 76 / 80 |
+
+Within 1.2 on RMS: no fading at 10 and 15 dB, and 0.1 s at all four.  Without
+the outliers: all but no fading at the link SNR (1.24) and 1 s at 20 dB (1.23).
+Comparators (RMS over the bound, same order): without fading `pinned` 2.73 / 1.89
+/ 1.62 / 1.66 and `joint` 1.04 / 0.96 / 0.97 / 1.07; under fading 1.7 to 8.4 and
+2.3 to 9.6.  Against the fixed gate `joint_fading` improves at every level
+without fading and at 0.1 s, and at 1 s from 10 to 20 dB; at 1 s the link point
+rises from 1.75 to 1.93, and 0.5 s moves both ways.
+
+**Halo.** The same echoes form a drift and the rough-patch measures are unchanged
+(first pass).  Paired echo by echo, the following gate is a little worse with a
+halo at K = 10: `joint_fading` worse on 195 and better on 156 (median error 33.9
+to 37.9 m/s), `pinned` 205 and 146 (11.4 to 11.7).  At K = 3 (178 and 166, 43.9
+to 48.2), K = 0 and without a halo there is no clear change.  Of the twelve such
+comparisons only `pinned` at K = 10 (sign test p = 0.002) is clearly beyond
+chance after allowing for their number.  A likely reason, not tested: the fixed
+gate attenuated the halo's power away from the lobe, and following the facet's
+beat keeps it.
+
+**Budget points at 10 dB**, m/s (`pinned` / `joint` / `joint_fading`; TV total,
+and its overflight and Doppler terms alone):
+
+| point | simulated | TV total | without the oscillator and ephemeris terms |
+|---|---|---|---|
+| 5 MHz, no fading | 6.3 / 3.0 / 3.4 | 10.8 | 5.3 |
+| 10 MHz, no fading | 4.1 / 1.6 / 1.7 | 10.6 | 5.5 |
+| 5 MHz, 0.5 s | 20.7 / 23.5 / 16.9 | 23.1 | 21.1 |
+| 10 MHz, 0.5 s | 10.7 / 10.4 / 8.7 | 14.8 | 11.7 |
+
+`joint_fading` is under the TV total by more than 20 % at all four; only 2 of the
+table's 6 points are simulated.
+
+**Orbit**, scale height 100 to 300 km: at 20 dB the RMS moves by at most 0.01
+(`pinned`), 0.04 (`joint`) and 0.31 m/s (`joint_fading`, worse at 100 km); at
+10 dB by at most 0.75, 0.04 and 0.50.
+
+**Oscillator.** In the study, threshold over goal (median RMS ratio over nine
+scenes) is 0.94 to 1.13 at 10 dB and 1.04 to 1.12 at the link SNR.  The theory
+check of section 18, run again at de1a554 with the following gate
+(`data/reference/wp5_oscillator_check_follow`), agrees as before: phase steps
+0.995 to 1.007, drift RMS 0.93 to 1.06 (`pinned`) and 0.91 to 1.06 (`joint`) of
+the prediction; at the threshold 0.011 to 0.100 m/s, and 7.4 to 12.7 m/s with an
+independent reference.
+
+**Watch.** `joint`, which has no bound on the drift, runs away more often with
+the following gate: errors above 100 m/s on 13 formed echoes at the link SNR
+(9 with the fixed gate), one of them reading 346 m/s at 1 s fading where `pinned`
+reads 32 and the truth is 25; 7 at 5 dB (2).  `joint_fading` has none above 100 m/s at 10 dB or the link
+SNR.
 
