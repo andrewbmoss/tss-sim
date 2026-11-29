@@ -28,7 +28,7 @@ from tss.requirements import (
 )
 
 REPO = repo_root()
-REAL_WORKBOOK = REPO.parent / "Dissertation" / "TSS_SRM_RevG.xlsx"
+REAL_WORKBOOK = REPO.parent / "Dissertation" / "TSS_SRM_RevH.xlsx"
 
 #: The requirements of Table 3.1 of the proposal (Rev D).  Every one must be
 #: scored; SCI-15 was missing from requirements.yaml until 2026-10-17.
@@ -286,7 +286,7 @@ def test_import_srm_check_mode_detects_drift(tmp_path):
 
 @pytest.mark.skipif(not REAL_WORKBOOK.exists(), reason="the SRM workbook is not on this machine")
 def test_the_catalogue_matches_the_workbook_on_this_machine():
-    """Fails when TSS_SRM_RevG.xlsx has changed and the catalogue was not
+    """Fails when TSS_SRM_RevH.xlsx has changed and the catalogue was not
     regenerated: rerun scripts/import_srm.py and review the diff."""
     srm = _import_srm()
     expected = srm.render(srm.build_catalogue(REAL_WORKBOOK))

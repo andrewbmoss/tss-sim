@@ -52,9 +52,9 @@ tss figure <name>
    regenerate or overwrite one without being asked; a rerun goes to a new
    folder or is compared against the pinned one.
 4. **Requirements:** `config/requirements/srm_catalog.yaml` is generated from
-   `..\Dissertation\TSS_SRM_RevG.xlsx` by `scripts/import_srm.py`; never edit it
+   `..\Dissertation\TSS_SRM_RevH.xlsx` by `scripts/import_srm.py`; never edit it
    by hand.  Threshold changes follow `docs/requirements-traceability.md` so the
-   YAML, the Rev G document and the SRM stay in step.
+   YAML, the Rev H document and the SRM stay in step.
 5. **Code conventions** (CONTRIBUTING.md): SI with unit suffixes (`alt_km`,
    never `alt`); one tier per module, registered by decorator; no heavy
    imports at module scope; the docstring metadata block on every module;

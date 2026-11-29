@@ -14,7 +14,7 @@ cannot be used to score a result.
 
 The catalogue and the scored set
 --------------------------------
-The SRM workbook (``TSS_SRM_RevG.xlsx``) is the requirement set of record.
+The SRM workbook (``TSS_SRM_RevH.xlsx``) is the requirement set of record.
 ``scripts/import_srm.py`` transcribes every requirement in it into
 ``config/requirements/srm_catalog.yaml``, a generated file that carries the
 workbook's wording and is never edited by hand.  ``requirements.yaml`` names

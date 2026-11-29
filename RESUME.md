@@ -950,3 +950,25 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * `c3_budget` and `c3_m3` redrawn for the page (6.0 in, lettering 8 pt or more),
   the budget's legend naming the independent and the shared reference; the goal
   label of `c3_multifreq` moved off the curves.
+
+## Requirements Rev H (2026-11-29)
+
+* Branch `claude/rev-h-requirements` from master f913ed8, with the Dissertation
+  branch of the same name (`TSS_Science_Requirements_RevH.docx`,
+  `TSS_SRM_RevH.xlsx`).  Decision (hh), approved by Andrew item by item.
+* INS-33, sample clock coherence, and INS-34, one-path phase (1 m/s threshold,
+  0.1 m/s goal on the drift-mode velocity; tolerances from
+  `wp5_oscillator_check_follow/tolerance.csv`), are added under `not_scored`,
+  category analysis.  L2 shares one reference and adds no phase to one path,
+  so neither can be scored in simulation yet.
+* INS-26 keeps 5.8e-8 and 3.2e-9.  Its notes state the shared-reference
+  cancellation, and Open Item 12 is closed for the drift mode.  The Doppler
+  mode was not simulated.  No threshold, goal or sense changes, so no result
+  is rescored.
+* `srm_catalog.yaml` regenerated from Rev H (78 requirements; added INS-33 and
+  INS-34; text changed INS-26).  `requirements.yaml` is revision H.  The
+  catalogue test, `import_srm.py`, `tss.requirements` and CLAUDE.md name Rev H.
+* `docs/requirements-traceability.md`: the schema example's revision, the
+  stale INS-15, INS-23 and INS-26 values and the Rev E wording corrected.
+* Rev G moves to the Dissertation's `Archive\` once Rev H is merged, and then
+  only Rev H is on disk for the catalogue test.

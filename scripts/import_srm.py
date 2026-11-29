@@ -1,7 +1,7 @@
 """Import the requirement catalogue from the SRM workbook.
 
-    python scripts/import_srm.py PATH/TO/TSS_SRM_RevG.xlsx
-    python scripts/import_srm.py PATH/TO/TSS_SRM_RevG.xlsx --check
+    python scripts/import_srm.py PATH/TO/TSS_SRM_RevH.xlsx
+    python scripts/import_srm.py PATH/TO/TSS_SRM_RevH.xlsx --check
 
 The SRM workbook is the requirement set of record.  This script reads its three
 requirement sheets (Measurement Reqs, Instrument & Mission, Software) and writes

@@ -9,12 +9,12 @@
 # review the diff of this file.
 
 generated_by: scripts/import_srm.py
-source_workbook: TSS_SRM_RevG.xlsx
-source_sha256: f5c0029b03ae0b74d6e4eadbfeaed17ba78adf93b50860ccef31ddbf139c7cf1
-revision: G
+source_workbook: TSS_SRM_RevH.xlsx
+source_sha256: 009d1e3bda0d9cebe73dd59c8422171d30c8de20db0aaeb92fce572e21207c2d
+revision: H
 counts:
   SCI: 28
-  INS: 33
+  INS: 35
   MIS: 11
   SW: 4
 requirements:
@@ -889,14 +889,24 @@ requirements:
     requirement: Reference oscillator short-term stability
     value: Allan deviation σ_y ≤ 5.8×10⁻⁸ at τ = 0.05 s (threshold) and ≤ 3.2×10⁻⁹ at τ = 1.15 s (goal).
       The threshold allocates one tenth of SCI-15's 100 m/s accuracy to the oscillator, through σ_v =
-      c·σ_y/(2·μ_sat) at μ_sat = 0.87 (Derivations §23). The goal follows from σ_φ = 2π(f·T)·σ_y(T) with
-      f·T = c/(2·δv·μ_sat) at SCI-15's 50 m/s resolution, budgeted at Poole's 4°, with no range-correlation
-      credit; Open Item 12 may relax it by 9x to 95x according to the noise type, 52x for flicker frequency
-      noise (Derivations §17). Long-term accuracy is disciplined under INS-12.
-    flows_from: INS-15, SCI-15; §5.10
+      c·σ_y/(2·μ_sat) at μ_sat = 0.87, the refractive index at twice the plasma frequency at the spacecraft
+      (Derivations §23). The goal is derived from σ_φ = 2π(f·T)·σ_y(T) with f·T = c/(2·δv·μ_sat) at SCI-15's
+      50 m/s resolution, budgeted at Poole's 4° (Derivations §17). Both formulas assume an independent
+      receive reference. With the shared reference of INS-33, de-chirping cancels most of the oscillator's
+      phase. At the threshold the oscillator then moves a drift-mode velocity by 0.03 to 0.10 m/s at 3
+      to 10 MHz. This is 89 to 320 times less than the formula gives, and simulation agrees with theory
+      to within 9% (§5.10). Theory for white, flicker and random-walk frequency noise gives at most 0.30
+      m/s. The values are kept because the cancellation is shown in simulation only, and in the drift
+      mode only. The cost of keeping them is a few hundred milliwatts of oscillator, which is bounded
+      and known. Long-term accuracy is disciplined under INS-12. GPS disciplining does nothing for stability
+      over a second. Basis restated in Rev H, values unchanged.
+    flows_from: INS-15, SCI-15, INS-33; §5.10
     status: 'Absent. Rev G relaxes the threshold from 2e-9 to 6.7e-8 by deriving it from the SCI-15 accuracy;
       the goal, 3.7e-9, follows from the SCI-15 resolution. Amended 2026-10-06 for the refractive index
-      at the spacecraft: 5.8e-8 and 3.2e-9 at μ_sat = 0.87.'
+      at the spacecraft: 5.8e-8 and 3.2e-9 at μ_sat = 0.87. Rev H (2026-11-29): basis restated, values
+      unchanged. With a shared reference the threshold oscillator moves a drift-mode velocity by 0.03
+      to 0.10 m/s, and Open Item 12 closed for the drift mode. tss-sim wp5_oscillator_check_follow (--strict,
+      commit de1a554; docs/drift-tier.md §18).'
     verification: B. Allan deviation at 0.05 s and 1.15 s against a better reference.
     verification_methods:
     - B
@@ -1029,6 +1039,51 @@ requirements:
       3 seeds.'
     verification_methods:
     - S
+  INS-33:
+    sheet: Instrument & Mission
+    family: INS
+    requirement: Sample clock coherence
+    value: The digitiser sample clock, and any clock that times the sweep or the sampling, shall be derived
+      from the same frequency reference as the transmitted chirp and the de-chirp reference of INS-21.
+      The oscillator's phase is then common to both paths, and de-chirping an echo of delay τ leaves only
+      φ(t) − φ(t − τ). With one reference the oscillator at the INS-26 threshold moves a drift-mode velocity
+      by 0.03, 0.06 and 0.10 m/s at 3, 5 and 10 MHz, against 8.8 to 10.0 m/s from the independent-reference
+      formula (§5.10). A sample clock on its own oscillator of the same grade would add about 0.07 m/s
+      at 5 MHz, and a 1 ppm offset in it about 0.7 m/s. These two figures are estimates and were not simulated.
+      Like INS-21, this is an architectural constraint rather than a performance number. New in Rev H.
+    flows_from: SCI-15, SCI-23, INS-26; §5.10
+    status: New in Rev H (WP5 decision hh, 2026-11-28). Not stated in any baseline design. tss-sim L2
+      shares one reference between the paths and samples at ideal times, which is what this requirement
+      gives. tss-sim wp5_oscillator_check_follow (--strict, commit de1a554; docs/drift-tier.md §18).
+    verification: I, S. Schematic and architecture review; tss-sim L2 shares one reference between the
+      paths (wp5_oscillator_check).
+    verification_methods:
+    - I
+    - S
+  INS-34:
+    sheet: Instrument & Mission
+    family: INS
+    requirement: One-path phase
+    value: Phase added to one path only, after the shared reference of INS-21 and INS-33, shall move a
+      drift-mode velocity by no more than 1 m/s (threshold) and 0.1 m/s (goal). This covers the power
+      amplifier, the antenna and matching network, the filters, and their thermal or sheath-driven drift,
+      which is any phase that the transmit and receive paths do not share. Two forms bound it. A steady
+      frequency offset between the paths gives a bias, and a random phase from sweep to sweep adds noise.
+      At threshold, for a 500 km apparent range and the pinned estimator, the offset is 20, 33 and 67
+      mHz at 3, 5 and 10 MHz (7.2, 12 and 24°/s), and the random phase is 0.73, 0.62 and 0.47 rad rms
+      per sweep. The goal is one tenth of each. The random-phase tolerance loosens with range, to 1.6
+      rad at 1000 km and 5 MHz. The threshold adds 0.1 m/s in quadrature to the smallest route-one drift
+      budget of TV Chapter 8, 5.1 m/s. The goal holds the term to the size of the shared-oscillator residual
+      (INS-33). New in Rev H.
+    flows_from: SCI-23, SCI-15, INS-33; §5.10
+    status: 'New in Rev H (WP5 decision hh, 2026-11-28). Not modelled: tss-sim adds no phase to one path
+      only. The tolerances are ten times those at 0.1 m/s in tolerance.csv, since both forms are linear
+      in the drift. tss-sim wp5_oscillator_check_follow (--strict, commit de1a554; docs/drift-tier.md
+      §18).'
+    verification: A. Phase-drift budget over the parts of each path; simulation once tss-sim can inject
+      phase on one path.
+    verification_methods:
+    - A
   MIS-01:
     sheet: Instrument & Mission
     family: MIS
