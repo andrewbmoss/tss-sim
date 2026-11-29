@@ -51,13 +51,20 @@
 # 2026-11-06 (WP4 Phase 6): INS-32 added from the amended SRM (dispersion
 # within a dwell), not scored here: verified by tss study wp4_dispersion.
 #
+# Rev H (2026-11-29, WP5 decision (hh)): INS-33 (sample clock coherence) and
+# INS-34 (one-path phase) added, not scored here: verified by review and by
+# analysis.  INS-26's basis restated with the shared-reference cancellation
+# measured by scripts/wp5_oscillator_check.py; its threshold, goal and sense do
+# not change, so no result needs rescoring.  Open Item 12 closed for the drift
+# mode.
+#
 # To take in a new SRM revision: run `python scripts/import_srm.py <workbook>`,
 # review the diff of srm_catalog.yaml, amend the scored entries and the
 # not_scored reasons whose text changed, and run `tss requirements`.
 
-revision: "G"
-source_document: "TSS_Science_Requirements_RevG.docx"
-source_matrix: "TSS_SRM_RevG.xlsx"
+revision: "H"
+source_document: "TSS_Science_Requirements_RevH.docx"
+source_matrix: "TSS_SRM_RevH.xlsx"
 catalog: requirements/srm_catalog
 
 requirements:
@@ -397,14 +404,19 @@ requirements:
     claims: [C3]
     work_packages: [WP3, WP5]
     source: derived
-    derivation: "Threshold: one tenth of the SCI-15 accuracy of 100 m/s allocated to the oscillator, sigma_v = c sigma_y / (2 mu_sat). Goal: sigma_phi = 2 pi (f T) sigma_y(T) with f T = c / (2 delta_v mu_sat) at the SCI-15 goal resolution of 50 m/s, sigma_phi = 4 degrees (Poole 1985). Both at mu_sat = 0.87, the refractive index at the spacecraft at twice the local plasma frequency. Requirements Rev G sec. 5.4 and 5.10 (amended 2026-10-06)"
+    derivation: "Threshold: one tenth of the SCI-15 accuracy of 100 m/s allocated to the oscillator, sigma_v = c sigma_y / (2 mu_sat). Goal: sigma_phi = 2 pi (f T) sigma_y(T) with f T = c / (2 delta_v mu_sat) at the SCI-15 goal resolution of 50 m/s, sigma_phi = 4 degrees (Poole 1985). Both at mu_sat = 0.87, the refractive index at the spacecraft at twice the local plasma frequency. Requirements Rev G sec. 5.4 and 5.10 (amended 2026-10-06); basis restated in Rev H sec. 5.10"
     notes: >-
       Scored at 0.05 s (threshold) and 1.15 s (goal).  The free-space values
       were 6.7e-8 and 3.7e-9 before the 2026-10-06 amendment carried the
       refractive index at the spacecraft.  Rev F's 2e-9 came from
       SCI-23 and is withdrawn, and Rev G's first 7.4e-9 came from a threshold
-      resolution.  Open Item 12 is whether the range-correlation credit applies
-      to the goal, which would relax it by a factor of about 26.  Scored since
+      resolution.  Both formulas assume an independent receive reference.
+      With the shared reference of INS-33 the threshold oscillator moves a
+      drift-mode velocity by 0.03 to 0.10 m/s at 3 to 10 MHz
+      (wp5_oscillator_check_follow, --strict, de1a554), 89 to 320 times less.
+      Rev H keeps the values, because the cancellation is shown in simulation
+      only and in the drift mode only, and closes Open Item 12 for the drift
+      mode.  The Doppler mode was not simulated.  Scored since
       WP3 Phase 4 from the configured oscillator part, labelled declared (metric
       allan_deviation_composite: sigma_y at 1.15 s when it meets the goal,
       otherwise at 0.05 s).
@@ -738,6 +750,21 @@ not_scored:
       condition on the processing, verified by the stand-alone study
       tss study wp4_dispersion at echo level (18 scenes, O and X, 3 seeds),
       not by the single-sweep pipeline.
+  INS-33:
+    category: analysis
+    reason: >-
+      Sample clock coherence (new in Rev H, decision (hh)): an architectural
+      constraint verified by schematic review.  L2 shares one reference
+      between the paths and samples at ideal times, which is what the
+      requirement gives (scripts/wp5_oscillator_check.py).
+  INS-34:
+    category: analysis
+    reason: >-
+      One-path phase (new in Rev H, decision (hh)): 1 m/s threshold and
+      0.1 m/s goal on the drift-mode velocity, verified by a phase-drift
+      budget over the parts of each path.  L2 adds no phase to one path, so
+      it cannot be scored in simulation until that is modelled.  The hardware
+      tolerances come from tolerance.csv of wp5_oscillator_check_follow.
 
   # -- verified on hardware or in orbit ----------------------------------------
   SCI-17:

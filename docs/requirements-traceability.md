@@ -16,7 +16,7 @@ status 2 if any entry cannot be used to score.
 ## Schema of an entry
 
 ```yaml
-revision: E
+revision: H
 
 requirements:
 
@@ -28,7 +28,7 @@ requirements:
     goal: [0.30, 20.0]
     claims: [C1]
     work_packages: [WP0, WP1, WP12]
-    source: TSS_Science_Requirements_RevE.docx section 4.2
+    source: TSS_Science_Requirements_RevH.docx section 4.2
     derivation: ""
     notes: >
       95% profile coverage across the band.  The lower edge is derived from
@@ -58,7 +58,7 @@ requirements:
     goal: null
     claims: [C5]
     work_packages: [WP11]
-    source: TSS_Science_Requirements_RevE.docx section 4.6
+    source: TSS_Science_Requirements_RevH.docx section 4.6
     derivation: ""
     notes: Goal level.  Not required for the baseline configuration.
 ```
@@ -75,7 +75,7 @@ The fields:
 | `goal` | The number one would like to meet.  May be `null`, in which case there is no goal verdict and the best achievable outcome is `threshold`. |
 | `claims` | The claims this requirement contributes to, from C1 to C5.  May be empty for a requirement that is a constraint rather than evidence, though in practice most map to at least one. |
 | `work_packages` | The work packages that produce an achieved value for this requirement, or that validate it. |
-| `source` | Where the number comes from.  Either a citation into the Rev E document, an external standard, a literature reference, or the literal string `derived`. |
+| `source` | Where the number comes from.  Either a citation into the requirements document, an external standard, a literature reference, or the literal string `derived`. |
 | `derivation` | Required when `source: derived`.  A path to the document or notebook that derives the number.  Ignored otherwise. |
 | `notes` | Free text.  Caveats, conditions, and anything a reader needs in order not to misread the verdict.  This is where conditional results are recorded. |
 
@@ -86,8 +86,8 @@ dispatches on.
 
 **`min`** means the achieved value must be at or above the stated number.  Used
 for sensitivity, isolation, coverage and coherent processing interval.  INS-10
-at 10 dB SNR per range cell, INS-15 at 1.0 s coherent processing and INS-23 at
-40 dB transmit-receive isolation are all `min`.  The verdict is `goal` if the
+at 10 dB SNR per range cell, INS-15 at 0.05 s coherent processing and INS-23 at
+35 dB transmit-receive isolation are all `min`.  The verdict is `goal` if the
 achieved value reaches the goal, `threshold` if it reaches the threshold, and
 `fail` otherwise.  The margin is achieved minus the level that was met, or
 achieved minus threshold when it failed, so a negative margin says how far
@@ -95,8 +95,8 @@ short it fell.
 
 **`max`** means the achieved value must be at or below the stated number.  Used
 for limits on error, resolution, mass and power.  INS-05 at 10 km virtual range
-resolution, SCI-09 at 50 km along-track sampling, SCI-23 at 50 m/s zonal drift
-resolution and INS-26 at 2e-9 Allan deviation are `max`.
+resolution, SCI-09 at 50 km along-track sampling, SCI-23 at 50 m/s drift
+accuracy and INS-26 at 5.8e-8 Allan deviation are `max`.
 
 **`range`** means the achieved value must lie inside `[lower, upper]`.  INS-01's
 sounding band is the case this exists for.  `threshold` and `goal` are both
@@ -129,7 +129,7 @@ one.  If a threshold is invented in order to make a result pass, that fact is
 visible in the diff of this file rather than buried in a script.
 
 The practical consequence when adding a requirement is that you cannot add it
-and fill in the source later.  Either cite the Rev E document, or write the
+and fill in the source later.  Either cite the requirements document, or write the
 derivation note first and cite that.  A derivation note is short: what the
 number is, what it is derived from, the arithmetic, and what would change it.
 They live under `docs/derivations/`.
@@ -182,10 +182,10 @@ line and every not-scored requirement with its reason, after the scored table.
 
 Three artefacts have to agree:
 
-1. `TSS_Science_Requirements_RevG.docx`, the prose requirement document.  It is
+1. `TSS_Science_Requirements_RevH.docx`, the prose requirement document.  It is
    the authority.  It carries the rationale, the negotiation history and the
    sign-off.
-2. `TSS_SRM_RevG.xlsx`, the science requirements matrix, which carries the same
+2. `TSS_SRM_RevH.xlsx`, the science requirements matrix, which carries the same
    requirements in tabular form with their traceability.
 3. `config/requirements/requirements.yaml` and its generated catalogue, which
    are what actually score results.
@@ -244,6 +244,6 @@ tss requirements --json > results/requirements_revG.json
 The module docstring metadata block described in `CONTRIBUTING.md` closes the
 last link, from a requirement ID back to the module that produces an achieved
 value for it.  With the YAML, the metadata blocks and the manifests, the chain
-runs: science objective, SRM row, Rev E requirement, YAML entry, implementing
+runs: science objective, SRM row, requirement, YAML entry, implementing
 module, campaign run, manifest, scored assessment.  Any break in that chain
 should be visible to one of the checks above rather than to a reader.
