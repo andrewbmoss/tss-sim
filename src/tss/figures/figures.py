@@ -569,6 +569,76 @@ def _fig_c3_budget(out: Path, *, source: str | Path | None = None) -> list[Path]
     return style.savefig(fig, Path(out) / "c3_budget", formats=("pdf", "png"))
 
 
+# -- route one at several frequencies (WP5, M3) --------------------------------
+
+#: The reference run of ``route_one_multifreq``.
+_MULTIFREQ_TABLE = "data/reference/route_one_multifreq/route_one_multifreq.csv"
+#: The case the Technical Volume tabulates: this many frequencies.
+_MULTIFREQ_N = 3
+
+
+def multifreq_rows(rows: list[dict[str, str]], f_nf_mhz: float) -> list[dict[str, str]]:
+    """The three-frequency rows of one facet plasma frequency, by enhancement."""
+    chosen = [r for r in rows
+              if int(float(r["n_freq"])) == _MULTIFREQ_N and float(r["f_nf_mhz"]) == float(f_nf_mhz)]
+    return sorted(chosen, key=lambda r: float(r["enhancement"]))
+
+
+@register_figure(
+    "c3_multifreq",
+    description=(
+        "Route one on one facet at three frequencies: drift error against the facet's density "
+        "enhancement, without fading and with fading, beside the SCI-15 accuracy."
+    ),
+    inputs=(_MULTIFREQ_TABLE,),
+    status="implemented",
+    produced_by="tss study route_one_multifreq",
+)
+def _fig_c3_multifreq(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Drift error of the several-frequency lever against density enhancement.
+
+    Three frequencies across the facet's reflection band.  Colour gives the
+    fading case, as in ``c3_m3``; a solid line is a facet where the background
+    plasma frequency is the lower of the two in the table, a dashed one the
+    higher.  The horizontal lines are the SCI-15 accuracy, 50 m/s at goal and
+    100 m/s at threshold.  Source: ``route_one_multifreq.csv``; nothing is
+    computed here.
+    """
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _MULTIFREQ_TABLE if source is None else source)
+    style.use()
+    fig, ax = style.figure(figsize=(7.4, 4.4))
+    from matplotlib.lines import Line2D
+
+    facets = sorted({float(r["f_nf_mhz"]) for r in rows})
+    cases = (("none", "no fading", 3), ("fading", r"fading, $\tau_c$ = 0.5 s", 6))
+    ticks: list[float] = []
+    for case, _, slot in cases:
+        for k, (f_nf, line) in enumerate(zip(facets, ("-", "--"), strict=False)):
+            chosen = multifreq_rows(rows, f_nf)
+            ticks = [100.0 * float(r["enhancement"]) for r in chosen]
+            colour = style.SERIES[slot]
+            ax.plot(ticks, [float(r[f"drift_err_{case}_mps"]) for r in chosen], linestyle=line, marker="o",
+                    color=colour, markerfacecolor=colour if k == 0 else style.SURFACE, zorder=3)
+    for limit, name in ((50.0, "SCI-15 goal"), (100.0, "SCI-15 threshold")):
+        ax.axhline(limit, color=style.INK_MUTED, linewidth=0.9, linestyle=":", zorder=2)
+        ax.text(max(ticks), limit + 2.0, name, ha="right", va="bottom", fontsize=8.5, color=style.INK_2)
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{t:g}" for t in ticks])
+    ax.set_ylim(0.0, None)
+    ax.set_xlabel("density enhancement of the facet (%)")
+    ax.set_ylabel("drift error, three frequencies (m/s)")
+    style.grid(ax, axis="y")
+    handles = [Line2D([], [], color=style.SERIES[slot], marker="o", label=label) for _, label, slot in cases]
+    handles += [Line2D([], [], color=style.INK_2, linestyle=line, marker="o", label=rf"$f_{{Nf}}$ = {f:g} MHz",
+                       markerfacecolor=style.INK_2 if k == 0 else style.SURFACE)
+                for k, (f, line) in enumerate(zip(facets, ("-", "--"), strict=False))]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=4)
+    return style.savefig(fig, Path(out) / "c3_multifreq", formats=("pdf", "png"))
+
+
 def _load_json(path: Path) -> dict[str, Any]:
     if not Path(path).exists():
         raise FileNotFoundError(str(path))
