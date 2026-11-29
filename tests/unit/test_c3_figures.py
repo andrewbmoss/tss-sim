@@ -1,0 +1,73 @@
+"""The M3 figures of route one (``c3_m3``, ``c3_halo``), drawn from small made-up tables."""
+
+from __future__ import annotations
+
+import io
+
+import pytest
+
+from tss.figures import FIGURES, figures, regenerate
+
+M3_COLUMNS = "tau_c_s,level_db,estimator,role,echoes,formed_pct,rms_over_bound,outlier_pct,rms_over_bound_inliers"
+HALO_COLUMNS = ("level_db,halo,halo_ratio,estimator,n,detected,formed,median_abs_err_mps,rms_mps,robust_mps,"
+                "bias_mps,over_10mps_pct,over_50mps_pct")
+
+
+def _write(path, header, rows):
+    path.write_text("\n".join([header, *(",".join(str(v) for v in row) for row in rows)]) + "\n", encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def m3_csv(tmp_path):
+    rows = []
+    for tau in ("none", "0.1", "0.5", "1.0"):
+        for level, formed in (("0.0", 5.0), ("5.0", 1.0), ("10.0", 40.0), ("20.0", 90.0), ("link", 100.0)):
+            for est in ("joint_fading", "pinned", "joint"):
+                rows.append((tau, level, est, "scored", 900, formed, 1.3, 2.0, 1.1))
+    return _write(tmp_path / "m3.csv", M3_COLUMNS, rows)
+
+
+@pytest.fixture
+def halo_csv(tmp_path):
+    rows = []
+    for level in ("10.0", "20.0"):
+        for halo, ratio in (("none", "nan"), ("K10", "2.0"), ("K10", "4.0"), ("K3", "2.0"), ("K3", "4.0"),
+                            ("K0", "2.0")):
+            for est in ("pinned", "joint", "joint_fading"):
+                rows.append((level, halo, ratio, est, 100, 100, 60, 12.0, 20.0, 15.0, 0.1, 50.0, 5.0))
+    return _write(tmp_path / "halo.csv", HALO_COLUMNS, rows)
+
+
+def test_both_figures_are_registered_with_the_reference_inputs():
+    for name, table in (("c3_m3", "m3.csv"), ("c3_halo", "halo.csv")):
+        record = FIGURES[name]
+        assert record.status == "implemented" and record.draw is not None
+        assert record.inputs == (f"data/reference/wp5_route_one_follow/analysis/{table}",)
+
+
+def test_the_m3_points_leave_out_zero_db_and_thin_cases(m3_csv):
+    points = figures.m3_points(figures.read_table(m3_csv))
+    levels = {r["level_db"] for r in points}
+    # 0 dB is left out; 5 dB has 1 % of 900 echoes, 9 drifts, under the 20 needed.
+    assert levels == {"10.0", "20.0", "link"}
+    assert len(points) == 4 * 3 * 3
+
+
+@pytest.mark.parametrize("name", ["c3_m3", "c3_halo"])
+def test_the_figure_draws_a_pdf_and_a_png(name, tmp_path, m3_csv, halo_csv):
+    pytest.importorskip("matplotlib")
+    source = m3_csv if name == "c3_m3" else halo_csv
+    out = tmp_path / "figures"
+    assert regenerate(name, out, stream=io.StringIO(), source=source) == 0
+    for ext in ("pdf", "png"):
+        assert (out / f"{name}.{ext}").stat().st_size > 1000
+
+
+@pytest.mark.parametrize("name", ["c3_m3", "c3_halo"])
+def test_a_missing_table_is_reported_not_drawn(name, tmp_path):
+    pytest.importorskip("matplotlib")
+    said = io.StringIO()
+    assert regenerate(name, tmp_path / "out", stream=said, source=tmp_path / "absent.csv") == 3
+    assert "absent.csv" in said.getvalue()
+    assert not (tmp_path / "out").exists()
