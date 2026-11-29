@@ -25,6 +25,15 @@ What depends on what
 *  Apparent range does not enter the systematic term.  It enters the random
    budget of :func:`tss.studies.route_one.route_one_budget`, through the width
    of the power envelope and the ephemeris term.
+*  The random budget is the total with the shared-reference oscillator term
+   (``total_shared_mps``, decision (gg); it assumes one reference for the
+   sample clock and both chains, decision (hh)).  The residual was measured at
+   3, 5 and 10 MHz
+   (``data/reference/wp5_oscillator_check_follow/drift.csv``, an input of the
+   run).  Between them it is interpolated linearly in frequency; above 10 MHz
+   the 10 MHz value is scaled by ``f / 10 MHz``, which is the conservative side
+   since the residual grows as the window shortens
+   (:func:`tss.studies.route_one.shared_oscillator_at`).
 *  The tilt allowance combines the two.  The allowance is the largest tilt
    for which the systematic error and the random budget together stay within
    the SCI-15 accuracy, 50 m/s at goal and 100 m/s at threshold.  Two
@@ -50,6 +59,7 @@ Two field-free exponential topsides: the reference case of TV Chapter 8,
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -60,7 +70,14 @@ from tss.constants import C_LIGHT
 from tss.l1_propagation.plate_echo import ExponentialTopside, Plate, echo_stratified
 from tss.l3_signal.novel.route_one_estimator import estimate_route_one
 from tss.studies import StudyResult, register_study
-from tss.studies.route_one import PLATFORM_SPEED_MPS, envelope_width_s, route_one_budget
+from tss.studies.route_one import (
+    PLATFORM_SPEED_MPS,
+    envelope_width_s,
+    oscillator_check_csv,
+    route_one_budget,
+    shared_oscillator_at,
+    shared_oscillator_residuals,
+)
 
 __all__ = ["vertical_group_path_m", "tilt_bias_mps", "tilt_allowance_deg", "GridPoint"]
 
@@ -131,6 +148,8 @@ class GridPoint:
     nyquist_tilt_deg: float
     envelope_width_s: float
     envelope_resolved: bool
+    #: The shared-reference oscillator term inside both random budgets.
+    oscillator_shared_mps: float
 
 
 #: The power envelope must span at least this many sweeps at half power for its
@@ -165,7 +184,7 @@ def _nyquist_tilt_deg(f_hz: float, mu_sat: float, p_group_m: float) -> float:
     return lo
 
 
-def _grid(n_trials: int, seed: int) -> list[GridPoint]:
+def _grid(n_trials: int, seed: int, residuals: Mapping[float, float]) -> list[GridPoint]:
     rows: list[GridPoint] = []
     for pname, prof in PROFILES.items():
         for f_mhz in FREQUENCIES_MHZ:
@@ -182,6 +201,7 @@ def _grid(n_trials: int, seed: int) -> list[GridPoint]:
                 pg = vertical_group_path_m(prof, f, depth)
                 width = float(envelope_width_s(f, pg, 2.0e3))
                 resolved = width * REPETITION_HZ >= MIN_SWEEPS_PER_WIDTH
+                shared = shared_oscillator_at(f_mhz, residuals)
                 sig = []
                 for j, tau in enumerate((None, 0.5)):
                     if not resolved:
@@ -189,9 +209,9 @@ def _grid(n_trials: int, seed: int) -> list[GridPoint]:
                         continue
                     b = route_one_budget(
                         f, pg, fading_tau_s=tau, f_n_sat_hz=prof.f_n_sat_hz, n_trials=n_trials,
-                        seed=seed + 1000 * j + 10 * k + int(f_mhz),
+                        seed=seed + 1000 * j + 10 * k + int(f_mhz), oscillator_shared_mps=shared,
                     )
-                    sig.append(b.total_mps)
+                    sig.append(b.total_shared_mps)
                 allow = {}
                 for lname, lim in SCI15.items():
                     for comb, lin in (("rss", False), ("lin", True)):
@@ -210,7 +230,7 @@ def _grid(n_trials: int, seed: int) -> list[GridPoint]:
                     allow_thr_lin_none_deg=allow["threshold_lin_none"],
                     allow_thr_lin_fading_deg=allow["threshold_lin_fading"],
                     nyquist_tilt_deg=_nyquist_tilt_deg(f, mu_s, pg),
-                    envelope_width_s=width, envelope_resolved=resolved,
+                    envelope_width_s=width, envelope_resolved=resolved, oscillator_shared_mps=shared,
                 ))
     return rows
 
@@ -354,12 +374,16 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("route_one_tilt_map", {}))
     seed = int(opts.get("seed", 20261009))
     n_trials = int(opts.get("n_trials", 300))
-    grid = _grid(n_trials, seed)
+    check = Path(opts.get("oscillator_check", oscillator_check_csv()))
+    residuals = shared_oscillator_residuals(check)
+    manifest.add_input(check, role="shared-reference oscillator residual (wp5_oscillator_check)")
+    grid = _grid(n_trials, seed, residuals)
     spots = _spot_checks(seed + 7)
 
     grid_path = out_dir / "route_one_tilt_map_grid.csv"
     spot_path = out_dir / "route_one_tilt_map_spotchecks.csv"
-    _write_csv(grid_path, grid, f"allowances in deg; SCI-15 goal 50, threshold 100 m/s; {n_trials} trials")
+    _write_csv(grid_path, grid, f"allowances in deg; SCI-15 goal 50, threshold 100 m/s; {n_trials} trials; "
+                                "random budget with the shared-reference oscillator term")
     _write_csv(spot_path, spots, "drift 25 m/s, 2 km facet; errors in m/s")
 
     run_spots = [s for s in spots if not s.aliased and s.separable]
@@ -369,6 +393,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         "seed": seed,
         "n_trials": n_trials,
         "n_grid": len(grid),
+        "oscillator_shared_residual_mps": {f"{f:g}": v for f, v in sorted(residuals.items())},
         "spot_checks_run": len(run_spots),
         "spot_checks_aliased": sum(s.aliased for s in spots),
         "spot_checks_declined": sum((not s.aliased) and (not s.separable) for s in spots),
@@ -393,6 +418,11 @@ goal {metrics["goal_lin_none_range_deg"][0]:.2f} to {metrics["goal_lin_none_rang
 {metrics["goal_lin_fading_range_deg"][0]:.2f} to {metrics["goal_lin_fading_range_deg"][1]:.2f} deg with fading at 0.5 s;
 threshold {metrics["thr_lin_none_range_deg"][0]:.2f} to {metrics["thr_lin_none_range_deg"][1]:.2f} and
 {metrics["thr_lin_fading_range_deg"][0]:.2f} to {metrics["thr_lin_fading_range_deg"][1]:.2f} deg.
+
+The random budget takes the oscillator with the sample clock and both chains on one
+reference (decision (hh), a Rev H item): the residual measured at 3, 5 and 10 MHz
+({", ".join(f"{v:.3f}" for _, v in sorted(residuals.items()))} m/s), interpolated linearly in frequency between them and above
+10 MHz scaled from the 10 MHz value by f/10, the conservative side.
 """.strip()
     outputs = [grid_path, spot_path, *_figure(grid, spots, out_dir)]
     return StudyResult(outputs=outputs, summary=summary, metrics=metrics)

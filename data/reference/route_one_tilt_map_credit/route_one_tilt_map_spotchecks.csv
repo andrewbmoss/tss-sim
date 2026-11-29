@@ -1,0 +1,22 @@
+# drift 25 m/s, 2 km facet; errors in m/s
+profile,f_mhz,mu_facet,tilt_deg,group_path_km,predicted_err_mps,simulated_err_mps,separable,aliased
+"ref_1p5MHz",3,0.8,0.25,87.3382,-30.633,-30.8347,True,False
+"ref_1p5MHz",3,0.8,1,87.3382,-122.526,-122.464,True,False
+"ref_1p5MHz",3,0.8,2,87.3382,-245.015,-244.882,True,False
+"ref_1p5MHz",3,0.5,0.25,307.061,-19.1456,-19.1434,True,False
+"ref_1p5MHz",3,0.5,1,307.061,-76.5788,-76.5842,True,False
+"ref_1p5MHz",3,0.5,2,307.061,-153.134,-153.125,True,False
+"ref_1p5MHz",3,0.25,0.25,424.618,-9.5728,-9.56194,True,False
+"ref_1p5MHz",3,0.25,1,424.618,-38.2894,-38.2599,True,False
+"ref_1p5MHz",3,0.25,2,424.618,-76.5671,-76.515,True,False
+"ref_1p5MHz",10,0.9,0.25,444.95,-30.1866,-30.2023,True,False
+"ref_1p5MHz",10,0.9,1,444.95,-120.741,-120.734,True,False
+"ref_1p5MHz",10,0.5,0.25,814.115,-16.7703,-16.7665,True,False
+"ref_1p5MHz",10,0.5,1,814.115,-67.0781,-67.078,True,False
+"ref_1p5MHz",20,0.5,0.25,1093.08,-16.6274,-16.6238,True,False
+"ref_1p5MHz",20,0.5,0.5,1093.08,-33.2545,-33.2546,True,False
+"ref_1p5MHz",20,0.5,1,1093.08,-66.5065,nan,False,True
+"low_0p5MHz",5,0.9,0.5,608.401,-59.9902,-59.992,True,False
+"low_0p5MHz",5,0.9,2,608.401,-239.915,-239.931,True,False
+"low_0p5MHz",5,0.3,0.5,1073.48,-19.9967,-19.9923,True,False
+"low_0p5MHz",5,0.3,2,1073.48,-79.9717,-79.956,True,False

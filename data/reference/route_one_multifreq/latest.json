@@ -1,0 +1,156 @@
+{
+  "study": "route_one_multifreq",
+  "status": "implemented",
+  "run_directory": "data\\reference\\route_one_multifreq",
+  "manifest": "data\\reference\\route_one_multifreq\\manifest.json",
+  "outputs": [
+    "data\\reference\\route_one_multifreq\\route_one_multifreq.csv",
+    "data\\reference\\route_one_multifreq\\summary.md"
+  ],
+  "metrics": {
+    "sigma_none_mps": 7.0,
+    "sigma_fading_mps": 32.1,
+    "enhancement_0.1": {
+      "g_lo": [
+        0.2119,
+        0.2437
+      ],
+      "g_hi": [
+        0.3064,
+        0.3495
+      ],
+      "amp_w": [
+        3.9393,
+        4.025
+      ],
+      "amp_b": [
+        13.3391,
+        14.9368
+      ],
+      "drift_err_none_mps": [
+        27.575,
+        28.1747
+      ],
+      "drift_err_fading_mps": [
+        126.4511,
+        129.2013
+      ],
+      "tilt_err_none_deg": [
+        0.7039,
+        0.7883
+      ],
+      "tilt_err_fading_deg": [
+        3.228,
+        3.6147
+      ]
+    },
+    "enhancement_0.2": {
+      "g_lo": [
+        0.2119,
+        0.2437
+      ],
+      "g_hi": [
+        0.4237,
+        0.4765
+      ],
+      "amp_w": [
+        2.2323,
+        2.2958
+      ],
+      "amp_b": [
+        6.0185,
+        6.6248
+      ],
+      "drift_err_none_mps": [
+        15.626,
+        16.0705
+      ],
+      "drift_err_fading_mps": [
+        71.6562,
+        73.6945
+      ],
+      "tilt_err_none_deg": [
+        0.3176,
+        0.3496
+      ],
+      "tilt_err_fading_deg": [
+        1.4565,
+        1.6032
+      ]
+    },
+    "enhancement_0.4": {
+      "g_lo": [
+        0.2119,
+        0.2437
+      ],
+      "g_hi": [
+        0.5567,
+        0.6134
+      ],
+      "amp_w": [
+        1.724,
+        1.7839
+      ],
+      "amp_b": [
+        3.7468,
+        4.03
+      ],
+      "drift_err_none_mps": [
+        12.0679,
+        12.487
+      ],
+      "drift_err_fading_mps": [
+        55.3398,
+        57.2619
+      ],
+      "tilt_err_none_deg": [
+        0.1977,
+        0.2127
+      ],
+      "tilt_err_fading_deg": [
+        0.9067,
+        0.9753
+      ]
+    },
+    "enhancement_0.7": {
+      "g_lo": [
+        0.2119,
+        0.2437
+      ],
+      "g_hi": [
+        0.6655,
+        0.7185
+      ],
+      "amp_w": [
+        1.5379,
+        1.5976
+      ],
+      "amp_b": [
+        2.8783,
+        3.0304
+      ],
+      "drift_err_none_mps": [
+        10.7656,
+        11.1832
+      ],
+      "drift_err_fading_mps": [
+        49.3681,
+        51.2829
+      ],
+      "tilt_err_none_deg": [
+        0.1519,
+        0.1599
+      ],
+      "tilt_err_fading_deg": [
+        0.6965,
+        0.7333
+      ]
+    }
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

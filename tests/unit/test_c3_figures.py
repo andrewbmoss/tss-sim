@@ -1,4 +1,4 @@
-"""The M3 figures of route one (``c3_m3``, ``c3_halo``, ``c3_budget``), from small made-up tables."""
+"""The M3 figures (``c3_m3``, ``c3_halo``, ``c3_budget``, ``c3_multifreq``), from small made-up tables."""
 
 from __future__ import annotations
 
@@ -49,6 +49,26 @@ def budget_csv(tmp_path):
     return _write(tmp_path / "route_one_budget.csv", BUDGET_COLUMNS, rows)
 
 
+@pytest.fixture
+def multifreq_csv(tmp_path):
+    rows = [(f_nf, d, n, 30.0 / d / n, 130.0 / d / n)
+            for f_nf in (4.0, 2.5) for d in (0.7, 0.1, 0.4, 0.2) for n in (2, 3, 5)]
+    return _write(tmp_path / "route_one_multifreq.csv",
+                  "f_nf_mhz,enhancement,n_freq,drift_err_none_mps,drift_err_fading_mps", rows)
+
+
+def test_the_multifreq_figure_reads_the_reference_run():
+    record = FIGURES["c3_multifreq"]
+    assert record.status == "implemented" and record.draw is not None
+    assert record.inputs == ("data/reference/route_one_multifreq/route_one_multifreq.csv",)
+
+
+def test_the_multifreq_rows_are_the_three_frequency_case_by_enhancement(multifreq_csv):
+    chosen = figures.multifreq_rows(figures.read_table(multifreq_csv), 2.5)
+    assert [float(r["enhancement"]) for r in chosen] == [0.1, 0.2, 0.4, 0.7]
+    assert {(r["f_nf_mhz"], r["n_freq"]) for r in chosen} == {("2.5", "3")}
+
+
 def test_the_budget_figure_reads_the_reference_run():
     record = FIGURES["c3_budget"]
     assert record.status == "implemented" and record.draw is not None
@@ -79,20 +99,48 @@ def test_the_m3_points_leave_out_zero_db_and_thin_cases(m3_csv):
     assert len(points) == 4 * 3 * 3
 
 
-@pytest.mark.parametrize("name", ["c3_m3", "c3_halo", "c3_budget"])
-def test_the_figure_draws_a_pdf_and_a_png(name, tmp_path, m3_csv, halo_csv, budget_csv):
+@pytest.mark.parametrize("name", ["c3_m3", "c3_halo", "c3_budget", "c3_multifreq"])
+def test_the_figure_draws_a_pdf_and_a_png(name, tmp_path, m3_csv, halo_csv, budget_csv, multifreq_csv):
     pytest.importorskip("matplotlib")
-    source = {"c3_m3": m3_csv, "c3_halo": halo_csv, "c3_budget": budget_csv}[name]
+    source = {"c3_m3": m3_csv, "c3_halo": halo_csv, "c3_budget": budget_csv, "c3_multifreq": multifreq_csv}[name]
     out = tmp_path / "figures"
     assert regenerate(name, out, stream=io.StringIO(), source=source) == 0
     for ext in ("pdf", "png"):
         assert (out / f"{name}.{ext}").stat().st_size > 1000
 
 
-@pytest.mark.parametrize("name", ["c3_m3", "c3_halo", "c3_budget"])
+@pytest.mark.parametrize("name", ["c3_m3", "c3_halo", "c3_budget", "c3_multifreq"])
 def test_a_missing_table_is_reported_not_drawn(name, tmp_path):
     pytest.importorskip("matplotlib")
     said = io.StringIO()
     assert regenerate(name, tmp_path / "out", stream=said, source=tmp_path / "absent.csv") == 3
     assert "absent.csv" in said.getvalue()
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("name", ["c3_m3", "c3_budget"])
+def test_the_lettering_is_at_least_8_pt_on_the_page(name, tmp_path, m3_csv, budget_csv, monkeypatch):
+    pytest.importorskip("matplotlib")
+    from matplotlib.text import Text
+
+    from tss.figures import style
+
+    seen = {}
+    save = style.savefig
+
+    def keep(fig, path, formats=("png",)):
+        fig.canvas.draw()
+        box = fig.get_tightbbox()
+        seen["width_in"], seen["height_in"] = box.width, box.height
+        seen["sizes"] = [t.get_fontsize() for t in fig.findobj(Text) if t.get_text() and t.get_visible()]
+        return save(fig, path, formats)
+
+    monkeypatch.setattr(style, "savefig", keep)
+    source = {"c3_m3": m3_csv, "c3_budget": budget_csv}[name]
+    assert regenerate(name, tmp_path, stream=io.StringIO(), source=source) == 0
+    # Placed at the 6.0 in text width, the lettering shrinks by the ratio of the widths.
+    scale = min(1.0, 6.0 / seen["width_in"])
+    assert min(seen["sizes"]) * scale >= 8.0, (seen["width_in"], min(seen["sizes"]))
+    # Scaled to that width it leaves room for a caption on the 9 in text height.
+    assert seen["height_in"] * 6.0 / seen["width_in"] <= 7.4, seen
+

@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from tss.provenance import Manifest
 from tss.studies import wp5_campaign as w
 
 
@@ -110,25 +111,27 @@ def test_free_sheet_reproduces_the_closed_form_error():
 def test_expected_values_are_the_tv_numbers():
     e = w.EXPECTED
     assert (e["A_pass"], e["A_n"], e["B_flagged"], e["B_n"], e["C_declined"], e["C_n"]) == (56, 56, 0, 32, 12, 12)
-    assert e["budget_total_mps"] == {
-        (3.0, 500.0): (12.2, 33.7), (3.0, 1000.0): (11.3, 30.9), (5.0, 500.0): (10.8, 23.1),
-        (5.0, 1000.0): (10.4, 20.1), (10.0, 500.0): (10.6, 14.8), (10.0, 1000.0): (10.5, 14.5),
+    assert e["budget_total_shared_mps"] == {
+        (3.0, 500.0): (7.0, 32.1), (3.0, 1000.0): (5.3, 29.2), (5.0, 500.0): (5.9, 21.3),
+        (5.0, 1000.0): (5.1, 17.9), (10.0, 500.0): (6.0, 12.0), (10.0, 1000.0): (5.7, 11.5),
     }
 
 
 def test_budget_check_holds_to_five_percent():
-    exp = w.EXPECTED["budget_total_mps"]
-    good = [{"f_mhz": f, "p_km": p, "fading": j, "total_mps": v[j] * 1.04} for (f, p), v in exp.items() for j in (0, 1)]
+    exp = w.EXPECTED["budget_total_shared_mps"]
+    good = [{"f_mhz": f, "p_km": p, "fading": j, "total_shared_mps": v[j] * 1.04}
+            for (f, p), v in exp.items() for j in (0, 1)]
     assert all(r["within_5pct"] for r in w.check_budget(good))
-    bad = [dict(good[0], total_mps=exp[(3.0, 500.0)][0] * 1.06)] + good[1:]
+    bad = [dict(good[0], total_shared_mps=exp[(3.0, 500.0)][0] * 1.06)] + good[1:]
     assert not w.check_budget(bad)[0]["within_5pct"]
 
 
 def test_run_records_every_seed_in_the_manifest(tmp_path):
     cfg = {"wp5_campaign": {"groups": ["D_length"], "budget_cases": [[5.0, 500.0]], "budget_trials": 20,
                             "plasma_sheets": False, "sheets": False}}
-    manifest = SimpleNamespace(seeds={})
+    manifest = Manifest(study="wp5_campaign")
     res = w.run(tmp_path, config=cfg, manifest=manifest)
+    assert [i["path"].endswith("drift.csv") for i in manifest.inputs] == [True]
     for key in ("campaign", "scenes", "budget", "budget_trials"):
         assert key in manifest.seeds
     assert len(manifest.seeds["scenes"]) == 7

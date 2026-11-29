@@ -544,8 +544,8 @@ def _figure(lag, tid, geom, cross, out_dir: Path) -> list[Path]:
                   color=style.SERIES[3 + k], label=f"TID {per:g} min, mean of the passes")
         ax.loglog([x["lag_min"] for x in r], [x["per_pass_tilt_rms_deg"] for x in r], "^:", ms=3,
                   color=style.SERIES[3 + k], label=f"TID {per:g} min, each pass")
-    ax.axhline(0.29, color=style.INK_MUTED, ls="--", lw=0.8)
-    ax.text(19.0, 0.32, "route-three goal, 0.29 deg", fontsize=6, color=style.INK_MUTED, ha="right")
+    ax.axhline(0.32, color=style.INK_MUTED, ls="--", lw=0.8)
+    ax.text(19.0, 0.35, "route-three goal, 0.32 deg", fontsize=6, color=style.INK_MUTED, ha="right")
     ax.axvline(MIS10_DT_S / 60.0, color=style.INK_MUTED, ls=":", lw=0.8)
     ax.set_xlabel("interval between passes (min)")
     ax.set_ylabel("along-track tilt error, rms (deg)")

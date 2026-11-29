@@ -1,0 +1,13 @@
+option,f_mhz,angle_deg,drift_psi90_mps,drift_psi45_mps,drift_psi15_mps
+"six-component, tight calibration",nan,0.306985,47.6885,35.7619,17.5076
+"six-component, good calibration",nan,0.393774,59.2006,43.9021,20.4871
+"six-component, moderate calibration",nan,0.707736,100.846,73.35,31.2658
+"three dipoles, mode known",nan,1.54025,211.275,151.435,59.8467
+"three loops",nan,2.04675,278.459,198.942,77.2355
+"Watson-Watt",nan,2.03968,277.522,198.278,76.9928
+"interferometer, 10 m",5,1.92597,262.438,187.613,73.0889
+"interferometer, 10 m",10,0.963139,134.724,97.3053,40.034
+"interferometer, 10 m",20,0.481881,70.8876,52.1661,23.5119
+"interferometer, 20 m",20,0.241562,39.0105,29.6256,15.2615
+"bistatic pair, 2 km",nan,0.0385299,12.0792,nan,nan
+"bistatic pair, 10 km",nan,0.00770597,7.9906,nan,nan

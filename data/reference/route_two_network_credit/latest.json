@@ -1,0 +1,144 @@
+{
+  "study": "route_two_network",
+  "status": "implemented",
+  "run_directory": "data\\reference\\route_two_network_credit",
+  "manifest": "data\\reference\\route_two_network_credit\\manifest.json",
+  "outputs": [
+    "data\\reference\\route_two_network_credit\\route_two_network_summary.csv",
+    "data\\reference\\route_two_network_credit\\route_two_network_snapshots.csv",
+    "data\\reference\\route_two_network_credit\\route_two_network_patches.csv",
+    "data\\reference\\route_two_network_credit\\route_two_network_branches.csv",
+    "data\\reference\\route_two_network_credit\\route_two_network.png",
+    "data\\reference\\route_two_network_credit\\route_two_network.pdf",
+    "data\\reference\\route_two_network_credit\\summary.md"
+  ],
+  "metrics": {
+    "cluster9_comoving_polar": {
+      "goal_km2": 0.0,
+      "thresh_km2": 0.0,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": NaN,
+      "median_sigma_tilt_deg": NaN,
+      "links_oblique": 69.0
+    },
+    "cluster9_mixed_polar": {
+      "goal_km2": 0.0,
+      "thresh_km2": 0.0,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": 4.3625647694215335,
+      "median_sigma_tilt_deg": 850.708158531506,
+      "links_oblique": 69.0
+    },
+    "cluster9_mixed_53": {
+      "goal_km2": 0.0,
+      "thresh_km2": 0.0,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": 8.078585258267033,
+      "median_sigma_tilt_deg": 13.32829046456503,
+      "links_oblique": 69.0
+    },
+    "walker9_star": {
+      "goal_km2": 0.0,
+      "thresh_km2": 0.0,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": NaN,
+      "median_sigma_tilt_deg": NaN,
+      "links_oblique": 1.2178217821782178
+    },
+    "star128": {
+      "goal_km2": 1403737.8956183924,
+      "thresh_km2": 1461158.1670039394,
+      "goal_vert_km2": 23415.050735921774,
+      "median_sigma_w": 15.184333337692678,
+      "median_sigma_tilt_deg": 0.27559842058152423,
+      "links_oblique": 1606.7524752475247
+    },
+    "delta128_53": {
+      "goal_km2": 95712.49178277537,
+      "thresh_km2": 97665.80794160752,
+      "goal_vert_km2": 89852.54330627891,
+      "median_sigma_w": 85.03670987782685,
+      "median_sigma_tilt_deg": 0.934932795251508,
+      "links_oblique": 1267.90099009901
+    },
+    "cluster9_mixed_polar_night": {
+      "goal_km2": 0.0,
+      "thresh_km2": 0.0,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": NaN,
+      "median_sigma_tilt_deg": NaN,
+      "links_oblique": 12.0
+    },
+    "star128_night": {
+      "goal_km2": 448480.42488395737,
+      "thresh_km2": 458196.36693055974,
+      "goal_vert_km2": 23415.050735921774,
+      "median_sigma_w": 6.583462137019516,
+      "median_sigma_tilt_deg": 0.10093073760957853,
+      "links_oblique": 203.88118811881188
+    },
+    "star128_diurnal": {
+      "goal_km2": 935836.9775738824,
+      "thresh_km2": 968636.0856948373,
+      "goal_vert_km2": 23415.050735921774,
+      "median_sigma_w": 13.605912151237748,
+      "median_sigma_tilt_deg": 0.23958425862716481,
+      "links_oblique": 905.3168316831683
+    },
+    "delta128_53_diurnal": {
+      "goal_km2": 93759.17562394321,
+      "thresh_km2": 94735.8337033593,
+      "goal_vert_km2": 89852.54330627891,
+      "median_sigma_w": 65.35276381283914,
+      "median_sigma_tilt_deg": 0.7257873956959375,
+      "links_oblique": 706.3069306930693
+    },
+    "star64": {
+      "goal_km2": 130463.28382341475,
+      "thresh_km2": 132432.95359636942,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": 10.552902075474783,
+      "median_sigma_tilt_deg": 0.14092807453453352,
+      "links_oblique": 252.15841584158414
+    },
+    "star256": {
+      "goal_km2": 8422116.162561478,
+      "thresh_km2": 8507623.153172478,
+      "goal_vert_km2": 127709.39765395822,
+      "median_sigma_w": 11.768638862116404,
+      "median_sigma_tilt_deg": 0.21172139033737816,
+      "links_oblique": 7391.346534653465
+    },
+    "star512": {
+      "goal_km2": 31087420.76740376,
+      "thresh_km2": 31324510.058703534,
+      "goal_vert_km2": 503323.4498217393,
+      "median_sigma_w": 15.073740995588267,
+      "median_sigma_tilt_deg": 0.4655809812907047,
+      "links_oblique": 30874.51485148515
+    },
+    "cluster9_mixed_polar_noise2": {
+      "goal_km2": 0.0,
+      "thresh_km2": 0.0,
+      "goal_vert_km2": 0.0,
+      "median_sigma_w": 8.725129538843067,
+      "median_sigma_tilt_deg": 1701.416317063012,
+      "links_oblique": 69.0
+    },
+    "star128_noise2": {
+      "goal_km2": 952644.9111718244,
+      "thresh_km2": 1007299.8099460742,
+      "goal_vert_km2": 23415.050735921774,
+      "median_sigma_w": 30.368666675385356,
+      "median_sigma_tilt_deg": 0.5511968411630485,
+      "links_oblique": 1606.7524752475247
+    }
+  },
+  "work_packages": [
+    "WP5",
+    "WP7"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

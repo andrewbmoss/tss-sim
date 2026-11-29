@@ -64,7 +64,11 @@ apparent ranges of 500 and 1000 km, without fading and with fading at
 tau_c 0.5 s, recomputed with :func:`tss.studies.route_one.route_one_budget`
 with the seeds and trial count of the ``route_one`` study (seed 20261006 +
 1000 + 10 i + j, 1000 trials), so the reproduction is exact rather than within
-Monte Carlo sampling error.
+Monte Carlo sampling error.  What is checked is ``total_shared_mps``, the total
+with the shared-reference oscillator term (decisions (gg) and (hh); the
+residual is read from ``wp5_oscillator_check_follow/drift.csv``, an input of
+the run).  ``total_mps``, the total with no cancellation, which
+``data/reference/wp5_baseline`` checked, is still written beside it.
 
 WHAT IS SCORED
 --------------
@@ -150,13 +154,13 @@ EXPECTED: dict[str, Any] = {
     "C_n": 12,
     "D_compact_km": (0.5, 1.0, 2.0),
     "D_declined_km": (4.0, 8.0, 16.0, 32.0),
-    "budget_total_mps": {
-        (3.0, 500.0): (12.2, 33.7),
-        (3.0, 1000.0): (11.3, 30.9),
-        (5.0, 500.0): (10.8, 23.1),
-        (5.0, 1000.0): (10.4, 20.1),
-        (10.0, 500.0): (10.6, 14.8),
-        (10.0, 1000.0): (10.5, 14.5),
+    "budget_total_shared_mps": {
+        (3.0, 500.0): (7.0, 32.1),
+        (3.0, 1000.0): (5.3, 29.2),
+        (5.0, 500.0): (5.9, 21.3),
+        (5.0, 1000.0): (5.1, 17.9),
+        (10.0, 500.0): (6.0, 12.0),
+        (10.0, 1000.0): (5.7, 11.5),
     },
     "budget_tolerance": 0.05,
     "sheet_given_max_abs_err_free_mps": 0.38,
@@ -372,34 +376,48 @@ def budget_seed(index: int, fading: int) -> int:
     return ROUTE_ONE_SEED + 1000 + 10 * int(index) + int(fading)
 
 
-def run_budget(cases: list[tuple[float, float]], *, n_trials: int = ROUTE_ONE_TRIALS) -> list[dict[str, Any]]:
-    """TV Table c3r1budget, recomputed with the route_one study's seeds."""
-    from tss.studies.route_one import BUDGET_CASES, route_one_budget
+def run_budget(cases: list[tuple[float, float]], *, n_trials: int = ROUTE_ONE_TRIALS,
+               check: str | Path | None = None) -> list[dict[str, Any]]:
+    """TV Table c3r1budget, recomputed with the route_one study's seeds.
 
+    ``check`` is the oscillator check the shared-reference term is read from,
+    by default :func:`tss.studies.route_one.oscillator_check_csv`.
+    """
+    from tss.studies.route_one import (
+        BUDGET_CASES,
+        oscillator_check_csv,
+        route_one_budget,
+        shared_oscillator_at,
+        shared_oscillator_residuals,
+    )
+
+    residuals = shared_oscillator_residuals(oscillator_check_csv() if check is None else check)
     rows = []
     for f_mhz, p_km in cases:
         i = [tuple(map(float, c)) for c in BUDGET_CASES].index((float(f_mhz), float(p_km)))
         for j, tau in enumerate((None, 0.5)):
             b = route_one_budget(f_mhz * 1e6, p_km * 1e3, fading_tau_s=tau, n_trials=n_trials,
-                                 seed=budget_seed(i, j))
+                                 seed=budget_seed(i, j),
+                                 oscillator_shared_mps=shared_oscillator_at(f_mhz, residuals))
             rows.append({"f_mhz": float(f_mhz), "p_km": float(p_km), "fading": j,
                          "tau_c_s": float("nan") if tau is None else tau, "seed": budget_seed(i, j),
                          "n_trials": int(n_trials), "mu_sat": b.mu_sat, "width_s": b.width_s,
                          "sigma_t0_s": b.sigma_t0_s, "overflight_mps": b.overflight_mps,
                          "doppler_mps": b.doppler_mps, "oscillator_mps": b.oscillator_mps,
                          "ephemeris_mps": b.ephemeris_mps, "range_scale_mps": b.range_scale_mps,
-                         "total_mps": b.total_mps})
+                         "total_mps": b.total_mps, "oscillator_shared_mps": b.oscillator_shared_mps,
+                         "total_shared_mps": b.total_shared_mps})
     return rows
 
 
 def check_budget(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Each row against TV Table c3r1budget, within the stated 5 %."""
-    exp = EXPECTED["budget_total_mps"]
+    """Each row's shared-reference total against TV Table c3r1budget, within the stated 5 %."""
+    exp = EXPECTED["budget_total_shared_mps"]
     tol = float(EXPECTED["budget_tolerance"])
     out = []
     for r in rows:
         e = exp[(float(r["f_mhz"]), float(r["p_km"]))][int(r["fading"])]
-        dev = float(r["total_mps"]) / e - 1.0
+        dev = float(r["total_shared_mps"]) / e - 1.0
         out.append({**r, "expected_mps": e, "deviation": dev, "within_5pct": abs(dev) <= tol})
     return out
 
@@ -511,7 +529,7 @@ def check_reproduction(rows: list[dict[str, Any]], budget: list[dict[str, Any]])
         for r in chk:
             if not r["within_5pct"]:
                 bad.append(f"budget {r['f_mhz']:g} MHz {r['p_km']:g} km fading {r['fading']}: "
-                           f"{r['total_mps']:.2f} m/s against {r['expected_mps']}")
+                           f"{r['total_shared_mps']:.2f} m/s against {r['expected_mps']}")
     m["mismatches"] = bad
     m["reproduced"] = not bad
     return m
@@ -571,7 +589,13 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     n_trials = int(opts.get("budget_trials", ROUTE_ONE_TRIALS))
 
     rows = [run_scene(s, campaign_seed=seed) for s in scenes]
-    budget = run_budget(cases, n_trials=n_trials) if cases else []
+    budget = []
+    if cases:
+        from tss.studies.route_one import oscillator_check_csv
+
+        check = Path(opts.get("oscillator_check", oscillator_check_csv()))
+        manifest.add_input(check, role="shared-reference oscillator residual (wp5_oscillator_check)")
+        budget = run_budget(cases, n_trials=n_trials, check=check)
     repro = check_reproduction(rows, budget)
 
     manifest.seeds.update({
@@ -589,8 +613,9 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         "seed": seed, "n_scenes": len(rows), "groups": sorted({s.group for s in scenes}),
         "budget_cases": [list(c) for c in cases], "budget_trials": n_trials,
         "expected": {k: (list(v) if isinstance(v, tuple) else v) for k, v in EXPECTED.items()
-                     if k != "budget_total_mps"} | {
-            "budget_total_mps": {f"{f:g}MHz_{p:g}km": list(v) for (f, p), v in EXPECTED["budget_total_mps"].items()}},
+                     if k != "budget_total_shared_mps"} | {
+            "budget_total_shared_mps": {f"{f:g}MHz_{p:g}km": list(v)
+                                        for (f, p), v in EXPECTED["budget_total_shared_mps"].items()}},
         "reproduction": repro,
         "scenes": [asdict(s) for s in scenes],
     }, indent=2, default=str), encoding="utf-8")
@@ -614,10 +639,12 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     if "D" in repro:
         lines.append(f"- D (slope ratio, class): {repro['D']}")
     if budget:
-        lines += ["", "| f MHz | P' km | fading | total m/s | TV m/s | deviation |", "|---|---|---|---|---|---|"]
+        lines += ["", "| f MHz | P' km | fading | total, shared reference, m/s | TV m/s | deviation | "
+                  "total, no cancellation, m/s |", "|---|---|---|---|---|---|---|"]
         for r in check_budget(budget):
             lines.append(f"| {r['f_mhz']:g} | {r['p_km']:g} | {'tau 0.5 s' if r['fading'] else 'none'} | "
-                         f"{r['total_mps']:.2f} | {r['expected_mps']} | {100 * r['deviation']:+.1f} % |")
+                         f"{r['total_shared_mps']:.2f} | {r['expected_mps']} | {100 * r['deviation']:+.1f} % | "
+                         f"{r['total_mps']:.2f} |")
     if repro["mismatches"]:
         lines += ["", "Mismatches:"] + [f"- {x}" for x in repro["mismatches"]]
     metrics = {k: v for k, v in repro.items() if not isinstance(v, dict)} | {"n_scenes": len(rows), "seed": seed}

@@ -20,9 +20,12 @@ requirement is therefore
     sigma_theta <= (L - sigma_r) / (v_s sin psi_eff),
 
 with ``L`` the SCI-15 accuracy (50 m/s goal, 100 m/s threshold), ``sigma_r``
-the rest of the route-one budget (about 12 m/s without fading, from
-:mod:`tss.studies.route_one`) added linearly because a tilt bias does not
-average down, and ``psi_eff = 90 deg`` for a compact facet.
+the rest of the route-one budget added linearly because a tilt bias does not
+average down, and ``psi_eff = 90 deg`` for a compact facet.  ``sigma_r`` is the
+largest ``total_shared_mps`` without fading in the reference budget
+``data/reference/route_one_credit/route_one_budget.csv`` (6.97 m/s; an input of
+the run).  It takes the oscillator with the sample clock and both chains on one
+reference (decisions (gg) and (hh)).
 
 The options
 -----------
@@ -50,7 +53,28 @@ What is computed
     dipoles alone can find a direction at all.
 4.  The frequency below which a loop of given size is no longer sky-noise
     limited, against the Cane and Dulk background.
-5.  The interferometer baseline each requirement needs.
+5.  The interferometer baseline each requirement needs: the compact-facet goal
+    and threshold and the goal at 15 and 5 degrees, each angle rounded to two
+    significant figures as the requirement table prints it.
+6.  The options graded on drift (``aoa_graded.csv``) and the per-sweep SNR the
+    six-component sensor needs once its calibration is counted
+    (``aoa_graded_snr.csv``).
+
+How the graded table combines the errors
+----------------------------------------
+Drift is ``v_s sin(psi) sigma_theta + sigma_r``, with ``sigma_theta`` the root
+sum square, over 45 sweeps at 30 dB per sweep, of
+
+* co-located sensors: the median random bound; the calibration bias (the
+  six-component sensor's rms at the tight, good and Cassini-class levels; the
+  three-element sensors' 90th percentile at the good level, and the Watson-Watt
+  arrangement takes the three loops', its own not being computed); the
+  plasma-model residual (rms, O mode, 1 % gyrofrequency error, for the sensors
+  that use a plasma model, V6 and V3E; none for the others); and 0.02 deg of
+  attitude knowledge;
+* interferometer: the baseline relation with the 2 deg channel phase error and
+  the six-component random bound combined as phase errors, and the attitude;
+* bistatic pair: 3 ns of timing and 1 m of position over the separation.
 
 Mass, volume and mission constraints are not computed; they are tabulated in
 the summary from the heritage cited there and are estimates.
@@ -68,6 +92,7 @@ from tss.constants import C_LIGHT
 from tss.l1_propagation.magnetoionic import refractive_index_squared
 from tss.l2_instrument.noise import cane_dulk_temperature_k
 from tss.studies import StudyResult, register_study
+from tss.studies.route_one import budget_reference_csv, largest_shared_total_mps
 
 __all__ = [
     "steering",
@@ -83,13 +108,31 @@ __all__ = [
     "interferometer_baseline_m",
     "plasma_crb_deg",
     "required_snr_per_sweep_db",
+    "reference_sigma_rest_mps",
+    "baseline_angles_deg",
+    "graded_options",
+    "graded_snr_db",
     "angle_requirement_deg",
     "CHANNELS",
 ]
 
 V_S = 7600.0
 SCI15 = {"goal": 50.0, "threshold": 100.0}
-SIGMA_REST_MPS = 12.0
+#: Attitude knowledge, deg, and the sweeps and SNR per sweep of the graded table.
+ATTITUDE_DEG = 0.02
+GRADED_SWEEPS = 45
+GRADED_SNR_DB = 30.0
+#: ``(limit, psi)`` of the interferometer baselines.
+BASELINE_CASES = ((50.0, 90.0), (100.0, 90.0), (50.0, 15.0), (50.0, 5.0))
+#: Graded co-located options: ``(label, sensor, calibration sensor, level, column)``.
+GRADED_SENSORS = (
+    ("six-component, tight calibration", "V6", "V6", "cal_tight", "rms"),
+    ("six-component, good calibration", "V6", "V6", "cal_good", "rms"),
+    ("six-component, moderate calibration", "V6", "V6", "cal_cassini", "rms"),
+    ("three dipoles, mode known", "V3E", "V3E", "cal_good", "p90"),
+    ("three loops", "V3H", "V3H", "cal_good", "p90"),
+    ("Watson-Watt", "WW", "V3H", "cal_good", "p90"),
+)
 
 #: Which field components each co-located option measures: E then H, x y z.
 CHANNELS = {
@@ -443,12 +486,86 @@ def interferometer_baseline_m(f_hz: float, sigma_theta_deg: float, sigma_phase_d
     return float((C_LIGHT / f_hz) * np.radians(sigma_phase_deg) / (2 * np.pi * np.radians(sigma_theta_deg)))
 
 
+def reference_sigma_rest_mps(path: str | Path | None = None) -> float:
+    """The rest of the route-one budget: its largest shared-reference total without fading."""
+    return largest_shared_total_mps(budget_reference_csv() if path is None else path, faded=False)
+
+
 def angle_requirement_deg(limit_mps: float, psi_eff_deg: float = 90.0,
-                          sigma_rest_mps: float = SIGMA_REST_MPS) -> float:
-    """Arrival-angle accuracy that keeps the drift inside ``limit``, linear sum."""
-    room = limit_mps - sigma_rest_mps
+                          sigma_rest_mps: float | None = None) -> float:
+    """Arrival-angle accuracy that keeps the drift inside ``limit``, linear sum.
+
+    ``sigma_rest_mps`` defaults to :func:`reference_sigma_rest_mps`.
+    """
+    rest = reference_sigma_rest_mps() if sigma_rest_mps is None else float(sigma_rest_mps)
+    room = limit_mps - rest
     s = np.sin(np.radians(psi_eff_deg))
     return float(np.degrees(room / (V_S * s))) if s > 0 else float("inf")
+
+
+def baseline_angles_deg(sigma_rest_mps: float) -> tuple[float, ...]:
+    """The angles of :data:`BASELINE_CASES`, rounded to two significant figures."""
+    return tuple(float(f"{angle_requirement_deg(limit, psi, sigma_rest_mps):.2g}") for limit, psi in BASELINE_CASES)
+
+
+def _graded_inputs(crb: list, sysr: list, pmodel: list):
+    random = {x[0]: x[3] for x in crb if x[1] == GRADED_SNR_DB and x[2] == GRADED_SWEEPS}
+    cal = {(x[0], x[1]): {"rms": x[2], "p90": x[3]} for x in sysr}
+    residual = next(x[2] for x in pmodel if x[0] == "Y_1pct" and x[1] == "O")
+    return random, cal, residual
+
+
+def graded_options(crb: list, sysr: list, pmodel: list, sigma_rest_mps: float) -> list[tuple]:
+    """The options graded on drift (module docstring).
+
+    The rows of ``aoa_graded.csv``: ``(option, f_mhz, angle_deg, drift at psi 90,
+    45 and 15 deg)``; ``f_mhz`` is ``nan`` where the option does not depend on it.
+    ``crb``, ``sysr`` and ``pmodel`` are the study's own rows.
+    """
+    random, cal, residual = _graded_inputs(crb, sysr, pmodel)
+
+    def row(label: str, f_mhz: float, angle: float, headings: tuple[float, ...] = (90.0, 45.0, 15.0)) -> tuple:
+        drift = [V_S * np.sin(np.radians(psi)) * np.radians(angle) + sigma_rest_mps if psi in headings
+                 else float("nan") for psi in (90.0, 45.0, 15.0)]
+        return (label, f_mhz, float(angle), *map(float, drift))
+
+    out = []
+    for label, sensor, cal_sensor, level, column in GRADED_SENSORS:
+        plasma = residual if sensor in ("V6", "V3E") else 0.0
+        parts = (random[sensor], cal[(cal_sensor, level)][column], plasma, ATTITUDE_DEG)
+        out.append(row(label, float("nan"), float(np.sqrt(np.sum(np.square(parts))))))
+    phase_deg = float(np.hypot(2.0, random["V6"]))
+    for baseline_m, frequencies in ((10.0, (5.0, 10.0, 20.0)), (20.0, (20.0,))):
+        for f_mhz in frequencies:
+            # d = lambda sigma_phi / (2 pi sigma_theta), inverted for sigma_theta.
+            angle = interferometer_baseline_m(f_mhz * 1e6, 1.0, phase_deg) / baseline_m
+            out.append(row(f"interferometer, {baseline_m:g} m", f_mhz, float(np.hypot(angle, ATTITUDE_DEG))))
+    for separation_km in (2.0, 10.0):
+        path_m = float(np.hypot(C_LIGHT * 3e-9, 1.0))
+        out.append(row(f"bistatic pair, {separation_km:g} km", float("nan"),
+                       float(np.degrees(path_m / (separation_km * 1e3))), headings=(90.0,)))
+    return out
+
+
+def graded_snr_db(crb: list, sysr: list, pmodel: list, sigma_rest_mps: float) -> list[tuple]:
+    """SNR per sweep the six-component sensor needs with calibration counted, 45 sweeps.
+
+    The rows of ``aoa_graded_snr.csv``: ``(calibration level, psi_eff, goal dB,
+    threshold dB)``, ``nan`` where the calibration, the plasma residual and the
+    attitude already exceed the requirement.
+    """
+    _random, cal, residual = _graded_inputs(crb, sysr, pmodel)
+    out = []
+    for level in CAL_LEVELS:
+        fixed = float(np.sum(np.square((cal[("V6", level)]["rms"], residual, ATTITUDE_DEG))))
+        for psi in (90.0, 45.0, 15.0):
+            need = []
+            for limit in (SCI15["goal"], SCI15["threshold"]):
+                left = angle_requirement_deg(limit, psi, sigma_rest_mps) ** 2 - fixed
+                need.append(required_snr_per_sweep_db(float(np.sqrt(left)), GRADED_SWEEPS) if left > 0.0
+                            else float("nan"))
+            out.append((level, psi, *need))
+    return out
 
 
 @dataclass(frozen=True)
@@ -462,9 +579,10 @@ class _Rows:
     pbias: list
     pcrb: list
     pmodel: list
+    sigma_rest_mps: float
 
 
-def _compute(seed: int, n_draws: int) -> _Rows:
+def _compute(seed: int, n_draws: int, sigma_rest_mps: float) -> _Rows:
     rng = np.random.default_rng(seed)
     crb = []
     for opt in ("V6", "V3E", "V3H", "WW"):
@@ -497,12 +615,12 @@ def _compute(seed: int, n_draws: int) -> _Rows:
     loops = [(s, loop_sky_limited_floor_mhz(s)) for s in (0.3, 0.5, 1.0, 2.0)]
     ifm = []
     for f in (1e6, 3e6, 5e6, 10e6, 20e6):
-        for req in (0.29, 0.66, 1.1, 3.3):
+        for req in baseline_angles_deg(sigma_rest_mps):
             for ph in (1.0, 2.0):
                 ifm.append((f / 1e6, req, ph, interferometer_baseline_m(f, req, ph)))
     req = []
     for psi in (90.0, 45.0, 15.0, 5.0, 2.0):
-        g, t = angle_requirement_deg(SCI15["goal"], psi), angle_requirement_deg(SCI15["threshold"], psi)
+        g, t = (angle_requirement_deg(SCI15[k], psi, sigma_rest_mps) for k in ("goal", "threshold"))
         req.append((psi, g, t, required_snr_per_sweep_db(g, 45), required_snr_per_sweep_db(t, 45),
                     required_snr_per_sweep_db(g, 1), required_snr_per_sweep_db(t, 1)))
     pbias = []
@@ -529,7 +647,7 @@ def _compute(seed: int, n_draws: int) -> _Rows:
         for mode in ("O", "X"):
             r = plasma_model_bias_deg("V6", x, y, b, mode, rng=rng, n_draws=max(10, n_draws // 40), **kw)
             pmodel.append((label, mode, r["rms_deg"], r["max_deg"]))
-    return _Rows(crb, sysr, plasma, loops, ifm, req, pbias, pcrb, pmodel)
+    return _Rows(crb, sysr, plasma, loops, ifm, req, pbias, pcrb, pmodel, sigma_rest_mps)
 
 
 def _write(path: Path, header: str, rows: list) -> None:
@@ -585,7 +703,7 @@ def _figure(rows: _Rows, out_dir: Path) -> list[Path]:
 
     # (c) Interferometer baseline against frequency for the requirement levels.
     ax = axes[2]
-    for k, req in enumerate((0.29, 0.66, 1.1, 3.3)):
+    for k, req in enumerate(baseline_angles_deg(rows.sigma_rest_mps)):
         r = sorted((x for x in rows.ifm if x[1] == req and x[2] == 2.0), key=lambda x: x[0])
         ax.loglog([x[0] for x in r], [x[3] for x in r], "o-", ms=3, color=style.SERIES[k], label=f"{req:g} deg")
     ax.axhspan(0.1, 3.0, color=style.SERIES[2], alpha=0.12, lw=0)
@@ -610,7 +728,12 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("aoa_options", {}))
     seed = int(opts.get("seed", 20261009))
     n_draws = int(opts.get("n_draws", 400))
-    rows = _compute(seed, n_draws)
+    budget = Path(opts.get("budget_csv", budget_reference_csv()))
+    sigma_rest = reference_sigma_rest_mps(budget)
+    manifest.add_input(budget, role="route-one budget: largest shared-reference total without fading")
+    rows = _compute(seed, n_draws, sigma_rest)
+    graded = graded_options(rows.crb, rows.sys, rows.pmodel, sigma_rest)
+    graded_snr = graded_snr_db(rows.crb, rows.sys, rows.pmodel, sigma_rest)
     outs = []
     for name, header, data in (
         ("aoa_crb.csv", "option,snr_db_per_sweep,n_sweeps,median_deg,p90_deg,frac_unidentifiable", rows.crb),
@@ -624,6 +747,9 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         ("aoa_plasma_bias.csv", "f_mhz,dip_deg,option,mode,rms_deg,max_deg", rows.pbias),
         ("aoa_plasma_crb.csv", "dip_deg,option,median_deg,p90_deg,frac_unidentifiable", rows.pcrb),
         ("aoa_plasma_model_residual.csv", "error,mode,rms_deg,max_deg", rows.pmodel),
+        ("aoa_graded.csv", "option,f_mhz,angle_deg,drift_psi90_mps,drift_psi45_mps,drift_psi15_mps",
+         [(f'"{x[0]}"', *x[1:]) for x in graded]),
+        ("aoa_graded_snr.csv", "v6_calibration,psi_eff_deg,snr_goal_n45_db,snr_thr_n45_db", graded_snr),
     ):
         p = out_dir / name
         _write(p, header, data)
@@ -633,13 +759,17 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     metrics = {
         "seed": seed,
         "n_draws": n_draws,
+        "sigma_rest_mps": sigma_rest,
+        "baseline_angles_deg": list(baseline_angles_deg(sigma_rest)),
         "requirement_deg": {f"{x[0]:g}": (round(x[1], 3), round(x[2], 3)) for x in rows.req},
         "snr_per_sweep_db_n45": {f"{x[0]:g}": (round(x[3], 1), round(x[4], 1)) for x in rows.req},
         "v6_calibration_rms_deg": {k: round(v6[k], 3) for k in CAL_LEVELS},
         "loop_sky_limited_above_mhz": {f"{s_:g} m": round(f_, 2) for s_, f_ in rows.loops},
     }
     summary = (
-        "Arrival-angle options for route three.  Requirement (deg, goal/threshold) by effective "
+        f"Arrival-angle options for route three.  The rest of the route-one budget is {sigma_rest:.2f} m/s, "
+        "its largest total without fading with the sample clock and both chains on one reference "
+        "(decision (hh), a Rev H item).  Requirement (deg, goal/threshold) by effective "
         f"heading: {metrics['requirement_deg']}.  Per-sweep SNR the six-component sensor needs at "
         f"45 sweeps (dB): {metrics['snr_per_sweep_db_n45']}.  V6 calibration bias (deg rms): "
         f"{metrics['v6_calibration_rms_deg']}.  Loops sky-noise limited above (MHz): "

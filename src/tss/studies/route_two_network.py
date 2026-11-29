@@ -39,8 +39,8 @@ degrees of latitude, and the same width in kilometres in longitude, about 220
 km square).  The Fisher information of each patch in ``(w, gE, gN, s, scale,
 top_scale)`` is the sum over its links.  The patch is *measured* when the
 information is full rank, and meets the goal when the one-sigma drift is
-within 25 m/s (the SCI-23 goal scale) and each tilt component within 0.29
-degrees.  The threshold variant uses 50 m/s.
+within 25 m/s (the SCI-23 goal scale) and each tilt component within 0.32
+degrees (:data:`GOAL_TILT_DEG`).  The threshold variant uses 50 m/s.
 
 Three versions of every patch are scored:
 
@@ -84,7 +84,10 @@ SIGMA_RATE_REF = 5.0          # m/s at 1000 km, the route-one budget without fad
 SIGMA_GROUP_REF = 100.0       # m at 1000 km, the two-node study's range error
 GOAL_DRIFT = 25.0
 THRESH_DRIFT = 50.0
-GOAL_TILT_DEG = 0.29
+#: The arrival angle route three needs for the SCI-15 goal on a compact facet
+#: (``aoa_options``, shared-reference budget), to two significant figures; 0.29
+#: before the oscillator credit.
+GOAL_TILT_DEG = 0.32
 PATCH_DEG = 2.0
 #: Priors for the drift-only score: tilt of a degree per component, and the
 #: profile errors the verification showed the joint solve absorbing (3% in
@@ -554,7 +557,7 @@ def _figure(summary, patches, scenarios, out_dir: Path) -> list[Path]:
               (-160, -120, 0, 40), pos)
     pos, _ = sc["star128"].states(0.0)
     patch_map(axes[0, 1], "star128", "(b) 128 satellites, polar star, one instant", None, pos)
-    handles = [mpatches.Patch(color=col_goal, label="drift <= 25 m/s and both tilts <= 0.29 deg"),
+    handles = [mpatches.Patch(color=col_goal, label=f"drift <= 25 m/s and both tilts <= {GOAL_TILT_DEG:g} deg"),
                mpatches.Patch(color=col_drift, label="drift <= 25 m/s given a 1 deg tilt prior"),
                mpatches.Patch(color=col_none, label="links reflect here, neither")]
     axes[0, 0].legend(handles=handles, fontsize=6, frameon=True, loc="lower left")

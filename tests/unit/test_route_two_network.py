@@ -216,3 +216,11 @@ def test_haselgrove_truth_for_a_vertical_link_if_available():
     tr = hl.trace_link(iono, t0, (LAT0, LON0, ALT), (LAT0, LON0, ALT), v, v, 6e6, (-89.9, 0.0), None)
     a = llh_to_ecef(LAT0, LON0, ALT)
     assert solve_ray(QUIET_DAYTIME, a, a, 6e6).group_path_m == pytest.approx(tr.group_path_m, abs=1.0)
+
+
+def test_the_tilt_pass_mark_is_route_threes_goal_angle():
+    from tss.studies import aoa_options as ao
+    from tss.studies import route_two_network as net
+
+    assert net.GOAL_TILT_DEG == float(f"{ao.angle_requirement_deg(50.0, 90.0):.2g}")
+
