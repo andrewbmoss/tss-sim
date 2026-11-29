@@ -100,6 +100,7 @@ from __future__ import annotations
 
 import csv
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -143,6 +144,9 @@ __all__ = [
     "ephemeris_term_mps",
     "oscillator_check_csv",
     "shared_oscillator_residuals",
+    "shared_oscillator_at",
+    "budget_reference_csv",
+    "largest_shared_total_mps",
     "BudgetRow",
     "route_one_budget",
     "range_bias_table_m",
@@ -412,6 +416,34 @@ def shared_oscillator_residuals(
             raise ValueError(f"{path} has no shared-reference threshold residual at {f:g} MHz")
         out[float(f)] = max(values)
     return out
+
+
+def shared_oscillator_at(f_mhz: float, residuals: Mapping[float, float]) -> float:
+    """The shared-reference residual at any frequency, from the measured ones, m/s.
+
+    Linear in frequency between the measured frequencies.  Above the highest,
+    its value scaled by ``f / f_highest``: the residual grows as the window
+    shortens, so this is the conservative side.  Below the lowest, the lowest
+    measured value, which is also conservative.
+    """
+    known = sorted(residuals)
+    if f_mhz > known[-1]:
+        return float(residuals[known[-1]] * f_mhz / known[-1])
+    return float(np.interp(f_mhz, known, [residuals[f] for f in known]))
+
+
+def budget_reference_csv() -> Path:
+    """The reference budget with the shared-reference totals, ``route_one_credit``."""
+    return repo_root() / "data" / "reference" / "route_one_credit" / "route_one_budget.csv"
+
+
+def largest_shared_total_mps(path: str | Path, *, faded: bool) -> float:
+    """The largest ``total_shared_mps`` of the budget rows with or without fading."""
+    with open(path, newline="", encoding="utf-8") as fh:
+        values = [float(r["total_shared_mps"]) for r in csv.DictReader(fh) if bool(float(r["fading"])) is faded]
+    if not values or not all(math.isfinite(v) for v in values):
+        raise ValueError(f"{path} has no shared-reference total {'with' if faded else 'without'} fading")
+    return max(values)
 
 
 @dataclass(frozen=True)

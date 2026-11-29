@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from tss.studies import route_one as r1
 from tss.studies import route_one_tilt_map as tm
 
 
@@ -33,3 +34,25 @@ def test_nyquist_limit_falls_with_frequency():
         pg = tm.vertical_group_path_m(prof, f, prof.depth_for_mu(f, 0.5))
         lim.append(tm._nyquist_tilt_deg(f, mu_s, pg))
     assert lim[0] > lim[1] > 0.0
+
+
+def test_the_residual_is_interpolated_between_measurements_and_scaled_above_them():
+    measured = {3.0: 0.03, 5.0: 0.05, 10.0: 0.10}
+    assert r1.shared_oscillator_at(5.0, measured) == pytest.approx(0.05)
+    assert r1.shared_oscillator_at(7.5, measured) == pytest.approx(0.075)
+    assert r1.shared_oscillator_at(20.0, measured) == pytest.approx(0.20)
+    assert r1.shared_oscillator_at(2.0, measured) == pytest.approx(0.03)
+
+
+def test_the_random_budget_is_the_shared_reference_total(monkeypatch):
+    monkeypatch.setattr(tm, "PROFILES", {"ref_1p5MHz": tm.PROFILES["ref_1p5MHz"]})
+    monkeypatch.setattr(tm, "FREQUENCIES_MHZ", (7.5,))
+    monkeypatch.setattr(tm, "MU_FACET", (0.5,))
+    residuals = r1.shared_oscillator_residuals(r1.oscillator_check_csv())
+    (g,) = tm._grid(40, 1, residuals)
+    assert g.oscillator_shared_mps == pytest.approx(r1.shared_oscillator_at(7.5, residuals))
+    row = r1.route_one_budget(7.5e6, g.group_path_km * 1e3, f_n_sat_hz=1.5e6, n_trials=40, seed=1 + 7,
+                              oscillator_shared_mps=g.oscillator_shared_mps)
+    assert g.sigma_none_mps == pytest.approx(row.total_shared_mps)
+    assert g.sigma_none_mps < row.total_mps - 1.0
+
