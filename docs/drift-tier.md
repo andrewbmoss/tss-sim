@@ -1110,3 +1110,146 @@ uses, so this verifies the cancellation as modelled (delay, gate, estimator), no
 the oscillator's spectrum or the hardware's two paths.  The theory takes the
 carrier as constant over the chirp.
 
+## 19. Three open problems of the study (2026-11-28)
+
+Diagnosed with `scripts/wp5_open_problems.py`, noise free (its `GATES`: the
+reference run's fixed gate, L1's own beat per sweep fed to it as a local
+experiment, and the tier's new gate).  Each of its runs takes under 10 minutes.
+
+### The 0.5 km plate: the beat walks across the gate
+
+Over the 17.5 s window the facet's range walks 4.6 km against a 1.0 km range
+cell, 549 m of it across the lobe (power above 0.1 of the peak).  With the
+Doppler, the beat moves 30 Hz across the lobe (range 25 Hz, Doppler 22 Hz)
+against a 45 Hz bin, while the tier demodulated every sweep at one frequency.
+L1's predicted beat matches each record's to 0.5 Hz.
+
+Drift error, m/s, `pinned` / `joint` / `joint_fading`:
+
+| Plate | fixed gate | L1's beat followed | the tier following | ideal field |
+|---|---|---|---|---|
+| 0.5 km | +8.5 / +10.4 / +4.7 | -0.02 / -1.10 / +0.15 | -0.02 / -1.10 / +0.15 | +0.01 / -1.09 / +0.15 |
+| 1 km | +0.67 / +1.02 / -0.33 | -0.01 / 0.00 / +0.01 | -0.01 / 0.00 / +0.01 | 0.00 / 0.00 / +0.01 |
+
+* Range migration is the cause, together with the Doppler's own walk: following
+  the range alone leaves +0.96 m/s (`pinned`), the Doppler alone -3.6.
+* A shorter window does not remove it (`pinned` 8.4 to 8.5 m/s at half windows
+  of 6.5, 4.4 and 3.0 s; at 2.2 s no drift forms): it is the walk across the
+  lobe that matters.
+* `joint`'s -1.1 m/s at the full window is on the ideal field too: its own.
+
+### The tilt test: the same cause
+
+Drift error less `-v_s mu_f sin(a) / mu_sat`, largest magnitude over the 32
+tilted scenes, m/s:
+
+| | `pinned` | `joint` | `joint_fading` |
+|---|---|---|---|
+| exact geometry of the facet's centre less the formula | 0.009 | | |
+| ideal field | 0.009 | 0.050 | 0.104 |
+| tier, fixed gate | 1.38 | 2.02 | 0.63 |
+| tier, following | 0.16 | 0.20 | 0.24 |
+| within 1 %, fixed | 18 | 13 | 22 |
+| within 1 %, following | 32 | 32 | 32 |
+| within "1 % or 1 m/s", fixed | 30 | 26 | 32 |
+| within "1 % or 1 m/s", following | 32 | 32 | 32 |
+
+The formula and the estimators are not at fault.  The untilted twins improve
+too, from at most 0.41 / 0.59 / 0.23 m/s to 0.014 / 0.013 / 0.008.  The restated
+test "within 1 % or 1 m/s" was to be proposed; with the following gate the 1 %
+test as written is met, so the proposal is not needed for these scenes.  The test
+is unchanged.
+
+### The fix
+
+`DriftProcessing(gate="follow")`, now the default (module docstring, step 3):
+an echo that route one accepts on the fixed gate is formed again with each sweep
+demodulated at its predicted beat (`beat_walk_hz`: range and Doppler from the
+first pass's `t_pk`, `t_zc` and `P'`, the group path's curvature in plasma from
+the prior, taken as 1 above 5), and the estimates are taken from that.  The compact-facet decision
+is taken once, on the fixed gate, with the numbers it rests on (slope ratio,
+contrast, far and edge power), so the same echoes form a drift as before.  A
+first version tested again on the followed values; away from the lobe the shift
+reaches other noise, and on the orbit scenes at 10 dB per sweep the drifts
+formed fell from 32-37 % to 11-24 % (rerun of 83e31da, stopped and not kept as
+reference).  `gate="fixed"` is the tier of the reference run.  Limits: it rests
+on the first pass, so an echo the walk makes the first pass decline stays
+declined.  The scripts of sections 8 to 18
+now run the following gate by default; their stated numbers are from the commits
+they name.
+
+### The reruns
+
+`--strict`, 2026-11-28, the reference run's jobs and seeds: `scenes`, and the
+Monte Carlo without fading and at 0.5 s (100 trials), at commit 3d093bd;
+`orbit` at a964580.  2217 jobs, none failed, about 4 h 15 min.  The first orbit
+rerun found one echo whose curvature factor from the 100 km prior was 2e8 (a
+walk of 3.5 GHz, drift wrong by up to 318 m/s): the prior put the facet at its
+reflection level.  The factor is now taken as 1 above 5, as where the prior
+cannot reach `P'`; against 3d093bd that changes 3 of the 5409 orbit rows, that
+echo's.  Scenes with the truth prior have 1 to 2.1.  Output in
+`data/reference/wp5_gate_follow`; the pinned `wp5_route_one` is untouched.  The
+comparison (`comparison/`, made by `scripts/wp5_gate_compare.py`): in all
+38325 echo rows the decision and the numbers it rests on are identical.
+
+* Noise free: untilted within 1 m/s on 56/56 for all three, worst 0.06 m/s (was
+  0.70 / 1.05 / 0.41); tilt within 1 % on 32/32 (was 18 / 13 / 22); the plates of
+  0.5 to 2 km within 0.15 m/s except `joint` at 0.5 km (1.1); extended plates and
+  sheets declined as before.
+* The M3 table, `joint_fading` over the bound at 10 / 15 / 20 dB / link, fixed
+  then following gate:
+
+  | | fixed | following | beyond 3 bounds, % | without those |
+  |---|---|---|---|---|
+  | no fading | 1.19 / 1.16 / 2.07 / 1.54 | 1.16 / 1.07 / 2.00 / 1.41 | 1.2 / 0.3 / 2.3 / 3.8 | 1.11 / 1.05 / 1.16 / 1.24 |
+  | 0.5 s | 1.69 / 1.52 / 1.44 / 1.32 | 1.71 / 1.45 / 1.52 / 1.34 | 6.9 / 2.4 / 3.5 / 2.6 | 1.08 / 1.14 / 1.12 / 1.11 |
+
+  Without fading every level improves; at 20 dB and the link SNR the RMS is
+  still over 1.2, so the gate was a small part of that.  Under fading the change
+  is within the scatter that single outliers make.
+* `pinned` moves little in the Monte Carlo; `joint` without fading goes from 1.07
+  / 0.98 / 0.99 / 1.15 to 1.04 / 0.96 / 0.97 / 1.07.  At 5 dB, where 5 % form a
+  drift, three `joint` fits of 49 run away (to 465 m/s): it has no bound on the
+  drift.
+* Budget points at 10 dB, `joint_fading`: 3.6 to 3.4 and 1.7 to 1.7 m/s without
+  fading; 12.5 to 16.9 and 8.4 to 8.7 m/s at 0.5 s.  The 16.9 is one echo of 31
+  going from -0.7 to -64 m/s; without it both gates give 12.7.
+* Orbit, all three scale heights: the same drifts formed; at 20 dB the errors
+  are lower or within 0.003 m/s (`joint_fading` 2.31 to 1.68 m/s at 3 MHz,
+  200 km); at 10 dB `joint` and `joint_fading` fall or hold to within 0.1 m/s,
+  while `pinned` at 3 MHz rises by 2.1 to 2.7 m/s (12.2 to 14.3 at 200 km, its
+  bias going from -3.0 to -0.2).
+* Not rerun, still on the fixed gate: fading of 0.1 and 1 s, the oscillator block
+  and the halo block.
+
+### Field-aligned sheets: extended along track, declined by the slope test
+
+All 8 are declined by the free-slope test, their Doppler sweeping at 0.05 to
+0.58 of the ephemeris rate, on the ideal field as on the tier's (they agree to
+0.005).  They are extended along track at overflight:
+
+| Sheet (dip 10 deg, radius of curvature 2310 km) | slope ratio | closed form | echo above half power | specular point's travel |
+|---|---|---|---|---|
+| free, heading 0 | 0.175 | 0.18 | all of the 4.0 s window | 24.5 km (Fresnel radius 3.9 km) |
+| free, heading 15 | 0.22 to 0.23 | 0.235 | all of it | 23.7 km |
+| free, heading 45 | 0.56 to 0.58 | 0.59 | 1.9 to 2.0 s | 8.3 to 8.5 km |
+| plasma, heading 0 and 15 | 0.05, 0.10 | - | all of the 2.0 s window | - |
+
+The closed form is `sin^2(psi) + cos^2(psi) h / (h + R_c)`: the motion across the
+sheet sweeps like a point, the motion along it slides the specular point round the
+curve.  The contrast test (4 or more) declines only one of the eight; at headings 0
+and 15 the fixed gate gives the others 29 to 173 where the ideal field gives 1.0
+to 1.4, a peak made by the gate's own loss.  An echo the first pass declines keeps
+the fixed gate, so these products are unchanged.
+
+Options, for Andrew to decide (nothing changed):
+
+* **A.** Record the limit at M3: route one at signal level is for compact facets;
+  the field-aligned method stays in P4, where the plan has it.  The
+  parameter-level estimator (`novel/field_aligned_estimator.py`) reads these
+  sheets to 0.38 m/s when the rotation about B is given, and is wrong by up to
+  465 m/s when it is assumed zero, so it also needs an arrival angle.
+* **B.** Add a field-aligned branch to the drift tier now: the sheet's slope from
+  heading and curvature (IGRF), the rotation about B from outside, with its own
+  tests; several days, and the rotation's source is open.
+

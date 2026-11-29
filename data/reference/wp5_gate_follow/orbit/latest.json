@@ -1,0 +1,23 @@
+{
+  "study": "wp5_route_one",
+  "status": "implemented",
+  "run_directory": "results\\wp5_gate\\orbit_fix",
+  "manifest": "results\\wp5_gate\\orbit_fix\\manifest.json",
+  "outputs": [
+    "results\\wp5_gate\\orbit_fix\\wp5_route_one_echoes.csv.gz",
+    "results\\wp5_gate\\orbit_fix\\wp5_route_one_summary.csv",
+    "results\\wp5_gate\\orbit_fix\\wp5_route_one.json",
+    "results\\wp5_gate\\orbit_fix\\summary.md"
+  ],
+  "metrics": {
+    "rows": 5409,
+    "jobs_failed": 0,
+    "seeds": 100
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

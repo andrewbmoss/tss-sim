@@ -1,0 +1,5 @@
+block,rows,differ_detected,differ_formed,differ_echo_class,differ_slope_ratio,differ_peak_contrast,differ_far_power_over_noise,differ_edge_power_over_noise
+scenes,351,0,0,0,0,0,0,0
+orbit,5409,0,0,0,0,0,0,0
+mc_no_fading,16272,0,0,0,0,0,0,0
+mc_tau_0p5,16293,0,0,0,0,0,0,0

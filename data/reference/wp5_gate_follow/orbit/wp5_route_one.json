@@ -1,0 +1,84 @@
+{
+  "settings": {
+    "seed": 20261127,
+    "seeds": 100,
+    "processes": 14,
+    "blocks": [
+      "orbit"
+    ],
+    "scene_ids": [],
+    "mc_scenes": [
+      "A_free_3MHz_500km_x0_v25",
+      "A_free_5MHz_500km_x0_v25",
+      "A_free_10MHz_500km_x0_v25",
+      "A_free_5MHz_1000km_x0_v25",
+      "A_plasma_3MHz_mu0.5_x0_v25",
+      "A_plasma_5MHz_mu0.5_x0_v25",
+      "A_plasma_10MHz_mu0.8_x0_v25",
+      "E_plasma_5MHz_P500km_v25",
+      "E_plasma_10MHz_P500km_v25"
+    ],
+    "levels": [
+      0.0,
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      "link"
+    ],
+    "tau_c_s": [
+      null,
+      0.1,
+      0.5,
+      1.0
+    ],
+    "estimators": [
+      "pinned",
+      "joint",
+      "joint_fading"
+    ],
+    "oscillator_main": 5.8e-08,
+    "oscillator_second": 3.2e-09,
+    "oscillator_levels": [
+      10.0,
+      "link"
+    ],
+    "halo_cases": {
+      "none": null,
+      "K10": 10.0,
+      "K3": 3.0,
+      "K0": 0.0
+    },
+    "halo_ratios": [
+      2.0,
+      4.0
+    ],
+    "halo_points": 200,
+    "halo_levels": [
+      10.0,
+      20.0
+    ],
+    "orbit_environments": [
+      "plasma_3MHz_mu0.5",
+      "plasma_5MHz_mu0.5",
+      "plasma_10MHz_mu0.8"
+    ],
+    "orbit_levels": [
+      10.0,
+      20.0
+    ],
+    "orbit_scale_heights_km": [
+      100.0,
+      200.0,
+      300.0
+    ]
+  },
+  "metrics": {
+    "rows": 5409,
+    "jobs_failed": 0,
+    "seeds": 100
+  },
+  "failed": [],
+  "jobs": 300,
+  "wall_s_this_run": 1364.0555169582367
+}

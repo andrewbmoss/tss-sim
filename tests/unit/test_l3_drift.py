@@ -527,3 +527,117 @@ def test_orbit_effective_speed_moves_the_slope_ratio_not_the_drift(orbit_run):
     assert float(b["slope_ratio"][0]) / float(a["slope_ratio"][0]) == pytest.approx(k, rel=2e-3)
     assert 0.95 < k < 0.96
     assert "FLAT_SPEED" in prod.flags["echo_flags"][0]
+
+
+# ---------------------------------------------------------------------------
+# The gate that follows the beat (docs/drift-tier.md section 19)
+# ---------------------------------------------------------------------------
+
+
+def test_the_default_gate_follows_the_beat():
+    assert DriftProcessing().describe()["gate"] == "follow"
+    assert DriftProcessing(gate="fixed").describe()["gate"] == "fixed"
+    with pytest.raises(ValueError, match="gate"):
+        DriftProcessing(gate="tracking")
+
+
+def test_the_predicted_beat_walk_is_the_range_and_doppler_of_a_point_below_the_track():
+    """Free space: beat = K 2 R(t) / c - f_D(t), R the slant range, f_D = -(2 f / c) dR/dt."""
+    from tss.l3_signal.drift import beat_walk_hz
+
+    p, v, k = 500e3, 7600.0, 6.75e6
+    t = np.linspace(-3.0, 3.0, 61)
+    t_zc, t_a = 0.7, -0.4
+    r = np.sqrt(p**2 + (v * (t - t_zc)) ** 2)
+    beat = k * 2.0 * r / C_LIGHT + 2.0 * F / C_LIGHT * v**2 * (t - t_zc) / r
+    want = beat - np.interp(t_a, t, beat)
+    got = beat_walk_hz(t, t_anchor_s=t_a, t_zero_crossing_s=t_zc, k_f_hz_per_s=k, f_hz=F, v_mps=v,
+                       group_path_m=p, group_curvature=1.0)
+    np.testing.assert_allclose(got, want, atol=0.05)
+    assert got[np.argmin(np.abs(t - t_a))] == pytest.approx(0.0, abs=0.05)
+
+
+def test_the_group_paths_curvature_factor_is_one_in_free_space_and_matches_rays_in_plasma():
+    from tss.l3_signal.drift import group_curvature_factor
+
+    free = OnboardPrior.exponential(f_n_sat_hz=1.0e3, scale_height_m=200e3, ref_alt_m=600e3, source="truth")
+    assert group_curvature_factor(free, F, 600e3, 500e3, 1e12) == pytest.approx(1.0, abs=1e-6)
+    # Rays to the level at depth D with Snell invariant q: offset X(q), group path G(q).
+    x, w = np.polynomial.legendre.leggauss(400)
+    z = 0.5 * DEPTH * (1.0 + x)
+    wz = 0.5 * DEPTH * w
+    mu2 = PRIOR.mu_squared(F, 600e3 - z)
+    group = float(np.sum(wz / np.sqrt(mu2)))
+    q = 0.01
+    offset = float(np.sum(wz * q / np.sqrt(mu2 - q * q)))
+    extra = float(np.sum(wz / np.sqrt(mu2 - q * q))) - group
+    want = 2.0 * extra / offset**2 * group
+    got = group_curvature_factor(PRIOR, F, 600e3, group, 1e12)
+    assert got > 1.2 and got == pytest.approx(want, rel=5e-3)
+
+
+@pytest.fixture(scope="module")
+def short_plate_run():
+    """A 1 km facet 500 km below in free space: a 1.7 s envelope, the window +/-2.5 of them."""
+    tiers = {"l0": build("l0", "chapman"),
+             "l1": build("l1", "facet", facets=[{"id": "f", "depth_m": 500e3, "length_m": 1e3, "drift_mps": 25.0}],
+                         medium="free"),
+             "l2": BaselineInstrument(quantise=False, thermal_noise=False)}
+    sweep = sweep_law.drift_mode(F)
+    t = sweep_law.drift_mode_times(395, t0_s=-197 / 45 - 1 / 90)
+    plats = [PlatformState(alt_m=600e3, lat_deg=0.0, lon_deg=0.0) for _ in t]
+    return Pipeline(tiers, seed=11).run_sequence("s", sweep=sweep, t_s=t, platforms=plats,
+                                                  alt_m=np.linspace(100e3, 600e3, 101),
+                                                  epoch="2026-01-01T12:00:00Z")
+
+
+@pytest.mark.parametrize("estimator", ["pinned", "joint", "joint_fading"])
+def test_following_the_beat_removes_the_short_plates_bias(short_plate_run, estimator):
+    free = OnboardPrior.exponential(f_n_sat_hz=1.0e3, scale_height_m=200e3, ref_alt_m=600e3, source="truth")
+    errors = {}
+    for gate in ("fixed", "follow"):
+        got = DriftProcessing(prior=free, estimator=estimator, gate=gate).process_sequence(short_plate_run.sequence)
+        errors[gate] = got.products["drift_mps"][0] - 25.0
+        assert got.flags["gate"] == gate
+    assert abs(errors["fixed"]) > 0.25
+    assert abs(errors["follow"]) < 0.1
+    assert got.products["gate_walk_hz"][0] > 5.0
+
+
+def test_an_echo_the_first_pass_declines_keeps_the_fixed_gates_products():
+    run = _straight({"id": "L", "depth_m": DEPTH, "drift_mps": 25.0, "length_m": 80e3, "taper": "tukey"}, n=61)
+    fixed = DriftProcessing(prior=PRIOR, gate="fixed").process_sequence(run.sequence)
+    follow = DriftProcessing(prior=PRIOR).process_sequence(run.sequence)
+    assert follow.products["echo_class"][0] == "extended"
+    assert follow.products["slope_ratio"][0] == fixed.products["slope_ratio"][0]
+    assert math.isnan(follow.products["gate_walk_hz"][0])
+
+
+def test_following_the_beat_refines_the_estimate_and_never_decides_again(short_plate_run):
+    """The compact-facet tests are taken once, on the fixed gate.  A second test on
+    the followed values redraws the noise away from the lobe and, at 10 dB, formed
+    about half as many drifts on the orbit scenes (2026-11-28)."""
+    free = OnboardPrior.exponential(f_n_sat_hz=1.0e3, scale_height_m=200e3, ref_alt_m=600e3, source="truth")
+    sig2, _ = _sigma2_for(short_plate_run.sequence, 10.0)
+    formed = 0
+    for seed in range(12):
+        noisy = _with_noise(short_plate_run.sequence, sig2, 4100 + seed)
+        got = {gate: DriftProcessing(prior=free, gate=gate).process_sequence(noisy) for gate in ("fixed", "follow")}
+        fixed, follow = (got[g].products for g in ("fixed", "follow"))
+        np.testing.assert_array_equal(follow["slope_ratio"], fixed["slope_ratio"])
+        np.testing.assert_array_equal(follow["peak_contrast"], fixed["peak_contrast"])
+        np.testing.assert_array_equal(follow["echo_class"], fixed["echo_class"])
+        np.testing.assert_array_equal(np.isfinite(follow["drift_mps"]), np.isfinite(fixed["drift_mps"]))
+        formed += int(np.isfinite(fixed["drift_mps"]).sum())
+    assert formed > 0
+
+
+def test_near_the_priors_reflection_level_the_curvature_factor_falls_back_to_one():
+    """The factor diverges as the prior's index at the facet goes to zero: at 3 MHz
+    with this prior a group path of 528 km gives 1700.  One orbit echo with the
+    100 km prior got a walk of 3.5 GHz from it (2026-11-28)."""
+    from tss.l3_signal.drift import group_curvature_factor
+
+    for group in (500e3, 528e3, 531e3):
+        assert group_curvature_factor(PRIOR, 3.0e6, 600e3, group, 1e12) == 1.0
+    assert 1.5 < group_curvature_factor(PRIOR, 3.0e6, 600e3, 300e3, 1e12) < 2.6

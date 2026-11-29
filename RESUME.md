@@ -859,3 +859,29 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   from the same reference, budget the unshared phase, measure it on the bench.
 * The Technical Volume is not edited; the credit goes in at the M3 TV update.
 
+## WP5 Phase 3, the three open problems (2026-11-28)
+
+* Branch `claude/wp5-p3-open-problems` from master c9f1720 (PR #6 merged).
+  `docs/drift-tier.md` section 19; `scripts/wp5_open_problems.py`.
+* The 0.5 km plate's bias and the tilt test's misses had one cause: the drift
+  tier's gate held one beat while the echo's beat walked with range and Doppler.
+  `DriftProcessing(gate="follow")` is now the default (Andrew, 2026-11-28,
+  "change the default if tests pass", as relayed): an accepted echo is formed
+  again at each sweep's predicted beat; the compact-facet decision stays the
+  first pass's.  A first version re-decided and halved the orbit scenes' drifts at
+  10 dB (83e31da, corrected in 3d093bd).  The curvature factor diverged near a
+  prior's reflection level on one orbit echo; bounded at 5 in a964580 and the
+  orbit block rerun.
+* Noise free: untilted 56/56 within 0.06 m/s, tilt within 1 % on 32/32 for all
+  three estimators, so the proposed "1 % or 1 m/s" restatement is not needed; the
+  test is unchanged.
+* Reruns (`data/reference/wp5_gate_follow`, `--strict`; orbit at a964580, the
+  rest at 3d093bd): same decisions on all 38325 rows; `joint_fading` without fading 1.16 / 1.07 / 2.00 /
+  1.41 of the bound at 10 / 15 / 20 dB / link (was 1.19 / 1.16 / 2.07 / 1.54); at
+  0.5 s about unchanged.  Not rerun: 0.1 and 1 s fading, oscillator, halo.
+* `wp5_baseline` (parameter level) unchanged; no Technical Volume table or figure
+  draws on the drift tier yet.  The M3 package should use the following gate.
+* Sheets: all 8 declined by the slope test, and truly extended along track.
+  Nothing changed.  Waiting on Andrew: A, record as a limit for M3 and leave the
+  method to P4 (recommended); B, a field-aligned branch now.
+

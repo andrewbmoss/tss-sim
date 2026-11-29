@@ -1,0 +1,59 @@
+{
+  "study": "wp5_route_one",
+  "status": "implemented",
+  "run_directory": "results\\wp5_gate\\scenes",
+  "manifest": "results\\wp5_gate\\scenes\\manifest.json",
+  "outputs": [
+    "results\\wp5_gate\\scenes\\wp5_route_one_echoes.csv.gz",
+    "results\\wp5_gate\\scenes\\wp5_route_one_summary.csv",
+    "results\\wp5_gate\\scenes\\wp5_route_one.json",
+    "results\\wp5_gate\\scenes\\summary.md"
+  ],
+  "metrics": {
+    "rows": 351,
+    "jobs_failed": 0,
+    "seeds": 100,
+    "A_untilted_pinned_formed": 56,
+    "A_untilted_pinned_within_1mps": 56,
+    "A_untilted_joint_formed": 56,
+    "A_untilted_joint_within_1mps": 56,
+    "A_untilted_joint_fading_formed": 56,
+    "A_untilted_joint_fading_within_1mps": 56,
+    "B_tilted_pinned_formed": 32,
+    "B_tilted_pinned_within_1mps": 0,
+    "B_tilted_joint_formed": 32,
+    "B_tilted_joint_within_1mps": 0,
+    "B_tilted_joint_fading_formed": 32,
+    "B_tilted_joint_fading_within_1mps": 0,
+    "C_extended_pinned_formed": 0,
+    "C_extended_pinned_within_1mps": 0,
+    "C_extended_joint_formed": 0,
+    "C_extended_joint_within_1mps": 0,
+    "C_extended_joint_fading_formed": 0,
+    "C_extended_joint_fading_within_1mps": 0,
+    "D_length_pinned_formed": 3,
+    "D_length_pinned_within_1mps": 3,
+    "D_length_joint_formed": 3,
+    "D_length_joint_within_1mps": 2,
+    "D_length_joint_fading_formed": 3,
+    "D_length_joint_fading_within_1mps": 3,
+    "S_sheet_pinned_formed": 0,
+    "S_sheet_pinned_within_1mps": 0,
+    "S_sheet_joint_formed": 0,
+    "S_sheet_joint_within_1mps": 0,
+    "S_sheet_joint_fading_formed": 0,
+    "S_sheet_joint_fading_within_1mps": 0,
+    "E_budget_pinned_formed": 2,
+    "E_budget_pinned_within_1mps": 2,
+    "E_budget_joint_formed": 2,
+    "E_budget_joint_within_1mps": 2,
+    "E_budget_joint_fading_formed": 2,
+    "E_budget_joint_fading_within_1mps": 2
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
