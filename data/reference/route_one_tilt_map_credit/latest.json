@@ -1,0 +1,56 @@
+{
+  "study": "route_one_tilt_map",
+  "status": "implemented",
+  "run_directory": "data\\reference\\route_one_tilt_map_credit",
+  "manifest": "data\\reference\\route_one_tilt_map_credit\\manifest.json",
+  "outputs": [
+    "data\\reference\\route_one_tilt_map_credit\\route_one_tilt_map_grid.csv",
+    "data\\reference\\route_one_tilt_map_credit\\route_one_tilt_map_spotchecks.csv",
+    "data\\reference\\route_one_tilt_map_credit\\route_one_tilt_map.png",
+    "data\\reference\\route_one_tilt_map_credit\\route_one_tilt_map.pdf",
+    "data\\reference\\route_one_tilt_map_credit\\summary.md"
+  ],
+  "metrics": {
+    "seed": 20261009,
+    "n_trials": 300,
+    "n_grid": 106,
+    "oscillator_shared_residual_mps": {
+      "3": 0.031052875247197454,
+      "5": 0.056551941719992165,
+      "10": 0.10054995372169809
+    },
+    "spot_checks_run": 19,
+    "spot_checks_aliased": 1,
+    "spot_checks_declined": 0,
+    "spot_check_max_rel_dev": 0.006585170207469515,
+    "ratio_range_ref": [
+      0.2005648842255601,
+      0.9958705948858223
+    ],
+    "n_unresolved": 1,
+    "goal_lin_none_range_deg": [
+      0.2925242233257917,
+      1.6975970592948986
+    ],
+    "goal_lin_fading_range_deg": [
+      0.07353858089262061,
+      1.5547171448604156
+    ],
+    "thr_lin_none_range_deg": [
+      0.7005963367560818,
+      3.5749501094963
+    ],
+    "thr_lin_fading_range_deg": [
+      0.48425541508415415,
+      3.440275417588369
+    ],
+    "free_space_goal_rss_deg_bound": 0.37694863709884974,
+    "free_space_threshold_deg_bound": 0.7539135909666995
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

@@ -1,0 +1,10 @@
+v6_calibration,psi_eff_deg,snr_goal_n45_db,snr_thr_n45_db
+cal_tight,90,29.3899,21.9037
+cal_tight,45,25.8612,18.7962
+cal_tight,15,16.7276,9.98407
+cal_good,90,34.9874,22.5047
+cal_good,45,27.5454,19.0797
+cal_good,15,16.9014,10.0203
+cal_cassini,90,nan,30.5711
+cal_cassini,45,nan,21.1806
+cal_cassini,15,18.0493,10.2322

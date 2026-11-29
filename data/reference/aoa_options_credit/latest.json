@@ -1,0 +1,95 @@
+{
+  "study": "aoa_options",
+  "status": "implemented",
+  "run_directory": "data\\reference\\aoa_options_credit",
+  "manifest": "data\\reference\\aoa_options_credit\\manifest.json",
+  "outputs": [
+    "data\\reference\\aoa_options_credit\\aoa_crb.csv",
+    "data\\reference\\aoa_options_credit\\aoa_systematic.csv",
+    "data\\reference\\aoa_options_credit\\aoa_plasma.csv",
+    "data\\reference\\aoa_options_credit\\aoa_loops.csv",
+    "data\\reference\\aoa_options_credit\\aoa_interferometer.csv",
+    "data\\reference\\aoa_options_credit\\aoa_requirement.csv",
+    "data\\reference\\aoa_options_credit\\aoa_plasma_bias.csv",
+    "data\\reference\\aoa_options_credit\\aoa_plasma_crb.csv",
+    "data\\reference\\aoa_options_credit\\aoa_plasma_model_residual.csv",
+    "data\\reference\\aoa_options_credit\\aoa_graded.csv",
+    "data\\reference\\aoa_options_credit\\aoa_graded_snr.csv",
+    "data\\reference\\aoa_options_credit\\aoa_options.png",
+    "data\\reference\\aoa_options_credit\\aoa_options.pdf",
+    "data\\reference\\aoa_options_credit\\summary.md"
+  ],
+  "metrics": {
+    "seed": 20261009,
+    "n_draws": 400,
+    "sigma_rest_mps": 6.9684362297277085,
+    "baseline_angles_deg": [
+      0.32,
+      0.7,
+      1.3,
+      3.7
+    ],
+    "requirement_deg": {
+      "90": [
+        0.324,
+        0.701
+      ],
+      "45": [
+        0.459,
+        0.992
+      ],
+      "15": [
+        1.253,
+        2.71
+      ],
+      "5": [
+        3.722,
+        8.047
+      ],
+      "2": [
+        9.296,
+        20.096
+      ]
+    },
+    "snr_per_sweep_db_n45": {
+      "90": [
+        28.4,
+        21.7
+      ],
+      "45": [
+        25.4,
+        18.7
+      ],
+      "15": [
+        16.7,
+        10.0
+      ],
+      "5": [
+        7.2,
+        0.5
+      ],
+      "2": [
+        -0.7,
+        -7.4
+      ]
+    },
+    "v6_calibration_rms_deg": {
+      "cal_tight": 0.142,
+      "cal_good": 0.285,
+      "cal_cassini": 0.653
+    },
+    "loop_sky_limited_above_mhz": {
+      "0.3 m": 2.61,
+      "0.5 m": 1.34,
+      "1 m": 0.69,
+      "2 m": 0.35
+    }
+  },
+  "work_packages": [
+    "WP11"
+  ],
+  "claims": [
+    "C3",
+    "C5"
+  ]
+}
