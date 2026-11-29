@@ -1,0 +1,7 @@
+level_db,estimator,scenes,rms_ratio_median,rms_ratio_min,rms_ratio_max,robust_ratio_median,formed_threshold,formed_goal
+10.0,pinned,9,0.93657,0.711178,1.11332,0.934984,328,326
+10.0,joint,9,1.09831,0.814077,1.6384,1.13707,328,326
+10.0,joint_fading,9,1.13295,0.800887,1.52528,0.933925,328,326
+link,pinned,9,1.12089,0.867302,1.3276,0.999576,900,900
+link,joint,9,1.12423,0.916194,1.32043,1.02227,900,900
+link,joint_fading,9,1.03581,0.853713,1.16309,0.96732,900,900

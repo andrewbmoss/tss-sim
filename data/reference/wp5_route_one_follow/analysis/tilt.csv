@@ -1,0 +1,4 @@
+estimator,scenes,within_1pct,ratio_min,ratio_max,max_abs_err_minus_bias_mps
+pinned,32,32,0.997911,1.00019,0.159947
+joint,32,32,0.997405,1.00009,0.198743
+joint_fading,32,32,0.996937,1.00014,0.234595

@@ -885,3 +885,19 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   Nothing changed.  Waiting on Andrew: A, record as a limit for M3 and leave the
   method to P4 (recommended); B, a field-aligned branch now.
 
+## WP5 Phase 3, the whole study with the following gate (2026-11-29)
+
+* PR #7 merged.  Branch `claude/wp5-p3-remaining-blocks`.
+  `data/reference/wp5_route_one_follow` (`--strict`, 16d2572): 5517 jobs, none
+  failed, 12 h 32 min.  **Cite this set** for the drift tier as it now is;
+  `wp5_route_one` is the fixed gate, `wp5_gate_follow` the partial reruns it
+  repeats exactly.  `docs/drift-tier.md` section 20.
+* `joint_fading` within 1.2 of the bound on RMS: no fading at 10 and 15 dB, and
+  0.1 s at all levels; not at 0.5 or 1 s, nor without fading at 20 dB (2.00) and
+  the link SNR (1.41).
+* Halo: slightly worse with the following gate at K = 10.  `joint` runs away more
+  often at the link and 5 dB.  Oscillator check unchanged
+  (`data/reference/wp5_oscillator_check_follow`).
+* Open for Andrew: the M3 reading of these numbers; sheets A or B (section 19).
+* The Technical Volume is not edited.
+
