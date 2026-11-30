@@ -548,6 +548,26 @@ sweep-to-sweep phase follow the phase path, and (2) convert phase rate to
 velocity at `f_eff`.  Phase 5 must evaluate the ionogram geometry per step, or
 score INS-09 against truth at the sweep epoch.
 
+### D8 again at signal level (WP5 P4 step A3, 2026-11-30)
+
+The screen was ported to the study `wp5_wideband` (reference run
+`data/reference/wp5_wideband`, commit 56b4187, run with `--strict`).  The Doppler-scale
+model `s(t - tau(t))` is in `l1_propagation/doppler.py` (`doppler_scale_phase`,
+`doppler_scale_group_delay_s`).  Its phase is the phase path and its group delay is
+the frequency derivative of that phase, tested to 1e-6.  The study reproduces the
+screen's table (a row of 24 November to 1e-5) and confirms both conditions.
+
+| Result | Value |
+|---|---|
+| Check 0, stationary-phase echo against the frequency-domain sum | 0.048 degrees |
+| Widest sub-band, error under 0.5 m/s, converted at `f_eff` | 500 kHz at 3 MHz and 1 MHz at 5 and 10 MHz in the reference plasma, as the screen found.  The widest is 1 MHz, the top of the grid, so "at least" holds |
+| Condition 1 | The stepped construction on the group delay reads 54.4 m/s high at 5 MHz and 550 m/s, as the screen gave (54) |
+| Condition 2 | Converting at the sub-band centre errs by 2.7 m/s at 5 MHz and 150 kHz in the reference plasma (screen 2.67).  Converting at `f_eff` removes it to under 0.01 m/s |
+| Ionogram mode, per-step geometry | Within 1 m of the exact echo.  The frozen sweep geometry of the analytic tier is wrong by over 1 km at 1 km/s |
+| The tier through the whole chain (noise free, 150 kHz, drifts of 25, 100 and 300 m/s and 300 m/s in the other direction, at 3, 5 and 10 MHz) | Worst error 0.09 m/s at 300 m/s at 3 MHz.  The two wrong constructions would read 100 and 0.9 m/s off at the same case |
+
+`tab:c3methods` and TV risk 4 are to be updated from this run.  The 150 kHz drift sub-band stays.
+
 ### C4: the null scan on one channel
 
 The spacecraft is rolled so one dipole of the crossed pair points to nadir in
