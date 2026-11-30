@@ -1,0 +1,34 @@
+{
+  "study": "wp5_wideband",
+  "status": "implemented",
+  "run_directory": "/home/user/runs/wp5_wideband_a3",
+  "manifest": "/home/user/runs/wp5_wideband_a3/manifest.json",
+  "outputs": [
+    "/home/user/runs/wp5_wideband_a3/wideband_drift.csv",
+    "/home/user/runs/wp5_wideband_a3/wideband_worst.csv",
+    "/home/user/runs/wp5_wideband_a3/wideband_widest.csv",
+    "/home/user/runs/wp5_wideband_a3/wideband_ionogram.csv",
+    "/home/user/runs/wp5_wideband_a3/wideband_signal.csv",
+    "/home/user/runs/wp5_wideband_a3/wp5_wideband.json",
+    "/home/user/runs/wp5_wideband_a3/summary.md"
+  ],
+  "metrics": {
+    "check0_deg": 0.047812131878242174,
+    "widest_khz_reference_plasma_3MHz": 500.0,
+    "widest_khz_reference_plasma_5MHz": 1000.0,
+    "widest_khz_reference_plasma_10MHz": 1000.0,
+    "group_path_error_mps_at_5MHz_550": 54.39738064652505,
+    "ionogram_step_geometry_max_m": 0.4263197047403082,
+    "ionogram_frozen_geometry_max_m": 4259.993806581595,
+    "signal_formed": "12/12",
+    "signal_max_abs_err_mps": 0.08940306133234799,
+    "signal_max_err_over_group_path": 0.001048656089520294,
+    "signal_max_err_over_centre_conversion": 0.10232361009026242
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

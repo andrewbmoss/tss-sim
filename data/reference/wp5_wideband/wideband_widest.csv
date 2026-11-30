@@ -1,0 +1,46 @@
+case,fc_mhz,column,widest_khz
+free space,2.0,err_exact_conv_centre,10.0
+free space,2.0,err_exact_conv_eff,500.0
+free space,2.0,model_err_nbphase_centre,500.0
+free space,2.0,model_err_nbphase_eff,500.0
+free space,2.0,model_err_nbgroup,500.0
+free space,3.0,err_exact_conv_centre,10.0
+free space,3.0,err_exact_conv_eff,1000.0
+free space,3.0,model_err_nbphase_centre,1000.0
+free space,3.0,model_err_nbphase_eff,1000.0
+free space,3.0,model_err_nbgroup,1000.0
+free space,5.0,err_exact_conv_centre,20.0
+free space,5.0,err_exact_conv_eff,1000.0
+free space,5.0,model_err_nbphase_centre,1000.0
+free space,5.0,model_err_nbphase_eff,1000.0
+free space,5.0,model_err_nbgroup,1000.0
+free space,10.0,err_exact_conv_centre,50.0
+free space,10.0,err_exact_conv_eff,1000.0
+free space,10.0,model_err_nbphase_centre,1000.0
+free space,10.0,model_err_nbphase_eff,1000.0
+free space,10.0,model_err_nbgroup,1000.0
+free space,20.0,err_exact_conv_centre,100.0
+free space,20.0,err_exact_conv_eff,1000.0
+free space,20.0,model_err_nbphase_centre,1000.0
+free space,20.0,model_err_nbphase_eff,1000.0
+free space,20.0,model_err_nbgroup,1000.0
+"fN,sat 1.5 MHz",3.0,err_exact_conv_centre,10.0
+"fN,sat 1.5 MHz",3.0,err_exact_conv_eff,500.0
+"fN,sat 1.5 MHz",3.0,model_err_nbphase_centre,500.0
+"fN,sat 1.5 MHz",3.0,model_err_nbphase_eff,500.0
+"fN,sat 1.5 MHz",3.0,model_err_nbgroup,0.0
+"fN,sat 1.5 MHz",5.0,err_exact_conv_centre,20.0
+"fN,sat 1.5 MHz",5.0,err_exact_conv_eff,1000.0
+"fN,sat 1.5 MHz",5.0,model_err_nbphase_centre,1000.0
+"fN,sat 1.5 MHz",5.0,model_err_nbphase_eff,1000.0
+"fN,sat 1.5 MHz",5.0,model_err_nbgroup,0.0
+"fN,sat 1.5 MHz",10.0,err_exact_conv_centre,50.0
+"fN,sat 1.5 MHz",10.0,err_exact_conv_eff,1000.0
+"fN,sat 1.5 MHz",10.0,model_err_nbphase_centre,1000.0
+"fN,sat 1.5 MHz",10.0,model_err_nbphase_eff,1000.0
+"fN,sat 1.5 MHz",10.0,model_err_nbgroup,0.0
+mu_sat 0.5,1.7320508075688774,err_exact_conv_centre,0.0
+mu_sat 0.5,1.7320508075688774,err_exact_conv_eff,50.0
+mu_sat 0.5,1.7320508075688774,model_err_nbphase_centre,50.0
+mu_sat 0.5,1.7320508075688774,model_err_nbphase_eff,50.0
+mu_sat 0.5,1.7320508075688774,model_err_nbgroup,0.0
