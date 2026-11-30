@@ -116,7 +116,7 @@ def tilt_allowance_deg(limit_mps: float, sigma_mps: float, mu_f: float, mu_sat: 
     return float(np.degrees(np.arcsin(min(s, 1.0))))
 
 
-def _max_doppler_hz(f_hz: float, mu_sat: float, tilt_deg: float, p_group_m: float,
+def max_doppler_hz(f_hz: float, mu_sat: float, tilt_deg: float, p_group_m: float,
                     facet_m: float = 2.0e3) -> float:
     """Largest |f_D| over the estimator's window: tilt term plus the sweep."""
     sin_sat = tilt_bias_mps(tilt_deg, 1.0, 1.0) / PLATFORM_SPEED_MPS  # upper bound, mu_f <= mu_sat
@@ -170,14 +170,14 @@ class SpotCheck:
     aliased: bool
 
 
-def _nyquist_tilt_deg(f_hz: float, mu_sat: float, p_group_m: float) -> float:
+def nyquist_tilt_deg(f_hz: float, mu_sat: float, p_group_m: float) -> float:
     """Largest tilt for which the Doppler history stays inside +-22.5 Hz."""
     lo, hi = 0.0, 10.0
-    if _max_doppler_hz(f_hz, mu_sat, 0.0, p_group_m) >= REPETITION_HZ / 2:
+    if max_doppler_hz(f_hz, mu_sat, 0.0, p_group_m) >= REPETITION_HZ / 2:
         return 0.0
     for _ in range(50):
         mid = 0.5 * (lo + hi)
-        if _max_doppler_hz(f_hz, mu_sat, mid, p_group_m) < REPETITION_HZ / 2:
+        if max_doppler_hz(f_hz, mu_sat, mid, p_group_m) < REPETITION_HZ / 2:
             lo = mid
         else:
             hi = mid
@@ -229,7 +229,7 @@ def _grid(n_trials: int, seed: int, residuals: Mapping[float, float]) -> list[Gr
                     allow_thr_rss_fading_deg=allow["threshold_rss_fading"],
                     allow_thr_lin_none_deg=allow["threshold_lin_none"],
                     allow_thr_lin_fading_deg=allow["threshold_lin_fading"],
-                    nyquist_tilt_deg=_nyquist_tilt_deg(f, mu_s, pg),
+                    nyquist_tilt_deg=nyquist_tilt_deg(f, mu_s, pg),
                     envelope_width_s=width, envelope_resolved=resolved, oscillator_shared_mps=shared,
                 ))
     return rows
@@ -254,7 +254,7 @@ def _spot_checks(seed: int) -> list[SpotCheck]:
         depth = prof.depth_for_mu(f, mu_f)
         pg = vertical_group_path_m(prof, f, depth)
         pred = -tilt_bias_mps(tilt, mu_f, mu_s)
-        aliased = _max_doppler_hz(f, mu_s, tilt, pg) >= REPETITION_HZ / 2
+        aliased = max_doppler_hz(f, mu_s, tilt, pg) >= REPETITION_HZ / 2
         if aliased:
             out.append(SpotCheck(pname, f_mhz, mu_f, tilt, pg / 1e3, pred, float("nan"), False, True))
             continue
