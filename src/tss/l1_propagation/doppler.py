@@ -135,6 +135,8 @@ __all__ = [
     "residual_bias_second_order_m",
     "coherent_interval_for_velocity_resolution_s",
     "doppler_geometry",
+    "doppler_scale_phase",
+    "doppler_scale_group_delay_s",
 ]
 
 
@@ -370,6 +372,61 @@ def residual_bias_second_order_m(
     return _checked_mu(mu_sat) * doppler_range_bias(
         delta_v, f_hz, np.abs(np.asarray(k_f_hz_per_s, dtype=float))
     )
+
+
+def _scale_mu(f_hz: float | np.ndarray, f_n_sat_hz: float) -> np.ndarray:
+    """``sqrt(1 - (f_N_sat/f)^2)`` for the scale model, refusing a frequency at or below ``f_N_sat``."""
+    f = np.asarray(f_hz, dtype=float)
+    if float(f_n_sat_hz) == 0.0:
+        return np.ones_like(f)
+    if np.any(f <= float(f_n_sat_hz)):
+        raise ValueError(f"the scale model needs a frequency above the plasma frequency {f_n_sat_hz:g} Hz")
+    return np.sqrt(1.0 - (float(f_n_sat_hz) / f) ** 2)
+
+
+def doppler_scale_phase(
+    f_hz: float | np.ndarray,
+    t_s: float | np.ndarray,
+    r0_m: float,
+    rdot_mps: float,
+    *,
+    f_n_sat_hz: float = 0.0,
+) -> np.ndarray:
+    """Phase of the echo of a moving platform, radians: ``(4 pi f / c) (R0 + mu(f) Rdot t)``.
+
+    The wideband (Doppler-scale) model of the echo ``s(t - tau(t))``, where the delay changes
+    during the sweep.  The platform is in plasma of field-free index
+    ``mu(f) = sqrt(1 - (f_N_sat/f)^2)``, and only its end of the path moves, at the range rate
+    ``rdot_mps`` (positive opening).  The static path ``r0_m`` is taken non-dispersive, so the
+    motion is all that differs between this and the narrowband model (Budden 1961, eq. 10.14: the
+    phase follows the phase path).  ``f_n_sat_hz = 0`` is free space, where this is ``2 pi f tau(t)``.
+
+    The narrowband model of :func:`doppler_shift_hz` is its first-order form at one frequency:
+    ``d(phase)/dt / 2 pi = 2 f mu Rdot / c``.  Over a sub-band the two differ through the curvature
+    of ``f mu(f)``, which is what the WP5 wideband check measures (``wp5_wideband``).
+    """
+    f = np.asarray(f_hz, dtype=float)
+    mu = _scale_mu(f, f_n_sat_hz)
+    return 4.0 * np.pi * f / C_LIGHT * (float(r0_m) + mu * float(rdot_mps) * np.asarray(t_s, dtype=float))
+
+
+def doppler_scale_group_delay_s(
+    f_hz: float | np.ndarray,
+    t_s: float | np.ndarray,
+    r0_m: float,
+    rdot_mps: float,
+    *,
+    f_n_sat_hz: float = 0.0,
+) -> np.ndarray:
+    """Group delay of the same echo, seconds: ``(2 / c) (R0 + Rdot t / mu(f))``.
+
+    It is ``(1 / 2 pi) d(phase)/df`` of :func:`doppler_scale_phase`, because
+    ``d(f mu)/df = 1/mu``.  The envelope follows this, the carrier the phase path, so a stepped
+    construction that updates the delay from the group path moves the sweep-to-sweep phase at the
+    wrong rate by ``(1/mu_sat^2 - 1)`` of it (WP5 wideband check, condition 1).
+    """
+    mu = _scale_mu(f_hz, f_n_sat_hz)
+    return 2.0 / C_LIGHT * (float(r0_m) + float(rdot_mps) * np.asarray(t_s, dtype=float) / mu)
 
 
 def coherent_interval_for_velocity_resolution_s(

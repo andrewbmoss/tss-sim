@@ -862,5 +862,6 @@ from tss.studies import (  # noqa: E402,F401
     wp5_cross_track,
     wp5_route_one,
     wp5_tilt_map,
+    wp5_wideband,
     wp9_bench,
 )
