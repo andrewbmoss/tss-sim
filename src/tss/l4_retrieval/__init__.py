@@ -23,9 +23,11 @@ Module            Status    Note
                             ``l4/lamination_magnetoionic`` inverts the
                             ordinary trace with the magnetoionic group index
                             and is the tier a profile is scored from.
-``error_budget``  stub      Propagated uncertainty, WP6.  Until it exists,
-                            ``ne_sigma`` and ``alt_sigma_m`` stay ``None``
-                            and no retrieval accuracy can be quoted.
+``error_budget``  partial   Propagated uncertainty, WP6.  The random part
+                            (``alt_cov_m2``, ``alt_sigma_m``, ``ne_sigma``)
+                            is computed by ``with_uncertainty``, composed
+                            after a tier behind a switch that is off by
+                            default; the bias table is Phase 1b.
 ``depletion``     stub      Non-monotonic crossings, WP10, goal level.
 ================  ========  ==================================================
 

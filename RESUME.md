@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-01 (WP5 P4 group A done, last section); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-01 (WP6 Phase 1a, last section; WP5 P4 group A done before it); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1007,3 +1007,41 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   container restarts when idle and kills background jobs, so long runs belong on
   Andrew's PC.
 * Next: G2 package, then group B (B1 fading levels, B2 sequences, B3 sheets).
+
+## WP6 Phase 1a: propagated uncertainty, first cut (2026-12-01)
+
+* Plan: Dissertation `Plans\WP6_P1_plan.md` (P1a) and `Plans\WP5P6_WP6_interface.md`
+  (items I1 to I8).  Branches: `claude/wp6-p1a-interface` (step 1, one commit,
+  the interface alone, so that WP5 group B can start from it) and `claude/wp6-p1a`
+  (the rest, on top of it).
+* Step 1: `DensityProfile.alt_cov_m2` (n x n, m^2, random part only, `None` when
+  `no_trace`), with a form checker in `tests/contract/test_tier_contracts.py`.
+* `l1_propagation.lamination.lamination_jacobian`: dt/dR', dt/df0 and
+  dt/d(gyrofrequency scale); exact field-free, central differences or the frozen-field
+  matrix for the magnetoionic form.
+* `l4_retrieval/error_budget.py` (docstring corrected; the frequency term of
+  the stub is dropped, the soundings being exact): `range_covariance_m2`,
+  `propagate_covariance`, `height_covariance_m2`, `covariance_terms` (I7),
+  `starting_value_sigma_hz`, `density_sigma_m3`, `height_at_plasma_frequency_m`
+  and the covariance form (I6), `with_uncertainty` (fills `alt_cov_m2`,
+  `alt_sigma_m`, `ne_sigma`, the geometry tags of I8).  `bias_budget_m` stays a
+  stub (Phase 1b).  Switch: `uncertainty.enabled` in the campaign, off by
+  default and absent from the manifest when off; the smoke campaign and the
+  34-run ISIS-1 smoke are identical to before, with the switch on or off.
+* Study `wp6_uncertainty` (L4 level, 19 s), reference
+  `data/reference/wp6_sigma_first_look` (`--strict`, 5b5b98c).  `docs/error-budget.md`
+  has the tables.  Findings: the range term is 30 to 60 m (0.10 to 0.20 of the
+  range sigma) and the linear propagation matches the Monte Carlo; the starting
+  value dominates on four of six Chapman profiles, because an error `delta f0/f0`
+  moves a level by about the e-fold height of the plasma frequency times it
+  (1.5 km per 0.5 % on the 300 km-e-fold exponential topside).  Route two's 100 m
+  holds if `f0` is good to about 0.5 % (median 114 m over the Chapman levels, 69 %
+  within a factor of two of 100 m); the tracker's trace-floor rule only bounds it
+  to half a step, which gives 189 m (uniform) to 323 m (one sigma), and
+  high_night 1.7 to 2.9 km.  Linear against Monte Carlo: within 10 % for the
+  range term and for a 0.5 % start (except the top six levels of eq_evening_max,
+  11 % low); not for a half-step sigma, where the bounded start is nonlinear
+  and the Gaussian is truncated.
+* Next (Phase 1b): the range-sigma calibration (D2), the bias table, the
+  full-chain Monte Carlo, SCI-18 scored; the starting-value error first, with
+  the independence of `f0` between two passes; `wp6_campaign` as P0-lite.

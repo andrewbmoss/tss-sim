@@ -36,6 +36,7 @@ __all__ = [
     "magnetoionic_lamination_row",
     "lamina_thicknesses_magnetoionic_m",
     "virtual_range_from_laminae_magnetoionic_m",
+    "lamination_jacobian",
 ]
 
 #: Gyrofrequency in Hz and the angle between the field and the vertical in
@@ -342,3 +343,167 @@ def lamina_thicknesses_m(
             )
         t[k] = (float(r[k]) - accumulated) / diagonal
     return t
+
+
+def _frozen_matrix(
+    f: np.ndarray, edges: np.ndarray, f_h: np.ndarray, theta: np.ndarray
+) -> np.ndarray:
+    """The magnetoionic lamination matrix with the field of each lamina held fixed."""
+    n = f.size
+    lower, upper = edges[:-1], edges[1:]
+    g = np.zeros((n, n), dtype=float)
+    for k in range(n):
+        g[k, : k + 1] = magnetoionic_lamination_row(
+            f[k], lower[: k + 1], upper[: k + 1], f_h[: k + 1], theta[: k + 1]
+        )
+    return g
+
+
+def lamination_jacobian(
+    virtual_range_m: np.ndarray,
+    freq_hz: np.ndarray,
+    f_start_hz: float,
+    h_sat_m: float | None = None,
+    field: FieldModel | None = None,
+    *,
+    wrt: tuple[str, ...] = ("range", "f0"),
+    method: str = "auto",
+    range_step_m: float = 50.0,
+    f0_rel_step: float = 1.0e-6,
+    field_rel_step: float = 1.0e-3,
+) -> dict[str, np.ndarray]:
+    """Jacobian of the lamina thicknesses, for propagating errors (WP6 Phase 1a).
+
+    Returns, for each name in ``wrt``, the derivative of the lamina thicknesses
+    ``t`` (metres) with respect to
+
+    ``"range"``
+        the measured virtual ranges, an ``n x n`` lower-triangular array
+        ``dt_k / dR'_j`` in metres per metre;
+    ``"f0"``
+        the plasma frequency at the spacecraft, an ``(n,)`` array in metres per
+        hertz.  It moves the upper edge of the first lamina, and with it every
+        thickness below;
+    ``"field"``
+        a relative error of the gyrofrequency, ``f_H -> f_H (1 + e)`` along the
+        whole vertical, an ``(n,)`` array in metres per unit ``e``.  It is zero
+        for the field-free inversion.  The angle of the field is not perturbed.
+
+    The sounding frequencies are taken as exact: they are the lamina boundaries
+    and the density at each reflection is exact given the frequency, so they
+    carry no error term (``docs/error-budget.md``).
+
+    ``method``:
+
+    ``"exact"`` (and ``"auto"`` without a ``field``)
+        The field-free system ``G t = R'`` is linear, so ``dt/dR' = G^-1`` and
+        ``dt/df_0 = -G^-1 (dG[:, 0]/df_0) t_0``, in closed form.
+    ``"fd"`` (and ``"auto"`` with a ``field``)
+        Central differences through :func:`lamina_thicknesses_magnetoionic_m`.
+        The true derivative of the solve, including the dependence of the field
+        on the heights, at the cost of ``2 n`` solves for the range block.
+    ``"frozen"``
+        The magnetoionic matrix at the converged field of each lamina, inverted:
+        the same derivative with the dependence of the field on the heights
+        left out, which is of second order (the field varies about one per cent
+        in 20 km).  A direct linear solve, much cheaper than ``"fd"``.
+
+    Raises ``ValueError`` where the solve does (a frequency at or below the
+    starting plasma frequency), and for a method that needs a field model that
+    was not given.
+    """
+    known = {"range", "f0", "field"}
+    wrt = tuple(wrt)
+    if not wrt or not set(wrt) <= known:
+        raise ValueError(f"wrt must be a non-empty subset of {sorted(known)}; got {wrt!r}")
+    if method not in ("auto", "exact", "fd", "frozen"):
+        raise ValueError(f"unknown method {method!r}, expected auto, exact, fd or frozen")
+    r = np.asarray(virtual_range_m, dtype=float)
+    f, edges = _checked_grid(freq_hz, f_start_hz)
+    f0 = float(f_start_hz)
+    n = f.size
+    if r.shape != (n,):
+        raise ValueError(f"virtual_range_m must have {n} entries; got {r.shape}")
+    if field is None:
+        if method in ("fd", "frozen"):
+            raise ValueError(f"method {method!r} requires a field model and h_sat_m")
+        method = "exact"
+    else:
+        if h_sat_m is None:
+            raise ValueError("a magnetoionic Jacobian requires h_sat_m")
+        if method == "exact":
+            raise ValueError("method 'exact' is the field-free form; it requires field=None")
+        if method == "auto":
+            method = "fd"
+    out: dict[str, np.ndarray] = {}
+
+    if method == "exact":
+        g = lamination_matrix(f, f0)
+        g_inv = np.linalg.solve(g, np.eye(n))
+        if "range" in wrt:
+            out["range"] = np.tril(g_inv)
+        if "f0" in wrt:
+            t = lamina_thicknesses_m(r, f, f0)
+            w = f[0] - f0
+            ratio = np.clip(f0 / f, -1.0, 1.0)
+            with np.errstate(divide="ignore"):
+                dg0 = -1.0 / (w * np.sqrt(1.0 - ratio**2)) + g[:, 0] / w
+            # f_k = f_1 at k = 0 puts f0 / f_1 < 1, so the root is finite; guard anyway
+            dg0 = np.where(np.isfinite(dg0), dg0, 0.0)
+            out["f0"] = -g_inv @ (dg0 * t[0])
+        if "field" in wrt:
+            out["field"] = np.zeros(n, dtype=float)
+        return out
+
+    h_s = float(h_sat_m)  # type: ignore[arg-type]
+    assert field is not None
+
+    def solve(rr: np.ndarray, f0v: float = f0, fld: FieldModel = field) -> np.ndarray:
+        return lamina_thicknesses_magnetoionic_m(rr, f, f0v, h_s, fld)
+
+    def scaled(scale: float) -> FieldModel:
+        def model(alt_m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            f_h, theta = field(alt_m)
+            return np.asarray(f_h, dtype=float) * scale, theta
+
+        return model
+
+    if method == "fd":
+        if "range" in wrt:
+            jac = np.zeros((n, n), dtype=float)
+            for j in range(n):
+                rp, rm = r.copy(), r.copy()
+                rp[j] += range_step_m
+                rm[j] -= range_step_m
+                jac[:, j] = (solve(rp) - solve(rm)) / (2.0 * range_step_m)
+            out["range"] = jac
+        if "f0" in wrt:
+            step = min(f0 * f0_rel_step, 0.25 * (f[0] - f0))
+            out["f0"] = (solve(r, f0 + step) - solve(r, f0 - step)) / (2.0 * step)
+        if "field" in wrt:
+            e = float(field_rel_step)
+            out["field"] = (solve(r, fld=scaled(1.0 + e)) - solve(r, fld=scaled(1.0 - e))) / (2.0 * e)
+        return out
+
+    # "frozen": the matrix at the converged field, inverted
+    t0 = solve(r)
+    mid = h_s - (np.cumsum(t0) - 0.5 * t0)
+    f_h, theta = (np.asarray(v, dtype=float) for v in field(mid))
+    g = _frozen_matrix(f, edges, f_h, theta)
+    g_inv = np.linalg.solve(g, np.eye(n))
+    if "range" in wrt:
+        out["range"] = np.tril(g_inv)
+    if "f0" in wrt:
+        step = min(f0 * f0_rel_step, 0.25 * (f[0] - f0))
+        cols = []
+        for sign in (+1.0, -1.0):
+            e2 = edges.copy()
+            e2[0] = f0 + sign * step
+            cols.append(_frozen_matrix(f, e2, f_h, theta)[:, 0])
+        out["f0"] = -g_inv @ ((cols[0] - cols[1]) / (2.0 * step) * t0[0])
+    if "field" in wrt:
+        e = float(field_rel_step)
+        gp = _frozen_matrix(f, edges, f_h * (1.0 + e), theta)
+        gm = _frozen_matrix(f, edges, f_h * (1.0 - e), theta)
+        out["field"] = -g_inv @ (((gp - gm) / (2.0 * e)) @ t0)
+    return out
