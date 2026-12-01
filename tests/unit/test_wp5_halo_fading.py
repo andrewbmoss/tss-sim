@@ -7,6 +7,7 @@ small tables; the study itself takes hours.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -23,11 +24,12 @@ def test_the_study_is_registered():
 def test_the_default_layout_is_the_planned_one():
     s = H.settings({})
     work = H.jobs(s)
-    assert s.seeds == 100 and s.calibration_seeds == 50
+    assert s.seeds == 100 and s.rough_seeds == 50 and s.calibration_seeds == 50
     assert s.cases == ("none", "K10", "K3", "K0", "K10f", "K3f", "K0f")
     assert s.tau_c_s == (None, 0.1, 0.5, 1.0) and s.levels == (10.0, "link") and s.halo_ratios == (2.0,)
+    assert s.halo_tau_c_s == (None, 0.5)
     # One L1 run per case, ratio and seed; the fading times and levels are taken from it.
-    assert len(work) == 7 * 100
+    assert len(work) == 100 + 6 * 50
     assert len({j.job_id for j in work}) == len(work)
     assert {j.block for j in work} == {"halo"} and all(j.scene_id == W.HALO_SCENE for j in work)
     assert sum(j.halo_ratio is None for j in work) == 100  # only "none" has no halo length
@@ -35,7 +37,7 @@ def test_the_default_layout_is_the_planned_one():
 
 def test_the_fading_times_of_a_job_are_those_of_a_facet_that_is_there():
     s = H.settings({})
-    assert H.fading_times(s, "K3") == (None, 0.1, 0.5, 1.0)
+    assert H.fading_times(s, "K3") == (None, 0.5)
     assert H.fading_times(s, "none") == (None, 0.1, 0.5, 1.0)
     assert H.fading_times(s, "K0") == (None,) and H.fading_times(s, "K0f") == (None,)
 
@@ -93,6 +95,7 @@ def test_the_table_reports_the_held_out_seeds_beside_the_calibration_ones():
     table = H.flag_table(rows, rule, calibration_seeds=50)
     by = {(t["halo"], t["set"]): t for t in table}
     assert by[("none", "calibration")]["formed"] == 50 and by[("none", "held_out")]["formed"] == 50
+    assert ("K3", "calibration") not in by  # every halo case is held out
     assert by[("none", "held_out")]["flag_share"] < 0.15  # a false-flag rate of about 5 % either side
     assert by[("K3", "held_out")]["flag_share"] > 0.95
     assert by[("K3", "held_out")]["median_abs_err_unflagged_mps"] != by[("K3", "held_out")]["median_abs_err_unflagged_mps"] \
@@ -127,3 +130,27 @@ def test_a_halo_job_carries_its_case_fading_levels_and_the_measures():
     assert set(rows[0]) == set(H.ROW_FIELDS)
     again = H.run_job(job, s, cache)
     assert [r["drift_mps"] for r in rows if r["formed"]] == [r["drift_mps"] for r in again if r["formed"]]
+
+
+@pytest.mark.slow
+def test_a_slice_of_the_m3_set_is_unchanged():
+    """P4 changes nothing that moves ``wp5_route_one_follow``: one Monte Carlo job of its settings, run again from the
+    refactored shared receive step, gives the reference rows (the study's seed, the job's own noise)."""
+    import csv
+    import gzip
+
+    path = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp5_route_one_follow" / "wp5_route_one_echoes.csv.gz"
+    scene = "A_free_5MHz_500km_x0_v25"
+    job = W.Job("monte_carlo", scene, 0, tau_c_s=0.5)
+    s = W.Settings(levels=(10.0, "link"))
+    got = W.run_job(job, s, {f"straight:{scene}": W.prepare(f"straight:{scene}", s)})
+    with gzip.open(path, "rt", newline="", encoding="utf-8") as fh:
+        ref = [r for r in csv.DictReader(fh) if r["block"] == "monte_carlo" and r["scene_id"] == scene
+               and r["seed"] == "0" and r["tau_c_s"] == "0.5" and r["level_db"] in ("10.0", "link")]
+    assert len(got) == len(ref) > 0
+    assert all("rough_far_fraction" not in r for r in got)
+    for a, b in zip(sorted(got, key=lambda r: (str(r["level_db"]), r["estimator"], r["echo_id"])),
+                    sorted(ref, key=lambda r: (r["level_db"], r["estimator"], r["echo_id"])), strict=True):
+        for name in ("drift_mps", "peak_contrast", "far_power_over_noise", "snr_db"):
+            x, y = float(a[name]), float(b[name])
+            assert (math.isnan(x) and math.isnan(y)) or x == pytest.approx(y, rel=1e-6, abs=1e-9)
