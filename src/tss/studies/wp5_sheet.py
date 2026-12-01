@@ -504,7 +504,7 @@ def robust_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _report(rows: list[dict[str, Any]], s: Settings, failed: list[str], windows: list[dict[str, Any]],
-            orbit: dict[str, Any] | None) -> tuple[str, dict[str, Any]]:
+            orbit: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
     lines = ["# wp5_sheet: the field-aligned branch at signal level", "",
              f"{len(rows)} rows; seeds per robust case {s.seeds}.  Definitions in the module "
              "`tss.studies.wp5_sheet`; every row in `wp5_sheet_rows.csv.gz`."]
@@ -552,10 +552,14 @@ def _report(rows: list[dict[str, Any]], s: Settings, failed: list[str], windows:
                          + ", ".join(_fmt(w["window_deg"][p], ".1f") for p in (10.0, 30.0, 50.0)) + " | "
                          + ", ".join(_fmt(w["aoa_deg"][h], ".2f") for h in (5.0, 15.0)) + " |")
     if orbit:
-        lines += ["", f"Share of a reference orbit inside the window ({orbit['model']}, {orbit['points']} points, "
-                      f"median heading off the meridian {orbit['heading_median_deg']:.1f} deg): "
-                      f"{orbit['fraction']:.1%}."]
-        metrics["orbit_fraction"] = orbit["fraction"]
+        lines += ["", f"## Share of the reference orbit inside the window ({orbit[0]['model']}, "
+                      f"{orbit[0]['points']} points, 600 km, inclination 97.4 degrees; median heading off the "
+                      f"magnetic meridian {orbit[0]['heading_median_deg']:.1f} deg, 90th percentile "
+                      f"{orbit[0]['heading_p90_deg']:.1f} deg)", "", "| phi of the sheets | limit | share of the orbit |",
+                  "|---|---|---|"]
+        for o in orbit:
+            lines.append(f"| {o['phi_deg']:g} deg | {o['limit']} | {o['fraction']:.1%} |")
+            metrics[f"orbit_share_phi{o['phi_deg']:g}_{o['limit']}"] = o["fraction"]
     if failed:
         lines += ["", "## Failed jobs", ""] + [f"- {f}" for f in failed]
     return "\n".join(lines) + "\n", metrics
@@ -636,10 +640,13 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         if part.exists():
             rows += json.loads(part.read_text(encoding="utf-8"))
     windows = window_table(s)
-    window10 = {w["dip_deg"]: w["window_deg"][10.0] for w in windows if w["limit"] == "goal"}
-    orbit = None
+    orbit: list[dict[str, Any]] = []
     try:
-        orbit = orbit_fraction({d: (90.0 if math.isinf(v) else v) for d, v in window10.items()}, dips_deg=s.dips_deg)
+        for phi in (5.0, 10.0):
+            for limit in LIMITS:
+                win = {w["dip_deg"]: w["window_deg"][phi] for w in windows if w["limit"] == limit}
+                got = orbit_fraction({d: (90.0 if math.isinf(v) else v) for d, v in win.items()}, dips_deg=s.dips_deg)
+                orbit.append({"phi_deg": phi, "limit": limit, **got})
     except Exception as exc:  # noqa: BLE001 - the orbit share is a by-product; the study's rows stand without it
         print(f"orbit share not computed: {type(exc).__name__}: {exc}", flush=True)
     text, metrics = _report(rows, s, failed, windows, orbit)
