@@ -1375,3 +1375,31 @@ container the default thread count ran 60 times slower).
 * The planned test that the table builder fed with the parameter-level budget
   reproduces `tab:c3tiltallow`, and the test that the zero-tilt rows reproduce the M3
   rows at 5 and 10 MHz from the same seeds.
+
+## 22. The cross-track null at signal level (WP5 P4 step A2, 2026-11-30)
+
+Study `wp5_cross_track` (module `src/tss/studies/wp5_cross_track.py`, tests
+`tests/unit/test_wp5_cross_track.py`).  It uses the 3-D plate (`plate_model`
+"3d", rectangle 2 km by 2 km, `cross_tilt_deg`) for a plasma facet at 3, 5 and
+10 MHz with `mu_f` 0.5, along-track tilt 0 and 0.5 degrees, cross-track tilt 0,
+0.1, 0.3, 1 and 3 degrees, 50 seeds, at the link SNR, with `joint_fading`
+(scored) and noise-free rows for all three estimators.  The shift is the mean
+error at a cross tilt minus the mean error at cross tilt 0 for the same
+along-track tilt.
+
+Reference run `data/reference/wp5_cross_track`, `--strict` at f34edbd from a
+clean worktree, 18 processes, 1,530 jobs, 1,616 rows, 0 failed, 85 minutes.
+The data were committed at 6ae80a4.  The run took about 5 CPU-hours on the
+plan's estimate and the same order in fact.
+
+| Result | Value |
+|---|---|
+| Noise-free shift per degree of cross-track tilt, largest over the grid | `joint_fading` 0.030 m/s, `joint` 0.063, `pinned` 0.093 |
+| Ratio to the along-track sensitivity (67 to 76 m/s per degree) | 0.00045, 0.00083 and 0.0012 |
+| With noise, link SNR, up to 1 degree | shift 0.15 m/s or less, within 2.3 standard errors of zero in every row where 20 or more echoes formed (the largest is 5 MHz, 0.1 degree, 0.148 +/- 0.065 m/s, one of 24 such rows) |
+| Echo loss | At 3 degrees cross tilt the median SNR falls from 30 dB to 1.6 to 13 dB and the slope test declines 24 to 90 % of the echoes.  At 1 degree and 10 MHz it declines 12 to 18 %.  The cause was not examined |
+
+So route one is not biased by a cross-track tilt, and a single pass cannot
+measure it, as TV Section `sec:c3cross` argued.  The shift per degree at 0.1
+degree with noise is the noise divided by 0.1, and should not be read as a
+sensitivity.  TV Section `sec:c3cross` carries the result.
