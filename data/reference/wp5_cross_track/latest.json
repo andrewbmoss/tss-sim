@@ -1,0 +1,31 @@
+{
+  "study": "wp5_cross_track",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\runs\\wp5_cross_track_a2",
+  "manifest": "C:\\Users\\Andrew\\PhD\\runs\\wp5_cross_track_a2\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_cross_track_a2\\wp5_cross_track_echoes.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_cross_track_a2\\cross_track.csv",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_cross_track_a2\\wp5_cross_track.json",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_cross_track_a2\\summary.md"
+  ],
+  "metrics": {
+    "rows": 1616,
+    "jobs_failed": 0,
+    "seeds": 50,
+    "joint_fading_none_max_abs_shift_per_deg_mps": 0.03018963490761924,
+    "joint_fading_none_max_abs_sensitivity_ratio": 0.00045046845912714406,
+    "joint_none_max_abs_shift_per_deg_mps": 0.06333126891218417,
+    "joint_none_max_abs_sensitivity_ratio": 0.0008291348702012032,
+    "pinned_none_max_abs_shift_per_deg_mps": 0.09308706876744803,
+    "pinned_none_max_abs_sensitivity_ratio": 0.0012180776230955011,
+    "joint_fading_link_max_abs_shift_per_deg_mps": 1.4808321282722643,
+    "joint_fading_link_max_abs_sensitivity_ratio": 0.02133018635592809
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
