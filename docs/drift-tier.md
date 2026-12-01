@@ -1352,9 +1352,8 @@ worktree, 18 processes, 7,700 jobs, 39,036 rows, 0 failed, 26,956 s of wall time
 The manifest does not record the `--strict` flag itself.  Job cost was 45 to
 55 core-seconds against about 16 in the one-seed trial on the 4-CPU container,
 about three times the 35 CPU-hour estimate (about 100 CPU-hours in all).  The
-cause was not found.  The tools do not set BLAS threads in the study's workers on
-the container, and the study now does (the first run on the container was 60 times
-slower with the default thread count).
+cause was not found.  The study sets one BLAS thread per worker (on the
+container the default thread count ran 60 times slower).
 
 ### What the run shows
 
@@ -1363,8 +1362,8 @@ slower with the default thread count).
 | Bias law with noise, fading, oscillator and leakage (`tilt_check.csv`, 150 cases not aliased, 10 or more formed) | `joint_fading` mean error over predicted bias 0.89 to 1.06, mean 0.995, median 0.998.  `joint` and `pinned` have medians of 0.999 and 1.000 and larger spread (0.82 to 1.9) at 0.3 degrees with fading, where the bias is under 40 m/s and only 24 to 35 echoes formed |
 | The one systematic departure | 3 MHz, `mu_f` 0.8, 3 degrees, no fading: `joint_fading` reads 0.89 of a 367 m/s bias, while `pinned` and `joint` read 1.00.  This bias is far above the threshold, so the table is unaffected |
 | Aliasing | At 20 MHz, `mu_f` 0.8, the tilts of 1 and 3 degrees (Nyquist 0.8) are misread: the error is +15 m/s at 1 degree where the bias is -106 m/s, and -102 m/s at 3 degrees where it is -319 m/s.  At 10 MHz the tilt of 3 degrees (Nyquist 1.6) is still read as the bias law (ratio 1.00 at all three `mu_f`).  The 10 MHz case is not explained |
-| Tolerable tilt, 10 dB, `joint_fading`, linear sum, formed echoes | Goal 0.35 to 0.45 degrees at `mu_f` 0.8, 0.59 to 0.72 at 0.5, 1.21 to 1.45 at 0.25 without fading.  With fading at 0.5 s: 0.11 to 0.43 at 3 MHz and `mu_f` 0.8, otherwise 0.33 to 1.33.  Threshold about twice the goal.  The values are in TV Table `tab:c3tiltallow` and Figure `fig:c3tiltallow` |
-| Against the parameter-level table (`route_one_tilt_map_credit`, 414cec8) | Within 0.06 degrees without fading at `mu_f` 0.8 and 0.5 (3 MHz, `mu_f` 0.8: 0.35 against 0.29).  The `mu_f` 0.25 rows are 0.1 to 0.2 degrees lower than the 0.2 rows because the bias per degree is larger.  With fading the signal level is looser than the parameter level by up to 0.33 degrees at 3 MHz (`mu_f` 0.5: 0.43 against 0.10) because its random error is smaller (17 against about 48 m/s) |
+| Tolerable tilt, 10 dB, `joint_fading`, linear sum, formed echoes | Goal 0.35 to 0.45 degrees at `mu_f` 0.8, 0.59 to 0.72 at 0.5, 1.21 to 1.45 at 0.25 without fading.  With fading at 0.5 s: 0.11 to 0.85 at 3 MHz and 0.33 to 1.33 above it.  Threshold about twice the goal.  The values are in TV Table `tab:c3tiltallow` and Figure `fig:c3tiltallow` |
+| Against the parameter-level table (`route_one_tilt_map_credit`, 414cec8) | Within 0.06 degrees without fading at `mu_f` 0.8 and 0.5 (3 MHz, `mu_f` 0.8: 0.35 against 0.29).  The `mu_f` 0.25 rows are 0.1 to 0.2 degrees lower than the 0.2 rows because the bias per degree is larger.  With fading the signal level is looser than the parameter level by up to 0.33 degrees at 3 MHz (`mu_f` 0.5: 0.43 against 0.10) because the signal-level random error is smaller (17 m/s at that row) |
 | Availability | At 10 dB per sweep 13 to 50 of 100 facets form (the slope test declines the rest, as at M3).  At the link SNR 100 of 100 form without fading and 48 to 76 of 100 at 0.5 s |
 | 20 MHz, `mu_f` 0.5 | The facet (979 km deep, `P'` 1,093 km) is 16 dB below the noise per sweep at the link budget, and 0 of 100 formed.  The TV row has no signal-level value |
 | `joint_fading` without fading at 3 MHz, `mu_f` 0.8, link SNR | 36 % of 100 echoes have an error beyond three Cramer-Rao bounds, and the RMS is 14.9 m/s (0.4 m/s without them).  `joint` has an RMS of 0.2 m/s.  This facet is at `P'` 87 km, shorter than any M3 case, and the outlier share is more than the 8 % of M3.  Not yet investigated |
