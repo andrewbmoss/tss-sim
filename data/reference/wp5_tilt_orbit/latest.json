@@ -1,0 +1,26 @@
+{
+  "study": "wp5_tilt_orbit",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_orbit",
+  "manifest": "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_orbit\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_orbit\\wp5_tilt_orbit_echoes.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_orbit\\orbit_tilt.csv",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_orbit\\wp5_tilt_orbit.json",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_orbit\\summary.md"
+  ],
+  "metrics": {
+    "rows": 18,
+    "jobs_failed": 0,
+    "noise_free_over_bias_range": [
+      0.8856266128501273,
+      0.9299286511544926
+    ]
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

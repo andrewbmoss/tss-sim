@@ -1,0 +1,99 @@
+{
+  "config": {
+    "points": [
+      [
+        3.0,
+        0.8,
+        [
+          1.0,
+          3.0,
+          5.0
+        ]
+      ],
+      [
+        10.0,
+        0.8,
+        [
+          1.0,
+          2.0,
+          3.0,
+          3.1,
+          3.2,
+          3.5,
+          4.0,
+          5.0
+        ]
+      ],
+      [
+        10.0,
+        0.5,
+        [
+          3.0,
+          4.0,
+          4.5,
+          5.0,
+          6.0
+        ]
+      ],
+      [
+        10.0,
+        0.25,
+        [
+          3.0,
+          5.0,
+          6.0,
+          8.0
+        ]
+      ],
+      [
+        20.0,
+        0.8,
+        [
+          0.3,
+          0.5,
+          0.8,
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ]
+      ],
+      [
+        20.0,
+        0.5,
+        [
+          0.3,
+          0.5,
+          1.0,
+          3.0
+        ]
+      ]
+    ]
+  },
+  "config_sha256": "9eea676e5f83e7e68542870c04b89eae1f079b0156417a1e1488eb2c4847cafe",
+  "configuration": "",
+  "created_utc": "2026-12-01T04:16:24+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "HEAD",
+    "commit": "17f14e0ffabb9d9a81036a110a6fa4b1a85f483c",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [],
+  "notes": "",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\wt-nyq\\data\\reference\\wp5_nyquist_check\\nyquist_check.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-nyq\\data\\reference\\wp5_nyquist_check\\summary.md"
+  ],
+  "seed": 0,
+  "seeds": {},
+  "study": "wp5_nyquist_check",
+  "tiers": {}
+}
