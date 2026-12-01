@@ -21,10 +21,11 @@ THE CASES
 The plasma 5 MHz facet of the M3 halo block (``wp5_route_one.HALO_SCENE``, 2 km, 25 m/s) with no halo (``none``,
 the true reflector, for the false-flag rate), and halos of 2 facet lengths at K = 10, 3 and 0 (the patch alone),
 each with a constant power (``K10``, ``K3``, ``K0``, the M3 halo) and rising and falling with the pass (``K10f``,
-``K3f``, ``K0f``).  A new halo each seed, the same draw for a constant halo and its following twin.  Each is
-received without fading and at Rayleigh fading times of 0.1, 0.5 and 1.0 s (not at K = 0, which has no facet to
-fade), at 10 dB per sweep and at the link budget's SNR (30 dB at this scene).  One L1 run serves every fading
-time and level of a seed, which is what makes the study affordable (about 4 minutes of L1 per halo draw).
+``K3f``, ``K0f``).  A new halo each seed, the same draw for a constant halo and its following twin.  The true
+reflector is received without fading and at Rayleigh fading times of 0.1, 0.5 and 1.0 s, a halo case without
+fading and at 0.5 s (not at K = 0, which has no facet to fade), each at 10 dB per sweep and at the link budget's SNR
+(30 dB at this scene).  The cost is L2: about 110 s of CPU for each fading time and level of a halo draw, because
+its 201 echoes are summed in every sweep, against 4 s for the L1 run and 1 to 3 s for the tier.
 
 THE FLAG AND ITS THRESHOLDS
 ---------------------------
@@ -101,13 +102,15 @@ class Settings:
     """The study's numbers; the ``wp5_halo_fading`` configuration block overrides them."""
 
     seed: int = 20261201
-    seeds: int = 100
+    seeds: int = 100  # of the true reflector (``none``), which is cheap; the first ``calibration_seeds`` set the rule
+    rough_seeds: int = 50  # of each halo case, all held out: the rule never sees them
     calibration_seeds: int = 50
     processes: int = 14
     cases: tuple[str, ...] = tuple(CASES)
     halo_ratios: tuple[float, ...] = (2.0,)
     halo_points: int = 200
-    tau_c_s: tuple[Any, ...] = (None, 0.1, 0.5, 1.0)
+    tau_c_s: tuple[Any, ...] = (None, 0.1, 0.5, 1.0)  # of the true reflector
+    halo_tau_c_s: tuple[Any, ...] = (None, 0.5)  # of the halo cases: each is about 110 s of L2 per level
     levels: tuple[Any, ...] = (10.0, "link")
     estimators: tuple[str, ...] = W.ESTIMATORS
     oscillator_main: float = 5.8e-8  # INS-26 threshold, as in wp5_route_one
@@ -128,8 +131,9 @@ def settings(config: Mapping[str, Any]) -> Settings:
             given[key] = tuple(value)
     if "levels" in given:
         given["levels"] = tuple(v if v == "link" else float(v) for v in given["levels"])
-    if "tau_c_s" in given:
-        given["tau_c_s"] = tuple(None if v in (None, "none") else float(v) for v in given["tau_c_s"])
+    for key in ("tau_c_s", "halo_tau_c_s"):
+        if key in given:
+            given[key] = tuple(None if v in (None, "none") else float(v) for v in given[key])
     if "halo_ratios" in given:
         given["halo_ratios"] = tuple(float(v) for v in given["halo_ratios"])
         if not given["halo_ratios"]:
@@ -147,13 +151,15 @@ def jobs(s: Settings) -> list[Job]:
     for case in s.cases:
         k, _ = CASES[case]
         ratios = (None,) if k is None else s.halo_ratios[:1] if k == 0.0 else s.halo_ratios
-        out += [Job("halo", W.HALO_SCENE, n, halo=case, halo_ratio=r) for r in ratios for n in range(s.seeds)]
+        n_seeds = s.seeds if k is None else s.rough_seeds
+        out += [Job("halo", W.HALO_SCENE, n, halo=case, halo_ratio=r) for r in ratios for n in range(n_seeds)]
     return out
 
 
 def fading_times(s: Settings, case: str) -> tuple[Any, ...]:
     """The facet's fading times of a case: the patch alone has no facet to fade."""
-    return (None,) if CASES[case][0] == 0.0 else s.tau_c_s
+    k = CASES[case][0]
+    return (None,) if k == 0.0 else s.tau_c_s if k is None else s.halo_tau_c_s
 
 
 def _w_settings(s: Settings) -> W.Settings:
@@ -217,7 +223,8 @@ def flag_table(rows: Sequence[Mapping[str, Any]], rule: RoughPatchRule, *, calib
     for r in _facet_rows(rows, estimator):
         tau = "none" if _is_nan(r["tau_c_s"]) else float(r["tau_c_s"])
         length = math.nan if _is_nan(r["halo_ratio"]) else float(r["halo_ratio"])
-        which = "calibration" if r["seed"] < calibration_seeds else "held_out"
+        # The rule is set on the true reflector's first seeds; every halo case is held out.
+        which = "calibration" if r["halo"] == "none" and r["seed"] < calibration_seeds else "held_out"
         groups.setdefault((r["halo"], length, tau, str(r["level_db"]), which), []).append(r)
     out = []
     for (case, length, tau, level, which), sel in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0]))):
@@ -252,8 +259,8 @@ def _fmt(x: Any, spec: str = ".2f") -> str:
 def _report(rows: list[dict[str, Any]], rule: RoughPatchRule | None, table: list[dict[str, Any]], s: Settings,
             failed: list[str]) -> tuple[str, dict[str, Any]]:
     lines = ["# wp5_halo_fading: the rough patch and the halo with fading", "",
-             f"{len(rows)} rows; seeds per case {s.seeds}, the first {s.calibration_seeds} set the thresholds and the "
-             "rest are held out.  Definitions in the module `tss.studies.wp5_halo_fading`; every row in "
+             f"{len(rows)} rows; seeds {s.seeds} of the true reflector (the first {s.calibration_seeds} set the "
+             f"thresholds) and {s.rough_seeds} of each halo case, all held out.  Definitions in the module `tss.studies.wp5_halo_fading`; every row in "
              "`wp5_halo_fading_echoes.csv.gz`."]
     metrics: dict[str, Any] = {"rows": len(rows), "jobs_failed": len(failed), "seeds": s.seeds}
     if rule is not None:
