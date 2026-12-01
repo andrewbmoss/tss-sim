@@ -1389,7 +1389,7 @@ container the default thread count ran 60 times slower).
   sigma columns of `route_one_tilt_map_credit` reproduces all 848 allowances of that grid.
 * **Aliasing at 10 MHz:** see the table above.  `scripts/wp5_nyquist_check.py` pins the noise-free
   reads in `data/reference/wp5_nyquist_check`.
-* **Orbit spot checks:** study `wp5_tilt_orbit`, section 23.
+* **Orbit spot checks:** study `wp5_tilt_orbit`, section 23 (the orbit reads 0.89 to 0.93 of the straight-track bias law).
 
 ## 22. The cross-track null at signal level (WP5 P4 step A2, 2026-11-30)
 
@@ -1418,3 +1418,34 @@ So route one is not biased by a cross-track tilt, and a single pass cannot
 measure it, as TV Section `sec:c3cross` argued.  The shift per degree at 0.1
 degree with noise is the noise divided by 0.1, and should not be read as a
 sensitivity.  TV Section `sec:c3cross` carries the result.
+
+## 23. Tilted plates on the orbit (WP5 P4 step A1 spot checks, 2026-12-01)
+
+Study `wp5_tilt_orbit` (module `src/tss/studies/wp5_tilt_orbit.py`, tests
+`tests/unit/test_wp5_tilt_orbit.py`).  The tilt map is run on a straight track, as M3
+is scored.  Here the 2 km plasma facet of the three orbit scenes of `wp5_route_one`
+(3 MHz `mu_f` 0.5, 5 MHz `mu_f` 0.5, 10 MHz `mu_f` 0.8) is leaned 1 degree along track
+on the orbit (Earth curvature and flattening, the platform's real motion), with the
+window centred on the platform's crossing of the plate's normal.  `_orbit` in
+`wp5_route_one` takes an additive `tilt_deg`; 0 is the M3 scene unchanged (tested).
+The comparison is the straight-track bias law of `c3_verify`.
+
+Reference run `data/reference/wp5_tilt_orbit`, `--strict` at 2221802 from a clean
+worktree, 18 processes, 120 jobs, 0 failed, 492 s (scene preparation 56 to 203 s,
+the jobs 289 s).  20 seeds, link SNR, `tau_c` none and 0.5 s.
+
+| Scene | Straight bias, m/s | Noise free, over bias | Link SNR, no fading, over bias (all three estimators) | `joint_fading`, 0.5 s: formed, over bias |
+|---|---|---|---|---|
+| 3 MHz, `mu_f` 0.5 | -76.6 | 0.930 | 0.928 to 0.930 | 14 of 20, 0.955 |
+| 5 MHz, `mu_f` 0.5 | -69.5 | 0.902 | 0.902 | 12 of 20, 0.912 |
+| 10 MHz, `mu_f` 0.8 | -107.3 | 0.886 | 0.885 to 0.886 | 9 of 20, 0.894 |
+
+**On the orbit the tilt bias is 7 to 11 % smaller than the straight-track law**,
+and noise does not change that: without fading the read is the noise-free value to
+within 0.002 of the ratio, since the random error at the link SNR is far below the
+bias.  The straight-track allowance of `tab:c3tiltallow` is therefore conservative
+for the same facet on the orbit.  With fading at 0.5 s, 9 to 14 of 20 echoes form
+and the ratio scatters (0.78 to 0.98 across estimators, 5 MHz `joint` the lowest);
+20 draws do not resolve a difference of that size.  Three scenes and one tilt are a
+spot check, not a map: the ratio is not claimed for other frequencies, depths or
+tilts, and the table is not rescaled by it.
