@@ -406,8 +406,29 @@ def _straight(setup: Setup) -> dict[str, Any]:
     return {"setup": setup, "echoes": list(run.echoes), "base": run.sequence, "sweep": sweep}
 
 
-def _orbit(env_name: str) -> dict[str, Any]:
-    """L1 and the bare receiver for one orbit scene (a 3-D plate under the track)."""
+def orbit_key(env_name: str, tilt_deg: float = 0.0) -> str:
+    """The name of an orbit scene: the environment, with ``_t<deg>`` after it for a tilted plate."""
+    return env_name if not tilt_deg else f"{env_name}_t{tilt_deg:g}"
+
+
+def parse_orbit_key(key: str) -> tuple[str, float]:
+    """(environment, tilt deg) of an :func:`orbit_key`."""
+    env_name, sep, tilt = key.rpartition("_t")
+    if sep and env_name:
+        try:
+            return env_name, float(tilt)
+        except ValueError:
+            pass
+    return key, 0.0
+
+
+def _orbit(env_name: str, tilt_deg: float = 0.0) -> dict[str, Any]:
+    """L1 and the bare receiver for one orbit scene (a 3-D plate under the track).
+
+    ``tilt_deg`` (default 0, which is the M3 scene unchanged) leans the plate along the track.  The
+    window is then centred on the platform's crossing of the plate's normal, as in a straight scene,
+    and the setup records the straight-track bias law of ``c3_verify`` for comparison.
+    """
     from tss.l1_propagation.plate_echo import Plate
     from tss.platform.orbits import CircularOrbit, platform_state_at
     from tss.registry import build
@@ -422,9 +443,15 @@ def _orbit(env_name: str) -> dict[str, Any]:
     under = platform_state_at(orbit, 0.0)
     facet = {"id": "o", "lat_deg": under.lat_deg, "lon_deg": under.lon_deg,
              "alt_m": PLATFORM_ALT_M - depth, "drift_mps": ORBIT_DRIFT_MPS, "length_m": 2.0e3}
-    setup = Setup(f"O_{env_name}", "O_orbit", "compact_facet", "plasma", env.f_hz, facet,
-                  {"geometry": "orbit", "ref_alt_m": PLATFORM_ALT_M}, _starts(0.0, 2.5 * width),
-                  ORBIT_DRIFT_MPS, 0.0, width)
+    t_centre, bias = 0.0, 0.0
+    if tilt_deg:
+        tilt = math.radians(tilt_deg)
+        facet["tilt_deg"] = float(tilt_deg)
+        t_centre = cv.normal_crossing_offset_m(env, tilt) / V_S
+        bias = float(cv.predicted_tilt_bias_mps(env, tilt))
+    setup = Setup(f"O_{orbit_key(env_name, tilt_deg)}", "O_orbit", "compact_facet", "plasma", env.f_hz, facet,
+                  {"geometry": "orbit", "ref_alt_m": PLATFORM_ALT_M}, _starts(t_centre, 2.5 * width),
+                  ORBIT_DRIFT_MPS, bias, width)
     platforms = [platform_state_at(orbit, float(t) + 0.5 * SWEEP_S) for t in setup.t_s]
     tiers = {"l0": _ExponentialL0(), "l1": build("l1", "facet", facets=[facet], **setup.l1_kwargs),
              "l2": _instrument(None)}
@@ -483,7 +510,7 @@ def prepare(key: str, s: Settings) -> dict[str, Any]:
     if kind == "straight":
         setup = scene_setup({sc.scene_id: sc for sc in SCENES}[name])
         return _reference(_straight(setup), s)
-    return _reference(_orbit(name), s)
+    return _reference(_orbit(*parse_orbit_key(name)), s)
 
 
 # ---------------------------------------------------------------------------

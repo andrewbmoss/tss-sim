@@ -1361,20 +1361,35 @@ container the default thread count ran 60 times slower).
 |---|---|
 | Bias law with noise, fading, oscillator and leakage (`tilt_check.csv`, 150 cases not aliased, 10 or more formed) | `joint_fading` mean error over predicted bias 0.89 to 1.06, mean 0.995, median 0.998.  `joint` and `pinned` have medians of 0.999 and 1.000 and larger spread (0.82 to 1.9) at 0.3 degrees with fading, where the bias is under 40 m/s and only 24 to 35 echoes formed |
 | The one systematic departure | 3 MHz, `mu_f` 0.8, 3 degrees, no fading: `joint_fading` reads 0.89 of a 367 m/s bias, while `pinned` and `joint` read 1.00.  This bias is far above the threshold, so the table is unaffected |
-| Aliasing | At 20 MHz, `mu_f` 0.8, the tilts of 1 and 3 degrees (Nyquist 0.8) are misread: the error is +15 m/s at 1 degree where the bias is -106 m/s, and -102 m/s at 3 degrees where it is -319 m/s.  At 10 MHz the tilt of 3 degrees (Nyquist 1.6) is still read as the bias law (ratio 1.00 at all three `mu_f`).  The 10 MHz case is not explained |
+| Aliasing | Explained (2 Dec; `scripts/wp5_nyquist_check.py`, `data/reference/wp5_nyquist_check`, strict at 17f14e0).  The Nyquist tilt of the map (`nyquist_tilt_deg`: 1.6 degrees at 10 MHz, 0.8 at 20 MHz) is a bound: it takes the facet's index as the satellite's and adds the sweep's Doppler slope over the whole window.  The tier follows each sweep's beat, so what must stay inside 22.5 Hz is the facet's own Doppler `2 f mu_f v_s sin(a) / c`.  Noise free, `pinned` and `joint` read the bias law (ratio 0.995 to 1.000) up to a facet Doppler of 21.2 Hz and fail from 21.9 Hz: at 10 MHz, `mu_f` 0.8 reads at 3.0 degrees (21.2 Hz), forms no echo at 3.1 to 3.5, and reads -0.59 at 4; `mu_f` 0.5 reads to 4.5 degrees (19.9 Hz) and forms none from 5; `mu_f` 0.25 reads to 8 degrees (17.6 Hz, the highest tried); at 20 MHz, `mu_f` 0.8 reads to 1.5 degrees (21.2 Hz), -0.59 at 2 and -0.06 at 3 degrees (42.5 Hz).  So the 10 MHz tilt of 3 degrees is inside the limit at all three `mu_f`.  An aliased read is off by exactly one repetition: at 3 degrees and 20 MHz it is -319.1 + 338.5 = +19.4 m/s, and 338.5 m/s is the speed step of 45 Hz (`c 45 / (2 f mu_sat)`).  `joint_fading`, the scored estimator, follows the same rule at 3 and 10 MHz, but at 20 MHz it hops by that same 45 Hz branch whatever the Doppler: at `mu_f` 0.8 it reads -2.98 and -2.18 of the bias at 0.8 and 1 degree (11.3 and 14.2 Hz, inside the limit) and 1.00 at 2 and 3 degrees (beyond it); at `mu_f` 0.5 it reads -4.09 at 1 degree (8.8 Hz).  At the link SNR, 20 MHz, `mu_f` 0.8, 1 degree, it hops in 18 of 50 draws (+232.2 m/s, the bias plus 338.5) while `pinned` and `joint` read all 50 correctly.  The same code on another machine (the cloud container) gave other branches (1.00 at 0.8 and 1 degree, -0.59 at 2 degrees and -0.06 at 3), so the hop is sensitive to the numerics.  The cause is not examined |
 | Tolerable tilt, 10 dB, `joint_fading`, linear sum, formed echoes | Goal 0.35 to 0.45 degrees at `mu_f` 0.8, 0.59 to 0.72 at 0.5, 1.21 to 1.45 at 0.25 without fading.  With fading at 0.5 s: 0.11 to 0.85 at 3 MHz and 0.33 to 1.33 above it.  Threshold about twice the goal.  The values are in TV Table `tab:c3tiltallow` and Figure `fig:c3tiltallow` |
 | Against the parameter-level table (`route_one_tilt_map_credit`, 414cec8) | Within 0.06 degrees without fading at `mu_f` 0.8 and 0.5 (3 MHz, `mu_f` 0.8: 0.35 against 0.29).  The `mu_f` 0.25 rows are 0.1 to 0.2 degrees lower than the 0.2 rows because the bias per degree is larger.  With fading the signal level is looser than the parameter level by up to 0.33 degrees at 3 MHz (`mu_f` 0.5: 0.43 against 0.10) because the signal-level random error is smaller (17 m/s at that row) |
 | Availability | At 10 dB per sweep 13 to 50 of 100 facets form (the slope test declines the rest, as at M3).  At the link SNR 100 of 100 form without fading and 48 to 76 of 100 at 0.5 s |
 | 20 MHz, `mu_f` 0.5 | The facet (979 km deep, `P'` 1,093 km) is 16 dB below the noise per sweep at the link budget, and 0 of 100 formed there and at 10 dB per sweep (the reason at 10 dB was not examined).  The TV row has no signal-level value |
-| `joint_fading` without fading at 3 MHz, `mu_f` 0.8, link SNR | 36 % of 100 echoes have an error beyond three Cramer-Rao bounds, and the RMS is 14.9 m/s (0.4 m/s without them).  `joint` has an RMS of 0.2 m/s.  This facet is at `P'` 87 km, shorter than any M3 case, and the outlier share is more than the 8 % of M3.  Not yet investigated |
+| `joint_fading` without fading at 3 MHz, `mu_f` 0.8, link SNR | Analysed from the pinned echoes (2 Dec).  The 36 % is the share beyond three Cramer-Rao bounds when the bound is 0.26 m/s: the 68th percentile of the error is 0.86 m/s, 3.4 times the bound, against 0.24 m/s for `joint`.  Every echo carries `TAU_FIT_LOWER_BOUND`, so the estimator fits a decorrelation time that the data do not have, which costs accuracy and not tilt tolerance (0.4 m/s against 50 m/s).  The RMS of 14.9 m/s comes from two echoes of 100 (2 %) that read +105 m/s, a gross error that looks like the second likelihood maximum of M3 (not confirmed).  `joint` and `pinned` have none |
 
-### Not done in this step
+### Closed on 1 and 2 December
 
-* The independent-reference arm of the oscillator (one signal-level check at 5 MHz).
-* The three orbit spot checks (they need an additive `tilt_deg` parameter in the orbit scene).
-* The planned test that the table builder fed with the parameter-level budget
-  reproduces `tab:c3tiltallow`, and the test that the zero-tilt rows reproduce the M3
-  rows at 5 and 10 MHz from the same seeds.
+* **Independent-reference arm.**  `wp5_oscillator_check` (section 18) already runs the
+  signal-level independent reference: the oscillator alone gives 7.6 and 8.2 m/s
+  (`joint_fading`, 5 and 10 MHz, threshold flicker FM) and 11.7 and 12.0 m/s (`pinned`), and a drift
+  forms in 66 and 40 % of the draws (section 18).  Added in quadrature to the tilt map's
+  `joint_fading` RMS at 10 dB (3.3 to 1.4 m/s at 5 and 10 MHz), the goal allowance at 5 MHz moves from
+  0.448 to 0.443 degrees (`mu_f` 0.8), 0.718 to 0.710 (0.5) and 1.437 to 1.421 (0.25), and at 10 MHz
+  from 0.466 to 0.459, 0.745 to 0.735 and 1.490 to 1.470 degrees.  The threshold column moves less.
+  This is derived from the pinned numbers, not a new signal-level run, and assumes the oscillator and
+  noise errors are independent.  What changes is the share of echoes that form, not the allowance.
+* **Zero-tilt rows against M3** (`tests/unit/test_wp5_tilt_map.py`).  The untilted scene of the map
+  and `A_plasma_*_x0_v25` of the following-gate reference `wp5_route_one_follow` agree at 3, 5 and
+  10 MHz: 100 of 100 formed, the Cramer-Rao bound within 1 %, the RMS within 25 % (the sampling error
+  of an RMS over 100 draws is about 7 %; the lowest ratio is 0.80, `joint` at 10 MHz).  The first
+  comparison, against `wp5_route_one` of 27 November (the fixed gate), disagreed at 3 MHz (the bound
+  1.88 m/s against 1.12) and is not the right reference: the tilt map runs the following gate.
+* **Table builder against the parameter-level budget** (same file): `allowance_deg` fed with the
+  sigma columns of `route_one_tilt_map_credit` reproduces all 848 allowances of that grid.
+* **Aliasing at 10 MHz:** see the table above.  `scripts/wp5_nyquist_check.py` pins the noise-free
+  reads in `data/reference/wp5_nyquist_check`.
+* **Orbit spot checks:** study `wp5_tilt_orbit`, section 23 (the orbit reads 0.89 to 0.93 of the straight-track bias law).
 
 ## 22. The cross-track null at signal level (WP5 P4 step A2, 2026-11-30)
 
@@ -1403,3 +1418,34 @@ So route one is not biased by a cross-track tilt, and a single pass cannot
 measure it, as TV Section `sec:c3cross` argued.  The shift per degree at 0.1
 degree with noise is the noise divided by 0.1, and should not be read as a
 sensitivity.  TV Section `sec:c3cross` carries the result.
+
+## 23. Tilted plates on the orbit (WP5 P4 step A1 spot checks, 2026-12-01)
+
+Study `wp5_tilt_orbit` (module `src/tss/studies/wp5_tilt_orbit.py`, tests
+`tests/unit/test_wp5_tilt_orbit.py`).  The tilt map is run on a straight track, as M3
+is scored.  Here the 2 km plasma facet of the three orbit scenes of `wp5_route_one`
+(3 MHz `mu_f` 0.5, 5 MHz `mu_f` 0.5, 10 MHz `mu_f` 0.8) is leaned 1 degree along track
+on the orbit (Earth curvature and flattening, the platform's real motion), with the
+window centred on the platform's crossing of the plate's normal.  `_orbit` in
+`wp5_route_one` takes an additive `tilt_deg`; 0 is the M3 scene unchanged (tested).
+The comparison is the straight-track bias law of `c3_verify`.
+
+Reference run `data/reference/wp5_tilt_orbit`, `--strict` at 2221802 from a clean
+worktree, 18 processes, 120 jobs, 0 failed, 492 s (scene preparation 56 to 203 s,
+the jobs 289 s).  20 seeds, link SNR, `tau_c` none and 0.5 s.
+
+| Scene | Straight bias, m/s | Noise free, over bias | Link SNR, no fading, over bias (all three estimators) | `joint_fading`, 0.5 s: formed, over bias |
+|---|---|---|---|---|
+| 3 MHz, `mu_f` 0.5 | -76.6 | 0.930 | 0.928 to 0.930 | 14 of 20, 0.955 |
+| 5 MHz, `mu_f` 0.5 | -69.5 | 0.902 | 0.902 | 12 of 20, 0.912 |
+| 10 MHz, `mu_f` 0.8 | -107.3 | 0.886 | 0.885 to 0.886 | 9 of 20, 0.894 |
+
+**On the orbit the tilt bias is 7 to 11 % smaller than the straight-track law**,
+and noise does not change that: without fading the read is the noise-free value to
+within 0.002 of the ratio, since the random error at the link SNR is far below the
+bias.  The straight-track allowance of `tab:c3tiltallow` is therefore conservative
+for the same facet on the orbit.  With fading at 0.5 s, 9 to 14 of 20 echoes form
+and the ratio scatters (0.78 to 0.98 across estimators, 5 MHz `joint` the lowest);
+20 draws do not resolve a difference of that size.  Three scenes and one tilt are a
+spot check, not a map: the ratio is not claimed for other frequencies, depths or
+tilts, and the table is not rescaled by it.

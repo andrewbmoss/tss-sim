@@ -8,7 +8,10 @@ itself takes hours.
 
 from __future__ import annotations
 
+import csv
+import gzip
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -158,3 +161,66 @@ def test_the_tilt_check_compares_the_measured_error_with_bias_in_quadrature_with
     assert c["tilt_deg"] == 1.0 and c["mean_err_over_bias"] == pytest.approx(1.0)
     assert c["rms_mps"] == pytest.approx(math.hypot(pred, 3.0))
     assert c["predicted_rms_mps"] == pytest.approx(math.hypot(pred, 3.0))
+
+
+# --- the two checks against the pinned references (step A1) -------------------------------------
+
+REFERENCE = Path(__file__).resolve().parents[2] / "data" / "reference"
+
+
+def _reference_rows(folder: str, name: str, scene_id: str) -> dict[str, list[dict]]:
+    """Link-level, no-fading facet rows of one scene of a pinned echo file, by estimator."""
+    out: dict[str, list[dict]] = {}
+    with gzip.open(REFERENCE / folder / name, "rt", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if (r["scene_id"] == scene_id and r["facet_echo"] == "True" and r["level_db"] == "link"
+                    and r["tau_c_s"] == "nan" and r["oscillator"] == "threshold" and r["halo"] == "none"
+                    and r["block"] in ("monte_carlo", "sigma")):
+                out.setdefault(r["estimator"], []).append(r)
+    return out
+
+
+def _stats(rows: list[dict]) -> tuple[int, float, float]:
+    formed = [r for r in rows if r["formed"] == "True"]
+    err = np.array([float(r["err_mps"]) for r in formed])
+    sig = [float(r["drift_sigma_mps"]) for r in formed if r["drift_sigma_mps"] != "nan"]
+    return len(formed), float(np.sqrt(np.mean(err**2))), float(np.median(sig)) if sig else math.nan
+
+
+@pytest.mark.parametrize("env, point", [("5MHz_mu0.5", "5MHz_mu0.5"), ("10MHz_mu0.8", "10MHz_mu0.8")])
+def test_the_zero_tilt_rows_reproduce_the_m3_rows_at_5_and_10_mhz(env, point):
+    """The tilt map's untilted scene is M3's (``A_plasma_..._x0_v25``): same window, same bounds, same scatter.
+
+    The M3 reference compared is ``wp5_route_one_follow`` (the following gate, the drift tier's default
+    since 2026-11-28, as the tilt map runs it).  The seeds draw other noise, so the check is statistical:
+    the formed counts agree, the Cramer-Rao bound agrees within 3 %, and the RMS within 25 % (the
+    sampling error of an RMS over 100 draws is about 7 %).  At 3 MHz the same holds within about 10 %.
+    """
+    m3 = _reference_rows("wp5_route_one_follow", "wp5_route_one_echoes.csv.gz", f"A_plasma_{env}_x0_v25")
+    tm = _reference_rows("wp5_tilt_map", "wp5_tilt_map_echoes.csv.gz", f"T_plasma_{point}_t0_v25")
+    assert set(m3) == set(tm) == {"pinned", "joint", "joint_fading"}
+    for est in m3:
+        n_m3, rms_m3, sig_m3 = _stats(m3[est])
+        n_tm, rms_tm, sig_tm = _stats(tm[est])
+        assert (n_m3, n_tm) == (100, 100)
+        assert rms_tm == pytest.approx(rms_m3, rel=0.25)
+        if est != "pinned":
+            assert sig_tm == pytest.approx(sig_m3, rel=0.03)
+
+
+def test_the_table_builder_reproduces_tab_c3tiltallow_s_parameter_level_budget():
+    """``allowance_deg`` fed with ``route_one_tilt_map_credit``'s sigma columns gives that study's allowances."""
+    path = REFERENCE / "route_one_tilt_map_credit" / "route_one_tilt_map_grid.csv"
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+    assert len(rows) > 100
+    checked = 0
+    for r in rows:
+        for lim_name, lim in (("goal", 50.0), ("thr", 100.0)):
+            for comb, lin in (("rss", False), ("lin", True)):
+                for case in ("none", "fading"):
+                    got = T.allowance_deg(lim, float(r[f"sigma_{case}_mps"]), mu_f=float(r["mu_facet"]),
+                                          mu_sat=float(r["mu_sat"]), linear=lin)
+                    assert got == pytest.approx(float(r[f"allow_{lim_name}_{comb}_{case}_deg"]), abs=1e-4, nan_ok=True)
+                    checked += 1
+    assert checked == len(rows) * 8
