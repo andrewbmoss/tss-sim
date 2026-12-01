@@ -86,6 +86,12 @@ contract's names.  One receive channel (channel 0).  Steps:
     ``"joint_fading"``, not ``"joint"``, whose sigma is far too small under
     fading (decision (t) as amended by Andrew, 2026-11-27).
 
+**Field-aligned branch** (``sheet_branch``, a :class:`~tss.l3_signal.novel.sheet_branch.SheetBranch`, off by
+default; WP5 P4 B3, decision D2, 2026-12-01).  An echo that step 5 declined as extended, whose slope ratio is the
+closed form of a field-aligned sheet at the branch's heading, dip and height, is read with the field-aligned
+estimator instead: ``echo_class`` ``field_aligned_sheet``, ``drift_mps`` its line-of-sight drift, flagged
+``SHEET_BRANCH``.  See :mod:`tss.l3_signal.novel.sheet_branch` and ``docs/drift-tier.md`` section 25.
+
 **Rough-patch flag** (``rough_patch``, a :class:`RoughPatchRule`, off by default; WP5 P4 B1, decision D4,
 2026-12-01).  With a rule the tier adds the products ``rough_far_fraction`` and ``rough_edge_fraction``
 (:func:`rough_patch_measures`: the shares of the peak's power found away from it and at the window's ends, with
@@ -145,6 +151,7 @@ import numpy as np
 from tss.constants import C_LIGHT
 from tss.interfaces import DriftProduct, ReceivedSequence
 from tss.l3_signal.novel.route_one_estimator import estimate_route_one, fit_overflight_time
+from tss.l3_signal.novel.sheet_branch import SheetBranch, accepts, estimate_sheet_drift
 from tss.l3_signal.novel.route_one_joint import (
     JointEstimate,
     estimate_route_one_joint,
@@ -506,8 +513,10 @@ class DriftProcessing:
         ambiguity_margin: float | None = None,
         gate: str = "follow",
         rough_patch: RoughPatchRule | None = None,
+        sheet_branch: SheetBranch | None = None,
     ) -> None:
         self.rough_patch = rough_patch
+        self.sheet_branch = sheet_branch
         if gate not in GATES:
             raise ValueError(f"gate must be one of {GATES}")
         self.gate = gate
@@ -861,6 +870,14 @@ class DriftProcessing:
             if far.any():
                 far_power = float(np.mean(power[far]) / field_var)
         walk_max = math.nan
+        sheet = None
+        if (self.sheet_branch is not None and not est.separable
+                and abs(est.slope_ratio - 1.0) > self.slope_tolerance):
+            # Declined as extended: is it the field-aligned sheet the field model predicts?
+            height = float(self.sheet_branch.height_m) if self.sheet_branch.height_m is not None else p_group
+            if accepts(self.sheet_branch, est.slope_ratio, height):
+                sheet = estimate_sheet_drift(self.sheet_branch, times, field_e, f_hz=f_eff, mu_sat=mu_sat,
+                                             height_m=height, v_s_mps=v_eff)
         if self.gate == "follow" and est.separable:
             # Second pass: each sweep at its predicted beat (module docstring, step 3).
             r_p = self.earth_radius_m + alt_p if geometry == "orbit" and self.use_effective_speed else 1.0e12
@@ -890,6 +907,10 @@ class DriftProcessing:
         t0 = joint.get("t_pk_s", est.t_power_peak_s)
         echo_class = "compact_facet" if est.separable else (
             "extended" if abs(est.slope_ratio - 1.0) > self.slope_tolerance else "unresolved")
+        if sheet is not None:
+            echo_class = "field_aligned_sheet"
+            echo_flags.append(f"SHEET_BRANCH: slope ratio {est.slope_ratio:.3f} against {sheet.predicted_ratio:.3f}, "
+                              f"rotation about B taken as {sheet.rotation_deg:g} deg")
         row = {
             "range_m": p_group, "range_beat_m": C_LIGHT * tau0 / 2.0, "f_eff_hz": f_eff, "mu_sat": mu_sat,
             "blanked_fraction": i0 / n, "t_ref_s": t_ref,
@@ -904,6 +925,9 @@ class DriftProcessing:
             "flags": echo_flags,
         }
         row.update(joint)
+        if sheet is not None:
+            row.update(drift_mps=sheet.los_mps, sheet_predicted_slope=sheet.predicted_ratio,
+                       sheet_rotation_deg=sheet.rotation_deg)
         if self.rough_patch is not None:
             far, edge = rough_patch_measures(far_power_over_noise=far_power, peak_contrast=est.peak_contrast,
                                              field_var=field_var_first)
