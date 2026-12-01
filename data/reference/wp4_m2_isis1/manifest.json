@@ -58,7 +58,7 @@
     },
     "instrument": "instrument/baseline_6u",
     "isis1_retrieval": {
-      "checkpoint": "C:/Users/Andrew/AppData/Local/Temp/wp4_ref/wp4_m2_isis1_rows.jsonl",
+      "checkpoint": "C:/Users/Andrew/PhD/tss-sim/results/wp6_d9_m2_cc6b521/isis1_rows.jsonl",
       "workers": 17
     },
     "name": "default",
@@ -93,31 +93,31 @@
       "l5": "standard"
     }
   },
-  "config_sha256": "3d5255918da09a5500604e32282801d9d8ed9b7ad1ba9af4423c59af33684d42",
+  "config_sha256": "8e19befe459a6f4e7effdb666c8e409f4807dd4430a3b6bef8ff6e9e289ce4f8",
   "configuration": "",
-  "created_utc": "2026-11-06T07:37:15+00:00",
+  "created_utc": "2026-12-01T14:51:41+00:00",
   "environment": {
     "host": "HeartOfGold",
     "platform": "Windows-10-10.0.26300-SP0",
     "python": "3.11.16",
     "user": "Andrew"
   },
+  "error": null,
   "git": {
-    "branch": "wp4-p5",
-    "commit": "847f4c56d44dd15bce760cebf9cba3ce0afdf338",
-    "dirty": true,
-    "dirty_files": [
-      "docs/m2.md"
-    ]
+    "branch": "claude/wp6-d9-m2-references",
+    "commit": "cc6b521f45740c589aafecc7d3d06111b2e7fe60",
+    "dirty": false,
+    "dirty_files": []
   },
   "inputs": [],
   "notes": "WP4 Phase 5: every usable ISIS-1 topside profile through the P4 chain, clutter on and off",
   "outputs": [
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\isis1_retrieval_records.csv",
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\isis1_retrieval.json",
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\summary.md"
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\isis1_retrieval_records.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\isis1_retrieval.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\summary.md"
   ],
   "seed": 20260921,
+  "seeds": {},
   "study": "isis1_retrieval",
   "tiers": {
     "claims": [

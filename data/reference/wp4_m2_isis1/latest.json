@@ -1,57 +1,57 @@
 {
   "study": "isis1_retrieval",
   "status": "implemented",
-  "run_directory": "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1",
-  "manifest": "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\manifest.json",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\manifest.json",
   "outputs": [
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\isis1_retrieval_records.csv",
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\isis1_retrieval.json",
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_isis1\\summary.md"
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\isis1_retrieval_records.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\isis1_retrieval.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\isis1\\summary.md"
   ],
   "metrics": {
     "off": {
       "n": 7790,
       "n_failed": 0,
-      "sci05_median": 0.05040418824321853,
-      "sci05_p90": 0.36419321149096356,
-      "sci07_m_median": 8310.332829329196,
-      "sci07_m_p90": 31025.46704754432,
-      "span_ne_err_median": 0.0380739557808869,
+      "sci05_median": 0.051013208208759805,
+      "sci05_p90": 0.35212182233084593,
+      "sci07_m_median": 8328.012273931425,
+      "sci07_m_p90": 30609.861086719557,
+      "span_ne_err_median": 0.037944772493378354,
       "span_reached_median": 1.0,
-      "coverage_gap_m_median": 23754.828950536263,
+      "coverage_gap_m_median": 23873.99510745611,
       "sci05_verdicts": {
-        "fail": 1480,
-        "goal": 5718,
-        "threshold": 592
+        "fail": 1487,
+        "goal": 5666,
+        "threshold": 637
       },
       "sci07_verdicts": {
-        "fail": 1298,
-        "goal": 4566,
-        "threshold": 1926
+        "fail": 1317,
+        "goal": 4565,
+        "threshold": 1908
       },
       "m2_pass": true
     },
     "on": {
       "n": 7790,
       "n_failed": 0,
-      "sci05_median": 0.03876637477022777,
-      "sci05_p90": 0.31539892013830895,
-      "sci07_m_median": 6652.28716112574,
-      "sci07_m_p90": 27333.96243670088,
-      "span_ne_err_median": 0.029607383018054545,
+      "sci05_median": 0.0378731730042741,
+      "sci05_p90": 0.3148591409883103,
+      "sci07_m_median": 6589.615888111384,
+      "sci07_m_p90": 27022.446070245544,
+      "span_ne_err_median": 0.029301406542519226,
       "span_reached_median": 1.0,
-      "coverage_gap_m_median": 14491.853380811168,
+      "coverage_gap_m_median": 14360.634988650214,
       "sci05_verdicts": {
-        "fail": 1263,
-        "goal": 6155,
-        "not_evaluated": 9,
-        "threshold": 363
+        "fail": 1257,
+        "goal": 6157,
+        "not_evaluated": 5,
+        "threshold": 371
       },
       "sci07_verdicts": {
-        "fail": 1085,
-        "goal": 5318,
-        "not_evaluated": 9,
-        "threshold": 1378
+        "fail": 1112,
+        "goal": 5324,
+        "not_evaluated": 5,
+        "threshold": 1349
       },
       "m2_pass": true
     }

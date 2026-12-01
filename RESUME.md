@@ -1006,4 +1006,12 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Run lessons: set one BLAS thread per worker (the study does); the cloud
   container restarts when idle and kills background jobs, so long runs belong on
   Andrew's PC.
+* WP6 D9 (2026-12-01): the `wp4_m2_isis1`, `wp4_m2_chapman_on` and `wp4_m2_chapman_off`
+  references were regenerated from clean master cc6b521 (`--strict`, 17 workers;
+  ISIS-1 4.17 h, 7,790 records, 0 failed), branch `claude/wp6-d9-m2-references`.
+  Every row equals the 2026-11-11 regression at 02888b3, so they now reproduce
+  from master; the gate still passes.  What moved against 847f4c5 is in
+  `docs/m2.md` and the commit body; the Technical Volume numbers it names
+  (`tab:m2` and the text after it, the labelling error of the architecture
+  chapter) are not yet updated.
 * Next: G2 package, then group B (B1 fading levels, B2 sequences, B3 sheets).
