@@ -119,3 +119,45 @@ def test_a_compact_facet_is_left_to_route_one():
     np.testing.assert_array_equal(np.asarray(plain.products["drift_mps"], dtype=float),
                                   np.asarray(branched.products["drift_mps"], dtype=float))
     assert list(plain.products["echo_class"]) == list(branched.products["echo_class"]) == ["compact_facet"]
+
+
+# ---- the closed form of the error from the rotation about B (TV Table c3sheet), and what it gives ----
+
+from tss.l3_signal.novel.sheet_branch import (  # noqa: E402
+    phi_accuracy_deg,
+    phi_error_mps,
+    phi_max_deg,
+)
+
+
+@pytest.mark.parametrize(("dip", "phi", "want"), [(10.0, 5.0, 5.0), (10.0, 10.0, 20.0), (30.0, 5.0, 14.5),
+                                                  (30.0, 10.0, 57.7), (0.0, 10.0, 0.0)])
+def test_on_a_meridional_track_the_error_of_phi_assumed_zero_is_second_order(dip, phi, want):
+    """TV Table c3sheet: v_s sin(I) (1 - cos(phi))."""
+    assert abs(phi_error_mps(dip, 0.0, phi)) == pytest.approx(want, abs=0.06)
+
+
+def test_off_the_meridian_it_is_first_order():
+    """TV Table c3sheet: -167 m/s at 15 degrees and phi of 5 degrees (dip 10), -465 m/s at 45 degrees."""
+    assert phi_error_mps(10.0, 15.0, 5.0) == pytest.approx(-167.0, abs=3.0)
+    assert phi_error_mps(10.0, 45.0, 5.0) == pytest.approx(-465.0, abs=8.0)
+
+
+def test_phi_max_is_the_rotation_that_uses_up_the_limit():
+    for dip, heading in ((10.0, 0.0), (30.0, 0.0), (10.0, 2.0), (10.0, 5.0)):
+        phi = phi_max_deg(dip, heading, 50.0)
+        worst = max(abs(phi_error_mps(dip, heading, phi)), abs(phi_error_mps(dip, heading, -phi)))
+        assert worst == pytest.approx(50.0, rel=2e-3)
+    assert phi_max_deg(0.0, 0.0, 50.0) == math.inf  # at the dip equator on the meridian phi does nothing
+    assert phi_max_deg(10.0, 15.0, 50.0) == pytest.approx(1.47, abs=0.05)
+    assert phi_max_deg(10.0, 0.0, 50.0) > phi_max_deg(10.0, 0.0, 20.0)
+    # Off the meridian the first-order term takes over and the window narrows with the heading.
+    assert phi_max_deg(10.0, 15.0, 50.0) < phi_max_deg(10.0, 5.0, 50.0) < phi_max_deg(10.0, 2.0, 50.0)
+
+
+def test_the_angle_accuracy_needed_falls_as_the_track_leaves_the_meridian():
+    near = phi_accuracy_deg(10.0, 2.0, 5.0, 50.0)
+    far = phi_accuracy_deg(10.0, 15.0, 5.0, 50.0)
+    assert far < near
+    assert far == pytest.approx(50.0 / (7600.0 * math.sin(math.radians(15.0)) * math.cos(math.radians(5.0))
+                                        * math.pi / 180.0), rel=0.15)

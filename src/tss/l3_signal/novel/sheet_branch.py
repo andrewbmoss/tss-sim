@@ -43,7 +43,8 @@ from tss.l1_propagation import sheet_echo as se
 from tss.l1_propagation.plate_echo import ExponentialTopside
 from tss.l3_signal.novel import field_aligned_estimator as fe
 
-__all__ = ["SheetBranch", "SheetEstimate", "sheet_slope_ratio", "accepts", "estimate_sheet_drift"]
+__all__ = ["SheetBranch", "SheetEstimate", "sheet_slope_ratio", "accepts", "estimate_sheet_drift",
+           "phi_error_mps", "phi_max_deg", "phi_accuracy_deg"]
 
 
 def sheet_slope_ratio(heading_deg: float, height_m: float, curvature_radius_m: float) -> float:
@@ -116,3 +117,59 @@ def estimate_sheet_drift(branch: SheetBranch, times_s: np.ndarray, field: np.nda
         height_m=height_m if branch.profile is not None else None)
     return SheetEstimate(out.los_mps, math.degrees(out.rotation_rad), float(height_m),
                          branch.predicted_ratio(height_m), out.max_abs_residual_doppler_hz)
+
+
+# ---------------------------------------------------------------------------
+# The error from the rotation about B, in closed form (TV Table c3sheet)
+# ---------------------------------------------------------------------------
+
+V_S_MPS = 7600.0
+
+
+def _normal(dip_deg: float, rotation_deg: float) -> np.ndarray:
+    sheet = se.FieldAlignedSheet(dip_rad=math.radians(dip_deg), rotation_rad=math.radians(rotation_deg))
+    return se.sheet_frame(sheet)["n"]
+
+
+def phi_error_mps(dip_deg: float, heading_deg: float, phi_deg: float, phi_assumed_deg: float = 0.0,
+                  v_s_mps: float = V_S_MPS) -> float:
+    """The line-of-sight drift error of a sheet rotated ``phi`` about B when ``phi_assumed`` is taken, m/s.
+
+    The platform's term is ``-v_s t.n`` (receding when ``t.n > 0``), so a wrong normal leaves
+    ``-v_s (t.n(phi) - t.n(phi_assumed))``: second order in ``phi`` on a meridional track (``v_s sin(I)(1 -
+    cos(phi))``), first order off it (``v_s sin(psi) sin(phi)``).  Flat sheet, free space, no aliasing.
+    """
+    t = se.heading_vector(math.radians(heading_deg))
+    return float(-v_s_mps * (np.dot(t, _normal(dip_deg, phi_deg)) - np.dot(t, _normal(dip_deg, phi_assumed_deg))))
+
+
+def phi_max_deg(dip_deg: float, heading_deg: float, limit_mps: float, v_s_mps: float = V_S_MPS) -> float:
+    """The smallest ``|phi|`` at which assuming ``phi = 0`` costs ``limit`` for either sign; ``inf`` if never (to 90).
+
+    The first-order term has the sign of ``phi`` and the second-order term does not, so on a track a few degrees
+    off the meridian one sign of ``phi`` cancels part of the other's error; the limit is met when both are within it.
+    """
+    grid = np.linspace(0.0, 90.0, 9001)
+    err = np.array([max(abs(phi_error_mps(dip_deg, heading_deg, p, v_s_mps=v_s_mps)),
+                        abs(phi_error_mps(dip_deg, heading_deg, -p, v_s_mps=v_s_mps))) for p in grid])
+    over = np.nonzero(err > limit_mps)[0]
+    if not over.size:
+        return math.inf
+    i = int(over[0])
+    if i == 0:
+        return 0.0
+    lo, hi = grid[i - 1], grid[i]  # linear between the two grid points
+    return float(lo + (limit_mps - err[i - 1]) / (err[i] - err[i - 1]) * (hi - lo))
+
+
+def phi_accuracy_deg(dip_deg: float, heading_deg: float, phi_deg: float, limit_mps: float,
+                     v_s_mps: float = V_S_MPS) -> float:
+    """The accuracy to which ``phi`` must be known for the error to stay within ``limit``, degrees.
+
+    The limit over the sensitivity ``|d error / d phi|`` at the true rotation: what an arrival-angle
+    measurement (WP11) must supply off the meridian.
+    """
+    h = 1e-3
+    slope = (phi_error_mps(dip_deg, heading_deg, phi_deg + h, phi_deg, v_s_mps)
+             - phi_error_mps(dip_deg, heading_deg, phi_deg - h, phi_deg, v_s_mps)) / (2.0 * h)
+    return math.inf if abs(slope) < 1e-12 else float(limit_mps / abs(slope))
