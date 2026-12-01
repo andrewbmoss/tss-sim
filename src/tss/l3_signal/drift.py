@@ -151,13 +151,13 @@ import numpy as np
 from tss.constants import C_LIGHT
 from tss.interfaces import DriftProduct, ReceivedSequence
 from tss.l3_signal.novel.route_one_estimator import estimate_route_one, fit_overflight_time
-from tss.l3_signal.novel.sheet_branch import SheetBranch, accepts, estimate_sheet_drift
 from tss.l3_signal.novel.route_one_joint import (
     JointEstimate,
     estimate_route_one_joint,
     estimate_route_one_joint_fading,
     sample_noise_variance,
 )
+from tss.l3_signal.novel.sheet_branch import SheetBranch, accepts, estimate_sheet_drift
 from tss.platform.orbits import RE
 from tss.registry import register
 
