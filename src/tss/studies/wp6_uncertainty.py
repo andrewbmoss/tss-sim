@@ -85,6 +85,8 @@ from tss.studies import StudyResult, register_study
 
 C_LIGHT = 299_792_458.0
 EPOCH = "2026-01-01T12:00:00Z"
+L1_ECHO_SEED = 0
+"""Seed of the analytic L1 tier's generator; the tier draws nothing for a noise-free O echo, and the seed is recorded anyway (code review F9)."""
 RULES = ("frac:0.005", "half_step", "uniform")
 
 DEFAULTS: dict[str, Any] = {
@@ -146,7 +148,7 @@ def chapman_case(name: str, config: dict[str, Any], configuration: str) -> dict[
     l0 = w._l0_for(name)
     truth = l0.state_at(platform.lat_deg, platform.lon_deg, EPOCH, alt_m)
     l1 = build("l1", "analytic", modes=["O"])
-    e = l1.echoes(truth, platform, np.asarray(freq_grid, dtype=float), np.random.default_rng(0))
+    e = l1.echoes(truth, platform, np.asarray(freq_grid, dtype=float), np.random.default_rng(L1_ECHO_SEED))
     is_o = np.array([str(m) == "O" for m in e.mode]) & np.isfinite(e.group_delay_s)
     order = np.argsort(e.freq_hz[is_o])
     f = np.asarray(e.freq_hz, dtype=float)[is_o][order]
@@ -408,7 +410,8 @@ def _specs(opts: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = {**DEFAULTS, **dict(config.get("wp6_uncertainty", {}) or {})}
-    manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "wp6_uncertainty_draws": int(opts["seed"])}
+    manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "wp6_uncertainty_draws": int(opts["seed"]),
+                      "l1_echoes": L1_ECHO_SEED}
     specs = _specs(opts, config)
     jobs = [(i, s, opts) for i, s in enumerate(specs)]
     workers = int(opts["workers"] or min(len(jobs), max((os.cpu_count() or 2) - 2, 1), 8))
