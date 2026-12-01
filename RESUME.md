@@ -984,9 +984,10 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   now come from it (`TechnicalVolume\figures\data\wp5_tilt_map_allowance.csv`).
   The 0.2 rows of the TV table were simulated at 0.25.  Not done: the
   independent-reference arm, the three orbit spot checks, two planned tests.
-  Two things not explained: the 10 MHz tilt of 3 degrees is read as the bias law
-  above the Nyquist tilt, and `joint_fading` has 36 % outliers without fading at
-  3 MHz, `mu_f` 0.8 (`P'` 87 km).
+  One thing not explained: the 10 MHz tilt of 3 degrees is read as the bias law
+  above the Nyquist tilt.  The 36 % outliers of `joint_fading` without fading at
+  3 MHz, `mu_f` 0.8 (`P'` 87 km) are explained in section 21: a tight bound, an
+  unneeded decorrelation fit, and two gross errors in 100.
 * A2, study `wp5_cross_track`, reference `data/reference/wp5_cross_track`
   (f34edbd, 1,530 jobs, 0 failed).  Section 22.  TV `sec:c3cross`.
 * A3, study `wp5_wideband` and `doppler_scale_phase` in `l1_propagation/doppler.py`,
