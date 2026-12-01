@@ -1331,3 +1331,75 @@ the following gate: errors above 100 m/s on 13 formed echoes at the link SNR
 reads 32 and the truth is 25; 7 at 5 dB (2).  `joint_fading` has none above 100 m/s at 10 dB or the link
 SNR.
 
+
+## 21. The tilt map at signal level (WP5 P4 step A1, 2026-11-30)
+
+Study `wp5_tilt_map` (module `src/tss/studies/wp5_tilt_map.py`, tests
+`tests/unit/test_wp5_tilt_map.py`).  It reuses the job runner of `wp5_route_one`
+for the 11 points of TV Table `tab:c3tiltallow` (3, 5, 10 and 20 MHz, `mu_f` 0.8,
+0.5 and 0.2, with 0.2 taken at 0.25 because the plate model refuses
+`mu^2 <= 0.05`).  The facet is a 2 km plasma facet in the reference profile
+(exponential, `f_N,sat` 1.5 MHz, scale height 200 km).  Two blocks:
+
+* `sigma`: zero tilt, 100 seeds, at 10 dB per sweep and at the link-budget SNR,
+  with no fading and `tau_c` of 0.1, 0.5 and 1.0 s, for the three estimators
+  (`pinned`, `joint`, `joint_fading`).
+* `tilt`: plates at 0.3, 1 and 3 degrees, 50 seeds, at the link SNR, with no fading
+  and at 0.5 s, to check the bias law with noise and to set the aliasing flags.
+
+Reference run `data/reference/wp5_tilt_map`, `--strict` at 609d94d from a clean
+worktree, 18 processes, 7,700 jobs, 39,036 rows, 0 failed, 26,956 s of wall time.
+The manifest does not record the `--strict` flag itself.  Job cost was 45 to
+55 core-seconds against about 16 in the one-seed trial on the 4-CPU container,
+about three times the 35 CPU-hour estimate (about 100 CPU-hours in all).  The
+cause was not found.  The study sets one BLAS thread per worker (on the
+container the default thread count ran 60 times slower).
+
+### What the run shows
+
+| Result | Value |
+|---|---|
+| Bias law with noise, fading, oscillator and leakage (`tilt_check.csv`, 150 cases not aliased, 10 or more formed) | `joint_fading` mean error over predicted bias 0.89 to 1.06, mean 0.995, median 0.998.  `joint` and `pinned` have medians of 0.999 and 1.000 and larger spread (0.82 to 1.9) at 0.3 degrees with fading, where the bias is under 40 m/s and only 24 to 35 echoes formed |
+| The one systematic departure | 3 MHz, `mu_f` 0.8, 3 degrees, no fading: `joint_fading` reads 0.89 of a 367 m/s bias, while `pinned` and `joint` read 1.00.  This bias is far above the threshold, so the table is unaffected |
+| Aliasing | At 20 MHz, `mu_f` 0.8, the tilts of 1 and 3 degrees (Nyquist 0.8) are misread: the error is +15 m/s at 1 degree where the bias is -106 m/s, and -102 m/s at 3 degrees where it is -319 m/s.  At 10 MHz the tilt of 3 degrees (Nyquist 1.6) is still read as the bias law (ratio 1.00 at all three `mu_f`).  The 10 MHz case is not explained |
+| Tolerable tilt, 10 dB, `joint_fading`, linear sum, formed echoes | Goal 0.35 to 0.45 degrees at `mu_f` 0.8, 0.59 to 0.72 at 0.5, 1.21 to 1.45 at 0.25 without fading.  With fading at 0.5 s: 0.11 to 0.85 at 3 MHz and 0.33 to 1.33 above it.  Threshold about twice the goal.  The values are in TV Table `tab:c3tiltallow` and Figure `fig:c3tiltallow` |
+| Against the parameter-level table (`route_one_tilt_map_credit`, 414cec8) | Within 0.06 degrees without fading at `mu_f` 0.8 and 0.5 (3 MHz, `mu_f` 0.8: 0.35 against 0.29).  The `mu_f` 0.25 rows are 0.1 to 0.2 degrees lower than the 0.2 rows because the bias per degree is larger.  With fading the signal level is looser than the parameter level by up to 0.33 degrees at 3 MHz (`mu_f` 0.5: 0.43 against 0.10) because the signal-level random error is smaller (17 m/s at that row) |
+| Availability | At 10 dB per sweep 13 to 50 of 100 facets form (the slope test declines the rest, as at M3).  At the link SNR 100 of 100 form without fading and 48 to 76 of 100 at 0.5 s |
+| 20 MHz, `mu_f` 0.5 | The facet (979 km deep, `P'` 1,093 km) is 16 dB below the noise per sweep at the link budget, and 0 of 100 formed there and at 10 dB per sweep (the reason at 10 dB was not examined).  The TV row has no signal-level value |
+| `joint_fading` without fading at 3 MHz, `mu_f` 0.8, link SNR | 36 % of 100 echoes have an error beyond three Cramer-Rao bounds, and the RMS is 14.9 m/s (0.4 m/s without them).  `joint` has an RMS of 0.2 m/s.  This facet is at `P'` 87 km, shorter than any M3 case, and the outlier share is more than the 8 % of M3.  Not yet investigated |
+
+### Not done in this step
+
+* The independent-reference arm of the oscillator (one signal-level check at 5 MHz).
+* The three orbit spot checks (they need an additive `tilt_deg` parameter in the orbit scene).
+* The planned test that the table builder fed with the parameter-level budget
+  reproduces `tab:c3tiltallow`, and the test that the zero-tilt rows reproduce the M3
+  rows at 5 and 10 MHz from the same seeds.
+
+## 22. The cross-track null at signal level (WP5 P4 step A2, 2026-11-30)
+
+Study `wp5_cross_track` (module `src/tss/studies/wp5_cross_track.py`, tests
+`tests/unit/test_wp5_cross_track.py`).  It uses the 3-D plate (`plate_model`
+"3d", rectangle 2 km by 2 km, `cross_tilt_deg`) for a plasma facet at 3, 5 and
+10 MHz with `mu_f` 0.5, along-track tilt 0 and 0.5 degrees, cross-track tilt 0,
+0.1, 0.3, 1 and 3 degrees, 50 seeds, at the link SNR, with `joint_fading`
+(scored) and noise-free rows for all three estimators.  The shift is the mean
+error at a cross tilt minus the mean error at cross tilt 0 for the same
+along-track tilt.
+
+Reference run `data/reference/wp5_cross_track`, `--strict` at f34edbd from a
+clean worktree, 18 processes, 1,530 jobs, 1,616 rows, 0 failed, 85 minutes.
+The data were committed at 6ae80a4.  The run took 85 minutes on 18 processes, which is up to about 25
+core-hours against the plan's estimate of 5.
+
+| Result | Value |
+|---|---|
+| Noise-free shift per degree of cross-track tilt, largest over the grid | `joint_fading` 0.030 m/s, `joint` 0.063, `pinned` 0.093 |
+| Ratio to the along-track sensitivity (67 to 76 m/s per degree) | 0.00045, 0.00083 and 0.0012 |
+| With noise, link SNR, up to 1 degree | shift 0.15 m/s or less, within 2.3 standard errors of zero in every row where 20 or more echoes formed (the largest is 5 MHz, 0.1 degree, 0.148 +/- 0.065 m/s, one of 24 such rows) |
+| Echo loss | At 3 degrees cross tilt the median SNR falls from 30 dB to 1.6 to 13 dB and the slope test declines 24 to 90 % of the echoes.  At 1 degree and 10 MHz it declines 12 to 18 %.  The cause was not examined |
+
+So route one is not biased by a cross-track tilt, and a single pass cannot
+measure it, as TV Section `sec:c3cross` argued.  The shift per degree at 0.1
+degree with noise is the noise divided by 0.1, and should not be read as a
+sensitivity.  TV Section `sec:c3cross` carries the result.

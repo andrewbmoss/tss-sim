@@ -1,0 +1,29 @@
+{
+  "study": "wp5_tilt_map",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1",
+  "manifest": "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1\\wp5_tilt_map_echoes.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1\\tilt_allowance.csv",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1\\tilt_check.csv",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1\\wp5_tilt_map.json",
+    "C:\\Users\\Andrew\\PhD\\runs\\wp5_tilt_map_a1\\summary.md"
+  ],
+  "metrics": {
+    "rows": 39036,
+    "jobs_failed": 0,
+    "seeds": 100,
+    "tilt_seeds": 50,
+    "joint_fading_mean_err_over_bias_range": [
+      0.8904985785293216,
+      1.0587154901378046
+    ]
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

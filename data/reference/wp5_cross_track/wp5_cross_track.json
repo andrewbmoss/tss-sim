@@ -1,0 +1,67 @@
+{
+  "settings": {
+    "seed": 20261201,
+    "seeds": 50,
+    "processes": 18,
+    "blocks": [
+      "free",
+      "link"
+    ],
+    "points": [
+      [
+        3.0,
+        0.5
+      ],
+      [
+        5.0,
+        0.5
+      ],
+      [
+        10.0,
+        0.5
+      ]
+    ],
+    "along_deg": [
+      0.0,
+      0.5
+    ],
+    "cross_deg": [
+      0.0,
+      0.1,
+      0.3,
+      1.0,
+      3.0
+    ],
+    "tau_c_s": [
+      null
+    ],
+    "levels": [
+      "link"
+    ],
+    "estimators": [
+      "joint_fading"
+    ],
+    "free_estimators": [
+      "pinned",
+      "joint",
+      "joint_fading"
+    ],
+    "oscillator_main": 5.8e-08
+  },
+  "metrics": {
+    "rows": 1616,
+    "jobs_failed": 0,
+    "seeds": 50,
+    "joint_fading_none_max_abs_shift_per_deg_mps": 0.03018963490761924,
+    "joint_fading_none_max_abs_sensitivity_ratio": 0.00045046845912714406,
+    "joint_none_max_abs_shift_per_deg_mps": 0.06333126891218417,
+    "joint_none_max_abs_sensitivity_ratio": 0.0008291348702012032,
+    "pinned_none_max_abs_shift_per_deg_mps": 0.09308706876744803,
+    "pinned_none_max_abs_sensitivity_ratio": 0.0012180776230955011,
+    "joint_fading_link_max_abs_shift_per_deg_mps": 1.4808321282722643,
+    "joint_fading_link_max_abs_sensitivity_ratio": 0.02133018635592809
+  },
+  "failed": [],
+  "jobs": 1530,
+  "wall_s_this_run": 5074.269974946976
+}

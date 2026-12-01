@@ -32,7 +32,7 @@ def test_nyquist_limit_falls_with_frequency():
     for f in (5e6, 20e6):
         mu_s = float(np.sqrt(prof.mu_squared(f, 0.0)))
         pg = tm.vertical_group_path_m(prof, f, prof.depth_for_mu(f, 0.5))
-        lim.append(tm._nyquist_tilt_deg(f, mu_s, pg))
+        lim.append(tm.nyquist_tilt_deg(f, mu_s, pg))
     assert lim[0] > lim[1] > 0.0
 
 

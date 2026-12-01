@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-01 (WP5 P4 group A done, last section); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -972,3 +972,31 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   stale INS-15, INS-23 and INS-26 values and the Rev E wording corrected.
 * Rev G moves to the Dissertation's `Archive\` once Rev H is merged, and then
   only Rev H is on disk for the catalogue test.
+
+## WP5 P4 group A (2026-11-30 to 2026-12-01)
+
+* Branch `claude/project-thread-wguu9h`.  Plan: Dissertation `Plans\WP5_P4_plan.md`.
+  Andrew's schedule: group A by Christmas, G2 review 28 December to 2 January,
+  group B and the rest in January, WP5 wrapped by the end of January.
+* A1, study `wp5_tilt_map`, reference `data/reference/wp5_tilt_map` (`--strict`,
+  609d94d, 7,700 jobs, 0 failed, 7.5 h on 18 processes of Andrew's PC).  Results
+  in `docs/drift-tier.md` section 21.  TV `tab:c3tiltallow` and `fig:c3tiltallow`
+  now come from it (`TechnicalVolume\figures\data\wp5_tilt_map_allowance.csv`).
+  The 0.2 rows of the TV table were simulated at 0.25.  Not done: the
+  independent-reference arm, the three orbit spot checks, two planned tests.
+  Two things not explained: the 10 MHz tilt of 3 degrees is read as the bias law
+  above the Nyquist tilt, and `joint_fading` has 36 % outliers without fading at
+  3 MHz, `mu_f` 0.8 (`P'` 87 km).
+* A2, study `wp5_cross_track`, reference `data/reference/wp5_cross_track`
+  (f34edbd, 1,530 jobs, 0 failed).  Section 22.  TV `sec:c3cross`.
+* A3, study `wp5_wideband` and `doppler_scale_phase` in `l1_propagation/doppler.py`,
+  reference `data/reference/wp5_wideband` (56b4187).  `docs/drift-mode.md`
+  section 10.  TV `tab:c3methods` (GRFT "evaluated, not required") and risk 4.
+* A4, `docs/field-alignment.md`: no source for the rotation about B of kilometre
+  facets; 10 to 50 degrees for equatorial bubbles; the choice of scenarios for B3
+  is Andrew's at G2.  Candidate entries in the Dissertation
+  `bib_candidates\field_alignment_2026-11-30.bib`, not yet in `PropBib.bib`.
+* Run lessons: set one BLAS thread per worker (the study does); the cloud
+  container restarts when idle and kills background jobs, so long runs belong on
+  Andrew's PC.
+* Next: G2 package, then group B (B1 fading levels, B2 sequences, B3 sheets).

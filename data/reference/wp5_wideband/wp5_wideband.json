@@ -1,0 +1,65 @@
+{
+  "settings": {
+    "blocks": [
+      "screen",
+      "ionogram",
+      "signal"
+    ],
+    "widths_khz": [
+      5.0,
+      10.0,
+      20.0,
+      50.0,
+      100.0,
+      150.0,
+      300.0,
+      500.0,
+      1000.0
+    ],
+    "rates_mps": [
+      -550.0,
+      -100.0,
+      300.0,
+      550.0,
+      1000.0
+    ],
+    "ranges_km": [
+      500.0,
+      1000.0
+    ],
+    "limit_mps": 0.5,
+    "signal_points": [
+      [
+        3.0,
+        0.5
+      ],
+      [
+        5.0,
+        0.5
+      ],
+      [
+        10.0,
+        0.8
+      ]
+    ],
+    "signal_drifts_mps": [
+      25.0,
+      100.0,
+      300.0,
+      -300.0
+    ]
+  },
+  "metrics": {
+    "check0_deg": 0.047812131878242174,
+    "widest_khz_reference_plasma_3MHz": 500.0,
+    "widest_khz_reference_plasma_5MHz": 1000.0,
+    "widest_khz_reference_plasma_10MHz": 1000.0,
+    "group_path_error_mps_at_5MHz_550": 54.39738064652505,
+    "ionogram_step_geometry_max_m": 0.4263197047403082,
+    "ionogram_frozen_geometry_max_m": 4259.993806581595,
+    "signal_formed": "12/12",
+    "signal_max_abs_err_mps": 0.08940306133234799,
+    "signal_max_err_over_group_path": 0.001048656089520294,
+    "signal_max_err_over_centre_conversion": 0.10232361009026242
+  }
+}
