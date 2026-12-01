@@ -1389,8 +1389,8 @@ along-track tilt.
 
 Reference run `data/reference/wp5_cross_track`, `--strict` at f34edbd from a
 clean worktree, 18 processes, 1,530 jobs, 1,616 rows, 0 failed, 85 minutes.
-The data were committed at 6ae80a4.  The run took about 5 CPU-hours on the
-plan's estimate and the same order in fact.
+The data were committed at 6ae80a4.  The run took 85 minutes on 18 processes, which is up to about 25
+core-hours against the plan's estimate of 5.
 
 | Result | Value |
 |---|---|
