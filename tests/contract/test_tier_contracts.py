@@ -369,6 +369,71 @@ def test_rule2_signal_ionogram_and_profile_are_in_si(chain):
     assert a.requirements["SCI-07"]["unit"] == "m"
 
 
+def _check_alt_cov(profile: DensityProfile) -> None:
+    """The form of ``DensityProfile.alt_cov_m2`` (WP6, interface note items I1 to I3).
+
+    ``None`` when the profile carries no trace or no covariance was asked for;
+    otherwise an n x n array in m^2 in the order of ``alt_m``, symmetric, with a
+    non-negative diagonal, and ``alt_sigma_m`` (when given) the square root of
+    that diagonal.  NaN entries are allowed where a level has no estimate, and
+    must be symmetric.
+    """
+    cov = profile.alt_cov_m2
+    if (profile.flags or {}).get("no_trace"):
+        assert cov is None, "a profile with no trace carries no covariance"
+        return
+    if cov is None:
+        return
+    cov = np.asarray(cov, dtype=float)
+    n = np.asarray(profile.alt_m).size
+    assert cov.shape == (n, n), f"alt_cov_m2 is {cov.shape}, alt_m has {n} points"
+    assert np.array_equal(np.isnan(cov), np.isnan(cov).T), "NaN pattern is not symmetric"
+    ok = np.isfinite(cov)
+    assert np.allclose(cov[ok], cov.T[ok], rtol=1e-9, atol=0.0), "alt_cov_m2 is not symmetric"
+    var = np.diag(cov)
+    assert np.all(var[np.isfinite(var)] >= 0.0), "a variance is negative"
+    if profile.alt_sigma_m is not None:
+        sig = np.asarray(profile.alt_sigma_m, dtype=float)
+        assert sig.shape == (n,)
+        assert np.allclose(sig, np.sqrt(var), rtol=1e-9, atol=0.0, equal_nan=True), (
+            "alt_sigma_m is not the square root of the diagonal of alt_cov_m2"
+        )
+
+
+def test_density_profile_carries_an_optional_height_covariance():
+    """``alt_cov_m2`` is a typed field that defaults to ``None`` (WP6 D4 A), so
+    a tier that does not deliver it, and every existing caller, is unchanged."""
+    assert "alt_cov_m2" in {f.name for f in dataclasses.fields(DensityProfile)}
+    p = DensityProfile(alt_m=np.array([4.0e5, 5.0e5]), ne=np.array([1.0e11, 2.0e11]))
+    assert p.alt_cov_m2 is None
+
+
+def test_the_covariance_check_accepts_a_good_profile_and_rejects_bad_ones():
+    """The check itself, on hand-built profiles, so that a tier that starts to
+    deliver ``alt_cov_m2`` is held to a rule that is known to bite."""
+    alt, ne = np.array([4.0e5, 5.0e5, 6.0e5]), np.array([3.0e11, 2.0e11, 1.0e11])
+    cov = np.array([[4.0, 1.0, 0.0], [1.0, 9.0, 2.0], [0.0, 2.0, 16.0]])
+
+    def make(**kw):
+        return DensityProfile(alt_m=alt, ne=ne, **kw)
+
+    _check_alt_cov(make())
+    _check_alt_cov(make(alt_cov_m2=cov, alt_sigma_m=np.array([2.0, 3.0, 4.0])))
+    for bad in (
+        make(alt_cov_m2=cov[:2, :2]),
+        make(alt_cov_m2=np.triu(cov)),
+        make(alt_cov_m2=-cov),
+        make(alt_cov_m2=cov, alt_sigma_m=np.array([4.0, 9.0, 16.0])),
+        make(alt_cov_m2=cov, flags={"no_trace": True}),
+    ):
+        with pytest.raises(AssertionError):
+            _check_alt_cov(bad)
+
+
+def test_rule2_the_retrieved_profile_covariance_has_the_agreed_form(chain):
+    _check_alt_cov(chain["retrieved"])
+
+
 def test_rule2_platform_velocity_is_in_the_frame_its_consumers_read(chain):
     """A circular orbit neither climbs nor falls, and moves at about 7.6 km/s.
 
@@ -492,6 +557,9 @@ def test_rule3_l4_and_l5_take_an_ionogram_with_no_trace(chain):
     for name in IMPLEMENTED["l4"]:
         profile = build("l4", name).invert(blank, chain["platform"])
         assert isinstance(profile, DensityProfile)
+        assert profile.flags.get("no_trace")
+        assert profile.alt_cov_m2 is None, (name, "a profile with no trace carries no covariance")
+        _check_alt_cov(profile)
         a = build("l5", "standard").score(profile, chain["truth"], blank, "contract")
         for rid in ("SCI-05", "SCI-07"):
             assert a.requirements[rid]["verdict"] == "not_evaluated", (name, rid)
