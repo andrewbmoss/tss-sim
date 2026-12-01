@@ -735,6 +735,7 @@ def run_campaign(
             seed=loaded.seed,
             keep_intermediates=keep,
             clutter=clutter,
+            uncertainty=config.get("uncertainty"),
         )
         described[name] = pipeline.describe()
         result = pipeline.run_configuration(

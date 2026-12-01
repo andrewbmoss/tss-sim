@@ -117,11 +117,18 @@ class Pipeline:
     """Runs configurations through L0 to L5."""
 
     def __init__(self, tiers: Mapping[str, Any], *, seed: int = 0,
-                 keep_intermediates: bool = True, clutter: Any = None) -> None:
+                 keep_intermediates: bool = True, clutter: Any = None,
+                 uncertainty: Mapping[str, Any] | None = None) -> None:
         self.tiers = dict(tiers)
         self.seed = int(seed)
         self.keep_intermediates = keep_intermediates
         self.clutter = clutter
+        # WP6 Phase 1a: propagated uncertainty after L4, off unless the campaign's
+        # ``uncertainty`` block says ``enabled`` (the keys other than ``enabled``
+        # are the keyword arguments of ``error_budget.with_uncertainty``).
+        block = dict(uncertainty or {})
+        self.uncertainty_enabled = bool(block.pop("enabled", False))
+        self.uncertainty = block
 
     def _clutter_rng(self, configuration: str) -> np.random.Generator:
         """The clutter generator's own stream (spawn key 0xC1 after the configuration's)."""
@@ -222,6 +229,13 @@ class Pipeline:
 
         t0 = time.perf_counter()
         retrieved = self.tiers["l4"].invert(ionogram, platform)
+        if self.uncertainty_enabled:
+            from tss.l4_retrieval.error_budget import with_uncertainty
+
+            try:
+                retrieved = with_uncertainty(retrieved, ionogram, platform, l4=self.tiers["l4"], **self.uncertainty)
+            except ValueError as exc:   # not hidden: recorded on the profile, the run goes on
+                retrieved = replace(retrieved, flags={**dict(retrieved.flags or {}), "uncertainty_error": str(exc)})
         t["l4"] = time.perf_counter() - t0
 
         # L5 scores a profile against SCI-05 and SCI-07 only when the echoes
@@ -399,4 +413,6 @@ class Pipeline:
                 "name": getattr(tier, "name", type(tier).__name__)
             }
         out["clutter"] = dict(self.clutter.describe()) if self.clutter is not None else {"enabled": False}
+        if self.uncertainty_enabled:   # absent when off, so existing manifests are unchanged
+            out["uncertainty"] = {"enabled": True, **self.uncertainty}
         return out
