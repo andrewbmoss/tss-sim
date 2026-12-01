@@ -73,7 +73,7 @@ All are frozen dataclasses in `src/tss/interfaces.py`.
 | `SweepSchedule` | campaign / L2 | `f_start_hz`, `f_stop_hz`, `k_f_hz_per_s`, `sweep_period_s`, `direction`, `nonlinearity_ppm` |
 | `ReceivedSignal` | L2 | `samples` as `(n_channels, n_samples)` complex, `fs_hz`, the `sweep` actually transmitted, `noise_floor_dbm_hz`, `flags` |
 | `Ionogram` | L3 | `freq_hz`, `virtual_range_m` and `snr_db` as `(n_freq, n_modes)`, optional `doppler_mps`, `aoa_deg`, `residual_range_bias_m` |
-| `DensityProfile` | L4 | `alt_m`, `ne`, optional `ne_sigma`, `alt_sigma_m` |
+| `DensityProfile` | L4 | `alt_m`, `ne`, optional `ne_sigma`, `alt_sigma_m`, `alt_cov_m2` (n x n height covariance, random part only; WP6) |
 | `Assessment` | L5 | `configuration`, `requirements` keyed by requirement ID, `errors`, `flags` |
 
 Two details are worth calling out because they are easy to get wrong.

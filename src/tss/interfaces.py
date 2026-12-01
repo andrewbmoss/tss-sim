@@ -302,7 +302,33 @@ class Ionogram:
 
 @dataclass(frozen=True)
 class DensityProfile:
-    """Retrieved electron density against true height.  Output of L4."""
+    """Retrieved electron density against true height.  Output of L4.
+
+    ``alt_m`` is ascending.  ``ne_sigma`` and ``alt_sigma_m`` are the 1-sigma
+    density and height errors of each point, ``None`` until a tier delivers
+    them (WP6 Phase 1, behind a config switch that is off by default).
+
+    ``alt_cov_m2`` (WP6, interface note ``WP5P6_WP6_interface.md`` items I1 to
+    I3) is the covariance of the retrieved heights: an n x n array in m^2, in
+    the same order as ``alt_m``, with n the length of ``alt_m``.
+
+    * It is the random part only: the calibrated range noise and the error of
+      the starting plasma frequency.  Systematic errors are not in it; they
+      are in ``flags["bias_budget_m"]``, so that the errors of two independent
+      passes can be added in quadrature without a bias entering the sum.  The
+      sounding frequencies are taken as exact.
+    * It is dense, not a diagonal: the starting-value error moves every level
+      below it together.
+    * ``alt_sigma_m`` is the square root of its diagonal, and ``ne_sigma`` is
+      ``|dNe/dh| alt_sigma_m``.
+    * A level with no estimate has NaN in its row and column.
+    * It is ``None`` when the tier does not deliver it, and always ``None``
+      when ``flags["no_trace"]`` is set: a profile with no trace carries no
+      sigma and no covariance.
+
+    The field comes last so that a caller that builds a profile by position
+    is unchanged.
+    """
 
     alt_m: np.ndarray
     ne: np.ndarray
@@ -310,6 +336,7 @@ class DensityProfile:
     alt_sigma_m: np.ndarray | None = None
     flags: Mapping[str, Any] = field(default_factory=dict)
     source: str = ""
+    alt_cov_m2: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
