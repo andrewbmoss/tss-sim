@@ -268,19 +268,20 @@ def test_magnetoionic_lamination_is_no_longer_a_stub():
     assert profile.flags["field_model"]["model"] == "centred dipole"
 
 
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda: error_budget.range_covariance_m2(None),
-        lambda: error_budget.propagate_covariance(np.zeros((2, 2)), np.ones(2), 1.0),
-        lambda: error_budget.bias_budget_m(None, None),
-        lambda: with_uncertainty(None, None, None),
-    ],
-)
-def test_error_budget_is_a_stub_naming_wp6(call):
-    """Until this lands, ``ne_sigma`` stays ``None`` and no accuracy is quoted."""
+def test_the_bias_budget_is_still_a_stub_naming_wp6():
+    """The variances are in (WP6 Phase 1a, tests/unit/test_error_budget.py); the
+    bias table waits for Phase 1b, and until it lands no ``bias_budget_m`` flag
+    is written."""
     with pytest.raises(NotImplementedError, match="WP6"):
-        call()
+        error_budget.bias_budget_m(None, None)
+
+
+def test_the_retrieval_leaves_the_sigmas_empty_until_uncertainty_is_composed():
+    """``with_uncertainty`` is composed after a tier, behind a switch that is off
+    by default, so the tier itself still returns no sigma and no covariance."""
+    profile = LaminationRetrieval().invert(_ionogram(*_exponential_case(10)[:2]), _platform())
+    assert profile.ne_sigma is None and profile.alt_sigma_m is None and profile.alt_cov_m2 is None
+    assert callable(with_uncertainty)
 
 
 @pytest.mark.parametrize(
