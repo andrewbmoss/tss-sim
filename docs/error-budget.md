@@ -85,7 +85,7 @@ only (no instrument, no signal chain, no tracker), the six `wp4_campaign`
 Chapman profiles at the A1 sounding frequencies and the `field_inversion`
 exponential topside at 5 to 90 degrees; 200 draws of independent range errors of
 0.3 km (the tracker's formula at 20 dB with a 1 km cell) and of the starting
-value; the inversion at the tracker's start.  19 s on 8 cores.  Not a TV value:
+value; the inversion at the tracker's start.  19 s on 8 cores.  The reference manifest records 5b5b98c; the next study commit only names the L1 seed, and a strict rerun gives byte-identical outputs.  Not a TV value:
 not calibrated, independent range errors, an L4-level chain.
 
 **Sigma of the height of a level, median over the levels of each case, in metres**
