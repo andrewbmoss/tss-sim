@@ -1,0 +1,99 @@
+{
+  "settings": {
+    "seed": 20261130,
+    "seeds": 100,
+    "tilt_seeds": 50,
+    "processes": 18,
+    "blocks": [
+      "sigma",
+      "tilt"
+    ],
+    "points": [
+      [
+        3.0,
+        0.8
+      ],
+      [
+        3.0,
+        0.5
+      ],
+      [
+        3.0,
+        0.25
+      ],
+      [
+        5.0,
+        0.8
+      ],
+      [
+        5.0,
+        0.5
+      ],
+      [
+        5.0,
+        0.25
+      ],
+      [
+        10.0,
+        0.8
+      ],
+      [
+        10.0,
+        0.5
+      ],
+      [
+        10.0,
+        0.25
+      ],
+      [
+        20.0,
+        0.8
+      ],
+      [
+        20.0,
+        0.5
+      ]
+    ],
+    "tilts_deg": [
+      0.3,
+      1.0,
+      3.0
+    ],
+    "tau_c_s": [
+      null,
+      0.1,
+      0.5,
+      1.0
+    ],
+    "tilt_tau_c_s": [
+      null,
+      0.5
+    ],
+    "levels": [
+      10.0,
+      "link"
+    ],
+    "tilt_levels": [
+      "link"
+    ],
+    "estimators": [
+      "pinned",
+      "joint",
+      "joint_fading"
+    ],
+    "oscillator_main": 5.8e-08
+  },
+  "metrics": {
+    "rows": 39036,
+    "jobs_failed": 0,
+    "seeds": 100,
+    "tilt_seeds": 50,
+    "joint_fading_mean_err_over_bias_range": [
+      0.8904985785293216,
+      1.0587154901378046
+    ]
+  },
+  "failed": [],
+  "jobs": 7700,
+  "wall_s_this_run": 26955.997538089752
+}
