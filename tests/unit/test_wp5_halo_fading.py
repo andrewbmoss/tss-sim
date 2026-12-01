@@ -115,7 +115,7 @@ def test_only_the_facet_echo_of_one_estimator_counts():
 def test_a_halo_job_carries_its_case_fading_levels_and_the_measures():
     """One tiny job through the chain: a K = 3 halo of 20 points, two levels, two fading times."""
     s = H.settings({"wp5_halo_fading": {"seeds": 1, "tau_c_s": [None, 0.5], "levels": [10.0],
-                                        "estimators": ["pinned"], "halo_points": 20}})
+                                        "estimators": ["pinned", "joint"], "halo_points": 20}})
     ws = H._w_settings(s)
     cache = {f"straight:{W.HALO_SCENE}": W.prepare(f"straight:{W.HALO_SCENE}", ws)}
     job = [j for j in H.jobs(s) if j.halo == "K3f"][0]

@@ -175,10 +175,10 @@ def run_job(job: Job, s: Settings, cache: Mapping[str, Any]) -> list[dict[str, A
             halo["follow"] = True
         run = W._straight(dataclasses.replace(cached["setup"], facet={**cached["setup"].facet, "halo": halo}))
         got = {**cached, "echoes": run["echoes"], "base": run["base"]}
-    drift = {"rough_patch": RoughPatchRule.record_only()}
+    tier = {"rough_patch": RoughPatchRule.record_only()}
     rows: list[dict[str, Any]] = []
     for tau in fading_times(s, job.halo):
-        rows += W._receive_rows(dataclasses.replace(job, tau_c_s=tau), ws, got, drift=drift, extras=EXTRAS)
+        rows += W._receive_rows(dataclasses.replace(job, tau_c_s=tau), ws, got, tier=tier, extras=EXTRAS)
     return rows
 
 
