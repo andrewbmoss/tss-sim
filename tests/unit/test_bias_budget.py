@@ -52,14 +52,14 @@ def _cal() -> rs.RangeCalibration:
                                rho=0.0, provenance={"study": "test"})
 
 
-def _table(phi: float = 0.4, beta: float = 0.01) -> bt.BiasTable:
-    return bt.BiasTable(leading_edge_fraction=phi, lamina_law_per_depth=beta, provenance={"study": "test"})
+def _table(phi: float = 0.4, mag: float = 150.0) -> bt.BiasTable:
+    return bt.BiasTable(leading_edge_fraction=phi, lamina_law_magnitude_m=mag, provenance={"study": "test"})
 
 
 def test_the_table_round_trips_through_yaml(tmp_path):
     bt.write_bias_table(_table(), tmp_path / "b.yaml")
     back = bt.load_bias_table(tmp_path / "b.yaml")
-    assert back.leading_edge_fraction == 0.4 and back.lamina_law_per_depth == 0.01 and back.provenance["study"] == "test"
+    assert back.leading_edge_fraction == 0.4 and back.lamina_law_magnitude_m == 150.0 and back.provenance["study"] == "test"
 
 
 def test_the_terms_are_the_documented_seven_in_the_profiles_order():
@@ -106,10 +106,11 @@ def test_a_spread_sample_goes_to_the_trace_quality_term_not_the_mislabelling_one
     assert np.all(b["mislabelling"] == 0.0) and np.any(b["trace_quality"] != 0.0)
 
 
-def test_the_lamina_law_term_is_the_slope_times_the_depth():
+def test_the_lamina_law_term_is_its_magnitude_at_every_sounding_level_and_zero_at_the_spacecraft():
     prof, ion, pl, tier, *_ = _pieces()
-    b = eb.bias_budget_m(ion, prof, pl, l4=tier, calibration=_cal(), bias_table=_table(beta=0.02))
-    np.testing.assert_allclose(b["lamina_law"], 0.02 * (ALT_S - prof.alt_m), rtol=1e-12, atol=1e-9)
+    b = eb.bias_budget_m(ion, prof, pl, l4=tier, calibration=_cal(), bias_table=_table(mag=220.0))
+    np.testing.assert_allclose(b["lamina_law"][:-1], 220.0)
+    assert b["lamina_law"][-1] == 0.0
 
 
 def test_an_in_situ_start_has_no_starting_value_bias_and_an_onboard_one_is_the_mean_shift():

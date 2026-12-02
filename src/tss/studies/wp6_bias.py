@@ -19,9 +19,12 @@ to route two's difference of two heights.
     and the dispersion smear.
 
 (2) THE LAMINA LAW
-    The height error of an exact trace inverted with the true starting value, against the
-    depth below the spacecraft, on the six Chapman profiles and the six exponential
-    topsides: the slope through the origin, which is the term of the bias budget.
+    The height error of an exact trace inverted with the true starting value, on the six
+    Chapman profiles and the six exponential topsides.  The error is set by the first
+    lamina, which fixes an offset for every level below it, and its sign follows the
+    curvature of the profile; a slope in depth explains little of it (the share of variance
+    is reported).  The term of the bias budget is a magnitude: the median over the Chapman
+    profiles of the rms error.
 
 (3) THE LEADING-EDGE SHARE OF THE RANGE BIAS
     The Chapman runs of ``wp6_baseline`` repeated with the dispersion switched off:
@@ -271,7 +274,8 @@ def _lamina_job(spec: dict[str, Any]) -> dict[str, Any]:
             else wu.chapman_case(spec["name"], config, "leo_500km_single"))
     d, e = exact_trace_errors(case)
     slope, r2 = depth_slope(d, e)
-    return {"case": case["label"], "depth_m": d, "error_m": e, "slope": slope, "r2": r2}
+    return {"case": case["label"], "depth_m": d, "error_m": e, "slope": slope, "r2": r2,
+            "rms_m": float(np.sqrt(np.mean(e**2))), "median_m": float(np.median(e))}
 
 
 def _pair_job(spec: tuple[str, str, float, str]) -> dict[str, Any]:
@@ -340,7 +344,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     rows1 = []
     lines += ["## (1) The steady bias of the whole chain, split", "",
               "Whole chain, ordinary echo only, magnetoionic inversion, the `field_inversion` set-up at five latitudes and six seeds "
-              "(median over the seeds that did not lose the low band).  Retrieved less true, at matched density, in metres.  "
+              "(median over the seeds that did not lose the low band, with the quartiles in brackets).  Retrieved less true, at matched density, in metres.  "
               "Dispersion off: the instrument model without the dispersion within a dwell.  Exact trace: the noise-free ordinary "
               "trace inverted at the same sounding frequencies, with the true starting value and with the tracker's.", "",
               "| Latitude | Full chain | Dispersion off | Exact, tracker start | Exact, true start | = Dispersion smear | + Leading edge and extraction | "
@@ -351,11 +355,16 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                for v in ("full", "dispersion_off")}
         parts = split_steady_bias(full=med["full"], dispersion_off=med["dispersion_off"], exact_tracker_start=ex_row["tracker"],
                                   exact_in_situ=ex_row["in_situ"])
+        spread = {v: np.percentile([c["bias_m"] for c in chain if c["lat"] == lat and c["variant"] == v and not c["lost"]] or [np.nan], [25, 75])
+                  for v in ("full", "dispersion_off")}
         rows1.append({"lat_deg": lat, "full_m": med["full"], "dispersion_off_m": med["dispersion_off"],
+                      "full_p25_m": float(spread["full"][0]), "full_p75_m": float(spread["full"][1]),
+                      "dispersion_off_p25_m": float(spread["dispersion_off"][0]), "dispersion_off_p75_m": float(spread["dispersion_off"][1]),
                       "exact_tracker_start_m": ex_row["tracker"], "exact_in_situ_m": ex_row["in_situ"], **{f"part_{k}_m": v for k, v in parts.items()},
                       "n_lost_full": sum(c["lost"] for c in chain if c["lat"] == lat and c["variant"] == "full"),
                       "n_lost_off": sum(c["lost"] for c in chain if c["lat"] == lat and c["variant"] == "dispersion_off")})
-        lines.append(f"| {lat:g} | {med['full']:.0f} | {med['dispersion_off']:.0f} | {ex_row['tracker']:.0f} | {ex_row['in_situ']:.0f} | "
+        lines.append(f"| {lat:g} | {med['full']:.0f} ({spread['full'][0]:.0f} to {spread['full'][1]:.0f}) | "
+                     f"{med['dispersion_off']:.0f} ({spread['dispersion_off'][0]:.0f} to {spread['dispersion_off'][1]:.0f}) | {ex_row['tracker']:.0f} | {ex_row['in_situ']:.0f} | "
                      f"{parts['dispersion_smear']:.0f} | {parts['leading_edge_and_extraction']:.0f} | {parts['starting_value']:.0f} | "
                      f"{parts['lamina_discretisation']:.0f} |")
     metrics["steady"] = rows1
@@ -376,16 +385,22 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     chap = [x for x in lam if not x["case"].startswith("exp_")]
     d_c, e_c = np.concatenate([x["depth_m"] for x in chap]), np.concatenate([x["error_m"] for x in chap])
     beta_c, r2_c = depth_slope(d_c, e_c)
+    magnitude = float(np.median([x["rms_m"] for x in chap]))
     lines += ["", "## (2) The lamina law", "",
-              "Exact trace, true starting value, height error at matched density against depth below the spacecraft; the slope "
-              "through the origin per case, and pooled.", "", "| Case | Levels | Slope (m per m of depth) | Share of variance explained | Largest error (m) |",
-              "|---|---|---|---|---|"]
+              "Exact ordinary trace, true starting value, height error at matched density (retrieved less true).  The slope "
+              "through the origin against depth and the share of the variance it explains show that depth is not the variable; "
+              "the rms and median error are what the budget carries.", "",
+              "| Case | Levels | Median error (m) | RMS error (m) | Largest error (m) | Slope against depth | Variance explained by it |",
+              "|---|---|---|---|---|---|---|"]
     for x in lam:
-        lines.append(f"| {x['case']} | {x['depth_m'].size} | {x['slope']:.4f} | {x['r2']:.2f} | {np.max(np.abs(x['error_m'])):.0f} |")
-    lines.append(f"| all cases | {d_all.size} | {beta:.4f} | {r2:.2f} | {np.max(np.abs(e_all)):.0f} |")
-    lines.append(f"| Chapman cases | {d_c.size} | {beta_c:.4f} | {r2_c:.2f} | {np.max(np.abs(e_c)):.0f} |")
+        lines.append(f"| {x['case']} | {x['depth_m'].size} | {x['median_m']:.0f} | {x['rms_m']:.0f} | {np.max(np.abs(x['error_m'])):.0f} | "
+                     f"{x['slope']:.4f} | {x['r2']:.2f} |")
+    lines.append(f"| all cases | {d_all.size} | {np.median(e_all):.0f} | {np.sqrt(np.mean(e_all**2)):.0f} | {np.max(np.abs(e_all)):.0f} | {beta:.4f} | {r2:.2f} |")
+    lines.append(f"| Chapman cases | {d_c.size} | {np.median(e_c):.0f} | {np.sqrt(np.mean(e_c**2)):.0f} | {np.max(np.abs(e_c)):.0f} | {beta_c:.4f} | {r2_c:.2f} |")
+    lines += ["", f"**Lamina-law magnitude for the budget: {magnitude:.0f} m** (the median over the six Chapman profiles of the rms error)."]
     metrics["lamina_law"] = {"slope_all": beta, "r2_all": r2, "slope_chapman": beta_c, "r2_chapman": r2_c,
-                             "per_case": {x["case"]: x["slope"] for x in lam}}
+                             "magnitude_m": magnitude, "per_case_rms_m": {x["case"]: x["rms_m"] for x in lam},
+                             "per_case_slope": {x["case"]: x["slope"] for x in lam}}
     p2 = out_dir / "wp6_bias_lamina_law.csv"
     with p2.open("w", encoding="utf-8", newline="") as fh:
         wr = csv.writer(fh)
@@ -459,7 +474,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                 wr.writerow([p["profile"], p["shape"], p["start"], repr(float(a)), repr(float(b)), repr(float(c))])
     outputs.append(p4)
 
-    table = BiasTable(leading_edge_fraction=phi, lamina_law_per_depth=beta,
+    table = BiasTable(leading_edge_fraction=phi, lamina_law_magnitude_m=magnitude,
                       provenance={"study": "wp6_bias", "git_commit": str(getattr(manifest, "git", {}).get("commit", "")),
                                   "lamina_law_cases": "6 Chapman profiles and 6 exponential topsides, exact traces, true start",
                                   "leading_edge": "60 Chapman runs of wp6_baseline, dispersion on and off"})
@@ -470,5 +485,5 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     p_json.write_text(json.dumps({"options": opts, "metrics": metrics}, indent=2, default=str), encoding="utf-8")
     outputs.append(p_json)
     return StudyResult(outputs=outputs, summary="\n".join(lines) + "\n", metrics={
-        "leading_edge_fraction": phi, "lamina_law_slope": beta, "steady_full_median_m": float(np.median([r["full_m"] for r in rows1])),
+        "leading_edge_fraction": phi, "lamina_law_magnitude_m": magnitude, "steady_full_median_m": float(np.median([r["full_m"] for r in rows1])),
         "pair_rms_tracker_rigid_m": pooled["rigid|tracker"]["rms"], "pair_rms_in_situ_rigid_m": pooled["rigid|in_situ"]["rms"]})

@@ -705,7 +705,9 @@ def bias_budget_m(
     * ``mislabelling``: the difference of the residual of the low-confidence and blended
       groups from the clean one, for the samples in those groups;
       ``trace_quality``: the same for the spread, cusp, over-span and track-only groups.
-    * ``lamina_law``: the bias table's slope times the depth below the spacecraft.
+    * ``lamina_law``: the bias table's magnitude at every sounding level.  It is unsigned (a
+      magnitude for the quadrature sum, positive by convention): the lamina approximation's
+      error is set by the first lamina and its sign by the curvature of the profile.
     * ``starting_value``: the height at the tracker's value less the mean height over the
       interval the true value lies in (:func:`_start_interval`).
     * ``uncorrected_doppler``: while ``Ionogram.residual_range_bias_m`` is ``None`` the
@@ -740,8 +742,7 @@ def bias_budget_m(
         out["dispersion_smear"] = to_profile(np.full(n, (1.0 - phi) * b_clean))
         out["mislabelling"] = to_profile(np.where(mislabel, delta, 0.0))
         out["trace_quality"] = to_profile(np.where(mislabel, 0.0, delta))
-    depth_lamina = lin.h_s - lin.heights(lin.f0)
-    out["lamina_law"] = float(table.lamina_law_per_depth) * lin.embed_vector(depth_lamina)
+    out["lamina_law"] = float(table.lamina_law_magnitude_m) * lin.embed_vector(np.ones(n))
     centre, half = _start_interval(lin, ionogram, lin.source)
     if half > 0.0:
         _, _, shift, _ = _f0_quadrature(lin, half, center_hz=centre)
