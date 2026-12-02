@@ -434,13 +434,14 @@ class _Linearisation:
         return self.h_s - np.cumsum(t)
 
 
-F0_METHODS: tuple[str, ...] = ("linear", "uniform_quadrature")
+F0_METHODS: tuple[str, ...] = ("linear", "uniform_quadrature", "normal_quadrature")
 """How the starting-value error is propagated: the derivative (first order, the rule's
 sigma) or Gauss-Legendre quadrature over the uniform interval of half width the bound."""
 N_QUADRATURE = 24
 
 
-def _f0_quadrature(lin: _Linearisation, half_width_hz: float) -> tuple[np.ndarray, float, np.ndarray, list[float]]:
+def _f0_quadrature(lin: _Linearisation, half_width_hz: float,
+                   sigma_hz: float | None = None) -> tuple[np.ndarray, float, np.ndarray, list[float]]:
     """The starting-value term by quadrature over a uniform interval about ``f0``.
 
     The true plasma frequency at the spacecraft lies in the step below the first
@@ -452,12 +453,27 @@ def _f0_quadrature(lin: _Linearisation, half_width_hz: float) -> tuple[np.ndarra
     heights over the uniform distribution.  Returns that covariance (laminae
     order), the standard deviation of the starting frequency over the interval,
     the shift of the mean height from the height at ``f0`` and the interval.
+
+    With ``sigma_hz`` the distribution is instead a normal of that sigma about
+    ``f0``, truncated to the same limits (below the first sounding, above 5 % of
+    ``f0``) and taken to plus or minus six sigma: the weights are the
+    Gauss-Legendre ones times the density, renormalised.
     """
-    lo = max(lin.f0 - float(half_width_hz), 0.05 * lin.f0)
-    hi = min(lin.f0 + float(half_width_hz), float(lin.f[0]) * (1.0 - 1.0e-9))
-    x, w = np.polynomial.legendre.leggauss(N_QUADRATURE)
+    top = float(lin.f[0]) * (1.0 - 1.0e-9)
+    floor = 0.05 * lin.f0
+    if sigma_hz is None:
+        lo = max(lin.f0 - float(half_width_hz), floor)
+        hi = min(lin.f0 + float(half_width_hz), top)
+        x, w = np.polynomial.legendre.leggauss(N_QUADRATURE)
+        wts = 0.5 * w
+    else:
+        lo = max(lin.f0 - 6.0 * float(sigma_hz), floor)
+        hi = min(lin.f0 + 6.0 * float(sigma_hz), top)
+        x, w = np.polynomial.legendre.leggauss(8 * N_QUADRATURE // 3)
+        nodes_ = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
+        wts = w * np.exp(-0.5 * ((nodes_ - lin.f0) / float(sigma_hz)) ** 2)
+        wts = wts / np.sum(wts)
     nodes = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
-    wts = 0.5 * w
     z = np.array([lin.heights(float(f)) for f in nodes])
     mean = wts @ z
     d = z - mean
@@ -491,12 +507,16 @@ def _terms(
         "field": float(field_sigma_frac) ** 2 * np.outer(d_e, d_e),
     }
     extras: dict[str, Any] = {"f0_method": f0_method}
-    if f0_method == "uniform_quadrature":
-        # the bound: half the local step (zero for an in-situ or truth start) unless given
+    if f0_method in ("uniform_quadrature", "normal_quadrature"):
+        # uniform: the bound, half the local step (zero for an in-situ or truth start) unless given;
+        # normal: the sigma of the rule, truncated at the first sounding
         half = float(f0_half_width_hz) if f0_half_width_hz is not None else starting_value_sigma_hz(
             ionogram, lin.f0, lin.source, rule="half_step")
+        if f0_method == "normal_quadrature":
+            half = float(sigma0)
         if half > 0.0:
-            c_f0, sigma0, shift, interval = _f0_quadrature(lin, half)
+            c_f0, sigma0, shift, interval = _f0_quadrature(
+                lin, half, sigma_hz=float(sigma0) if f0_method == "normal_quadrature" else None)
             raw["f0"] = c_f0
             extras.update(f0_interval_hz=interval, f0_mean_shift_m=lin.embed_vector(shift).tolist())
         else:
@@ -665,8 +685,9 @@ def with_uncertainty(
     a path to its table, ``"default"`` (``config/uncertainty/range_sigma.yaml``)
     or ``None`` (the tracker's own sigma, uncalibrated).
 
-    ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``) or
-    ``"uniform_quadrature"``: the starting value uniform over plus or minus
+    ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),
+    ``"normal_quadrature"`` (a normal of that sigma, truncated at the first
+    sounding, by quadrature) or ``"uniform_quadrature"``: the starting value uniform over plus or minus
     ``f0_half_width_hz`` (default half the local step) about the tracker's value,
     clipped below the first sounding, propagated by quadrature rather than by the
     derivative, which the bounded interval makes unreliable.  Then

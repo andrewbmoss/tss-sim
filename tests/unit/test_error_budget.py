@@ -389,3 +389,31 @@ def test_an_unknown_f0_method_is_refused():
     f, r, ion, tier, prof = _quadrature_case()
     with pytest.raises(ValueError, match="f0_method"):
         eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="nonsense")
+
+
+def test_the_normal_quadrature_matches_a_truncated_normal_monte_carlo():
+    """A start as wide as the first lamina: a normal sigma of the half step, cut off at the first sounding."""
+    f, r, ion, tier, prof = _quadrature_case()
+    f0 = prof.flags["start_plasma_hz"]
+    sigma = 0.5 * (f[1] - f[0])
+    rng = np.random.default_rng(5)
+    d = rng.normal(f0, sigma, 20000)
+    d = d[(d < f[0] * (1 - 1e-9)) & (d > 0.05 * f0)]
+    zs = np.array([ALT_S - np.cumsum(lamina_thicknesses_m(r, f, v)) for v in d[:6000]])
+    mc = np.std(zs, axis=0, ddof=1)
+    out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="normal_quadrature", f0_sigma_hz=sigma)
+    got = np.asarray(out.flags["uncertainty"]["sigma_terms_m"]["f0"])[:-1][::-1]
+    assert np.max(np.abs(got / mc - 1.0)) < 0.04
+    lin = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_sigma_hz=sigma)
+    lin_sigma = np.asarray(lin.flags["uncertainty"]["sigma_terms_m"]["f0"])[:-1][::-1]
+    assert np.median(lin_sigma / mc) > 1.1, "the derivative overstates a start this wide"
+
+
+def test_the_normal_quadrature_of_a_small_sigma_is_the_linear_one():
+    f, r, ion, tier, prof = _quadrature_case()
+    f0 = prof.flags["start_plasma_hz"]
+    sigma = 1.0e-4 * f0
+    lin = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_sigma_hz=sigma)
+    quad = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="normal_quadrature", f0_sigma_hz=sigma)
+    np.testing.assert_allclose(quad.flags["uncertainty"]["sigma_terms_m"]["f0"],
+                               lin.flags["uncertainty"]["sigma_terms_m"]["f0"], rtol=3e-3)
