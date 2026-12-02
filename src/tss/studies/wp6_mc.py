@@ -71,6 +71,28 @@ def empirical_sigma(z: np.ndarray, *, min_draws: int = 8) -> np.ndarray:
     return out
 
 
+def split_error(e: np.ndarray, *, min_draws: int = 8) -> dict[str, float]:
+    """Split the height error (draws in rows, levels in columns) into the part every draw repeats and the part that changes.
+
+    ``repeatable_rms_m`` is the rms over levels of the mean error over draws, ``draw_rms_m`` the rms over
+    levels of the spread over draws, and ``total_rms_m`` the rms of the error itself.  A level reached by
+    fewer than ``min_draws`` draws is left out.
+    """
+    e = np.asarray(e, dtype=float)
+    mean, var, sq = [], [], []
+    for k in range(e.shape[1]):
+        col = e[:, k][np.isfinite(e[:, k])]
+        if col.size >= min_draws:
+            mean.append(float(np.mean(col)))
+            var.append(float(np.var(col, ddof=1)))
+            sq.append(float(np.mean(col**2)))
+    if not mean:
+        nan = float("nan")
+        return {"n_levels": 0, "repeatable_rms_m": nan, "draw_rms_m": nan, "total_rms_m": nan}
+    return {"n_levels": len(mean), "repeatable_rms_m": float(np.sqrt(np.mean(np.square(mean)))),
+            "draw_rms_m": float(np.sqrt(np.mean(var))), "total_rms_m": float(np.sqrt(np.mean(sq)))}
+
+
 def compare_sigma(empirical: np.ndarray, model: np.ndarray) -> dict[str, float]:
     """The median ratio of the empirical to the model sigma and the share of levels within 20 %."""
     e, m = np.asarray(empirical, dtype=float), np.asarray(model, dtype=float)
@@ -187,7 +209,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
              "(the tracker's sigma times the calibration table, with the lag-1 band); `no band` the same without the band; `tracker` the "
              "tracker's sigma as it is.", "",
              "| Profile | Clutter | Draws | Empirical spread, median (m) | Calibrated model (m) | Ratio | Within 20 % | No band: ratio | Tracker: ratio | "
-             "Start error, mean over draws (steps) | Start error, spread over draws (steps) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+             "Start error, mean over draws (steps) | Start error, spread over draws (steps) | Error repeated in every draw, rms (m) | "
+             "Error that changes between draws, rms (m) | Total error, rms (m) |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     table: dict[str, Any] = {}
     rows_csv: list[dict[str, Any]] = []
     for p in profiles:
@@ -202,6 +225,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                 continue
             z = np.array([_height_at(r["levels"]["plasma_freq_hz"], r["levels"]["alt_m"], f_req) for r in runs])
             emp = empirical_sigma(z)
+            err = np.array([_height_at(r["levels"]["plasma_freq_hz"], r["levels"]["height_error_m"], f_req) for r in runs])
+            split = split_error(err)
             mods = {}
             for key in ("sigma_range_m", "sigma_range_norho_m", "sigma_range_raw_m"):
                 s = np.array([_sigma_at(r["levels"]["plasma_freq_hz"], r["levels"][key], f_req) for r in runs])
@@ -212,13 +237,15 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
             steps = np.array([wc_step(r) for r in runs])
             es = e_start / steps
             table[f"{p}|{c}"] = {"draws": len(runs), "empirical_median_m": float(np.nanmedian(emp)), "model_median_m": float(np.nanmedian(mods["sigma_range_m"])),
-                                 "calibrated": cmp_cal, "no_band": cmp_norho, "tracker": cmp_raw,
+                                 "calibrated": cmp_cal, "no_band": cmp_norho, "tracker": cmp_raw, "error_split": split,
                                  "start_mean_steps": float(np.nanmean(es)), "start_sd_steps": float(np.nanstd(es))}
             lines.append(f"| {p} | {c} | {len(runs)} | {np.nanmedian(emp):.0f} | {np.nanmedian(mods['sigma_range_m']):.0f} | {cmp_cal['median_ratio']:.2f} | "
-                         f"{100 * cmp_cal['within_20']:.0f} % | {cmp_norho['median_ratio']:.2f} | {cmp_raw['median_ratio']:.2f} | {np.nanmean(es):.2f} | {np.nanstd(es):.2f} |")
+                         f"{100 * cmp_cal['within_20']:.0f} % | {cmp_norho['median_ratio']:.2f} | {cmp_raw['median_ratio']:.2f} | {np.nanmean(es):.2f} | {np.nanstd(es):.2f} | "
+                         f"{split['repeatable_rms_m']:.0f} | {split['draw_rms_m']:.0f} | {split['total_rms_m']:.0f} |")
             for k, f in enumerate(f_req):
                 rows_csv.append({"profile": p, "clutter": c, "f_hz": float(f), "empirical_m": float(emp[k]), "model_calibrated_m": float(mods["sigma_range_m"][k]),
-                                 "model_no_band_m": float(mods["sigma_range_norho_m"][k]), "model_tracker_m": float(mods["sigma_range_raw_m"][k])})
+                                 "model_no_band_m": float(mods["sigma_range_norho_m"][k]), "model_tracker_m": float(mods["sigma_range_raw_m"][k]),
+                                 "mean_error_m": float(np.nanmean(err[:, k])) if np.isfinite(err[:, k]).any() else float("nan")})
     p_mc = out_dir / "wp6_mc_levels.csv"
     with p_mc.open("w", encoding="utf-8", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows_csv[0]) if rows_csv else ["profile"])

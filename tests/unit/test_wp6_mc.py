@@ -70,3 +70,21 @@ def test_a_start_left_to_the_trackers_rule_has_a_wider_term_than_one_good_to_a_h
     narrow = wu.sigma_z_levels(case, range_sigma_m=300.0, f0_frac=0.005)
     rule = wu.sigma_z_levels(case, range_sigma_m=300.0, f0_frac=None)
     assert np.all(np.isfinite(rule["f0"])) and np.median(rule["f0"]) > np.median(narrow["f0"])
+
+
+def test_the_error_splits_into_a_part_repeated_in_every_draw_and_a_part_that_changes():
+    rng = np.random.default_rng(3)
+    repeated = np.array([500.0, -300.0, 100.0, 0.0])
+    e = repeated + rng.normal(0.0, 40.0, (300, 4))
+    s = wm.split_error(e)
+    assert s["repeatable_rms_m"] == pytest.approx(np.sqrt(np.mean(repeated**2)), rel=0.03)
+    assert s["draw_rms_m"] == pytest.approx(40.0, rel=0.1)
+    assert s["total_rms_m"] == pytest.approx(np.sqrt(s["repeatable_rms_m"] ** 2 + s["draw_rms_m"] ** 2), rel=0.02)
+
+
+def test_a_level_reached_by_too_few_draws_is_left_out_of_the_split():
+    e = np.full((10, 3), np.nan)
+    e[:, 0] = 100.0
+    e[:2, 1] = 5.0
+    s = wm.split_error(e, min_draws=8)
+    assert s["repeatable_rms_m"] == pytest.approx(100.0) and s["n_levels"] == 1
