@@ -165,3 +165,24 @@ def test_the_multifreq_signal_figure_reports_a_missing_table(tmp_path):
 def test_the_multifreq_signal_points_are_one_estimator_at_the_link_snr():
     rows = figures.multifreq_points(figures.read_table("data/reference/wp5_multifreq/analysis/lever_factors.csv"))
     assert rows and {r["level_db"] for r in rows} == {"link"} and {r["estimator"] for r in rows} == {"joint_fading"}
+
+def test_the_roughpatch_figure_draws_from_the_reference_run(tmp_path):
+    """WP5 P4 B1: ``c3_roughpatch`` reads ``data/reference/wp5_halo_fading/flag_table.csv`` and draws both formats."""
+    pytest.importorskip("matplotlib")
+    out = tmp_path / "figures"
+    assert regenerate("c3_roughpatch", out, stream=io.StringIO()) == 0
+    for ext in ("pdf", "png"):
+        assert (out / f"c3_roughpatch.{ext}").stat().st_size > 1000
+
+
+def test_the_roughpatch_figure_reports_a_missing_table(tmp_path):
+    pytest.importorskip("matplotlib")
+    said = io.StringIO()
+    assert regenerate("c3_roughpatch", tmp_path / "out", stream=said, source=tmp_path / "absent.csv") == 3
+    assert "absent.csv" in said.getvalue()
+
+
+def test_the_roughpatch_rows_are_the_held_out_seeds_by_case_fading_and_level():
+    rows = figures.rough_rows(figures.read_table("data/reference/wp5_halo_fading/flag_table.csv"))
+    assert ("none", "0.5", "link") in rows and ("K3f", "none", "10.0") in rows
+    assert all(r["set"] == "held_out" for r in rows.values())
