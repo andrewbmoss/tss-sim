@@ -726,7 +726,8 @@ def bias_budget_m(
                                         method=jacobian_method)["range"]
 
     def to_profile(range_bias: np.ndarray) -> np.ndarray:
-        return lin.embed_vector(jac_r @ range_bias)
+        # a height is the spacecraft's less the depth, so a range that reads long lowers the levels
+        return -lin.embed_vector(jac_r @ range_bias)
 
     zero = lin.embed_vector(np.zeros(n))
     out: dict[str, np.ndarray] = {k: zero.copy() for k in BIAS_TERMS}

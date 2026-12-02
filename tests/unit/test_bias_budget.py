@@ -77,7 +77,7 @@ def test_the_clean_range_bias_is_split_between_the_leading_edge_and_the_dispersi
     lin = eb._Linearisation(prof, ion, pl, tier)
     d_r = np.tril(np.ones((lin.n, lin.n))) @ lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field,
                                                                  wrt=("range",))["range"]
-    whole = lin.embed_vector(d_r @ np.full(lin.n, -3000.0))
+    whole = -lin.embed_vector(d_r @ np.full(lin.n, -3000.0))     # heights are the spacecraft's less the depth
     np.testing.assert_allclose(b["leading_edge"] + b["dispersion_smear"], whole, rtol=1e-9, atol=1e-6)
     np.testing.assert_allclose(b["leading_edge"], 0.4 * whole, rtol=1e-9, atol=1e-6)
     assert np.any(np.abs(whole) > 100.0), "a 3 km short range moves the heights by a measurable amount"
@@ -93,7 +93,7 @@ def test_a_low_confidence_sample_adds_the_difference_of_its_group_to_the_mislabe
                                                                  wrt=("range",))["range"]
     delta = np.zeros(lin.n)
     delta[[5, 6, 7]] = -2000.0 - (-3000.0)
-    np.testing.assert_allclose(b["mislabelling"], lin.embed_vector(d_r @ delta), rtol=1e-9, atol=1e-6)
+    np.testing.assert_allclose(b["mislabelling"], -lin.embed_vector(d_r @ delta), rtol=1e-9, atol=1e-6)
     clean = eb.bias_budget_m(_pieces()[1], _pieces()[0], pl, l4=tier, calibration=_cal(), bias_table=_table())
     assert np.all(clean["mislabelling"] == 0.0) and np.all(clean["trace_quality"] == 0.0)
 
@@ -149,7 +149,7 @@ def test_the_doppler_term_needs_a_vertical_closing_speed_and_a_sweep_rate():
     d_r = np.tril(np.ones((lin.n, lin.n))) @ lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field,
                                                                  wrt=("range",))["range"]
     bias = np.asarray(apparent_range_bias_m(40.0, lin.f, k_f, direction=1))
-    np.testing.assert_allclose(b["uncorrected_doppler"], lin.embed_vector(d_r @ bias), rtol=1e-9, atol=1e-9)
+    np.testing.assert_allclose(b["uncorrected_doppler"], -lin.embed_vector(d_r @ bias), rtol=1e-9, atol=1e-9)
     assert np.any(b["uncorrected_doppler"] != 0.0)
     level = np.zeros_like(lin.f)
     flat = eb.bias_budget_m(ion, prof, pl, l4=tier, calibration=_cal(), bias_table=_table(), k_f_hz_per_s=k_f)
@@ -201,3 +201,15 @@ def test_the_installed_table_is_the_bias_study_output():
     assert t.provenance["study"] == "wp6_bias" and 0.0 <= t.leading_edge_fraction <= 1.0 and t.lamina_law_magnitude_m > 0.0
     ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp6_bias" / "bias.yaml"
     assert ref.read_text(encoding="utf-8") == bt.default_bias_table_path().read_text(encoding="utf-8")
+
+
+def test_a_tracker_that_reads_short_puts_the_retrieved_heights_too_high_and_the_budget_says_so():
+    """The sign, checked against an inversion: shorten every range by 3 km and the levels rise."""
+    prof, ion, pl, tier, field, r, f = _pieces()
+    short = Ionogram(freq_hz=ion.freq_hz, virtual_range_m=(r - 3000.0)[:, None], snr_db=ion.snr_db, modes=("O",), flags=ion.flags)
+    prof2 = tier.invert(short, pl)
+    shift = np.asarray(prof2.alt_m) - np.asarray(prof.alt_m)           # retrieved with the short ranges less without
+    b = eb.bias_budget_m(ion, prof, pl, l4=tier, calibration=_cal(), bias_table=_table(phi=0.4))
+    predicted = b["leading_edge"] + b["dispersion_smear"]
+    assert np.all(shift[:-1] > 0.0) and np.all(predicted[:-1] > 0.0)
+    np.testing.assert_allclose(predicted[:-1], shift[:-1], rtol=0.05)
