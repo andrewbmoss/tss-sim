@@ -870,6 +870,7 @@ from tss.studies import (  # noqa: E402,F401
     wp5_wideband,
     wp6_bias,
     wp6_campaign,
+    wp6_coverage,
     wp6_f0,
     wp6_sigma_calibration,
     wp6_uncertainty,
