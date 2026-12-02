@@ -727,6 +727,78 @@ _declare(
     ("results/<campaign>/ionogram.npz",),
     "tss run baseline, once the pipeline stores intermediates",
 )
+# -- the field-aligned branch (WP5 P4 B3) -----------------------------------------------------
+
+_SHEET_DIR = "data/reference/wp5_sheet"
+
+
+@register_figure(
+    "c3_sheet_branch",
+    description=(
+        "The field-aligned branch of the drift tier: the error of assuming the rotation about B is zero against "
+        "heading, closed form and signal level, and the branch's availability and error against SNR and fading."
+    ),
+    inputs=(f"{_SHEET_DIR}/wp5_sheet_rows.csv.gz", f"{_SHEET_DIR}/analysis/availability.csv"),
+    status="implemented",
+    produced_by="tss study wp5_sheet",
+)
+def _fig_c3_sheet_branch(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Magnitude of the drift error with the rotation ``phi`` about B taken as zero, against the track's heading
+    from the magnetic meridian, at a dip of 10 degrees: lines are the closed form for ``phi`` of 2, 5, 10 and 30
+    degrees, points the branch in the forward model; the dotted lines are the SCI-15 goal and threshold.  (b) The
+    share of sequences in which the branch accepted the echo, with ``phi`` given, against the SNR per sweep, without
+    fading and at 0.5 s (nine sheets at a dip of 10 degrees, 16 draws each; the dashed line is the wider band of
+    slopes).  Source: ``wp5_sheet_rows.csv.gz`` and ``analysis/availability.csv`` in ``source`` (a folder) or
+    the reference run."""
+    import gzip
+
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+    from tss.l3_signal.novel.sheet_branch import phi_error_mps
+
+    folder = repo_root() / _SHEET_DIR if source is None else Path(source)
+    with gzip.open(folder / "wp5_sheet_rows.csv.gz", "rt", newline="", encoding="utf-8") as fh:
+        grid = [r for r in csv.DictReader(fh) if r["block"] == "grid" and r["treatment"] == "assume"
+                and r["dip_deg"] == "10.0" and r["accepted"] == "True"]
+    avail = read_table(folder / "analysis" / "availability.csv")
+    style.use()
+    fig, (left, right) = style.figure(1, 2, figsize=(7.4, 3.6))
+    heads = np.linspace(0.0, 45.0, 181)
+    for k, phi in enumerate((2.0, 5.0, 10.0, 30.0)):
+        left.semilogy(heads, [max(abs(phi_error_mps(10.0, float(h), phi)), 1e-2) for h in heads],
+                      color=style.SERIES[k], linewidth=1.2, zorder=2)
+        pts = [(float(r["heading_deg"]), abs(float(r["err_mps"]))) for r in grid if float(r["phi_deg"]) == phi]
+        left.plot([p[0] for p in pts], [max(p[1], 1e-2) for p in pts], linestyle="none", marker="o", markersize=5,
+                  color=style.SERIES[k], label=f"phi = {phi:g} deg", zorder=3)
+    for limit in (50.0, 100.0):
+        left.axhline(limit, color=style.INK_MUTED, linewidth=0.9, linestyle=":", zorder=1)
+    left.set_xlabel("heading from the magnetic meridian (deg)")
+    left.set_ylabel("|drift error|, phi assumed 0 (m/s)")
+    left.set_title("(a) the rotation about B")
+    left.set_ylim(0.05, 600.0)
+    left.legend(loc="lower right")
+    style.grid(left)
+
+    order = ["link", "10.0", "15.0", "20.0"]
+    for k, tau in enumerate(("none", "0.5")):
+        got = {r["level_db"]: r for r in avail if r["treatment"] == "given" and r["tau_c_s"] == tau}
+        xs = [i for i, lv in enumerate(order) if lv in got]
+        right.plot(xs, [100.0 * float(got[order[i]]["accepted"]) / float(got[order[i]]["sequences"]) for i in xs],
+                   marker="o", color=style.SERIES[2 * k], label="no fading" if tau == "none" else "0.5 s")
+        right.plot(xs, [100.0 * float(got[order[i]]["accepted_wide"]) / float(got[order[i]]["sequences"]) for i in xs],
+                   linestyle="--", linewidth=1.0, color=style.SERIES[2 * k])
+    right.set_xticks(range(len(order)))
+    right.set_xticklabels(["link" + chr(10) + "(0 dB)", "10 dB", "15 dB", "20 dB"])
+    right.set_ylim(-3.0, 103.0)
+    right.set_ylabel("sequences accepted (%)")
+    right.set_title("(b) availability, phi given")
+    right.legend(loc="upper left")
+    style.grid(right, axis="y")
+    return style.savefig(fig, Path(out) / "c3_sheet_branch", formats=("pdf", "png"))
+
+
 _declare(
     "doppler_range_bias",
     "Apparent-range bias against sounding frequency for a range of "

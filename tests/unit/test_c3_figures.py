@@ -144,3 +144,19 @@ def test_the_lettering_is_at_least_8_pt_on_the_page(name, tmp_path, m3_csv, budg
     # Scaled to that width it leaves room for a caption on the 9 in text height.
     assert seen["height_in"] * 6.0 / seen["width_in"] <= 7.4, seen
 
+
+
+def test_the_sheet_branch_figure_draws_from_the_reference_run(tmp_path):
+    """WP5 P4 B3: ``c3_sheet_branch`` reads ``data/reference/wp5_sheet`` and draws both formats."""
+    pytest.importorskip("matplotlib")
+    out = tmp_path / "figures"
+    assert regenerate("c3_sheet_branch", out, stream=io.StringIO()) == 0
+    for ext in ("pdf", "png"):
+        assert (out / f"c3_sheet_branch.{ext}").stat().st_size > 1000
+
+
+def test_the_sheet_branch_figure_reports_a_missing_folder(tmp_path):
+    pytest.importorskip("matplotlib")
+    said = io.StringIO()
+    assert regenerate("c3_sheet_branch", tmp_path / "out", stream=said, source=tmp_path / "absent") == 3
+    assert "absent" in said.getvalue()
