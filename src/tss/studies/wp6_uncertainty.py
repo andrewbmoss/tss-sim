@@ -131,8 +131,12 @@ def tracker_start_hz(grid_hz: np.ndarray, f_first_hz: float) -> float:
 # -- the cases -----------------------------------------------------------------------
 
 
-def chapman_case(name: str, config: dict[str, Any], configuration: str) -> dict[str, Any]:
-    """A Chapman profile of ``wp4_campaign``: noise-free O trace at the A1 sounding frequencies."""
+def chapman_case(name: str, config: dict[str, Any], configuration: str, *, l0: Any = None) -> dict[str, Any]:
+    """A Chapman profile of ``wp4_campaign``: noise-free O trace at the A1 sounding frequencies.
+
+    ``l0`` replaces the profile's own L0 tier (a shifted or reshaped Chapman layer at the same
+    position); the case then carries the truth state it was made from.
+    """
     from dataclasses import replace
 
     from tss.config import load_yaml, resolve_path
@@ -145,7 +149,7 @@ def chapman_case(name: str, config: dict[str, Any], configuration: str) -> dict[
     lat, lt, *_ = w.PROFILES[name]
     platform = replace(platform_for(conf, EPOCH), lat_deg=float(lat), lon_deg=w._lon_for_local_time(lt))
     alt_m, freq_grid = campaign_grids(config)
-    l0 = w._l0_for(name)
+    l0 = l0 if l0 is not None else w._l0_for(name)
     truth = l0.state_at(platform.lat_deg, platform.lon_deg, EPOCH, alt_m)
     l1 = build("l1", "analytic", modes=["O"])
     e = l1.echoes(truth, platform, np.asarray(freq_grid, dtype=float), np.random.default_rng(L1_ECHO_SEED))
@@ -159,7 +163,7 @@ def chapman_case(name: str, config: dict[str, Any], configuration: str) -> dict[
     grid = np.asarray(freq_grid, dtype=float)
     return {"label": name, "kind": "chapman", "freq_hz": f[keep], "range_m": r[keep], "f0_true_hz": f0_true,
             "f0_hz": tracker_start_hz(grid, float(f[keep][0])),
-            "h_s_m": float(platform.alt_m), "field": field, "grid_hz": grid,
+            "h_s_m": float(platform.alt_m), "field": field, "grid_hz": grid, "truth": truth,
             "platform": platform, "theta_deg": float("nan")}
 
 
@@ -174,7 +178,13 @@ def exponential_case(theta_deg: float) -> dict[str, Any]:
     platform = PlatformState(alt_m=fi.ALT_SAT_M, lat_deg=0.0, lon_deg=0.0,
                              velocity_ned_mps=np.array([7600.0, 0.0, 0.0]), epoch=EPOCH)
     grid = np.concatenate(([fi.F_SAT_HZ], f))
-    return {"label": f"exp_theta_{theta_deg:g}", "kind": "exponential", "freq_hz": f, "range_m": r,
+    from tss.constants import density_from_plasma_frequency
+    from tss.interfaces import IonosphereState
+
+    z = np.linspace(1.0e5, fi.ALT_SAT_M, 1400)
+    truth = IonosphereState(alt_m=z, ne=density_from_plasma_frequency(fi.F_SAT_HZ * np.exp((fi.ALT_SAT_M - z) / (2.0 * fi.SCALE_HEIGHT_M))),
+                            lat_deg=0.0, lon_deg=0.0, epoch=EPOCH, source="exponential topside of field_inversion")
+    return {"label": f"exp_theta_{theta_deg:g}", "truth": truth, "kind": "exponential", "freq_hz": f, "range_m": r,
             "f0_true_hz": fi.F_SAT_HZ, "f0_hz": tracker_start_hz(grid, float(f[0])), "h_s_m": fi.ALT_SAT_M,
             "field": constant_field(fi.F_H_HZ, math.radians(theta_deg)),
             "grid_hz": grid, "platform": platform, "theta_deg": float(theta_deg)}
