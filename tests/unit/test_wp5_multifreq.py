@@ -28,10 +28,11 @@ def test_the_default_layout_is_the_planned_one():
     s = M.settings({})
     work = M.jobs(s)
     count = {b: sum(j.block == b for j in work) for b in M.BLOCKS}
-    assert count == {"free": 2 * 4 * 4, "noise": 2 * 3 * 100}
+    assert count == {"free": 2 * 4 * 4, "noise": 2 * 3 * 30}
     assert len({j.job_id for j in work}) == len(work)
     assert s.f_nf_mhz == (2.5, 4.0) and s.enhancements == (0.1, 0.2, 0.4, 0.7) and s.n_bands == 3
-    assert s.fading == ("none", "ind0.1", "corr0.1", "ind0.5", "corr0.5", "ind1.0", "corr1.0")
+    assert s.fading == ("none", "ind0.5", "corr0.5")
+    assert M.FADING_MODES == ("none", "ind0.1", "corr0.1", "ind0.5", "corr0.5", "ind1.0", "corr1.0")
     assert s.rep_hz == 15.0 and s.levels == (10.0, "link")
 
 

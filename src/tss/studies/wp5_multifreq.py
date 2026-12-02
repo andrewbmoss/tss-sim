@@ -31,7 +31,9 @@ of those of the 45 Hz mode.
 
 THE FADING
 ----------
-Rayleigh specular fading at 0.1, 0.5 and 1.0 s, as bounds across the bands: ``indN`` draws the gain of each band
+Rayleigh specular fading as bounds across the bands, by default at 0.5 s (``fading`` also takes 0.1 and 1.0 s, which
+cost the same again each; the first design ran all seven modes and a job took about 40 minutes of this PC's time, so
+the run takes none, ``ind0.5`` and ``corr0.5`` over 30 seeds): ``indN`` draws the gain of each band
 independently; ``corrN`` applies one gain to all three (the facet's own fading, taken as the same at every
 frequency of its reflection band).  The noise (thermal or added white) and the oscillator draw are independent
 across the bands in both.  The truth lies between the two.
@@ -121,7 +123,7 @@ class Settings:
     """The study's numbers; the ``wp5_multifreq`` configuration block overrides them."""
 
     seed: int = 20261202
-    seeds: int = 100
+    seeds: int = 30
     processes: int = 14
     blocks: tuple[str, ...] = BLOCKS
     f_nf_mhz: tuple[float, ...] = (2.5, 4.0)
@@ -131,7 +133,7 @@ class Settings:
     noise_tilt_deg: float = 1.0
     n_bands: int = 3
     ratio_lo: float = 1.034
-    fading: tuple[str, ...] = FADING_MODES
+    fading: tuple[str, ...] = ("none", "ind0.5", "corr0.5")  # FADING_MODES has 0.1 and 1.0 s too; see the docstring
     levels: tuple[Any, ...] = (10.0, "link")
     estimators: tuple[str, ...] = W.ESTIMATORS
     noise_estimators: tuple[str, ...] = ("joint_fading", "pinned")
