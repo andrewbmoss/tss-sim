@@ -1006,6 +1006,14 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Run lessons: set one BLAS thread per worker (the study does); the cloud
   container restarts when idle and kills background jobs, so long runs belong on
   Andrew's PC.
+* WP6 D9 (2026-12-01): the `wp4_m2_isis1`, `wp4_m2_chapman_on` and `wp4_m2_chapman_off`
+  references were regenerated from clean master cc6b521 (`--strict`, 17 workers;
+  ISIS-1 4.17 h, 7,790 records, 0 failed), branch `claude/wp6-d9-m2-references`.
+  Every row equals the 2026-11-11 regression at 02888b3, so they now reproduce
+  from master; the gate still passes.  What moved against 847f4c5 is in
+  `docs/m2.md` and the commit body; the Technical Volume numbers it names
+  (`tab:m2` and the text after it, the labelling error of the architecture
+  chapter) are not yet updated.
 * Next: G2 package, then group B (B1 fading levels, B2 sequences, B3 sheets).
 
 ## WP6 Phase 1a: propagated uncertainty, first cut (2026-12-01)
@@ -1045,3 +1053,42 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Next (Phase 1b): the range-sigma calibration (D2), the bias table, the
   full-chain Monte Carlo, SCI-18 scored; the starting-value error first, with
   the independence of `f0` between two passes; `wp6_campaign` as P0-lite.
+
+## WP5 P4 group B (2026-12-01 to 2026-12-02)
+
+* Branches `claude/wp5-p4-b1`, `-b2`, `-b3`, one pull request per step, stacked (B2 on B1, B3 on B2: B2 and B3
+  reuse B1's shared receive step in `wp5_route_one`).  Base: PR 17 (`claude/wp6-p1a-interface`, master cc6b521
+  plus `DensityProfile.alt_cov_m2`).  G2 closed 1 December: D1 A, D2 A, D3 C, D4 A, D5 A.  Runs are slow on
+  Andrew's PC: about three times the CPU-time estimates per job with 20 processes (as A1), and a halo draw costs 110 s
+  of L2 per fading time and level.
+* B1, study `wp5_halo_fading`, reference `data/reference/wp5_halo_fading` (`--strict` at cf0c6a7, 400 jobs, 0 failed,
+  7 h 47 min on 14 processes).  Results in `docs/drift-tier.md` section 24.  New, all off by default: `l1/facet` halo
+  option `follow`; `DriftProcessing(rough_patch=RoughPatchRule(...))` and the flag `ROUGH_PATCH_SUSPECT`, with
+  the thresholds `drift.ROUGH_PATCH_RULE` (0.0383 of the peak away from it, 0.0276 at the window ends, set on the true
+  reflector's first 50 seeds).  The flag catches 86 % of the constant-halo drifts more than 50 m/s wrong at a 2 %
+  false-flag rate on held-out seeds; a halo that follows the pass is not caught and does little harm; the patch alone
+  with the facet's power is the blind spot.  A test reruns one `wp5_route_one_follow` job and reproduces its rows to
+  1e-6.  Figure `c3_roughpatch`.  The TV's halo paragraph of `sec:c3m3` is updated on the Dissertation branch
+  `claude/wp5-p4-group-b`.
+* B2, study `wp5_multifreq`, reference `data/reference/wp5_multifreq` (`--strict` at 1a25a42, 212 jobs, 0 failed;
+  the first layout, seven fading modes and 60 seeds, took about 40 minutes per noise job and was cut to fading none,
+  0.5 s independent and 0.5 s shared over 30 seeds).  Results in `docs/drift-mode.md` section 10a.  Three
+  drift-mode bands at 15 Hz in one facet's reflection band, a joint fit of the drift and the tilt term
+  (`l3_signal/novel/multifreq_lever.py`).  Noise free the 1 m/s and 0.01 degree exit is met for the 4 MHz facets and
+  missed for weak facets at 2.5 MHz (the plate model cannot take the TV's 1.02 f_Nf, so the lowest band is 1.034).
+  With noise the lever's factors hold (1.9 to 4.0 measured against 1.8 to 3.5 predicted, no fading, link SNR), and
+  availability is the limit under fading.  Derived table `analysis/lever_factors.csv`
+  (`scripts/wp5_multifreq_tables.py`), figure `c3_multifreq_signal`.  TV `tab:c3multifreq` is updated on the
+  Dissertation branch.
+* B3, study `wp5_sheet`, reference `data/reference/wp5_sheet` (`--strict` at 60dad66, 367 jobs, 0 failed; one crash in
+  the first sitting, an empty Doppler history in the estimator, fixed and restarted).  Results in `docs/drift-tier.md`
+  section 25.  New, off by default: `DriftProcessing(sheet_branch=SheetBranch(...))` (`l3_signal/novel/sheet_branch.py`),
+  which accepts an echo declined as extended when its slope ratio is `sin^2(psi) + cos^2(psi) h/(h+R_c)` and reads it
+  with the field-aligned estimator.  Noise free it reproduces the closed forms (rotation given 2 m/s to 10 degrees of
+  heading; rotation assumed zero the closed form); no false accepts (0 of 1512: 12 plates, halo draws); it needs about 20
+  dB per sweep and the sheet's link SNR is about 0 dB; a dip error of the field model costs 125 m/s per degree, a
+  heading error 10.6 m/s per degree.  `phi_max` on the meridian 15.8 degrees (dip 10, goal), the heading window is a
+  degree or two for `phi` of 10 degrees, and 11 % to 27 % of a reference orbit is inside it for `phi` of 5 degrees.
+  The plasma sheets are not accepted (their slope is 0.05 and 0.10, the closed form is free space).  Derived tables
+  `analysis/` (`scripts/wp5_sheet_tables.py`), figure `c3_sheet_branch`.  TV `tab:c3sheet` and a new subsection of 8.10
+  are on the Dissertation branch.

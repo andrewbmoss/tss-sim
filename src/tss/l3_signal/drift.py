@@ -86,6 +86,19 @@ contract's names.  One receive channel (channel 0).  Steps:
     ``"joint_fading"``, not ``"joint"``, whose sigma is far too small under
     fading (decision (t) as amended by Andrew, 2026-11-27).
 
+**Field-aligned branch** (``sheet_branch``, a :class:`~tss.l3_signal.novel.sheet_branch.SheetBranch`, off by
+default; WP5 P4 B3, decision D2, 2026-12-01).  An echo that step 5 declined as extended, whose slope ratio is the
+closed form of a field-aligned sheet at the branch's heading, dip and height, is read with the field-aligned
+estimator instead: ``echo_class`` ``field_aligned_sheet``, ``drift_mps`` its line-of-sight drift, flagged
+``SHEET_BRANCH``.  See :mod:`tss.l3_signal.novel.sheet_branch` and ``docs/drift-tier.md`` section 25.
+
+**Rough-patch flag** (``rough_patch``, a :class:`RoughPatchRule`, off by default; WP5 P4 B1, decision D4,
+2026-12-01).  With a rule the tier adds the products ``rough_far_fraction`` and ``rough_edge_fraction``
+(:func:`rough_patch_measures`: the shares of the peak's power found away from it and at the window's ends, with
+the noise taken out, so independent of the SNR) and flags a drift that formed ``ROUGH_PATCH_SUSPECT`` when either
+passes its threshold.  It is a flag, not a rejection: the echo, its class, its drift and its availability are
+as without it.  Section 24 of ``docs/drift-tier.md`` gives the thresholds' calibration.
+
 THE EFFECTIVE SPEED ON AN ORBIT
 -------------------------------
 Near overflight the phase path's second derivative is ``v^2 / P'_flat`` with
@@ -144,11 +157,13 @@ from tss.l3_signal.novel.route_one_joint import (
     estimate_route_one_joint_fading,
     sample_noise_variance,
 )
+from tss.l3_signal.novel.sheet_branch import SheetBranch, accepts, estimate_sheet_drift
 from tss.platform.orbits import RE
 from tss.registry import register
 
-__all__ = ["OnboardPrior", "DriftProcessing", "effective_speed_ratio", "beat_walk_hz",
-           "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
+__all__ = ["OnboardPrior", "DriftProcessing", "RoughPatchRule", "ROUGH_PATCH_RULE", "rough_patch_measures",
+           "effective_speed_ratio",
+           "beat_walk_hz", "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
 
 #: ``f_N^2 / N_e``, Hz^2 m^3.
 _FN2_PER_NE = 80.6163
@@ -167,6 +182,54 @@ GATES = ("follow", "fixed")
 #: index of about 0.2); the scenes with the facet where the wave propagates well
 #: have 1 to 2.5.
 _CURVATURE_MAX = 5.0
+
+
+def rough_patch_measures(*, far_power_over_noise: float, peak_contrast: float,
+                         field_var: float) -> tuple[float, float]:
+    """The two shares of the peak that a rough patch leaves away from it, with the noise taken out.
+
+    ``far``: the power more than 1.5 fitted widths from the peak, less the noise, over the peak's power.
+    ``edge``: the larger end of the window (route one's contrast is the peak over it), less the noise, over the
+    peak's power.  Both are shares of the peak, so they do not depend on the SNR, and either is NaN when its
+    inputs are.  ``field_var`` is the noise variance of the per-sweep values in units of the peak's power, which
+    is ``1`` over the echo's SNR per sweep.
+    """
+    far = (float(far_power_over_noise) - 1.0) * float(field_var)
+    edge = 1.0 / float(peak_contrast) - float(field_var) if float(peak_contrast) > 0.0 else math.nan
+    return (far if math.isfinite(far) else math.nan), (edge if math.isfinite(edge) else math.nan)
+
+
+@dataclass(frozen=True)
+class RoughPatchRule:
+    """When a formed drift is flagged ``ROUGH_PATCH_SUSPECT`` (decision D4, 2026-12-01; a flag, not a rejection).
+
+    The echo is suspect when more than ``far_max`` of its peak's power is found away from the peak, or when the
+    window's end holds more than ``edge_max`` of it (:func:`rough_patch_measures`).  A measure that is NaN does
+    not count.  Thresholds are set on one set of seeds and reported on another (``docs/drift-tier.md``
+    section 24).  ``record_only`` records the measures and flags nothing.
+    """
+
+    far_max: float
+    edge_max: float
+
+    def __post_init__(self) -> None:
+        for name in ("far_max", "edge_max"):
+            v = getattr(self, name)
+            if not (v >= 0.0):  # also refuses NaN
+                raise ValueError(f"RoughPatchRule threshold {name} must be a number of at least 0, got {v!r}")
+
+    @classmethod
+    def record_only(cls) -> RoughPatchRule:
+        return cls(far_max=math.inf, edge_max=math.inf)
+
+    def suspect(self, far: float, edge: float) -> bool:
+        return bool((math.isfinite(far) and far > self.far_max) or (math.isfinite(edge) and edge > self.edge_max))
+
+
+#: The thresholds set on the calibration seeds of ``data/reference/wp5_halo_fading`` (``tss study wp5_halo_fading``,
+#: ``--strict`` at cf0c6a7): the shares of the peak's power that 2.5 % each of the true reflector's formed drifts
+#: exceed, over every fading time and level of its first 50 seeds (``docs/drift-tier.md`` section 24).
+ROUGH_PATCH_RULE = RoughPatchRule(far_max=0.0383, edge_max=0.0276)
 
 
 @dataclass(frozen=True)
@@ -456,7 +519,11 @@ class DriftProcessing:
         estimator: str = "pinned",
         ambiguity_margin: float | None = None,
         gate: str = "follow",
+        rough_patch: RoughPatchRule | None = None,
+        sheet_branch: SheetBranch | None = None,
     ) -> None:
+        self.rough_patch = rough_patch
+        self.sheet_branch = sheet_branch
         if gate not in GATES:
             raise ValueError(f"gate must be one of {GATES}")
         self.gate = gate
@@ -800,6 +867,7 @@ class DriftProcessing:
         # The per-sweep value sums the gated samples; then the unit-peak scaling.
         field_var = (n - i0) * sample_var / peak_power if peak_power > 0.0 else math.nan
         far_power = edge_power = math.nan
+        field_var_first = field_var  # the first pass's noise, which the rough-patch measures are normalised by
         if math.isfinite(field_var) and field_var > 0.0:
             span = float(times[-1] - times[0])
             edge = np.abs(times - 0.5 * (times[0] + times[-1])) >= (0.5 - _EDGE_SHARE) * span
@@ -809,6 +877,17 @@ class DriftProcessing:
             if far.any():
                 far_power = float(np.mean(power[far]) / field_var)
         walk_max = math.nan
+        sheet = None
+        if (self.sheet_branch is not None and not est.separable
+                and abs(est.slope_ratio - 1.0) > self.slope_tolerance):
+            # Declined as extended: is it the field-aligned sheet the field model predicts?
+            height = float(self.sheet_branch.height_m) if self.sheet_branch.height_m is not None else p_group
+            if accepts(self.sheet_branch, est.slope_ratio, height):
+                try:
+                    sheet = estimate_sheet_drift(self.sheet_branch, times, field_e, f_hz=f_eff, mu_sat=mu_sat,
+                                                 height_m=height, v_s_mps=v_eff)
+                except ValueError as exc:  # e.g. an empty Doppler history at a noisy draw: decline, say so
+                    echo_flags.append(f"SHEET_BRANCH_FAILED: {exc}")
         if self.gate == "follow" and est.separable:
             # Second pass: each sweep at its predicted beat (module docstring, step 3).
             r_p = self.earth_radius_m + alt_p if geometry == "orbit" and self.use_effective_speed else 1.0e12
@@ -838,6 +917,10 @@ class DriftProcessing:
         t0 = joint.get("t_pk_s", est.t_power_peak_s)
         echo_class = "compact_facet" if est.separable else (
             "extended" if abs(est.slope_ratio - 1.0) > self.slope_tolerance else "unresolved")
+        if sheet is not None:
+            echo_class = "field_aligned_sheet"
+            echo_flags.append(f"SHEET_BRANCH: slope ratio {est.slope_ratio:.3f} against {sheet.predicted_ratio:.3f}, "
+                              f"rotation about B taken as {sheet.rotation_deg:g} deg")
         row = {
             "range_m": p_group, "range_beat_m": C_LIGHT * tau0 / 2.0, "f_eff_hz": f_eff, "mu_sat": mu_sat,
             "blanked_fraction": i0 / n, "t_ref_s": t_ref,
@@ -852,4 +935,13 @@ class DriftProcessing:
             "flags": echo_flags,
         }
         row.update(joint)
+        if sheet is not None:
+            row.update(drift_mps=sheet.los_mps, sheet_predicted_slope=sheet.predicted_ratio,
+                       sheet_rotation_deg=sheet.rotation_deg)
+        if self.rough_patch is not None:
+            far, edge = rough_patch_measures(far_power_over_noise=far_power, peak_contrast=est.peak_contrast,
+                                             field_var=field_var_first)
+            row["rough_far_fraction"], row["rough_edge_fraction"] = far, edge
+            if math.isfinite(float(row["drift_mps"])) and self.rough_patch.suspect(far, edge):
+                echo_flags.append("ROUGH_PATCH_SUSPECT")
         return row

@@ -91,29 +91,29 @@
   },
   "config_sha256": "3b9908d0774d80e7805f59905c5adcb1ea1a9289b6d88550b4413961bd56fe5e",
   "configuration": "",
-  "created_utc": "2026-11-06T07:37:15+00:00",
+  "created_utc": "2026-12-01T14:42:15+00:00",
   "environment": {
     "host": "HeartOfGold",
     "platform": "Windows-10-10.0.26300-SP0",
     "python": "3.11.16",
     "user": "Andrew"
   },
+  "error": null,
   "git": {
-    "branch": "wp4-p5",
-    "commit": "847f4c56d44dd15bce760cebf9cba3ce0afdf338",
-    "dirty": true,
-    "dirty_files": [
-      "docs/m2.md"
-    ]
+    "branch": "claude/wp6-d9-m2-references",
+    "commit": "cc6b521f45740c589aafecc7d3d06111b2e7fe60",
+    "dirty": false,
+    "dirty_files": []
   },
   "inputs": [],
   "notes": "WP4 evaluation harness: profiles x seeds end to end; SCI-05/07, INS-05/10 and O-trace completeness",
   "outputs": [
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_chapman_on\\wp4_campaign_runs.csv",
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_chapman_on\\wp4_campaign.json",
-    "C:\\Users\\Andrew\\AppData\\Local\\Temp\\wp4_ref\\wp4_m2_chapman_on\\summary.md"
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\chapman_on\\wp4_campaign_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\chapman_on\\wp4_campaign.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_d9_m2_cc6b521\\chapman_on\\summary.md"
   ],
   "seed": 20260921,
+  "seeds": {},
   "study": "wp4_campaign",
   "tiers": {
     "claims": [

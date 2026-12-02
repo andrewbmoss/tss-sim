@@ -228,3 +228,53 @@ def test_route_ones_slope_test_does_not_reject_a_random_patch():
     assert np.mean(np.abs(np.array(ratios) - 1.0) <= 0.2) > 0.9
     assert formed >= 6
 
+
+
+# ---- WP5 P4 B1: a halo that rises and falls with the pass (docs/drift-tier.md section 14, "not done") ----
+
+
+def test_a_halo_follows_the_pass_only_when_asked():
+    """``follow`` is off by default, and then the rows and the description are the M3 halo's."""
+    from tss.l1_propagation.facet import HaloSpec
+
+    assert HaloSpec.from_mapping({"k": 3.0}).follow is False
+    tier, plain = _echoes(_halo(3.0, n=20, seed=2), 1.2)
+    assert "follow" not in tier.describe()["facets"][0]["halo"]
+    off = {**FACET, "halo": {"k": 3.0, "ratio": 2.0, "n_points": 20, "seed": 2, "follow": False}}
+    _, again = _echoes(off, 1.2)
+    for name in ("amplitude_db", "group_delay_s", "phase_delay_s", "doppler_hz"):
+        np.testing.assert_array_equal(getattr(plain, name), getattr(again, name))
+    on = {**FACET, "halo": {"k": 3.0, "ratio": 2.0, "n_points": 20, "seed": 2, "follow": True}}
+    tier_on, followed = _echoes(on, 1.2)
+    assert tier_on.describe()["facets"][0]["halo"]["follow"] is True
+    # Only the amplitudes change: the draw, the delays and the Doppler are the same.
+    np.testing.assert_array_equal(plain.phase_delay_s, followed.phase_delay_s)
+    assert not np.allclose(plain.amplitude_db, followed.amplitude_db)
+
+
+@pytest.mark.parametrize("t", [0.0, 0.6, 1.5])
+def test_a_following_halo_keeps_its_power_at_one_over_k_of_the_facets_through_the_pass(t):
+    """At every time of the pass the halo's mean power is the facet's power at that time over K.  The M3 halo's
+    power is constant, so away from overflight it is much more than the facet's over K."""
+    k = 3.0
+    ratios, steady = [], []
+    for seed in range(60):
+        follow = {**FACET, "halo": {"k": k, "ratio": 2.0, "n_points": 100, "seed": seed, "follow": True}}
+        _, e = _echoes(follow, t)
+        ratios.append(abs(_field(e, "halo:")) ** 2 / abs(_field(e, "facet:")) ** 2)
+        _, c = _echoes(_halo(k, n=100, seed=seed), t)
+        steady.append(abs(_field(c, "halo:")) ** 2 / abs(_field(c, "facet:")) ** 2)
+    assert np.mean(ratios) == pytest.approx(1.0 / k, rel=0.3)
+    if t >= 0.6:
+        assert np.mean(steady) > 1.5 * np.mean(ratios)
+
+
+def test_a_following_patch_alone_has_the_facets_power_through_the_pass():
+    """K = 0 leaves the facet out; the patch then has the power the facet would have, at each time."""
+    _, ref = _echoes(FACET, 1.0)
+    p_ref = abs(_field(ref, "facet:")) ** 2
+    power = []
+    for seed in range(60):
+        _, e = _echoes({**FACET, "halo": {"k": 0.0, "ratio": 2.0, "n_points": 100, "seed": seed, "follow": True}}, 1.0)
+        power.append(abs(_field(e, "halo:")) ** 2)
+    assert np.mean(power) / p_ref == pytest.approx(1.0, rel=0.3)

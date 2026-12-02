@@ -129,6 +129,12 @@ decorrelates as ``sinc(pi B tau)``, ``B = 2 v L / (lambda P')``
 on a line along the track, as the 2-D plate does: there is no cross-track
 extent.  Not on a sheet, nor on the orbit's 2-D plate.
 
+``follow: true`` (WP5 P4 B1, off by default) makes the halo rise and fall with the
+pass, as a reflector's echo does: every scatterer's amplitude is scaled by the
+facet's field now over its field at overflight, so the halo's mean power is the
+facet's power at that time over ``K`` through the pass (at ``K = 0`` the patch has
+the facet's power).  The default, a constant halo, is the M3 set's.
+
 WHAT IS LEFT OUT
 ----------------
 Everything the plate and sheet models leave out (the magnetic field's effect on
@@ -292,17 +298,19 @@ class HaloSpec:
     ratio: float = 2.0
     n_points: int = 200
     seed: int = 0
+    #: A halo that rises and falls with the pass (module docstring); off, its power is constant.
+    follow: bool = False
 
     @classmethod
     def from_mapping(cls, m: Mapping[str, Any]) -> HaloSpec:
         d = dict(m)
-        unknown = set(d) - {"k", "ratio", "n_points", "seed"}
+        unknown = set(d) - {"k", "ratio", "n_points", "seed", "follow"}
         if unknown:
             raise ValueError(f"unknown halo keys {sorted(unknown)}")
         if "k" not in d:
             raise ValueError("a halo needs k, the facet's power over the halo's")
         spec = cls(k=float(d["k"]), ratio=float(d.get("ratio", 2.0)), n_points=int(d.get("n_points", 200)),
-                   seed=int(d.get("seed", 0)))
+                   seed=int(d.get("seed", 0)), follow=bool(d.get("follow", False)))
         if not spec.k >= 0.0:
             raise ValueError("halo k must not be negative")
         if not (spec.ratio > 0.0 and math.isfinite(spec.ratio)):
@@ -386,7 +394,8 @@ class FacetSpec:
         p = self.plate
         halo = {} if self.halo is None else {"halo": {
             "k": self.halo.k, "ratio": self.halo.ratio, "length_m": self.halo.ratio * p.length_m,
-            "n_points": self.halo.n_points, "seed": self.halo.seed}}
+            "n_points": self.halo.n_points, "seed": self.halo.seed,
+            **({"follow": True} if self.halo.follow else {})}}
         return {**halo, "id": self.facet_id, "kind": "plate", "x_m": p.x_m, "depth_m": p.depth_m,
                 "tilt_deg": math.degrees(p.tilt_rad), "length_m": p.length_m,
                 "drift_mps": p.drift_mps, "drift_x_mps": p.drift_x_mps, "taper": p.taper,
@@ -919,8 +928,13 @@ class FacetTier:
             return None
         return phase, group, self._halo_ref[key]
 
-    def _halo_rows(self, spec: FacetSpec, f: float, t: float, p: PlatformState, base: Any) -> list[tuple]:
-        """One row per scatterer of ``spec``'s halo (module docstring)."""
+    def _halo_rows(self, spec: FacetSpec, f: float, t: float, p: PlatformState, base: Any,
+                   facet_field: float) -> list[tuple]:
+        """One row per scatterer of ``spec``'s halo (module docstring).
+
+        ``facet_field`` is the facet's own field magnitude now; a halo that follows the pass takes its amplitude
+        in that proportion to the overflight reference (``HaloSpec.follow``).
+        """
         tag = f"halo:{spec.facet_id}"
         h = 0.5 * self.doppler_dt_s
         times = np.array([t, t - h, t + h])
@@ -931,6 +945,8 @@ class FacetTier:
         _, theta = spec.halo.draw(spec.plate.length_m)
         share = spec.halo.k if spec.halo.k > 0.0 else 1.0
         amplitude = ref / math.sqrt(share * spec.halo.n_points)
+        if spec.halo.follow:
+            amplitude *= facet_field / ref if ref > 0.0 else 0.0
         lam = C_LIGHT / f
         rows = []
         for i in range(spec.halo.n_points):
@@ -1027,7 +1043,7 @@ class FacetTier:
                 if got is None:
                     rows.append((f, math.nan, math.nan, math.nan, math.nan, f"{tag};beyond_reflection"))
                     continue
-                diffuse = (self._halo_rows(facet, f, t, platform, base)
+                diffuse = (self._halo_rows(facet, f, t, platform, base, float(abs(got[1][0])))
                            if halo is not None and halo.present else [])
                 if halo is not None and halo.k == 0.0:  # the facet is absent; only its halo is received
                     rows.extend(diffuse)

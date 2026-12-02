@@ -478,6 +478,75 @@ def _fig_c3_halo(out: Path, *, source: str | Path | None = None) -> list[Path]:
     return style.savefig(fig, Path(out) / "c3_halo", formats=("pdf", "png"))
 
 
+# -- the rough-patch flag (WP5 P4 B1) ---------------------------------------------------------
+
+_HALO_FADING_TABLE = "data/reference/wp5_halo_fading/flag_table.csv"
+#: Cases of ``c3_roughpatch`` in plotting order: ``(halo, label)``.
+_ROUGH_CASES = (("none", "true\nreflector"), ("K10", "K = 10"), ("K3", "K = 3"), ("K0", "K = 0"),
+                ("K10f", "K = 10\nfollows"), ("K3f", "K = 3\nfollows"), ("K0f", "K = 0\nfollows"))
+
+
+def rough_rows(rows: list[dict[str, str]]) -> dict[tuple[str, str, str], dict[str, str]]:
+    """Held-out rows of ``flag_table.csv`` by (halo, fading time, level)."""
+    return {(r["halo"], r["tau_c_s"], r["level_db"]): r for r in rows if r["set"] == "held_out"}
+
+
+@register_figure(
+    "c3_roughpatch",
+    description=(
+        "The ROUGH_PATCH_SUSPECT flag on held-out seeds: the share of formed drifts flagged for a true reflector and "
+        "for each halo case, and the share of drifts that are wrong and not flagged."
+    ),
+    inputs=(_HALO_FADING_TABLE,),
+    status="implemented",
+    produced_by="tss study wp5_halo_fading",
+)
+def _fig_c3_roughpatch(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Share of the drifts formed that carry the flag; (b) the share that are more than 50 m/s wrong and carry
+    no flag.  Markers: SNR per sweep 10 dB and the link budget's, without fading and at 0.5 s.  The first case is the
+    true reflector, where (a) is the false-flag rate; the K = 0 cases have no facet to fade.  Source:
+    ``flag_table.csv``, held-out seeds."""
+    from matplotlib.lines import Line2D
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = rough_rows(read_table(repo_root() / _HALO_FADING_TABLE if source is None else source))
+    style.use()
+    fig, axes = style.figure(2, 1, figsize=(7.4, 6.0), sharex=True)
+    combos = (("none", "10.0", 0, "o", True), ("none", "link", 0, "o", False), ("0.5", "10.0", 2, "s", True),
+              ("0.5", "link", 2, "s", False))
+    xs = range(len(_ROUGH_CASES))
+    for ax, column, title in ((axes[0], "flag_share", "(a) drifts flagged"),
+                              (axes[1], "wrong_unflagged_share", "(b) wrong (> 50 m/s) and not flagged")):
+        for k, (tau, level, slot, marker, filled) in enumerate(combos):
+            pts = []
+            for x, (halo, _) in zip(xs, _ROUGH_CASES, strict=True):
+                r = rows.get((halo, tau, level))
+                if r is None and halo in ("K0", "K0f"):  # no facet to fade
+                    r = rows.get((halo, "none", level)) if tau == "none" else None
+                if r is not None and r[column] not in ("", "nan") and float(r["formed"]) >= 5:
+                    pts.append((x + 0.14 * (k - 1.5), 100.0 * float(r[column])))
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], linestyle="none", marker=marker, markersize=7,
+                    color=style.SERIES[slot], markerfacecolor=style.SERIES[slot] if filled else style.SURFACE,
+                    markeredgewidth=1.5, zorder=3)
+        ax.set_ylim(-3.0, 103.0)
+        ax.set_ylabel("share of drifts formed (%)")
+        ax.set_title(title)
+        style.grid(ax, axis="y")
+    axes[1].legend(handles=[
+        Line2D([], [], color=style.SERIES[0], marker="o", linestyle="none", label="no fading, 10 dB"),
+        Line2D([], [], color=style.SERIES[0], marker="o", linestyle="none", markerfacecolor=style.SURFACE,
+               label="no fading, link SNR"),
+        Line2D([], [], color=style.SERIES[2], marker="s", linestyle="none", label="0.5 s, 10 dB"),
+        Line2D([], [], color=style.SERIES[2], marker="s", linestyle="none", markerfacecolor=style.SURFACE,
+               label="0.5 s, link SNR")], loc="upper right", ncol=2)
+    axes[1].set_xticks(list(xs))
+    axes[1].set_xticklabels([label for _, label in _ROUGH_CASES])
+    axes[1].set_xlim(-0.5, len(_ROUGH_CASES) - 0.5)
+    return style.savefig(fig, Path(out) / "c3_roughpatch", formats=("pdf", "png"))
+
+
 # -- route one's drift budget (WP5, M3) ----------------------------------------
 
 #: The reference run of ``route_one`` with the shared-reference oscillator term.
@@ -727,6 +796,139 @@ _declare(
     ("results/<campaign>/ionogram.npz",),
     "tss run baseline, once the pipeline stores intermediates",
 )
+# -- the field-aligned branch (WP5 P4 B3) -----------------------------------------------------
+
+_SHEET_DIR = "data/reference/wp5_sheet"
+
+
+@register_figure(
+    "c3_sheet_branch",
+    description=(
+        "The field-aligned branch of the drift tier: the error of assuming the rotation about B is zero against "
+        "heading, closed form and signal level, and the branch's availability and error against SNR and fading."
+    ),
+    inputs=(f"{_SHEET_DIR}/wp5_sheet_rows.csv.gz", f"{_SHEET_DIR}/analysis/availability.csv"),
+    status="implemented",
+    produced_by="tss study wp5_sheet",
+)
+def _fig_c3_sheet_branch(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Magnitude of the drift error with the rotation ``phi`` about B taken as zero, against the track's heading
+    from the magnetic meridian, at a dip of 10 degrees: lines are the closed form for ``phi`` of 2, 5, 10 and 30
+    degrees, points the branch in the forward model; the dotted lines are the SCI-15 goal and threshold.  (b) The
+    share of sequences in which the branch accepted the echo, with ``phi`` given, against the SNR per sweep, without
+    fading and at 0.5 s (nine sheets at a dip of 10 degrees, 16 draws each; the dashed line is the wider band of
+    slopes).  Source: ``wp5_sheet_rows.csv.gz`` and ``analysis/availability.csv`` in ``source`` (a folder) or
+    the reference run."""
+    import gzip
+
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+    from tss.l3_signal.novel.sheet_branch import phi_error_mps
+
+    folder = repo_root() / _SHEET_DIR if source is None else Path(source)
+    with gzip.open(folder / "wp5_sheet_rows.csv.gz", "rt", newline="", encoding="utf-8") as fh:
+        grid = [r for r in csv.DictReader(fh) if r["block"] == "grid" and r["treatment"] == "assume"
+                and r["dip_deg"] == "10.0" and r["accepted"] == "True"]
+    avail = read_table(folder / "analysis" / "availability.csv")
+    style.use()
+    fig, (left, right) = style.figure(1, 2, figsize=(7.4, 3.6))
+    heads = np.linspace(0.0, 45.0, 181)
+    for k, phi in enumerate((2.0, 5.0, 10.0, 30.0)):
+        left.semilogy(heads, [max(abs(phi_error_mps(10.0, float(h), phi)), 1e-2) for h in heads],
+                      color=style.SERIES[k], linewidth=1.2, zorder=2)
+        pts = [(float(r["heading_deg"]), abs(float(r["err_mps"]))) for r in grid if float(r["phi_deg"]) == phi]
+        left.plot([p[0] for p in pts], [max(p[1], 1e-2) for p in pts], linestyle="none", marker="o", markersize=5,
+                  color=style.SERIES[k], label=f"phi = {phi:g} deg", zorder=3)
+    for limit in (50.0, 100.0):
+        left.axhline(limit, color=style.INK_MUTED, linewidth=0.9, linestyle=":", zorder=1)
+    left.set_xlabel("heading from the magnetic meridian (deg)")
+    left.set_ylabel("|drift error|, phi assumed 0 (m/s)")
+    left.set_title("(a) the rotation about B")
+    left.set_ylim(0.05, 600.0)
+    left.legend(loc="lower right")
+    style.grid(left)
+
+    order = ["link", "10.0", "15.0", "20.0"]
+    for k, tau in enumerate(("none", "0.5")):
+        got = {r["level_db"]: r for r in avail if r["treatment"] == "given" and r["tau_c_s"] == tau}
+        xs = [i for i, lv in enumerate(order) if lv in got]
+        right.plot(xs, [100.0 * float(got[order[i]]["accepted"]) / float(got[order[i]]["sequences"]) for i in xs],
+                   marker="o", color=style.SERIES[2 * k], label="no fading" if tau == "none" else "0.5 s")
+        right.plot(xs, [100.0 * float(got[order[i]]["accepted_wide"]) / float(got[order[i]]["sequences"]) for i in xs],
+                   linestyle="--", linewidth=1.0, color=style.SERIES[2 * k])
+    right.set_xticks(range(len(order)))
+    right.set_xticklabels(["link" + chr(10) + "(0 dB)", "10 dB", "15 dB", "20 dB"])
+    right.set_ylim(-3.0, 103.0)
+    right.set_ylabel("sequences accepted (%)")
+    right.set_title("(b) availability, phi given")
+    right.legend(loc="upper left")
+    style.grid(right, axis="y")
+    return style.savefig(fig, Path(out) / "c3_sheet_branch", formats=("pdf", "png"))
+
+# -- the several-frequency lever through the forward model (WP5 P4 B2) ----------------------------
+
+_MULTIFREQ_FACTORS = "data/reference/wp5_multifreq/analysis/lever_factors.csv"
+
+
+def multifreq_points(rows: list[dict[str, str]], estimator: str = "joint_fading") -> list[dict[str, str]]:
+    """The rows of ``lever_factors.csv`` that ``c3_multifreq_signal`` plots: one estimator, the link SNR."""
+    return [r for r in rows if r["estimator"] == estimator and r["level_db"] == "link"]
+
+
+@register_figure(
+    "c3_multifreq_signal",
+    description=(
+        "Route one at three frequencies through the forward model: the scatter of the fitted drift against the "
+        "facet's density enhancement at the link SNR, without fading and with fading shared by the bands, against "
+        "the lever's prediction from the error of one band."
+    ),
+    inputs=(_MULTIFREQ_FACTORS,),
+    status="implemented",
+    produced_by="scripts/wp5_multifreq_tables.py on the wp5_multifreq study",
+)
+def _fig_c3_multifreq_signal(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Standard deviation of the drift fitted across three bands, ``joint_fading``, the 1 degree facet at the link
+    SNR, against the facet's density enhancement.  Solid markers: no fading.  Open markers: fading at 0.5 s shared by
+    the three bands (sets with all three bands formed, at least 10).  Dashed: the lever's prediction for equal
+    independent errors, the factor of the bands simulated times the scatter of one band.  Facets where the
+    background plasma frequency is 2.5 and 4 MHz.  Source: ``lever_factors.csv``."""
+    from matplotlib.lines import Line2D
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = multifreq_points(read_table(repo_root() / _MULTIFREQ_FACTORS if source is None else source))
+    style.use()
+    fig, ax = style.figure(1, 1, figsize=(6.4, 4.2))
+    for f_nf, slot in (("2.5", 0), ("4.0", 2)):
+        for fading, filled in (("none", True), ("corr0.5", False)):
+            sel = sorted((r for r in rows if r["f_nf_mhz"] == f_nf and r["fading"] == fading),
+                         key=lambda r: float(r["enhancement"]))
+            ax.plot([100.0 * float(r["enhancement"]) for r in sel], [float(r["w_sd_mps"]) for r in sel], marker="o",
+                    markersize=7, linestyle="none", color=style.SERIES[slot],
+                    markerfacecolor=style.SERIES[slot] if filled else style.SURFACE, markeredgewidth=1.5, zorder=3)
+        sel = sorted((r for r in rows if r["f_nf_mhz"] == f_nf and r["fading"] == "none"),
+                     key=lambda r: float(r["enhancement"]))
+        ax.plot([100.0 * float(r["enhancement"]) for r in sel],
+                [float(r["factor_w_predicted"]) * float(r["sigma_one_band_mps"]) for r in sel],
+                linestyle="--", linewidth=1.0, color=style.SERIES[slot], zorder=2)
+    ax.set_yscale("log")
+    ax.set_xlabel("density enhancement of the facet (%)")
+    ax.set_ylabel("scatter of the fitted drift (m/s)")
+    ax.legend(handles=[
+        Line2D([], [], color=style.SERIES[0], marker="o", linestyle="none", label="f_Nf 2.5 MHz, no fading"),
+        Line2D([], [], color=style.SERIES[0], marker="o", linestyle="none", markerfacecolor=style.SURFACE,
+               label="f_Nf 2.5 MHz, 0.5 s shared"),
+        Line2D([], [], color=style.SERIES[2], marker="o", linestyle="none", label="f_Nf 4 MHz, no fading"),
+        Line2D([], [], color=style.SERIES[2], marker="o", linestyle="none", markerfacecolor=style.SURFACE,
+               label="f_Nf 4 MHz, 0.5 s shared"),
+        Line2D([], [], color=style.INK_2, linestyle="--", label="lever prediction")], loc="upper right")
+    style.grid(ax)
+    return style.savefig(fig, Path(out) / "c3_multifreq_signal", formats=("pdf", "png"))
+
+
 _declare(
     "doppler_range_bias",
     "Apparent-range bias against sounding frequency for a range of "

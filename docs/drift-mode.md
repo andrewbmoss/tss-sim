@@ -596,6 +596,55 @@ tilt, but one channel and the attitude system can, at a cost.  It is an
 arrival-direction method, and Andrew's decision of 2026-11-14 puts
 arrival-direction work in WP11.  Where C4 goes is recorded as open question 5.
 
+## 10a. The several-frequency lever through the forward model (WP5 P4 step B2, 2026-12-02)
+
+Decision D5 (Andrew, 1 December 2026): noise free first with a go/no-go on the exit of TV Section `sec:c3verify`
+(drift within 1 m/s and tilt within 0.01 degrees), then noise and fading.  Study `wp5_multifreq`
+(module `src/tss/studies/wp5_multifreq.py`, the fit `src/tss/l3_signal/novel/multifreq_lever.py`, tests
+`test_wp5_multifreq.py`, `test_l3_multifreq_lever.py`, `test_wp5_multifreq_tables_script.py`), reference run
+`data/reference/wp5_multifreq` (`--strict` at 1a25a42 from a clean worktree, 212 jobs, 0 failed, run on 4 and
+then 9 processes; the manifest records the commit and the clean tree but not the flag), derived table
+`analysis/lever_factors.csv` (`scripts/wp5_multifreq_tables.py`).  No change to `run_sequence` or L2.
+
+**Set-up.**  A 2 km plasma facet drifting 25 m/s where the background plasma frequency is 2.5 or 4 MHz
+(1.5 MHz at the spacecraft), tilted 0 to 3 degrees, reflecting between f_Nf and f_Nf sqrt(1 + d) for d of 10, 20,
+40 and 70 %.  Three drift-mode sub-bands of 150 kHz run as three sequences at 15 Hz (every third sweep of the
+45 Hz mode), offset by one sweep period, on one time base.  The drift w and the tilt term B of the bias law
+v = w + B g, g = mu_f / mu_sat, are fitted across the bands (`fit_lever`), with f_Nf given (the frequency at
+which the facet's echo first appears; fitting it as a third unknown was not run).  The plate model refuses a plate
+within mu^2 = 0.05 of its reflection level (mu_f below 0.224), so the lowest band is at 1.034 f_Nf (mu_f 0.26), not
+the TV's 1.02: the simulated lever is a little shorter than TV Table `c3multifreq`'s, and the factors
+below are those of the band simulated.  The plate model reflects at every frequency, so this checks the
+estimator's lever and not whether the medium gives a band that wide.
+
+**Noise free** (the go/no-go; 32 facets, three estimators).  The pinned estimator, which forms the drift on the same
+echoes as the others, recovers the drift and the tilt to within the exit for the 4 MHz facets (at most 0.89 m/s
+and 0.0079 degrees over tilts to 3 degrees, 0.31 m/s and 0.006 degrees to 1 degree).  At 2.5 MHz it is marginal for
+40 and 70 % (1.0 m/s and 0.011 degrees on the untilted facet) and misses at 10 and 20 % (1.2 to 1.9 m/s, 0.018 to
+0.033 degrees): the lever multiplies the 0.3 to 0.5 m/s noise-free residual of one band by 2 to 4.  The joint
+estimators are worse noise free (largest 3.1 and 5.1 m/s, 0.031 and 0.063 degrees at 3 degrees).  At 3 degrees and
+4 MHz one band aliases at 15 Hz (the aliasing tilts are one third of the 45 Hz mode's): the 40 % facet has a fit of two
+bands and the 70 % facet none.  The exit is therefore met at 4 MHz and missed at 2.5 MHz for weak facets; the noise stage was run on the
+result as a go.
+
+**With noise and fading** (the 1 degree facet, 30 seeds, joint fading estimator, fading none, 0.5 s independent
+across the bands and 0.5 s shared by the three).  Without fading at the link SNR all three bands form a drift
+in every sequence, and the fitted drift scatters by 0.9 to 4.6 m/s and the tilt by 0.011 to 0.076 degrees
+(sets of 30).  The factor by which the lever multiplies the random error of one band (0.5 to 1.3 m/s) is
+**1.9 to 4.0 measured against 1.8 to 3.5 predicted** for equal independent errors, so the factors of TV Table
+`c3multifreq` hold within about 25 %.  Their absolute errors (28, 16, 12 and 11 m/s without fading) rest on a
+single-band error of 7.0 m/s that includes the ephemeris and range-scale terms, which the forward model does not
+simulate; the simulated single-band error is smaller.  **Availability is the limit.**  At 10 dB per sweep
+fewer than 7 of 30 sequences form all three bands in any case (at most 1 of 30 without fading), and at the link
+SNR with fading 3 to 22 of 30 do (3 to 11 with independent fading, 9 to 22 with shared).  Where they do, the fitted
+drift scatters by 6 to 16 m/s with shared fading (factors 1.2 to 2.2, below the independent prediction) and by 10 m/s
+in the one independent case with 10 sets or more (4 MHz, 70 %).
+
+**Limits.**  Truth `f_Nf` was given; the band is 1.034 to 0.995 sqrt(1 + d) f_Nf; the 10 % facet's band is
+1.034 to 1.043 (no lever to speak of); fading times of 0.1 and 1.0 s, a third band count, a band wider than
+the facet's reflection band and the Doppler mode of the tilt were not run.  The noise runs cover 30 seeds, so the
+counts of sets with all three bands are small below the link SNR.
+
 ## 11. Open questions for Andrew
 
 Decided on the evening of 2026-11-24 (recorded under "Decisions this contract

@@ -1,0 +1,30 @@
+{
+  "study": "wp5_multifreq",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq",
+  "manifest": "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq\\wp5_multifreq_bands.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq\\fits.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq\\fit_summary.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq\\wp5_multifreq.json",
+    "C:\\Users\\Andrew\\PhD\\wt-b2\\results\\wp5_multifreq\\summary.md"
+  ],
+  "metrics": {
+    "band_rows": 6860,
+    "jobs_failed": 0,
+    "seeds": 30,
+    "free_pinned_max_drift_err_mps": 1.9061778382343846,
+    "free_pinned_max_tilt_err_deg": 0.03312403902274808,
+    "free_joint_max_drift_err_mps": 3.0600033467793537,
+    "free_joint_max_tilt_err_deg": 0.03128665219900029,
+    "free_joint_fading_max_drift_err_mps": 5.087414592877508,
+    "free_joint_fading_max_tilt_err_deg": 0.06325279360566505
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
