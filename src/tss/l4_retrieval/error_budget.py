@@ -100,6 +100,7 @@ from tss.l1_propagation.lamination import (
     lamina_thicknesses_magnetoionic_m,
     lamination_jacobian,
 )
+from tss.l4_retrieval.range_sigma import RangeCalibration
 
 __all__ = [
     "range_covariance_m2",
@@ -163,28 +164,64 @@ def _trace_with_sigma(ionogram: Ionogram, mode_index: int) -> tuple[np.ndarray, 
     return f, r, sig[keep][order]
 
 
+def resolve_calibration(calibration: Any) -> RangeCalibration | None:
+    """A calibration object, a path to its table, ``"default"`` for the packaged table, or ``None``."""
+    if calibration is None or isinstance(calibration, RangeCalibration):
+        return calibration
+    from tss.l4_retrieval.range_sigma import load_calibration
+
+    return load_calibration(None if str(calibration) == "default" else calibration)
+
+
+def _trace_class_inputs(ionogram: Ionogram, mode_index: int) -> tuple[np.ndarray, np.ndarray]:
+    """Quality bits and SNR of the traced points, in the order of :func:`_trace_with_sigma`."""
+    freq = np.asarray(ionogram.freq_hz, dtype=float)
+    column = np.asarray(ionogram.virtual_range_m, dtype=float)[:, int(mode_index)]
+    keep = np.isfinite(freq) & np.isfinite(column)
+    order = np.argsort(freq[keep])
+
+    def col(raw: Any) -> np.ndarray:
+        if raw is None:
+            return np.full(freq.shape, np.nan)
+        a = np.asarray(raw, dtype=float)
+        a = a[:, int(mode_index)] if a.ndim == 2 else a
+        return a if a.shape == freq.shape else np.full(freq.shape, np.nan)
+
+    quality = col((ionogram.flags or {}).get("sample_quality"))
+    snr = col(ionogram.snr_db)
+    return quality[keep][order], snr[keep][order]
+
+
 def range_covariance_m2(
     ionogram: Ionogram,
     *,
     mode_index: int = 0,
     scale: float = 1.0,
+    calibration: RangeCalibration | None = None,
+    rho: float | None = None,
     range_resolution_m: float | None = None,
 ) -> np.ndarray:
     """Covariance of the measured virtual ranges of the traced points, m^2.
 
-    Diagonal: the tracker's per-sample sigma (``flags["range_sigma_m"]``,
-    ``sqrt((cell / (2 sqrt(SNR)))^2 + cell^2 / 12)``) times ``scale``, squared.
-    ``scale`` is 1 until the calibration of Phase 1b gives one per class.  A
-    point with no sigma of its own, or an ionogram from a tier that records
-    none, takes ``range_resolution_m / sqrt(12)`` (a uniform error over one
-    cell; the ionogram's own ``range_resolution_m`` when it is not given), and
-    failing that the median of the sigmas it has.  The covariance is over the
-    points ``trace_points`` returns for this column, in frequency order, whether
-    or not the inversion later drops them.
+    The tracker's per-sample sigma (``flags["range_sigma_m"]``,
+    ``sqrt((cell / (2 sqrt(SNR)))^2 + cell^2 / 12)``) times a scale, squared, on
+    the diagonal.  The scale is ``scale`` (1 by default: the tracker's own
+    sigma), or, given a ``calibration`` (:mod:`tss.l4_retrieval.range_sigma`),
+    that table's scale for the class of each sample (its quality bits and SNR)
+    times ``scale``.  A point with no sigma of its own, or an ionogram from a
+    tier that records none, takes ``range_resolution_m / sqrt(12)`` (a uniform
+    error over one cell; the ionogram's own ``range_resolution_m`` when it is not
+    given), and failing that the median of the sigmas it has.
 
-    Biases are not here (``bias_budget_m``): the leading edge, and the Doppler
-    bias, which is the full first-order one while ``residual_range_bias_m`` is
-    ``None``.
+    ``rho`` (default the calibration's, else 0) is the lag-1 correlation of the
+    errors of neighbouring traced samples: the matrix is then
+    ``sigma_i sigma_j rho^|i-j|``, which is positive definite.  The covariance is
+    over the points ``trace_points`` returns for this column, in frequency
+    order, whether or not the inversion later drops them.
+
+    Biases are not here (``bias_budget_m``): the leading edge, the median
+    residual of the calibration, and the Doppler bias, which is the full
+    first-order one while ``residual_range_bias_m`` is ``None``.
     """
     f, _, sig = _trace_with_sigma(ionogram, mode_index)
     cell = range_resolution_m
@@ -203,7 +240,19 @@ def range_covariance_m2(
                 "range cell was given, so the range error cannot be propagated"
             )
         sig = np.where(np.isfinite(sig), sig, fill)
-    return np.diag((float(scale) * sig) ** 2)
+    factor = np.ones(f.size)
+    r = 0.0 if rho is None else float(rho)
+    if calibration is not None:
+        factor = calibration.scales(*_trace_class_inputs(ionogram, mode_index))
+        if rho is None:
+            r = float(calibration.rho)
+    if not 0.0 <= r < 1.0:
+        raise ValueError(f"rho must be in [0, 1); got {r}")
+    s = float(scale) * factor * sig
+    if r == 0.0:
+        return np.diag(s**2)
+    lag = np.abs(np.subtract.outer(np.arange(s.size), np.arange(s.size)))
+    return np.outer(s, s) * r**lag
 
 
 def starting_value_sigma_hz(
@@ -375,11 +424,12 @@ class _Linearisation:
 def _terms(
     profile: DensityProfile, ionogram: Ionogram, platform: PlatformState | None, l4: Any, *,
     range_scale: float, f0_rule: str, f0_sigma_hz: float | None, f0_sigma_frac: float | None,
-    field_sigma_frac: float, jacobian_method: str,
+    field_sigma_frac: float, jacobian_method: str, calibration: Any = None,
 ) -> tuple[dict[str, np.ndarray], float, _Linearisation]:
     lin = _Linearisation(profile, ionogram, platform, l4)
-    c_r_all = range_covariance_m2(ionogram, mode_index=lin.mode_index, scale=range_scale)
-    c_r = np.diag(np.diag(c_r_all)[lin.usable])
+    c_r_all = range_covariance_m2(ionogram, mode_index=lin.mode_index, scale=range_scale,
+                                  calibration=resolve_calibration(calibration))
+    c_r = c_r_all[np.ix_(lin.usable, lin.usable)]
     sigma0 = starting_value_sigma_hz(ionogram, lin.f0, lin.source, rule=f0_rule,
                                      f_sigma_hz=f0_sigma_hz, f_sigma_frac=f0_sigma_frac)
     jac = lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field,
@@ -406,6 +456,7 @@ def covariance_terms(
     f0_sigma_frac: float | None = None,
     field_sigma_frac: float = 0.0,
     jacobian_method: str = "auto",
+    calibration: Any = None,
 ) -> dict[str, np.ndarray]:
     """The terms of ``alt_cov_m2`` separately, each ``n x n`` in the profile's order (I7).
 
@@ -417,7 +468,7 @@ def covariance_terms(
     terms, _, _ = _terms(
         profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
         f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
-        jacobian_method=jacobian_method,
+        jacobian_method=jacobian_method, calibration=calibration,
     )
     return terms
 
@@ -540,8 +591,13 @@ def with_uncertainty(
     f0_sigma_frac: float | None = None,
     field_sigma_frac: float = 0.0,
     jacobian_method: str = "auto",
+    calibration: Any = None,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
+
+    ``calibration`` is a :class:`~tss.l4_retrieval.range_sigma.RangeCalibration`,
+    a path to its table, ``"default"`` (``config/uncertainty/range_sigma.yaml``)
+    or ``None`` (the tracker's own sigma, uncalibrated).
 
     Composed after any lamination tier, so the budget is the same whichever
     inversion produced the profile; ``l4`` is the tier (for its field and mode).
@@ -558,8 +614,9 @@ def with_uncertainty(
     terms, sigma0, lin = _terms(
         profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
         f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
-        jacobian_method=jacobian_method,
+        jacobian_method=jacobian_method, calibration=calibration,
     )
+    cal = resolve_calibration(calibration)
     cov = terms["range"] + terms["f0"] + terms["field"]
     cov = 0.5 * (cov + cov.T)
     alt_sigma = np.sqrt(np.clip(np.diag(cov), 0.0, None))
@@ -576,6 +633,8 @@ def with_uncertainty(
         "random_only": True,
         "sounding_frequencies": "exact",
         "range_scale": float(range_scale),
+        "range_calibration": dict(cal.provenance) if cal is not None else None,
+        "range_rho": float(cal.rho) if cal is not None else 0.0,
         "f0_rule": f0_rule,
         "f0_sigma_hz": sigma0,
         "starting_value": lin.source,
