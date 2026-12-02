@@ -1,0 +1,94 @@
+{
+  "study": "field_inversion",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\field_inversion_current",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\field_inversion_current\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\field_inversion_current\\field_inversion_alone.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\field_inversion_current\\field_inversion_chain.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\field_inversion_current\\summary.md"
+  ],
+  "metrics": {
+    "alone_field_free_max_error_km": [
+      33.1269844271042,
+      32.30551267921324,
+      24.443806642242738,
+      13.53141176975079,
+      3.9165755544228595,
+      0.7769362325483234
+    ],
+    "alone_magnetoionic_max_error_km": [
+      2.931513201768743,
+      2.636690789907414,
+      1.5490803105281084,
+      1.0253303400601725,
+      0.8285022236799123,
+      0.7769362326378468
+    ],
+    "alone_angles_deg": [
+      5.0,
+      10.0,
+      30.0,
+      50.0,
+      70.0,
+      90.0
+    ],
+    "chain_latitudes_deg": [
+      0.0,
+      20.0,
+      40.0,
+      60.0,
+      80.0
+    ],
+    "chain_theta_deg": [
+      65.35762041633123,
+      68.39324836759525,
+      35.63164452893259,
+      17.866477198159146,
+      6.458382115309274
+    ],
+    "chain_field_free_height_rms_km": [
+      1.5339396930624314,
+      0.4746950978325222,
+      13.136563720028882,
+      16.909491242583886,
+      23.19336315705538
+    ],
+    "chain_magnetoionic_height_rms_km": [
+      2.5804939311972075,
+      2.43097344839605,
+      2.101447011368857,
+      5.58844532652206,
+      3.5608157356398715
+    ],
+    "chain_field_free_ne_rms": [
+      0.015493639651165394,
+      0.004795312936140179,
+      0.12282214585142018,
+      0.15417444687673126,
+      0.20525065278962978
+    ],
+    "chain_magnetoionic_ne_rms": [
+      0.025862012023569504,
+      0.02445806902293984,
+      0.020879269656790225,
+      0.05719327538314495,
+      0.03599285817308724
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "work_packages": [
+    "WP2",
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
