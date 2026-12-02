@@ -504,6 +504,28 @@ requirements:
       field-free inversion is in error by 14 to 34 km at mid and high magnetic
       latitude, which is the size of this requirement.
 
+  SCI-18:
+    title: Per-point uncertainty of the retrieved profile
+    sense: range
+    unit: fraction
+    threshold: [0.60, 0.76]
+    claims: [C2]
+    work_packages: [WP6]
+    source: "Requirements Rev H SCI-18; scoring criterion proposed at WP6 gate G1 (pending Andrew), not a Rev H number"
+    notes: >-
+      Rev H states the threshold as "Ionogram + profile + uncertainty" and verifies it by the
+      fraction of retrieved points within their reported 1 sigma of truth (SW-01), without a number.
+      Scored here as that fraction (metric height_coverage_1sigma: the height error at matched density
+      against flags["alt_sigma_total_m"], the random sigma and the bias terms in quadrature), in the
+      band 0.60 to 0.76, which is 0.68 plus or minus 0.08, with a sigma delivered for every point
+      (a profile with none at some point fails).  The criterion is a verification criterion proposed
+      at gate G1, not a change to a Rev H threshold: Andrew decides at G1 whether it stands, and on
+      which set (the plan: Chapman, clutter off; the clutter-on and ISIS-1 values are reported).  The
+      coverage against the random sigma alone and the density coverage against ne_sigma are reported
+      beside it (height_coverage_1sigma_random, density_coverage_1sigma).  The calibration sets the
+      scale of the sigma, so the Chapman figure checks the calibration; the ISIS-1 figure is the
+      independent one.  Scored only when the inversion is field-consistent, as SCI-05 and SCI-07.
+
   SCI-09:
     title: Along-track sampling
     sense: max
@@ -631,12 +653,6 @@ not_scored:
     reason: >-
       Needs storm-day L0 states and every metric reported by Kp class (SW-04).
       The meaning of degraded but valid is Open Item 8.
-  SCI-18:
-    category: pending
-    work_packages: [WP6]
-    reason: >-
-      Needs a per-point uncertainty from L4 and the fraction of points within
-      their 1 sigma of truth (SW-01).  L4 does not yet propagate uncertainty.
   SCI-22:
     category: pending
     work_packages: [WP10]
@@ -855,8 +871,8 @@ not_scored:
     category: software
     reason: >-
       Retrieval scoring against truth.  Implemented for the density and height
-      errors over the topside; NmF2, hmF2 and 1 sigma coverage are not (see
-      SCI-01 and SCI-18).
+      errors over the topside and, with the uncertainty switch on, the 1 sigma coverage of SCI-18; NmF2
+      and hmF2 are not (see SCI-01).
   SW-02:
     category: software
     reason: >-

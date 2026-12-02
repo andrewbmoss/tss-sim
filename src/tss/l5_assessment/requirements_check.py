@@ -2,7 +2,7 @@
 WP: WP0, WP7
 Claims: C1, C2, C3, C4, C5
 Status: implemented
-Requirements: INS-01a, INS-01b, INS-02, INS-03, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, INS-11, INS-14, INS-15, INS-18, INS-23, INS-24, INS-26, INS-29, INS-30, INS-31, SCI-05, SCI-07, SCI-09, SCI-15, SCI-23
+Requirements: INS-01a, INS-01b, INS-02, INS-03, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, INS-11, INS-14, INS-15, INS-18, INS-23, INS-24, INS-26, INS-29, INS-30, INS-31, SCI-05, SCI-07, SCI-09, SCI-15, SCI-18, SCI-23
 
 Map computed metrics onto requirement IDs and score them.
 
@@ -309,6 +309,14 @@ MAPPING_TABLE: tuple[tuple[str, str | None, str], ...] = (
         "rms height error of the L4 profile points against their L0 truth (SW-01).",
     ),
     (
+        "SCI-18",
+        "height_coverage_1sigma",
+        "the share of retrieved points whose height error at matched density is within the reported "
+        "total sigma (the random sigma and the bias terms in quadrature), scored as a band; the "
+        "criterion proposed for gate G1 of WP6.  Not evaluated without a per-point uncertainty; a "
+        "profile with no sigma at some point fails (SW-01).",
+    ),
+    (
         "SCI-09",
         "along_track_sampling_m",
         "ionogram period times the platform's horizontal speed.  Sampling, not "
@@ -336,7 +344,7 @@ METRIC_FOR_REQUIREMENT: dict[str, str] = {
 
 #: Requirements scored from the retrieved profile, which need the field
 #: treated consistently by the echoes and the inversion.
-FIELD_CONSISTENT_ONLY: tuple[str, ...] = ("SCI-05", "SCI-07")
+FIELD_CONSISTENT_ONLY: tuple[str, ...] = ("SCI-05", "SCI-07", "SCI-18")
 
 #: A metric to use when the mapped one was not computed.  INS-05 is mapped to
 #: the per-column resolution; a tier that reports only the scalar is scored on
@@ -407,6 +415,10 @@ CARRY_IN_ERRORS: tuple[str, ...] = (
 #: Metrics only the L2 tier reports (WP3 Phase 4), and why one is absent when
 #: it is.  compute_metrics never produces them; they arrive through ``extra``.
 ABSENT_REASON: dict[str, str] = {
+    "height_coverage_1sigma": (
+        "the profile carries no per-point total uncertainty (flags['alt_sigma_total_m']): the uncertainty "
+        "switch is off, or the points have no matched truth (WP6)"
+    ),
     "dynamic_range_db_at_digitiser": (
         "the leakage is off in this configuration, so the record cannot verify the "
         "dynamic range against it (WP3 Phase 4)"
