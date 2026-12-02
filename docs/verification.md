@@ -67,6 +67,16 @@ wrong physical assumption passes V1 completely, because every test was written
 by the same person who made the assumption.  That is the whole reason V2 to V4
 exist.
 
+*The propagated uncertainty (WP6 P1b).*  The first-order height covariance is
+checked against Monte Carlo at two levels.  At L4 level (`wp6_uncertainty`,
+`wp6_f0`) the starting-value term by quadrature is within 10 % of a 200-draw Monte
+Carlo on all twelve cases.  Through the whole chain (`wp6_mc`, 1,200 runs) the
+spread over 100 noise seeds is 0.81 to 1.27 of the calibrated range term in eight
+of twelve cells; the rest are explained (noise does not move the heights, or the
+start changes between seeds).  The limit: a noise Monte Carlo sees only the error
+that changes between seeds, and most of the tracker's error repeats in every seed,
+so the calibrated sigma itself is tested by its coverage on ISIS-1 (V4).
+
 **Where the tests live.**  `tests/`, mirroring the layer packages, plus
 `tests/test_interfaces.py` and `tests/test_metadata.py`.  Run with `pytest -q`,
 or `pytest -q -m "not slow"` for the fast suite.
@@ -210,6 +220,14 @@ the dissertation should present it that way.
 `tests/fixtures/spdf_isis/` and never touches the network.  The full 5,118-profile
 comparison needs the cached archive and carries `@pytest.mark.data`.
 
+**The reported sigma against ISIS-1 (WP6 P1b).**  `wp6_coverage` scores the
+share of retrieved points whose height error at matched density is within the
+reported total sigma (SCI-18) on 400 ISIS-1 records, clutter on and off: 0.38 and
+0.39, against 0.73 on the Chapman set (which the calibration was fitted on) and the
+0.60 to 0.76 proposed for G1.  Within two sigma is 0.73 to 0.75: the error tails
+are heavy.  This is the independent test of the calibrated sigma, and it fails the
+proposed band; see `docs/error-budget.md`.
+
 ## Reading a verification report
 
 The report written by `tss verify --write` has one section per level and, within
@@ -238,7 +256,7 @@ dirty working tree records that it was, which is why publication runs use
 | L1 propagation | Delivered for absorption | Blocked on the PHaRLAP tier, WP2 | Barry 1971 and Chartier 2022 outstanding | Delivered through the ISIS-1 comparison |
 | L2 instrument | Delivered for the link budget, 21 tests | Delivered for the link budget transcription | Franklin and MacLean 1969 delivered above 0.6 MHz | Not reachable, see above |
 | L3 signal processing | Not started, WP4 | Not started | Barry 1971 and Poole 1985 outstanding | Not reachable, see above |
-| L4 retrieval | Not started, WP6 | Not started | Zawdie 2017 outstanding | Delivered through the ISIS-1 comparison |
+| L4 retrieval | Delivered for the propagated uncertainty (WP6 P1b: linear against Monte Carlo, L4 level and whole chain) | Not started | Zawdie 2017 outstanding | Delivered through the ISIS-1 comparison; sigma coverage 0.38 to 0.39 (WP6 P1b) |
 | L5 assessment | Partial | Not applicable | Not applicable | Partial |
 
 The gaps line up with the work package sequence in `docs/work-packages.md`.  The
