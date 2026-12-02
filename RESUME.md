@@ -1042,3 +1042,15 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   availability is the limit under fading.  Derived table `analysis/lever_factors.csv`
   (`scripts/wp5_multifreq_tables.py`), figure `c3_multifreq_signal`.  TV `tab:c3multifreq` is updated on the
   Dissertation branch.
+* B3, study `wp5_sheet`, reference `data/reference/wp5_sheet` (`--strict` at 60dad66, 367 jobs, 0 failed; one crash in
+  the first sitting, an empty Doppler history in the estimator, fixed and restarted).  Results in `docs/drift-tier.md`
+  section 25.  New, off by default: `DriftProcessing(sheet_branch=SheetBranch(...))` (`l3_signal/novel/sheet_branch.py`),
+  which accepts an echo declined as extended when its slope ratio is `sin^2(psi) + cos^2(psi) h/(h+R_c)` and reads it
+  with the field-aligned estimator.  Noise free it reproduces the closed forms (rotation given 2 m/s to 10 degrees of
+  heading; rotation assumed zero the closed form); no false accepts (0 of 1512: 12 plates, halo draws); it needs about 20
+  dB per sweep and the sheet's link SNR is about 0 dB; a dip error of the field model costs 125 m/s per degree, a
+  heading error 10.6 m/s per degree.  `phi_max` on the meridian 15.8 degrees (dip 10, goal), the heading window is a
+  degree or two for `phi` of 10 degrees, and 11 % to 27 % of a reference orbit is inside it for `phi` of 5 degrees.
+  The plasma sheets are not accepted (their slope is 0.05 and 0.10, the closed form is free space).  Derived tables
+  `analysis/` (`scripts/wp5_sheet_tables.py`), figure `c3_sheet_branch`.  TV `tab:c3sheet` and a new subsection of 8.10
+  are on the Dissertation branch.

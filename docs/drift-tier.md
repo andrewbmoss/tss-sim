@@ -1255,6 +1255,8 @@ Options, for Andrew to decide (nothing changed):
   heading and curvature (IGRF), the rotation about B from outside, with its own
   tests; several days, and the rotation's source is open.
 
+Decided (Andrew, 1 December 2026, G2 brief D2): the full branch, built and measured in WP5 P4 step B3 (section 25).
+
 ## 20. The whole study again with the following gate (2026-11-28 to 29)
 
 Andrew, 2026-11-28: every block from one commit, for clean citation.
@@ -1515,3 +1517,95 @@ estimator).  Drifts formed, held out, pooled over fading and level:
 **Limits.**  One scene (5 MHz plasma facet, 2 km, 25 m/s, halo of 2 facet lengths, straight track); the true
 reflector's false-flag rate is from 215 formed drifts; fading times 0.1 and 1.0 s only for the true reflector; no
 orbit, no halo length of 4, no phase-wander fading.  The M3 set is unchanged.
+
+## 25. The field-aligned branch of the tier (WP5 P4 step B3, 2026-12-02)
+
+Decision D2 (Andrew, 1 December 2026): option A, the full B3.  Decision D3: the sweep of the rotation `phi` about
+B is the headline.  Code: `src/tss/l3_signal/novel/sheet_branch.py`, the option `DriftProcessing(sheet_branch=
+SheetBranch(...))`, study `wp5_sheet` (`src/tss/studies/wp5_sheet.py`), tests `test_l3_drift_sheet_branch.py`,
+`test_wp5_sheet.py`, `test_wp5_sheet_tables_script.py`, figure `tss figure c3_sheet_branch`, derived tables
+`scripts/wp5_sheet_tables.py`.
+
+**The branch** (off by default; with it absent the tier is as before, tested).  An echo that route one declined as
+extended is *accepted as a sheet* when its Doppler slope ratio is `sin^2(psi) + cos^2(psi) h / (h + R_c)` within
+25 % of the prediction (a floor of 0.04), from the heading `psi` off the magnetic meridian, the height `h` (the
+measured range, in free space) and the dipole field line's radius of curvature `R_c` at the dip.  It is then read with
+the plane form of the field-aligned estimator (section 19, `field_aligned_estimator`): the platform's path to the
+sheet the field model gives is removed, and the line-of-sight drift is read from what is left, `phi` taken as given or as
+zero.  Product: `echo_class` `field_aligned_sheet`, flag `SHEET_BRANCH`.  If the estimator cannot read the echo (an
+empty Doppler history at a noisy draw, found in the run) the echo is declined with `SHEET_BRANCH_FAILED`.  The
+platform's place on the track is taken from the scene (`start_rotation_deg`), as the TV's trial does, which the range
+history would have to supply.
+
+**Reference run** `data/reference/wp5_sheet`: `--strict` at 60dad66 from a clean worktree (the manifest does not
+record the flag), 367 jobs, 0 failed, run on 2 and then 9 processes (parts reused from the same commit; one crash
+in the first sitting, the empty history above, was fixed and the run restarted from the fixed commit).  Derived tables in
+`analysis/`.  The study's rows carry the slope ratio and the estimate of every echo route one declined as extended; the
+decision is the tier's slope test, judged offline against the branch's tolerance (`accepted`) and a wider band
+(`accepted_wide`, 50 % and 0.12), so a tolerance can be changed without simulating.
+
+**Noise free** (free space, 5 MHz, 500 km above; dip 0, 10, 30; heading 0 to 90; rotation -5 to 50; 147 sheets):
+
+* **Accepted: 93 of 147.**  All 21 at a heading of 90 degrees are declined (ratio 1, as a compact facet's: a sheet
+  across the track cannot be told from one by its slope), 12 read as extended and 9 as compact facets.  Of the rest,
+  the others that fail are the larger rotations (30 and 50 degrees) and dip 30, where the slope departs from the closed
+  form.
+* **Rotation given:** the error is at most 2.1 m/s for headings up to 10 degrees (dips 0, 10, 30), 4.2 m/s at 15 degrees
+  and 13.2 m/s at 45 degrees (dip 10).  The parameter-level trial of TV Table `c3sheet` gave 0.38 m/s; the
+  signal-level read is larger and its cause was not examined.
+* **Rotation assumed zero:** the error is the closed form `phi_error_mps` (second order on the meridian, first order off
+  it) to within 0.5 m/s at headings up to 5 degrees and 1.9 m/s at 10, and within 7.3 m/s at 45 degrees, where the error
+  is under 100 m/s (`analysis/grid_by_heading.csv`).  Errors beyond the 45 Hz mode's Nyquist limit are aliased
+  and not read.
+* **The sweep of `phi` (D3)**, dip 10 (`analysis/phi_sweep.csv`): 5.0 and 20.0 m/s at `phi` of 5 and 10 degrees on the
+  meridian (closed form 5.02 and 20.05, TV Table `c3sheet` 5.0 and 20.0), and at 5 degrees off it -22 and -52 m/s at
+  `phi` of 2 and 5 degrees (closed form -22.3 and -52.7).  From the closed form, **`phi_max` on the meridian** (the rotation that costs 50 m/s) is 15.8 degrees at dip 10 and 9.3 at dip 30
+  (22.4 and 13.2 degrees for 100 m/s); at dip 0 `phi` costs nothing on the meridian.  Off the meridian the first-order
+  term takes over: the window of headings in which `phi` of 10 degrees is within 50 m/s is 1.3 degrees at dip 10
+  and 2.1 at dip 0 (3.4 and 4.3 for 100 m/s), and for 30 or 50 degrees and the goal it is under 1 degree at dip 0 and none at dip 10.
+  The accuracy to which `phi` must be known (the angle accuracy WP11 would supply) falls with heading, for `phi` of 5
+  degrees and the goal: 8.7, 5.3 and 4.3 degrees at 5 degrees off the meridian for dip 30, 10 and 0, and 1.8, 1.6 and
+  1.5 degrees at 15 degrees off.
+* **Share of a reference orbit** (600 km, 97.4 degrees, IGRF through `ppigrf`, 1800 points; the median heading of
+  the track off the magnetic meridian is 15.5 degrees, the 90th percentile 56): inside the window with `phi` of 5
+  degrees, **11 % for the goal and 27 % for the threshold**; with `phi` of 10 degrees, 1 and 8 %.
+
+**False accepts: none.**  The 12 extended plates (an 80 km tapered plate at 5 MHz, free space and plasma, tilts 0, 0.5,
+1 degree, drifts 0 and 25 m/s) and 10 draws each of the halo cases (K = 10, 3 and 0, section 14), noise free and at the
+link SNR, against 18 branch configurations each (dips 0, 10, 30; headings 0, 2, 5, 15, 45, 90): 0 of 1512 runs
+accepted.  The plates' slope is near 0 and the patches' near 1, and the predicted ratio is neither at these
+headings.  A rough patch is not told from a sheet by slope at a heading near 90 degrees, where the ratio goes to 1; the
+patches there are not declined as extended by route one, so they never reach the branch.
+
+**Noise and fading** (nine sheets at dip 10, headings 0, 5, 15, rotations 0, 5, 10, 16 draws each, so 144
+sequences per case; `analysis/availability.csv`).  **The branch needs about 20 dB per sweep.**  The sheet's echo at the
+link budget is about 0 dB per sweep in this model (the plate facets' 30 dB is not the sheet's; the sheet's reflection level
+is the model's default, not set from a measured amplitude), and the slope test cannot read it:
+
+| SNR per sweep | No fading: accepted of 144 | RMS error of those, m/s | Wider band | 0.5 s fading: accepted |
+|---|---|---|---|---|
+| link (about 0 dB) | 7 | 13 | 20 | 9 |
+| 10 dB | 13 | 7.1 | 21 | 12 |
+| 15 dB | 44 | 3.4 | 91 | 8 |
+| 20 dB | 93 | 2.0 | 129 | 9 |
+
+With the rotation given.  Fading at 0.1 s leaves 3 to 4 of 144 at every level.  At 20 dB without fading the error of the
+branch is 2.0 m/s RMS.  Route one reads up to 15 of 144 noisy sheets as a compact facet instead, silently, at 10 dB and
+at the link SNR (`read_as_compact`).
+
+**Error of the field model** (the branch given the dip and heading wrong by a stated amount, `phi` given,
+`analysis/igrf.csv`, change against the same sequence read with the right field): **a dip error of 1 degree costs 125
+m/s** (+125 and -125 m/s for +1 and -1 degree, 250 for 2; v_s times the angle) and **a heading (declination) error of 1 degree costs
+10.6 m/s** (rotation 5 degrees, headings 0 to 15).  The dip must therefore be known to 0.4 degrees for the goal
+and 0.8 degrees for the threshold, and the heading to about 5 degrees for the goal at these rotations.  IGRF
+uncertainty of the field direction is WP6 decision D5's; this gives the sensitivity it is read against.
+
+**Plasma**: the two plasma sheets (dip 10, headings 0 and 15, `phi` 5) are **not accepted**.  Their slope ratios are
+0.05 and 0.10, against the free-space closed form's 0.18 and 0.23, so the branch's test is for free space; read anyway,
+the drift is within 2.2 m/s with `phi` given, and -87 m/s at heading 15 with `phi` assumed zero (the TV's -87 to -90).  A
+closed form for the plasma slope, which the sheet's curvature and the refraction both set, was not derived.
+
+**Limits.**  Free space for the grid and the noise; the platform's place on the track taken from the scene; one
+frequency (5 MHz) and one height; the rotation `phi` given from outside or assumed zero (the source of `phi` is open,
+`docs/field-alignment.md`); the dipole's radius of curvature; the sheet's reflection level is the model's default,
+which sets the SNR.

@@ -863,6 +863,7 @@ from tss.studies import (  # noqa: E402,F401
     wp5_halo_fading,
     wp5_multifreq,
     wp5_route_one,
+    wp5_sheet,
     wp5_tilt_map,
     wp5_tilt_orbit,
     wp5_wideband,
