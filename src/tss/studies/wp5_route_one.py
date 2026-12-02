@@ -523,8 +523,13 @@ def _seed(s: Settings, *parts: Any) -> int:
 
 
 def _rows(job: Job, s: Settings, got: dict[str, Any], sequence: Any, level: Any, oscillator: str,
-          priors: list[tuple[float, Any]], param_err: float) -> list[dict[str, Any]]:
-    """Every estimator (and prior) on one received sequence."""
+          priors: list[tuple[float, Any]], param_err: float, *, tier: Mapping[str, Any] | None = None,
+          extras: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+    """Every estimator (and prior) on one received sequence.
+
+    ``tier`` is more keyword arguments for the tier and ``extras`` the names of further products to carry in the
+    rows (WP5 P4 B1's rough-patch measures); with neither, the rows are the M3 set's.
+    """
     from tss.l3_signal.drift import DriftProcessing
     from tss.l3_signal.novel.route_one_joint import sample_noise_variance
 
@@ -533,7 +538,7 @@ def _rows(job: Job, s: Settings, got: dict[str, Any], sequence: Any, level: Any,
     out: list[dict[str, Any]] = []
     for h_km, prior in priors:
         for est in s.estimators:
-            prod = DriftProcessing(prior=prior, estimator=est).process_sequence(sequence)
+            prod = DriftProcessing(prior=prior, estimator=est, **(tier or {})).process_sequence(sequence)
             beat = fb
             if not math.isfinite(beat) and len(prod.echo_id):
                 # A scene without a reference: its strongest echo is the target.
@@ -574,13 +579,13 @@ def _rows(job: Job, s: Settings, got: dict[str, Any], sequence: Any, level: Any,
                        "flags": ";".join(prod.flags["echo_flags"][j])}
                 for name in ("drift_sigma_mps", "drift_pinned_mps", "slope_ratio", "peak_contrast",
                              "far_power_over_noise", "edge_power_over_noise", "tau_c_fit_s", "range_m",
-                             "blanked_fraction"):
+                             "blanked_fraction", *extras):
                     row[name] = num(name)
                 out.append(row)
             if mine is None:
-                out.append({**base, **blank, "echo_id": "", "facet_echo": True, "detected": False,
-                            "formed": False, "echo_class": "", "flags": ""})
-    return [{name: r[name] for name in ROW_FIELDS} for r in out]
+                out.append({**base, **blank, **{n: math.nan for n in extras}, "echo_id": "", "facet_echo": True,
+                            "detected": False, "formed": False, "echo_class": "", "flags": ""})
+    return [{name: r[name] for name in (*ROW_FIELDS, *extras)} for r in out]
 
 
 def _noisy(sequence: Any, got: dict[str, Any], records: list[Any], level: float, seed: int) -> Any:
@@ -622,6 +627,12 @@ def run_job(job: Job, s: Settings, cache: Mapping[str, Any]) -> list[dict[str, A
                 "seed": _seed(s, "halo", job.halo, job.halo_ratio, job.seed)}}
             run = _straight(dataclasses.replace(cached["setup"], facet=facet))
             got = {**cached, "echoes": run["echoes"], "base": run["base"]}
+    return _receive_rows(job, s, got)
+
+
+def _receive_rows(job: Job, s: Settings, got: dict[str, Any], *, tier: Mapping[str, Any] | None = None,
+                  extras: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+    """The rows of a job from its L1 run ``got``: L2 at the job's fading and every level, then the tier."""
     setup = got["setup"]
     oscillator = "goal" if job.block == "oscillator" else "threshold"
     sigma = s.oscillator_second if job.block == "oscillator" else s.oscillator_main
@@ -637,12 +648,12 @@ def run_job(job: Job, s: Settings, cache: Mapping[str, Any]) -> list[dict[str, A
             got["echoes"], got["sweep"], setup.t_s, np.random.default_rng(_seed(s, job.job_id, "stated")))
         for level in stated:
             seq = _noisy(got["base"], got, records, float(level), _seed(s, job.job_id, level))
-            rows += _rows(job, s, got, seq, float(level), oscillator, priors, math.nan)
+            rows += _rows(job, s, got, seq, float(level), oscillator, priors, math.nan, tier=tier, extras=extras)
     if "link" in levels:
         records = _instrument(sigma, thermal=True, tau_c_s=job.tau_c_s).receive_sequence(
             got["echoes"], got["sweep"], setup.t_s, np.random.default_rng(_seed(s, job.job_id, "stated")))
         seq = dataclasses.replace(got["base"], records=records)
-        rows += _rows(job, s, got, seq, "link", oscillator, priors, math.nan)
+        rows += _rows(job, s, got, seq, "link", oscillator, priors, math.nan, tier=tier, extras=extras)
     return rows
 
 

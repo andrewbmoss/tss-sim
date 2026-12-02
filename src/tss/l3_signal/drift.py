@@ -86,6 +86,13 @@ contract's names.  One receive channel (channel 0).  Steps:
     ``"joint_fading"``, not ``"joint"``, whose sigma is far too small under
     fading (decision (t) as amended by Andrew, 2026-11-27).
 
+**Rough-patch flag** (``rough_patch``, a :class:`RoughPatchRule`, off by default; WP5 P4 B1, decision D4,
+2026-12-01).  With a rule the tier adds the products ``rough_far_fraction`` and ``rough_edge_fraction``
+(:func:`rough_patch_measures`: the shares of the peak's power found away from it and at the window's ends, with
+the noise taken out, so independent of the SNR) and flags a drift that formed ``ROUGH_PATCH_SUSPECT`` when either
+passes its threshold.  It is a flag, not a rejection: the echo, its class, its drift and its availability are
+as without it.  Section 24 of ``docs/drift-tier.md`` gives the thresholds' calibration.
+
 THE EFFECTIVE SPEED ON AN ORBIT
 -------------------------------
 Near overflight the phase path's second derivative is ``v^2 / P'_flat`` with
@@ -147,8 +154,9 @@ from tss.l3_signal.novel.route_one_joint import (
 from tss.platform.orbits import RE
 from tss.registry import register
 
-__all__ = ["OnboardPrior", "DriftProcessing", "effective_speed_ratio", "beat_walk_hz",
-           "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
+__all__ = ["OnboardPrior", "DriftProcessing", "RoughPatchRule", "ROUGH_PATCH_RULE", "rough_patch_measures",
+           "effective_speed_ratio",
+           "beat_walk_hz", "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
 
 #: ``f_N^2 / N_e``, Hz^2 m^3.
 _FN2_PER_NE = 80.6163
@@ -167,6 +175,54 @@ GATES = ("follow", "fixed")
 #: index of about 0.2); the scenes with the facet where the wave propagates well
 #: have 1 to 2.5.
 _CURVATURE_MAX = 5.0
+
+
+def rough_patch_measures(*, far_power_over_noise: float, peak_contrast: float,
+                         field_var: float) -> tuple[float, float]:
+    """The two shares of the peak that a rough patch leaves away from it, with the noise taken out.
+
+    ``far``: the power more than 1.5 fitted widths from the peak, less the noise, over the peak's power.
+    ``edge``: the larger end of the window (route one's contrast is the peak over it), less the noise, over the
+    peak's power.  Both are shares of the peak, so they do not depend on the SNR, and either is NaN when its
+    inputs are.  ``field_var`` is the noise variance of the per-sweep values in units of the peak's power, which
+    is ``1`` over the echo's SNR per sweep.
+    """
+    far = (float(far_power_over_noise) - 1.0) * float(field_var)
+    edge = 1.0 / float(peak_contrast) - float(field_var) if float(peak_contrast) > 0.0 else math.nan
+    return (far if math.isfinite(far) else math.nan), (edge if math.isfinite(edge) else math.nan)
+
+
+@dataclass(frozen=True)
+class RoughPatchRule:
+    """When a formed drift is flagged ``ROUGH_PATCH_SUSPECT`` (decision D4, 2026-12-01; a flag, not a rejection).
+
+    The echo is suspect when more than ``far_max`` of its peak's power is found away from the peak, or when the
+    window's end holds more than ``edge_max`` of it (:func:`rough_patch_measures`).  A measure that is NaN does
+    not count.  Thresholds are set on one set of seeds and reported on another (``docs/drift-tier.md``
+    section 24).  ``record_only`` records the measures and flags nothing.
+    """
+
+    far_max: float
+    edge_max: float
+
+    def __post_init__(self) -> None:
+        for name in ("far_max", "edge_max"):
+            v = getattr(self, name)
+            if not (v >= 0.0):  # also refuses NaN
+                raise ValueError(f"RoughPatchRule threshold {name} must be a number of at least 0, got {v!r}")
+
+    @classmethod
+    def record_only(cls) -> RoughPatchRule:
+        return cls(far_max=math.inf, edge_max=math.inf)
+
+    def suspect(self, far: float, edge: float) -> bool:
+        return bool((math.isfinite(far) and far > self.far_max) or (math.isfinite(edge) and edge > self.edge_max))
+
+
+#: The thresholds set on the calibration seeds of ``data/reference/wp5_halo_fading`` (``tss study wp5_halo_fading``,
+#: ``--strict`` at cf0c6a7): the shares of the peak's power that 2.5 % each of the true reflector's formed drifts
+#: exceed, over every fading time and level of its first 50 seeds (``docs/drift-tier.md`` section 24).
+ROUGH_PATCH_RULE = RoughPatchRule(far_max=0.0383, edge_max=0.0276)
 
 
 @dataclass(frozen=True)
@@ -456,7 +512,9 @@ class DriftProcessing:
         estimator: str = "pinned",
         ambiguity_margin: float | None = None,
         gate: str = "follow",
+        rough_patch: RoughPatchRule | None = None,
     ) -> None:
+        self.rough_patch = rough_patch
         if gate not in GATES:
             raise ValueError(f"gate must be one of {GATES}")
         self.gate = gate
@@ -800,6 +858,7 @@ class DriftProcessing:
         # The per-sweep value sums the gated samples; then the unit-peak scaling.
         field_var = (n - i0) * sample_var / peak_power if peak_power > 0.0 else math.nan
         far_power = edge_power = math.nan
+        field_var_first = field_var  # the first pass's noise, which the rough-patch measures are normalised by
         if math.isfinite(field_var) and field_var > 0.0:
             span = float(times[-1] - times[0])
             edge = np.abs(times - 0.5 * (times[0] + times[-1])) >= (0.5 - _EDGE_SHARE) * span
@@ -852,4 +911,10 @@ class DriftProcessing:
             "flags": echo_flags,
         }
         row.update(joint)
+        if self.rough_patch is not None:
+            far, edge = rough_patch_measures(far_power_over_noise=far_power, peak_contrast=est.peak_contrast,
+                                             field_var=field_var_first)
+            row["rough_far_fraction"], row["rough_edge_fraction"] = far, edge
+            if math.isfinite(float(row["drift_mps"])) and self.rough_patch.suspect(far, edge):
+                echo_flags.append("ROUGH_PATCH_SUSPECT")
         return row

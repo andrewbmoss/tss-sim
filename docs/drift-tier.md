@@ -848,8 +848,9 @@ Telling the two apart is open; nothing is changed in the estimator.
 ### Not done
 
 Orbit scenes with the halo (the code runs; only checked for amplitude); a
-cross-track extent; scatterers with a narrow scattering angle; the halo
-together with the facet's specular fading.
+cross-track extent; scatterers with a narrow scattering angle.  The halo
+together with the facet's specular fading, and a halo that rises and falls with the
+pass, were run in WP5 P4 step B1 (section 24).
 
 ## 15. Poole's velocity as the comparator (TV Section 8.21, item 10)
 
@@ -1449,3 +1450,68 @@ and the ratio scatters (0.78 to 0.98 across estimators, 5 MHz `joint` the lowest
 20 draws do not resolve a difference of that size.  Three scenes and one tilt are a
 spot check, not a map: the ratio is not claimed for other frequencies, depths or
 tilts, and the table is not rescaled by it.
+
+## 24. The rough patch, the halo with fading, and the ROUGH_PATCH_SUSPECT flag (WP5 P4 step B1, 2026-12-02)
+
+Decision D4 (Andrew, 1 December 2026): a **flag, not a rejection**, so availability and the M3 numbers do not
+change.  Study `wp5_halo_fading` (module `src/tss/studies/wp5_halo_fading.py`, tests
+`tests/unit/test_wp5_halo_fading.py`, `test_l3_drift_rough_patch.py`, `test_l1_facet_halo.py`), figure
+`tss figure c3_roughpatch`.
+
+**What was added**, all off by default and tested against the M3 set (one `wp5_route_one_follow` job rerun through
+the refactored receive step reproduces its rows to 1e-6):
+
+* `l1/facet` halo option `follow: true`: every scatterer's amplitude is scaled by the facet's field now over its
+  field at overflight, so the halo's power rises and falls with the pass (section 14, "not done").  The M3 halo
+  (constant power) is the default.
+* `DriftProcessing(rough_patch=RoughPatchRule(far_max, edge_max))`: two products, `rough_far_fraction` and
+  `rough_edge_fraction`, and the flag `ROUGH_PATCH_SUSPECT` on a formed drift.  The measures are the two that
+  section 16 and `wp5_route_one` record for every echo, put in a form that does not depend on the SNR: the share of
+  the peak's power found more than 1.5 fitted widths from the peak (`(far_power_over_noise - 1) * field_var`), and
+  the share found at the larger window end (`1 / peak_contrast - field_var`), noise taken out.  A clean facet reads
+  0.01 to 0.02 of the peak at both SNRs, a K = 10 halo about 0.09, K = 3 about 0.25 and a patch alone about 0.6.
+* The facet's own fading with the halo: the halo's scatterers are separate rows that L2 leaves alone, so fading only
+  needed the study to run the halo block at a fading time.
+
+**Cost.**  A halo draw costs about 110 s of L2 per fading time and level (201 echoes summed in every sweep) against
+4 s of L1 and 1 to 3 s of tier.  The first layout (four fading times, 100 seeds per case) came to about 250
+CPU-hours; the run is the true reflector at 100 seeds and four fading times and each halo case at 50 seeds with fading
+none and 0.5 s.  Both SNRs: 10 dB per sweep and the link budget's (30 dB at this scene).
+
+**Reference run** `data/reference/wp5_halo_fading`: `--strict` at cf0c6a7 from a clean worktree (the manifest does not
+record the flag), 14 processes, 400 jobs, 0 failed, 7 h 47 min.  The thresholds are set on the true reflector's first
+50 seeds, pooled over every fading time and level, as the quantile that lets 2.5 % of the drifts through at each
+measure: **0.0383** of the peak away from the peak and **0.0276** at the window ends (`drift.ROUGH_PATCH_RULE`;
+a test reproduces them and the table from the echo rows).  Every halo case is held out, since the rule never saw
+one, and so are the true reflector's other 50 seeds.  Joint fading estimator (the flag does not depend on the
+estimator).  Drifts formed, held out, pooled over fading and level:
+
+| Case | Drifts formed | Flagged | More than 50 m/s wrong | Wrong and not flagged | Share of the wrong ones flagged |
+|---|---|---|---|---|---|
+| True reflector | 215 | 2 % | 0 % | 0 % | - |
+| Constant halo, K = 10 | 162 | 73 % | 25 % | 6.8 % | 73 % |
+| Constant halo, K = 3 | 149 | 93 % | 29 % | 3.4 % | 88 % |
+| Patch alone, K = 0 | 54 | 100 % | 63 % | 0 % | 100 % |
+| **Halo that follows the pass**, K = 10 | 140 | 4 % | 0 % | 0 % | - |
+| Follows, K = 3 | 128 | 9 % | 1 % | 0.8 % | 0 % |
+| Follows, patch alone, K = 0 | 59 | 15 % | 8 % | 6.8 % | 20 % |
+
+* **The flag catches what does harm.**  Of the constant-halo drifts that are more than 50 m/s wrong, 86 % carry
+  the flag (73, 88 and 100 % at K = 10, 3 and 0); 4.4 % of all constant-halo drifts are wrong and unflagged.
+  The false-flag rate on true reflectors is 2 % (4 of 215), 0 to 17 % by case (the 17 % is 3 of 18 drifts at 10 dB
+  with no fading; at the link SNR it is 0).
+* **A halo that follows the pass passes the flag, and also does little harm.**  Its flag share is 4 to 15 %.
+  The error is small with a facet there (RMS 7.2 m/s for K = 10 and 3 pooled, against 6.2 for the true reflector,
+  and 54 m/s for the constant halo), because a halo whose power follows the facet's adds to the lobe it sits in.  The
+  patch alone with the facet's power (K = 0 follows) is the exception: RMS 25 m/s, 8 % over 50 m/s, and
+  only 20 % of those carry the flag.  This is the case the flag cannot see; it is what a rough reflector with the
+  facet's directivity would look like.
+* **Fading at 0.5 s does not change the picture**: a halo case's flag share moves by up to 15 points either way
+  (K = 10: 66 to 59 % at 10 dB, 88 to 74 % at the link SNR), and the true reflector's stays at 0 to 2 %.
+* The rule is two thresholds set by hand on two measures; the choice of 2.5 % each is Andrew's to move.  A
+  looser rule (5 % through at each measure) flags fewer halos and fewer reflectors; the table above can be
+  recomputed for any threshold from `wp5_halo_fading_echoes.csv.gz` without simulating.
+
+**Limits.**  One scene (5 MHz plasma facet, 2 km, 25 m/s, halo of 2 facet lengths, straight track); the true
+reflector's false-flag rate is from 215 formed drifts; fading times 0.1 and 1.0 s only for the true reflector; no
+orbit, no halo length of 4, no phase-wander fading.  The M3 set is unchanged.
