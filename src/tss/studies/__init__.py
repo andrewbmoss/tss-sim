@@ -872,6 +872,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_campaign,
     wp6_coverage,
     wp6_f0,
+    wp6_mc,
     wp6_sigma_calibration,
     wp6_uncertainty,
     wp9_bench,
