@@ -161,7 +161,8 @@ from tss.l3_signal.novel.sheet_branch import SheetBranch, accepts, estimate_shee
 from tss.platform.orbits import RE
 from tss.registry import register
 
-__all__ = ["OnboardPrior", "DriftProcessing", "RoughPatchRule", "rough_patch_measures", "effective_speed_ratio",
+__all__ = ["OnboardPrior", "DriftProcessing", "RoughPatchRule", "ROUGH_PATCH_RULE", "rough_patch_measures",
+           "effective_speed_ratio",
            "beat_walk_hz", "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
 
 #: ``f_N^2 / N_e``, Hz^2 m^3.
@@ -223,6 +224,12 @@ class RoughPatchRule:
 
     def suspect(self, far: float, edge: float) -> bool:
         return bool((math.isfinite(far) and far > self.far_max) or (math.isfinite(edge) and edge > self.edge_max))
+
+
+#: The thresholds set on the calibration seeds of ``data/reference/wp5_halo_fading`` (``tss study wp5_halo_fading``,
+#: ``--strict`` at cf0c6a7): the shares of the peak's power that 2.5 % each of the true reflector's formed drifts
+#: exceed, over every fading time and level of its first 50 seeds (``docs/drift-tier.md`` section 24).
+ROUGH_PATCH_RULE = RoughPatchRule(far_max=0.0383, edge_max=0.0276)
 
 
 @dataclass(frozen=True)

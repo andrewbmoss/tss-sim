@@ -1,0 +1,26 @@
+{
+  "study": "wp5_halo_fading",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading",
+  "manifest": "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading\\wp5_halo_fading_echoes.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading\\flag_table.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading\\wp5_halo_fading_summary.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading\\wp5_halo_fading.json",
+    "C:\\Users\\Andrew\\PhD\\wt-b1\\results\\wp5_halo_fading\\summary.md"
+  ],
+  "metrics": {
+    "rows": 5433,
+    "jobs_failed": 0,
+    "seeds": 100,
+    "far_max": 0.03827566299570843,
+    "edge_max": 0.02760615840712871
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
