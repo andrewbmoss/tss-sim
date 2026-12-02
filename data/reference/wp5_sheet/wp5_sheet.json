@@ -1,0 +1,190 @@
+{
+  "settings": {
+    "seed": 20261203,
+    "seeds": 16,
+    "processes": 9,
+    "blocks": [
+      "grid",
+      "false_accept",
+      "robust",
+      "plasma"
+    ],
+    "dips_deg": [
+      0.0,
+      10.0,
+      30.0
+    ],
+    "headings_deg": [
+      0.0,
+      2.0,
+      5.0,
+      10.0,
+      15.0,
+      45.0,
+      90.0
+    ],
+    "phis_deg": [
+      -5.0,
+      0.0,
+      2.0,
+      5.0,
+      10.0,
+      30.0,
+      50.0
+    ],
+    "halo_draws": 10,
+    "halo_cases": [
+      "K10",
+      "K3",
+      "K0"
+    ],
+    "accept_headings_deg": [
+      0.0,
+      2.0,
+      5.0,
+      15.0,
+      45.0,
+      90.0
+    ],
+    "levels": [
+      "none",
+      "link"
+    ],
+    "robust_scenes": [
+      [
+        10.0,
+        0.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0,
+        5.0
+      ],
+      [
+        10.0,
+        0.0,
+        10.0
+      ],
+      [
+        10.0,
+        5.0,
+        0.0
+      ],
+      [
+        10.0,
+        5.0,
+        5.0
+      ],
+      [
+        10.0,
+        5.0,
+        10.0
+      ],
+      [
+        10.0,
+        15.0,
+        0.0
+      ],
+      [
+        10.0,
+        15.0,
+        5.0
+      ],
+      [
+        10.0,
+        15.0,
+        10.0
+      ],
+      [
+        0.0,
+        0.0,
+        5.0
+      ],
+      [
+        30.0,
+        0.0,
+        5.0
+      ]
+    ],
+    "robust_levels": [
+      10.0,
+      15.0,
+      20.0,
+      "link"
+    ],
+    "fading": [
+      null,
+      0.1,
+      0.5,
+      1.0
+    ],
+    "igrf_heading_err_deg": [
+      -2.0,
+      -1.0,
+      -0.5,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "igrf_dip_err_deg": [
+      -2.0,
+      -1.0,
+      1.0,
+      2.0
+    ],
+    "oscillator_main": 5.8e-08
+  },
+  "metrics": {
+    "rows": 14482,
+    "jobs_failed": 0,
+    "seeds": 16,
+    "grid_accepted": 93,
+    "grid_given_max_abs_err_mps": 13.218426691574852,
+    "orbit_share_phi5_goal": 0.11444444444444445,
+    "orbit_share_phi5_threshold": 0.2688888888888889,
+    "orbit_share_phi10_goal": 0.011111111111111112,
+    "orbit_share_phi10_threshold": 0.07611111111111112
+  },
+  "failed": [],
+  "orbit": [
+    {
+      "phi_deg": 5.0,
+      "limit": "goal",
+      "fraction": 0.11444444444444445,
+      "model": "IGRF via ppigrf",
+      "points": 1800,
+      "heading_median_deg": 15.465228055840754,
+      "heading_p90_deg": 55.922183700302966
+    },
+    {
+      "phi_deg": 5.0,
+      "limit": "threshold",
+      "fraction": 0.2688888888888889,
+      "model": "IGRF via ppigrf",
+      "points": 1800,
+      "heading_median_deg": 15.465228055840754,
+      "heading_p90_deg": 55.922183700302966
+    },
+    {
+      "phi_deg": 10.0,
+      "limit": "goal",
+      "fraction": 0.011111111111111112,
+      "model": "IGRF via ppigrf",
+      "points": 1800,
+      "heading_median_deg": 15.465228055840754,
+      "heading_p90_deg": 55.922183700302966
+    },
+    {
+      "phi_deg": 10.0,
+      "limit": "threshold",
+      "fraction": 0.07611111111111112,
+      "model": "IGRF via ppigrf",
+      "points": 1800,
+      "heading_median_deg": 15.465228055840754,
+      "heading_p90_deg": 55.922183700302966
+    }
+  ],
+  "jobs": 367,
+  "wall_s_this_run": 6579.653834104538
+}

@@ -1,0 +1,31 @@
+{
+  "study": "wp5_sheet",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet",
+  "manifest": "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\wp5_sheet_rows.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\false_accept.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\robust.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\window.csv",
+    "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\wp5_sheet.json",
+    "C:\\Users\\Andrew\\PhD\\wt-b3\\results\\wp5_sheet\\summary.md"
+  ],
+  "metrics": {
+    "rows": 14482,
+    "jobs_failed": 0,
+    "seeds": 16,
+    "grid_accepted": 93,
+    "grid_given_max_abs_err_mps": 13.218426691574852,
+    "orbit_share_phi5_goal": 0.11444444444444445,
+    "orbit_share_phi5_threshold": 0.2688888888888889,
+    "orbit_share_phi10_goal": 0.011111111111111112,
+    "orbit_share_phi10_threshold": 0.07611111111111112
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
