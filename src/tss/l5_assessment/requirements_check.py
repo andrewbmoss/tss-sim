@@ -171,6 +171,7 @@ __all__ = [
     "NOT_SCORED_HERE",
     "CARRY_IN_ERRORS",
     "ABSENT_REASON",
+    "NON_L2_ABSENT",
     "L2_EVIDENCE_METRICS",
     "achieved_from_metrics",
     "check_requirements",

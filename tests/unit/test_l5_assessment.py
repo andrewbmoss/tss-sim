@@ -245,11 +245,13 @@ def test_every_mapped_metric_name_is_produced_by_compute_metrics():
     for ever and nobody would find out why.
     """
     metrics = compute_metrics(_retrieved(), _truth(), _ionogram(), platform=_platform())
-    from tss.l5_assessment.requirements_check import L2_EVIDENCE_METRICS
+    from tss.l5_assessment.requirements_check import L2_EVIDENCE_METRICS, NON_L2_ABSENT
 
     # The L2 evidence arrives through ``extra``; test_leakage_scoring checks
-    # that the L2 baseline produces every one of them.
-    missing = sorted(set(METRIC_FOR_REQUIREMENT.values()) - set(metrics) - set(L2_EVIDENCE_METRICS))
+    # that the L2 baseline produces every one of them.  The SCI-18 coverage needs
+    # a profile with a total sigma, which this one has not; test_l5_sigma_coverage
+    # checks that it is produced when there is one.
+    missing = sorted(set(METRIC_FOR_REQUIREMENT.values()) - set(metrics) - set(L2_EVIDENCE_METRICS) - set(NON_L2_ABSENT))
     assert not missing, f"mapped but never produced: {missing}"
 
 
