@@ -350,12 +350,12 @@ def sigma_coverage_metrics(retrieved: DensityProfile, truth: IonosphereState) ->
         out["height_coverage_1sigma"] = float(np.mean(np.abs(err[use]) <= total[use]))
         z = np.abs(err[use]) / total[use]
         out["height_zscore_abs_median"] = float(np.median(z))
-    if retrieved.alt_sigma_m is not None:
+    if getattr(retrieved, "alt_sigma_m", None) is not None:
         rnd = np.asarray(retrieved.alt_sigma_m, dtype=float)
         use_r = ok & np.isfinite(rnd) & (rnd > 0.0) if rnd.shape == alt_r.shape else np.zeros(alt_r.shape, dtype=bool)
         if np.any(use_r):
             out["height_coverage_1sigma_random"] = float(np.mean(np.abs(err[use_r]) <= rnd[use_r]))
-    if retrieved.ne_sigma is not None:
+    if getattr(retrieved, "ne_sigma", None) is not None:
         ne_s = np.asarray(retrieved.ne_sigma, dtype=float)
         alt_t, ne_t = _topside_segment(truth)
         if ne_s.shape == alt_r.shape and alt_t.size >= 2:

@@ -114,3 +114,13 @@ def test_the_band_is_the_one_proposed_for_g1():
 
     req = load_requirements()["SCI-18"]
     assert req.sense == "range" and list(req.threshold) == [0.60, 0.76]
+
+
+def test_a_profile_cut_to_a_span_with_the_full_flags_is_left_alone():
+    """isis1_retrieval scores a copy of the profile cut to the measured heights, with the flags of the whole."""
+    from types import SimpleNamespace
+
+    p = _profile(np.array([10.0, 20.0, 30.0, 40.0]), np.full(4, 50.0))
+    cut = SimpleNamespace(alt_m=p.alt_m[:3], ne=p.ne[:3], flags=p.flags)
+    m = profile_metrics(cut, _truth())
+    assert m.get("height_coverage_1sigma") is None
