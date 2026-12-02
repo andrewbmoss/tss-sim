@@ -80,7 +80,7 @@ CHAPMAN_SEEDS = (1, 2, 3, 4, 5)
 """The noise seeds of ``wp4_campaign`` (``DEFAULT_SEEDS``)."""
 ISIS_SAMPLE = 400
 ISIS_SAMPLE_SEED = 20261105
-"""The development sample of WP4 Phase 6: ``default_rng(20261105).choice(n, 400)``."""
+"""The development sample of WP4 Phase 6: a seeded draw of 400 record indices (``numpy.random.default_rng`` with this seed)."""
 ISIS_NOISE_SEED_OFFSET = 1
 """The noise seed of an ISIS-1 record is its index plus this, as in ``isis1_retrieval``."""
 
