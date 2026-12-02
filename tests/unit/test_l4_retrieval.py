@@ -27,7 +27,6 @@ from tss.interfaces import DensityProfile, Ionogram, PlatformState
 from tss.l4_retrieval import (
     LaminationRetrieval,
     depletion,
-    error_budget,
     lamina_thicknesses_m,
     lamination_matrix,
     trace_points,
@@ -266,14 +265,6 @@ def test_magnetoionic_lamination_is_no_longer_a_stub():
     ).invert(_ionogram(*_exponential_case(10)[:2]), _platform())
     assert profile.flags["magnetoionic"] is True
     assert profile.flags["field_model"]["model"] == "centred dipole"
-
-
-def test_the_bias_budget_is_still_a_stub_naming_wp6():
-    """The variances are in (WP6 Phase 1a, tests/unit/test_error_budget.py); the
-    bias table waits for Phase 1b, and until it lands no ``bias_budget_m`` flag
-    is written."""
-    with pytest.raises(NotImplementedError, match="WP6"):
-        error_budget.bias_budget_m(None, None)
 
 
 def test_the_retrieval_leaves_the_sigmas_empty_until_uncertainty_is_composed():

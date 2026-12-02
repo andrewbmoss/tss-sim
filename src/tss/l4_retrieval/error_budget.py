@@ -5,7 +5,7 @@ Status: partial
 Requirements: INS-02, INS-05, INS-09, SCI-18
 
 Propagated uncertainty through the lamination inversion.  The random part is
-implemented (WP6 Phase 1a); the bias table is not (Phase 1b).
+implemented (WP6 Phase 1a), and so is the bias budget (Phase 1b), kept apart from it.
 
 What this delivers
 ------------------
@@ -19,8 +19,9 @@ off by default, so no M2 number moves.
 
 The interface is ``Plans/WP5P6_WP6_interface.md`` items I1 to I3 and I6 to I8.
 :func:`height_at_plasma_frequency_m` is I6, :func:`covariance_terms` is I7 and
-the ``flags["geometry"]`` tags are I8.  The bias terms, ``alt_sigma_total_m``
-(I2b) and the common-mode list (I5) wait for Phase 1b.
+the ``flags["geometry"]`` tags are I8.  :func:`bias_budget_m` gives the terms (I4),
+``with_uncertainty(bias=True)`` the total sigma ``alt_sigma_total_m`` (I2b) and the
+common-mode list (I5).
 
 What goes in, and what does not
 -------------------------------
@@ -56,7 +57,8 @@ Not in the covariance, by design:
   starting value of the ``lowest_trace`` fallback, an uncorrected Doppler and a
   mislabelled trace are biases, not variances.  They go in ``bias_budget_m`` and
   are kept apart, because a bias added to a variance in quadrature understates
-  it when small and swamps the random part when large (Phase 1b).
+  it when small and swamps the random part when large.  Only ``alt_sigma_total_m``,
+  which SCI-18 scores, adds them, term by term.
 
 Why the covariance is dense
 ---------------------------
@@ -100,7 +102,8 @@ from tss.l1_propagation.lamination import (
     lamina_thicknesses_magnetoionic_m,
     lamination_jacobian,
 )
-from tss.l4_retrieval.range_sigma import RangeCalibration
+from tss.l4_retrieval.bias_table import BiasTable
+from tss.l4_retrieval.range_sigma import RangeCalibration, quality_group
 
 __all__ = [
     "range_covariance_m2",
@@ -113,19 +116,21 @@ __all__ = [
     "height_covariance_at_plasma_frequencies_m",
     "bias_budget_m",
     "with_uncertainty",
+    "BIAS_TERMS",
 ]
 
 F0_SIGMA_RULES: tuple[str, ...] = ("half_step", "uniform")
 """The starting-value sigma rules: half a step (the tracker's bound, taken as one
 sigma, conservative) or a step over root twelve (uniform over that bound)."""
 
-_BIAS_MESSAGE = (
-    "WP6 Phase 1b: the bias table is not implemented.  The variances are in "
-    "(with_uncertainty); the biases (leading edge, dispersion smear, lamina law, "
-    "starting value, uncorrected Doppler, mislabelling) are carried separately and "
-    "come next.  See the module docstring of tss.l4_retrieval.error_budget and "
-    "docs/work-packages.md row WP6."
+BIAS_TERMS: tuple[str, ...] = (
+    "leading_edge", "dispersion_smear", "mislabelling", "trace_quality", "lamina_law", "starting_value",
+    "uncorrected_doppler",
 )
+"""The terms of the bias budget (:func:`bias_budget_m`), each a height shift of every profile point."""
+BIAS_COMMON_MODE: tuple[str, ...] = ("leading_edge", "dispersion_smear", "lamina_law")
+"""The terms WP6 expects to be the same on two passes of one ground track (interface item I5)."""
+_MISLABEL_GROUPS = ("low_confidence", "blended")
 
 
 # -- the inputs ----------------------------------------------------------------------
@@ -441,7 +446,7 @@ N_QUADRATURE = 24
 
 
 def _f0_quadrature(lin: _Linearisation, half_width_hz: float,
-                   sigma_hz: float | None = None) -> tuple[np.ndarray, float, np.ndarray, list[float]]:
+                   sigma_hz: float | None = None, center_hz: float | None = None) -> tuple[np.ndarray, float, np.ndarray, list[float]]:
     """The starting-value term by quadrature over a uniform interval about ``f0``.
 
     The true plasma frequency at the spacecraft lies in the step below the first
@@ -461,17 +466,18 @@ def _f0_quadrature(lin: _Linearisation, half_width_hz: float,
     """
     top = float(lin.f[0]) * (1.0 - 1.0e-9)
     floor = 0.05 * lin.f0
+    c = lin.f0 if center_hz is None else float(center_hz)
     if sigma_hz is None:
-        lo = max(lin.f0 - float(half_width_hz), floor)
-        hi = min(lin.f0 + float(half_width_hz), top)
+        lo = max(c - float(half_width_hz), floor)
+        hi = min(c + float(half_width_hz), top)
         x, w = np.polynomial.legendre.leggauss(N_QUADRATURE)
         wts = 0.5 * w
     else:
-        lo = max(lin.f0 - 6.0 * float(sigma_hz), floor)
-        hi = min(lin.f0 + 6.0 * float(sigma_hz), top)
+        lo = max(c - 6.0 * float(sigma_hz), floor)
+        hi = min(c + 6.0 * float(sigma_hz), top)
         x, w = np.polynomial.legendre.leggauss(8 * N_QUADRATURE // 3)
         nodes_ = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
-        wts = w * np.exp(-0.5 * ((nodes_ - lin.f0) / float(sigma_hz)) ** 2)
+        wts = w * np.exp(-0.5 * ((nodes_ - c) / float(sigma_hz)) ** 2)
         wts = wts / np.sum(wts)
     nodes = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
     z = np.array([lin.heights(float(f)) for f in nodes])
@@ -645,22 +651,113 @@ def height_at_plasma_frequency_m(profile: DensityProfile, f_hz: Any) -> tuple[An
 # -- composing -----------------------------------------------------------------------
 
 
+def _start_interval(lin: _Linearisation, ionogram: Ionogram, source: str) -> tuple[float, float]:
+    """Centre and half width of the interval the true starting plasma frequency lies in, Hz.
+
+    A start the tracker found from the trace floor or a resonance (``onboard``) is half a
+    step below the first sounding, so the truth lies within half a step of it.  The
+    ``lowest_trace`` fallback is the first sounding itself, and the truth lies in the
+    step below it.  An in-situ or truth start has no interval (half width 0).
+    """
+    if source in ("in_situ", "truth"):
+        return lin.f0, 0.0
+    half = starting_value_sigma_hz(ionogram, lin.f0, source, rule="half_step")
+    if source == "lowest_trace":
+        return lin.f0 - half, half
+    return lin.f0, half
+
+
+def resolve_bias_table(table: Any) -> BiasTable:
+    """A bias table, a path to one, ``"default"`` or ``None`` (the packaged table if it exists, else the defaults)."""
+    from tss.l4_retrieval.bias_table import default_bias_table_path, load_bias_table
+
+    if isinstance(table, BiasTable):
+        return table
+    if table is None or str(table) == "default":
+        p = default_bias_table_path()
+        return load_bias_table(p) if p.exists() else BiasTable()
+    return load_bias_table(table)
+
+
 def bias_budget_m(
     ionogram: Ionogram,
     profile: DensityProfile,
-) -> dict[str, float]:
-    """The non-random part of the height error, term by term.  Not implemented.
+    platform: PlatformState | None = None,
+    *,
+    l4: Any = None,
+    calibration: Any = None,
+    bias_table: Any = None,
+    k_f_hz_per_s: float | None = None,
+    direction: int = 1,
+    jacobian_method: str = "auto",
+) -> dict[str, np.ndarray]:
+    """The systematic part of the height error, term by term: retrieved less true, metres (I4).
 
-    Phase 1b.  One entry per identified bias, in metres of height displacement,
-    kept apart from the variances on purpose.
+    One array per term of :data:`BIAS_TERMS`, each over the profile's points in its
+    order, zero at the spacecraft point.  The terms are kept apart from the covariance
+    because a bias added to a variance in quadrature understates it when small and
+    swamps the random part when large.
 
-    Raises
-    ------
-    NotImplementedError
-        Always.  WP6.
+    * ``leading_edge`` and ``dispersion_smear``: the median range residual of a clean
+      sample (the calibration's ``bias_by_group["clean"]``; the tracker reads short)
+      carried to heights by the same Jacobian as the range errors, and split by the
+      bias table's ``leading_edge_fraction``.
+    * ``mislabelling``: the difference of the residual of the low-confidence and blended
+      groups from the clean one, for the samples in those groups;
+      ``trace_quality``: the same for the spread, cusp, over-span and track-only groups.
+    * ``lamina_law``: the bias table's slope times the depth below the spacecraft.
+    * ``starting_value``: the height at the tracker's value less the mean height over the
+      interval the true value lies in (:func:`_start_interval`).
+    * ``uncorrected_doppler``: while ``Ionogram.residual_range_bias_m`` is ``None`` the
+      full first-order bias ``mu v f / K_f`` of the vertical closing speed, given a
+      sweep rate ``k_f_hz_per_s``; zero without one.
+
+    With no calibration the four range terms are zero (not evaluated); with no bias table
+    the packaged one is used, else a leading-edge fraction of one half and no lamina law.
     """
-    del ionogram, profile
-    raise NotImplementedError(_BIAS_MESSAGE)
+    lin = _Linearisation(profile, ionogram, platform, l4)
+    cal = resolve_calibration(calibration)
+    table = resolve_bias_table(bias_table)
+    n = lin.n
+    s_mat = np.tril(np.ones((n, n)))
+    jac_r = s_mat @ lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field, wrt=("range",),
+                                        method=jacobian_method)["range"]
+
+    def to_profile(range_bias: np.ndarray) -> np.ndarray:
+        return lin.embed_vector(jac_r @ range_bias)
+
+    zero = lin.embed_vector(np.zeros(n))
+    out: dict[str, np.ndarray] = {k: zero.copy() for k in BIAS_TERMS}
+    if cal is not None:
+        quality, _ = _trace_class_inputs(ionogram, lin.mode_index)
+        groups = [quality_group(q) for q in quality[lin.usable]]
+        b_clean = float(cal.bias_by_group.get("clean", 0.0))
+        b_group = np.array([cal.bias_by_group.get(g, b_clean) for g in groups])
+        delta = b_group - b_clean
+        mislabel = np.isin(groups, _MISLABEL_GROUPS)
+        phi = float(table.leading_edge_fraction)
+        out["leading_edge"] = to_profile(np.full(n, phi * b_clean))
+        out["dispersion_smear"] = to_profile(np.full(n, (1.0 - phi) * b_clean))
+        out["mislabelling"] = to_profile(np.where(mislabel, delta, 0.0))
+        out["trace_quality"] = to_profile(np.where(mislabel, 0.0, delta))
+    depth_lamina = lin.h_s - lin.heights(lin.f0)
+    out["lamina_law"] = float(table.lamina_law_per_depth) * lin.embed_vector(depth_lamina)
+    centre, half = _start_interval(lin, ionogram, lin.source)
+    if half > 0.0:
+        _, _, shift, _ = _f0_quadrature(lin, half, center_hz=centre)
+        out["starting_value"] = -lin.embed_vector(shift)
+    if (ionogram.residual_range_bias_m is None and k_f_hz_per_s and platform is not None
+            and platform.velocity_ned_mps is not None):
+        from tss.l1_propagation.doppler import (
+            apparent_range_bias_m,
+            closing_velocity_mps,
+            vertical_line_of_sight,
+        )
+
+        v = closing_velocity_mps(np.asarray(platform.velocity_ned_mps, dtype=float), vertical_line_of_sight())
+        out["uncorrected_doppler"] = to_profile(np.asarray(
+            apparent_range_bias_m(v, lin.f, float(k_f_hz_per_s), direction=int(direction)), dtype=float))
+    return out
 
 
 def with_uncertainty(
@@ -678,12 +775,22 @@ def with_uncertainty(
     calibration: Any = None,
     f0_method: str = "linear",
     f0_half_width_hz: float | None = None,
+    bias: bool = False,
+    bias_table: Any = None,
+    k_f_hz_per_s: float | None = None,
+    direction: int = 1,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
 
     ``calibration`` is a :class:`~tss.l4_retrieval.range_sigma.RangeCalibration`,
     a path to its table, ``"default"`` (``config/uncertainty/range_sigma.yaml``)
     or ``None`` (the tracker's own sigma, uncalibrated).
+
+    ``bias=True`` also computes the bias budget (:func:`bias_budget_m`): the mean of each term in
+    ``flags["bias_budget_m"]`` (I4), the terms by point in ``flags["bias_budget_levels_m"]``, the
+    terms expected common to two passes of one ground track in ``flags["bias_common_mode"]`` (I5),
+    and ``flags["alt_sigma_total_m"]`` (I2b), the random sigma and the terms added in quadrature, term
+    by term, which is what SCI-18 scores.  ``alt_sigma_m`` stays the random part.
 
     ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),
     ``"normal_quadrature"`` (a normal of that sigma, truncated at the first
@@ -750,4 +857,13 @@ def with_uncertainty(
         "spacecraft_alt_m": float(platform.alt_m),
         "height_reference": "the sphere L0's alt_m is measured from",
     }
+    if bias:
+        terms_b = bias_budget_m(ionogram, profile, platform, l4=l4, calibration=cal, bias_table=bias_table,
+                                k_f_hz_per_s=k_f_hz_per_s, direction=direction, jacobian_method=jacobian_method)
+        flags["bias_budget_m"] = {k: float(np.mean(v)) for k, v in terms_b.items()}
+        flags["bias_budget_levels_m"] = {k: v.tolist() for k, v in terms_b.items()}
+        flags["bias_common_mode"] = list(BIAS_COMMON_MODE)
+        flags["alt_sigma_total_m"] = np.sqrt(alt_sigma**2 + sum(v**2 for v in terms_b.values())).tolist()
+        if cal is None:
+            flags["uncertainty"]["range_bias"] = "not evaluated (no range calibration)"
     return replace(profile, ne_sigma=ne_sigma, alt_sigma_m=alt_sigma, alt_cov_m2=cov, flags=flags)
