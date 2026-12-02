@@ -310,3 +310,20 @@ def test_the_starting_sigma_rules():
 def test_bias_budget_is_still_phase_1b():
     with pytest.raises(NotImplementedError, match="WP6"):
         eb.bias_budget_m(None, None)
+
+
+def test_the_uncertainty_flags_carry_the_sigma_of_each_term():
+    """The per-term sigmas (profile order) are recorded so that a study can split
+    the budget without forming the Jacobian a second time."""
+    f, _, r, field = _magnetoionic_case(20)
+    ion = _ionogram(f, r, sigma=300.0, f_n=F0 * 0.99)
+    tier = LaminationRetrieval(magnetoionic=True, field=field)
+    prof = tier.invert(ion, _platform())
+    out = eb.with_uncertainty(prof, ion, _platform(), l4=tier)
+    terms = eb.covariance_terms(prof, ion, _platform(), l4=tier)
+    got = out.flags["uncertainty"]["sigma_terms_m"]
+    assert set(got) == {"range", "f0", "field"}
+    for name, c in terms.items():
+        np.testing.assert_allclose(got[name], np.sqrt(np.clip(np.diag(c), 0.0, None)), rtol=1e-12)
+    total = np.sqrt(np.asarray(got["range"]) ** 2 + np.asarray(got["f0"]) ** 2 + np.asarray(got["field"]) ** 2)
+    np.testing.assert_allclose(total, out.alt_sigma_m, rtol=1e-9)
