@@ -876,8 +876,11 @@ class DriftProcessing:
             # Declined as extended: is it the field-aligned sheet the field model predicts?
             height = float(self.sheet_branch.height_m) if self.sheet_branch.height_m is not None else p_group
             if accepts(self.sheet_branch, est.slope_ratio, height):
-                sheet = estimate_sheet_drift(self.sheet_branch, times, field_e, f_hz=f_eff, mu_sat=mu_sat,
-                                             height_m=height, v_s_mps=v_eff)
+                try:
+                    sheet = estimate_sheet_drift(self.sheet_branch, times, field_e, f_hz=f_eff, mu_sat=mu_sat,
+                                                 height_m=height, v_s_mps=v_eff)
+                except ValueError as exc:  # e.g. an empty Doppler history at a noisy draw: decline, say so
+                    echo_flags.append(f"SHEET_BRANCH_FAILED: {exc}")
         if self.gate == "follow" and est.separable:
             # Second pass: each sweep at its predicted beat (module docstring, step 3).
             r_p = self.earth_radius_m + alt_p if geometry == "orbit" and self.use_effective_speed else 1.0e12

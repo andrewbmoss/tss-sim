@@ -161,3 +161,18 @@ def test_the_angle_accuracy_needed_falls_as_the_track_leaves_the_meridian():
     assert far < near
     assert far == pytest.approx(50.0 / (7600.0 * math.sin(math.radians(15.0)) * math.cos(math.radians(5.0))
                                         * math.pi / 180.0), rel=0.15)
+
+
+def test_an_estimator_that_cannot_read_a_noisy_sheet_declines_it_with_a_flag(sheet_sequences, monkeypatch):
+    """Found in the B3 run: at some noise draws the Doppler history was empty and the tier raised.  A flag instead."""
+    from tss.l3_signal import drift
+
+    def fail(*args, **kwargs):
+        raise ValueError("zero-size array to reduction operation maximum which has no identity")
+
+    monkeypatch.setattr(drift, "estimate_sheet_drift", fail)
+    setup, seq = sheet_sequences["S_free_dip10_psi0_phi5"]
+    prod = _tier(setup, SheetBranch(dip_deg=10.0, heading_deg=0.0, phi_deg=5.0)).process_sequence(seq)
+    assert prod.products["echo_class"][0] == "extended"
+    assert not np.isfinite(float(prod.products["drift_mps"][0]))
+    assert any(f.startswith("SHEET_BRANCH_FAILED") for f in prod.flags["echo_flags"][0])
