@@ -61,3 +61,20 @@ def test_linear_and_monte_carlo_agree_on_an_exponential_case():
     # the same seed, the same draws
     again = wu.run_case((0, {"kind": "exponential", "theta_deg": 30.0}, opts))
     np.testing.assert_array_equal(again["mc"]["range"]["sigma_z_m"], res["mc"]["range"]["sigma_z_m"])
+
+
+@pytest.mark.slow
+def test_the_quadrature_closes_the_gap_the_derivative_leaves_for_a_wide_start():
+    """P1a: for a half-step sigma the linear sigma was a quarter above the Monte Carlo.  The quadrature,
+    which cuts the same normal off at the first sounding, agrees with it."""
+    opts = {**wu.DEFAULTS, "draws": 400, "range_sigma_m": [300.0], "f0_rules": ["half_step", "uniform"],
+            "mc_f0_rules": ["half_step", "uniform"], "workers": 1}
+    res = wu.run_case((0, {"kind": "exponential", "theta_deg": 30.0}, opts))
+    for rule in ("half_step", "uniform"):
+        lin = res["linear"][f"300|{rule}"]["f0"]
+        emp = res["mc"][f"f0|{rule}"]["sigma_z_m"]
+        quad = res["quad"][rule]
+        assert np.nanmedian(np.abs(quad / emp - 1.0)) < 0.06, rule
+        assert np.mean(np.abs(quad / emp - 1.0) <= 0.12) >= 0.9, rule
+        if rule == "half_step":
+            assert np.nanmedian(lin / emp) > 1.15, "the derivative is high here"
