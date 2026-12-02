@@ -327,3 +327,65 @@ def test_the_uncertainty_flags_carry_the_sigma_of_each_term():
         np.testing.assert_allclose(got[name], np.sqrt(np.clip(np.diag(c), 0.0, None)), rtol=1e-12)
     total = np.sqrt(np.asarray(got["range"]) ** 2 + np.asarray(got["f0"]) ** 2 + np.asarray(got["field"]) ** 2)
     np.testing.assert_allclose(total, out.alt_sigma_m, rtol=1e-9)
+
+
+# ---------------------------------------------------------------------------
+# The starting value by quadrature over its bounded interval (WP6 Phase 1b)
+# ---------------------------------------------------------------------------
+
+
+def _quadrature_case(n: int = 24):
+    f, _, r = _field_free_case(n)
+    ion = _ionogram(f, r, sigma=300.0, f_n=f[0] - 0.5 * (f[1] - f[0]))
+    tier = LaminationRetrieval()
+    prof = tier.invert(ion, _platform())
+    return f, r, ion, tier, prof
+
+
+def test_the_quadrature_matches_a_dense_monte_carlo_over_the_uniform_interval():
+    f, r, ion, tier, prof = _quadrature_case()
+    f0 = prof.flags["start_plasma_hz"]
+    half = 0.5 * (f[1] - f[0])
+    rng = np.random.default_rng(11)
+    draws = rng.uniform(f0 - half, min(f0 + half, f[0] * (1 - 1e-9)), 6000)
+    zs = np.array([ALT_S - np.cumsum(lamina_thicknesses_m(r, f, d)) for d in draws])
+    mc = np.std(zs, axis=0, ddof=1)
+    out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="uniform_quadrature", f0_rule="uniform")
+    got = np.asarray(out.flags["uncertainty"]["sigma_terms_m"]["f0"])[:-1][::-1]   # the soundings, lowest frequency first
+    assert np.max(np.abs(got / mc - 1.0)) < 0.03
+    assert out.flags["uncertainty"]["f0_method"] == "uniform_quadrature"
+
+
+def test_a_narrow_interval_gives_the_linear_sigma():
+    f, r, ion, tier, prof = _quadrature_case()
+    f0 = prof.flags["start_plasma_hz"]
+    width = 2.0e-4 * f0
+    lin = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_sigma_hz=width / np.sqrt(12.0))
+    quad = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="uniform_quadrature", f0_half_width_hz=0.5 * width)
+    a = np.asarray(lin.flags["uncertainty"]["sigma_terms_m"]["f0"])
+    b = np.asarray(quad.flags["uncertainty"]["sigma_terms_m"]["f0"])
+    np.testing.assert_allclose(b, a, rtol=2e-3)
+
+
+def test_the_interval_is_clipped_below_the_first_sounding():
+    f, r, ion, tier, prof = _quadrature_case()
+    f0 = prof.flags["start_plasma_hz"]
+    out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="uniform_quadrature",
+                              f0_half_width_hz=10.0 * (f[0] - f0))
+    u = out.flags["uncertainty"]
+    assert u["f0_interval_hz"][1] < f[0] and u["f0_interval_hz"][0] == pytest.approx(f0 - 10.0 * (f[0] - f0))
+    assert np.all(np.isfinite(out.alt_sigma_m))
+
+
+def test_the_quadrature_reports_the_shift_of_the_mean_height():
+    f, r, ion, tier, prof = _quadrature_case()
+    out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="uniform_quadrature")
+    shift = np.asarray(out.flags["uncertainty"]["f0_mean_shift_m"])
+    assert shift.shape == out.alt_m.shape and np.all(np.isfinite(shift))
+    assert shift[-1] == 0.0, "the spacecraft point does not move"
+
+
+def test_an_unknown_f0_method_is_refused():
+    f, r, ion, tier, prof = _quadrature_case()
+    with pytest.raises(ValueError, match="f0_method"):
+        eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="nonsense")
