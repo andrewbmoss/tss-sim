@@ -154,3 +154,38 @@ def test_a_slice_of_the_m3_set_is_unchanged():
         for name in ("drift_mps", "peak_contrast", "far_power_over_noise", "snr_db"):
             x, y = float(a[name]), float(b[name])
             assert (math.isnan(x) and math.isnan(y)) or x == pytest.approx(y, rel=1e-6, abs=1e-9)
+
+
+def _reference_rows():
+    import csv
+    import gzip
+
+    path = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp5_halo_fading" / "wp5_halo_fading_echoes.csv.gz"
+    with gzip.open(path, "rt", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        r["seed"] = int(r["seed"])
+        r["facet_echo"] = r["facet_echo"] == "True"
+        r["formed"] = r["formed"] == "True"
+        for name in ("tau_c_s", "halo_ratio", "err_mps", "rough_far_fraction", "rough_edge_fraction"):
+            r[name] = float(r[name])
+    return rows
+
+
+def test_the_reference_run_gives_the_published_thresholds_and_the_flag_table():
+    """The thresholds of ``drift.ROUGH_PATCH_RULE`` are the reference run's calibration; its table is reproduced."""
+    import csv
+
+    from tss.l3_signal.drift import ROUGH_PATCH_RULE
+
+    rows = _reference_rows()
+    rule = H.calibrate(rows, calibration_seeds=50, false_flag_share=0.05)
+    assert rule.far_max == pytest.approx(ROUGH_PATCH_RULE.far_max, abs=5e-5)
+    assert rule.edge_max == pytest.approx(ROUGH_PATCH_RULE.edge_max, abs=5e-5)
+    table = H.flag_table(rows, ROUGH_PATCH_RULE, calibration_seeds=50)
+    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp5_halo_fading" / "flag_table.csv"
+    with open(ref, newline="", encoding="utf-8") as fh:
+        want = list(csv.DictReader(fh))
+    assert len(table) == len(want) > 20
+    for a, b in zip(table, want, strict=True):
+        assert (a["halo"], a["set"], a["formed"], a["flagged"]) == (b["halo"], b["set"], int(b["formed"]), int(b["flagged"]))
