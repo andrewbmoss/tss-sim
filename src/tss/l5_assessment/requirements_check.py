@@ -412,7 +412,7 @@ CARRY_IN_ERRORS: tuple[str, ...] = (
     "leakage_noise_over_system_noise_freq_hz",
 )
 
-#: Metrics only the L2 tier reports (WP3 Phase 4), and why one is absent when
+#: Metrics only the L2 tier reports (WP3 Phase 4), and the SCI-18 coverage (WP6), and why one is absent when
 #: it is.  compute_metrics never produces them; they arrive through ``extra``.
 ABSENT_REASON: dict[str, str] = {
     "height_coverage_1sigma": (
@@ -436,7 +436,9 @@ ABSENT_REASON: dict[str, str] = {
     "transmit_am_noise_dbc_hz": "the transmitter is ideal in this configuration: no AM allocation is declared",
     "rf_canceller_min_depth_db": "no RF canceller is fitted in this configuration, or the leakage is off",
 }
-L2_EVIDENCE_METRICS: tuple[str, ...] = tuple(ABSENT_REASON)
+#: Metrics in ABSENT_REASON that come from L5, not from the L2 tier.
+NON_L2_ABSENT: tuple[str, ...] = ("height_coverage_1sigma",)
+L2_EVIDENCE_METRICS: tuple[str, ...] = tuple(k for k in ABSENT_REASON if k not in NON_L2_ABSENT)
 
 
 def achieved_from_metrics(metrics: Mapping[str, Any]) -> dict[str, Any]:
