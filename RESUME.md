@@ -1032,3 +1032,13 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   with the facet's power is the blind spot.  A test reruns one `wp5_route_one_follow` job and reproduces its rows to
   1e-6.  Figure `c3_roughpatch`.  The TV's halo paragraph of `sec:c3m3` is updated on the Dissertation branch
   `claude/wp5-p4-group-b`.
+* B2, study `wp5_multifreq`, reference `data/reference/wp5_multifreq` (`--strict` at 1a25a42, 212 jobs, 0 failed;
+  the first layout, seven fading modes and 60 seeds, took about 40 minutes per noise job and was cut to fading none,
+  0.5 s independent and 0.5 s shared over 30 seeds).  Results in `docs/drift-mode.md` section 10a.  Three
+  drift-mode bands at 15 Hz in one facet's reflection band, a joint fit of the drift and the tilt term
+  (`l3_signal/novel/multifreq_lever.py`).  Noise free the 1 m/s and 0.01 degree exit is met for the 4 MHz facets and
+  missed for weak facets at 2.5 MHz (the plate model cannot take the TV's 1.02 f_Nf, so the lowest band is 1.034).
+  With noise the lever's factors hold (1.9 to 4.0 measured against 1.8 to 3.5 predicted, no fading, link SNR), and
+  availability is the limit under fading.  Derived table `analysis/lever_factors.csv`
+  (`scripts/wp5_multifreq_tables.py`), figure `c3_multifreq_signal`.  TV `tab:c3multifreq` is updated on the
+  Dissertation branch.

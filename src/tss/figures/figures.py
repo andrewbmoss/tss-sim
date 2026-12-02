@@ -796,6 +796,68 @@ _declare(
     ("results/<campaign>/ionogram.npz",),
     "tss run baseline, once the pipeline stores intermediates",
 )
+# -- the several-frequency lever through the forward model (WP5 P4 B2) ----------------------------
+
+_MULTIFREQ_FACTORS = "data/reference/wp5_multifreq/analysis/lever_factors.csv"
+
+
+def multifreq_points(rows: list[dict[str, str]], estimator: str = "joint_fading") -> list[dict[str, str]]:
+    """The rows of ``lever_factors.csv`` that ``c3_multifreq_signal`` plots: one estimator, the link SNR."""
+    return [r for r in rows if r["estimator"] == estimator and r["level_db"] == "link"]
+
+
+@register_figure(
+    "c3_multifreq_signal",
+    description=(
+        "Route one at three frequencies through the forward model: the scatter of the fitted drift against the "
+        "facet's density enhancement at the link SNR, without fading and with fading shared by the bands, against "
+        "the lever's prediction from the error of one band."
+    ),
+    inputs=(_MULTIFREQ_FACTORS,),
+    status="implemented",
+    produced_by="scripts/wp5_multifreq_tables.py on the wp5_multifreq study",
+)
+def _fig_c3_multifreq_signal(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Standard deviation of the drift fitted across three bands, ``joint_fading``, the 1 degree facet at the link
+    SNR, against the facet's density enhancement.  Solid markers: no fading.  Open markers: fading at 0.5 s shared by
+    the three bands (sets with all three bands formed, at least 10).  Dashed: the lever's prediction for equal
+    independent errors, the factor of the bands simulated times the scatter of one band.  Facets where the
+    background plasma frequency is 2.5 and 4 MHz.  Source: ``lever_factors.csv``."""
+    from matplotlib.lines import Line2D
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = multifreq_points(read_table(repo_root() / _MULTIFREQ_FACTORS if source is None else source))
+    style.use()
+    fig, ax = style.figure(1, 1, figsize=(6.4, 4.2))
+    for f_nf, slot in (("2.5", 0), ("4.0", 2)):
+        for fading, filled in (("none", True), ("corr0.5", False)):
+            sel = sorted((r for r in rows if r["f_nf_mhz"] == f_nf and r["fading"] == fading),
+                         key=lambda r: float(r["enhancement"]))
+            ax.plot([100.0 * float(r["enhancement"]) for r in sel], [float(r["w_sd_mps"]) for r in sel], marker="o",
+                    markersize=7, linestyle="none", color=style.SERIES[slot],
+                    markerfacecolor=style.SERIES[slot] if filled else style.SURFACE, markeredgewidth=1.5, zorder=3)
+        sel = sorted((r for r in rows if r["f_nf_mhz"] == f_nf and r["fading"] == "none"),
+                     key=lambda r: float(r["enhancement"]))
+        ax.plot([100.0 * float(r["enhancement"]) for r in sel],
+                [float(r["factor_w_predicted"]) * float(r["sigma_one_band_mps"]) for r in sel],
+                linestyle="--", linewidth=1.0, color=style.SERIES[slot], zorder=2)
+    ax.set_yscale("log")
+    ax.set_xlabel("density enhancement of the facet (%)")
+    ax.set_ylabel("scatter of the fitted drift (m/s)")
+    ax.legend(handles=[
+        Line2D([], [], color=style.SERIES[0], marker="o", linestyle="none", label="f_Nf 2.5 MHz, no fading"),
+        Line2D([], [], color=style.SERIES[0], marker="o", linestyle="none", markerfacecolor=style.SURFACE,
+               label="f_Nf 2.5 MHz, 0.5 s shared"),
+        Line2D([], [], color=style.SERIES[2], marker="o", linestyle="none", label="f_Nf 4 MHz, no fading"),
+        Line2D([], [], color=style.SERIES[2], marker="o", linestyle="none", markerfacecolor=style.SURFACE,
+               label="f_Nf 4 MHz, 0.5 s shared"),
+        Line2D([], [], color=style.INK_2, linestyle="--", label="lever prediction")], loc="upper right")
+    style.grid(ax)
+    return style.savefig(fig, Path(out) / "c3_multifreq_signal", formats=("pdf", "png"))
+
+
 _declare(
     "doppler_range_bias",
     "Apparent-range bias against sounding frequency for a range of "

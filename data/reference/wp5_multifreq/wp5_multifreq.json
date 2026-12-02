@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "seed": 20261202,
+    "seeds": 30,
+    "processes": 9,
+    "blocks": [
+      "free",
+      "noise"
+    ],
+    "f_nf_mhz": [
+      2.5,
+      4.0
+    ],
+    "enhancements": [
+      0.1,
+      0.2,
+      0.4,
+      0.7
+    ],
+    "free_tilts_deg": [
+      0.0,
+      0.3,
+      1.0,
+      3.0
+    ],
+    "noise_enhancements": [
+      0.2,
+      0.4,
+      0.7
+    ],
+    "noise_tilt_deg": 1.0,
+    "n_bands": 3,
+    "ratio_lo": 1.034,
+    "fading": [
+      "none",
+      "ind0.5",
+      "corr0.5"
+    ],
+    "levels": [
+      10.0,
+      "link"
+    ],
+    "estimators": [
+      "pinned",
+      "joint",
+      "joint_fading"
+    ],
+    "noise_estimators": [
+      "joint_fading",
+      "pinned"
+    ],
+    "oscillator_main": 5.8e-08
+  },
+  "metrics": {
+    "band_rows": 6860,
+    "jobs_failed": 0,
+    "seeds": 30,
+    "free_pinned_max_drift_err_mps": 1.9061778382343846,
+    "free_pinned_max_tilt_err_deg": 0.03312403902274808,
+    "free_joint_max_drift_err_mps": 3.0600033467793537,
+    "free_joint_max_tilt_err_deg": 0.03128665219900029,
+    "free_joint_fading_max_drift_err_mps": 5.087414592877508,
+    "free_joint_fading_max_tilt_err_deg": 0.06325279360566505
+  },
+  "failed": [],
+  "jobs": 212,
+  "wall_s_this_run": 3641.7779898643494
+}

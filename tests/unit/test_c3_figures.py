@@ -146,6 +146,26 @@ def test_the_lettering_is_at_least_8_pt_on_the_page(name, tmp_path, m3_csv, budg
 
 
 
+def test_the_multifreq_signal_figure_draws_from_the_reference_run(tmp_path):
+    """WP5 P4 B2: ``c3_multifreq_signal`` reads ``wp5_multifreq/analysis/lever_factors.csv`` and draws both formats."""
+    pytest.importorskip("matplotlib")
+    out = tmp_path / "figures"
+    assert regenerate("c3_multifreq_signal", out, stream=io.StringIO()) == 0
+    for ext in ("pdf", "png"):
+        assert (out / f"c3_multifreq_signal.{ext}").stat().st_size > 1000
+
+
+def test_the_multifreq_signal_figure_reports_a_missing_table(tmp_path):
+    pytest.importorskip("matplotlib")
+    said = io.StringIO()
+    assert regenerate("c3_multifreq_signal", tmp_path / "out", stream=said, source=tmp_path / "absent.csv") == 3
+    assert "absent.csv" in said.getvalue()
+
+
+def test_the_multifreq_signal_points_are_one_estimator_at_the_link_snr():
+    rows = figures.multifreq_points(figures.read_table("data/reference/wp5_multifreq/analysis/lever_factors.csv"))
+    assert rows and {r["level_db"] for r in rows} == {"link"} and {r["estimator"] for r in rows} == {"joint_fading"}
+
 def test_the_roughpatch_figure_draws_from_the_reference_run(tmp_path):
     """WP5 P4 B1: ``c3_roughpatch`` reads ``data/reference/wp5_halo_fading/flag_table.csv`` and draws both formats."""
     pytest.importorskip("matplotlib")
