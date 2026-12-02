@@ -1007,3 +1007,20 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   container restarts when idle and kills background jobs, so long runs belong on
   Andrew's PC.
 * Next: G2 package, then group B (B1 fading levels, B2 sequences, B3 sheets).
+
+## WP5 P4 group B (2026-12-01 to 2026-12-02)
+
+* Branches `claude/wp5-p4-b1`, `-b2`, `-b3`, one pull request per step, stacked (B2 on B1, B3 on B2: B2 and B3
+  reuse B1's shared receive step in `wp5_route_one`).  Base: PR 17 (`claude/wp6-p1a-interface`, master cc6b521
+  plus `DensityProfile.alt_cov_m2`).  G2 closed 1 December: D1 A, D2 A, D3 C, D4 A, D5 A.  Runs are slow on
+  Andrew's PC: about three times the CPU-time estimates per job with 20 processes (as A1), and a halo draw costs 110 s
+  of L2 per fading time and level.
+* B1, study `wp5_halo_fading`, reference `data/reference/wp5_halo_fading` (`--strict` at cf0c6a7, 400 jobs, 0 failed,
+  7 h 47 min on 14 processes).  Results in `docs/drift-tier.md` section 24.  New, all off by default: `l1/facet` halo
+  option `follow`; `DriftProcessing(rough_patch=RoughPatchRule(...))` and the flag `ROUGH_PATCH_SUSPECT`, with
+  the thresholds `drift.ROUGH_PATCH_RULE` (0.0383 of the peak away from it, 0.0276 at the window ends, set on the true
+  reflector's first 50 seeds).  The flag catches 86 % of the constant-halo drifts more than 50 m/s wrong at a 2 %
+  false-flag rate on held-out seeds; a halo that follows the pass is not caught and does little harm; the patch alone
+  with the facet's power is the blind spot.  A test reruns one `wp5_route_one_follow` job and reproduces its rows to
+  1e-6.  Figure `c3_roughpatch`.  The TV's halo paragraph of `sec:c3m3` is updated on the Dissertation branch
+  `claude/wp5-p4-group-b`.
