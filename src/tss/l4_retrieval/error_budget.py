@@ -1,121 +1,251 @@
 """Layer: L4
 WP: WP6
 Claims: C2, C3
-Status: stub
-Requirements: INS-02, INS-05, INS-09
+Status: partial
+Requirements: INS-02, INS-05, INS-09, SCI-18
 
-Propagated uncertainty through the lamination inversion.  Not implemented.  WP6.
+Propagated uncertainty through the lamination inversion.  The random part is
+implemented (WP6 Phase 1a); the bias table is not (Phase 1b).
 
-What it has to produce
------------------------
-:class:`~tss.interfaces.DensityProfile` carries ``ne_sigma`` and
-``alt_sigma_m`` and :class:`tss.l4_retrieval.lamination.LaminationRetrieval`
-leaves both ``None``.  Leaving them ``None`` is the tier saying it has not
-computed them, which is correct and is also the reason the dissertation cannot
-yet quote a retrieval accuracy.  Section 1.3 of the proposal reports per
-configuration and an accuracy without an uncertainty is not a report.
+What this delivers
+------------------
+:func:`with_uncertainty` takes a profile from any lamination tier and returns
+it with three fields filled: ``alt_cov_m2`` (the covariance of the retrieved
+heights, dense, in m^2, in the order of ``alt_m``), ``alt_sigma_m`` (the square
+root of its diagonal) and ``ne_sigma`` (``|dNe/dh|`` times that, the density
+error at matched height).  Nothing is computed unless it is called, and the
+pipeline calls it only when the campaign sets ``uncertainty.enabled``, which is
+off by default, so no M2 number moves.
 
-What goes in
-------------
-Four independent sources, and they do not enter the same way.
+The interface is ``Plans/WP5P6_WP6_interface.md`` items I1 to I3 and I6 to I8.
+:func:`height_at_plasma_frequency_m` is I6, :func:`covariance_terms` is I7 and
+the ``flags["geometry"]`` tags are I8.  The bias terms, ``alt_sigma_total_m``
+(I2b) and the common-mode list (I5) wait for Phase 1b.
 
-1.  **Virtual range error.**  One range cell of INS-05, 10 km at threshold and
-    5 km at goal, plus the leading-edge bias of
-    :mod:`tss.l3_signal.trace_extract`, plus the residual Doppler bias of
-    INS-09 where C3 has been applied and the full first-order bias where it has
-    not.  This enters the right-hand side of the lower-triangular system.
-2.  **Frequency error.**  The INS-02 step law sets how finely the frequency
-    axis is sampled, and ``dNe/Ne = 2 df/f`` from
-    :func:`tss.constants.density_precision_from_freq_step` turns a fractional
-    frequency step into a fractional density step.  This enters the matrix, not
-    the right-hand side, because the frequencies are the lamina boundaries.
-3.  **Starting value error.**  ``f_0`` displaces every height below it.  The
-    three ways of obtaining it, set out in :mod:`tss.l4_retrieval.base`, have
-    different magnitudes, and the ``lowest_trace`` fallback is biased rather
-    than merely uncertain.
-4.  **Model error from the lamina law.**  Taking the plasma frequency linear in
-    height inside each lamina is an approximation whose error depends on how
-    curved the real profile is across a lamina.  It is not random and it does
-    not average down with more laminae in any simple way.
+What goes in, and what does not
+-------------------------------
+The retrieved height of level ``k`` is ``z_k = h_s - sum_{j<=k} t_j`` with the
+lamina thicknesses ``t`` the solution of ``G t = R'`` (field-free) or of its
+magnetoionic form.  Two random sources enter, to first order:
 
-Why it is not a per-point error bar
-------------------------------------
-The inversion is forward substitution down a lower-triangular system, so
-``t_k`` depends on every ``t_j`` for ``j < k``.  An error in an early lamina
-displaces everything beneath it and never washes out.  The propagated
-covariance is therefore dense and strongly correlated down the profile, and
-quoting the diagonal of it as an error bar would badly understate the
-uncertainty in any quantity that integrates down the profile, which includes
-total electron content and the height of any feature.
+1.  **Virtual range error.**  The tracker's per-sample sigma
+    (``Ionogram.flags["range_sigma_m"]``), times a scale per class that is 1 until
+    the calibration of Phase 1b.  It enters the right-hand side, independent from
+    sample to sample (a banded covariance if the calibration finds correlated
+    residuals).
+2.  **Starting-value error.**  ``f_0`` is the upper edge of the first lamina and
+    displaces every height below it.  Its sigma is half a frequency step when the
+    tracker's trace start or trace floor set it, which is the bound the tracker
+    claims (``l4_retrieval.base``: unbiased to within half a step), or the
+    uniform-distribution sigma, a step over root twelve, as an option; zero for a
+    value given from in-situ data or the truth, unless one is stated.  The
+    resonance, where one rings, is located to a column, so the same rule is
+    used; the tracker does not report a resonance width.
 
-The intended route is to propagate the full covariance through the triangular
-solve, ``C_t = L^-1 C_R L^-T`` with the matrix contributions handled by a
-first-order expansion in the frequency errors, and to report both the diagonal
-and the correlation length down the profile.  Reporting only the diagonal would
-be the usual mistake.
+Not in the covariance, by design:
 
-The non-random part
--------------------
-The leading-edge bias, the starting-value bias when the ``lowest_trace``
-fallback was used, the no-field group index of
-:mod:`tss.l4_retrieval.lamination`, and any uncorrected Doppler bias are all
-biases and not variances.  They have to be carried separately and reported
-separately, because adding a bias into a variance in quadrature understates it
-when it is small and overstates the random part when it is large.  The error
-budget of WP6 is therefore two tables and not one.
+* **The sounding frequencies.**  They are synthesised and known to far better
+  than any other term here, and the density at each reflection, ``Ne = (f /
+  8.98)^2``, is exact given the frequency.  The INS-02 step is a sampling
+  resolution, not an error, so it is not propagated.  (The old stub listed a
+  frequency term in the matrix; it is not needed.)  Phase 1b checks this by
+  perturbing the frequencies by the INS-02 accuracy.
+* **The field.**  The Jacobian carries the gyrofrequency scale and the term is
+  built, but its sigma is zero until WP6 Phase 3 supplies a field uncertainty.
+* **Biases.**  The leading edge, the dispersion smear, the lamina law, the
+  starting value of the ``lowest_trace`` fallback, an uncorrected Doppler and a
+  mislabelled trace are biases, not variances.  They go in ``bias_budget_m`` and
+  are kept apart, because a bias added to a variance in quadrature understates
+  it when small and swamps the random part when large (Phase 1b).
+
+Why the covariance is dense
+---------------------------
+The inversion is forward substitution down a lower-triangular system, so an
+error in an early lamina displaces everything beneath it and never washes out.
+The covariance of the heights is therefore strongly correlated down the
+profile, and the diagonal alone would understate the uncertainty of any
+quantity that integrates down the profile or differences two levels.  Route two
+(WP5 P6) differences the height of one plasma frequency between two passes and
+reads this matrix for that reason.
+
+Linearisation
+-------------
+First order, ``C_z = J_R C_R J_R^T + sigma_f0^2 j_f0 j_f0^T``, with the Jacobians
+of :func:`tss.l1_propagation.lamination.lamination_jacobian`.  It fails where
+the inversion is nonlinear in the errors: a first lamina whose width is of the
+order of ``sigma_f0`` (low plasma frequency at the spacecraft, the cusp).  The
+Monte Carlo of :mod:`tss.studies.wp6_uncertainty` is the check, and the points
+where the two disagree are listed there.
 
 Raises
 ------
-NotImplementedError
-    On every call.  WP6.
+``ValueError`` where the inputs cannot give a sigma (no range sigma and no cell
+size, a profile that does not belong to the ionogram).
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import replace
+from typing import Any
+
 import numpy as np
 
+from tss.constants import plasma_frequency
 from tss.interfaces import DensityProfile, Ionogram, PlatformState
+from tss.l1_propagation.lamination import (
+    FieldModel,
+    geomagnetic_field_model,
+    lamina_thicknesses_m,
+    lamina_thicknesses_magnetoionic_m,
+    lamination_jacobian,
+)
 
 __all__ = [
     "range_covariance_m2",
     "propagate_covariance",
+    "height_covariance_m2",
+    "covariance_terms",
+    "starting_value_sigma_hz",
+    "density_sigma_m3",
+    "height_at_plasma_frequency_m",
+    "height_covariance_at_plasma_frequencies_m",
     "bias_budget_m",
     "with_uncertainty",
 ]
 
-_MESSAGE = (
-    "WP6: the retrieval error budget is not implemented.  The lamination inversion "
-    "leaves DensityProfile.ne_sigma and .alt_sigma_m as None, which is the tier "
-    "saying it has not computed them.  The propagation is a dense correlated "
-    "covariance down the profile, not a per-point error bar, and the biases "
-    "(leading edge, starting value, no-field group index, uncorrected Doppler) are "
-    "carried separately from the variances.  See the module docstring of "
-    "tss.l4_retrieval.error_budget and docs/work-packages.md row WP6."
+F0_SIGMA_RULES: tuple[str, ...] = ("half_step", "uniform")
+"""The starting-value sigma rules: half a step (the tracker's bound, taken as one
+sigma, conservative) or a step over root twelve (uniform over that bound)."""
+
+_BIAS_MESSAGE = (
+    "WP6 Phase 1b: the bias table is not implemented.  The variances are in "
+    "(with_uncertainty); the biases (leading edge, dispersion smear, lamina law, "
+    "starting value, uncorrected Doppler, mislabelling) are carried separately and "
+    "come next.  See the module docstring of tss.l4_retrieval.error_budget and "
+    "docs/work-packages.md row WP6."
 )
+
+
+# -- the inputs ----------------------------------------------------------------------
+
+
+def _mode_index(profile_flags: Mapping[str, Any], ionogram: Ionogram, l4: Any) -> int:
+    modes = [str(m) for m in tuple(ionogram.modes)]
+    label = profile_flags.get("mode")
+    if label is not None and str(label) in modes:
+        return modes.index(str(label))
+    return int(getattr(l4, "mode_index", 0))
+
+
+def _trace_with_sigma(ionogram: Ionogram, mode_index: int) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """The traced points of one mode column, sorted by frequency, with the tracker's sigma.
+
+    The selection and the order are those of :func:`tss.l4_retrieval.base.trace_points`,
+    so index ``i`` here is lamina ``i`` of the inversion before the points at or
+    below the starting frequency are dropped.  The sigma is ``None`` when the
+    L3 tier did not record one, and ``NaN`` where it recorded none for a point.
+    """
+    freq = np.asarray(ionogram.freq_hz, dtype=float)
+    vr = np.asarray(ionogram.virtual_range_m, dtype=float)
+    column = vr[:, int(mode_index)]
+    keep = np.isfinite(freq) & np.isfinite(column)
+    order = np.argsort(freq[keep])
+    f, r = freq[keep][order], column[keep][order]
+    raw = (ionogram.flags or {}).get("range_sigma_m")
+    if raw is None:
+        return f, r, None
+    sig = np.asarray(raw, dtype=float)
+    sig = sig[:, int(mode_index)] if sig.ndim == 2 else sig
+    if sig.shape != freq.shape:
+        return f, r, None
+    sig = np.where(sig > 0.0, sig, np.nan)   # the tracker writes -1 where it has none
+    return f, r, sig[keep][order]
 
 
 def range_covariance_m2(
     ionogram: Ionogram,
     *,
+    mode_index: int = 0,
+    scale: float = 1.0,
     range_resolution_m: float | None = None,
-    include_doppler_bias: bool = True,
 ) -> np.ndarray:
-    """Covariance of the measured virtual ranges.  Not implemented.
+    """Covariance of the measured virtual ranges of the traced points, m^2.
 
-    Intended to combine the per-cell range uncertainty from INS-05 and the
-    signal to noise ratio, the leading-edge bias, and the residual Doppler bias
-    carried on ``Ionogram.residual_range_bias_m``.  When that field is ``None``
-    the L3 tier did not estimate the Doppler, and the correct treatment is the
-    full first-order bias of :func:`tss.constants.doppler_range_bias` rather
-    than zero.
+    Diagonal: the tracker's per-sample sigma (``flags["range_sigma_m"]``,
+    ``sqrt((cell / (2 sqrt(SNR)))^2 + cell^2 / 12)``) times ``scale``, squared.
+    ``scale`` is 1 until the calibration of Phase 1b gives one per class.  A
+    point with no sigma of its own, or an ionogram from a tier that records
+    none, takes ``range_resolution_m / sqrt(12)`` (a uniform error over one
+    cell; the ionogram's own ``range_resolution_m`` when it is not given), and
+    failing that the median of the sigmas it has.  The covariance is over the
+    points ``trace_points`` returns for this column, in frequency order, whether
+    or not the inversion later drops them.
 
-    Raises
-    ------
-    NotImplementedError
-        Always.  WP6.
+    Biases are not here (``bias_budget_m``): the leading edge, and the Doppler
+    bias, which is the full first-order one while ``residual_range_bias_m`` is
+    ``None``.
     """
-    del ionogram, range_resolution_m, include_doppler_bias
-    raise NotImplementedError(_MESSAGE)
+    f, _, sig = _trace_with_sigma(ionogram, mode_index)
+    cell = range_resolution_m
+    if cell is None:
+        cell = (ionogram.flags or {}).get("range_resolution_m")
+    cell_sigma = float(cell) / np.sqrt(12.0) if cell else float("nan")
+    if sig is None:
+        sig = np.full(f.size, np.nan)
+    if not np.all(np.isfinite(sig)):
+        fill = cell_sigma if np.isfinite(cell_sigma) else (
+            float(np.nanmedian(sig)) if np.any(np.isfinite(sig)) else float("nan")
+        )
+        if not np.isfinite(fill):
+            raise ValueError(
+                "no range sigma available: the ionogram has no flags['range_sigma_m'] and no "
+                "range cell was given, so the range error cannot be propagated"
+            )
+        sig = np.where(np.isfinite(sig), sig, fill)
+    return np.diag((float(scale) * sig) ** 2)
+
+
+def starting_value_sigma_hz(
+    ionogram: Ionogram,
+    f0_hz: float,
+    source: str,
+    *,
+    rule: str = "half_step",
+    f_sigma_hz: float | None = None,
+    f_sigma_frac: float | None = None,
+) -> float:
+    """Sigma of the starting plasma frequency, Hz.
+
+    ``f_sigma_hz`` or ``f_sigma_frac`` (a fraction of ``f0_hz``) set it outright.
+    Otherwise a value given from in-situ data or the truth (``source`` of
+    ``in_situ`` or ``truth``) has none, and one the tracker found (``onboard``,
+    or the ``lowest_trace`` fallback, which is also biased) has half the local
+    frequency step (``rule="half_step"``) or that step over root twelve
+    (``rule="uniform"``), the step being that of the ionogram's frequency axis
+    at ``f0_hz``.
+    """
+    if rule not in F0_SIGMA_RULES:
+        raise ValueError(f"unknown starting-value rule {rule!r}, expected one of {F0_SIGMA_RULES}")
+    if f_sigma_hz is not None:
+        return float(f_sigma_hz)
+    if f_sigma_frac is not None:
+        return float(f_sigma_frac) * float(f0_hz)
+    if source in ("in_situ", "truth"):
+        return 0.0
+    grid = np.unique(np.asarray(ionogram.freq_hz, dtype=float))
+    grid = grid[np.isfinite(grid)]
+    if grid.size < 2:
+        return 0.0
+    i = int(np.searchsorted(grid, float(f0_hz)))
+    lo, hi = max(i - 1, 0), min(i, grid.size - 1)
+    if hi == lo:
+        hi = min(lo + 1, grid.size - 1)
+    step = float(grid[hi] - grid[lo])
+    return 0.5 * step if rule == "half_step" else step / float(np.sqrt(12.0))
+
+
+# -- the propagation -----------------------------------------------------------------
 
 
 def propagate_covariance(
@@ -124,23 +254,260 @@ def propagate_covariance(
     f_start_hz: float,
     *,
     f_start_sigma_hz: float = 0.0,
+    virtual_range_m: np.ndarray | None = None,
+    h_sat_m: float | None = None,
+    field: FieldModel | None = None,
+    jacobian_method: str = "auto",
 ) -> np.ndarray:
-    """Covariance of the lamina thicknesses.  Not implemented.
+    """Covariance of the lamina thicknesses, m^2.
 
-    Intended to evaluate ``C_t = L^-1 C_R L^-T`` with ``L`` the lamination
-    matrix of :func:`tss.l4_retrieval.lamination.lamination_matrix`, plus the
-    first-order contribution of the frequency errors, which enter the matrix
-    rather than the right-hand side.  The full matrix is returned, not its
-    diagonal; see the module docstring for why the diagonal alone would
-    understate anything that integrates down the profile.
-
-    Raises
-    ------
-    NotImplementedError
-        Always.  WP6.
+    ``C_t = J_R C_R J_R^T + sigma_f0^2 j_f0 j_f0^T`` with the Jacobians of
+    :func:`~tss.l1_propagation.lamination.lamination_jacobian`; for the
+    field-free inversion ``J_R = G^-1``, so this is ``G^-1 C_R G^-T`` exactly.
+    The starting-value term needs ``virtual_range_m`` (its derivative depends on
+    the first lamina's thickness) and, for the magnetoionic form, ``h_sat_m``
+    and ``field``.  The full matrix is returned, not its diagonal.
     """
-    del range_covariance, freq_hz, f_start_hz, f_start_sigma_hz
-    raise NotImplementedError(_MESSAGE)
+    c_r = np.asarray(range_covariance, dtype=float)
+    f = np.asarray(freq_hz, dtype=float)
+    if c_r.shape != (f.size, f.size):
+        raise ValueError(f"range_covariance must be {f.size} x {f.size}; got {c_r.shape}")
+    sigma0 = float(f_start_sigma_hz)
+    if sigma0 != 0.0 and virtual_range_m is None:
+        raise ValueError("the starting-value term needs virtual_range_m, since its derivative depends on it")
+    if virtual_range_m is None:
+        # the range block alone: in the field-free form it does not depend on the ranges
+        r = np.zeros(f.size)
+        wrt: tuple[str, ...] = ("range",)
+    else:
+        r = np.asarray(virtual_range_m, dtype=float)
+        wrt = ("range", "f0") if sigma0 != 0.0 else ("range",)
+    jac = lamination_jacobian(r, f, f_start_hz, h_sat_m, field, wrt=wrt, method=jacobian_method)
+    c_t = jac["range"] @ c_r @ jac["range"].T
+    if "f0" in jac:
+        c_t = c_t + sigma0**2 * np.outer(jac["f0"], jac["f0"])
+    return 0.5 * (c_t + c_t.T)
+
+
+def height_covariance_m2(
+    range_covariance: np.ndarray,
+    freq_hz: np.ndarray,
+    f_start_hz: float,
+    *,
+    f_start_sigma_hz: float = 0.0,
+    virtual_range_m: np.ndarray | None = None,
+    h_sat_m: float | None = None,
+    field: FieldModel | None = None,
+    jacobian_method: str = "auto",
+) -> np.ndarray:
+    """Covariance of the retrieved heights of the soundings, m^2, in frequency order.
+
+    ``z_k = h_s - sum_{j<=k} t_j``, so ``C_z = S C_t S^T`` with ``S`` the
+    lower-triangular matrix of ones.  The spacecraft point and the reordering to
+    ascending altitude are done by :func:`with_uncertainty`.
+    """
+    c_t = propagate_covariance(
+        range_covariance, freq_hz, f_start_hz, f_start_sigma_hz=f_start_sigma_hz,
+        virtual_range_m=virtual_range_m, h_sat_m=h_sat_m, field=field, jacobian_method=jacobian_method,
+    )
+    s = np.tril(np.ones_like(c_t))
+    c_z = s @ c_t @ s.T
+    return 0.5 * (c_z + c_z.T)
+
+
+class _Linearisation:
+    """What an uncertainty needs, recovered from a profile, its ionogram and its tier."""
+
+    def __init__(self, profile: DensityProfile, ionogram: Ionogram, platform: PlatformState | None,
+                 l4: Any) -> None:
+        flags = dict(profile.flags or {})
+        self.mode_index = _mode_index(flags, ionogram, l4)
+        f_all, r_all, _ = _trace_with_sigma(ionogram, self.mode_index)
+        self.f0 = float(flags["start_plasma_hz"])
+        self.h_s = float(flags["spacecraft_alt_m"])
+        self.source = str(flags.get("starting_value", ""))
+        self.magnetoionic = bool(flags.get("magnetoionic", False))
+        self.usable = f_all > self.f0
+        self.f, self.r = f_all[self.usable], r_all[self.usable]
+        self.n = self.f.size
+        n_prof = int(np.asarray(profile.alt_m).size)
+        if n_prof == self.n + 1:
+            self.include_spacecraft_point = True
+        elif n_prof == self.n:
+            self.include_spacecraft_point = False
+        else:
+            raise ValueError(
+                f"the profile has {n_prof} points but the ionogram gives {self.n} laminae; "
+                "it was not produced from this ionogram and starting value"
+            )
+        self.field: FieldModel | None = None
+        if self.magnetoionic:
+            self.field = getattr(l4, "field", None)
+            if self.field is None:
+                if platform is None:
+                    raise ValueError("a magnetoionic profile needs the platform (or the tier's field) to rebuild its field")
+                self.field, _ = geomagnetic_field_model(
+                    platform.lat_deg, platform.lon_deg, platform.epoch, self.h_s,
+                    prefer=str(getattr(l4, "geomagnetic_model", "auto")),
+                )
+        if self.magnetoionic:
+            self.t = lamina_thicknesses_magnetoionic_m(self.r, self.f, self.f0, self.h_s, self.field)
+        else:
+            self.t = lamina_thicknesses_m(self.r, self.f, self.f0)
+        alt = self.h_s - np.cumsum(self.t)
+        if self.include_spacecraft_point:
+            alt = np.concatenate(([self.h_s], alt))
+        # the tier sorts its profile by altitude with ``np.argsort``; so do we
+        self.order = np.argsort(alt)
+        if not np.allclose(alt[self.order], np.asarray(profile.alt_m, dtype=float), rtol=0.0, atol=1.0e-3):
+            raise ValueError("the profile does not match the inversion of this ionogram and starting value")
+
+    def embed(self, c_z: np.ndarray) -> np.ndarray:
+        """Covariance of the laminae's heights to the profile: spacecraft point added, ascending."""
+        if self.include_spacecraft_point:
+            full = np.zeros((self.n + 1, self.n + 1))
+            full[1:, 1:] = c_z
+        else:
+            full = c_z
+        return full[np.ix_(self.order, self.order)]
+
+
+def _terms(
+    profile: DensityProfile, ionogram: Ionogram, platform: PlatformState | None, l4: Any, *,
+    range_scale: float, f0_rule: str, f0_sigma_hz: float | None, f0_sigma_frac: float | None,
+    field_sigma_frac: float, jacobian_method: str,
+) -> tuple[dict[str, np.ndarray], float, _Linearisation]:
+    lin = _Linearisation(profile, ionogram, platform, l4)
+    c_r_all = range_covariance_m2(ionogram, mode_index=lin.mode_index, scale=range_scale)
+    c_r = np.diag(np.diag(c_r_all)[lin.usable])
+    sigma0 = starting_value_sigma_hz(ionogram, lin.f0, lin.source, rule=f0_rule,
+                                     f_sigma_hz=f0_sigma_hz, f_sigma_frac=f0_sigma_frac)
+    jac = lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field,
+                              wrt=("range", "f0", "field"), method=jacobian_method)
+    s = np.tril(np.ones((lin.n, lin.n)))
+    d_r, d_0, d_e = s @ jac["range"], s @ jac["f0"], s @ jac["field"]
+    raw = {
+        "range": d_r @ c_r @ d_r.T,
+        "f0": sigma0**2 * np.outer(d_0, d_0),
+        "field": float(field_sigma_frac) ** 2 * np.outer(d_e, d_e),
+    }
+    return {k: lin.embed(0.5 * (v + v.T)) for k, v in raw.items()}, float(sigma0), lin
+
+
+def covariance_terms(
+    profile: DensityProfile,
+    ionogram: Ionogram,
+    platform: PlatformState | None = None,
+    *,
+    l4: Any = None,
+    range_scale: float = 1.0,
+    f0_rule: str = "half_step",
+    f0_sigma_hz: float | None = None,
+    f0_sigma_frac: float | None = None,
+    field_sigma_frac: float = 0.0,
+    jacobian_method: str = "auto",
+) -> dict[str, np.ndarray]:
+    """The terms of ``alt_cov_m2`` separately, each ``n x n`` in the profile's order (I7).
+
+    ``"range"`` (the tracker's range errors), ``"f0"`` (the starting value) and
+    ``"field"`` (a relative gyrofrequency error ``field_sigma_frac``, zero until
+    WP6 Phase 3).  They sum to ``alt_cov_m2``.  For attribution: route two reads
+    which one dominates.
+    """
+    terms, _, _ = _terms(
+        profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
+        f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
+        jacobian_method=jacobian_method,
+    )
+    return terms
+
+
+def density_sigma_m3(alt_m: np.ndarray, ne: np.ndarray, alt_sigma_m: np.ndarray) -> np.ndarray:
+    """``|dNe/dh| sigma_h``, the density error at matched height, m^-3 (I3).
+
+    The derivative is the central difference of the profile itself (one-sided
+    at the ends), which is the lamina law's slope to the order of the lamina
+    curvature.
+    """
+    alt = np.asarray(alt_m, dtype=float)
+    n = np.asarray(ne, dtype=float)
+    if alt.size < 2:
+        return np.full(alt.shape, np.nan)
+    return np.abs(np.gradient(n, alt)) * np.asarray(alt_sigma_m, dtype=float)
+
+
+# -- the query -----------------------------------------------------------------------
+
+
+def _weights(profile: DensityProfile, f_hz: np.ndarray) -> np.ndarray:
+    """Interpolation weights of each requested plasma frequency on the profile's points.
+
+    Linear in plasma frequency between neighbouring points, which is the lamina
+    law the inversion used.  A row is NaN outside the span of the profile.
+    """
+    ne = np.asarray(profile.ne, dtype=float)
+    with np.errstate(invalid="ignore"):
+        pf = plasma_frequency(np.where(ne > 0.0, ne, np.nan))
+    ok = np.flatnonzero(np.isfinite(pf))
+    order = ok[np.argsort(pf[ok])]
+    pfs = pf[order]
+    f = np.atleast_1d(np.asarray(f_hz, dtype=float))
+    w = np.full((f.size, ne.size), np.nan)
+    if order.size < 2:
+        return w
+    for row, v in enumerate(f):
+        if not np.isfinite(v) or v < pfs[0] or v > pfs[-1]:
+            continue
+        i = min(int(np.searchsorted(pfs, v, side="right")) - 1, order.size - 2)
+        span = pfs[i + 1] - pfs[i]
+        a = 0.0 if span <= 0.0 else (v - pfs[i]) / span
+        w[row] = 0.0
+        w[row, order[i]] = 1.0 - a
+        w[row, order[i + 1]] = a
+    return w
+
+
+def height_covariance_at_plasma_frequencies_m(
+    profile: DensityProfile, f_hz: Any
+) -> tuple[np.ndarray, np.ndarray]:
+    """Heights at several plasma frequencies and their covariance matrix, m and m^2 (I6).
+
+    ``C = W C_profile W^T`` with the interpolation weights of
+    :func:`height_at_plasma_frequency_m`.  NaN rows and columns for a frequency
+    outside the retrieved span; an all-NaN matrix when the profile carries no
+    covariance.
+    """
+    w = _weights(profile, f_hz)
+    bad = np.isnan(w).any(axis=1)
+    wz = np.where(np.isnan(w), 0.0, w)
+    z = wz @ np.asarray(profile.alt_m, dtype=float)
+    z[bad] = np.nan
+    if profile.alt_cov_m2 is None:
+        return z, np.full((z.size, z.size), np.nan)
+    c = wz @ np.asarray(profile.alt_cov_m2, dtype=float) @ wz.T
+    c[bad, :] = np.nan
+    c[:, bad] = np.nan
+    return z, c
+
+
+def height_at_plasma_frequency_m(profile: DensityProfile, f_hz: Any) -> tuple[Any, Any]:
+    """The true height of a plasma frequency and its sigma, m (I6).
+
+    Interpolates ``alt_m`` linearly in plasma frequency between the profile's
+    points (the lamina law) and returns the sigma of the interpolated height
+    from ``alt_cov_m2`` with the same weights, so a request between two points
+    carries their covariance.  NaN outside the retrieved span, and a NaN sigma
+    when the profile carries no covariance.  A scalar in gives scalars out.
+    """
+    z, c = height_covariance_at_plasma_frequencies_m(profile, f_hz)
+    with np.errstate(invalid="ignore"):
+        s = np.sqrt(np.diag(c))
+    if np.ndim(f_hz) == 0:
+        return float(z[0]), float(s[0])
+    return z, s
+
+
+# -- composing -----------------------------------------------------------------------
 
 
 def bias_budget_m(
@@ -149,9 +516,8 @@ def bias_budget_m(
 ) -> dict[str, float]:
     """The non-random part of the height error, term by term.  Not implemented.
 
-    Intended to return one entry per identified bias, in metres of height
-    displacement, so that the budget can be read as a table rather than as a
-    single number.  Kept separate from the variances on purpose.
+    Phase 1b.  One entry per identified bias, in metres of height displacement,
+    kept apart from the variances on purpose.
 
     Raises
     ------
@@ -159,24 +525,70 @@ def bias_budget_m(
         Always.  WP6.
     """
     del ionogram, profile
-    raise NotImplementedError(_MESSAGE)
+    raise NotImplementedError(_BIAS_MESSAGE)
 
 
 def with_uncertainty(
     profile: DensityProfile,
     ionogram: Ionogram,
     platform: PlatformState,
+    *,
+    l4: Any = None,
+    range_scale: float = 1.0,
+    f0_rule: str = "half_step",
+    f0_sigma_hz: float | None = None,
+    f0_sigma_frac: float | None = None,
+    field_sigma_frac: float = 0.0,
+    jacobian_method: str = "auto",
 ) -> DensityProfile:
-    """Return the profile with ``ne_sigma`` and ``alt_sigma_m`` filled.  Not implemented.
+    """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
 
-    Intended to be composed after any L4 tier rather than built into one, so
-    that the error budget is the same whichever inversion produced the profile.
-    The input is not modified.
+    Composed after any lamination tier, so the budget is the same whichever
+    inversion produced the profile; ``l4`` is the tier (for its field and mode).
+    The input is not modified.  A profile with ``no_trace`` set is returned
+    as it is: no sigma and no covariance.
 
-    Raises
-    ------
-    NotImplementedError
-        Always.  WP6.
+    ``ne_sigma`` is ``|dNe/dh| alt_sigma_m`` at every point but the spacecraft's,
+    where the height is exact and the density error is the starting value's,
+    ``2 Ne sigma_f0 / f0``.  ``flags["uncertainty"]`` records the model and its
+    settings, ``flags["geometry"]`` the tags route two pairs passes by (I8).
     """
-    del profile, ionogram, platform
-    raise NotImplementedError(_MESSAGE)
+    if (profile.flags or {}).get("no_trace"):
+        return profile
+    terms, sigma0, lin = _terms(
+        profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
+        f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
+        jacobian_method=jacobian_method,
+    )
+    cov = terms["range"] + terms["f0"] + terms["field"]
+    cov = 0.5 * (cov + cov.T)
+    alt_sigma = np.sqrt(np.clip(np.diag(cov), 0.0, None))
+    alt = np.asarray(profile.alt_m, dtype=float)
+    ne = np.asarray(profile.ne, dtype=float)
+    ne_sigma = density_sigma_m3(alt, ne, alt_sigma)
+    if lin.include_spacecraft_point:
+        top = int(np.flatnonzero(lin.order == 0)[0])
+        ne_sigma[top] = 2.0 * ne[top] * sigma0 / lin.f0 if lin.f0 > 0.0 else 0.0
+    flags = dict(profile.flags or {})
+    method = jacobian_method if jacobian_method != "auto" else ("fd" if lin.magnetoionic else "exact")
+    flags["uncertainty"] = {
+        "model": "first-order propagation of the tracker's range sigma and the starting value",
+        "random_only": True,
+        "sounding_frequencies": "exact",
+        "range_scale": float(range_scale),
+        "f0_rule": f0_rule,
+        "f0_sigma_hz": sigma0,
+        "starting_value": lin.source,
+        "field_sigma_frac": float(field_sigma_frac),
+        "jacobian": method,
+        "monotonic": bool(np.all(lin.t > 0.0)),
+        "ne_sigma": "abs(dNe/dh) alt_sigma_m; at the spacecraft point 2 Ne sigma_f0 / f0",
+    }
+    flags["geometry"] = {
+        "epoch": platform.epoch,
+        "lat_deg": float(platform.lat_deg),
+        "lon_deg": float(platform.lon_deg),
+        "spacecraft_alt_m": float(platform.alt_m),
+        "height_reference": "the sphere L0's alt_m is measured from",
+    }
+    return replace(profile, ne_sigma=ne_sigma, alt_sigma_m=alt_sigma, alt_cov_m2=cov, flags=flags)

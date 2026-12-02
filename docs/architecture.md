@@ -230,8 +230,8 @@ and a result that does not say which is not usable.
 
 | Tier | Module | Fidelity | Status |
 | --- | --- | --- | --- |
-| `lamination` | `src/tss/l4_retrieval/lamination.py` | Standard laminar inversion with a chosen density law per lamina. | Not started, WP6 |
-| `error_budget` | `src/tss/l4_retrieval/error_budget.py` | Propagates range, frequency and starting-value uncertainty into `ne_sigma` and `alt_sigma_m`. | Not started, WP6 |
+| `lamination` | `src/tss/l4_retrieval/lamination.py` | Laminar inversion, plasma frequency linear in height per lamina; field-free and magnetoionic (Budden 12.13), the latter scored. | Delivered (WP4, M2) |
+| `error_budget` | `src/tss/l4_retrieval/error_budget.py` | Propagates the range and starting-value errors into `alt_cov_m2`, `alt_sigma_m` and `ne_sigma` (first order, dense; the sounding frequencies are exact), behind `uncertainty.enabled` (off by default); `docs/error-budget.md`. | Random part delivered (WP6 Phase 1a); bias table outstanding |
 
 L4 is gated by L3.  Until WP4 delivers an ionogram, there is nothing to invert
 and an L4 tier would be tested only against synthetic ionograms, which tests the
