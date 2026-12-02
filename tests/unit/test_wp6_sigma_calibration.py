@@ -95,3 +95,14 @@ def test_the_table_written_by_the_study_loads_back(tmp_path):
     cal, _ = sc.fit(_samples(), min_n=50)
     rs.write_calibration(cal, tmp_path / "t.yaml")
     assert rs.load_calibration(tmp_path / "t.yaml").scale_by_group == pytest.approx(cal.scale_by_group)
+
+
+def test_the_cross_matrix_fits_on_each_variant_and_applies_it_to_each_cell():
+    s = _samples()
+    m = sc.cross_matrix(s, min_n=50)
+    assert set(m["cells"]) == {"chapman/on", "chapman/off", "isis1/on", "isis1/off"}
+    assert {"pooled", "chapman", "isis1", "clutter_on", "clutter_off"} <= set(m["variants"])
+    # the synthetic scales do not depend on the cell, so every variant covers every cell alike
+    for v in m["variants"].values():
+        for c in v.values():
+            assert c["within_1_sigma"] == pytest.approx(0.683, abs=0.06)

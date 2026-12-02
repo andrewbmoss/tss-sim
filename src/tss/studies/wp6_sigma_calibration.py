@@ -194,6 +194,30 @@ def coverage(s: dict[str, np.ndarray], cal: rs.RangeCalibration) -> dict[str, fl
             "within_2_sigma": float(np.mean(np.abs(z) <= 2.0)), "within_3_sigma": float(np.mean(np.abs(z) <= 3.0))}
 
 
+def _subset(s: dict[str, np.ndarray], sel: np.ndarray) -> dict[str, np.ndarray]:
+    return {k: v[sel] for k, v in s.items()}
+
+
+def cross_matrix(s: dict[str, np.ndarray], *, min_n: int = 50, rho_threshold: float = 0.3) -> dict[str, Any]:
+    """Fit on each variant (all, one set, one clutter state) and apply it to each set-and-clutter cell.
+
+    The share of residuals within one, two and three calibrated sigma for each pair.  This is how far
+    the table depends on what it was fitted on, and so on what the coverage score can claim.
+    """
+    cells = {f"{a}/{c}": (s["set"] == a) & (s["clutter"] == c)
+             for a in sorted(set(s["set"])) for c in sorted(set(s["clutter"]))}
+    variants = {"pooled": np.ones(s["set"].size, dtype=bool)}
+    for a in sorted(set(s["set"])):
+        variants[a] = s["set"] == a
+    for c in sorted(set(s["clutter"])):
+        variants[f"clutter_{c}"] = s["clutter"] == c
+    out: dict[str, Any] = {"cells": sorted(cells), "variants": {}}
+    for name, sel in variants.items():
+        cal, _ = fit(_subset(s, sel), min_n=min_n, rho_threshold=rho_threshold)
+        out["variants"][name] = {cell: coverage(_subset(s, m), cal) for cell, m in cells.items() if np.count_nonzero(m) >= min_n}
+    return out
+
+
 def histogram_rows(s: dict[str, np.ndarray]) -> list[dict[str, Any]]:
     """Counts of the uncalibrated standardised residual (about the group median) by quality group."""
     group = np.array([rs.quality_group(q) for q in s["quality"]])
@@ -214,7 +238,8 @@ def _fmt(x: float, nd: int = 2) -> str:
     return "nan" if not math.isfinite(x) else f"{x:.{nd}f}"
 
 
-def summarise(tables: dict[str, Any], cross: dict[str, Any], opts: dict[str, Any], n_total: int) -> str:
+def summarise(tables: dict[str, Any], cross: dict[str, Any], opts: dict[str, Any], n_total: int,
+              matrix: dict[str, Any] | None = None) -> str:
     g = tables["global"]
     lines = [
         f"{n_total} traced samples with a truth range, from `{opts['input']}`.  The tracker's sigma is a formula; "
@@ -253,6 +278,14 @@ def summarise(tables: dict[str, Any], cross: dict[str, Any], opts: dict[str, Any
     for k, v in cross.items():
         a, b = k.split("->")
         lines.append(f"| {a} | {b} | {v['n']} | {_fmt(v['within_1_sigma'])} | {_fmt(v['within_2_sigma'])} | {_fmt(v['within_3_sigma'])} |")
+    if matrix:
+        cells = matrix["cells"]
+        lines += ["", "The table depends on what it was fitted on.  Share of residuals within one calibrated sigma (two in brackets) "
+                  "for a table fitted on each variant (rows) and applied to each set and clutter state (columns); normal ones "
+                  "give 0.68 (0.95):", "", "| Fitted on | " + " | ".join(cells) + " |", "|---|" + "---|" * len(cells)]
+        for name, row in matrix["variants"].items():
+            lines.append(f"| {name} | " + " | ".join(
+                f"{row[c]['within_1_sigma']:.2f} ({row[c]['within_2_sigma']:.2f})" if c in row else "-" for c in cells) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -285,11 +318,12 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
             sel_b = {k: v[s["set"] == b] for k, v in s.items()}
             cross[f"{a}->{b}"] = coverage(sel_b, cal_a)
     cross["pooled->pooled"] = coverage(s, cal)
+    matrix = cross_matrix(s, min_n=int(opts["min_n"]), rho_threshold=float(opts["rho_threshold"]))
 
     p_yaml = out_dir / "range_sigma.yaml"
     rs.write_calibration(cal, p_yaml)
     p_json = out_dir / "wp6_sigma_calibration.json"
-    p_json.write_text(json.dumps({"options": opts, "tables": tables, "cross": cross, "table": {
+    p_json.write_text(json.dumps({"options": opts, "tables": tables, "cross": cross, "matrix": matrix, "table": {
         "scale_global": cal.scale_global, "scale_by_group": cal.scale_by_group, "scale_by_class": cal.scale_by_class,
         "bias_by_group": cal.bias_by_group, "rho": cal.rho}}, indent=2, default=str), encoding="utf-8")
     p_hist = out_dir / "wp6_sigma_calibration_hist.csv"
@@ -310,5 +344,5 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                "rho_needed": tables["rho_needed"], "lag1": tables["lag1"]["all"],
                "scale_by_group": cal.scale_by_group, "bias_by_group": cal.bias_by_group,
                "pooled_within_1_sigma": cross["pooled->pooled"]["within_1_sigma"]}
-    return StudyResult(outputs=[p_yaml, p_json, p_hist, p_cls], summary=summarise(tables, cross, opts, int(s["resid"].size)),
+    return StudyResult(outputs=[p_yaml, p_json, p_hist, p_cls], summary=summarise(tables, cross, opts, int(s["resid"].size), matrix),
                        metrics=metrics)
