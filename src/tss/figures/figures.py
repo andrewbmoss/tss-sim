@@ -796,7 +796,6 @@ _declare(
     ("results/<campaign>/ionogram.npz",),
     "tss run baseline, once the pipeline stores intermediates",
 )
-<<<<<<< HEAD
 # -- the field-aligned branch (WP5 P4 B3) -----------------------------------------------------
 
 _SHEET_DIR = "data/reference/wp5_sheet"
@@ -867,7 +866,7 @@ def _fig_c3_sheet_branch(out: Path, *, source: str | Path | None = None) -> list
     right.legend(loc="upper left")
     style.grid(right, axis="y")
     return style.savefig(fig, Path(out) / "c3_sheet_branch", formats=("pdf", "png"))
-=======
+
 # -- the several-frequency lever through the forward model (WP5 P4 B2) ----------------------------
 
 _MULTIFREQ_FACTORS = "data/reference/wp5_multifreq/analysis/lever_factors.csv"
@@ -928,7 +927,6 @@ def _fig_c3_multifreq_signal(out: Path, *, source: str | Path | None = None) -> 
         Line2D([], [], color=style.INK_2, linestyle="--", label="lever prediction")], loc="upper right")
     style.grid(ax)
     return style.savefig(fig, Path(out) / "c3_multifreq_signal", formats=("pdf", "png"))
->>>>>>> claude/wp5-p4-b2
 
 
 _declare(
