@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-02 (WP6 Phase 1b, last section; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-03 (tracker fixes 1 and 2, last section); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1128,3 +1128,36 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   reported for mission designers, since an in-situ f_N probe probably needs more than 6U; a better onboard f_N is a
   tracker item, recommendations pending).
 * Next: G1; WP6 P2 (depletion crossings) and P3 (the field term).
+
+## Tracker fixes 1 and 2: range bias and start frequency (2026-12-02 to 2026-12-03)
+
+* Approved by Andrew 3 December 2026 ("implement 1 and 2 and see where that gets us").  Branch
+  `claude/tracker-edge-and-start` (7a2cb37 the tracker, f8bcf56 the studies take other tables).  Full write-up:
+  `docs/tracker.md`, last section; error budget: `docs/error-budget.md`, last section.  Both are options in
+  `TrackerSettings` and **off by default**: every pinned result stands, and the defaults reproduce `wp6_baseline`.
+* Fix 1 (`edge_policy: centroid`, `dispersion_correction: true`): the sample is read at the echo's centroid, not
+  its leading edge (0.94 cell short on a point echo), and corrected for the echo lag (the echo heard at a dwell's
+  centre left 2R/c earlier, at a lower frequency) and, for edge policies, the smear, from the trace slope, the
+  sweep rate, the dwell and the rate the search chose.  Range residual -3.81 km to -0.07 km (clean -3.62 to
+  -0.09 km), robust sigma 3.76 to 1.30 km.
+* Fix 2 (`f0_check: true`, 12 steps, 0.65-step offset): a start at or above the lowest O sample becomes that
+  sample less 0.65 step (its median offset); a resonance or trace-start f_N more than 12 steps under it is
+  replaced by the trace floor.  The two gross wrong starts (-64, -157 steps) are caught; late starts cannot be.
+  Start rms 6.0 to 1.65 steps, within half a step 0.80 to 0.87.  One regression: chapman:high_night:4:off, whose
+  lowest O sample was already right, goes to -0.76 steps (SCI-07 0.98 to 5.0 km).
+* Strict runs at f8bcf56, references `data/reference/trk_*` (13 folders): harness per fix and both, calibration,
+  f0, bias, SCI-18 coverage and Monte Carlo with both, and M2 with both.
+* M2 with both (ISIS-1 span, at threshold or better): SCI-05 81.8 to 84.2 %, SCI-07 87.3 to 90.7 % clutter off;
+  84.6 to 85.6 % and 89.3 to 90.2 % on; medians 0.049 to 0.032 and 7.1 to 4.4 km (off).  Chapman: all 60 runs
+  at goal, SCI-07 medians 2.26 to 1.77 km (off) and 2.65 to 1.37 km (on).  The f_N < 1.5 MHz failures stay.
+* WP6 with both: scale 7.6 to 2.5, lag-1 0.47 to 0.12 (no band), outliers beyond 3 sigma up (tails unchanged);
+  SCI-18 Chapman 0.84 / 0.63, ISIS-1 0.59 / 0.44; Monte Carlo wrong-start cells 12.75 and 7.49 to 1.33 and
+  2.63, but the calibrated sigma now under the seed spread by 1.3 to 2.9; route two sigma_z 75 m (true f0) to
+  192 m (tracker's bound), sigma_w at 4.4 min 0.40 to 1.03 m/s, optimistic by about 2.
+* For Andrew: whether to turn the fixes on by default (it moves the M2 and WP6 numbers and the TV); if so, the
+  calibration and bias tables in `config/uncertainty/` are reinstalled from `trk_both_*`.  TV numbers that would
+  change: `tab:fieldinversion` and the WP6 Phase 1b numbers (3.8 km short, 7.6 scale, lag-1 0.47, leading-edge
+  share 0.46, SCI-18 0.73 / 0.43 / 0.38 / 0.39, route two 490 to 552 m and 2.6 to 2.95 m/s) and the M2 tables.
+  Each fix alone was run on the 860-run development sample, not the full M2.
+* Next: Andrew's decision on the default; the calibrated sigma against the seed spread; the f_N < 1.5 MHz
+  failures (steep starts and ledges, follow-on item).
