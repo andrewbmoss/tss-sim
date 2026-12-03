@@ -80,7 +80,7 @@ CHAPMAN_SEEDS = (1, 2, 3, 4, 5)
 """The noise seeds of ``wp4_campaign`` (``DEFAULT_SEEDS``)."""
 ISIS_SAMPLE = 400
 ISIS_SAMPLE_SEED = 20261105
-"""The development sample of WP4 Phase 6: ``default_rng(20261105).choice(n, 400)``."""
+"""The development sample of WP4 Phase 6: a seeded draw of 400 record indices (``numpy.random.default_rng`` with this seed)."""
 ISIS_NOISE_SEED_OFFSET = 1
 """The noise seed of an ISIS-1 record is its index plus this, as in ``isis1_retrieval``."""
 
@@ -214,6 +214,7 @@ def collect(res: Any, rid: str, meta: dict[str, Any], l1: Any, platform: Any) ->
         "run_id": rid, **meta,
         "fn_sat_true_hz": float(l1.plasma_frequency_at(truth, platform.alt_m)),
         "f0_hz": float(pf.get("start_plasma_hz", float("nan"))), "f0_source": str(pf.get("starting_value", "")),
+        "step_hz": _step_at(f, float(pf.get("start_plasma_hz", float("nan")))),
         "f0_method": str(pri.get("f_n_method")), "f0_prior_hz": float(pri["f_n_hz"]) if pri.get("f_n_hz") is not None else float("nan"),
         "f0_sigma_hz": float(unc.get("f0_sigma_hz", float("nan"))),
         "no_trace": bool(pf.get("no_trace", False)), "uncertainty_error": str(pf.get("uncertainty_error", "")),
@@ -222,6 +223,19 @@ def collect(res: Any, rid: str, meta: dict[str, Any], l1: Any, platform: Any) ->
         "run_s": float(sum(res.timing_s.values())),
     }
     return {"run": row, "samples": samples, "levels": levels}
+
+
+def _step_at(grid_hz: np.ndarray, f_hz: float) -> float:
+    """The frequency step of the sweep across ``f_hz`` (the unit of the starting value's error)."""
+    g = np.unique(np.asarray(grid_hz, dtype=float))
+    g = g[np.isfinite(g)]
+    if g.size < 2 or not np.isfinite(f_hz):
+        return float("nan")
+    i = int(np.searchsorted(g, float(f_hz)))
+    lo, hi = max(i - 1, 0), min(i, g.size - 1)
+    if hi == lo:
+        hi = min(lo + 1, g.size - 1)
+    return float(g[hi] - g[lo])
 
 
 def run_job(job: tuple[Any, ...]) -> dict[str, Any]:

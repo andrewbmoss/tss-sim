@@ -243,17 +243,18 @@ def production_objects(case: dict[str, Any], range_sigma_m: float) -> tuple[Any,
     return ion, tier, tier.invert(ion, case["platform"])
 
 
-def sigma_z_levels(case: dict[str, Any], *, range_sigma_m: float, f0_frac: float, method: str = "normal_quadrature",
+def sigma_z_levels(case: dict[str, Any], *, range_sigma_m: float, f0_frac: float | None, method: str = "normal_quadrature",
                    calibration: Any = None) -> dict[str, np.ndarray]:
     """Sigma of the height of each sounding's level (lowest frequency first), by term, metres.
 
     The starting value is a normal of sigma ``f0_frac`` times ``f_0``, cut off at the first sounding,
     propagated by quadrature (``method="normal_quadrature"``) or by the derivative (``"linear"``).
+    ``f0_frac=None`` leaves the sigma to the tracker's rule (half a local step).
     """
     from tss.l4_retrieval import error_budget as eb
 
     ion, tier, prof = production_objects(case, range_sigma_m)
-    out = eb.with_uncertainty(prof, ion, case["platform"], l4=tier, f0_method=method, f0_sigma_frac=float(f0_frac),
+    out = eb.with_uncertainty(prof, ion, case["platform"], l4=tier, f0_method=method, f0_sigma_frac=None if f0_frac is None else float(f0_frac),
                               calibration=calibration)
     terms = out.flags["uncertainty"]["sigma_terms_m"]
     return {k: np.asarray(v, dtype=float)[:-1][::-1] for k, v in (*terms.items(), ("total", out.alt_sigma_m.tolist()))}
