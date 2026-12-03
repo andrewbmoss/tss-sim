@@ -307,11 +307,6 @@ def test_the_starting_sigma_rules():
         eb.starting_value_sigma_hz(ion, F0, "onboard", rule="nonsense")
 
 
-def test_bias_budget_is_still_phase_1b():
-    with pytest.raises(NotImplementedError, match="WP6"):
-        eb.bias_budget_m(None, None)
-
-
 def test_the_uncertainty_flags_carry_the_sigma_of_each_term():
     """The per-term sigmas (profile order) are recorded so that a study can split
     the budget without forming the Jacobian a second time."""

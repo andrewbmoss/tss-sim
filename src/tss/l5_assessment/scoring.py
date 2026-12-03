@@ -2,7 +2,7 @@
 WP: WP6, WP7
 Claims: C1, C2
 Status: implemented
-Requirements: INS-01, INS-02, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, SCI-09
+Requirements: INS-01, INS-02, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, SCI-09, SCI-18
 
 Truth-versus-retrieval error metrics, and the achieved instrument numbers read
 off the ionogram.
@@ -85,6 +85,7 @@ __all__ = [
     "ionogram_metrics",
     "height_error_at_matched_density_m",
     "truth_altitude_at_density_m",
+    "sigma_coverage_metrics",
     "along_track_sampling_m",
     "profile_scoring_basis",
     "truth_echo_cells",
@@ -315,6 +316,55 @@ def profile_metrics(
         out["height_error_rms_m"] = float(np.sqrt(np.mean(dh**2)))
         out["height_error_bias_m"] = float(np.mean(dh))
         out["n_height_points_compared"] = int(dh.size)
+    out.update(sigma_coverage_metrics(retrieved, truth))
+    return out
+
+
+def sigma_coverage_metrics(retrieved: DensityProfile, truth: IonosphereState) -> dict[str, Any]:
+    """The share of retrieved points within their reported 1 sigma of truth (SCI-18, SW-01).
+
+    Empty unless the profile carries ``flags["alt_sigma_total_m"]`` (``with_uncertainty(bias=True)``).
+    The height error at matched density is compared with that sigma, the random sigma and the bias
+    terms in quadrature: ``height_coverage_1sigma`` is the metric SCI-18 is scored on, and
+    ``height_coverage_1sigma_random`` the same error against the random sigma alone, which is low
+    where biases dominate.  The density error at matched height is compared with ``ne_sigma``
+    (``density_coverage_1sigma``).  A point with no uncertainty (the spacecraft's own, whose height
+    is exact) is left out and counted in ``n_exact_points``.  ``sigma_delivered_for_every_point``
+    is False if any point has no finite sigma, and SCI-18 then fails whatever the coverage.
+    """
+    flags: Mapping[str, Any] = retrieved.flags or {}
+    raw = flags.get("alt_sigma_total_m")
+    alt_r = np.asarray(retrieved.alt_m, dtype=float)
+    if raw is None:
+        return {}
+    total = np.asarray(raw, dtype=float)
+    if total.shape != alt_r.shape:
+        return {}
+    out: dict[str, Any] = {"sigma_delivered_for_every_point": bool(np.all(np.isfinite(total)))}
+    err = alt_r - truth_altitude_at_density_m(retrieved, truth)
+    ok = np.isfinite(err) & np.isfinite(total)
+    use = ok & (total > 0.0)
+    out["n_exact_points"] = int(np.count_nonzero(ok & (total <= 0.0)))
+    out["height_coverage_1sigma_points"] = int(np.count_nonzero(use))
+    if np.any(use):
+        out["height_coverage_1sigma"] = float(np.mean(np.abs(err[use]) <= total[use]))
+        z = np.abs(err[use]) / total[use]
+        out["height_zscore_abs_median"] = float(np.median(z))
+    if getattr(retrieved, "alt_sigma_m", None) is not None:
+        rnd = np.asarray(retrieved.alt_sigma_m, dtype=float)
+        use_r = ok & np.isfinite(rnd) & (rnd > 0.0) if rnd.shape == alt_r.shape else np.zeros(alt_r.shape, dtype=bool)
+        if np.any(use_r):
+            out["height_coverage_1sigma_random"] = float(np.mean(np.abs(err[use_r]) <= rnd[use_r]))
+    if getattr(retrieved, "ne_sigma", None) is not None:
+        ne_s = np.asarray(retrieved.ne_sigma, dtype=float)
+        alt_t, ne_t = _topside_segment(truth)
+        if ne_s.shape == alt_r.shape and alt_t.size >= 2:
+            ne_r = np.asarray(retrieved.ne, dtype=float)
+            in_span = (alt_r >= alt_t[0]) & (alt_r <= alt_t[-1])
+            t = np.interp(alt_r, alt_t, ne_t)
+            use_n = in_span & np.isfinite(ne_s) & (ne_s > 0.0) & np.isfinite(ne_r) & np.isfinite(t)
+            if np.any(use_n):
+                out["density_coverage_1sigma"] = float(np.mean(np.abs(ne_r[use_n] - t[use_n]) <= ne_s[use_n]))
     return out
 
 

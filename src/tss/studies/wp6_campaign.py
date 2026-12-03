@@ -53,7 +53,8 @@ on 17 workers; ``wp6_campaign.workers``).  Options in the ``wp6_campaign``
 block: ``profiles``, ``seeds``, ``clutter`` (``["on", "off"]``),
 ``isis_sample`` (400, ``0`` for none), ``isis_sample_seed``, ``isis_indices``,
 ``theta_deg``, ``workers``, ``uncertainty`` (the keyword arguments of
-``with_uncertainty``).
+``with_uncertainty``), ``levels_hook`` (``"module:function"``, extra per-level
+columns from a run's own objects; ``wp6_coverage`` uses it).
 """
 
 from __future__ import annotations
@@ -87,7 +88,7 @@ DEFAULTS: dict[str, Any] = {
     "profiles": None, "seeds": list(CHAPMAN_SEEDS), "clutter": ["on", "off"],
     "isis_sample": ISIS_SAMPLE, "isis_sample_seed": ISIS_SAMPLE_SEED, "isis_indices": None,
     "theta_deg": None, "workers": None, "configuration": "leo_500km_single",
-    "uncertainty": {},
+    "uncertainty": {}, "levels_hook": None,
 }
 
 _S: dict[str, Any] = {}
@@ -259,6 +260,14 @@ def run_job(job: tuple[Any, ...]) -> dict[str, Any]:
         res = Pipeline(tiers, **kwargs).run_configuration(
             str(_S["opts"]["configuration"]), platform=platform, sweep=sweep, freq_hz=freq_hz, alt_m=alt_m, epoch=epoch)
         out = collect(res, rid, meta, tiers["l1"], platform)
+        hook = _S["opts"].get("levels_hook")
+        if hook and out["levels"] is not None:
+            # extra per-level columns from the run's own objects: "module:function", called with
+            # (result, tiers, platform) and returning a name -> array mapping of the profile's length
+            import importlib
+
+            mod, _, fn = str(hook).partition(":")
+            out["levels"].update(getattr(importlib.import_module(mod), fn)(res, tiers, platform))
         if kind == "isis":
             from tss.studies import isis1_retrieval as iso
 
@@ -322,6 +331,8 @@ def write_outputs(out_dir: Path, results: list[dict[str, Any]]) -> list[Path]:
     s_cols = ["freq_hz", "truth_range_m", "track_range_m", "snr_db", "quality", "sigma_m", "confidence"]
     l_cols = ["alt_m", "ne", "plasma_freq_hz", "alt_sigma_m", "sigma_range_m", "sigma_f0_m", "ne_sigma",
               "truth_alt_m", "height_error_m"]
+    first = next((r["levels"] for r in results if r["levels"] is not None), {})
+    l_cols += sorted(k for k in first if k not in l_cols)    # columns a levels_hook added
 
     def rows_of(kind: str, names: list[str]):
         for r in results:

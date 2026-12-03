@@ -233,7 +233,9 @@ class Pipeline:
             from tss.l4_retrieval.error_budget import with_uncertainty
 
             try:
-                retrieved = with_uncertainty(retrieved, ionogram, platform, l4=self.tiers["l4"], **self.uncertainty)
+                retrieved = with_uncertainty(retrieved, ionogram, platform, l4=self.tiers["l4"],
+                                                 **{"k_f_hz_per_s": sweep.k_f_hz_per_s, "direction": sweep.direction,
+                                                    **self.uncertainty})
             except ValueError as exc:   # not hidden: recorded on the profile, the run goes on
                 retrieved = replace(retrieved, flags={**dict(retrieved.flags or {}), "uncertainty_error": str(exc)})
         t["l4"] = time.perf_counter() - t0
