@@ -1,0 +1,74 @@
+{
+  "study": "wp6_f0",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\wp6_f0_errors.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\wp6_f0_pairs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\wp6_f0_sigma_z.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\wp6_f0_drift_error.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\wp6_f0.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\wp6_p1b\\wp6_f0\\summary.md"
+  ],
+  "metrics": {
+    "n_runs": 860,
+    "error_all": {
+      "n": 860,
+      "median_hz": 4475.519646870904,
+      "p5_hz": -59947.4195429306,
+      "p95_hz": 140199.4229873017,
+      "rms_hz": 167000.4072589338,
+      "median_steps": 0.050373194121295255,
+      "p5_steps": -0.4858513754478144,
+      "p95_steps": 1.218998448216975,
+      "rms_steps": 6.0184881603423666,
+      "above_truth": 0.5604651162790698,
+      "within_half_step": 0.8011627906976744,
+      "within_uniform_sigma": 0.44883720930232557
+    },
+    "pairs": {
+      "60|on": {
+        "corr": 0.17004029310371657,
+        "var_diff_over_sum": 0.8356508554364626,
+        "n": 80
+      },
+      "60|off": {
+        "corr": -0.010060691553229306,
+        "var_diff_over_sum": 1.0092342199845252,
+        "n": 80
+      },
+      "60|all": {
+        "corr": 0.09184825680966027,
+        "var_diff_over_sum": 0.9129295008552564,
+        "n": 160
+      },
+      "264|on": {
+        "corr": 0.11881825931652021,
+        "var_diff_over_sum": 0.887370224215461,
+        "n": 80
+      },
+      "264|off": {
+        "corr": 0.1000725969656202,
+        "var_diff_over_sum": 0.9110982641073789,
+        "n": 80
+      },
+      "264|all": {
+        "corr": 0.10563404037064096,
+        "var_diff_over_sum": 0.9034112057251216,
+        "n": 160
+      },
+      "all": {
+        "corr": 0.10131757802331423,
+        "var_diff_over_sum": 0.9018926816583851,
+        "n": 320
+      }
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

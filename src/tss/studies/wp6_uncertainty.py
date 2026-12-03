@@ -211,14 +211,50 @@ def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, 
     return np.std(np.array(zs), axis=0, ddof=1), len(zs), rejected
 
 
+def production_objects(case: dict[str, Any], range_sigma_m: float) -> tuple[Any, Any, Any]:
+    """The ionogram, L4 tier and profile of a noise-free case, as the chain would hand them to ``with_uncertainty``.
+
+    The tracker's sigma is ``range_sigma_m`` at every traced sounding and its starting value is the
+    case's (``trace_floor``); the profile is the inversion of the exact trace.
+    """
+    from tss.interfaces import Ionogram
+    from tss.l4_retrieval.lamination import LaminationRetrieval
+
+    f, r, f0 = case["freq_hz"], case["range_m"], case["f0_hz"]
+    grid = case["grid_hz"]
+    vr = np.full(grid.size, np.nan)
+    vr[np.searchsorted(grid, f)] = r
+    sig_grid = np.full(grid.size, -1.0)
+    sig_grid[np.searchsorted(grid, f)] = float(range_sigma_m)
+    ion = Ionogram(freq_hz=grid, virtual_range_m=vr[:, None], snr_db=np.full((grid.size, 1), 25.0), modes=("O",),
+                   flags={"range_sigma_m": sig_grid[:, None].tolist(),
+                          "tracker": {"priors": {"f_n_hz": f0, "f_n_method": "trace_floor"}}})
+    tier = LaminationRetrieval(magnetoionic=True, field=case["field"])
+    return ion, tier, tier.invert(ion, case["platform"])
+
+
+def sigma_z_levels(case: dict[str, Any], *, range_sigma_m: float, f0_frac: float, method: str = "normal_quadrature",
+                   calibration: Any = None) -> dict[str, np.ndarray]:
+    """Sigma of the height of each sounding's level (lowest frequency first), by term, metres.
+
+    The starting value is a normal of sigma ``f0_frac`` times ``f_0``, cut off at the first sounding,
+    propagated by quadrature (``method="normal_quadrature"``) or by the derivative (``"linear"``).
+    """
+    from tss.l4_retrieval import error_budget as eb
+
+    ion, tier, prof = production_objects(case, range_sigma_m)
+    out = eb.with_uncertainty(prof, ion, case["platform"], l4=tier, f0_method=method, f0_sigma_frac=float(f0_frac),
+                              calibration=calibration)
+    terms = out.flags["uncertainty"]["sigma_terms_m"]
+    return {k: np.asarray(v, dtype=float)[:-1][::-1] for k, v in (*terms.items(), ("total", out.alt_sigma_m.tolist()))}
+
+
 def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
     """Linear and Monte Carlo sigma for one case (in a worker)."""
     for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ.setdefault(name, "1")
-    from tss.interfaces import Ionogram
     from tss.l1_propagation.lamination import lamination_jacobian
     from tss.l4_retrieval import error_budget as eb
-    from tss.l4_retrieval.lamination import LaminationRetrieval
 
     index, spec, opts = args
     case = (exponential_case(spec["theta_deg"]) if spec["kind"] == "exponential"
@@ -243,19 +279,7 @@ def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]
                                         "total": np.sqrt(var_r + var_0), "sigma_f0_hz": s0}
 
     # the production path must give the same numbers as the direct sum above
-    ion = Ionogram(freq_hz=case["grid_hz"] if case["kind"] == "chapman" else f,
-                   virtual_range_m=np.full((case["grid_hz"].size if case["kind"] == "chapman" else f.size, 1), np.nan),
-                   snr_db=np.full((case["grid_hz"].size if case["kind"] == "chapman" else f.size, 1), 25.0),
-                   modes=("O",), flags={})
-    vr = np.full(ion.freq_hz.size, np.nan)
-    vr[np.searchsorted(ion.freq_hz, f)] = r
-    sig_grid = np.full(ion.freq_hz.size, -1.0)
-    sig_grid[np.searchsorted(ion.freq_hz, f)] = float(opts["mc_range_sigma_m"])
-    ion = Ionogram(freq_hz=ion.freq_hz, virtual_range_m=vr[:, None], snr_db=ion.snr_db, modes=("O",),
-                   flags={"range_sigma_m": sig_grid[:, None].tolist(),
-                          "tracker": {"priors": {"f_n_hz": f0, "f_n_method": "trace_floor"}}})
-    tier = LaminationRetrieval(magnetoionic=True, field=case["field"])
-    prof = tier.invert(ion, case["platform"])
+    ion, tier, prof = production_objects(case, float(opts["mc_range_sigma_m"]))
     out = eb.with_uncertainty(prof, ion, case["platform"], l4=tier, f0_sigma_hz=linear[
         f"{float(opts['mc_range_sigma_m']):g}|{opts['mc_f0_rules'][0]}"]["sigma_f0_hz"] if
         f"{float(opts['mc_range_sigma_m']):g}|{opts['mc_f0_rules'][0]}" in linear else None)
@@ -264,6 +288,17 @@ def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]
     if ref is not None and np.all(np.diff(z0) < 0.0):   # monotone: profile order is the reverse of the soundings
         direct = ref["total"][::-1]
         path_check = float(np.max(np.abs(out.alt_sigma_m[:-1] - direct)) / max(float(np.max(direct)), 1.0))
+
+    # the starting-value term by quadrature over its bounded distribution (WP6 Phase 1b): the same
+    # rule as the Monte Carlo, uniform over the interval or a normal cut off at the first sounding
+    quad: dict[str, np.ndarray] = {}
+    if np.all(np.diff(z0) < 0.0):
+        for rule in opts["mc_f0_rules"]:
+            s0 = _f0_sigma_hz(case["grid_hz"], f0, rule)
+            q = eb.with_uncertainty(prof, ion, case["platform"], l4=tier,
+                                    f0_method="uniform_quadrature" if rule == "uniform" else "normal_quadrature",
+                                    f0_sigma_hz=s0)
+            quad[rule] = np.asarray(q.flags["uncertainty"]["sigma_terms_m"]["f0"], dtype=float)[:-1][::-1]
 
     rng = np.random.default_rng(np.random.SeedSequence([int(opts["seed"]), int(index)]))
     z_r = rng.standard_normal((int(opts["draws"]), n))
@@ -282,6 +317,7 @@ def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]
         mc[f"both|{rule}"] = {"sigma_z_m": s_both, "used": used_b, "rejected": rej_b}
     return {"index": index, "label": case["label"], "kind": case["kind"], "theta_deg": case["theta_deg"],
             "freq_hz": f, "alt_m": z0, "f0_hz": f0, "f0_true_hz": case["f0_true_hz"], "h_s_m": h_s, "linear": linear, "mc": mc,
+            "quad": quad,
             "path_check": path_check, "monotone": bool(np.all(np.diff(z0) < 0.0)),
             "f_top_hz": float(f[-1]), "n": int(n)}
 

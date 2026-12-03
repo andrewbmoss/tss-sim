@@ -420,12 +420,77 @@ class _Linearisation:
             full = c_z
         return full[np.ix_(self.order, self.order)]
 
+    def embed_vector(self, v: np.ndarray) -> np.ndarray:
+        """A per-lamina vector in the profile's order (zero at the spacecraft point)."""
+        full = np.concatenate(([0.0], v)) if self.include_spacecraft_point else np.asarray(v, dtype=float)
+        return full[self.order]
+
+    def heights(self, f0_hz: float) -> np.ndarray:
+        """The heights of the laminae's reflection levels for a starting plasma frequency, metres."""
+        if self.magnetoionic:
+            t = lamina_thicknesses_magnetoionic_m(self.r, self.f, f0_hz, self.h_s, self.field)
+        else:
+            t = lamina_thicknesses_m(self.r, self.f, f0_hz)
+        return self.h_s - np.cumsum(t)
+
+
+F0_METHODS: tuple[str, ...] = ("linear", "uniform_quadrature", "normal_quadrature")
+"""How the starting-value error is propagated: the derivative (first order, the rule's
+sigma) or Gauss-Legendre quadrature over the uniform interval of half width the bound."""
+N_QUADRATURE = 24
+
+
+def _f0_quadrature(lin: _Linearisation, half_width_hz: float,
+                   sigma_hz: float | None = None) -> tuple[np.ndarray, float, np.ndarray, list[float]]:
+    """The starting-value term by quadrature over a uniform interval about ``f0``.
+
+    The true plasma frequency at the spacecraft lies in the step below the first
+    sounding, so the error of the tracker's start is bounded; for such an error the
+    inversion is not linear (the group path per metre of the first lamina goes as
+    the inverse root of its width) and the derivative misstates the sigma.  The
+    heights are formed at Gauss-Legendre nodes of the interval ``[f0 - h, f0 + h]``,
+    clipped to stay below the first sounding, and the covariance is that of the
+    heights over the uniform distribution.  Returns that covariance (laminae
+    order), the standard deviation of the starting frequency over the interval,
+    the shift of the mean height from the height at ``f0`` and the interval.
+
+    With ``sigma_hz`` the distribution is instead a normal of that sigma about
+    ``f0``, truncated to the same limits (below the first sounding, above 5 % of
+    ``f0``) and taken to plus or minus six sigma: the weights are the
+    Gauss-Legendre ones times the density, renormalised.
+    """
+    top = float(lin.f[0]) * (1.0 - 1.0e-9)
+    floor = 0.05 * lin.f0
+    if sigma_hz is None:
+        lo = max(lin.f0 - float(half_width_hz), floor)
+        hi = min(lin.f0 + float(half_width_hz), top)
+        x, w = np.polynomial.legendre.leggauss(N_QUADRATURE)
+        wts = 0.5 * w
+    else:
+        lo = max(lin.f0 - 6.0 * float(sigma_hz), floor)
+        hi = min(lin.f0 + 6.0 * float(sigma_hz), top)
+        x, w = np.polynomial.legendre.leggauss(8 * N_QUADRATURE // 3)
+        nodes_ = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
+        wts = w * np.exp(-0.5 * ((nodes_ - lin.f0) / float(sigma_hz)) ** 2)
+        wts = wts / np.sum(wts)
+    nodes = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
+    z = np.array([lin.heights(float(f)) for f in nodes])
+    mean = wts @ z
+    d = z - mean
+    cov = d.T @ (wts[:, None] * d)
+    f_mean = float(wts @ nodes)
+    sigma = float(np.sqrt(wts @ (nodes - f_mean) ** 2))
+    return cov, sigma, mean - lin.heights(lin.f0), [float(lo), float(hi)]
+
 
 def _terms(
     profile: DensityProfile, ionogram: Ionogram, platform: PlatformState | None, l4: Any, *,
     range_scale: float, f0_rule: str, f0_sigma_hz: float | None, f0_sigma_frac: float | None,
     field_sigma_frac: float, jacobian_method: str, calibration: Any = None,
-) -> tuple[dict[str, np.ndarray], float, _Linearisation]:
+    f0_method: str = "linear", f0_half_width_hz: float | None = None,
+) -> tuple[dict[str, np.ndarray], float, _Linearisation, dict[str, Any]]:
+    if f0_method not in F0_METHODS:
+        raise ValueError(f"unknown f0_method {f0_method!r}, expected one of {F0_METHODS}")
     lin = _Linearisation(profile, ionogram, platform, l4)
     c_r_all = range_covariance_m2(ionogram, mode_index=lin.mode_index, scale=range_scale,
                                   calibration=resolve_calibration(calibration))
@@ -441,7 +506,23 @@ def _terms(
         "f0": sigma0**2 * np.outer(d_0, d_0),
         "field": float(field_sigma_frac) ** 2 * np.outer(d_e, d_e),
     }
-    return {k: lin.embed(0.5 * (v + v.T)) for k, v in raw.items()}, float(sigma0), lin
+    extras: dict[str, Any] = {"f0_method": f0_method}
+    if f0_method in ("uniform_quadrature", "normal_quadrature"):
+        # uniform: the bound, half the local step (zero for an in-situ or truth start) unless given;
+        # normal: the sigma of the rule, truncated at the first sounding
+        half = float(f0_half_width_hz) if f0_half_width_hz is not None else starting_value_sigma_hz(
+            ionogram, lin.f0, lin.source, rule="half_step")
+        if f0_method == "normal_quadrature":
+            half = float(sigma0)
+        if half > 0.0:
+            c_f0, sigma0, shift, interval = _f0_quadrature(
+                lin, half, sigma_hz=float(sigma0) if f0_method == "normal_quadrature" else None)
+            raw["f0"] = c_f0
+            extras.update(f0_interval_hz=interval, f0_mean_shift_m=lin.embed_vector(shift).tolist())
+        else:
+            sigma0 = 0.0
+            extras.update(f0_interval_hz=[lin.f0, lin.f0], f0_mean_shift_m=np.zeros(lin.embed_vector(np.zeros(lin.n)).shape).tolist())
+    return {k: lin.embed(0.5 * (v + v.T)) for k, v in raw.items()}, float(sigma0), lin, extras
 
 
 def covariance_terms(
@@ -457,6 +538,8 @@ def covariance_terms(
     field_sigma_frac: float = 0.0,
     jacobian_method: str = "auto",
     calibration: Any = None,
+    f0_method: str = "linear",
+    f0_half_width_hz: float | None = None,
 ) -> dict[str, np.ndarray]:
     """The terms of ``alt_cov_m2`` separately, each ``n x n`` in the profile's order (I7).
 
@@ -465,10 +548,11 @@ def covariance_terms(
     WP6 Phase 3).  They sum to ``alt_cov_m2``.  For attribution: route two reads
     which one dominates.
     """
-    terms, _, _ = _terms(
+    terms, _, _, _ = _terms(
         profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
         f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
         jacobian_method=jacobian_method, calibration=calibration,
+        f0_method=f0_method, f0_half_width_hz=f0_half_width_hz,
     )
     return terms
 
@@ -592,12 +676,23 @@ def with_uncertainty(
     field_sigma_frac: float = 0.0,
     jacobian_method: str = "auto",
     calibration: Any = None,
+    f0_method: str = "linear",
+    f0_half_width_hz: float | None = None,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
 
     ``calibration`` is a :class:`~tss.l4_retrieval.range_sigma.RangeCalibration`,
     a path to its table, ``"default"`` (``config/uncertainty/range_sigma.yaml``)
     or ``None`` (the tracker's own sigma, uncalibrated).
+
+    ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),
+    ``"normal_quadrature"`` (a normal of that sigma, truncated at the first
+    sounding, by quadrature) or ``"uniform_quadrature"``: the starting value uniform over plus or minus
+    ``f0_half_width_hz`` (default half the local step) about the tracker's value,
+    clipped below the first sounding, propagated by quadrature rather than by the
+    derivative, which the bounded interval makes unreliable.  Then
+    ``flags["uncertainty"]["f0_mean_shift_m"]`` is the shift of the mean height
+    from the height at the tracker's value, a bias for Phase 1b's table.
 
     Composed after any lamination tier, so the budget is the same whichever
     inversion produced the profile; ``l4`` is the tier (for its field and mode).
@@ -611,10 +706,11 @@ def with_uncertainty(
     """
     if (profile.flags or {}).get("no_trace"):
         return profile
-    terms, sigma0, lin = _terms(
+    terms, sigma0, lin, extras = _terms(
         profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
         f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
         jacobian_method=jacobian_method, calibration=calibration,
+        f0_method=f0_method, f0_half_width_hz=f0_half_width_hz,
     )
     cal = resolve_calibration(calibration)
     cov = terms["range"] + terms["f0"] + terms["field"]
@@ -645,6 +741,7 @@ def with_uncertainty(
         # the sigma of each term, in the profile's order, so that the budget can be
         # split without forming the Jacobian again
         "sigma_terms_m": {k: np.sqrt(np.clip(np.diag(v), 0.0, None)).tolist() for k, v in terms.items()},
+        **extras,
     }
     flags["geometry"] = {
         "epoch": platform.epoch,
