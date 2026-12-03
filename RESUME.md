@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-01 (WP6 Phase 1a, last section; WP5 P4 group A done before it); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-02 (WP6 Phase 1b, last section; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -31,8 +31,8 @@ today, what it does not, and what comes next.
 | L1 | analytic: vertical incidence, magnetoionic group index for O and X, absorption, Doppler; clutter (WP4: ground echo, plasma resonances, spread F; on by default) | raytrace (WP2, PHaRLAP) | Z branch, lateral deviation, off-vertical echoes, ray-traced clutter |
 | L2 | baseline, built from `config/instrument/baseline_6u.yaml`: de-chirped baseband from the A1 stepped sweep at the INS-06 digitiser rate, in-dwell dispersion, sky noise, receiver gain, clipping, quantisation; transmit-to-receive leakage, transmit impairments (`transmit_impairments`), the receive chain (front end, per-step high-pass) and the passive canceller (WP3; defaults AM -140 dBc/Hz and an ideal 26 dB canceller); HF broadcast carriers (WP4 clutter) | - | real vector channels (WP11), measured hardware behaviour (WP9) |
 | L3 | baseline (WP4): per-step transform with the chirp-rate search (64 cells, a rate per detection); the stated-P_fa detector (1e-4 per cell); the trace tracker (track-before-detect, O and X labelled by self-consistency, ground-echo and streak masks, cusp model, per-sample sigma, confidence and quality; legacy threshold-and-connect kept); SNR measurement at given cells; Poole's stationary-phase range estimator | - | O/X by measurement (WP11; labelling is model-based), the drift mode over a sequence of sweeps (WP5), measured traces with steep starts and ledges |
-| L4 | lamination (field-free), lamination_magnetoionic (Budden 12.13, the default); starting value from the tracker's onboard f_N (`start_policy: onboard`, WP4) | - | uncertainty propagation, depletion crossings, reference-field error |
-| L5 | standard: scores the Rev G set, reports what it does not score | feasibility (WP7) | NmF2/hmF2 errors, 1 sigma coverage, Kp classes |
+| L4 | lamination (field-free), lamination_magnetoionic (Budden 12.13, the default); starting value from the tracker's onboard f_N (`start_policy: onboard`, WP4) | - | depletion crossings, reference-field error (the propagated uncertainty with the calibrated range sigma and the bias budget is in, WP6 P1, behind a switch off by default) |
+| L5 | standard: scores the Rev G set, reports what it does not score | feasibility (WP7) | NmF2/hmF2 errors, Kp classes (the 1 sigma coverage scores SCI-18 on the proposed G1 band, WP6 P1b) |
 
 The C3 work (route one, route two, the field-aligned sheet, the tilt map, the
 arrival-angle options) runs as studies at parameter level, outside the L0-L5
@@ -1092,3 +1092,39 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   The plasma sheets are not accepted (their slope is 0.05 and 0.10, the closed form is free space).  Derived tables
   `analysis/` (`scripts/wp5_sheet_tables.py`), figure `c3_sheet_branch`.  TV `tab:c3sheet` and a new subsection of 8.10
   are on the Dissertation branch.
+
+## WP6 Phase 1b: calibration, biases, SCI-18, Monte Carlo (2026-12-02)
+
+* Plan: Dissertation `Plans\WP6_P1_plan.md` (P1b), approved by Andrew 2026-12-02 ("Begin P1b").
+  Branches, stacked, one pull request each: `claude/wp6-p1b-harness`, `-calibration`, `-f0`, `-bias` (steps 4
+  and 5), `-mc`, `-docs`.  The TV is on the Dissertation branch `claude/wp6-p1b-tv`.  Full results:
+  `docs/error-budget.md` (Phase 1b section).  The uncertainty switch stays off by default; M2 does not move.
+* Step 1, harness `wp6_campaign`, `data/reference/wp6_baseline` (e084036, 860 runs, 15.9 min on 17 workers).
+* Step 2, `wp6_sigma_calibration`, `data/reference/wp6_sigma_calibration` (af8624a): the tracker's sigma is 7.6
+  times too small (robust), the trace reads 3.8 km short (median), scales by quality group and SNR band, lag-1
+  correlation 0.47 (a band in the range covariance).  Installed as `config/uncertainty/range_sigma.yaml`.
+* Step 3, `wp6_f0`, `data/reference/wp6_f0` (3a445fb): the onboard start is within half a step in 80 % of runs;
+  the errors of two passes are independent (r 0.09 and 0.11); quadrature over the bounded start replaces the
+  derivative (`f0_method`).  The calibrated range term now dominates sigma_z.
+* Step 4, `wp6_bias`, `data/reference/wp6_bias` (ea875c1): the bias budget (`bias_budget_m`, seven terms,
+  `alt_sigma_total_m`), `config/uncertainty/bias.yaml` (leading-edge share 0.46, lamina law 964 m).  The TV's
+  steady +4.5 km (`tab:fieldinversion`, 105c016, 17 Oct, before the tracker) is not steady now: +1.0 to +5.0 km by
+  latitude.  Strict rerun `data/reference/field_inversion_current` (3cde110).  Noise-free pairs: the difference of
+  heights is 1.7 km rms with the tracker's start, 62 m with the true start.
+* Step 5, SCI-18 scored (`sigma_coverage_metrics`, `requirements.yaml` band 0.60 to 0.76, the criterion proposed
+  for G1), `wp6_coverage`, `data/reference/wp6_coverage` (3cde110): 0.73 on Chapman clutter off (in band), 0.43
+  clutter on, 0.38 and 0.39 on ISIS-1 (below).  Heavy tails: within 2 sigma 0.73 to 0.75 on ISIS-1.
+* Step 6, `wp6_mc`, `data/reference/wp6_mc` (8ee5f52, 1,200 runs, 17.8 min): the noise spread is 0.81 to 1.27 of
+  the calibrated range term in eight of twelve cells, but most of the error repeats in every seed; the lag-1 band
+  raises sigma_z by 45 to 47 %, so the independent-error table was optimistic.  Route two at the calibrated range
+  sigma with the band: sigma_z 490 m (true f0) to 552 m (tracker's start), sigma_w 2.6 to 2.95 m/s at 4.4 min,
+  against 0.54 m/s for the trade study's 100 m.
+* Fixes on the way: the bias budget's range terms had the wrong sign (5f2e320); a seed literal in a docstring
+  (78c0d8a); the SCI-18 metric had entered the L2 evidence list and failed `test_leakage_scoring` (2ddcbc1,
+  75e8174).
+* For Andrew: G1 (the SCI-18 criterion: a 1 sigma band fails on ISIS-1; a 2 sigma requirement or a statement of
+  the tail are the alternatives); the SRM and Rev H verification columns for SCI-18 once G1 decides (not edited);
+  route two's 100 m (decided 3 December 2026: the starting-frequency error is bounded and
+  reported for mission designers, since an in-situ f_N probe probably needs more than 6U; a better onboard f_N is a
+  tracker item, recommendations pending).
+* Next: G1; WP6 P2 (depletion crossings) and P3 (the field term).

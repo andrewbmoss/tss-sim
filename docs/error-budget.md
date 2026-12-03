@@ -1,8 +1,9 @@
-# The error budget of the retrieved profile (WP6 Phase 1a, first draft)
+# The error budget of the retrieved profile (WP6 Phases 1a and 1b)
 
-Status: first draft, 2026-12-01.  The random part is implemented
-(`src/tss/l4_retrieval/error_budget.py`); the bias table, the calibration of the
-range sigma and the SCI-18 score are Phase 1b.  Plan:
+Status: Phase 1a 2026-12-01 (the random part); Phase 1b 2026-12-02 (the
+range-sigma calibration, the starting value by quadrature, the bias budget, SCI-18
+and the full-chain Monte Carlo: last section).  Code:
+`src/tss/l4_retrieval/error_budget.py`, `range_sigma.py`, `bias_table.py`.  Plan:
 `..\Dissertation\Plans\WP6_P1_plan.md`.  Interface to route two (WP5 P6):
 `..\Dissertation\Plans\WP5P6_WP6_interface.md`.  First look, with its numbers:
 `data/reference/wp6_sigma_first_look` (study `wp6_uncertainty`, 5b5b98c).
@@ -148,7 +149,7 @@ of the first lamina goes as the inverse root of its width) and the distribution
 is bounded.  For that case P1b should propagate the start by quadrature over
 the bounded interval, not by a derivative.
 
-## Not checked
+## Not checked in Phase 1a
 
 * No tracker in the loop: the range sigma is constant per sounding and
   independent; the tracker's own `range_sigma_m` is not calibrated (D2), and
@@ -163,3 +164,128 @@ the bounded interval, not by a derivative.
   covariance is the right object near the cusp, are P1b checks.
 * The geometry tags (I8) use the platform state's epoch; the sweep centre is
   the same epoch in the pipeline today.
+
+## Phase 1b (2026-12-02): calibration, starting value, biases, SCI-18, Monte Carlo
+
+Branches, stacked: `claude/wp6-p1b-harness`, `-calibration`, `-f0`, `-bias` (with
+step 5, SCI-18), `-mc`, `-docs`.  Every number below is from a `--strict` run from a
+clean tree; the reference folder and commit are given with each.
+
+### The harness
+
+`tss study wp6_campaign` (`data/reference/wp6_baseline`, e084036): the six Chapman
+profiles x seeds 1 to 5, clutter on and off, and the WP4 P6 sample of 400 ISIS-1
+records (seed 20261105), clutter on and off: 860 chain runs, 15.9 min on 17 workers.
+It keeps the tracker's samples (range, truth range, SNR, quality, sigma) and the
+levels (height, truth height at matched density, the sigma terms).  The
+uncertainty switch on changes no score against the `wp4_m2_*` references.  A
+`levels_hook` lets a study add columns per level.
+
+### The range sigma (D2)
+
+`tss study wp6_sigma_calibration` (`data/reference/wp6_sigma_calibration`, af8624a),
+on the 22,455 traced samples of the harness.  The tracker's sigma is a formula; the
+residual against the truth virtual range has a robust sigma 7.6 times it (median
+tracker sigma 436 m) and a median of -3.8 km (the trace reads short).  Scale by
+quality group: clean 5.2, blended 6.8, low confidence 10.5, spread 11.1, over span
+17.6, cusp 25.7, track only 92.4; by SNR band inside a group (clean 10.7 below
+15 dB to 2.0 above 35 dB).  Lag-1 correlation 0.47 (lag 2: 0.33), above the plan's
+0.3, so `range_covariance_m2` carries the band `sigma_i sigma_j rho^|i-j|`.  The
+table is installed as `config/uncertainty/range_sigma.yaml` (byte-equal to the run's
+output, a test holds it so) and read by `resolve_calibration("default")`.  It
+depends on what it was fitted on: fitted on Chapman alone it puts 31 % of the
+ISIS-1 residuals within one sigma, fitted on ISIS-1 60 % (a normal gives 68 %).
+
+### The starting value
+
+`tss study wp6_f0` (`data/reference/wp6_f0`, 3a445fb).
+
+* Error of the onboard start over the 860 runs: within half a step in 80 %,
+  median 4.5 kHz, 5th to 95th -60 to +140 kHz.  The lowest-trace fallback (136
+  runs) is above the truth in 91 % and within half a step in 25 %.
+* Two passes: 160 pairs of ISIS-1 records at 1 and 4.4 min, correlation 0.09 and
+  0.11, var(e1-e2)/(var e1 + var e2) 0.91 and 0.90.  The errors are independent,
+  so they add in route two's difference.
+* The start is bounded, and over a half-step bound the inversion is nonlinear: the
+  derivative overstates the term by 20 to 35 %.  `f0_method` `uniform_quadrature`
+  or `normal_quadrature` (truncated at the first sounding) agree with a 200-draw
+  Monte Carlo to 10 % on all twelve cases; the default in the studies is
+  `normal_quadrature`.
+* sigma_z by f0 accuracy and range sigma: section (d) of the summary.  With the
+  calibrated range sigma (2.24 km: 435 m times the clean scale) the range term
+  dominates (347 m median at 0.1 %).
+
+### The bias budget
+
+`bias_budget_m` (`l4_retrieval/error_budget.py`) gives seven signed terms, each a
+height shift of every point: `leading_edge`, `dispersion_smear`, `mislabelling`,
+`trace_quality`, `lamina_law` (unsigned), `starting_value`, `uncorrected_doppler`.
+`BIAS_COMMON_MODE` lists the three WP6 expects to cancel between two passes.  With
+`bias=True`, `with_uncertainty` writes `flags["bias_budget_m"]`, the per-level terms
+and `flags["alt_sigma_total_m"]` (random and bias terms in quadrature; a convenience
+for SCI-18, not a variance).  The range terms carry the minus sign of
+`z = h_s - depth` (fixed in 5f2e320, with a test against an actual inversion).
+The inputs come from `tss study wp6_bias` (`data/reference/wp6_bias`, ea875c1),
+installed as `config/uncertainty/bias.yaml`: leading-edge share of the range bias
+0.46 (dispersion smear 0.54); the lamina law as a magnitude of 964 m (the median
+over the six Chapman profiles of the exact-trace rms error; no depth slope the
+data support).
+
+The same study remeasured the steady +4.5 km of the TV's `tab:fieldinversion`.
+It is not steady on the current chain: +2.4, +2.3, +1.0, +5.0, +2.7 km at latitudes
+0 to 80, against 0.1 to 0.4 km for the exact trace with the tracker's start.  The
+dispersion smear contributes -0.8 to +5.1 km by latitude.  The strict
+`field_inversion` rerun is `data/reference/field_inversion_current` (3cde110).
+Noise-free pairs (a layer moved up 0.4 to 8 km): the error of the difference of
+heights is 1.7 km rms with the tracker's start and 62 m with the true start.
+
+### SCI-18 and the coverage
+
+L5 `sigma_coverage_metrics` scores `height_coverage_1sigma` (share of points whose
+height error at matched density is within `alt_sigma_total_m`) and reports the
+random-only and density forms beside it.  `requirements.yaml` scores SCI-18 as a
+range, 0.60 to 0.76: the criterion proposed for G1, not yet accepted.
+`tss study wp6_coverage` (`data/reference/wp6_coverage`, 3cde110), total sigma,
+quadrature start:
+
+| Set / clutter | Points | Within 1 sigma | Within 2 sigma | Random only |
+|---|---|---|---|---|
+| Chapman / off | 530 | 0.73 (in band) | 0.98 | 0.20 |
+| Chapman / on | 463 | 0.43 | 0.96 | 0.27 |
+| ISIS-1 / off | 10,598 | 0.38 | 0.75 | 0.26 |
+| ISIS-1 / on | 10,747 | 0.39 | 0.73 | 0.30 |
+
+The Chapman figure checks the calibration (those runs were in the fit); ISIS-1 is
+the independent test and is below the band.  The errors are skewed high and the
+tails are heavy (within 2 sigma 0.73 to 0.75 against 0.95).  The criterion is for
+G1.
+
+### The full-chain Monte Carlo and route two
+
+`tss study wp6_mc` (`data/reference/wp6_mc`, 8ee5f52): the six Chapman profiles,
+clutter on and off, 100 noise seeds each (101 to 200), 1,200 runs, 17.8 min.
+
+* (A) Spread over the seeds of the height at twelve plasma frequencies against
+  the calibrated range term: ratio 0.81 to 1.27 in eight of twelve cells; 0.06 and
+  0.07 where noise barely moves the heights; 7.5 and 12.8 where the start varies
+  between seeds.  The tracker's own sigma is 6 to 27 times too small.  A noise
+  Monte Carlo sees only the error that changes between seeds: the repeated part
+  is 0.8 to 5.8 km rms.  The calibrated sigma describes error across profiles, and
+  the coverage is its test.
+* (B) The lag-1 band raises sigma_z by 45 to 47 %: the independent-error table of
+  `wp6_f0` (d) was optimistic.  With the band, at the calibrated range sigma,
+  sigma_z is 490 m (true f0), 545 m (0.5 %), 552 m (tracker's start), and
+  sigma_w = sqrt(2) sigma_z / dt at 1, 2, 4.4, 8.7 min is 11.5, 5.8, 2.6, 1.3 m/s
+  (true f0) and 13.0, 6.5, 2.95, 1.5 m/s (tracker's start), against 2.4, 1.2,
+  0.54, 0.27 m/s for the trade study's 100 m.  The 100 m needs f0 to about 0.5 %
+  and a range error well under the calibrated one (300 m and 0.5 % give 127 m).
+  Route two's vertical drift from retrieved heights is limited by the retrieval;
+  the starting-frequency error is bounded and reported for mission designers
+  (decision of 3 December 2026: an in-situ plasma-frequency probe probably needs
+  more than a 6U spacecraft).  A better onboard f_N is a tracker item.
+
+### Not done in Phase 1b
+
+* The frequency term check (perturbing the soundings by the INS-02 accuracy).
+* The field term (WP6 P3), depletion crossings, the mid-latitude-night coverage gap.
+* A bias table that follows the ISIS-1 tail.
