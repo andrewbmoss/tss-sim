@@ -197,8 +197,12 @@ def pair_differences(name: str, deltas_m: list[float], config: dict[str, Any], *
 # -- workers --------------------------------------------------------------------------
 
 
-def _chain_job(args: tuple[float, int, str]) -> dict[str, Any]:
-    """The whole-chain bias at one latitude and seed, with the dispersion on or off (field_inversion's chain)."""
+def _chain_job(args: tuple[Any, ...]) -> dict[str, Any]:
+    """The whole-chain bias at one latitude and seed, with the dispersion on or off (field_inversion's chain).
+
+    ``args`` is ``(lat, seed, variant)`` or ``(lat, seed, variant, l3)``, ``l3`` the run's L3 tier
+    (``tiers.l3`` of the configuration, so the tracker fixes of 2026-12-03 reach these runs).
+    """
     for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ.setdefault(name, "1")
     from tss.interfaces import PlatformState
@@ -206,14 +210,15 @@ def _chain_job(args: tuple[float, int, str]) -> dict[str, Any]:
     from tss.studies import build_instrument, campaign_grids, sweep_from_config
     from tss.studies import field_inversion as fi
 
-    lat, seed, variant = args
+    lat, seed, variant = args[:3]
+    l3_spec = args[3] if len(args) > 3 else "baseline"
     config = _config()
     sweep, _ = sweep_from_config(config, io.StringIO())
     alt_m, freq_hz = campaign_grids(config)
     epoch = str(config.get("epoch", "2026-01-01T12:00:00Z"))
     platform = PlatformState(alt_m=fi.ALT_SAT_M, lat_deg=lat, lon_deg=0.0,
                              velocity_ned_mps=np.array([7600.0, 0.0, 0.0]), epoch=epoch)
-    tiers = build_tiers({"l0": "chapman", "l1": {"name": "analytic", "modes": ["O"]}, "l3": "baseline",
+    tiers = build_tiers({"l0": "chapman", "l1": {"name": "analytic", "modes": ["O"]}, "l3": l3_spec,
                          "l4": "lamination_magnetoionic", "l5": "standard"})
     spec: Any = "baseline" if variant == "full" else {"name": "baseline", "in_dwell_dispersion": False}
     tiers["l2"] = build_instrument(spec, config)
@@ -337,7 +342,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     outputs: list[Path] = []
 
     # (1) the steady bias ---------------------------------------------------------------
-    chain_jobs = [(lat, s, v) for lat in LATITUDES_DEG for s in SEEDS for v in ("full", "dispersion_off")]
+    l3_spec = (config.get("tiers") or {}).get("l3", "baseline")
+    chain_jobs = [(lat, s, v, l3_spec) for lat in LATITUDES_DEG for s in SEEDS for v in ("full", "dispersion_off")]
     with ProcessPoolExecutor(max_workers=min(workers, len(chain_jobs))) as ex:
         chain = list(ex.map(_chain_job, chain_jobs, chunksize=1))
         exact = list(ex.map(_exact_latitude, LATITUDES_DEG))

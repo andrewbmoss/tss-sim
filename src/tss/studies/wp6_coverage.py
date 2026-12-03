@@ -29,6 +29,9 @@ the bias budget, which says whether the budget predicts the bias it claims to.
 RUNNING
 -------
 ``tss study wp6_coverage --out results/wp6_coverage --strict`` (about 20 minutes on 17 workers).
+``wp6_coverage.uncertainty`` replaces keys of the uncertainty settings, for example
+``{"calibration": "<folder>/range_sigma.yaml", "bias_table": "<folder>/bias.yaml"}`` to score
+a run with the tables of another (the tracker fixes of 2026-12-03).
 """
 
 from __future__ import annotations
@@ -63,7 +66,7 @@ Z_BINS = np.arange(-6.0, 6.0 + 1e-9, 0.25)
 UNCERTAINTY = {"calibration": "default", "bias": True, "jacobian_method": "frozen", "f0_method": "normal_quadrature"}
 """What the pipeline's uncertainty step is given in these runs."""
 
-DEFAULTS: dict[str, Any] = {"workers": None}
+DEFAULTS: dict[str, Any] = {"workers": None, "uncertainty": None}
 
 
 # -- the levels hook (runs in the worker) ----------------------------------------------
@@ -168,9 +171,12 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.studies import wp6_campaign as wc
 
     t0 = time.perf_counter()
-    opts = {**wc.DEFAULTS, **dict(config.get("wp6_campaign", {}) or {}), "uncertainty": dict(UNCERTAINTY),
-            "levels_hook": "tss.studies.wp6_coverage:extra_levels"}
     copts = {**DEFAULTS, **dict(config.get("wp6_coverage", {}) or {})}
+    # ``wp6_coverage.uncertainty`` replaces keys of UNCERTAINTY: a calibration table or bias
+    # table of another run (the tracker fixes of 2026-12-03 are scored with their own).
+    unc = {**UNCERTAINTY, **dict(copts.get("uncertainty") or {})}
+    opts = {**wc.DEFAULTS, **dict(config.get("wp6_campaign", {}) or {}), "uncertainty": unc,
+            "levels_hook": "tss.studies.wp6_coverage:extra_levels"}
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "chapman_noise": list(opts["seeds"]),
                       "isis_sample": int(opts["isis_sample_seed"]), "isis_noise_offset": wc.ISIS_NOISE_SEED_OFFSET}
     workers = int(copts["workers"] or max((os.cpu_count() or 2) - 2, 1))
