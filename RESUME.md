@@ -1124,5 +1124,7 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   75e8174).
 * For Andrew: G1 (the SCI-18 criterion: a 1 sigma band fails on ISIS-1; a 2 sigma requirement or a statement of
   the tail are the alternatives); the SRM and Rev H verification columns for SCI-18 once G1 decides (not edited);
-  route two's 100 m (a mission or WP11 remedy: an in-situ f_N probe or a better onboard f_N).
+  route two's 100 m (decided 3 December 2026: the starting-frequency error is bounded and
+  reported for mission designers, since an in-situ f_N probe probably needs more than 6U; a better onboard f_N is a
+  tracker item, recommendations pending).
 * Next: G1; WP6 P2 (depletion crossings) and P3 (the field term).

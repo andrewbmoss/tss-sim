@@ -280,8 +280,9 @@ clutter on and off, 100 noise seeds each (101 to 200), 1,200 runs, 17.8 min.
   0.54, 0.27 m/s for the trade study's 100 m.  The 100 m needs f0 to about 0.5 %
   and a range error well under the calibrated one (300 m and 0.5 % give 127 m).
   Route two's vertical drift from retrieved heights is limited by the retrieval;
-  remedies (an in-situ plasma-frequency probe, a better onboard f_N) are mission
-  and WP11 items.
+  the starting-frequency error is bounded and reported for mission designers
+  (decision of 3 December 2026: an in-situ plasma-frequency probe probably needs
+  more than a 6U spacecraft).  A better onboard f_N is a tracker item.
 
 ### Not done in Phase 1b
 
