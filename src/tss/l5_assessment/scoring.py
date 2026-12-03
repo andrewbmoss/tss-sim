@@ -84,6 +84,7 @@ __all__ = [
     "profile_metrics",
     "ionogram_metrics",
     "height_error_at_matched_density_m",
+    "truth_altitude_at_density_m",
     "along_track_sampling_m",
     "profile_scoring_basis",
     "truth_echo_cells",
@@ -124,23 +125,25 @@ def _topside_segment(truth: IonosphereState) -> tuple[np.ndarray, np.ndarray]:
     return alt[peak:], ne[peak:]
 
 
-def height_error_at_matched_density_m(
+def truth_altitude_at_density_m(
     retrieved: DensityProfile,
     truth: IonosphereState,
 ) -> np.ndarray:
-    """Retrieved altitude minus the truth altitude at the same density, metres.
+    """The truth altitude at the density of each retrieved point, metres.
 
-    One entry per retrieved point whose density falls inside the range the
-    truth topside covers.  Points outside that range are dropped rather than
+    One entry per retrieved point, in its order, NaN where the point has no
+    match: a non-finite or non-positive density, or a density outside the range
+    the truth topside covers.  Points outside that range are marked rather than
     extrapolated, because the height at a density the truth never reaches is
-    not defined.
-
-    Returns an empty array when there is no overlap, which is a result and not
-    an error.
+    not defined.  :func:`height_error_at_matched_density_m` is the retrieved
+    altitude less this, where it exists.
     """
+    alt_r = np.asarray(retrieved.alt_m, dtype=float)
+    ne_r = np.asarray(retrieved.ne, dtype=float)
+    out = np.full(alt_r.shape, np.nan)
     alt_t, ne_t = _topside_segment(truth)
     if alt_t.size < 2:
-        return np.empty(0, dtype=float)
+        return out
 
     # Density falls with altitude on the topside, so reverse to get an
     # increasing x axis for the interpolation and work in log density, which is
@@ -148,7 +151,7 @@ def height_error_at_matched_density_m(
     good = np.isfinite(ne_t) & (ne_t > 0.0)
     alt_t, ne_t = alt_t[good], ne_t[good]
     if alt_t.size < 2:
-        return np.empty(0, dtype=float)
+        return out
     log_ne = np.log(ne_t)[::-1]
     alt_rev = alt_t[::-1]
     if not np.all(np.diff(log_ne) > 0.0):
@@ -157,10 +160,8 @@ def height_error_at_matched_density_m(
         keep = np.concatenate(([True], np.diff(log_ne) > 0.0))
         log_ne, alt_rev = log_ne[keep], alt_rev[keep]
         if log_ne.size < 2:
-            return np.empty(0, dtype=float)
+            return out
 
-    alt_r = np.asarray(retrieved.alt_m, dtype=float)
-    ne_r = np.asarray(retrieved.ne, dtype=float)
     inside = (
         np.isfinite(alt_r)
         & np.isfinite(ne_r)
@@ -168,11 +169,27 @@ def height_error_at_matched_density_m(
         & (np.log(np.where(ne_r > 0.0, ne_r, 1.0)) >= log_ne[0])
         & (np.log(np.where(ne_r > 0.0, ne_r, 1.0)) <= log_ne[-1])
     )
-    if not np.any(inside):
-        return np.empty(0, dtype=float)
+    if np.any(inside):
+        out[inside] = np.interp(np.log(ne_r[inside]), log_ne, alt_rev)
+    return out
 
-    alt_truth_at = np.interp(np.log(ne_r[inside]), log_ne, alt_rev)
-    return alt_r[inside] - alt_truth_at
+
+def height_error_at_matched_density_m(
+    retrieved: DensityProfile,
+    truth: IonosphereState,
+) -> np.ndarray:
+    """Retrieved altitude minus the truth altitude at the same density, metres.
+
+    One entry per retrieved point whose density falls inside the range the
+    truth topside covers (:func:`truth_altitude_at_density_m`, finite part).
+    Points outside that range are dropped rather than extrapolated.
+
+    Returns an empty array when there is no overlap, which is a result and not
+    an error.
+    """
+    t = truth_altitude_at_density_m(retrieved, truth)
+    ok = np.isfinite(t)
+    return np.asarray(retrieved.alt_m, dtype=float)[ok] - t[ok]
 
 
 def profile_scoring_basis(retrieved: DensityProfile) -> tuple[bool, str]:

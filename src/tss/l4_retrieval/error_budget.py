@@ -583,6 +583,9 @@ def with_uncertainty(
         "jacobian": method,
         "monotonic": bool(np.all(lin.t > 0.0)),
         "ne_sigma": "abs(dNe/dh) alt_sigma_m; at the spacecraft point 2 Ne sigma_f0 / f0",
+        # the sigma of each term, in the profile's order, so that the budget can be
+        # split without forming the Jacobian again
+        "sigma_terms_m": {k: np.sqrt(np.clip(np.diag(v), 0.0, None)).tolist() for k, v in terms.items()},
     }
     flags["geometry"] = {
         "epoch": platform.epoch,
