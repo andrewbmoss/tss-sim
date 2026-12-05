@@ -94,4 +94,4 @@ An offset of at most 0.41 steps keeps this run within half a step; the offset ta
 
 ---
 
-Run 2026-12-05T01:45:58+00:00.  Provenance is in `manifest.json` next to this file.  Rerunning `tss study wp6_f0_threshold` from the same commit and the same configuration reproduces it.
+Run 2026-12-05T02:21:47+00:00.  Provenance is in `manifest.json` next to this file.  Rerunning `tss study wp6_f0_threshold` from the same commit and the same configuration reproduces it.
