@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-03 (tracker fixes 1 and 2, last section); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1154,10 +1154,42 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   SCI-18 Chapman 0.84 / 0.63, ISIS-1 0.59 / 0.44; Monte Carlo wrong-start cells 12.75 and 7.49 to 1.33 and
   2.63, but the calibrated sigma now under the seed spread by 1.3 to 2.9; route two sigma_z 75 m (true f0) to
   192 m (tracker's bound), sigma_w at 4.4 min 0.40 to 1.03 m/s, optimistic by about 2.
-* For Andrew: whether to turn the fixes on by default (it moves the M2 and WP6 numbers and the TV); if so, the
+* Decided 2026-12-05: on by default (next section).  Was for Andrew: whether to turn the fixes on by default (it moves the M2 and WP6 numbers and the TV); if so, the
   calibration and bias tables in `config/uncertainty/` are reinstalled from `trk_both_*`.  TV numbers that would
   change: `tab:fieldinversion` and the WP6 Phase 1b numbers (3.8 km short, 7.6 scale, lag-1 0.47, leading-edge
   share 0.46, SCI-18 0.73 / 0.43 / 0.38 / 0.39, route two 490 to 552 m and 2.6 to 2.95 m/s) and the M2 tables.
   Each fix alone was run on the 860-run development sample, not the full M2.
 * Next: Andrew's decision on the default; the calibrated sigma against the seed spread; the f_N < 1.5 MHz
   failures (steep starts and ledges, follow-on item).
+
+## Tracker fixes on by default (2026-12-05)
+
+* Andrew, 5 December 2026: "Yes, turn the fixes on by default and make the updates."  Branch
+  `claude/tracker-fixes-default-on`; the TV on the Dissertation branch `claude/tv-tracker-fixes`.
+* `TrackerSettings()` is now `edge_policy="centroid"`, `dispersion_correction=True`, `f0_check=True` (8d00df5).
+  `preset="legacy"` gives back the P4 reading and refuses a conflicting field; a slow test reproduces one pinned
+  chain run each way (`wp6_baseline` with the legacy preset, `trk_both_campaign` with the defaults).  The studies
+  default to the new references (`wp6_sigma_calibration`, `wp6_f0`, `wp6_bias` read `trk_both_campaign`;
+  `wp6_campaign` compares against `trk_m2`, option `m2_reference`).
+* Checks, no long rerun needed: a smoke of 10 runs identical to the both-fixes smoke; a strict reduced harness
+  (`trk_default_check_campaign`, 8a5dee0, 60 runs) equal to `trk_both_campaign` row for row.
+* Tables reinstalled (8a5dee0) from strict reruns on `data/reference/trk_both_campaign`: `range_sigma.yaml` from
+  `trk_sigma_calibration` (scale 2.55, clean 1.15, rho 0: the lag-1 correlation 0.12 is under 0.3, so the range
+  covariance is diagonal; `error_budget` handles rho 0), `bias.yaml` from `trk_bias` (leading-edge share 0,
+  lamina 964 m).
+* New strict references at 8a5dee0: `trk_field_inversion` (TV `tab:fieldinversion`: magnetoionic whole chain
+  1.4 to 4.0 km rms, field-free 2.8 to 25.3 km) and `trk_f0` (the starting value at the installed calibration:
+  sigma_z 83 m at 0.1 % and 140 m at 0.5 % with the range sigma of 502 m, against 347 and 370 m at 2,241 m).
+* `data/reference/README.md` names the current references (`trk_*`) and the superseded ones, kept in place:
+  `wp4_m2_*`, `wp6_baseline`, `wp6_sigma_calibration`, `wp6_f0`, `wp6_bias`, `wp6_coverage`, `wp6_mc`,
+  `field_inversion_current`.
+* The regression stays and is stated: chapman:high_night:4:off, SCI-07 0.98 to 5.0 km (still at goal).  Not
+  fixed: steep starts and ledges (the f_N < 1.5 MHz failures), the cusp and track-only samples (3.8 and 19.7 km
+  short), late starts.
+* TV numbers moved (Dissertation `claude/tv-tracker-fixes`): `tab:m2` and its text, the labelling error,
+  `tab:fieldinversion`, the Phase 1b material of `tv_uncertainty.tex` (new subsection `sec:trackerfixes`;
+  `tab:wp6calib`, `tab:wp6cover`, `tab:wp6mc`, `tab:wp6routetwo`), the route-two cells of `tv_c3.tex`.
+* Open: the 12-step threshold's "good starts within 9.6 steps" is from an analysis of the strict `wp6_baseline`
+  data for pull request 29, not a registered study; the calibrated sigma is low by about 2 against the Monte
+  Carlo; G1.
+* Next: G1; WP6 P2 and P3; the steep starts and ledges (follow-on).
