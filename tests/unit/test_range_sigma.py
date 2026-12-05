@@ -151,5 +151,5 @@ def test_the_installed_table_is_the_calibration_study_output():
     # the same table as the reference run's output, byte for byte
     from pathlib import Path
 
-    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp6_sigma_calibration" / "range_sigma.yaml"
+    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "trk_sigma_calibration" / "range_sigma.yaml"
     assert ref.read_text(encoding="utf-8") == rs.default_calibration_path().read_text(encoding="utf-8")
