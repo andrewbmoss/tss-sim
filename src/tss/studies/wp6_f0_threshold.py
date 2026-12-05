@@ -28,7 +28,7 @@ reading, no check; f8bcf56) for the gaps, and ``trk_both_campaign`` (both fixes,
 check at 12) for which runs the check refused and for the scores.
 
 Method.  The gap is ``(f_lo - prior) / step``, with ``f_lo`` the lowest frequency
-with a traced O range and ``step`` the sweep's step there (``_step_halfwidths``, as
+with a traced O range and ``step`` the sweep's step there (``tracker.step_halfwidths``, as
 the tracker computes it).  The check compares against the lower of ``f_lo`` and the
 trace floor; the floor is not kept in the campaign outputs, so the gap here is the
 one against ``f_lo``, an upper bound on the gap the check sees.  The error is
@@ -116,9 +116,9 @@ TV_NUMBERS = {"largest_good_gap": 9.6, "gross_gaps": (17.8, 19.9)}
 
 def step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
     """Half the sweep's step at each frequency, as the tracker computes it."""
-    from tss.l3_signal.tracker import _step_halfwidths
+    from tss.l3_signal.tracker import step_halfwidths as _tracker_halfwidths
 
-    return _step_halfwidths(np.asarray(freq_hz, dtype=float))
+    return _tracker_halfwidths(np.asarray(freq_hz, dtype=float))
 
 
 def lowest_o_sample(freq_hz: np.ndarray, range_m: np.ndarray) -> tuple[float, float, float]:

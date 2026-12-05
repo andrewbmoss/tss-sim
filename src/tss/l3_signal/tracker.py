@@ -98,6 +98,7 @@ __all__ = [
     "dwell_of",
     "smear_correction_m",
     "echo_lag_m",
+    "step_halfwidths",
     "check_start",
 ]
 
@@ -328,7 +329,8 @@ def streak_columns(img_db: np.ndarray, grid_m: float, s: TrackerSettings) -> np.
     return (np.mean(hot[:, :near], axis=1) >= s.streak_near_fraction) | (np.mean(hot, axis=1) > s.streak_fraction)
 
 
-def _step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
+def step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
+    """Half the sweep step at each frequency: half the gap to each neighbour, averaged inside the sweep."""
     f = np.asarray(freq_hz, dtype=float)
     if f.size < 2:
         return np.full(f.size, 0.025 * float(f[0]) if f.size else 0.0)
@@ -340,7 +342,7 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
                    grid_m: float, s: TrackerSettings) -> dict[str, Any]:
     """Local plasma frequency from the resonances or the trace start; f_x from it and f_H."""
     f = np.asarray(freq_hz, dtype=float)
-    half = _step_halfwidths(f)
+    half = step_halfwidths(f)
     gyro = np.zeros(f.size, dtype=bool)
     gyro_wide = np.zeros(f.size, dtype=bool)
     for n in (1, 2, 3, 4):
@@ -838,7 +840,7 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
     out["f0_check"] = "kept"
     if ok.size == 0:
         return out
-    half = _step_halfwidths(f)
+    half = step_halfwidths(f)
     j = int(ok[np.argmin(f[ok])])
     f_lo, step = float(f[j]), float(2.0 * half[j])
     f_n = float(pri.get("f_n_hz", float("nan")) if pri.get("f_n_hz") is not None else float("nan"))
@@ -1049,7 +1051,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     f_h_sat = float(np.asarray(fld(np.array([h_sat_m]))[0])[0])
     pri = onboard_priors(freq, img, streak, f_h_sat, s.grid_m, s)
     score = _llr(_shadow_suppress(img, s.grid_m, s), s)
-    half = _step_halfwidths(freq)
+    half = step_halfwidths(freq)
     base = np.ones_like(img, dtype=bool)
     base[streak] = False
 
