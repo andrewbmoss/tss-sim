@@ -1,0 +1,27 @@
+{
+  "study": "wp6_bias",
+  "status": "implemented",
+  "run_directory": "results\\trk\\default_bias",
+  "manifest": "results\\trk\\default_bias\\manifest.json",
+  "outputs": [
+    "results\\trk\\default_bias\\wp6_bias_steady.csv",
+    "results\\trk\\default_bias\\wp6_bias_lamina_law.csv",
+    "results\\trk\\default_bias\\wp6_bias_pairs.csv",
+    "results\\trk\\default_bias\\bias.yaml",
+    "results\\trk\\default_bias\\wp6_bias.json",
+    "results\\trk\\default_bias\\summary.md"
+  ],
+  "metrics": {
+    "leading_edge_fraction": 0.0,
+    "lamina_law_magnitude_m": 963.5485235168601,
+    "steady_full_median_m": -311.2105215038007,
+    "pair_rms_tracker_rigid_m": 1665.9762044276683,
+    "pair_rms_in_situ_rigid_m": 62.12715245863945
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

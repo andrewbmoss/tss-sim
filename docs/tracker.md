@@ -142,18 +142,27 @@ This comparison was run at 1cbbcc3, before the wedge revert of 62076e6. The reve
 - **Coverage.**
   - **Mid-latitude night:** the retrieval stops 59 km above hmF2, because the cusp fit removes the top O samples. Look at the trailing-point rule.
   - **High-latitude night, one run with clutter on:** the retrieval stops 116 km above hmF2.
-- **f_N from the trace start** can fail (high-latitude night with clutter off). The tracker then falls back to the bottom of the band. The trace is still found.
+- **f_N from the trace start** can fail (high-latitude night with clutter off). The tracker then falls back to the bottom of the band. The trace is still found.  With the start check (on by default since 2026-12-05, last section) a trace-start f_N more than 12 steps under the lowest O sample is replaced.
 - **Gate G6** (draft INS-32): re-verify the echo-level numbers at P6 with the rate-per-detection default and O and X together.
 - **Cost:** the tracker adds about 0.5–1 s per record (reported, not gated).
 
-## Range bias and start frequency: fixes 1 and 2 (2026-12-02)
+## Range bias and start frequency: fixes 1 and 2 (2026-12-02; on by default 2026-12-05)
 
 Approved by Andrew on 3 December 2026 ("implement 1 and 2 and see where that gets
 us"), after WP6 Phase 1b found the trace reading 3.8 km short (median) and two
-wrong-start draws in the Monte Carlo.  Both fixes are options in
-`TrackerSettings`, and both are off by default, so every pinned result stands.
-Branch `claude/tracker-edge-and-start`; reference runs `data/reference/trk_*`
-at f8bcf56.
+wrong-start draws in the Monte Carlo.  Pull request 29 (branch
+`claude/tracker-edge-and-start`, reference runs `data/reference/trk_*` at
+f8bcf56) added them as options, off.  **They are on by default from 8d00df5**
+(Andrew, 5 December 2026: "Yes, turn the fixes on by default and make the
+updates"): `TrackerSettings()` is `edge_policy="centroid"`,
+`dispersion_correction=True`, `f0_check=True` (12 steps, 0.65-step offset).
+
+`TrackerSettings(preset="legacy")` gives back the P4 reading (`leading_edge`, no
+correction, no check), and giving one of the three fields with it as well is an
+error.  `tests/unit/test_wp6_campaign.py` runs one pinned chain run each way and
+reproduces `wp6_baseline` with the legacy preset and `trk_both_campaign` with the
+defaults.  The current and superseded reference folders are listed in
+`data/reference/README.md`.
 
 ### Fix 1: where the sample is read, and the dispersion within a dwell
 
@@ -162,10 +171,10 @@ at f8bcf56.
 
 | Policy | Reads | Point echo, Hann, pad 8 |
 |---|---|---|
-| `leading_edge` (default) | first cell within 15 dB of the peak | 0.94 cell short |
+| `leading_edge` (P4; preset `legacy`) | first cell within 15 dB of the peak | 0.94 cell short |
 | `half_power` | first cell within 3 dB | short, by less |
 | `peak` | parabolic vertex of the peak in dB | unbiased |
-| `centroid` | power-weighted range of the contiguous cells within `centroid_db` (6 dB) | unbiased |
+| `centroid` (default) | power-weighted range of the contiguous cells within `centroid_db` (6 dB) | unbiased |
 
 `dispersion_correction` adds two terms, each from onboard quantities only:
 the trace's slope dR/df (from the tracked samples of the mode), the sweep rate
@@ -292,6 +301,19 @@ spacecraft is under 1.5 MHz (SCI-05 span fails 942 to 850 clutter off, 819 to
 starts and ledges of measured traces (follow-on item).  Each fix alone was run
 on the development sample only (the table under Results above).
 
-The settings stay off by default; turning them on is a decision for Andrew,
-because it moves every number that the pinned M2 and WP6 Phase 1b results
-carry.
+### On by default (2026-12-05)
+
+Andrew turned them on.  With the new defaults a smoke run (10 runs) is identical
+to the both-fixes smoke, and a strict reduced rerun of the harness
+(`trk_default_check_campaign`, 8a5dee0: two Chapman profiles x five seeds and 20
+ISIS-1 records, clutter on and off, 60 runs) equals `trk_both_campaign` row for
+row, so the `trk_*` runs stand as the current references.  The calibration and
+bias tables in `config/uncertainty/` are reinstalled from them
+(`docs/error-budget.md`, last section).  The `wp4_m2_*` and Phase 1b folders
+are superseded and kept in place.
+
+The one regression stays and is stated wherever the M2 numbers are:
+chapman:high_night:4:off, SCI-07 0.98 to 5.0 km (still at goal).  What the
+corrections do not fix: the steep starts and ledges of measured traces (the
+f_N < 1.5 MHz failures), the cusp and track-only samples (still a median 3.8
+and 19.7 km short), and a late start, which an upper bound cannot catch.

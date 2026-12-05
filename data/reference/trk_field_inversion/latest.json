@@ -1,0 +1,94 @@
+{
+  "study": "field_inversion",
+  "status": "implemented",
+  "run_directory": "results\\trk\\default_field_inversion",
+  "manifest": "results\\trk\\default_field_inversion\\manifest.json",
+  "outputs": [
+    "results\\trk\\default_field_inversion\\field_inversion_alone.csv",
+    "results\\trk\\default_field_inversion\\field_inversion_chain.csv",
+    "results\\trk\\default_field_inversion\\summary.md"
+  ],
+  "metrics": {
+    "alone_field_free_max_error_km": [
+      33.1269844271042,
+      32.30551267921324,
+      24.443806642242738,
+      13.53141176975079,
+      3.9165755544228595,
+      0.7769362325483234
+    ],
+    "alone_magnetoionic_max_error_km": [
+      2.931513201768743,
+      2.636690789907414,
+      1.5490803105281084,
+      1.0253303400601725,
+      0.8285022236799123,
+      0.7769362326378468
+    ],
+    "alone_angles_deg": [
+      5.0,
+      10.0,
+      30.0,
+      50.0,
+      70.0,
+      90.0
+    ],
+    "chain_latitudes_deg": [
+      0.0,
+      20.0,
+      40.0,
+      60.0,
+      80.0
+    ],
+    "chain_theta_deg": [
+      65.35762041633123,
+      68.39324836759525,
+      35.63164452893259,
+      17.866477198159146,
+      6.458382115309274
+    ],
+    "chain_field_free_height_rms_km": [
+      3.5729400180561135,
+      2.8021113656337793,
+      15.22196689315699,
+      18.938750680470978,
+      25.312570745208884
+    ],
+    "chain_magnetoionic_height_rms_km": [
+      2.0797664110062835,
+      2.0141754629343183,
+      1.431475742608602,
+      3.965700402221584,
+      1.9944740004267532
+    ],
+    "chain_field_free_ne_rms": [
+      0.035209489396695576,
+      0.02759989537355316,
+      0.1407286388905867,
+      0.1707997632364841,
+      0.22166480829201352
+    ],
+    "chain_magnetoionic_ne_rms": [
+      0.020659240821269177,
+      0.01999286051271319,
+      0.014121381198872067,
+      0.04017703977625653,
+      0.019780851866264618
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "work_packages": [
+    "WP2",
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

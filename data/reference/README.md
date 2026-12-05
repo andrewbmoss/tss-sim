@@ -1,0 +1,37 @@
+# Reference results
+
+Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3):
+never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
+`manifest.json` records the commit and the configuration.
+
+## The tracker corrections (5 December 2026)
+
+The tracker fixes of `docs/tracker.md` (centroid reading with the echo-lag
+correction, and the start check) are on by default from commit 8d00df5.
+`TrackerSettings(preset="legacy")` gives back the P4 reading, and
+`tests/unit/test_wp6_campaign.py` reproduces a pinned run of each kind.
+
+**Current references** (made with the corrections on):
+
+| Folder | Study | What it is |
+|---|---|---|
+| `trk_m2_chapman_off`, `trk_m2_chapman_on`, `trk_m2_isis1` | `wp4_campaign` | the M2 campaign (`docs/m2.md`) |
+| `trk_both_campaign` | `wp6_campaign` | the WP6 harness, 860 runs |
+| `trk_default_check_campaign` | `wp6_campaign` | 60 runs with the new defaults, equal to `trk_both_campaign` |
+| `trk_sigma_calibration` | `wp6_sigma_calibration` | installed as `config/uncertainty/range_sigma.yaml` |
+| `trk_bias` | `wp6_bias` | installed as `config/uncertainty/bias.yaml` |
+| `trk_f0` | `wp6_f0` | the starting value, at the installed calibration |
+| `trk_both_coverage` | `wp6_coverage` | SCI-18 |
+| `trk_both_mc` | `wp6_mc` | the full-chain Monte Carlo and route two |
+| `trk_field_inversion` | `field_inversion` | TV `tab:fieldinversion` |
+
+`trk_both_sigma_calibration`, `trk_both_bias` and `trk_both_f0` are the same
+studies run at f8bcf56 before the tables were installed; the `trk_fix1_*` and
+`trk_fix2_*` folders are each fix alone.  They are kept as the record of
+pull request 29.
+
+**Superseded** (made with the P4 tracker, kept in place, reproduced by
+`preset="legacy"`): `wp4_m2_chapman_off`, `wp4_m2_chapman_on`, `wp4_m2_isis1`,
+`wp6_baseline`, `wp6_sigma_calibration`, `wp6_f0`, `wp6_bias`, `wp6_coverage`,
+`wp6_mc`, `field_inversion_current`.  Do not cite them as current; the Technical
+Volume gives their values only as the "before" of the corrections.

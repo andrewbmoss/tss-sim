@@ -1,0 +1,59 @@
+{
+  "study": "wp6_campaign",
+  "status": "implemented",
+  "run_directory": "results\\trk\\default_reduced_campaign",
+  "manifest": "results\\trk\\default_reduced_campaign\\manifest.json",
+  "outputs": [
+    "results\\trk\\default_reduced_campaign\\wp6_campaign_runs.csv",
+    "results\\trk\\default_reduced_campaign\\wp6_campaign_samples.csv.gz",
+    "results\\trk\\default_reduced_campaign\\wp6_campaign_levels.csv.gz",
+    "results\\trk\\default_reduced_campaign\\wp6_campaign_exponential.csv",
+    "results\\trk\\default_reduced_campaign\\wp6_campaign.json",
+    "results\\trk\\default_reduced_campaign\\summary.md"
+  ],
+  "metrics": {
+    "n_runs": 60,
+    "n_failed": 0,
+    "wall_s": 80.39978510001674,
+    "chapman_on": {
+      "n": 10,
+      "sci05_median": 0.00619483418265372,
+      "sci07_median_m": 1165.9211745657703
+    },
+    "chapman_off": {
+      "n": 10,
+      "sci05_median": 0.023623338815868984,
+      "sci07_median_m": 3611.430190501038
+    },
+    "isis1_on": {
+      "n": 20,
+      "sci05_median": 0.036823011442552525,
+      "sci07_median_m": 8940.266090292862
+    },
+    "isis1_off": {
+      "n": 20,
+      "sci05_median": 0.03865839425939561,
+      "sci07_median_m": 6446.399534464552
+    },
+    "against_m2": {
+      "chapman_on": {
+        "n": 10,
+        "max_abs_sci05_difference": 4.832770746877532e-07
+      },
+      "chapman_off": {
+        "n": 10,
+        "max_abs_sci05_difference": 4.323884618857854e-07
+      },
+      "isis1": {
+        "n": 40,
+        "max_abs_sci05_span_difference": 0.0
+      }
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

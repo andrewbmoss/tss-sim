@@ -1,0 +1,88 @@
+{
+  "options": {
+    "profiles": [
+      "high_night",
+      "mid_night_min"
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "clutter": [
+      "on",
+      "off"
+    ],
+    "isis_sample": 400,
+    "isis_sample_seed": 20261105,
+    "isis_indices": [
+      33,
+      413,
+      777,
+      1221,
+      1520,
+      1858,
+      2194,
+      2508,
+      3082,
+      3434,
+      3806,
+      4234,
+      4639,
+      5035,
+      5527,
+      5911,
+      6311,
+      6643,
+      6973,
+      7385
+    ],
+    "theta_deg": null,
+    "workers": null,
+    "configuration": "leo_500km_single",
+    "uncertainty": {},
+    "levels_hook": null,
+    "m2_reference": "trk_m2"
+  },
+  "metrics": {
+    "n_runs": 60,
+    "n_failed": 0,
+    "wall_s": 80.39978510001674,
+    "chapman_on": {
+      "n": 10,
+      "sci05_median": 0.00619483418265372,
+      "sci07_median_m": 1165.9211745657703
+    },
+    "chapman_off": {
+      "n": 10,
+      "sci05_median": 0.023623338815868984,
+      "sci07_median_m": 3611.430190501038
+    },
+    "isis1_on": {
+      "n": 20,
+      "sci05_median": 0.036823011442552525,
+      "sci07_median_m": 8940.266090292862
+    },
+    "isis1_off": {
+      "n": 20,
+      "sci05_median": 0.03865839425939561,
+      "sci07_median_m": 6446.399534464552
+    },
+    "against_m2": {
+      "chapman_on": {
+        "n": 10,
+        "max_abs_sci05_difference": 4.832770746877532e-07
+      },
+      "chapman_off": {
+        "n": 10,
+        "max_abs_sci05_difference": 4.323884618857854e-07
+      },
+      "isis1": {
+        "n": 40,
+        "max_abs_sci05_span_difference": 0.0
+      }
+    }
+  }
+}

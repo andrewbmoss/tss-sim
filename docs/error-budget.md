@@ -167,6 +167,10 @@ the bounded interval, not by a derivative.
 
 ## Phase 1b (2026-12-02): calibration, starting value, biases, SCI-18, Monte Carlo
 
+The numbers in this section are with the P4 tracker.  Its reference folders are
+superseded (2026-12-05) and kept in place; the current numbers, with the tracker
+corrections on by default, are in the last section.
+
 Branches, stacked: `claude/wp6-p1b-harness`, `-calibration`, `-f0`, `-bias` (with
 step 5, SCI-18), `-mc`, `-docs`.  Every number below is from a `--strict` run from a
 clean tree; the reference folder and commit are given with each.
@@ -191,8 +195,9 @@ quality group: clean 5.2, blended 6.8, low confidence 10.5, spread 11.1, over sp
 17.6, cusp 25.7, track only 92.4; by SNR band inside a group (clean 10.7 below
 15 dB to 2.0 above 35 dB).  Lag-1 correlation 0.47 (lag 2: 0.33), above the plan's
 0.3, so `range_covariance_m2` carries the band `sigma_i sigma_j rho^|i-j|`.  The
-table is installed as `config/uncertainty/range_sigma.yaml` (byte-equal to the run's
-output, a test holds it so) and read by `resolve_calibration("default")`.  It
+table was installed as `config/uncertainty/range_sigma.yaml` (byte-equal to the run's
+output, a test holds it so) and read by `resolve_calibration("default")`; since
+2026-12-05 the installed table is `trk_sigma_calibration`'s, with rho 0 (last section).  It
 depends on what it was fitted on: fitted on Chapman alone it puts 31 % of the
 ISIS-1 residuals within one sigma, fitted on ISIS-1 60 % (a normal gives 68 %).
 
@@ -226,7 +231,8 @@ and `flags["alt_sigma_total_m"]` (random and bias terms in quadrature; a conveni
 for SCI-18, not a variance).  The range terms carry the minus sign of
 `z = h_s - depth` (fixed in 5f2e320, with a test against an actual inversion).
 The inputs come from `tss study wp6_bias` (`data/reference/wp6_bias`, ea875c1),
-installed as `config/uncertainty/bias.yaml`: leading-edge share of the range bias
+installed until 2026-12-05 as `config/uncertainty/bias.yaml` (now `trk_bias`'s, last
+section): leading-edge share of the range bias
 0.46 (dispersion smear 0.54); the lamina law as a magnitude of 964 m (the median
 over the six Chapman profiles of the exact-trace rms error; no depth slope the
 data support).
@@ -290,7 +296,7 @@ clutter on and off, 100 noise seeds each (101 to 200), 1,200 runs, 17.8 min.
 * The field term (WP6 P3), depletion crossings, the mid-latitude-night coverage gap.
 * A bias table that follows the ISIS-1 tail.
 
-## With the tracker fixes on (2026-12-03, options, off by default)
+## With the tracker fixes on (2026-12-03; on by default since 2026-12-05)
 
 Phase 1b found the trace reading 3.8 km short and two wrong starts in the Monte
 Carlo.  The tracker options `edge_policy: centroid` with `dispersion_correction`
@@ -317,3 +323,33 @@ With both on, every Phase 1b study was rerun strict at f8bcf56 into
   cells.  Route two: sigma_z 75 m (true f0), 140 m (0.5 %), 192 m (tracker's
   bound), sigma_w at 4.4 min 0.40, 0.75, 1.03 m/s; optimistic by the factor of
   about 2 just named.
+
+### On by default (2026-12-05): the installed tables and the current references
+
+Andrew turned the fixes on by default (8d00df5).  The defaults reproduce
+`trk_both_campaign` (60 of 60 strict runs in `trk_default_check_campaign`), so the
+`trk_*` folders are the current references and `data/reference/README.md` lists
+them with the superseded ones.
+
+* `config/uncertainty/range_sigma.yaml` is reinstalled (8a5dee0) from
+  `trk_sigma_calibration` (8d00df5, a strict rerun on `data/reference/trk_both_campaign`;
+  its body equals `trk_both_sigma_calibration`): global scale 2.55, clean 1.15,
+  **rho 0**.  The lag-1 correlation, 0.12, is under the 0.3 that carries a band, so
+  `range_covariance_m2` is diagonal and the range errors are independent from one
+  sounding to the next; `error_budget` takes rho 0 as no band, and the band
+  discussion above applies to the P4 tracker only.
+* `config/uncertainty/bias.yaml` is reinstalled from `trk_bias` (8d00df5):
+  leading-edge share 0 (clean Chapman median -19 m, 601 samples; +655 m with the
+  instrument's dispersion off, the correction acting on an echo with no lag), lamina
+  law 964 m.
+* The starting value at the installed calibration (`trk_f0`, 8a5dee0, part (d)): with
+  the range sigma of 502 m per sounding (435 m times 1.15) sigma_z is 83 m at 0.1 %,
+  140 m at 0.5 %, 216 m at 1 % and 386 m at 2.5 % (2241 m and 347 to 495 m before);
+  at 300 m it is 127 m at 0.5 %, unchanged.  Parts (a) to (c) equal `trk_both_f0`.
+* `field_inversion` at the new defaults (`trk_field_inversion`, 8a5dee0): whole chain,
+  ordinary echo, magnetoionic rms 1.4 to 4.0 km (mean -0.5, -0.3, -0.7, +3.3, +1.1 km
+  at 0 to 80 degrees), field-free 2.8 to 25.3 km.
+* Unchanged in kind: the calibrated sigma is under the seed-to-seed spread by 1.3 to
+  2.9 in 10 of 12 Monte Carlo cells, so route two's sigma_z is optimistic by about 2;
+  the ISIS-1 coverage is below the G1 band with clutter on; the cusp and track-only
+  samples still read 3.8 and 19.7 km short.

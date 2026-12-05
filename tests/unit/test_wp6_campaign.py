@@ -114,3 +114,32 @@ def test_an_isis_run_scores_as_isis1_retrieval_does():
     assert not ours["error"] and not ref["error"]
     assert ours["sci05_span"] == ref["sci05_span"] and ours["sci07_span_m"] == ref["sci07_span_m"]
     assert ours["sci05"] == ref["sci05"]
+
+
+def _row(folder: str, rid: str) -> dict[str, str]:
+    import csv
+
+    path = Path(__file__).resolve().parents[2] / "data" / "reference" / folder / "wp6_campaign_runs.csv"
+    with path.open(encoding="utf-8", newline="") as fh:
+        return next(r for r in csv.DictReader(fh) if r["run_id"] == rid)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(("tracker", "folder"), [({"preset": "legacy"}, "wp6_baseline"), ({}, "trk_both_campaign")])
+def test_the_tracker_defaults_and_the_legacy_preset_reproduce_their_references(tracker, folder):
+    """The fixes are on by default since 2026-12-05; ``preset: legacy`` gives back the references made before.
+
+    The run is the one the start offset makes worse (chapman:high_night:4:off), so both
+    sides of the change are checked on it.
+    """
+    from tss.studies import base_config
+
+    config = base_config([])
+    config["tiers"] = {**config["tiers"], "l3": {"name": "baseline", "tracker": tracker}}
+    wc._init(config, {**wc.DEFAULTS})
+    run = wc.run_job(("chapman", "high_night", 4, "off"))["run"]
+    ref = _row(folder, "chapman:high_night:4:off")
+    assert not run["error"]
+    for key in ("sci05", "sci07_m", "f0_hz"):
+        assert run[key] == pytest.approx(float(ref[key]), rel=1e-9, abs=1e-9), key
+    assert run["f0_method"] == ref["f0_method"] and int(run["n_traced"]) == int(ref["n_traced"])
