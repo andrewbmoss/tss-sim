@@ -27,7 +27,8 @@ to route two's difference of two heights.
     profiles of the rms error.
 
 (3) THE LEADING-EDGE SHARE OF THE RANGE BIAS
-    The Chapman runs of ``wp6_baseline`` repeated with the dispersion switched off:
+    The Chapman runs of the harness (``baseline``, default ``trk_both_campaign``)
+    repeated with the dispersion switched off:
     the median residual (tracker range less truth) of the clean samples with and
     without it.  Their ratio is the share of the range bias that is not dispersion.
 
@@ -417,7 +418,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     outputs.append(p2)
 
     # (3) the leading-edge share ---------------------------------------------------------
-    base = Path(opts.get("baseline", "data/reference/wp6_baseline"))
+    base = Path(opts.get("baseline", "data/reference/trk_both_campaign"))
     if not base.is_absolute():
         base = repo_root() / base
     with (base / "wp6_campaign_runs.csv").open(encoding="utf-8", newline="") as fh:
@@ -438,7 +439,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     med_on, med_off = float(np.median(on_resid)), float(np.median(off_resid))
     phi = leading_edge_fraction(median_on=med_on, median_off=med_off)
     lines += ["", "## (3) The leading-edge share of the range bias", "",
-              f"Clean samples of the 60 Chapman runs of `wp6_baseline` (dispersion on): {len(on_resid)} samples, median residual "
+              f"Clean samples of the 60 Chapman runs of `{base.name}` (dispersion on): {len(on_resid)} samples, median residual "
               f"{med_on:.0f} m.  The same 60 runs with the dispersion within a dwell switched off: {off_resid.size} samples, median "
               f"{med_off:.0f} m.  **Leading-edge share {phi:.2f}**, dispersion smear {1 - phi:.2f}."]
     metrics["leading_edge"] = {"median_on_m": med_on, "median_off_m": med_off, "fraction": phi}
@@ -483,7 +484,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     table = BiasTable(leading_edge_fraction=phi, lamina_law_magnitude_m=magnitude,
                       provenance={"study": "wp6_bias", "git_commit": str(getattr(manifest, "git", {}).get("commit", "")),
                                   "lamina_law_cases": "6 Chapman profiles and 6 exponential topsides, exact traces, true start",
-                                  "leading_edge": "60 Chapman runs of wp6_baseline, dispersion on and off"})
+                                  "leading_edge": f"60 Chapman runs of {base.name}, dispersion on and off"})
     p_yaml = out_dir / "bias.yaml"
     write_bias_table(table, p_yaml)
     outputs.append(p_yaml)

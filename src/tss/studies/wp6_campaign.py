@@ -11,7 +11,8 @@ they need kept.
 CASES
 -----
 * **Chapman**: the six ``wp4_campaign`` profiles by five seeds, clutter on and
-  off (60 runs), exactly the runs of ``data/reference/wp4_m2_chapman_*``.
+  off (60 runs), exactly the runs of ``data/reference/trk_m2_chapman_*``
+  (``wp4_m2_chapman_*`` with the tracker's ``preset: legacy``).
 * **ISIS-1**: the 400-record development sample (``sample_seed`` 20261105, as in
   WP4 Phase 6), clutter on and off (800 runs), each record at its own position
   and epoch with the Chapman cap below its lowest scaled height.
@@ -22,10 +23,11 @@ CASES
 
 Every chain run has the uncertainty switch on (``error_budget.with_uncertainty``
 at its defaults: the tracker's range sigma at scale 1, the starting value at half
-a step).  The switch changes no score: the Chapman rows reproduce the
-``wp4_m2_chapman_*`` reference and the ISIS-1 rows the ``wp4_m2_isis1`` rows of
-the same records, and the summary says by how much they differ (it should be
-nothing).
+a step).  The switch changes no score: the Chapman rows reproduce the M2
+reference and the ISIS-1 rows its ISIS-1 rows of the same records, and the
+summary says by how much they differ (it should be nothing).  The reference is
+named by ``m2_reference``: ``trk_m2`` (default, the tracker fixes on) or
+``wp4_m2`` (before them, for ``preset: legacy``).
 
 WHAT IS KEPT
 ------------
@@ -88,7 +90,7 @@ DEFAULTS: dict[str, Any] = {
     "profiles": None, "seeds": list(CHAPMAN_SEEDS), "clutter": ["on", "off"],
     "isis_sample": ISIS_SAMPLE, "isis_sample_seed": ISIS_SAMPLE_SEED, "isis_indices": None,
     "theta_deg": None, "workers": None, "configuration": "leo_500km_single",
-    "uncertainty": {}, "levels_hook": None,
+    "uncertainty": {}, "levels_hook": None, "m2_reference": "trk_m2",
 }
 
 _S: dict[str, Any] = {}
@@ -394,9 +396,10 @@ def summarise(results: list[dict[str, Any]], opts: dict[str, Any], wall_s: float
                                    "sci07_median_m": _median([r["sci07_m"] for r in rs])}
     # the switch changes no score: compare with the references of the M2 campaign
     if reference_root is not None:
+        m2 = str(opts.get("m2_reference") or "trk_m2")
         diffs: dict[str, Any] = {}
         for c in opts["clutter"]:
-            ref = reference_root / f"wp4_m2_chapman_{c}" / "wp4_campaign_runs.csv"
+            ref = reference_root / f"{m2}_chapman_{c}" / "wp4_campaign_runs.csv"
             if ref.exists():
                 with ref.open(encoding="utf-8", newline="") as fh:
                     old = {(r["profile"], int(r["seed"])): float(r["sci05"]) for r in csv.DictReader(fh)}
@@ -404,7 +407,7 @@ def summarise(results: list[dict[str, Any]], opts: dict[str, Any], wall_s: float
                      if r.get("set") == "chapman" and r.get("clutter") == c and (r["case"], r["seed"]) in old
                      and not r.get("error")]
                 diffs[f"chapman_{c}"] = {"n": len(d), "max_abs_sci05_difference": float(max(d)) if d else float("nan")}
-        ref = reference_root / "wp4_m2_isis1" / "isis1_retrieval_records.csv"
+        ref = reference_root / f"{m2}_isis1" / "isis1_retrieval_records.csv"
         if ref.exists():
             with ref.open(encoding="utf-8", newline="") as fh:
                 old_i = {(int(r["index"]), r["clutter"]): float(r["sci05_span"]) for r in csv.DictReader(fh)}
@@ -413,11 +416,11 @@ def summarise(results: list[dict[str, Any]], opts: dict[str, Any], wall_s: float
                  and math.isfinite(r.get("sci05_span", float("nan")))]
             diffs["isis1"] = {"n": len(d), "max_abs_sci05_span_difference": float(max(d)) if d else float("nan")}
         if diffs:
-            lines += ["", "Against the wp4_m2 references (the uncertainty switch must change no score; the Chapman "
+            lines += ["", f"Against the {m2} references (the uncertainty switch must change no score; the Chapman "
                       "reference csv holds six decimals, so differences up to 5e-7 are its rounding): "
                       + "; ".join(f"{k}: {v['n']} runs, largest difference "
                                   f"{list(v.values())[1]:.3g}" for k, v in diffs.items()) + "."]
-            metrics["against_wp4_m2"] = diffs
+            metrics["against_m2"] = diffs
     if bad:
         lines += ["", f"Failed runs: {len(bad)}; first: {bad[0]['run_id']}: {bad[0]['error']}"]
     return "\n".join(lines) + "\n", metrics

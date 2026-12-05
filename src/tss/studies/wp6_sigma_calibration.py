@@ -38,7 +38,8 @@ and two calibrated sigma, which should be 0.68 and 0.95 for normal ones.
 INPUT AND RUNNING
 -----------------
 ``tss study wp6_sigma_calibration --out results/wp6_sigma_calibration --strict``
-reads ``wp6_sigma_calibration.input`` (default ``data/reference/wp6_baseline``).
+reads ``wp6_sigma_calibration.input`` (default ``data/reference/trk_both_campaign``,
+the harness with the tracker fixes on; ``wp6_baseline`` is the one before them).
 Writes ``range_sigma.yaml``, the table that goes to ``config/uncertainty/``;
 options ``min_n`` (50) and ``rho_threshold`` (0.3).
 """
@@ -56,7 +57,7 @@ import numpy as np
 from tss.l4_retrieval import range_sigma as rs
 from tss.studies import StudyResult, register_study
 
-DEFAULTS: dict[str, Any] = {"input": "data/reference/wp6_baseline", "min_n": 50, "rho_threshold": 0.3}
+DEFAULTS: dict[str, Any] = {"input": "data/reference/trk_both_campaign", "min_n": 50, "rho_threshold": 0.3}
 MAD_TO_SIGMA = 1.4826
 OUTLIER_SIGMA = 3.0
 Z_BINS = np.arange(-30.0, 30.0 + 1.0, 1.0)

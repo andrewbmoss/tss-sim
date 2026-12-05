@@ -55,13 +55,16 @@ WHAT IT DOES
    ``"inflate"`` keeps it with its uncertainty raised to the separation, and
    ``"separate"`` fits two echoes to the column (after Paul 1983).
 
-8. **Options of 2026-12-03, off by default** (WP6 P1b: the clean samples read
-   3.6 km short and the start had rare gross errors).  ``edge_policy`` takes the
-   peak or the centroid of the echo instead of its leading edge
-   (:func:`echo_range_m`); ``dispersion_correction`` adds the echo's lag and,
-   for an edge, the smear the rate search left (:func:`echo_lag_m`,
-   :func:`smear_correction_m`); ``f0_check`` checks the onboard start against
-   the trace (:func:`check_start`).
+8. **The fixes of 2026-12-03, on by default since 2026-12-05** (WP6 P1b: the
+   clean samples read 3.6 km short and the start had rare gross errors; Andrew
+   turned them on 5 December 2026).  ``edge_policy`` takes the centroid of the
+   echo instead of its leading edge (:func:`echo_range_m`);
+   ``dispersion_correction`` adds the echo's lag and, for an edge, the smear
+   the rate search left (:func:`echo_lag_m`, :func:`smear_correction_m`);
+   ``f0_check`` checks the onboard start against the trace
+   (:func:`check_start`).  ``preset="legacy"`` restores the P4 reading (leading
+   edge, no correction, no check), which reproduces the references made before
+   5 December 2026 (``wp4_m2_*``, ``wp6_baseline`` and the other ``wp6_*``).
 
 The tracker never reads the truth.  Everything it uses is in the received
 record, the sweep and the platform state.
@@ -89,6 +92,8 @@ __all__ = [
     "onboard_priors",
     "cusp_fit",
     "EDGE_POLICIES",
+    "LEGACY_TRACKER",
+    "TRACKER_PRESETS",
     "echo_range_m",
     "dwell_of",
     "smear_correction_m",
@@ -112,6 +117,14 @@ FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 
 #: The ranges a sample may report from its echo (``TrackerSettings.edge_policy``).
 EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroid")
+
+#: ``TrackerSettings.preset``: ``current`` takes the fields as given; ``legacy``
+#: sets the fields below to the P4 reading of before 5 December 2026.
+TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy")
+
+#: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
+#: dispersion correction, no start check).
+LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_correction": False, "f0_check": False}
 
 
 @dataclass(frozen=True)
@@ -180,8 +193,11 @@ class TrackerSettings:
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
     # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
-    # short and the start's rare gross errors).  Both are off by default, so the
-    # M2 references do not move until Andrew decides.
+    # short and the start's rare gross errors), on by default since Andrew's
+    # decision of 5 December 2026 (references ``data/reference/trk_*``).
+    # ``preset``: ``legacy`` sets edge_policy, dispersion_correction and
+    # f0_check to the P4 reading (:data:`LEGACY_TRACKER`), which reproduces the
+    # references made before then; giving one of those fields with it is an error.
     # ``edge_policy``: the range a sample reports from its echo (:func:`echo_range_m`):
     # ``leading_edge`` (P4, the first cell within ``edge_drop_db`` of the
     # peak), ``half_power`` (within 3 dB), ``peak`` (a parabola through the
@@ -193,13 +209,14 @@ class TrackerSettings:
     # for the smear the rate search did not take out (:func:`smear_correction_m`);
     # the sum capped at ``dispersion_cap_m``.
     # ``f0_check``: check the onboard start against the trace (:func:`check_start`).
-    edge_policy: str = "leading_edge"
+    edge_policy: str = "centroid"
     centroid_db: float = 6.0
-    dispersion_correction: bool = False
+    dispersion_correction: bool = True
     dispersion_cap_m: float = 10.0e3
-    f0_check: bool = False
+    f0_check: bool = True
     f0_check_steps: float = 12.0
     f0_offset_steps: float = 0.65
+    preset: str = "current"
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):
@@ -210,6 +227,15 @@ class TrackerSettings:
             raise ValueError(f"unknown fn_prior {self.fn_prior!r}; expected near_start or trace_floor")
         if self.edge_policy not in EDGE_POLICIES:
             raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
+        if self.preset not in TRACKER_PRESETS:
+            raise ValueError(f"unknown preset {self.preset!r}; expected one of {', '.join(TRACKER_PRESETS)}")
+        if self.preset == "legacy":
+            current = TrackerSettings()
+            given = [k for k in LEGACY_TRACKER if getattr(self, k) not in (getattr(current, k), LEGACY_TRACKER[k])]
+            if given:
+                raise ValueError(f"preset 'legacy' sets {', '.join(LEGACY_TRACKER)}; do not also give {', '.join(given)}")
+            for k, v in LEGACY_TRACKER.items():
+                object.__setattr__(self, k, v)
 
 
 @dataclass(frozen=True)

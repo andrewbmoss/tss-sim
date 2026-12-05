@@ -2,8 +2,9 @@
 
 WP6 Phase 1b found the clean samples read 3.6 km short of the truth virtual range
 (the leading edge on the near skirt of the window's lobe, and the smear over a
-dwell) and the onboard start rare gross errors.  Both fixes are options, off by
-default, so the M2 references do not move until Andrew decides.
+dwell) and the onboard start rare gross errors.  Both fixes are on by default
+since 5 December 2026 (Andrew); ``preset="legacy"`` gives back the P4 reading
+that made the references of before then.
 """
 
 from __future__ import annotations
@@ -50,11 +51,24 @@ def _run(rng: np.ndarray, pw: np.ndarray, k: int, policy: str) -> float:
     return tk.echo_range_m(rng, pw, start, k, stop, policy)
 
 
-def test_the_defaults_keep_the_p4_tracker():
+def test_the_defaults_carry_both_fixes():
     s = tk.TrackerSettings()
-    assert s.edge_policy == "leading_edge" and not s.dispersion_correction and not s.f0_check
+    assert s.edge_policy == "centroid" and s.dispersion_correction and s.f0_check
+    assert (s.f0_check_steps, s.f0_offset_steps, s.centroid_db) == (12.0, 0.65, 6.0)
     with pytest.raises(ValueError, match="edge_policy"):
         tk.TrackerSettings(edge_policy="middle")
+
+
+def test_the_legacy_preset_gives_back_the_p4_reading():
+    s = tk.TrackerSettings(preset="legacy")
+    assert s.edge_policy == "leading_edge" and not s.dispersion_correction and not s.f0_check
+    # the other fields are untouched, and the legacy values may be repeated
+    assert s.blend_policy == tk.TrackerSettings().blend_policy
+    assert tk.TrackerSettings(preset="legacy", f0_check=False).f0_check is False
+    with pytest.raises(ValueError, match="preset 'legacy'"):
+        tk.TrackerSettings(preset="legacy", edge_policy="peak")
+    with pytest.raises(ValueError, match="preset"):
+        tk.TrackerSettings(preset="p3")
 
 
 def test_the_leading_edge_reads_short_of_a_point_echo_and_the_peak_and_centroid_do_not():
