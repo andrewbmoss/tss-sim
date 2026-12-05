@@ -820,12 +820,13 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
       the O trace starts late.
 
     The thresholds were chosen on the WP4 P6 development sample (``wp6_baseline``,
-    860 runs; 2026-12-03): 0.65 steps is the median by which the lowest O sample
-    lies above the true plasma frequency where the inversion fell back on it (136
-    runs, 0.647).  The single resonances and trace starts that were right lay up to
-    9.6 steps below the lowest O sample and the two gross errors (-64 and -157
-    steps) 17.8 and 19.9 steps below it; any threshold from 8 to 15 steps refuses
-    the two and keeps every good one, and 12 is in the middle.
+    860 runs; 2026-12-03) and are measured by the study ``wp6_f0_threshold``
+    (``data/reference/trk_f0_threshold``): 0.65 steps is the median by which the
+    lowest O sample lies above the true plasma frequency where the inversion fell
+    back on it (136 runs, 0.647).  The single resonances and trace starts that were
+    right lay up to 9.62 steps below the lowest O sample and the two gross errors
+    (-64 and -157 steps) 17.83 and 19.95 steps below it; any threshold from 9.7 to
+    17.8 steps refuses the two and keeps every good one, and 12 is inside.
 
     The start the search used stays in ``f_n_unchecked_hz`` and its method in
     ``f_n_unchecked_method``.
