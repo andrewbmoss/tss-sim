@@ -220,6 +220,29 @@ against, so an old result remains interpretable; it just says Rev F on it.  When
 a threshold changes, the affected campaigns are rerun and the old results are
 kept until the new ones exist, rather than deleted first.
 
+### Amendments made in place
+
+A change to wording only, with no threshold, goal or sense in the documents
+changing, may amend the current revision in place, on Andrew's say.  The
+amendment is dated in the requirement document's revision history and in the
+SRM's revision notes (`SRM!A2`, `Read Me!B5`), and the catalogue is regenerated
+as above.
+
+* **Rev H, 2026-12-04 (WP6 gate G1): SCI-18 and SW-01.**  The SCI-18
+  verification (requirement document section 6.5, SRM `Measurement Reqs!F22`)
+  now reads: a per-point uncertainty delivered for every retrieved point (pass
+  or fail), with the coverage stated with its tails and not scored (within 1
+  and 2 sigma, beyond 3 sigma, the share too high outside 1 sigma).  SW-01
+  (section 6.4, `Software (tss-sim)!C5`) asks for the same coverage, reported
+  and not scored, in place of "the fraction of points lying within their
+  reported 1σ".  The threshold, "Ionogram + profile + uncertainty", is
+  unchanged.  `requirements.yaml` scores SCI-18 `bool` on
+  `sigma_delivered_for_every_point`, which is that threshold.  The earlier
+  `range` of 0.60 to 0.76 was a criterion proposed in tss-sim and never a Rev H
+  number, so no verdict against a Rev H value changes.  The edit was made in
+  the documents' XML, so formatting is untouched.  The wording was drafted in
+  the Dissertation's `Plans/SCI18_verification_wording.md`.
+
 ## Reading the traceability in the other direction
 
 `RequirementSet` supports both directions, which is what the dissertation

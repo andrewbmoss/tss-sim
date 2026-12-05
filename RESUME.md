@@ -1224,3 +1224,18 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Open: a gross start on Chapman to test the threshold away from ISIS-1; the offset from Chapman fallbacks; the
   calibrated sigma low by about 2 against the Monte Carlo; the ISIS-1 tails.
 * Next: WP6 P2 and P3; the steep starts and ledges (follow-on).
+
+## Rev H edited in place for SCI-18 and SW-01 (2026-12-04)
+
+* Andrew, 5 December 2026 04:28 UTC (4 December in Utah): "make an edit of Rev H for that small of a change.
+  your scoring of SCI-18 is fine."  Branch `claude/sci18-revh-edit` here and in the Dissertation repo.
+* `TSS_Science_Requirements_RevH.docx` and `TSS_SRM_RevH.xlsx` edited in place, keeping the Rev name, through
+  their XML (python-docx and openpyxl are not in the environment, and nothing was installed).  Changed: the
+  SCI-18 verification (section 6.5; `Measurement Reqs!F22`), SW-01 (section 6.4; `Software (tss-sim)!C5`: the
+  coverage with its tails, reported and not scored, and a dated status line), one row of the revision history,
+  and the SRM's revision notes (`SRM!A2`, `Read Me!B5`).  Every other paragraph, cell and zip entry compared
+  identical; both files open in Word and Excel.
+* `srm_catalog.yaml` regenerated with `scripts/import_srm.py` (text changed: SCI-18, SW-01).  The SCI-18 entry of
+  `requirements.yaml` cites the amended verification; `docs/error-budget.md`, `docs/verification.md` and
+  `docs/requirements-traceability.md` (new "Amendments made in place") say the same.  No threshold, goal or
+  sense changes, so no result is rescored.

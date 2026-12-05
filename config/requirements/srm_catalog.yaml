@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 009d1e3bda0d9cebe73dd59c8422171d30c8de20db0aaeb92fce572e21207c2d
+source_sha256: 0f87e111ecea5fc7d88a6465d62aa97c8fbbfdd0e26842150e578fdf8ac497ee
 revision: H
 counts:
   SCI: 28
@@ -288,7 +288,11 @@ requirements:
     goal: Plus scale height H(h) and its uncertainty
     basis: Assimilation requires an error estimate to weight the observation; Schunk's ensemble study
       shows that models disagree even on identical data, so unweighted observations are of limited use.
-    verification: S. Fraction of retrieved points within their reported 1σ of truth (SW-01).
+    verification: 'S. A per-point uncertainty is delivered for every retrieved point (pass or fail). The
+      coverage is stated with its tails and is not scored: the fraction of points whose height error at
+      matched density is within 1σ and within 2σ of the reported uncertainty, the fraction beyond 3σ,
+      and the fraction of those outside 1σ that lie too high, for each truth set and clutter state (SW-01;
+      gate G1, amended 2026-12-04).'
     verification_methods:
     - S
   SCI-19:
@@ -1235,14 +1239,16 @@ requirements:
     requirement: Retrieval scoring against truth
     value: 'L5 shall compare each L4 profile with its L0 truth between hmF2 and the spacecraft and report
       the fractional density error and the height error of each profile point (bias and rms), the NmF2
-      and hmF2 errors, and the fraction of points lying within their reported 1σ. Retrieved points below
-      the truth peak are counted, not scored. The density rms is scored against SCI-05 and the height
-      rms against SCI-07 in requirements.yaml. Status (2026-09-29): the density and height errors are
-      implemented over the topside only, with points below the peak counted; NmF2, hmF2 and the 1σ coverage
-      are not yet implemented. The density and height errors are scored against SCI-05 and SCI-07 only
-      when the echoes were made with the magnetoionic group index and the inversion corrected for the
-      magnetic field; a field-free inversion is in error by up to 18 km at high magnetic latitude and
-      is reported as not evaluated (amended 2026-10-06).'
+      and hmF2 errors, and the coverage of the reported uncertainty with its tails: the fraction of points
+      within 1σ and within 2σ, the fraction beyond 3σ, and the fraction of those outside 1σ that lie too
+      high, reported and not scored (amended 2026-12-04). Retrieved points below the truth peak are counted,
+      not scored. The density rms is scored against SCI-05 and the height rms against SCI-07 in requirements.yaml.
+      Status (2026-09-29): the density and height errors are implemented over the topside only, with points
+      below the peak counted; NmF2, hmF2 and the 1σ coverage are not yet implemented. Status (2026-12-04):
+      the coverage and its tails are implemented (WP6); NmF2 and hmF2 are not. The density and height
+      errors are scored against SCI-05 and SCI-07 only when the echoes were made with the magnetoionic
+      group index and the inversion corrected for the magnetic field; a field-free inversion is in error
+      by up to 18 km at high magnetic latitude and is reported as not evaluated (amended 2026-10-06).'
     flows_from: SCI-01, SCI-05, SCI-07, SCI-18
     verification: T, D. Unit tests with an injected retrieval error; WP4 campaign.
     verification_methods:
