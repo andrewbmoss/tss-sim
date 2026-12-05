@@ -289,3 +289,31 @@ clutter on and off, 100 noise seeds each (101 to 200), 1,200 runs, 17.8 min.
 * The frequency term check (perturbing the soundings by the INS-02 accuracy).
 * The field term (WP6 P3), depletion crossings, the mid-latitude-night coverage gap.
 * A bias table that follows the ISIS-1 tail.
+
+## With the tracker fixes on (2026-12-03, options, off by default)
+
+Phase 1b found the trace reading 3.8 km short and two wrong starts in the Monte
+Carlo.  The tracker options `edge_policy: centroid` with `dispersion_correction`
+(fix 1) and `f0_check` (fix 2) address both (`docs/tracker.md`, last section).
+With both on, every Phase 1b study was rerun strict at f8bcf56 into
+`data/reference/trk_both_*` (the Phase 1b references above are unchanged):
+
+* Calibration (`trk_both_sigma_calibration`): median residual -3.8 km to -66 m,
+  scale 7.6 to 2.5 (clean 5.2 to 1.2), lag-1 correlation 0.47 to 0.12, so no band.
+  The tails do not shrink with the core: beyond 3 sigma 11.7 to 21.4 % (clean),
+  within 2 sigma 0.81 to 0.74 pooled.
+* Starting value (`trk_both_f0`): rms 6.0 to 1.65 steps, within half a step 0.80
+  to 0.87.
+* Bias budget (`trk_both_bias`): leading-edge share 0.46 to 0.00; whole-chain
+  steady bias -0.7 to +3.3 km by latitude (+1.0 to +5.0 km before).  With the
+  instrument's dispersion switched off the correction over-corrects by 0.7 to
+  1.5 km, as it should.
+* SCI-18 (`trk_both_coverage`, quad_half_step, within 1 sigma): Chapman off 0.84
+  (above the band), on 0.63; ISIS-1 off 0.59, on 0.44 (0.73, 0.43, 0.38, 0.39
+  before).
+* Monte Carlo (`trk_both_mc`): the wrong-start cells go from 12.75 and 7.49 to
+  1.33 and 2.63, and the total error falls in 10 of 12 cells, but the smaller
+  calibrated sigma is now below the seed-to-seed spread by 1.3 to 2.9 in 10
+  cells.  Route two: sigma_z 75 m (true f0), 140 m (0.5 %), 192 m (tracker's
+  bound), sigma_w at 4.4 min 0.40, 0.75, 1.03 m/s; optimistic by the factor of
+  about 2 just named.

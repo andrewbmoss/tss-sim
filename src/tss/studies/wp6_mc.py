@@ -29,7 +29,8 @@ starting-value findings mean for route two's difference of two heights.
 RUNNING
 -------
 ``tss study wp6_mc --out results/wp6_mc --strict`` (about 20 minutes on 17 workers: 1,200 chain
-runs).  Options in the ``wp6_mc`` block: ``draws`` (100), ``profiles``, ``clutter``, ``workers``.
+runs).  Options in the ``wp6_mc`` block: ``draws`` (100), ``profiles``, ``clutter``, ``workers``,
+``calibration`` (``"default"`` or the path of another run's ``range_sigma.yaml``, for both parts).
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ from tss.studies import StudyResult, register_study
 DRAW_SEED_BASE = 101
 """The first noise seed of the draws; the harness uses 1 to 5, so the draws are new realisations."""
 DTS_S = (60.0, 120.0, 264.0, 522.0)
-DEFAULTS: dict[str, Any] = {"draws": 100, "profiles": None, "clutter": ["off", "on"], "workers": None}
+DEFAULTS: dict[str, Any] = {"draws": 100, "profiles": None, "clutter": ["off", "on"], "workers": None, "calibration": "default"}
 UNCERTAINTY = {"calibration": "default", "jacobian_method": "frozen", "f0_method": "normal_quadrature"}
 TRACKER_TYPICAL_SIGMA_M = 435.0
 """The tracker's typical per-sample sigma (median of the harness's clean samples), metres."""
@@ -120,7 +121,9 @@ def extra_levels(res: Any, tiers: dict[str, Any], platform: Any) -> dict[str, np
     n = int(np.asarray(prof.alt_m).size)
     if (prof.flags or {}).get("no_trace") or "uncertainty" not in (prof.flags or {}):
         return {"sigma_range_raw_m": np.full(n, np.nan), "sigma_range_norho_m": np.full(n, np.nan)}
-    cal = eb.resolve_calibration("default")
+    from tss.studies import wp6_campaign as wc
+
+    cal = eb.resolve_calibration((wc._S.get("unc") or {}).get("calibration", "default"))
     norho = rs.RangeCalibration(cal.scale_by_class, cal.scale_by_group, cal.scale_global, cal.bias_by_group, 0.0, cal.provenance)
     out = {}
     for name, c in (("sigma_range_raw_m", None), ("sigma_range_norho_m", norho)):
@@ -189,7 +192,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     seeds = draw_seeds(int(mopts["draws"]))
     profiles = list(mopts["profiles"] or w.PROFILES)
     opts = {**wc.DEFAULTS, "profiles": profiles, "seeds": seeds, "clutter": list(mopts["clutter"]), "isis_sample": 0, "isis_indices": None,
-            "uncertainty": dict(UNCERTAINTY), "levels_hook": "tss.studies.wp6_mc:extra_levels"}
+            "uncertainty": {**UNCERTAINTY, "calibration": str(mopts["calibration"])},
+            "levels_hook": "tss.studies.wp6_mc:extra_levels"}
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "draw_seed_base": DRAW_SEED_BASE, "draws": int(mopts["draws"])}
     workers = int(mopts["workers"] or max((os.cpu_count() or 2) - 2, 1))
     wc._init(config, opts)
@@ -253,7 +257,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         wr.writerows(rows_csv)
 
     # (B) ---------------------------------------------------------------------------------
-    cal = rs.load_calibration()
+    cal = rs.load_calibration(None if str(mopts["calibration"]) == "default" else mopts["calibration"])
     range_sigma = TRACKER_TYPICAL_SIGMA_M * float(cal.scale_by_group.get("clean", cal.scale_global))
     treatments = ("true", "0.5%", "uniform_bound", "half_step_sigma")
     rho_list = (0.0, float(cal.rho))

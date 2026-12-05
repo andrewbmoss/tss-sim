@@ -145,3 +145,153 @@ This comparison was run at 1cbbcc3, before the wedge revert of 62076e6. The reve
 - **f_N from the trace start** can fail (high-latitude night with clutter off). The tracker then falls back to the bottom of the band. The trace is still found.
 - **Gate G6** (draft INS-32): re-verify the echo-level numbers at P6 with the rate-per-detection default and O and X together.
 - **Cost:** the tracker adds about 0.5–1 s per record (reported, not gated).
+
+## Range bias and start frequency: fixes 1 and 2 (2026-12-02)
+
+Approved by Andrew on 3 December 2026 ("implement 1 and 2 and see where that gets
+us"), after WP6 Phase 1b found the trace reading 3.8 km short (median) and two
+wrong-start draws in the Monte Carlo.  Both fixes are options in
+`TrackerSettings`, and both are off by default, so every pinned result stands.
+Branch `claude/tracker-edge-and-start`; reference runs `data/reference/trk_*`
+at f8bcf56.
+
+### Fix 1: where the sample is read, and the dispersion within a dwell
+
+`edge_policy` chooses the range read from a column's echo
+(`echo_range_m`):
+
+| Policy | Reads | Point echo, Hann, pad 8 |
+|---|---|---|
+| `leading_edge` (default) | first cell within 15 dB of the peak | 0.94 cell short |
+| `half_power` | first cell within 3 dB | short, by less |
+| `peak` | parabolic vertex of the peak in dB | unbiased |
+| `centroid` | power-weighted range of the contiguous cells within `centroid_db` (6 dB) | unbiased |
+
+`dispersion_correction` adds two terms, each from onboard quantities only:
+the trace's slope dR/df (from the tracked samples of the mode), the sweep rate
+K and the dwell T (from the spectrum's axes, `dwell_of`), and the rate the
+rate search chose for the column.
+
+1. **The echo lag.**  The echo heard at the centre of a dwell left the
+   spacecraft 2R/c earlier, at a frequency K 2R/c lower, so the sample reads
+   the range of that lower frequency: short by `dR/df K 2R/c`
+   (`echo_lag_m`), about 0.4 cell mid-trace and more towards the cusp.  This
+   is what was left (about -0.95 km) after the peak or centroid policy.
+2. **The smear** (edge policies only).  The echo moves by
+   `|dR/df - rate c / (2 K^2)| K T` over a dwell, less what the rate search
+   took out.  Peak and centroid do not move under a linear smear; the leading
+   edge moves by a window-dependent share of it, measured for Hann and tabled
+   in `EDGE_SMEAR_FRACTION` (`smear_correction_m`).
+
+The correction is capped at `dispersion_cap_m` (10 km).  Diagnostic on the
+22,455-sample development set (same spectra, every variant):
+
+| Variant | Median residual (m) | Robust sigma (m) |
+|---|---|---|
+| leading edge (today) | -3771 | 3357 |
+| leading edge + correction | -1658 | |
+| half power + correction | -622 | |
+| peak | -1343 | 2237 |
+| centroid | -1327 | 2160 |
+| peak + correction | -62 | 1076 |
+| **centroid + correction** | **-60** | **995** |
+
+Fix 1 is `edge_policy: centroid` with `dispersion_correction: true`.
+
+### Fix 2: the start frequency
+
+`f0_check` (`check_start`) checks the onboard f_N against the lowest traced O
+sample f_lo (and the trace floor, half a step above it, when that is lower):
+
+* f_N missing, or at or above f_lo: L4 used to fall back to f_lo itself,
+  which reads a median 0.647 steps high; the check takes
+  `f_lo - f0_offset_steps x step` (0.65) instead (`lowest_o_offset`).
+* a resonance or trace-start f_N more than `f0_check_steps` (12) under the
+  bound: replaced by the trace floor if there is one, otherwise by
+  `f_lo - 0.65 step`.
+
+The threshold: on the development sample the two gross wrong starts (-64 and
+-157 steps) had priors 17.8 and 19.9 steps under the lowest O sample; good
+single resonances and trace starts lay at most 9.6 steps under it.  Any
+threshold from 8 to 15 separates them; 12 is the middle.  Resonance pairs and
+trace-floor starts are right up to 39 steps under it, so they are not checked.
+A start that is late (the O trace begins above the truth) cannot be caught by
+an upper bound.
+
+### Results (`wp6_campaign`, 860 runs, strict, f8bcf56)
+
+Range residual against the truth virtual range: median -3.81 km to -0.07 km
+(clean samples -3.62 km to -0.09 km), robust sigma 3.76 to 1.30 km (clean
+2.58 to 0.66 km).
+
+Start error (steps): rms 6.02 to 1.65, within half a step 0.80 to 0.87,
+|e| > 2 in 33 runs to 29.  trace_start rms 12.6 to 0.46, resonance 4.6 to 1.8,
+the fallback median +0.66 to 0.00.
+
+SCI-05 / SCI-07 medians, baseline, fix 1, fix 2, both:
+
+| Set | SCI-05 | SCI-07 (km) |
+|---|---|---|
+| ISIS-1 off | 0.0506, 0.0402, 0.0445, 0.0332 | 8.71, 6.91, 7.28, 5.53 |
+| ISIS-1 on | 0.0394, 0.0304, 0.0393, 0.0302 | 6.76, 5.64, 6.75, 5.60 |
+| Chapman off | 0.0195, 0.0110, 0.0205, 0.0156 | 2.26, 1.27, 2.38, 1.77 |
+| Chapman on | 0.0163, 0.0108, 0.0163, 0.0108 | 2.65, 1.37, 2.65, 1.37 |
+
+Fix 2 moves one Chapman run (high_night seed 4, clutter off): its lowest O
+sample was within 0.1 step of the truth, and the 0.65-step offset took it to
+-0.76 steps (SCI-07 0.98 to 5.0 km).  That one run crosses the median of 30.
+
+### The error budget with both fixes (`trk_both_*`)
+
+| Quantity | Baseline (Phase 1b) | Both fixes |
+|---|---|---|
+| Calibrated scale, all / clean | 7.6 / 5.2 | 2.5 / 1.2 |
+| Lag-1 correlation (band if over 0.3) | 0.47 (band) | 0.12 (no band) |
+| Outliers beyond 3 sigma, clean | 11.7 % | 21.4 % |
+| Pooled share within 2 calibrated sigma | 0.81 | 0.74 |
+| SCI-18 within 1 sigma, quad_half_step: Chapman off, on | 0.73, 0.43 | 0.84, 0.63 |
+| SCI-18 within 1 sigma, quad_half_step: ISIS-1 off, on | 0.38, 0.39 | 0.59, 0.44 |
+| `wp6_mc` spread / model: mid_day_max off, high_night off | 12.75, 7.49 | 1.33, 2.63 |
+| `wp6_mc` spread / model in 0.8 to 1.3 | 8 of 12 cells | 2 of 12 (10 cells 1.3 to 2.9) |
+| Route two sigma_z: true start, tracker's bound | 490, 552 m | 75, 192 m |
+| Route two sigma_w at 4.4 min: true start, tracker's bound | 2.62, 2.95 m/s | 0.40, 1.03 m/s |
+| Whole-chain steady bias, 0 to 80 degrees | +1.0 to +5.0 km | -0.7 to +3.3 km |
+
+The core of the residual shrinks and its tails do not, so the outlier share
+rises.  The wrong-start draws of the Monte Carlo are gone (start spread over
+draws 51.8 and 7.2 steps to 0.11 and 0.16), and the total height error falls
+in 10 of the 12 cells; it rises in mid_night_min clutter off (2.80 to 3.87 km,
+the known cusp case) and eq_evening_max clutter on (1.73 to 2.27 km).  The
+calibrated model is now smaller than the seed-to-seed spread by a factor of
+about 2 in most cells, so route two's sigma_z is optimistic by about that.
+With the dispersion of the instrument switched off the correction
+over-corrects (+0.7 to +1.5 km in `wp6_bias`), as it should: it models the
+dispersion the instrument has.
+
+### M2 with both fixes (`trk_m2_*`, strict, f8bcf56)
+
+The full M2 campaign (`docs/m2.md`) with both fixes on: the six Chapman
+profiles x five seeds and all 7,790 usable ISIS-1 records, clutter on and off
+(ISIS-1 4.3 h on 17 workers).  Pinned: `wp4_m2_*`.  Median, and the share at
+threshold or better; the span is the gate.
+
+| Set / clutter | Scope | SCI-05 pinned | SCI-05 both | SCI-07 pinned | SCI-07 both |
+|---|---|---|---|---|---|
+| ISIS-1 off | span | 0.049, 81.8 % | 0.032, 84.2 % | 7.1 km, 87.3 % | 4.4 km, 90.7 % |
+| ISIS-1 off | full | 0.051, 80.9 % | 0.035, 83.1 % | 8.3 km, 83.1 % | 5.7 km, 86.6 % |
+| ISIS-1 on | span | 0.037, 84.6 % | 0.028, 85.6 % | 5.6 km, 89.3 % | 4.3 km, 90.2 % |
+| ISIS-1 on | full | 0.038, 83.8 % | 0.030, 84.8 % | 6.6 km, 85.7 % | 5.3 km, 87.1 % |
+| Chapman off | | 0.0195, 30 at goal | 0.0156, 30 at goal | 2.26 km, 30 at goal | 1.77 km, 30 at goal |
+| Chapman on | | 0.0163, 30 at goal | 0.0108, 30 at goal | 2.65 km, 30 at goal | 1.37 km, 30 at goal |
+
+O completeness: ISIS-1 0.47 to 0.48 (off) and 0.40 to 0.43 (on); Chapman 0.98
+to 1.00 (off) and 0.73 to 0.79 (on).  The ISIS-1 coverage gap falls from 24 to
+20 km (off) and 14 to 11 km (on).  The failures still gather where f_N at the
+spacecraft is under 1.5 MHz (SCI-05 span fails 942 to 850 clutter off, 819 to
+788 on, of 2,295): the fixes move the range and the start, not the steep
+starts and ledges of measured traces (follow-on item).  Each fix alone was run
+on the development sample only (the table under Results above).
+
+The settings stay off by default; turning them on is a decision for Andrew,
+because it moves every number that the pinned M2 and WP6 Phase 1b results
+carry.

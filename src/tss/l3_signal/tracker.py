@@ -55,6 +55,14 @@ WHAT IT DOES
    ``"inflate"`` keeps it with its uncertainty raised to the separation, and
    ``"separate"`` fits two echoes to the column (after Paul 1983).
 
+8. **Options of 2026-12-03, off by default** (WP6 P1b: the clean samples read
+   3.6 km short and the start had rare gross errors).  ``edge_policy`` takes the
+   peak or the centroid of the echo instead of its leading edge
+   (:func:`echo_range_m`); ``dispersion_correction`` adds the echo's lag and,
+   for an edge, the smear the rate search left (:func:`echo_lag_m`,
+   :func:`smear_correction_m`); ``f0_check`` checks the onboard start against
+   the trace (:func:`check_start`).
+
 The tracker never reads the truth.  Everything it uses is in the received
 record, the sweep and the platform state.
 """
@@ -80,6 +88,12 @@ __all__ = [
     "streak_columns",
     "onboard_priors",
     "cusp_fit",
+    "EDGE_POLICIES",
+    "echo_range_m",
+    "dwell_of",
+    "smear_correction_m",
+    "echo_lag_m",
+    "check_start",
 ]
 
 C_LIGHT = 299_792_458.0
@@ -95,6 +109,9 @@ Q_REJECTED = 64       # removed by the G4 policy
 Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss)
 
 FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
+
+#: The ranges a sample may report from its echo (``TrackerSettings.edge_policy``).
+EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroid")
 
 
 @dataclass(frozen=True)
@@ -162,6 +179,27 @@ class TrackerSettings:
     stop_run: int = 2
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
+    # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
+    # short and the start's rare gross errors).  Both are off by default, so the
+    # M2 references do not move until Andrew decides.
+    # ``edge_policy``: the range a sample reports from its echo (:func:`echo_range_m`):
+    # ``leading_edge`` (P4, the first cell within ``edge_drop_db`` of the
+    # peak), ``half_power`` (within 3 dB), ``peak`` (a parabola through the
+    # three cells about the peak) or ``centroid`` (the power-weighted range of
+    # the contiguous cells within ``centroid_db`` of the peak).
+    # ``dispersion_correction``: add, from the local slope of the trace, the
+    # echo's lag (:func:`echo_lag_m`: the echo held at a block's centre left at
+    # a lower frequency) and, for the two edge policies, how far the edge moves
+    # for the smear the rate search did not take out (:func:`smear_correction_m`);
+    # the sum capped at ``dispersion_cap_m``.
+    # ``f0_check``: check the onboard start against the trace (:func:`check_start`).
+    edge_policy: str = "leading_edge"
+    centroid_db: float = 6.0
+    dispersion_correction: bool = False
+    dispersion_cap_m: float = 10.0e3
+    f0_check: bool = False
+    f0_check_steps: float = 12.0
+    f0_offset_steps: float = 0.65
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):
@@ -170,6 +208,8 @@ class TrackerSettings:
             raise ValueError(f"unknown cusp_policy {self.cusp_policy!r}; expected flag or replace")
         if self.fn_prior not in ("near_start", "trace_floor"):
             raise ValueError(f"unknown fn_prior {self.fn_prior!r}; expected near_start or trace_floor")
+        if self.edge_policy not in EDGE_POLICIES:
+            raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
 
 
 @dataclass(frozen=True)
@@ -620,6 +660,185 @@ def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
     return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=True))
 
 
+def echo_range_m(rng: np.ndarray, pw: np.ndarray, start: int, k: int, stop: int, policy: str, *,
+                 edge_drop_db: float = 15.0, centroid_db: float = 6.0) -> float:
+    """The range an echo reports: cells ``start`` to ``stop - 1`` of a column, its peak at ``k``.
+
+    ``leading_edge`` is the first cell from ``start`` within ``edge_drop_db``
+    of the peak (P4).  It sits on the near skirt of the window's main lobe,
+    so it reads short of the echo by most of a lobe half-width, and by half the
+    range the echo moves over the dwell where the rate search has not taken
+    that out.  ``half_power`` is the same at 3 dB.  ``peak`` is the vertex of
+    a parabola through the three cells about the peak, in dB: the window is
+    symmetric, so a point echo's peak is at its range.  ``centroid`` is the
+    power-weighted range of the contiguous cells within ``centroid_db`` of
+    the peak; spread F trails an echo at 17 dB down and stays out of it.
+    """
+    r = np.asarray(rng, dtype=float)
+    p = np.asarray(pw, dtype=float)
+    if policy in ("leading_edge", "half_power"):
+        drop = edge_drop_db if policy == "leading_edge" else 3.0
+        e = int(start)
+        while e < k and p[e] < p[k] - drop:
+            e += 1
+        return float(r[e])
+    if policy == "peak":
+        if 0 < k < r.size - 1 and np.all(np.isfinite(p[k - 1: k + 2])):
+            a, b, c = float(p[k - 1]), float(p[k]), float(p[k + 1])
+            den = a - 2.0 * b + c
+            d = 0.5 * (a - c) / den if den < 0.0 else 0.0
+            d = min(max(d, -0.5), 0.5)
+            step = float(r[k + 1] - r[k]) if d >= 0.0 else float(r[k] - r[k - 1])
+            return float(r[k] + d * step)
+        return float(r[k])
+    if policy == "centroid":
+        lo = hi = int(k)
+        while lo - 1 >= start and np.isfinite(p[lo - 1]) and p[lo - 1] >= p[k] - centroid_db:
+            lo -= 1
+        while hi + 1 < stop and np.isfinite(p[hi + 1]) and p[hi + 1] >= p[k] - centroid_db:
+            hi += 1
+        w = 10.0 ** ((p[lo: hi + 1] - p[k]) / 10.0)
+        return float(np.sum(w * r[lo: hi + 1]) / np.sum(w))
+    raise ValueError(f"unknown edge_policy {policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
+
+
+def dwell_of(sp: Any) -> tuple[float, float]:
+    """The sweep rate ``K_f`` (Hz/s) and the coherent block length ``T`` (s) of a range spectrum.
+
+    Both from the spectrum's own axes: ``R = c f_b / (2 K_f)`` gives ``K_f``,
+    and the bin spacing ``1 / (pad T)`` gives ``T``.  NaN when the axes cannot say.
+    """
+    from tss.l3_signal.detect import spectrum_pad_factor
+
+    beat = np.asarray(sp.beat_hz, dtype=float)
+    rng = np.asarray(sp.range_m, dtype=float)
+    if beat.size < 2 or not (rng[1] > 0.0 and beat[1] > 0.0):
+        return float("nan"), float("nan")
+    k_f = C_LIGHT * float(beat[1]) / (2.0 * float(rng[1]))
+    t_s = 1.0 / (spectrum_pad_factor(sp) * float(beat[1] - beat[0]))
+    return float(k_f), float(t_s)
+
+
+def echo_lag_m(slope_m_per_hz: float, k_f_hz_per_s: float, range_m: float) -> float:
+    """How far short (signed) a sample reads because its echo left at a lower frequency, metres.
+
+    The echo the receiver holds at the centre of a block was transmitted a
+    group delay ``2R/c`` earlier, when the sweep was ``K_f 2R/c`` lower than
+    the block's centre frequency, which is what the column is filed under.  It
+    therefore carries the virtual range of that lower frequency, short of
+    ``R(f_c)`` by ``dR/df K_f 2R/c`` (about 0.4 range cells in the middle of a
+    Chapman trace and a cell or more near the cusp).  Every input is onboard:
+    the slope from the trace's own samples, the rate from the spectrum, the
+    range the sample itself.
+    """
+    vals = (slope_m_per_hz, k_f_hz_per_s, range_m)
+    if not all(np.isfinite(v) for v in vals) or k_f_hz_per_s <= 0.0 or range_m <= 0.0:
+        return 0.0
+    return float(slope_m_per_hz) * float(k_f_hz_per_s) * 2.0 * float(range_m) / C_LIGHT
+
+
+#: How far an edge moves towards the near end of a linearly smeared echo, as a
+#: fraction of the range it moves over the block, against that range in range
+#: cells; Hann window, zero-padded by 8 (the tests' ``_column`` echo).  The
+#: window weights the ends of the block down, so the edge never reaches the
+#: near end (half the move): at 15 dB it tends to about 0.36, at 3 dB to about 0.2.
+EDGE_SMEAR_FRACTION: dict[str, tuple[tuple[float, ...], tuple[float, ...]]] = {
+    "leading_edge": ((0.0, 0.5, 1.0, 2.0, 4.0, 6.0, 10.0, 20.0, 1.0e3),
+                     (0.0, 0.0, 0.083, 0.125, 0.208, 0.25, 0.283, 0.312, 0.36)),
+    "half_power": ((0.0, 1.0, 2.0, 4.0, 6.0, 10.0, 20.0, 1.0e3),
+                   (0.0, 0.0, 0.042, 0.062, 0.097, 0.133, 0.158, 0.2)),
+}
+
+
+def smear_correction_m(slope_m_per_hz: float, k_f_hz_per_s: float, dwell_s: float,
+                       rate_hz_per_s2: float = 0.0, *, cell_m: float, policy: str = "leading_edge",
+                       window: str = "hann", cap_m: float = 10.0e3) -> float:
+    """How far short an edge reads for the smear the rate search left in, metres (>= 0).
+
+    The group range moves by ``dR/df`` times the swept band ``K_f T`` over the
+    block.  The rate search de-chirps at a beat rate ``gamma``, which takes out
+    ``dR/df = gamma c / (2 K_f^2)``; what is left smears the echo about its
+    step-centre range, and the edge moves towards the near end by the fraction
+    :data:`EDGE_SMEAR_FRACTION` of that move.  Every input is onboard: the
+    slope from the trace's own samples, the rate and the dwell from the
+    spectrum.  Zero for a window other than Hann (no table) and for the
+    ``peak`` and ``centroid`` policies, which a linear smear does not move.
+    """
+    vals = (slope_m_per_hz, k_f_hz_per_s, dwell_s, rate_hz_per_s2, cell_m)
+    if (policy not in EDGE_SMEAR_FRACTION or str(window).lower() != "hann" or not all(np.isfinite(v) for v in vals)
+            or k_f_hz_per_s <= 0.0 or dwell_s <= 0.0 or cell_m <= 0.0):
+        return 0.0
+    taken = float(rate_hz_per_s2) * C_LIGHT / (2.0 * float(k_f_hz_per_s) ** 2)
+    moved = abs(float(slope_m_per_hz) - taken) * float(k_f_hz_per_s) * float(dwell_s)
+    xs, fr = EDGE_SMEAR_FRACTION[policy]
+    return float(min(float(np.interp(moved / float(cell_m), xs, fr)) * moved, cap_m))
+
+
+def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
+                s: TrackerSettings) -> dict[str, Any]:
+    """The onboard start checked against the trace (``f0_check``); a new priors dict.
+
+    No echo returns below the local plasma frequency, so the lowest O sample
+    and the trace floor are upper bounds on f_N.  Two rules:
+
+    * a start at or above the lowest O sample (which the inversion would refuse,
+      falling back to that sample, 0.65 steps high in the median on the
+      development sample) becomes the lowest O sample less ``f0_offset_steps``
+      of its step;
+    * a start from a single resonance or the near-range trace start that lies
+      more than ``f0_check_steps`` steps below the upper bound (the lower of
+      the trace floor and the lowest O sample) is refused and replaced the same
+      way, or by the trace floor when there is one.  A resonance pair and the
+      trace floor itself are not refused for being low: on the development
+      sample they were right at up to 39 steps below the lowest O sample, where
+      the O trace starts late.
+
+    The thresholds were chosen on the WP4 P6 development sample (``wp6_baseline``,
+    860 runs; 2026-12-03): 0.65 steps is the median by which the lowest O sample
+    lies above the true plasma frequency where the inversion fell back on it (136
+    runs, 0.647).  The single resonances and trace starts that were right lay up to
+    9.6 steps below the lowest O sample and the two gross errors (-64 and -157
+    steps) 17.8 and 19.9 steps below it; any threshold from 8 to 15 steps refuses
+    the two and keeps every good one, and 12 is in the middle.
+
+    The start the search used stays in ``f_n_unchecked_hz`` and its method in
+    ``f_n_unchecked_method``.
+    """
+    out = dict(pri)
+    f = np.asarray(freq_hz, dtype=float)
+    r = np.asarray(range_o_m, dtype=float)
+    ok = np.flatnonzero(np.isfinite(r) & np.isfinite(f))
+    out["f0_check"] = "kept"
+    if ok.size == 0:
+        return out
+    half = _step_halfwidths(f)
+    j = int(ok[np.argmin(f[ok])])
+    f_lo, step = float(f[j]), float(2.0 * half[j])
+    f_n = float(pri.get("f_n_hz", float("nan")) if pri.get("f_n_hz") is not None else float("nan"))
+    method = pri.get("f_n_method")
+    floor = float(pri.get("trace_floor_hz", float("nan")) or float("nan"))
+    bound = f_lo
+    if np.isfinite(floor):
+        k = int(np.argmin(np.abs(f - floor)))
+        bound = min(bound, float(floor + half[k]))
+    replace_with = None
+    if not np.isfinite(f_n) or f_n >= f_lo:
+        replace_with, why = f_lo - s.f0_offset_steps * step, "above_lowest_o"
+    elif method in ("resonance", "trace_start") and (bound - f_n) / step > s.f0_check_steps:
+        if np.isfinite(floor) and floor < f_lo:
+            replace_with, why = floor, "far_below_floor"
+        else:
+            replace_with, why = f_lo - s.f0_offset_steps * step, "far_below_lowest_o"
+    if replace_with is None:
+        return out
+    out.update({"f_n_unchecked_hz": f_n, "f_n_unchecked_method": method, "f_n_hz": float(replace_with),
+                "f_n_method": "trace_floor" if why == "far_below_floor" else "lowest_o_offset", "f0_check": why})
+    f_h = float(pri.get("f_h_hz", float("nan")))
+    if np.isfinite(f_h):
+        out["f_x_hz"] = float(0.5 * f_h + math.sqrt(0.25 * f_h**2 + float(replace_with) ** 2))
+    return out
+
+
 def _refine(sp: Any, cfar: Any, r_dp: float, s: TrackerSettings, span_rate: float | None,
             exclude: tuple[float, float] | None = None) -> dict[str, Any]:
     """Leading edge of the detector run at the path range, or a track-only sample."""
@@ -652,14 +871,12 @@ def _refine(sp: Any, cfar: Any, r_dp: float, s: TrackerSettings, span_rate: floa
         if valley > a and pw[k] - pw[valley] >= 6.0:
             start = valley + 1
             q |= Q_BLENDED
-        # The edge is the first cell from there that is within edge_drop_db of
-        # this echo's peak: for an echo under about 25 dB SNR that is the
-        # detector's first cell, as before; spread trailing a nearer echo, 17 dB
-        # down, no longer extends it.
-        e = start
-        while e < k and pw[e] < pw[k] - s.edge_drop_db:
-            e += 1
-        edge = float(rng[e])
+        # The leading edge is the first cell from there that is within
+        # edge_drop_db of this echo's peak: for an echo under about 25 dB SNR
+        # that is the detector's first cell, as before; spread trailing a nearer
+        # echo, 17 dB down, no longer extends it.  The other policies: echo_range_m.
+        edge = echo_range_m(rng, pw, start, k, b, s.edge_policy, edge_drop_db=s.edge_drop_db,
+                            centroid_db=s.centroid_db)
         snr = float(pw[k] - floor)
         n_cells = (rng[b - 1] - rng[a]) / max(cell, 1.0) + 1.0
         if n_cells > s.spread_cells:
@@ -674,7 +891,8 @@ def _refine(sp: Any, cfar: Any, r_dp: float, s: TrackerSettings, span_rate: floa
         a = k
         while a - 1 >= idx[0] and pw[a - 1] > half:
             a -= 1
-        edge = float(rng[a])
+        edge = (float(rng[a]) if s.edge_policy == "leading_edge"
+                else echo_range_m(rng, pw, a, k, int(idx[-1]) + 1, s.edge_policy, centroid_db=s.centroid_db))
         snr = float(pw[k] - floor)
         q |= Q_TRACK_ONLY
     rate = getattr(sp, "rate_hz_per_s2", None)
@@ -684,13 +902,43 @@ def _refine(sp: Any, cfar: Any, r_dp: float, s: TrackerSettings, span_rate: floa
     return {"range_m": edge, "snr_db": snr, "q": q, "cell_m": cell, "bin": k}
 
 
+def _dispersion_corrections(spectra: Sequence[Any], freq: np.ndarray, rng: np.ndarray, bins: np.ndarray,
+                            s: TrackerSettings) -> np.ndarray:
+    """Per sample, :func:`echo_lag_m` plus, for an edge policy, :func:`smear_correction_m`; capped.
+
+    The slope is the mode's own, from its neighbouring samples.
+    """
+    out = np.zeros(rng.shape)
+    for m in range(rng.shape[1]):
+        idx = np.flatnonzero(np.isfinite(rng[:, m]))
+        if idx.size < 2:
+            continue
+        idx = idx[np.argsort(freq[idx])]
+        slope = np.gradient(rng[idx, m], freq[idx])
+        for i, g in zip(idx, slope, strict=True):
+            k_f, t_s = dwell_of(spectra[i])
+            rate = getattr(spectra[i], "rate_hz_per_s2", None)
+            gam = float(np.asarray(rate)[bins[i, m]]) if rate is not None and bins[i, m] >= 0 else 0.0
+            corr = echo_lag_m(float(g), k_f, float(rng[i, m]))
+            if s.edge_policy in EDGE_SMEAR_FRACTION:
+                corr += smear_correction_m(float(g), k_f, t_s, gam, cell_m=float(spectra[i].range_resolution_m),
+                                           policy=s.edge_policy, window=str(getattr(spectra[i], "window", "hann")),
+                                           cap_m=s.dispersion_cap_m)
+            out[i, m] = float(np.clip(corr, -s.dispersion_cap_m, s.dispersion_cap_m))
+    return out
+
+
 def _sigma(snr_db: float, cell_m: float) -> float:
     z = 10.0 ** (snr_db / 10.0) if np.isfinite(snr_db) else 1.0
     return float(math.sqrt((cell_m / (2.0 * math.sqrt(max(z, 1.0)))) ** 2 + cell_m**2 / 12.0))
 
 
-def _separate(sp: Any, r_near: float, r_far: float) -> tuple[float, float] | None:
-    """Two-echo least-squares fit to the column's power (after Paul 1983)."""
+def _separate(sp: Any, r_near: float, r_far: float, *, centres: bool = False) -> tuple[float, float] | None:
+    """Two-echo least-squares fit to the column's power (after Paul 1983).
+
+    Returns the two leading edges (half a cell before each fitted centre), or
+    the centres themselves with ``centres`` (the ``peak`` and ``centroid`` policies).
+    """
     rng = np.asarray(sp.range_m, dtype=float)
     p = 10.0 ** (np.asarray(sp.power_db, dtype=float)[0] / 10.0)
     cell = float(sp.range_resolution_m)
@@ -718,7 +966,7 @@ def _separate(sp: Any, r_near: float, r_far: float) -> tuple[float, float] | Non
                 best = (sse, c1, c2)
     if best is None:
         return None
-    half = 0.5 * cell
+    half = 0.0 if centres else 0.5 * cell
     return best[1] - half, best[2] - half
 
 
@@ -954,6 +1202,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     sig_out = np.full((n, 2), np.nan)
     conf = np.full((n, 2), np.nan)
     qual = np.zeros((n, 2), dtype=int)
+    bins = np.full((n, 2), -1, dtype=int)
     spans = list(span_rate_hz_per_s2) if span_rate_hz_per_s2 is not None else [None] * n
     for m, p in ((0, p_o), (1, p_x)):
         for i in np.flatnonzero(p >= 0):
@@ -962,6 +1211,11 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             snr_out[i, m] = smp["snr_db"]
             sig_out[i, m] = _sigma(smp["snr_db"], smp["cell_m"])
             qual[i, m] = smp["q"]
+            bins[i, m] = smp["bin"]
+    disp = np.zeros((n, 2))
+    if s.dispersion_correction:
+        disp = _dispersion_corrections(spectra, freq, rng_out, bins, s)
+        rng_out = rng_out + disp
     # labelling confidence from the predicted X trace
     g_all = gates(x_pred)
     for i in range(n):
@@ -1004,7 +1258,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         elif s.blend_policy == "inflate":
             sig_out[i, 0] = float(math.hypot(sig_out[i, 0], max(cell - max(sep_m, 0.0), 0.5 * cell)))
         else:
-            fit = _separate(spectra[i], rng_out[i, 1], max(rng_out[i, 0], rng_out[i, 1] + 0.5 * cell))
+            fit = _separate(spectra[i], rng_out[i, 1], max(rng_out[i, 0], rng_out[i, 1] + 0.5 * cell),
+                            centres=s.edge_policy in ("peak", "centroid"))
             if fit is None:
                 qual[i, 0] |= Q_REJECTED
             else:
@@ -1046,6 +1301,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     out_rng = rng_out.copy()
     rej = (qual & Q_REJECTED) != 0
     out_rng[rej] = np.nan
+    if s.f0_check:
+        pri = check_start(pri, freq, out_rng[:, 0], s)
     info = {
         "priors": pri,
         "ground": {"branches": ground_branches, "fo_from_ground_hz": fo_ground,
@@ -1059,6 +1316,9 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         "n_x": int(np.count_nonzero(np.isfinite(out_rng[:, 1]))),
         "settings": {k: getattr(s, k) for k in s.__dataclass_fields__},
     }
+    info["sample_bin"] = bins.tolist()
+    if s.dispersion_correction:
+        info["dispersion_m"] = [[round(float(v), 1) for v in row] for row in disp]
     return TrackResult(freq_hz=freq, range_m=out_rng, snr_db=snr_out, sigma_m=sig_out, confidence=conf,
                        quality=qual, info=info)
 
