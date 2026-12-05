@@ -1210,7 +1210,7 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   0.72, 16.1 %, 0.73.  No threshold change and no SRM import change; the Rev H document and the SRM are not
   edited, and the SCI-18 verification wording for them is drafted in the Dissertation repo
   (`Plans/SCI18_verification_wording.md`).
-* New study `wp6_f0_threshold` (b7c3e8a), strict reference `trk_f0_threshold` (0fe3e35), from the pinned
+* New study `wp6_f0_threshold` (b7c3e8a), strict reference `trk_f0_threshold` (run at 1005bbf, identical to the first run at b7c3e8a), from the pinned
   outputs (`wp6_baseline`; `trk_fix1_campaign` and `trk_both_campaign` as checks), no chain run.  (a) Of 393
   checked starts 382 good, 2 gross, 9 late; largest good gap 9.62 steps, gross gaps 17.83 and 19.95, the
   numbers the TV quotes; the window is 9.62 to 17.83, so "any value from 8 to 15" was wrong below 9.62 (one good
