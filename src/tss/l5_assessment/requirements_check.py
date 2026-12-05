@@ -74,6 +74,8 @@ SCI-07      height_error_rms_m                 Height error against truth (SW-01
 SCI-09      along_track_sampling_m             Ionogram period times horizontal speed.
 SCI-15      los_velocity_accuracy_mps          Doppler-mode line-of-sight velocity
                                                accuracy.  None until WP5 exists.
+SCI-18      sigma_delivered_for_every_point    Boolean.  The coverage and its tails
+                                               are carried, not scored (G1, 2026-12-05).
 SCI-23      drift_resolution_mps               Drift accuracy from a second look (Rev G).
                                                None until WP5 exists; rename pending.
 ==========  ================================  ==========================================
@@ -311,11 +313,12 @@ MAPPING_TABLE: tuple[tuple[str, str | None, str], ...] = (
     ),
     (
         "SCI-18",
-        "height_coverage_1sigma",
-        "the share of retrieved points whose height error at matched density is within the reported "
-        "total sigma (the random sigma and the bias terms in quadrature), scored as a band; the "
-        "criterion proposed for gate G1 of WP6.  Not evaluated without a per-point uncertainty; a "
-        "profile with no sigma at some point fails (SW-01).",
+        "sigma_delivered_for_every_point",
+        "a total sigma (the random sigma and the bias terms in quadrature) is delivered for every "
+        "retrieved point; the coverage is stated with its tails and not scored (shares within 1 and "
+        "2 sigma, beyond 3 sigma, and the share too high outside 1 sigma, carried in the errors).  "
+        "Decided at gate G1 of WP6 (Andrew, 5 December 2026).  Not evaluated without a per-point "
+        "uncertainty; a profile with no sigma at some point fails (SW-01).",
     ),
     (
         "SCI-09",
@@ -394,6 +397,13 @@ CARRY_IN_ERRORS: tuple[str, ...] = (
     "along_track_sampling_m",
     "block_duration_s",
     "n_detected",
+    # SCI-18 (G1, 5 December 2026): the coverage stated with its tails, not scored.
+    "height_coverage_1sigma",
+    "height_coverage_2sigma",
+    "height_beyond_3sigma",
+    "height_outside_1sigma_high_share",
+    "height_coverage_1sigma_random",
+    "height_coverage_1sigma_points",
     # WP3 Phase 4: the L2 evidence beside the scored numbers.
     "allan_deviation_at_0p05s",
     "allan_deviation_at_1p15s",
@@ -416,7 +426,7 @@ CARRY_IN_ERRORS: tuple[str, ...] = (
 #: Metrics only the L2 tier reports (WP3 Phase 4), and the SCI-18 coverage (WP6), and why one is absent when
 #: it is.  compute_metrics never produces them; they arrive through ``extra``.
 ABSENT_REASON: dict[str, str] = {
-    "height_coverage_1sigma": (
+    "sigma_delivered_for_every_point": (
         "the profile carries no per-point total uncertainty (flags['alt_sigma_total_m']): the uncertainty "
         "switch is off, or the points have no matched truth (WP6)"
     ),
@@ -438,7 +448,7 @@ ABSENT_REASON: dict[str, str] = {
     "rf_canceller_min_depth_db": "no RF canceller is fitted in this configuration, or the leakage is off",
 }
 #: Metrics in ABSENT_REASON that come from L5, not from the L2 tier.
-NON_L2_ABSENT: tuple[str, ...] = ("height_coverage_1sigma",)
+NON_L2_ABSENT: tuple[str, ...] = ("sigma_delivered_for_every_point",)
 L2_EVIDENCE_METRICS: tuple[str, ...] = tuple(k for k in ABSENT_REASON if k not in NON_L2_ABSENT)
 
 

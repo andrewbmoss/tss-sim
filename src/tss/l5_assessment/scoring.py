@@ -321,16 +321,20 @@ def profile_metrics(
 
 
 def sigma_coverage_metrics(retrieved: DensityProfile, truth: IonosphereState) -> dict[str, Any]:
-    """The share of retrieved points within their reported 1 sigma of truth (SCI-18, SW-01).
+    """Whether a sigma is delivered for every point, and the coverage with its tails (SCI-18, SW-01).
 
     Empty unless the profile carries ``flags["alt_sigma_total_m"]`` (``with_uncertainty(bias=True)``).
+    ``sigma_delivered_for_every_point`` is False if any point has no finite sigma; it is what SCI-18
+    is scored on (G1, Andrew, 5 December 2026: the coverage is stated with its tails, with no band).
     The height error at matched density is compared with that sigma, the random sigma and the bias
-    terms in quadrature: ``height_coverage_1sigma`` is the metric SCI-18 is scored on, and
-    ``height_coverage_1sigma_random`` the same error against the random sigma alone, which is low
-    where biases dominate.  The density error at matched height is compared with ``ne_sigma``
-    (``density_coverage_1sigma``).  A point with no uncertainty (the spacecraft's own, whose height
-    is exact) is left out and counted in ``n_exact_points``.  ``sigma_delivered_for_every_point``
-    is False if any point has no finite sigma, and SCI-18 then fails whatever the coverage.
+    terms in quadrature: ``height_coverage_1sigma`` and ``height_coverage_2sigma`` are the shares
+    within one and two sigma, ``height_beyond_3sigma`` the share beyond three, and
+    ``height_outside_1sigma_high_share`` the share of the points outside one sigma that lie too
+    high (the error is the retrieved height less the true one).  ``height_coverage_1sigma_random``
+    is the error against the random sigma alone, which is low where biases dominate.  The density
+    error at matched height is compared with ``ne_sigma`` (``density_coverage_1sigma``).  A point
+    with no uncertainty (the spacecraft's own, whose height is exact) is left out and counted in
+    ``n_exact_points``.  None of these shares is scored.
     """
     flags: Mapping[str, Any] = retrieved.flags or {}
     raw = flags.get("alt_sigma_total_m")
@@ -347,8 +351,13 @@ def sigma_coverage_metrics(retrieved: DensityProfile, truth: IonosphereState) ->
     out["n_exact_points"] = int(np.count_nonzero(ok & (total <= 0.0)))
     out["height_coverage_1sigma_points"] = int(np.count_nonzero(use))
     if np.any(use):
-        out["height_coverage_1sigma"] = float(np.mean(np.abs(err[use]) <= total[use]))
         z = np.abs(err[use]) / total[use]
+        out["height_coverage_1sigma"] = float(np.mean(z <= 1.0))
+        out["height_coverage_2sigma"] = float(np.mean(z <= 2.0))
+        out["height_beyond_3sigma"] = float(np.mean(z > 3.0))
+        outside = z > 1.0
+        out["height_outside_1sigma_high_share"] = (
+            float(np.mean(err[use][outside] > 0.0)) if np.any(outside) else float("nan"))
         out["height_zscore_abs_median"] = float(np.median(z))
     if getattr(retrieved, "alt_sigma_m", None) is not None:
         rnd = np.asarray(retrieved.alt_sigma_m, dtype=float)

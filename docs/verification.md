@@ -220,13 +220,22 @@ the dissertation should present it that way.
 `tests/fixtures/spdf_isis/` and never touches the network.  The full 5,118-profile
 comparison needs the cached archive and carries `@pytest.mark.data`.
 
-**The reported sigma against ISIS-1 (WP6 P1b).**  `wp6_coverage` scores the
-share of retrieved points whose height error at matched density is within the
-reported total sigma (SCI-18) on 400 ISIS-1 records, clutter on and off: 0.38 and
-0.39, against 0.73 on the Chapman set (which the calibration was fitted on) and the
-0.60 to 0.76 proposed for G1.  Within two sigma is 0.73 to 0.75: the error tails
-are heavy.  This is the independent test of the calibrated sigma, and it fails the
-proposed band; see `docs/error-budget.md`.
+**The reported sigma against ISIS-1 (WP6).**  `wp6_coverage` measures the share
+of retrieved points whose height error at matched density is within the reported
+total sigma on 400 ISIS-1 records, clutter on and off.  With the tracker fixes on
+(`trk_both_coverage`) it is 0.59 and 0.44 within one sigma, 0.80 and 0.72 within
+two, and 12 and 16 % beyond three, against 0.84 and 0.98 on the Chapman set with
+clutter off (which the calibration was fitted on).  Most of the points outside one
+sigma lie too high.  This is the independent test of the calibrated sigma, and the
+sigma is too small on ISIS-1 with heavy tails.
+
+**SCI-18 is a statement of the tails (G1, Andrew, 5 December 2026 UTC).**  The
+criterion is that an uncertainty is delivered for every point and the coverage is
+stated with its tails.  `requirements.yaml` scores only the first (sense `bool` on
+`sigma_delivered_for_every_point`); the shares within one and two sigma, beyond
+three, and the share too high outside one sigma are carried in the assessment's
+errors with no pass or fail.  The band 0.60 to 0.76 proposed for G1 is withdrawn.
+The Rev H threshold and the SRM are unchanged; see `docs/error-budget.md`.
 
 ## Reading a verification report
 
