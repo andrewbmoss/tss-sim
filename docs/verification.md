@@ -235,7 +235,8 @@ stated with its tails.  `requirements.yaml` scores only the first (sense `bool` 
 `sigma_delivered_for_every_point`); the shares within one and two sigma, beyond
 three, and the share too high outside one sigma are carried in the assessment's
 errors with no pass or fail.  The band 0.60 to 0.76 proposed for G1 is withdrawn.
-The Rev H threshold and the SRM are unchanged; see `docs/error-budget.md`.
+Rev H's SCI-18 verification and SW-01 say the same (amended in place 2026-12-04);
+the threshold is unchanged.  See `docs/error-budget.md`.
 
 ## Reading a verification report
 

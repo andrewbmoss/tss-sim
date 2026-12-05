@@ -512,11 +512,13 @@ requirements:
     goal: null
     claims: [C2]
     work_packages: [WP6]
-    source: "Requirements Rev H SCI-18 (Ionogram + profile + uncertainty); verification criterion decided at WP6 gate G1 (Andrew, 5 December 2026)"
+    source: "Requirements Rev H SCI-18 (Ionogram + profile + uncertainty) and its verification, amended 2026-12-04 at WP6 gate G1"
     notes: >-
-      Rev H states the threshold as "Ionogram + profile + uncertainty" and verifies it by the
-      fraction of retrieved points within their reported 1 sigma of truth (SW-01), without a number.
-      Gate G1 (Andrew, 5 December 2026 UTC, his evening of 4 December): the criterion is that an
+      Rev H states the threshold as "Ionogram + profile + uncertainty".  Its verification, amended
+      2026-12-04 (Rev H edited in place; the requirement document section 6.5 and the SRM), is a
+      per-point uncertainty delivered for every retrieved point (pass or fail), with the coverage
+      stated with its tails and not scored (SW-01).  Until then it read "fraction of retrieved points
+      within their reported 1 sigma of truth", without a number.  Gate G1 (Andrew, 5 December 2026 UTC, his evening of 4 December): the criterion is that an
       uncertainty is delivered for every point and the coverage is stated with its tails.  There is
       no band and no pass or fail on the coverage; the band 0.60 to 0.76 proposed for G1 is
       withdrawn.  Scored here as a capability on sigma_delivered_for_every_point (a profile with no
@@ -528,8 +530,7 @@ requirements:
       the random-only and density forms beside them (height_coverage_1sigma_random,
       density_coverage_1sigma).  The campaign statement is the wp6_coverage study
       (data/reference/trk_both_coverage).  Scored only when the inversion is field-consistent, as
-      SCI-05 and SCI-07.  The Rev H document and the SRM are unchanged; the verification wording for
-      them is drafted in the Dissertation repo (Plans/SCI18_verification_wording.md).
+      SCI-05 and SCI-07.  No threshold, goal or sense changed in Rev H, so no result is rescored.
 
   SCI-09:
     title: Along-track sampling

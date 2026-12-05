@@ -251,9 +251,11 @@ heights is 1.7 km rms with the tracker's start and 62 m with the true start.
 The criterion: an uncertainty is delivered for every point, and the coverage is
 stated with its tails.  There is no band and no pass or fail on the coverage; the
 band 0.60 to 0.76 proposed for G1 is withdrawn.  (The date is UTC; it was the
-evening of 4 December in Utah.)  The Rev H threshold and the SRM are not changed;
-the verification wording for them is drafted in the Dissertation repo,
-`Plans/SCI18_verification_wording.md`.
+evening of 4 December in Utah.)  Rev H is edited in place (amended 2026-12-04,
+Andrew's choice of an edit over a new revision): the SCI-18 verification in the
+requirement document's section 6.5 and the SRM, and SW-01, now state this.  No
+threshold, goal or sense changes; `srm_catalog.yaml` is regenerated from the
+workbook (`docs/requirements-traceability.md`).
 
 L5 `sigma_coverage_metrics` reports `sigma_delivered_for_every_point`, which
 `requirements.yaml` scores (sense `bool`: a profile with no total sigma at some
