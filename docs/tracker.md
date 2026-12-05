@@ -219,13 +219,33 @@ sample f_lo (and the trace floor, half a step above it, when that is lower):
   bound: replaced by the trace floor if there is one, otherwise by
   `f_lo - 0.65 step`.
 
-The threshold: on the development sample the two gross wrong starts (-64 and
--157 steps) had priors 17.8 and 19.9 steps under the lowest O sample; good
-single resonances and trace starts lay at most 9.6 steps under it.  Any
-threshold from 8 to 15 separates them; 12 is the middle.  Resonance pairs and
-trace-floor starts are right up to 39 steps under it, so they are not checked.
-A start that is late (the O trace begins above the truth) cannot be caught by
-an upper bound.
+The threshold and the offset are measured by the study `wp6_f0_threshold`
+(strict, `data/reference/trk_f0_threshold`) on the 860 runs of the development
+sample (`wp6_baseline`, no check).  Of 393 single resonances and trace starts
+under the lowest O sample, 382 are good (within 2 steps of the true f_N), 2 gross
+and 9 late.  The good ones lay at most 9.62 steps under the lowest O sample; the
+two gross wrong starts (-64 and -157 steps) at 17.83 and 19.95.  Any threshold
+from 9.7 to 17.8 separates them, and 12 is inside that window; the corrected
+reading (`trk_fix1_campaign`) gives the same gaps.  Both gross starts are ISIS-1
+runs: Chapman has none, so a threshold fitted on Chapman alone (its largest good
+gap, 1.5, plus one step) would refuse 6 of 337 good ISIS-1 starts.  Fitted on
+ISIS-1 and tested on Chapman, and at 12 both ways, nothing is lost.  From 9.62 to
+15 steps the SCI-05 and SCI-07 medians do not move; below 9.62 one good ISIS-1
+start is refused.
+
+The offset: over the 136 runs that fell back on the lowest O sample (135 of them
+ISIS-1) it lies a median 0.647 steps above the truth (quartiles 0.35 to 0.91).
+0.65 puts 68 % of them within half a step of the truth, against 24 % with no
+offset; 0.5 gives 70 %.  It is measured on ISIS-1 alone.  The one Chapman
+fallback is the regression `chapman:high_night:4:off`, whose lowest O sample is
+0.09 step under the truth at 138 km: the offset takes it to -0.74 step, and
+SCI-07 from 0.98 to 5.00 km.  An offset of at most 0.41 step would keep it, at
+some cost to the others; no offset for near ranges (100, 150 or 200 km) does
+worse overall and does not reach it.  Reported, not changed.
+
+Resonance pairs and trace-floor starts are right up to 39 steps under the lowest
+O sample, so they are not checked.  A start that is late (the O trace begins
+above the truth) cannot be caught by an upper bound.
 
 ### Results (`wp6_campaign`, 860 runs, strict, f8bcf56)
 

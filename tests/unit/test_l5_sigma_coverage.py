@@ -1,11 +1,12 @@
-"""SCI-18 in L5: the fraction of retrieved points within their reported 1 sigma of truth (WP6 Phase 1b).
+"""SCI-18 in L5: a sigma for every point, and the coverage stated with its tails (WP6).
 
 The height error at matched density is compared with ``alt_sigma_total_m`` (the random sigma
 and the bias terms in quadrature, which is what the requirement asks of an uncertainty a user
 compares with the truth), the same error with the random sigma alone, and the density error at
 matched height with ``ne_sigma``.  The spacecraft's own point has no uncertainty and is left
-out.  The requirement is scored as a band on the coverage, the criterion proposed for gate G1:
-68 % plus or minus 8 points, with a sigma delivered for every point.
+out.  Gate G1 (Andrew, 5 December 2026): the requirement is scored on whether a sigma is
+delivered for every point, and the coverage is stated with its tails (within 1 and 2 sigma,
+beyond 3 sigma, the share too high outside 1 sigma), with no band and no pass or fail on it.
 """
 
 from __future__ import annotations
@@ -46,6 +47,16 @@ def test_the_coverage_is_the_share_of_points_inside_their_total_sigma():
     m = profile_metrics(_profile(err, sig), _truth())
     assert m["height_coverage_1sigma"] == pytest.approx(0.7, abs=1e-6)       # 120, 400, 700 are outside
     assert m["height_coverage_1sigma_points"] == 10
+    assert m["sigma_delivered_for_every_point"] is True
+
+
+def test_the_tails_are_the_shares_within_two_and_beyond_three_sigma_and_the_side_they_fall():
+    err = np.array([50.0, -80.0, 120.0, -30.0, 400.0, 90.0, -10.0, 60.0, 700.0, -250.0])
+    m = profile_metrics(_profile(err, np.full(10, 100.0)), _truth())
+    assert m["height_coverage_1sigma"] == pytest.approx(0.6, abs=1e-6)       # 120, 400, 700, -250 outside
+    assert m["height_coverage_2sigma"] == pytest.approx(0.7, abs=1e-6)       # 400, 700 and -250 beyond 2 sigma
+    assert m["height_beyond_3sigma"] == pytest.approx(0.2, abs=1e-6)         # 400 and 700 beyond 3 sigma
+    assert m["height_outside_1sigma_high_share"] == pytest.approx(0.75)      # 3 of the 4 outside are too high
 
 
 def test_the_random_only_coverage_is_lower_where_a_bias_is_in_the_total():
@@ -93,27 +104,44 @@ def test_the_density_coverage_uses_the_density_sigma_at_matched_height():
     assert 0.55 < m["density_coverage_1sigma"] < 0.8
 
 
-def _req(value):
-    metrics = {"height_coverage_1sigma": value, "profile_scorable": True} if value is not None else {}
+def _req(delivered, coverage=None):
+    metrics: dict = {"profile_scorable": True} if delivered is not None else {}
+    if delivered is not None:
+        metrics["sigma_delivered_for_every_point"] = delivered
+    if coverage is not None:
+        metrics["height_coverage_1sigma"] = coverage
     return check_requirements(metrics)["SCI-18"]
 
 
-@pytest.mark.parametrize(("value", "verdict"), [(0.68, "threshold"), (0.60, "threshold"), (0.76, "threshold"),
-                                                 (0.45, "fail"), (0.93, "fail"), (0.0, "fail")])
-def test_sci_18_is_scored_as_a_band_on_the_coverage(value, verdict):
-    assert _req(value)["verdict"] == verdict
+@pytest.mark.parametrize("coverage", [0.0, 0.44, 0.68, 0.93, 1.0])
+def test_sci_18_passes_on_a_sigma_for_every_point_whatever_the_coverage(coverage):
+    r = _req(True, coverage)
+    assert r["verdict"] == "goal" and r["metric"] == "sigma_delivered_for_every_point"
+
+
+def test_sci_18_fails_when_a_point_has_no_sigma():
+    assert _req(False, 0.68)["verdict"] == "fail"
 
 
 def test_sci_18_is_not_evaluated_without_a_total_sigma_and_says_why():
     r = _req(None)
-    assert r["verdict"] == "not_evaluated" and r["metric"] == "height_coverage_1sigma" and r["reason"]
+    assert r["verdict"] == "not_evaluated" and r["metric"] == "sigma_delivered_for_every_point" and r["reason"]
 
 
-def test_the_band_is_the_one_proposed_for_g1():
+def test_the_g1_decision_has_no_band_on_the_coverage():
     from tss.requirements import load_requirements
 
     req = load_requirements()["SCI-18"]
-    assert req.sense == "range" and list(req.threshold) == [0.60, 0.76]
+    assert req.sense == "bool"
+    assert "0.60 to 0.76" in req.notes and "withdrawn" in req.notes
+
+
+def test_the_coverage_and_its_tails_are_carried_in_the_errors_not_scored():
+    from tss.l5_assessment.requirements_check import CARRY_IN_ERRORS, METRIC_FOR_REQUIREMENT
+
+    tails = {"height_coverage_1sigma", "height_coverage_2sigma", "height_beyond_3sigma", "height_outside_1sigma_high_share"}
+    assert tails <= set(CARRY_IN_ERRORS)
+    assert not tails & set(METRIC_FOR_REQUIREMENT.values())
 
 
 def test_a_profile_cut_to_a_span_with_the_full_flags_is_left_alone():

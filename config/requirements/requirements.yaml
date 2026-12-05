@@ -506,25 +506,30 @@ requirements:
 
   SCI-18:
     title: Per-point uncertainty of the retrieved profile
-    sense: range
-    unit: fraction
-    threshold: [0.60, 0.76]
+    sense: bool
+    unit: ""
+    threshold: true
+    goal: null
     claims: [C2]
     work_packages: [WP6]
-    source: "Requirements Rev H SCI-18; scoring criterion proposed at WP6 gate G1 (pending Andrew), not a Rev H number"
+    source: "Requirements Rev H SCI-18 (Ionogram + profile + uncertainty); verification criterion decided at WP6 gate G1 (Andrew, 5 December 2026)"
     notes: >-
       Rev H states the threshold as "Ionogram + profile + uncertainty" and verifies it by the
       fraction of retrieved points within their reported 1 sigma of truth (SW-01), without a number.
-      Scored here as that fraction (metric height_coverage_1sigma: the height error at matched density
-      against flags["alt_sigma_total_m"], the random sigma and the bias terms in quadrature), in the
-      band 0.60 to 0.76, which is 0.68 plus or minus 0.08, with a sigma delivered for every point
-      (a profile with none at some point fails).  The criterion is a verification criterion proposed
-      at gate G1, not a change to a Rev H threshold: Andrew decides at G1 whether it stands, and on
-      which set (the plan: Chapman, clutter off; the clutter-on and ISIS-1 values are reported).  The
-      coverage against the random sigma alone and the density coverage against ne_sigma are reported
-      beside it (height_coverage_1sigma_random, density_coverage_1sigma).  The calibration sets the
-      scale of the sigma, so the Chapman figure checks the calibration; the ISIS-1 figure is the
-      independent one.  Scored only when the inversion is field-consistent, as SCI-05 and SCI-07.
+      Gate G1 (Andrew, 5 December 2026 UTC, his evening of 4 December): the criterion is that an
+      uncertainty is delivered for every point and the coverage is stated with its tails.  There is
+      no band and no pass or fail on the coverage; the band 0.60 to 0.76 proposed for G1 is
+      withdrawn.  Scored here as a capability on sigma_delivered_for_every_point (a profile with no
+      total sigma at some point fails; without the uncertainty switch it is not evaluated).  The
+      coverage is carried in the assessment's errors and not scored: height_coverage_1sigma and
+      height_coverage_2sigma (the height error at matched density against flags["alt_sigma_total_m"],
+      the random sigma and the bias terms in quadrature), height_beyond_3sigma, and
+      height_outside_1sigma_high_share (the share of points outside 1 sigma that lie too high), with
+      the random-only and density forms beside them (height_coverage_1sigma_random,
+      density_coverage_1sigma).  The campaign statement is the wp6_coverage study
+      (data/reference/trk_both_coverage).  Scored only when the inversion is field-consistent, as
+      SCI-05 and SCI-07.  The Rev H document and the SRM are unchanged; the verification wording for
+      them is drafted in the Dissertation repo (Plans/SCI18_verification_wording.md).
 
   SCI-09:
     title: Along-track sampling
@@ -871,7 +876,7 @@ not_scored:
     category: software
     reason: >-
       Retrieval scoring against truth.  Implemented for the density and height
-      errors over the topside and, with the uncertainty switch on, the 1 sigma coverage of SCI-18; NmF2
+      errors over the topside and, with the uncertainty switch on, the SCI-18 coverage and its tails; NmF2
       and hmF2 are not (see SCI-01).
   SW-02:
     category: software

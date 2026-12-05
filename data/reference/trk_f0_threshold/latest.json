@@ -1,0 +1,31 @@
+{
+  "study": "wp6_f0_threshold",
+  "status": "implemented",
+  "run_directory": "results\\trk\\f0_threshold",
+  "manifest": "results\\trk\\f0_threshold\\manifest.json",
+  "outputs": [
+    "results\\trk\\f0_threshold\\wp6_f0_threshold_sweep.csv",
+    "results\\trk\\f0_threshold\\wp6_f0_threshold_gaps.csv",
+    "results\\trk\\f0_threshold\\wp6_f0_threshold.json",
+    "results\\trk\\f0_threshold\\summary.md"
+  ],
+  "metrics": {
+    "largest_good_gap": 9.622684523364708,
+    "gross_gaps": [
+      17.82844163099498,
+      19.945402377968378
+    ],
+    "threshold_in_window": true,
+    "split_sample_12_ok": true,
+    "same_as_tv": true,
+    "fallback_offset_median": 0.6469358502236767,
+    "verdict_threshold_stands": true
+  },
+  "work_packages": [
+    "WP6",
+    "WP4"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

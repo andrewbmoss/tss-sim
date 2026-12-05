@@ -79,7 +79,9 @@ def test_with_the_bias_on_the_chain_scores_sci_18_and_changes_no_other_score():
     assert flags["uncertainty"]["range_calibration"]["study"] == "wp6_sigma_calibration"
     assert flags["bias_budget_m"]["uncorrected_doppler"] == flags["bias_budget_m"]["uncorrected_doppler"]
     rq_on, rq_off = on.assessment.requirements, off.assessment.requirements
-    assert rq_on["SCI-18"]["verdict"] in ("threshold", "fail") and rq_off["SCI-18"]["verdict"] == "not_evaluated"
+    # G1 (2026-12-05): SCI-18 is scored on a sigma for every point; the coverage is carried, not scored.
+    assert rq_on["SCI-18"]["verdict"] == "goal" and rq_off["SCI-18"]["verdict"] == "not_evaluated"
+    assert on.assessment.errors.get("height_coverage_2sigma") is not None
     for rid in rq_off:
         if rid != "SCI-18":
             assert rq_on[rid] == rq_off[rid], rid

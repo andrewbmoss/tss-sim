@@ -21,6 +21,7 @@ correction, and the start check) are on by default from commit 8d00df5.
 | `trk_sigma_calibration` | `wp6_sigma_calibration` | installed as `config/uncertainty/range_sigma.yaml` |
 | `trk_bias` | `wp6_bias` | installed as `config/uncertainty/bias.yaml` |
 | `trk_f0` | `wp6_f0` | the starting value, at the installed calibration |
+| `trk_f0_threshold` | `wp6_f0_threshold` | the start check's 12-step threshold and 0.65-step offset, from `wp6_baseline` (no chain run) |
 | `trk_both_coverage` | `wp6_coverage` | SCI-18 |
 | `trk_both_mc` | `wp6_mc` | the full-chain Monte Carlo and route two |
 | `trk_field_inversion` | `field_inversion` | TV `tab:fieldinversion` |

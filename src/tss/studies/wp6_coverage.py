@@ -22,8 +22,11 @@ and ``linear_0p5pct`` (0.5 % of f0, what route two's 100 m needs).
 
 For each set and clutter state the table gives the share of points within one and two sigma
 (``total``), the share within the random sigma alone (the range and starting-value terms, which
-is low where the biases dominate), and the share of points that the criterion proposed for gate
-G1 puts in the band 0.60 to 0.76.  It also compares the mean height error with the signed part of
+is low where the biases dominate), and the tails: the share beyond three sigma and the share of
+the points outside one sigma that lie too high.  Gate G1 (Andrew, 5 December 2026) made SCI-18 a
+statement of the coverage with its tails, with no band; the pinned run ``trk_both_coverage``
+(2026-12-05) still shows the band column of the proposal, and its z-score histogram gives the
+tails (``tails_from_histogram``).  It also compares the mean height error with the signed part of
 the bias budget, which says whether the budget predicts the bias it claims to.
 
 RUNNING
@@ -38,7 +41,6 @@ from __future__ import annotations
 
 import csv
 import json
-import math
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -58,7 +60,6 @@ VARIANTS: dict[str, dict[str, Any]] = {
 }
 BASE_VARIANT = "quad_half_step"
 """The treatment the switch itself applies in these runs (``alt_sigma_total_m``)."""
-BAND = (0.60, 0.76)
 SIGNED_TERMS = tuple(t for t in BIAS_TERMS if t != "lamina_law")
 """The bias terms with a sign; the lamina-law term is a magnitude for the quadrature sum."""
 Z_BINS = np.arange(-6.0, 6.0 + 1e-9, 0.25)
@@ -113,10 +114,24 @@ def predicted_bias(lv: dict[str, np.ndarray]) -> np.ndarray:
     return sum(np.asarray(lv[f"bias_{t}_m"], dtype=float) for t in SIGNED_TERMS)
 
 
-def band_verdict(coverage: float) -> str:
-    if not math.isfinite(coverage):
-        return "n/a"
-    return "in band" if BAND[0] <= coverage <= BAND[1] else ("below" if coverage < BAND[0] else "above")
+def tails_from_histogram(rows: list[dict[str, Any]]) -> dict[str, float]:
+    """The coverage and its tails from one cell's z-score histogram (``wp6_coverage_zscores.csv``).
+
+    The bins are a quarter sigma wide with edges on the whole sigmas, and the end bins hold the
+    clipped tails, so the shares within one and two sigma and beyond three are exact.
+    """
+    lo = np.array([float(r["z_lo"]) for r in rows])
+    hi = np.array([float(r["z_hi"]) for r in rows])
+    k = np.array([float(r["count"]) for r in rows])
+    n = float(k.sum())
+    if n == 0.0:
+        return {"n": 0}
+    above1, below1 = k[lo >= 1.0].sum(), k[hi <= -1.0].sum()
+    out_1 = above1 + below1
+    return {"n": int(n), "within_1": float(k[(lo >= -1.0) & (hi <= 1.0)].sum() / n),
+            "within_2": float(k[(lo >= -2.0) & (hi <= 2.0)].sum() / n),
+            "beyond_3": float(k[(lo >= 3.0) | (hi <= -3.0)].sum() / n),
+            "outside_1_high_share": float(above1 / out_1) if out_1 else float("nan")}
 
 
 def coverage_of(levels: list[dict[str, np.ndarray]], variant: str) -> dict[str, Any]:
@@ -138,7 +153,11 @@ def coverage_of(levels: list[dict[str, np.ndarray]], variant: str) -> dict[str, 
         return {"n": 0}
     within_r = np.abs(e) <= r
     d = np.abs(e - p) <= np.sqrt(r**2 + lam**2)
-    return {"n": int(e.size), "within_1": float(np.mean(np.abs(e) <= t)), "within_2": float(np.mean(np.abs(e) <= 2.0 * t)),
+    z = e / t
+    outside = np.abs(z) > 1.0
+    return {"n": int(e.size), "within_1": float(np.mean(np.abs(z) <= 1.0)), "within_2": float(np.mean(np.abs(z) <= 2.0)),
+            "beyond_3": float(np.mean(np.abs(z) > 3.0)),
+            "outside_1_high_share": float(np.mean(z[outside] > 0.0)) if np.any(outside) else float("nan"),
             "within_1_random": float(np.mean(within_r)), "within_1_debiased": float(np.mean(d)),
             "mean_error_m": float(np.mean(e)), "median_error_m": float(np.median(e)), "mean_predicted_bias_m": float(np.mean(p)),
             "rms_error_m": float(np.sqrt(np.mean(e**2))), "median_total_sigma_m": float(np.median(t)),
@@ -201,18 +220,18 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     lines = [f"{len(ordered)} chain runs ({len(ordered) - len(good)} failed), {(time.perf_counter() - t0) / 60:.1f} min wall on {workers} workers; "
              "uncertainty switch on with the calibration, the bias budget and the starting value by quadrature.", "",
              "Share of retrieved points whose height error at matched density is within one (two) of their reported total sigma "
-             "(range, starting value and every bias term in quadrature), for each treatment of the starting value.  The G1 band is "
-             f"{BAND[0]} to {BAND[1]}.  `random` is the share within the random sigma alone; `debiased` the share within the random "
+             "(range, starting value and every bias term in quadrature), for each treatment of the starting value, the share beyond three, and the share of the points "
+             "outside one sigma that lie too high (SCI-18 states these, with no band).  `random` is the share within the random sigma alone; `debiased` the share within the random "
              "sigma and the lamina-law magnitude after the signed bias budget is taken off.", ""]
     for variant in VARIANTS:
-        lines += [f"### Starting value: `{variant}`", "", "| Set / clutter | Points | Within 1 sigma | Within 2 sigma | G1 band | Random only | "
-                  "Debiased | Mean error (m) | Predicted bias (m) | Median total sigma (m) | Median random sigma (m) |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|"]
+        lines += [f"### Starting value: `{variant}`", "", "| Set / clutter | Points | Within 1 sigma | Within 2 sigma | Beyond 3 sigma | Too high, of those outside 1 sigma | "
+                  "Random only | Debiased | Mean error (m) | Predicted bias (m) | Median total sigma (m) | Median random sigma (m) |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for cell, lvs in cells.items():
             c = coverage_of(lvs, variant)
             table[f"{variant}|{cell}"] = c
             if c["n"]:
-                lines.append(f"| {cell} | {c['n']} | {c['within_1']:.2f} | {c['within_2']:.2f} | {band_verdict(c['within_1'])} | "
+                lines.append(f"| {cell} | {c['n']} | {c['within_1']:.2f} | {c['within_2']:.2f} | {c['beyond_3']:.3f} | {c['outside_1_high_share']:.2f} | "
                              f"{c['within_1_random']:.2f} | {c['within_1_debiased']:.2f} | {c['mean_error_m']:.0f} | "
                              f"{c['mean_predicted_bias_m']:.0f} | {c['median_total_sigma_m']:.0f} | {c['median_random_sigma_m']:.0f} |")
         lines.append("")

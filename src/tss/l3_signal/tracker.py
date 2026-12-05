@@ -98,6 +98,7 @@ __all__ = [
     "dwell_of",
     "smear_correction_m",
     "echo_lag_m",
+    "step_halfwidths",
     "check_start",
 ]
 
@@ -328,7 +329,8 @@ def streak_columns(img_db: np.ndarray, grid_m: float, s: TrackerSettings) -> np.
     return (np.mean(hot[:, :near], axis=1) >= s.streak_near_fraction) | (np.mean(hot, axis=1) > s.streak_fraction)
 
 
-def _step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
+def step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
+    """Half the sweep step at each frequency: half the gap to each neighbour, averaged inside the sweep."""
     f = np.asarray(freq_hz, dtype=float)
     if f.size < 2:
         return np.full(f.size, 0.025 * float(f[0]) if f.size else 0.0)
@@ -340,7 +342,7 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
                    grid_m: float, s: TrackerSettings) -> dict[str, Any]:
     """Local plasma frequency from the resonances or the trace start; f_x from it and f_H."""
     f = np.asarray(freq_hz, dtype=float)
-    half = _step_halfwidths(f)
+    half = step_halfwidths(f)
     gyro = np.zeros(f.size, dtype=bool)
     gyro_wide = np.zeros(f.size, dtype=bool)
     for n in (1, 2, 3, 4):
@@ -820,12 +822,13 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
       the O trace starts late.
 
     The thresholds were chosen on the WP4 P6 development sample (``wp6_baseline``,
-    860 runs; 2026-12-03): 0.65 steps is the median by which the lowest O sample
-    lies above the true plasma frequency where the inversion fell back on it (136
-    runs, 0.647).  The single resonances and trace starts that were right lay up to
-    9.6 steps below the lowest O sample and the two gross errors (-64 and -157
-    steps) 17.8 and 19.9 steps below it; any threshold from 8 to 15 steps refuses
-    the two and keeps every good one, and 12 is in the middle.
+    860 runs; 2026-12-03) and are measured by the study ``wp6_f0_threshold``
+    (``data/reference/trk_f0_threshold``): 0.65 steps is the median by which the
+    lowest O sample lies above the true plasma frequency where the inversion fell
+    back on it (136 runs, 0.647).  The single resonances and trace starts that were
+    right lay up to 9.62 steps below the lowest O sample and the two gross errors
+    (-64 and -157 steps) 17.83 and 19.95 steps below it; any threshold from 9.7 to
+    17.8 steps refuses the two and keeps every good one, and 12 is inside.
 
     The start the search used stays in ``f_n_unchecked_hz`` and its method in
     ``f_n_unchecked_method``.
@@ -837,7 +840,7 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
     out["f0_check"] = "kept"
     if ok.size == 0:
         return out
-    half = _step_halfwidths(f)
+    half = step_halfwidths(f)
     j = int(ok[np.argmin(f[ok])])
     f_lo, step = float(f[j]), float(2.0 * half[j])
     f_n = float(pri.get("f_n_hz", float("nan")) if pri.get("f_n_hz") is not None else float("nan"))
@@ -1048,7 +1051,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     f_h_sat = float(np.asarray(fld(np.array([h_sat_m]))[0])[0])
     pri = onboard_priors(freq, img, streak, f_h_sat, s.grid_m, s)
     score = _llr(_shadow_suppress(img, s.grid_m, s), s)
-    half = _step_halfwidths(freq)
+    half = step_halfwidths(freq)
     base = np.ones_like(img, dtype=bool)
     base[streak] = False
 

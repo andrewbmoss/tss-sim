@@ -247,24 +247,53 @@ heights is 1.7 km rms with the tracker's start and 62 m with the true start.
 
 ### SCI-18 and the coverage
 
-L5 `sigma_coverage_metrics` scores `height_coverage_1sigma` (share of points whose
-height error at matched density is within `alt_sigma_total_m`) and reports the
-random-only and density forms beside it.  `requirements.yaml` scores SCI-18 as a
-range, 0.60 to 0.76: the criterion proposed for G1, not yet accepted.
+**Decided at G1 (Andrew, 5 December 2026).**  SCI-18 is a statement of the tails.
+The criterion: an uncertainty is delivered for every point, and the coverage is
+stated with its tails.  There is no band and no pass or fail on the coverage; the
+band 0.60 to 0.76 proposed for G1 is withdrawn.  (The date is UTC; it was the
+evening of 4 December in Utah.)  The Rev H threshold and the SRM are not changed;
+the verification wording for them is drafted in the Dissertation repo,
+`Plans/SCI18_verification_wording.md`.
+
+L5 `sigma_coverage_metrics` reports `sigma_delivered_for_every_point`, which
+`requirements.yaml` scores (sense `bool`: a profile with no total sigma at some
+point fails), and the coverage, which it carries in the assessment's errors and
+does not score: `height_coverage_1sigma` and `height_coverage_2sigma` (shares of
+points whose height error at matched density is within one and two
+`alt_sigma_total_m`), `height_beyond_3sigma`, and
+`height_outside_1sigma_high_share` (of the points outside one sigma, the share
+that lie too high), with the random-only and density forms beside them.
+
+The P1b figures, superseded by the tracker fixes (below; `trk_both_coverage`):
 `tss study wp6_coverage` (`data/reference/wp6_coverage`, 3cde110), total sigma,
 quadrature start:
 
 | Set / clutter | Points | Within 1 sigma | Within 2 sigma | Random only |
 |---|---|---|---|---|
-| Chapman / off | 530 | 0.73 (in band) | 0.98 | 0.20 |
+| Chapman / off | 530 | 0.73 | 0.98 | 0.20 |
 | Chapman / on | 463 | 0.43 | 0.96 | 0.27 |
 | ISIS-1 / off | 10,598 | 0.38 | 0.75 | 0.26 |
 | ISIS-1 / on | 10,747 | 0.39 | 0.73 | 0.30 |
 
 The Chapman figure checks the calibration (those runs were in the fit); ISIS-1 is
-the independent test and is below the band.  The errors are skewed high and the
-tails are heavy (within 2 sigma 0.73 to 0.75 against 0.95).  The criterion is for
-G1.
+the independent test.  The errors are skewed high and the tails are heavy (within
+2 sigma 0.73 to 0.75 against 0.95).
+
+The statement with the defaults (`trk_both_coverage`, quad_half_step, total sigma;
+the tails from its z-score histogram, `wp6_coverage.tails_from_histogram`):
+
+| Set / clutter | Points | Within 1 sigma | Within 2 sigma | Beyond 3 sigma | Too high, of those outside 1 sigma |
+|---|---|---|---|---|---|
+| Chapman / off | 535 | 0.84 | 0.98 | 0.011 | 0.64 |
+| Chapman / on | 464 | 0.63 | 0.93 | 0.011 | 0.86 |
+| ISIS-1 / off | 10,777 | 0.59 | 0.80 | 0.122 | 0.86 |
+| ISIS-1 / on | 10,855 | 0.44 | 0.72 | 0.161 | 0.73 |
+
+A normal error would put 0.68 within one sigma, 0.95 within two and 0.003
+beyond three.  On ISIS-1 the sigma is too small and the tails are heavy: 12 to 16 %
+of points lie beyond three sigma, and most of the points outside one sigma lie too
+high.  The pinned `trk_both_coverage` summary still has the band column of the
+proposal; the study now reports the tails in its place.
 
 ### The full-chain Monte Carlo and route two
 
@@ -314,9 +343,9 @@ With both on, every Phase 1b study was rerun strict at f8bcf56 into
   steady bias -0.7 to +3.3 km by latitude (+1.0 to +5.0 km before).  With the
   instrument's dispersion switched off the correction over-corrects by 0.7 to
   1.5 km, as it should.
-* SCI-18 (`trk_both_coverage`, quad_half_step, within 1 sigma): Chapman off 0.84
-  (above the band), on 0.63; ISIS-1 off 0.59, on 0.44 (0.73, 0.43, 0.38, 0.39
-  before).
+* SCI-18 (`trk_both_coverage`, quad_half_step, within 1 sigma): Chapman off 0.84,
+  on 0.63; ISIS-1 off 0.59, on 0.44 (0.73, 0.43, 0.38, 0.39 before).  Stated with
+  its tails since G1 (above).
 * Monte Carlo (`trk_both_mc`): the wrong-start cells go from 12.75 and 7.49 to
   1.33 and 2.63, and the total error falls in 10 of 12 cells, but the smaller
   calibrated sigma is now below the seed-to-seed spread by 1.3 to 2.9 in 10
@@ -351,5 +380,6 @@ them with the superseded ones.
   at 0 to 80 degrees), field-free 2.8 to 25.3 km.
 * Unchanged in kind: the calibrated sigma is under the seed-to-seed spread by 1.3 to
   2.9 in 10 of 12 Monte Carlo cells, so route two's sigma_z is optimistic by about 2;
-  the ISIS-1 coverage is below the G1 band with clutter on; the cusp and track-only
+  the ISIS-1 coverage is 0.44 within one sigma with clutter on (stated with its
+  tails since G1); the cusp and track-only
   samples still read 3.8 and 19.7 km short.

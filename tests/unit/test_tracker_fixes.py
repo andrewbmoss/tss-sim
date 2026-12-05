@@ -151,7 +151,7 @@ def _o_from(j: int) -> np.ndarray:
 def test_a_start_at_or_above_the_lowest_o_sample_becomes_that_sample_less_the_offset():
     s = tk.TrackerSettings(f0_check=True, f0_offset_steps=0.65)
     j = 10
-    step = 2.0 * tk._step_halfwidths(FREQ)[j]
+    step = 2.0 * tk.step_halfwidths(FREQ)[j]
     out = tk.check_start(_pri(FREQ[j] + 1.0, "trace_floor", FREQ[j] - 0.5 * step), FREQ, _o_from(j), s)
     assert out["f_n_hz"] == pytest.approx(FREQ[j] - 0.65 * step)
     assert out["f_n_method"] == "lowest_o_offset" and out["f0_check"] == "above_lowest_o"
@@ -162,7 +162,7 @@ def test_a_start_at_or_above_the_lowest_o_sample_becomes_that_sample_less_the_of
 def test_a_single_resonance_far_below_the_floor_is_refused_and_a_resonance_pair_is_not():
     s = tk.TrackerSettings(f0_check=True, f0_check_steps=10.0)
     j = 30
-    floor = FREQ[j] - 0.5 * 2.0 * tk._step_halfwidths(FREQ)[j]
+    floor = FREQ[j] - 0.5 * 2.0 * tk.step_halfwidths(FREQ)[j]
     far = FREQ[5]                                    # about 25 steps under
     out = tk.check_start(_pri(far, "resonance", floor), FREQ, _o_from(j), s)
     assert out["f_n_hz"] == pytest.approx(floor) and out["f0_check"] == "far_below_floor"
@@ -175,6 +175,6 @@ def test_a_single_resonance_far_below_the_floor_is_refused_and_a_resonance_pair_
 def test_without_a_floor_a_far_start_falls_back_on_the_lowest_o_sample():
     s = tk.TrackerSettings(f0_check=True, f0_check_steps=10.0, f0_offset_steps=0.5)
     j = 30
-    step = 2.0 * tk._step_halfwidths(FREQ)[j]
+    step = 2.0 * tk.step_halfwidths(FREQ)[j]
     out = tk.check_start(_pri(FREQ[2], "trace_start"), FREQ, _o_from(j), s)
     assert out["f_n_hz"] == pytest.approx(FREQ[j] - 0.5 * step) and out["f0_check"] == "far_below_lowest_o"

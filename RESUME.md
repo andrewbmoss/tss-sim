@@ -32,7 +32,7 @@ today, what it does not, and what comes next.
 | L2 | baseline, built from `config/instrument/baseline_6u.yaml`: de-chirped baseband from the A1 stepped sweep at the INS-06 digitiser rate, in-dwell dispersion, sky noise, receiver gain, clipping, quantisation; transmit-to-receive leakage, transmit impairments (`transmit_impairments`), the receive chain (front end, per-step high-pass) and the passive canceller (WP3; defaults AM -140 dBc/Hz and an ideal 26 dB canceller); HF broadcast carriers (WP4 clutter) | - | real vector channels (WP11), measured hardware behaviour (WP9) |
 | L3 | baseline (WP4): per-step transform with the chirp-rate search (64 cells, a rate per detection); the stated-P_fa detector (1e-4 per cell); the trace tracker (track-before-detect, O and X labelled by self-consistency, ground-echo and streak masks, cusp model, per-sample sigma, confidence and quality; legacy threshold-and-connect kept); SNR measurement at given cells; Poole's stationary-phase range estimator | - | O/X by measurement (WP11; labelling is model-based), the drift mode over a sequence of sweeps (WP5), measured traces with steep starts and ledges |
 | L4 | lamination (field-free), lamination_magnetoionic (Budden 12.13, the default); starting value from the tracker's onboard f_N (`start_policy: onboard`, WP4) | - | depletion crossings, reference-field error (the propagated uncertainty with the calibrated range sigma and the bias budget is in, WP6 P1, behind a switch off by default) |
-| L5 | standard: scores the Rev G set, reports what it does not score | feasibility (WP7) | NmF2/hmF2 errors, Kp classes (the 1 sigma coverage scores SCI-18 on the proposed G1 band, WP6 P1b) |
+| L5 | standard: scores the Rev G set, reports what it does not score | feasibility (WP7) | NmF2/hmF2 errors, Kp classes (SCI-18 scored on a sigma for every point, the coverage stated with its tails: G1, 2026-12-05) |
 
 The C3 work (route one, route two, the field-aligned sheet, the tilt map, the
 arrival-angle options) runs as studies at parameter level, outside the L0-L5
@@ -1193,3 +1193,34 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   data for pull request 29, not a registered study; the calibrated sigma is low by about 2 against the Monte
   Carlo; G1.
 * Next: G1; WP6 P2 and P3; the steep starts and ledges (follow-on).
+
+## The start-check threshold study and the SCI-18 decision (2026-12-05)
+
+* Andrew, 5 December 2026 (UTC; his evening of 4 December): "Lets keep it as a statement of the tails", then
+  "Yes, do both.  and plan and execute the wp6_fo_threshold study now."  Branch `claude/wp6-f0-threshold`; the TV
+  on the Dissertation branch `claude/tv-sci18-tails`.
+* G1 decided: SCI-18 is a statement of the tails.  The criterion is that an uncertainty is delivered for every
+  point and the coverage is stated with its tails; no band, no pass or fail on the coverage, the 0.60 to 0.76
+  band withdrawn.  `requirements.yaml` scores SCI-18 as `bool` on `sigma_delivered_for_every_point`; L5 carries
+  `height_coverage_1sigma`, `height_coverage_2sigma`, `height_beyond_3sigma` and
+  `height_outside_1sigma_high_share` in the errors, unscored.  `wp6_coverage` reports the tails in place of the
+  band column (`tails_from_histogram` reads them from a pinned z-score histogram; no rerun).  With the defaults
+  (`trk_both_coverage`): within 1 / 2 sigma, beyond 3, too high of those outside 1: Chapman off 0.84 / 0.98,
+  1.1 %, 0.64; Chapman on 0.63 / 0.93, 1.1 %, 0.86; ISIS-1 off 0.59 / 0.80, 12.2 %, 0.86; ISIS-1 on 0.44 /
+  0.72, 16.1 %, 0.73.  No threshold change and no SRM import change; the Rev H document and the SRM are not
+  edited, and the SCI-18 verification wording for them is drafted in the Dissertation repo
+  (`Plans/SCI18_verification_wording.md`).
+* New study `wp6_f0_threshold` (b7c3e8a), strict reference `trk_f0_threshold` (run at 1005bbf, identical to the first run at b7c3e8a), from the pinned
+  outputs (`wp6_baseline`; `trk_fix1_campaign` and `trk_both_campaign` as checks), no chain run.  (a) Of 393
+  checked starts 382 good, 2 gross, 9 late; largest good gap 9.62 steps, gross gaps 17.83 and 19.95, the
+  numbers the TV quotes; the window is 9.62 to 17.83, so "any value from 8 to 15" was wrong below 9.62 (one good
+  ISIS-1 start refused) and the docs now say 9.7 to 17.8.  (b) Split sample: fitted on ISIS-1 (13.7) nothing is
+  lost on Chapman; Chapman has no gross start, so fitted on it alone (2.5) it refuses 6 of 337 good ISIS-1
+  starts; at 12 nothing is lost either way.  The threshold rests on two ISIS-1 gross cases.  (c) SCI-05 and
+  SCI-07 medians do not move from 9.62 to 15 steps (bounded below that).  (d) The 0.65 offset is the median over
+  136 fallback runs (0.647, quartiles 0.35 to 0.91), 135 of them ISIS-1; 0.5 would give 70 % within half a step
+  against 68 %.  (e) The regression: the lowest O sample is 0.09 step under the truth at 138 km, the offset takes
+  it to -0.74 step (the TV's -0.76 uses the step at f0); no near-range rule helps it.  Verdict: 12 stands.
+* Open: a gross start on Chapman to test the threshold away from ISIS-1; the offset from Chapman fallbacks; the
+  calibrated sigma low by about 2 against the Monte Carlo; the ISIS-1 tails.
+* Next: WP6 P2 and P3; the steep starts and ledges (follow-on).

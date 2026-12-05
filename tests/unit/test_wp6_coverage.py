@@ -72,6 +72,20 @@ def test_the_predicted_signed_bias_excludes_the_unsigned_lamina_term():
     np.testing.assert_allclose(wcov.predicted_bias(lv), 70.0)
 
 
-def test_the_band_verdict_follows_the_g1_criterion():
-    assert wcov.band_verdict(0.68) == "in band" and wcov.band_verdict(0.60) == "in band" and wcov.band_verdict(0.76) == "in band"
-    assert wcov.band_verdict(0.59) == "below" and wcov.band_verdict(0.80) == "above"
+def test_the_tails_are_stated_with_no_band():
+    """G1 (5 December 2026): SCI-18 states the coverage with its tails; the proposed band is gone."""
+    assert not hasattr(wcov, "BAND") and not hasattr(wcov, "band_verdict")
+    err = np.array([50.0, -80.0, 120.0, -30.0, 400.0, 90.0, -10.0, 60.0, 700.0, -250.0])
+    lv = _levels(10, err, f0=0.0, rng_=100.0, bias=0.0)
+    c = wcov.coverage_of([lv], "v1")
+    assert c["within_1"] == pytest.approx(0.6) and c["within_2"] == pytest.approx(0.7)
+    assert c["beyond_3"] == pytest.approx(0.2) and c["outside_1_high_share"] == pytest.approx(0.75)
+
+
+def test_the_tails_from_the_histogram_agree_with_the_points():
+    z = np.array([-3.5, -1.5, -0.5, 0.2, 0.9, 1.2, 1.7, 2.4, 3.3, 5.0])
+    h = np.histogram(np.clip(z, wcov.Z_BINS[0], wcov.Z_BINS[-1] - 1e-9), bins=wcov.Z_BINS)[0]
+    rows = [{"z_lo": a, "z_hi": b, "count": int(k)} for a, b, k in zip(wcov.Z_BINS[:-1], wcov.Z_BINS[1:], h, strict=True)]
+    t = wcov.tails_from_histogram(rows)
+    assert t["n"] == 10 and t["within_1"] == pytest.approx(0.3) and t["within_2"] == pytest.approx(0.6)
+    assert t["beyond_3"] == pytest.approx(0.3) and t["outside_1_high_share"] == pytest.approx(5 / 7)
