@@ -215,8 +215,42 @@ def test_the_study_runs_on_a_directory_of_files_and_writes_its_tables(tmp_path):
 
     manifest = SimpleNamespace(seeds={}, add_input=lambda *a, **k: None, notes=[])
     res = sf.run(tmp_path, config={"wp6_scaled_f2": {"data_dir": str(FIXTURE.parent), "uncertainty": False, "workers": 1,
-                                                    "variants": ["as_scaled"]}}, manifest=manifest)
+                                                    "variants": ["as_scaled"], "tracker": False}}, manifest=manifest)
     names = {p.name for p in res.outputs}
     assert {"wp6_scaled_f2_selection.csv", "wp6_scaled_f2_passes.csv", "wp6_scaled_f2.json"} <= names
     assert "1976081T205850" in (tmp_path / "wp6_scaled_f2_selection.csv").read_text()
     assert res.summary
+
+
+# -- Stage B helpers ----------------------------------------------------------------------------------------------------
+
+
+def test_trace_agreement_counts_samples_within_a_cell_in_either_mode(rec):
+    f_t, r_t = rec.o_trace_mhz_km
+    freq = rec.freq_mhz * 1e6
+    tr = np.full((freq.size, 2), np.nan)
+    i = np.searchsorted(freq, f_t * 1e6)
+    on_o, on_x = np.arange(f_t.size) % 4 == 0, np.arange(f_t.size) % 4 == 1
+    tr[i[on_o], 0] = r_t[on_o] * 1e3 + 5.0e3            # 5 km off, in the O column
+    tr[i[on_x], 1] = r_t[on_x] * 1e3 - 10.0e3           # 10 km off, in the X column
+    a = sf.trace_agreement(freq, tr, rec)
+    n = f_t.size
+    assert a["n_topist_o"] == n and a["n_tracked_o"] == on_o.sum() and a["n_tracked_x"] == on_x.sum()
+    assert a["o_within_cell"] == pytest.approx(on_o.sum() / n) and a["either_within_cell"] == pytest.approx((on_o.sum() + on_x.sum()) / n)
+    assert a["o_diff_median_km"] == pytest.approx(5.0) and a["o_abs_diff_median_km"] == pytest.approx(5.0)
+
+
+def test_a_tracked_trace_that_is_off_by_more_than_a_cell_is_not_counted(rec):
+    f_t, r_t = rec.o_trace_mhz_km
+    freq = rec.freq_mhz * 1e6
+    tr = np.full((freq.size, 2), np.nan)
+    tr[np.searchsorted(freq, f_t * 1e6), 0] = r_t * 1e3 + 40.0e3
+    a = sf.trace_agreement(freq, tr, rec)
+    assert a["o_within_cell"] == 0.0 and a["o_diff_median_km"] == pytest.approx(40.0)
+
+
+def test_stage_b_takes_the_first_selected_pass_of_each_class_in_name_order(rec):
+    mk = lambda lat, z: dataclasses.replace(rec, lat_deg=lat, zenith_deg=z)  # noqa: E731
+    recs = {"b.asc": mk(10.0, 30.0), "a.asc": mk(10.0, 40.0), "c.asc": mk(45.0, 120.0), "d.asc": mk(80.0, 30.0)}
+    got = sf.first_of_each_class([Path(n) for n in recs], recs)
+    assert [p.name for p in got] == ["a.asc", "c.asc", "d.asc"]

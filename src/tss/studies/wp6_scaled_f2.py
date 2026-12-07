@@ -60,6 +60,16 @@ a cell) before any of this was run.  The passes are grouped by latitude band and
 the Chapman classes of ``wp4_campaign``, not chosen by them.  The station in a file name is the tape readout
 station, not where the satellite was.
 
+STAGE B (the tracker on the ionogram)
+-------------------------------------
+For the first selected pass of each latitude-band-by-light class whose OS2 ionogram is in the cache (a rule that does
+not look at any result), the WP4 tracker is run on the ionogram itself through :mod:`tss.l3_signal.isis_tracking` and
+its O and X traces are compared with TOPIST's O trace (:func:`trace_agreement`).  The adapter's changes to the
+tracker are listed in that module and in the output; the ground-echo branch is switched off
+(``ground_min_frac_hsat`` 9) because on these ionograms it takes a timing stripe for the ground echo and caps the O
+trace at 1.5 MHz.  No inversion or peak estimate is made from a tracked trace: the trace is not good enough to give
+one a meaning (see the output), and that is a result.
+
 RUNNING
 -------
 ``tss study wp6_scaled_f2 --out results/wp6_scaled_f2 --strict``; the settings are ``wp6_scaled_f2.data_dir``
@@ -87,6 +97,9 @@ RANGE_CELL_M = 15.0e3
 """The ISIS-2 standard-resolution range cell (the OS2 ionogram's 15 km bin)."""
 MIN_O_POINTS = 10
 MAX_PASSES = 60
+TRACKER_SETTINGS: dict[str, Any] = {"ground_min_frac_hsat": 9.0}
+"""Tracker settings Stage B gives on top of the adapter's (:data:`tss.l3_signal.isis_tracking.ISIS_SETTINGS`): the
+ground-echo branch off (it needs a path at 0.6 of the satellite height or more, so 9 times it finds none)."""
 
 DEFAULTS: dict[str, Any] = {
     "data_dir": None,
@@ -95,6 +108,8 @@ DEFAULTS: dict[str, Any] = {
     "uncertainty": True,
     "workers": 0,
     "max_passes": MAX_PASSES,
+    "tracker": True,
+    "os2_dir": None,
 }
 
 #: A sample is "not reproduced" when it is further from TOPIST's function than this many robust sigmas of the
@@ -257,6 +272,67 @@ def coverage(z: Any) -> dict[str, float]:
     if a.size == 0:
         return {"n": 0, "within_1sigma": float("nan"), "within_2sigma": float("nan")}
     return {"n": int(a.size), "within_1sigma": float(np.mean(a <= 1.0)), "within_2sigma": float(np.mean(a <= 2.0))}
+
+
+def trace_agreement(freq_hz: Any, tracked_m: Any, rec: Any, *, cell_m: float = 15.0e3) -> dict[str, Any]:
+    """How a tracked pair of traces lies on TOPIST's O trace.
+
+    ``tracked_m`` is (n, 2), column 0 the tracker's O and 1 its X, on ``freq_hz``.  For each TOPIST O sample the
+    tracked samples at the same frequency are looked up (the grids are the scan lines of one ionogram).  Reported:
+    the share of TOPIST's samples that have a tracked sample within one cell in column 0 (``o_within_cell``), in
+    either column (``either_within_cell``, which sets the path finding apart from the labelling), the median and the
+    median absolute difference in column 0 over the samples that have one, and the counts.
+    """
+    freq = np.asarray(freq_hz, dtype=float)
+    tr = np.asarray(tracked_m, dtype=float)
+    f_t, r_t = rec.o_trace_mhz_km
+    i = np.clip(np.searchsorted(freq, f_t * 1e6), 0, freq.size - 1)
+    i = np.where(np.abs(freq[i] - f_t * 1e6) <= 1e-3 * f_t * 1e6, i, -1)
+    have = i >= 0
+    n = int(f_t.size)
+    d_o = np.where(have, tr[np.maximum(i, 0), 0] / 1e3 - r_t, np.nan)
+    d_x = np.where(have, tr[np.maximum(i, 0), 1] / 1e3 - r_t, np.nan)
+    c = cell_m / 1e3
+    within_o = np.isfinite(d_o) & (np.abs(d_o) <= c)
+    within_x = np.isfinite(d_x) & (np.abs(d_x) <= c)
+    ok = np.isfinite(d_o)
+    return {"n_topist_o": n, "n_on_grid": int(have.sum()), "n_tracked_o": int(np.isfinite(tr[:, 0]).sum()),
+            "n_tracked_x": int(np.isfinite(tr[:, 1]).sum()), "n_compared_o": int(ok.sum()),
+            "o_within_cell": float(within_o.sum() / n) if n else float("nan"),
+            "either_within_cell": float((within_o | within_x).sum() / n) if n else float("nan"),
+            "o_diff_median_km": float(np.median(d_o[ok])) if ok.any() else float("nan"),
+            "o_abs_diff_median_km": float(np.median(np.abs(d_o[ok]))) if ok.any() else float("nan")}
+
+
+def track_pass(topist_path: str | Path, os2_path: str | Path, *, settings: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The tracker on one ionogram, against TOPIST's trace.  A failure is a row with ``error``."""
+    from tss.data import isis_os2
+    from tss.data import spdf_topist as tp
+    from tss.l3_signal.isis_tracking import ISIS_SETTINGS, track_ionogram
+
+    rec = tp.read_topist(topist_path)
+    row: dict[str, Any] = {"file": Path(topist_path).name, "ionogram": Path(os2_path).name, **classify(rec), "quality": rec.quality,
+                           "f_n_topist_mhz": rec.f_n_mhz, "fof2_topist_mhz": rec.fof2_mhz, "error": ""}
+    try:
+        ion = isis_os2.read_os2(os2_path)
+        res = track_ionogram(ion, ion.dipole_field, **{**TRACKER_SETTINGS, **dict(settings or {})})
+        pri = res.info["priors"]
+        cusp = res.info.get("cusp") or {}
+        row.update(trace_agreement(res.freq_hz, res.range_m, rec, cell_m=ISIS_SETTINGS["grid_m"]))
+        row.update(f_n_tracker_mhz=pri["f_n_hz"] / 1e6, f_n_method=str(pri.get("f_n_method")),
+                   fof2_cusp_mhz=cusp.get("fo_hz", float("nan")) / 1e6, db_per_count=res.info["adapter"]["db_per_count_median"])
+    except Exception as exc:
+        row["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+    return row
+
+
+def first_of_each_class(chosen: list[Path], recs: dict[str, Any]) -> list[Path]:
+    """The first selected pass (in name order) of each latitude-band-by-light class: the passes Stage B takes."""
+    seen: dict[tuple[str, str], Path] = {}
+    for p in sorted(chosen):
+        c = classify(recs[p.name])
+        seen.setdefault((c["lat_band"], c["light"]), p)
+    return list(seen.values())
 
 
 # -- one pass --------------------------------------------------------------------------------------------------------------
@@ -471,17 +547,32 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
             results = list(ex.map(_job, jobs, chunksize=1))
     rows = sorted(results, key=lambda r: (variants.index(r["variant"]), r["file"]))
 
+    trk_rows: list[dict[str, Any]] = []
+    if opts["tracker"]:
+        os2_dir = Path(opts["os2_dir"]) if opts["os2_dir"] else cache.source_dir("spdf_topist") / "os2"
+        recs = {p.name: tp.read_topist(p) for p in chosen}
+        for p in first_of_each_class(chosen, recs):
+            have = [os2_dir / n for n in tp.os2_names(p.name) if (os2_dir / n).exists()]
+            if have:
+                manifest.add_input(have[0], role="ISIS-2 OS2 ionogram (SPDF)")
+                trk_rows.append(track_pass(p, have[0]))
     p_sel = out_dir / "wp6_scaled_f2_selection.csv"
     p_pass = out_dir / "wp6_scaled_f2_passes.csv"
     _write_csv(p_sel, sel_rows)
     _write_csv(p_pass, rows, first=("file", "variant"))
+    outputs = [p_sel, p_pass]
+    if trk_rows:
+        p_trk = out_dir / "wp6_scaled_f2_tracker.csv"
+        _write_csv(p_trk, trk_rows)
+        outputs.append(p_trk)
 
     tables = {v: groupings([r for r in rows if r["variant"] == v]) for v in variants}
     refused: dict[str, int] = {}
     for r in sel_rows:
         refused[r["decision"]] = refused.get(r["decision"], 0) + 1
     p_json = out_dir / "wp6_scaled_f2.json"
-    p_json.write_text(json.dumps({"options": opts, "selection_counts": refused, "tables": tables}, indent=2, default=str), encoding="utf-8")
+    p_json.write_text(json.dumps({"options": opts, "selection_counts": refused, "tables": tables, "tracker": trk_rows,
+                                                 "tracker_settings": TRACKER_SETTINGS}, indent=2, default=str), encoding="utf-8")
 
     lines = [
         f"{len(files)} TOPIST files read, {len(chosen)} selected ({', '.join(f'{k}: {v}' for k, v in sorted(refused.items()))}); "
@@ -500,9 +591,29 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         lines += _table(title, tables[v], names_main)
     lines += _table("as_scaled by readout station and class", tables[variants[0]],
                     [k for k in tables[variants[0]] if k.startswith(("station=", "class="))])
+    if trk_rows:
+        lines += ["### Stage B: the tracker on the ionogram, against TOPIST's O trace", "",
+                  "The WP4 tracker through the ISIS-2 adapter (`tss.l3_signal.isis_tracking`; ground-echo branch off), the first selected "
+                  "pass of each class.  `O within a cell` is the share of TOPIST's O samples with a tracked O sample within 15 km at the same "
+                  "frequency; `either` counts the tracked X as well, which separates finding the trace from labelling it.  No inversion is made "
+                  "from a tracked trace.", "",
+                  "| Pass | Class | TOPIST O samples | tracked O (X) | O within a cell | either within a cell | median diff, O (km) | "
+                  "f_N tracker / TOPIST (MHz) | foF2 cusp / TOPIST (MHz) |", "|---|---|---|---|---|---|---|---|---|"]
+        for r in trk_rows:
+            if r["error"]:
+                lines.append(f"| {r['file'][:14]} | {r['lat_band']}/{r['light']} | error: {r['error']} | | | | | | |")
+                continue
+            lines.append(f"| {r['file'][:14]} | {r['lat_band']}/{r['light']} | {r['n_topist_o']} | {r['n_tracked_o']} ({r['n_tracked_x']}) | "
+                         f"{_fmt(r['o_within_cell'], 2)} | {_fmt(r['either_within_cell'], 2)} | {_fmt(r['o_diff_median_km'])} | "
+                         f"{_fmt(r['f_n_tracker_mhz'], 2)} / {_fmt(r['f_n_topist_mhz'], 2)} | {_fmt(r['fof2_cusp_mhz'], 2)} / {_fmt(r['fof2_topist_mhz'], 2)} |")
+        lines.append("")
     metrics = {f"{v}/all": {"n": t["all"]["n_passes"], "n_estimated": t["all"]["n_estimated"],
                             "hmf2_diff_median_km": t["all"]["hmf2_diff_km"]["median"],
                             "hmf2_within_1sigma": t["all"]["hmf2_coverage"]["within_1sigma"],
                             "hmf2_within_2sigma": t["all"]["hmf2_coverage"]["within_2sigma"],
                             "nmf2_frac_diff_median": t["all"]["nmf2_frac_diff"]["median"]} for v, t in tables.items()}
-    return StudyResult(outputs=[p_sel, p_pass, p_json], summary="\n".join(lines) + "\n", metrics=metrics)
+    if trk_rows:
+        ok_t = [r for r in trk_rows if not r["error"]]
+        metrics["tracker"] = {"n": len(trk_rows), "o_within_cell_median": quartiles(r["o_within_cell"] for r in ok_t)["median"],
+                              "either_within_cell_median": quartiles(r["either_within_cell"] for r in ok_t)["median"]}
+    return StudyResult(outputs=[*outputs, p_json], summary="\n".join(lines) + "\n", metrics=metrics)
