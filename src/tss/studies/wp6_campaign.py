@@ -90,7 +90,7 @@ DEFAULTS: dict[str, Any] = {
     "profiles": None, "seeds": list(CHAPMAN_SEEDS), "clutter": ["on", "off"],
     "isis_sample": ISIS_SAMPLE, "isis_sample_seed": ISIS_SAMPLE_SEED, "isis_indices": None,
     "theta_deg": None, "workers": None, "configuration": "leo_500km_single",
-    "uncertainty": {}, "levels_hook": None, "m2_reference": "trk_m2",
+    "uncertainty": {}, "levels_hook": None, "m2_reference": "trk_m2", "peak": None,
 }
 
 _S: dict[str, Any] = {}
@@ -224,7 +224,15 @@ def collect(res: Any, rid: str, meta: dict[str, Any], l1: Any, platform: Any) ->
         "sci05": ach("SCI-05"), "sci07_m": ach("SCI-07"), "ins10_db": ach("INS-10"),
         "run_s": float(sum(res.timing_s.values())),
     }
-    return {"run": row, "samples": samples, "levels": levels}
+    out = {"run": row, "samples": samples, "levels": levels}
+    pk = _S.get("opts", {}).get("peak")
+    if pk and pk.get("enabled"):
+        # WP6 Phase 2: the peak estimate's row and the inputs it was made from (``wp6_peak``)
+        from tss.studies import wp6_peak as wpk
+
+        row.update(wpk.peak_row(res))
+        out["peak_inputs"] = wpk.peak_inputs(res, rid)
+    return out
 
 
 def _step_at(grid_hz: np.ndarray, f_hz: float) -> float:
@@ -271,6 +279,8 @@ def run_job(job: tuple[Any, ...]) -> dict[str, Any]:
                     "index": int(key), "quality_index": int(prof.quality)}
         tiers = {**_S["shared"], "l0": l0, "l2": build_instrument(config["tiers"]["l2"], config, conf)}
         kwargs: dict[str, Any] = {"seed": int(seed), "keep_intermediates": True, "uncertainty": _S["unc"]}
+        if (_S["opts"].get("peak") or {}).get("enabled"):
+            kwargs["peak"] = dict(_S["opts"]["peak"])
         if _S["clutter"][clutter] is not None:
             kwargs["clutter"] = _S["clutter"][clutter]
         res = Pipeline(tiers, **kwargs).run_configuration(

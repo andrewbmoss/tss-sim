@@ -736,6 +736,7 @@ def run_campaign(
             keep_intermediates=keep,
             clutter=clutter,
             uncertainty=config.get("uncertainty"),
+            peak=config.get("peak"),
         )
         described[name] = pipeline.describe()
         result = pipeline.run_configuration(
@@ -874,6 +875,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_f0,
     wp6_f0_threshold,
     wp6_mc,
+    wp6_peak,
     wp6_sigma_calibration,
     wp6_uncertainty,
     wp9_bench,
