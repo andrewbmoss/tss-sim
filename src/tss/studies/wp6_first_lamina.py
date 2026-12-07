@@ -75,6 +75,10 @@ MIN_LEVELS = 6
 FN_EDGES_MHZ = (1.5, 4.0)
 """The bands of the plasma frequency at the spacecraft used by the ISIS-1 reports (under 1.5, 1.5 to 4, 4 or more)."""
 
+SCI05_THRESHOLD = 0.15
+SCI07_THRESHOLD_M = 20.0e3
+"""The thresholds of Rev H (``config/requirements/requirements.yaml``): a run above either fails it."""
+
 PINNED = {"campaign": "trk_both_campaign", "peak_chapman": "wp6_peak_chapman", "peak_isis1": "wp6_peak_isis1"}
 TOPIST_REFERENCE = "wp6_scaled_f2"
 
@@ -140,6 +144,19 @@ def by_band(ratio: Any, value: Any, edges: tuple[float, ...] = EDGES) -> list[di
         sel = v[(idx == k) & np.isfinite(v)]
         q1, med, q3 = _quartiles(sel)
         rows.append({"label": lab, "n": int(sel.size), "median": med, "q1": q1, "q3": q3})
+    return rows
+
+
+def fail_share_by_band(ratio: Any, value: Any, threshold: float, edges: tuple[float, ...] = EDGES) -> list[dict[str, Any]]:
+    """The share of runs whose ``value`` is above ``threshold`` in each band of ``ratio`` (runs with no value are not counted)."""
+    r = np.asarray(ratio, dtype=float)
+    v = np.asarray(value, dtype=float)
+    idx = band_index(r, edges)
+    rows = []
+    for k, lab in enumerate(band_labels(edges)):
+        sel = v[(idx == k) & np.isfinite(v)]
+        rows.append({"label": lab, "n": int(sel.size), "n_fail": int(np.count_nonzero(sel > threshold)),
+                     "share_fail": float(np.mean(sel > threshold)) if sel.size else float("nan")})
     return rows
 
 
@@ -329,6 +346,11 @@ def pinned_runs(reference_root: Path) -> list[dict[str, Any]]:
     by_run: dict[str, list[tuple[float, float, float]]] = {}
     for r in _read_csv(camp / "wp6_campaign_levels.csv.gz"):
         by_run.setdefault(r["run_id"], []).append((_f(r["alt_m"]), _f(r["plasma_freq_hz"]), _f(r["height_error_m"])))
+    echo_by_run: dict[str, list[tuple[float, float, float]]] = {}
+    samples = camp / "wp6_campaign_samples.csv.gz"
+    if samples.exists():
+        for r in _read_csv(samples):
+            echo_by_run.setdefault(r["run_id"], []).append((_f(r["freq_hz"]), _f(r["truth_range_m"]), _f(r["track_range_m"])))
     phase2: set[str] = set()
     for k in ("peak_chapman", "peak_isis1"):
         p = reference_root / PINNED[k] / "wp6_peak_runs.csv"
@@ -340,12 +362,20 @@ def pinned_runs(reference_root: Path) -> list[dict[str, Any]]:
         f0_true, f0_used = _f(r["fn_sat_true_hz"]), _f(r["f0_hz"])
         f1 = f1_from_levels(lv[:, 1], lv[:, 0], f0_hz=f0_used) if lv.size else float("nan")
         first, deep, med = level_errors(lv[:, 0], lv[:, 1], lv[:, 2], f0_hz=f0_used) if lv.size else (float("nan"),) * 3
+        ec = np.asarray(echo_by_run.get(r["run_id"], []), dtype=float).reshape(-1, 3)
+        # the lowest frequency at which the truth returned an O echo (what a perfect extractor would start from), and the
+        # number of such echoes under the first level the retrieval used
+        truth_f = ec[np.isfinite(ec[:, 1]) & (ec[:, 0] > f0_true), 0] if ec.size else np.empty(0)
         out.append({
             "run_id": r["run_id"], "set": r["set"], "case": r["case"], "clutter": r["clutter"], "stratum": r["stratum"],
             "fn_band": r["fn_band"], "phase2": r["run_id"] in phase2, "f0_true_hz": f0_true, "f0_used_hz": f0_used, "f1_hz": f1,
             "ratio_true": f1 / f0_true if f0_true > 0 else float("nan"),
             "ratio_used": f1 / f0_used if f0_used > 0 else float("nan"),
+            "ratio_truth_echo": float(truth_f.min() / f0_true) if truth_f.size and f0_true > 0 else float("nan"),
+            "n_truth_echoes_below_f1": int(np.count_nonzero(truth_f < f1)) if truth_f.size and math.isfinite(f1) else 0,
             "err_first_m": first, "err_deep_m": deep, "err_median_m": med, "no_trace": r["no_trace"],
+            "sci05": _f(r["sci05_span"]) if r["set"] == "isis1" else _f(r["sci05"]),
+            "sci07_m": _f(r["sci07_span_m"]) if r["set"] == "isis1" else _f(r["sci07_m"]),
         })
     return out
 
@@ -384,6 +414,12 @@ def exposure_tables(rows: list[dict[str, Any]]) -> dict[str, Any]:
         out[name] = {
             "n_runs": len(sel), "ratio_true": ratio_summary(rt),
             "ratio_used": ratio_summary(np.array([r["ratio_used"] for r in sel])),
+            "ratio_truth_echo": ratio_summary(np.array([r["ratio_truth_echo"] for r in sel])),
+            "exposed_ratio_truth_echo": ratio_summary(np.array([r["ratio_truth_echo"] for r in sel if r["ratio_true"] >= EDGES[0]])),
+            "exposed_n_truth_echoes_below_f1_median": float(np.median([r["n_truth_echoes_below_f1"] for r in sel
+                                                                       if r["ratio_true"] >= EDGES[0]] or [float("nan")])),
+            "sci05_fail_by_band": fail_share_by_band(rt, np.array([r["sci05"] for r in sel]), SCI05_THRESHOLD),
+            "sci07_fail_by_band": fail_share_by_band(rt, np.array([r["sci07_m"] for r in sel]), SCI07_THRESHOLD_M),
             "first_level_error_by_band": by_band(rt, np.array([r["err_first_m"] for r in sel])),
             "deep_level_error_by_band": by_band(rt, np.array([r["err_deep_m"] for r in sel])),
             "median_level_error_by_band": by_band(rt, np.array([r["err_median_m"] for r in sel])),
@@ -449,6 +485,23 @@ def _summary(expo: dict[str, Any], synth: list[dict[str, Any]], topist: dict[str
         lines.append(f"| {name} | {g['n_runs']} | {_fmt(s['median'], 2)} [{_fmt(s['q1'], 2)}, {_fmt(s['q3'], 2)}] | "
                      f"{_fmt(s['share_ge']['1.2'], 2)} | {_fmt(s['share_ge']['1.6'], 2)} | {_fmt(s['share_ge']['2.0'], 2)} | "
                      f"{_fmt(g['ratio_used']['median'], 2)} |")
+    lines += ["", "Where the truth's own first O echo is (the lowest frequency above f0 at which the truth returned one), for the runs whose "
+              "retrieval starts at f1/f0 of 1.2 or more: median f1_truth/f0 [Q1, Q3], and the median number of truth echoes under the "
+              "first level used.", "", "| Group | Runs with f1/f0 at or above 1.2 | f1_truth/f0 median [Q1, Q3] | truth echoes under f1, median |", "|---|---|---|---|"]
+    for name, g in expo.items():
+        e = g["exposed_ratio_truth_echo"]
+        if e["n"]:
+            lines.append(f"| {name} | {e['n']} | {_fmt(e['median'], 2)} [{_fmt(e['q1'], 2)}, {_fmt(e['q3'], 2)}] | "
+                         f"{_fmt(g['exposed_n_truth_echoes_below_f1_median'], 0)} |")
+    lines += ["", f"Share of runs failing SCI-05 (above {SCI05_THRESHOLD:g}) and SCI-07 (above {SCI07_THRESHOLD_M / 1e3:g} km) by band of f1/f0, "
+              "each over the span the chain measured (runs): ", "", "| Group | " + " | ".join(band_labels()) + " |", "|---|" + "---|" * 4]
+    for name in ("chapman / clutter on", "isis1 / clutter on", "isis1 / clutter off", "Phase 2 runs (wp6_peak, clutter on)"):
+        g = expo.get(name)
+        if not g:
+            continue
+        cells = [f"{_fmt(a['share_fail'], 2)} / {_fmt(b['share_fail'], 2)} ({a['n']})"
+                 for a, b in zip(g["sci05_fail_by_band"], g["sci07_fail_by_band"], strict=True)]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
     lines += ["", "Height error of the whole chain (retrieved less true, m) by band of f1/f0, median (runs): first level under the "
               "spacecraft point | deepest level | median over levels.  An association, not the first lamina's effect alone.", "",
               "| Group | " + " | ".join(band_labels()) + " |", "|---|" + "---|" * 4]

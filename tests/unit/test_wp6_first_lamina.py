@@ -55,6 +55,16 @@ def test_by_band_skips_non_finite_values() -> None:
     assert rows[1]["n"] == 0 and math.isnan(rows[1]["median"])
 
 
+def test_fail_share_by_band() -> None:
+    ratio = np.array([1.0, 1.1, 1.3, 1.5, 1.7, 2.5, 2.6])
+    value = np.array([0.01, 0.20, 0.30, 0.05, 0.40, np.nan, 0.50])
+    rows = fl.fail_share_by_band(ratio, value, 0.15)
+    assert [r["n"] for r in rows] == [2, 2, 1, 1]            # the NaN is not a run with a value
+    assert [r["n_fail"] for r in rows] == [1, 1, 1, 1]
+    assert rows[1]["share_fail"] == pytest.approx(0.5)
+    assert math.isnan(fl.fail_share_by_band(np.array([1.0]), np.array([np.nan]), 0.15)[0]["share_fail"])
+
+
 def test_first_echo_ratio() -> None:
     f = np.array([1.0, 1.1, 1.2, 1.5, 2.0]) * 1e6
     assert fl.first_echo_ratio(f, 1.05e6) == pytest.approx(1.1 / 1.05)
@@ -134,30 +144,39 @@ def test_pinned_runs_reads_f1_from_the_levels(tmp_path) -> None:
 
     camp = tmp_path / "trk_both_campaign"
     camp.mkdir()
-    cols = ["run_id", "case", "clutter", "set", "stratum", "fn_band", "fn_sat_true_hz", "f0_hz", "no_trace"]
+    cols = ["run_id", "case", "clutter", "set", "stratum", "fn_band", "fn_sat_true_hz", "f0_hz", "no_trace", "sci05", "sci07_m",
+            "sci05_span", "sci07_span_m"]
     with (camp / "wp6_campaign_runs.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(cols)
-        w.writerow(["chapman:smoke:1:on", "smoke", "on", "chapman", "", "", 2.0e6, 2.0e6, "False"])
+        w.writerow(["chapman:smoke:1:on", "smoke", "on", "chapman", "", "", 2.0e6, 2.0e6, "False", 0.02, 900.0, "", ""])
     lv = [("chapman:smoke:1:on", k, a, 1.0, pf, 1.0, 1.0, 1.0, 1.0, t, e)
           for k, (a, pf, t, e) in enumerate([(5.0e5, 2.0e6, 5.0e5, 0.0), (4.9e5, 3.0e6, 4.9e5, 500.0), (4.0e5, 4.0e6, 4.0e5, 100.0)])]
     _write_gz_csv(camp / "wp6_campaign_levels.csv.gz",
                   ["run_id", "level", "alt_m", "ne", "plasma_freq_hz", "alt_sigma_m", "sigma_range_m", "sigma_f0_m", "ne_sigma",
                    "truth_alt_m", "height_error_m"], lv)
+    # the samples: the truth returned echoes at 2.1 MHz upward, the tracker reported from 3.0 MHz
+    sm = [("chapman:smoke:1:on", k, f, tr, trk) for k, (f, tr, trk) in
+          enumerate([(2.1e6, 1000.0, float("nan")), (2.5e6, 1100.0, float("nan")), (3.0e6, 1200.0, 1210.0), (4.0e6, 1300.0, 1290.0)])]
+    _write_gz_csv(camp / "wp6_campaign_samples.csv.gz", ["run_id", "k", "freq_hz", "truth_range_m", "track_range_m"], sm)
     rows = fl.pinned_runs(tmp_path)
     assert len(rows) == 1
     r = rows[0]
+    assert r["ratio_truth_echo"] == pytest.approx(1.05) and r["n_truth_echoes_below_f1"] == 2
     assert r["f1_hz"] == pytest.approx(3.0e6) and r["ratio_true"] == pytest.approx(1.5)
     assert r["err_first_m"] == 500.0 and r["err_deep_m"] == 100.0 and r["phase2"] is False
 
 
 def test_exposure_tables_groups_by_set_and_clutter() -> None:
     rows = [{"set": "isis1", "clutter": "on", "case": "x", "stratum": "low/day/high_sun", "phase2": True, "f0_true_hz": 1.0e6,
-             "ratio_true": 1.0 + 0.4 * i, "ratio_used": 1.0, "err_first_m": 10.0 * i, "err_deep_m": 5.0 * i, "err_median_m": 1.0 * i}
+             "ratio_true": 1.0 + 0.4 * i, "ratio_used": 1.0, "ratio_truth_echo": 1.02, "n_truth_echoes_below_f1": 3 * i, "err_first_m": 10.0 * i, "err_deep_m": 5.0 * i, "err_median_m": 1.0 * i,
+             "sci05": 0.05 + 0.1 * i, "sci07_m": 5.0e3 * (i + 1)}
             for i in range(4)]
     t = fl.exposure_tables(rows)
     g = t["isis1 / clutter on"]
     assert g["n_runs"] == 4 and g["ratio_true"]["share_ge"]["1.6"] == pytest.approx(0.5)
+    assert g["exposed_ratio_truth_echo"]["n"] == 3 and g["exposed_ratio_truth_echo"]["median"] == pytest.approx(1.02)
+    assert g["exposed_n_truth_echoes_below_f1_median"] == pytest.approx(6.0)    # runs 1, 2, 3 are at 1.4 or more: 3, 6, 9
     assert "isis1 / f_N at spacecraft under 1.5 MHz" in t and "Phase 2 runs (wp6_peak, clutter on)" in t
 
 
