@@ -29,6 +29,7 @@ correction, and the start check) are on by default from commit 8d00df5.
 | `wp6_peak_isis1` | `wp6_peak` | the same 30 and the 400-record ISIS-1 sample; truth peak is the scene's IRI-peak cap |
 | `wp6_scaled_f2` | `wp6_scaled_f2` | WP6: the peak estimator against 46 ISIS-2 TOPIST scaled profiles (TOPIST is a cusp fit too), four variants; Stage B tracker rows; strict at f46049f |
 | `wp6_first_lamina` | `wp6_first_lamina` | WP6 first-lamina plan step 1: f1 / f0 on the pinned runs and the synthetic bias of the linear first lamina; measure only; strict at e7c0ddb |
+| `wp6_first_lamina_budget` | `wp6_first_lamina_budget` | WP6 first-lamina plan step 2: the coverage of `trk_both_coverage` with the first-lamina term off (equals the pinned run) and on in three forms, from the stored levels; strict at 5a956fa |
 
 `trk_both_sigma_calibration`, `trk_both_bias` and `trk_both_f0` are the same
 studies run at f8bcf56 before the tables were installed; the `trk_fix1_*` and
