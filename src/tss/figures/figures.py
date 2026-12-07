@@ -959,3 +959,58 @@ _declare(
     ("results/<campaign>/error_budget.json",),
     "WP6",
 )
+
+
+_WP6_PEAK_RUNS = "data/reference/wp6_peak_chapman/wp6_peak_runs.csv"
+
+
+@register_figure(
+    "wp6_peak_errors",
+    description=(
+        "WP6 Phase 2: the hmF2 and NmF2 errors of the completion to the peak against the coverage gap, "
+        "one point per Chapman run, with the delivered sigma on hmF2 and the exit targets (20 km, 15 %)."
+    ),
+    inputs=(_WP6_PEAK_RUNS,),
+    status="implemented",
+    produced_by="tss study wp6_peak (reference wp6_peak_chapman)",
+)
+def _fig_wp6_peak_errors(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """hmF2 and NmF2 error against the gap, per Chapman profile, with the delivered sigma.
+
+    (a), above: the hmF2 error, estimate less truth, against the lowest measured point above the true hmF2,
+    with the delivered one-sigma bar; the lines are the exit target of 20 km.  (b) The NmF2 error in per cent
+    against the same gap; the lines are 15 %.  One colour per profile.  Runs the study could not estimate are
+    left out.  Source: ``wp6_peak_runs.csv`` of the study; nothing is computed here.
+    """
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _WP6_PEAK_RUNS if source is None else source)
+    rows = [r for r in rows if r.get("hmf2_error_m") not in (None, "", "nan") and r.get("coverage_gap_m") not in (None, "", "nan")]
+    profiles = sorted({r["case"] for r in rows})
+    style.use()
+    fig, (top, bottom) = style.figure(2, 1, figsize=(6.65, 6.2), sharex=True)
+    from matplotlib.lines import Line2D
+
+    for k, name in enumerate(profiles):
+        sel = [r for r in rows if r["case"] == name]
+        gap = [float(r["coverage_gap_m"]) / 1e3 for r in sel]
+        colour = style.SERIES[k % len(style.SERIES)]
+        top.errorbar(gap, [float(r["hmf2_error_m"]) / 1e3 for r in sel],
+                     yerr=[float(r["hmf2_sigma_m"]) / 1e3 for r in sel], fmt="o", color=colour, alpha=0.8,
+                     elinewidth=1.0, capsize=0, zorder=3)
+        bottom.plot(gap, [100.0 * float(r["nmf2_error_fractional"]) for r in sel], "o", color=colour, alpha=0.8, zorder=3)
+    for ax, level in ((top, 20.0), (bottom, 15.0)):
+        for s in (-1.0, 1.0):
+            ax.axhline(s * level, color=style.INK_MUTED, linestyle="--", linewidth=1.0, zorder=2)
+        ax.axhline(0.0, color=style.INK_2, linewidth=0.8, zorder=2)
+        style.grid(ax)
+    top.set_ylabel("hmF2 error (km)")
+    bottom.set_ylabel("NmF2 error (%)")
+    bottom.set_xlabel("coverage gap: lowest measured point above the true hmF2 (km)")
+    top.set_title("Completion to the peak, six Chapman profiles, clutter on")
+    top.set_yscale("symlog", linthresh=25.0)
+    handles = [Line2D([], [], color=style.SERIES[k % len(style.SERIES)], marker="o", linestyle="none", label=n)
+               for k, n in enumerate(profiles)]
+    bottom.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3)
+    return style.savefig(fig, Path(out) / "wp6_peak_errors", formats=("pdf", "png"))

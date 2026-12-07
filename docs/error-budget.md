@@ -385,3 +385,131 @@ them with the superseded ones.
   the ISIS-1 coverage is 0.44 within one sigma with clutter on (stated with its
   tails since G1); the cusp and track-only
   samples still read 3.8 and 19.7 km short.
+
+## To the peak: NmF2 and hmF2 (WP6 Phase 2, 2026-12-06)
+
+The retrieval stops where the trace stops: at the lowest O sample the tracker keeps, which is 0 to 120 km
+above hmF2 depending on the ionosphere (59 km at mid-latitude night).  Phase 2 closes that gap with a model
+and says how far to trust the model.  Andrew's decisions of 6 December 2026 (D3 = B) are the specification:
+the completion lives in L4 (`tss.l4_retrieval.peak`), not in the tracker, so no L3 sample, no cusp or
+trailing-point rule, no M2 number and no `trk_*` reference can move.
+
+### What is delivered
+
+`complete_to_peak(profile, ionogram, *, model="chapman", fo_source="cusp")` returns the profile and a
+`PeakEstimate`.  `attach_peak` is the form the pipeline uses (`Pipeline(peak=...)`, off by default and absent
+from the manifest when off): the measured profile is returned unchanged with the estimate in
+`flags["peak"]` and the model points in `flags["peak_completion"]`.  The estimate carries NmF2, hmF2 and the
+topside scale height Hp, each with a sigma, the source of foF2 (`cusp`, `ground`, `none`) and the flags below.
+Where a completed profile is built, the added points are model-derived: `flags["model_derived"]` is a mask,
+`alt_cov_m2` is `None` for them, and L5 strips them (`measured_part`) before any span score, so the
+completed segment never enters SCI-05, SCI-07 or SCI-18.
+
+### The model, and how it is fitted
+
+* The layer is the alpha-Chapman form, `Ne = Nm exp(0.5 (1 - z - e^-z))`, `z = (h - hm) / (Hp / 2)`, with the
+  topside scale height free.  The exact Chapman trace recovers NmF2 to 1e-3 relative and hmF2 to 0.1 km in the
+  unit tests, from the profile and from the field-free trace inverted by the lamination code.
+* The parabolic layer is fitted as well, to the lowest `spread_n_fit` (6) points, and the difference between
+  the two is the model error.  It is added in quadrature to the hmF2 and NmF2 sigma.
+* The fit is generalised least squares in height: the densities are exact (they are the sounding frequencies)
+  and the heights carry the error.  The window covariance uses the per-point total sigma
+  (`alt_sigma_total_m`, independent from point to point) with the f0 term common to all points.  The dense
+  `alt_cov_m2` is not used: it is a random walk and gives a chi-square that is not the model's.  The sigma is
+  inflated by the Birge ratio when chi-square per degree of freedom is above 1.
+* foF2 enters as a Gaussian prior on ln NmF2, not as a hard value: the cusp fit's foF2 is good to a fraction
+  of a sounding step when the trace reaches the layer and wrong when it does not (the first smoke had NmF2 18 %
+  high and hmF2 100 km low in the equatorial evening profile, where a hard foF2 forced the layer through a trace
+  that ran above it).  The posterior NmF2 is reported and the prior's NmF2 is kept as `nmf2_fo`.
+
+### Where foF2 comes from
+
+The tracker's cusp fit (`flags["tracker"]["cusp"]`) first; the ground-echo foF2 (`fo_from_ground_hz`) is the
+cross-check and the fallback when the cusp is missing.  A disagreement of more than 5 % is flagged
+(`fo_disagree`, `disagreement_fraction`).  The prior's sigma is a fraction of a frequency step plus a floor
+(`fo_step_factor`, `fo_floor_frac`); a quality floor on the cusp fit's rms is `cusp_rms_max_m`.  **No floor is
+set**: the 30-run data (below) do not support one.  The setting is in place and tested, default `None` (no floor).
+
+### Large gaps
+
+The gap is reported in metres and in scale heights (`gap_m`, `gap_scale_heights`); above one scale height
+`large_gap` is set.  The estimate is never withheld: the sigma grows with the gap and with the model spread.
+
+### Results (strict runs, 6 December 2026)
+
+`wp6_peak_chapman` (30 runs, 4b7f6d8) and `wp6_peak_isis1` (the same 30 and the 400-record ISIS-1 sample of
+seed 20261105, clutter on, 430 runs in 13.5 min on 18 workers), both in `data/reference/`.
+
+**Exit criterion, Chapman, clutter on: met.**  hmF2 median absolute error 4.8 km (target 20 km), NmF2 1.0 %
+(target 15 %).  Without the mid-latitude night profile: 3.4 km and 0.8 %.
+
+| Profile | hmF2 median abs (km) | NmF2 median abs (%) | median gap (km) | hmF2 within 1 (2) sigma |
+|---|---|---|---|---|
+| mid_day_max | 0.9 | 0.1 | 7.5 | 0.80 (0.80) |
+| mid_day_min | 1.9 | 0.4 | 2.6 | 1.00 (1.00) |
+| smoke | 1.3 | 0.3 | 24.5 | 1.00 (1.00) |
+| high_night | 6.9 | 3.8 | 28.2 | 0.80 (0.80) |
+| mid_night_min (reported apart) | 5.3 | 1.2 | 50.2 | 1.00 (1.00) |
+| eq_evening_max | 97.4 | 17.1 | 0.0 | 0.20 (0.60) |
+| all six | 4.8 | 1.0 | 6.7 | 0.80 (0.87) |
+
+* **The errors are not driven by the gap.**  `docs/figures/wp6_peak_errors.png`: the 50 km gap at mid-latitude night
+  gives 5.3 km, and the large errors have a gap of zero, which is a contaminated or wrongly started trace and not
+  an extrapolation.  The equatorial-evening profile fails on all five seeds (hmF2 -97 km, NmF2 +17 %): the spread-F
+  clutter beyond penetration puts the top of the O trace above foF2, and the model cannot tell.  Three single runs
+  are far out as well (mid_day_max seed 3, -43 km; mid_night_min seed 3, -94 km; high_night seed 4, -169 km and
+  NmF2 +110 %), again with the trace at fault; the ground foF2 does not rescue them.
+* **foF2.**  The cusp rms bands of the 30 runs have 1, 5 and 24 runs (1 to 2, 2 to 4, 4 km and over), too few to set
+  a floor: the cusp foF2 is good to 0.01 and 0.18 % in the two lower bands and 3.0 % (q90 12 %) above 4 km, the
+  ground echo's 3.3 % (q90 17 %).  **No cusp quality floor is set** (`cusp_rms_max_m` stays `None`).  Using the
+  ground foF2 in place of the cusp gives hmF2 3.0 km and NmF2 0.5 % medians against 4.8 km and 1.0 %, a choice for
+  Andrew.
+* **Sigma.**  The model-spread weight sets the coverage: hmF2 within 1 sigma is 0.33 at weight 0 (median sigma
+  3 km), 0.57 at 0.1 (9 km), 0.67 at 0.25 (11 km) and 0.80 at 1 (39 km), so weight 1 is the only setting near a
+  one-sigma coverage and is kept.  The parabolic layer alone is 146 km off, so the spread is a real model error.
+  The sigma is large at night (110 to 190 km median) because the two models differ most there.
+* **Fit window.**  `n_fit` 8 to 24 changes the Chapman medians by under 0.2 km; 6 gives 3.2 km and 2.3 %.
+
+**ISIS-1 (400 records, clutter on).  Truth is IRI's peak, in a cap that the scene builds, and the numbers are
+about that construction.**  In `MeasuredTopside` the profile below the lowest scaled point is a Chapman layer
+joined to it, whose peak height is IRI's value but at most 30 km under the lowest scaled point and whose peak
+density is 1.15 times the lowest scaled density or IRI's foF2, whichever is larger.  The cap is pinned in 363 of
+the 400 runs.  The archive carries no scaled F2 parameter: the SPDF page calls the CRC profiles manually scaled,
+but the README of `crc_ne_profile_ascii` says they are computed by Jackson's method and that the header's
+ln(NmF2) and hmF2 are IRI values.  Against that truth: hmF2 median absolute error 57 km (q90 205 km), signed
+-48 km; NmF2 18.6 % (signed +12.4 %); 392 of 400 estimated; hmF2 within 1 (2) sigma 0.41 (0.62), NmF2 0.21
+(0.36).  By plasma frequency at the spacecraft: 0 to 1.5 MHz 45 km and 18.9 %; 1.5 to 2.5 MHz 58 km and 17.9 %;
+2.5 to 4 MHz 54 km and 12.5 %; 4 MHz and over 166 km and 46 % (59 runs; the estimate is 150 km under the cap,
+with the fit at a bound in 47 % and a chi-square per degree of freedom above 4 in 44 %).  Low-latitude day at
+high solar activity is the worst stratum (106 runs, 129 km, 59 %).  The fit is at a bound in 20 % of the ISIS-1
+runs and `poor_fit` marks them, so the failures are flagged.  The measured topside is not alpha-Chapman in shape
+and the lowest retrieved points include the join to the cap, so an alpha-Chapman fit to them extrapolates to a
+peak that is too low and too dense.  There is no exit target on ISIS-1.  What the ISIS-1 numbers do not say is
+how well a real F2 peak is recovered: that needs a scaled peak, which the archive lacks (the options are TOPIST
+or tracing the F2 cusp on the CDF ionograms, new work).  Sensitivity on ISIS-1: `n_fit` 6 gives 55 km and 15.7 %,
+24 gives 86 km and 28.9 %; `spread_weight` 1 is the best coverage (0.41 within 1 sigma, 0.16 at weight 0);
+the ground foF2 changes the medians by 1 km.
+
+### Limits (stated, not hidden)
+
+* **No covariance between hmF2 and the retrieved heights.**  hmF2 is estimated from the same points that the
+  profile's heights come from, and a common height error moves both; the estimate's sigma and `alt_cov_m2` are
+  separate and no cross term is delivered.  A user who combines hmF2 with the profile (an integral to the
+  peak, say) double-counts the shared part.  Decided by Andrew (D3 = B, item 4).
+* Chapman and parabolic are the only layers.  ISIS-1 and IRI have a flatter or a double topside; the spread
+  between the two models is the allowance, and scoring on ISIS-1 and IRI profiles measures it.
+* **The ISIS-1 truth for the peak is IRI's.**  The archive file carries one hmF2 and NmF2 per record and they
+  are IRI's; there is no scaled peak.  Every ISIS-1 table says so; the span scores and the Chapman scores do
+  not depend on it.  In `wp4_dispersion.MeasuredTopside` the peak is capped at the lowest point less 30 km
+  where IRI's lies below; the study counts those records.
+* SCI-01 is scored as a capability (an NmF2, an hmF2 and a scale height, each with a sigma, delivered);
+  the errors are reported like SCI-18's.  SCI-05's 15 % and SCI-07's 20 km are the Phase 2 exit targets in
+  the study (hmF2 median 20 km, NmF2 15 %, Chapman, clutter on) and **add no threshold**; Rev H and the SRM
+  are not edited.
+
+### New L5 metrics
+
+`coverage_gap_m` (lowest measured point above the true hmF2, zero if the trace reaches it),
+`nmf2_error_fractional` and `hmf2_error_m` (signed, estimate less truth), with `nmf2_zscore`,
+`hmf2_zscore`, `peak_gap_scale_heights`, `peak_scale_height_error_fractional` and
+`peak_estimate_delivered`.  The first three are in `CARRY_IN_ERRORS`: carried and not scored.

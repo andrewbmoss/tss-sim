@@ -118,7 +118,8 @@ class Pipeline:
 
     def __init__(self, tiers: Mapping[str, Any], *, seed: int = 0,
                  keep_intermediates: bool = True, clutter: Any = None,
-                 uncertainty: Mapping[str, Any] | None = None) -> None:
+                 uncertainty: Mapping[str, Any] | None = None,
+                 peak: Mapping[str, Any] | None = None) -> None:
         self.tiers = dict(tiers)
         self.seed = int(seed)
         self.keep_intermediates = keep_intermediates
@@ -129,6 +130,12 @@ class Pipeline:
         block = dict(uncertainty or {})
         self.uncertainty_enabled = bool(block.pop("enabled", False))
         self.uncertainty = block
+        # WP6 Phase 2: the F2 peak after L4 (``tss.l4_retrieval.peak.attach_peak``), off unless the
+        # ``peak`` block says ``enabled``; the other keys are its keyword arguments.  It adds the
+        # estimate to the profile's flags and changes no measured point.
+        pk = dict(peak or {})
+        self.peak_enabled = bool(pk.pop("enabled", False))
+        self.peak = pk
 
     def _clutter_rng(self, configuration: str) -> np.random.Generator:
         """The clutter generator's own stream (spawn key 0xC1 after the configuration's)."""
@@ -238,6 +245,13 @@ class Pipeline:
                                                     **self.uncertainty})
             except ValueError as exc:   # not hidden: recorded on the profile, the run goes on
                 retrieved = replace(retrieved, flags={**dict(retrieved.flags or {}), "uncertainty_error": str(exc)})
+        if self.peak_enabled:
+            from tss.l4_retrieval.peak import attach_peak
+
+            try:
+                retrieved = attach_peak(retrieved, ionogram, **self.peak)
+            except ValueError as exc:   # a setting the module refuses; not hidden, the run goes on
+                retrieved = replace(retrieved, flags={**dict(retrieved.flags or {}), "peak_error": str(exc)})
         t["l4"] = time.perf_counter() - t0
 
         # L5 scores a profile against SCI-05 and SCI-07 only when the echoes
@@ -417,4 +431,6 @@ class Pipeline:
         out["clutter"] = dict(self.clutter.describe()) if self.clutter is not None else {"enabled": False}
         if self.uncertainty_enabled:   # absent when off, so existing manifests are unchanged
             out["uncertainty"] = {"enabled": True, **self.uncertainty}
+        if self.peak_enabled:          # likewise
+            out["peak"] = {"enabled": True, **self.peak}
         return out

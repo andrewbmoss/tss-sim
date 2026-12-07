@@ -468,6 +468,29 @@ requirements:
       are not scored by this entry; the leakage_budget study and INS-29 carry
       them.  Not evaluated when no canceller is fitted.
 
+  SCI-01:
+    title: Profile with NmF2 and hmF2
+    sense: bool
+    unit: ""
+    threshold: true
+    goal: null
+    claims: [C2]
+    work_packages: [WP6]
+    source: "Requirements Rev H SCI-01 (Profile + NmF2 + hmF2; goal adds the topside scale height H(h)); scored in simulation per SW-01"
+    notes: >-
+      Scored as a capability, like SCI-18, on peak_estimate_delivered (WP6 Phase 2, Andrew, 6 December 2026):
+      tss.l4_retrieval.peak delivers an NmF2, an hmF2 and a topside scale height, each with a finite
+      sigma, from the retrieved profile completed to the peak by an alpha-Chapman layer (NmF2 from the
+      foF2 of the tracker's cusp fit, the ground echo as the cross-check).  The errors are carried in the
+      assessment's errors and not scored: nmf2_error_fractional, hmf2_error_m and coverage_gap_m (and the
+      z-scores).  The Phase 2 targets are the thresholds of other requirements, SCI-05's 15 per cent for
+      NmF2 and SCI-07's 20 km for hmF2, applied to the medians in the wp6_peak study; no threshold is added
+      here and Rev H and the SRM are not edited.  The goal adds the scale height as a function of height,
+      H(h); what is delivered is one topside scale height of the layer, with its sigma, so the goal's
+      function of height is not claimed.  Scored only when the inversion is field-consistent, as SCI-05,
+      SCI-07 and SCI-18, and not evaluated without a peak estimate (the peak switch of the pipeline).  The
+      completed segment is model-derived and never enters SCI-05, SCI-07 or SCI-18.
+
   SCI-05:
     title: Absolute electron density accuracy
     sense: max
@@ -493,7 +516,7 @@ requirements:
     threshold: 2.0e+4
     goal: 1.0e+4
     claims: [C2]
-    work_packages: [WP4]
+    work_packages: [WP4, WP6]
     source: "Requirements Rev G SCI-07; scored in simulation per SW-01"
     notes: >-
       Scored as the rms height error of the L4 profile points against their L0
@@ -647,12 +670,6 @@ not_scored:
       INS-11.  Survival at +120 dB and narrowband excision are bench items.
 
   # -- scorable in simulation, metric not yet produced ------------------------
-  SCI-01:
-    category: pending
-    work_packages: [WP6]
-    reason: >-
-      The profile is scored through SCI-05 and SCI-07.  The NmF2 and hmF2
-      errors that SW-01 asks L5 for are not implemented.
   SCI-13:
     category: pending
     work_packages: [WP1]
@@ -877,8 +894,10 @@ not_scored:
     category: software
     reason: >-
       Retrieval scoring against truth.  Implemented for the density and height
-      errors over the topside and, with the uncertainty switch on, the SCI-18 coverage and its tails; NmF2
-      and hmF2 are not (see SCI-01).
+      errors over the topside and, with the uncertainty switch on, the SCI-18 coverage and its tails; with
+      the peak switch on, the NmF2 and hmF2 errors and the coverage gap (SCI-01, WP6 Phase 2).  The
+      fraction within 1 sigma is SCI-18's.  The Rev H status line of SW-01, which still lists NmF2 and
+      hmF2 as not yet implemented, is not edited here.
   SW-02:
     category: software
     reason: >-
