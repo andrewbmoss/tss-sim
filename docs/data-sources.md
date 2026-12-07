@@ -139,6 +139,59 @@ neither exists in a pulse system with a switched receiver.  V4 therefore
 validates the ionospheric and retrieval half of the chain and cannot touch the
 FMCW half.  See `docs/verification.md`.
 
+## NASA SPDF ISIS-2 TOPIST scaled profiles and OS2 ionograms
+
+Registered as **`spdf_topist`**.  Modules `src/tss/data/spdf_topist.py` (the TOPIST text files) and
+`src/tss/data/isis_os2.py` (the ionograms).  Added for the scaled-F2 test (WP6, 2026-12-07; study
+`wp6_scaled_f2`, `docs/error-budget.md`).
+
+**What it provides.**  The SPDF holds, under `topside_sounder/` for ISIS-2, the GSFC digitisation of the ionograms
+(R. F. Benson and colleagues; `.os2bin`) and, for part of them, a **TOPIST** file per ionogram (the TOPIST group,
+B. W. Reinisch and colleagues, University of Massachusetts Lowell): the scaled O and X traces, the fitted true-height
+profile with its foF2 and hmF2, a quality figure and a conclusion code.  These are the only scaled F2 parameters of
+the archive that this project has found.  The ISIS-1 archive has TOPIST folders as well; **only ISIS-2 was used.**
+TOPIST's hmF2 and foF2 are the peak and the cusp of a fitted function, not measurements: **TOPIST is a cusp fit too**,
+and the extrapolation to foF2 is its own where the trace stops short of it.
+
+**Where.**  `https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/`, under `topist_ne_profile_ascii/<station>/isis2/<year>/<month>/`
+for the profiles and `ionogram_os2bin/<station>/isis2/<year>/` for the ionograms (the URL constants are in
+`spdf_topist.py`); the readout stations are Ottawa (`OTT_45N_284E`), Resolute Bay (`RES_75N_265E`) and Quito
+(`QUI_01S_281E`), and the station of a file is where the tape was recorded, not where the satellite was.
+
+**Licence and citation.**  Public domain as a United States Government work, with acknowledgement requested.  Cite
+NASA SPDF, the TOPIST group (B. W. Reinisch, University of Massachusetts Lowell) and the GSFC digitisation of the
+ISIS ionograms (R. F. Benson).  The strings are on the `Source` record.
+
+**What was downloaded (2026-12-06 and 2026-12-07; 7.67 MB in 213 files, totals from the sidecars).**
+
+| What | Files | MB |
+|---|---|---|
+| TOPIST files, 40 for each of four station-years (OTT 1976, OTT 1979, RES 1975, QUI 1978), taken evenly down the name-sorted listing | 160 | 1.33 |
+| OS2 ionograms of the first selected pass of each class | 8 | 1.79 |
+| ISIS-2 month and year listings of those four cells | 41 | 0.95 |
+| ISIS-1 listing of OTT (fetched before its size was known: a miss; not used) | 1 | 3.02 |
+| ISIS-2 OTT 1976 year listing of the ionograms | 1 | 0.55 |
+| Archive readme and inventory | 2 | 0.03 |
+
+One further request returned 404 (an OS2 file whose station is lower case in the name; `os2_names` now tries both).
+The OS2 ionograms of the other 38 selected passes (about 10 MB) were not fetched, because Stage B stopped.
+
+**Cache.**  `data/external/spdf_topist/` (git-ignored; the sidecars `*.meta.json`, with the URL, retrieval date and
+SHA-256 of every file, are committed so the tree stays clean for a `--strict` run).  `scripts/fetch_topist_sample.py`
+makes the sample: `tss.data.cache.download`, serial, at least 2 s apart, no retry on a 4xx, a generic User-Agent.
+
+**Checked in versus downloaded.**  Checked in: `tests/fixtures/topist/`, one TOPIST file in the real format with its
+README, enough to test the parser offline.  The tests of the OS2 reader against the ionograms run only where the
+cache holds them.
+
+**Consumed by.**  WP6 (`wp6_scaled_f2`), for SCI-01, SCI-05 and SCI-07.
+
+**Known limitations.**  TOPIST's profile is a fit to its scaled trace, and the files carry TOPIST's own quality
+and conclusion code; those are the only selection inputs, so the sample is the part of the archive TOPIST could
+invert.  The readme's formula for the profile has a misprint (the form used is `R = Rm + sqrt(g) sum A_i T_i(2g-1)`,
+checked against the files).  The OS2 layout is a reading of the files, checked against the TOPIST file made from each
+one, not a specification; the amplitude is an 8-bit count of an unknown film transfer curve.
+
 ## wspr.live
 
 Registered as **`wspr_live`**.  Module `src/tss/data/wspr.py`.

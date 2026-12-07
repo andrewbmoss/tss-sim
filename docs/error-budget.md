@@ -514,3 +514,147 @@ the ground foF2 changes the medians by 1 km.
 `nmf2_error_fractional` and `hmf2_error_m` (signed, estimate less truth), with `nmf2_zscore`,
 `hmf2_zscore`, `peak_gap_scale_heights`, `peak_scale_height_error_fractional` and
 `peak_estimate_delivered`.  The first three are in `CARRY_IN_ERRORS`: carried and not scored.
+
+
+## The scaled-F2 test on ISIS-2 (WP6, 2026-12-07)
+
+Phase 2's ISIS-1 numbers (`wp6_peak_isis1`) are against IRI's peak because that archive has no scaled F2.  ISIS-2
+does: TOPIST (B. W. Reinisch and colleagues, University of Massachusetts Lowell) scaled the ISIS-2 ionograms of the
+GSFC digitisation (R. F. Benson), fitted a profile to the O trace and wrote a file per ionogram with its foF2 and
+hmF2.  The study `wp6_scaled_f2` puts the Phase 2 estimator against those (strict run
+`data/reference/wp6_scaled_f2`, tree at commit f46049f, 77 s).  Data: `docs/data-sources.md`.  **Read the numbers as
+differences between two inversions of one trace, not as errors against truth.**  TOPIST is a cusp fit too: its hmF2
+is the peak of a function it fitted to the scaled trace, and its foF2 is read from the cusp, or extrapolated where
+the trace stops short of it.  Ours is also a fit through the lowest retrieved points.  When the two agree that is
+not proof, and when they disagree one of them or both are wrong; the test cannot say which.
+
+### The passes
+
+160 TOPIST files, 40 for each of four station-years (Ottawa 1976 and 1979, Resolute Bay 1975, Quito 1978), taken
+evenly down the name-sorted listing before any file was read.  The readout station in a file name is where the tape
+was recorded, not where the satellite was; classes come from each file's own latitude and solar zenith angle
+(latitude under 25 degrees low, under 60 mid, else high; zenith under 90 day, up to 100 twilight, else night).
+Selection looks only at the TOPIST file and never at our code's result: conclusion code 0, quality 2 or 3, a scaled
+foF2 and hmF2, and at least 10 O points.  **46 pass** (quality 2: 27; quality 3: 19); 104 fall to TOPIST's own error
+or warning codes, 6 to too few O points, 4 to quality 0 or 1.  By class: low/day 10, low/night 8, low/twilight 1,
+mid/day 16, mid/night 2, mid/twilight 3, high/day 4, high/twilight 2.  The list, with the SHA-256 of each file, is
+`wp6_scaled_f2_selection.csv`.
+
+### Stage A: TOPIST's own O trace through our inversion and peak step
+
+TOPIST's scaled O trace is the trace; the field is the dipole TOPIST used (its gyro-frequency and dip); the start is
+its plasma frequency at the satellite; the per-sample range sigma is `sqrt((15 km)^2/12 + spread^2)` (the ISIS-2
+range cell and TOPIST's reported spread: an assumption of this study, not a calibration); the uncertainty switch is
+on, with no bias terms.  Four variants of the same passes: `as_scaled` (TOPIST's foF2 in the place of the cusp's),
+`free_fo` (no foF2), `consistent_trace` (the samples TOPIST's own function does not reproduce taken out) and
+`roundtrip` (the trace TOPIST's own profile implies, so TOPIST's profile is the exact truth of the case).
+
+`as_scaled`, ours less TOPIST's, median [Q1, Q3].  Reach is the top of the trace over TOPIST's foF2.  The profile
+column is our height less TOPIST's at the same plasma frequency (positive: ours is higher, nearer the satellite),
+median over passes of each pass's median.
+
+| Group | Passes | hmF2 (km) | hmF2 sigma, median (km) | hmF2 within 1 (2) sigma | NmF2 (%) | profile (km) |
+|---|---|---|---|---|---|---|
+| all | 46 | -8.7 [-109.2, +64.7] | 331 | 0.76 (0.85) | -29.2 [-67.5, 0.0] | +24.1 |
+| day | 30 | -20.0 | 164 | 0.67 (0.80) | -20.3 | +26.7 |
+| night | 10 | +44.1 | 554 | 1.00 (1.00) | -61.5 | +16.8 |
+| twilight | 6 | +2.4 | 852 | 0.83 (0.83) | -76.2 | +43.6 |
+| low latitude | 19 | +15.4 | 412 | 0.95 (0.95) | -54.9 | +9.0 |
+| mid latitude | 21 | -31.9 | 145 | 0.62 (0.81) | -4.7 | +40.9 |
+| high latitude | 6 | -24.3 | 135 | 0.67 (0.67) | -1.9 | +59.0 |
+| quality 3 | 19 | -21.7 | 376 | 0.84 (0.95) | -49.7 | +10.4 |
+| quality 2 | 27 | +27.3 | 315 | 0.70 (0.78) | -22.9 | +53.6 |
+| reach 0.9 or more | 6 | +66.2 [+57.7, +109.6] | 21 | **0.00 (0.00)** | 0.0 | +100.2 |
+| reach 0.6 to 0.9 | 7 | -26.0 [-91.8, +23.0] | 98 | 0.71 (0.86) | 0.0 | +60.4 |
+| reach under 0.6 | 33 | -21.7 [-126.7, +34.1] | 450 | 0.91 (1.00) | -60.4 [-75.4, -24.2] | +11.8 |
+
+* **The sigma is wide where it is right and narrow where it is wrong.**  Over all 46 the median sigma is 331 km and
+  three quarters of the hmF2 differences fall inside it, which says little.  Where the trace reaches the cusp (6
+  passes) the sigma is 21 km, ours is 66 km higher than TOPIST's, and none is within 2 sigma.  That is the case the
+  estimator was built for, and the one in which it fails.
+* **The profile is higher than TOPIST's, and the cause is ours, not TOPIST's trace.**  The `roundtrip` variant
+  has the offsets without any scaled trace: with TOPIST's own profile as the exact truth, the median profile offset
+  is +29.9 km, and in the 6 passes whose trace reaches the cusp hmF2 is +73.0 km [+33.3, +92.9] with a sigma of 22
+  km, none within 2 sigma, and the profile offset +92.6 km.  So the lamination model's linear first step, from the
+  plasma frequency at the satellite to the first detected frequency, is what is wrong, and it is wrong more the
+  farther the first O sample is above f_N at the satellite.  The median profile offset (`as_scaled`) is 11.6 km when
+  the first sample is under 1.2 f_N (11 passes), 17.2 km from 1.2 to 1.6 (25 passes) and **85.6 km at 1.6 and over
+  (10 passes)**, where hmF2 coverage is 0.40 within 1 sigma (0.60 within 2) and the profile points within 1 sigma are
+  0.00.  The sigma carries the half-step uncertainty of the starting frequency and nothing for this.  A subdivided
+  or exponential first step, or a first-step sigma that grows with the frequency jump, would be the remedy; neither
+  is made here, because it changes the L4 model and is Andrew's decision.
+* **`consistent_trace`** (the samples TOPIST's own function does not reproduce taken out; 45 of 46 passes are estimated, one
+  being left with too little) leaves the picture unchanged: hmF2 median -2.4 km, profile +25.3 km, reach 0.9 or more +74.7 km with
+  0.17 coverage.  The few samples TOPIST's function does not follow are not the cause.
+* **NmF2.**  With TOPIST's foF2 as the prior, the NmF2 difference is 0 in the 13 passes whose trace reaches 0.6
+  foF2 or more.  In the 33 whose trace stops under 0.6 foF2 it is -60.4 % [-75.4, -24.2] in spite of the prior: 31 of
+  the 33 fits sit at a bound and 28 are flagged `poor_fit`, so the prior does not hold the peak where the profile
+  stops far under it.  TOPIST's foF2 is an extrapolation in those passes as well, which makes this two
+  extrapolations disagreeing.  The NmF2 agreement in the other 13 is the prior agreeing with itself.  Without the
+  prior (`free_fo`) the NmF2 difference is -37.1 % [-73.5, +8.5], the median hmF2 sigma is 3400 km and the hmF2
+  difference is -73.4 km [-135.5, +32.5]: the trace alone says nothing about the peak.
+* By light and by station (a readout site, not a location) the differences are as the table: at night ours is
+  higher (+44 km, 10 passes) and by day lower (-20 km, 30 passes), with the sigma at night (554 km) covering it;
+  Ottawa -31.9 km, Quito +15.4 km, Resolute Bay +26.9 km.  Low latitude has the smallest profile offset (+9.0 km)
+  and the widest sigma; mid and high latitude the largest offsets (+41 and +59 km) and the narrowest sigma.
+
+### Stage B: the tracker on the ionogram (not workable as built)
+
+An OS2 reader (`tss.data.isis_os2`, checked against the TOPIST file made from each ionogram) and an adapter
+(`tss.l3_signal.isis_tracking`) let the WP4 tracker run on the ionogram image: each scan line is a column with its
+own noise scale (the film transfer curve is unknown, so 5.57 dB is assumed for the lower-half spread), the cells hot
+in every column removed, a detector report at 10 dB, the dispersion and rate-search corrections off (they model a
+swept echo), the metre-scale settings set to the 15 km cell, and the **ground-echo branch off**, because on these
+ionograms it takes a timing stripe at about 1665 km for the ground echo and caps the O trace near 1.45 MHz.  Run on
+the first selected pass of each of the eight classes (a rule that does not look at results), it finds some of
+TOPIST's O trace and not enough to invert:
+
+| Pass | Class | TOPIST O samples | tracked O (X) | O within one cell | O or X within one cell | f_N tracker / TOPIST (MHz) | cusp foF2 tracker / TOPIST (MHz) |
+|---|---|---|---|---|---|---|---|
+| 1975262T073847 | low/night | 79 | 185 (26) | 0.11 | 0.16 | 0.50 / 1.38 | 10.1 / 5.2 |
+| 1975262T174015 | high/twilight | 63 | 74 (151) | 0.00 | 0.05 | 0.50 / 1.16 | 2.3 / 3.5 |
+| 1975263T182406 | high/day | 59 | 182 (34) | 0.27 | 0.27 | 0.51 / 1.34 | 8.8 / 4.2 |
+| 1976081T205850 | mid/day | 159 | 456 (72) | 0.18 | 0.18 | 0.50 / 0.78 | 25.5 / 4.9 |
+| 1976270T015342 | mid/night | 30 | 203 (31) | 0.37 | 0.37 | 0.51 / 1.07 | 7.7 / 3.8 |
+| 1978032T141048 | low/day | 126 | 593 (10) | 0.23 | 0.23 | 0.52 / 1.13 | 25.6 / 10.2 |
+| 1978215T230816 | low/twilight | 28 | 507 (30) | 0.00 | 0.00 | 0.50 / 1.10 | 20.5 / 7.5 |
+| 1979018T232556 | mid/twilight | 25 | 626 (59) | 0.00 | 0.00 | 0.50 / 1.48 | 20.6 / 8.8 |
+
+What blocked it, and what each item would need:
+
+1. **The start.**  The tracker's f_N is the lowest column it was given (0.5 MHz) in every pass, whether found by the
+   resonance rule or the trace floor: the resonance and near-range ringing at 0.5 to 1.5 MHz look like a trace that
+   starts there.  A start rule that knows the resonance region (f_z, f_H, f_N, f_x, 2 f_H) rings and is not a trace
+   is needed.
+2. **The ground-echo branch.**  It needs a ground echo.  These ionograms carry none the tracker's rule can use and
+   a timing stripe looks like one.  With it off, nothing stops the O trace at foF2 and it runs on into noise (cusp
+   foF2 from 2.3 to 25.6 MHz against TOPIST's 3.5 to 10.2).  A stop-at-loss that works on this image, or a cusp
+   model that can refuse, is needed.
+3. **The O and X labelling assumes both modes are seen and that X is nearer.**  On a synthetic ionogram with one
+   clean O trace and no X (`tests/unit/test_isis_tracking.py`) the tracker follows the trace, but labels its later
+   part X (after about 2 MHz) because the self-consistency labelling gives the second trace to X.  On the real pass
+   `1976081T205850` our forward model, fed TOPIST's O inversion, reproduces the X trace TOPIST scaled above about 2.4
+   MHz, and there the X trace lies **farther** than O, against the tracker's ordering rule (X nearer).  An ordering
+   rule that follows the forward model is needed.
+4. **The amplitude scale.**  The 8-bit counts are scaled per column to the noise model the tracker assumes; that
+   decides what 10 dB means, and the real transfer curve is not known.
+
+No inversion or peak estimate is made from a tracked trace: with 0 to 37 % of TOPIST's O samples within a cell and a
+cusp foF2 several times too high, it would not mean anything, and the Stage A numbers above already separate the
+inversion from the tracking.  Beyond the four items, completing Stage B would need the OS2 ionograms of the other 38
+passes (about 10 MB more; 8 of the 46 were fetched).
+
+### Limits of this test
+
+* TOPIST is a cusp fit too, and so is ours: agreement is not truth, and disagreement is not an error of ours.
+* 46 passes from four station-years of 1975 to 1979 (one satellite); 33 of them have a trace that stops under 0.6 of
+  TOPIST's foF2, where its scaled peak is itself an extrapolation.
+* The per-sample range sigma is assumed, not calibrated, and the bias terms of the budget are not applied (there is
+  no tracker to bias).  The coverage figures are conditional on both.
+* The readout-station groups are tape sites and say nothing about where the satellite was.
+
+### Technical Volume
+
+No Technical Volume number changes.  New numbers a section could carry, from `data/reference/wp6_scaled_f2`: the
+selection (46 of 160); the Stage A table; the first-step finding (profile offset by the ratio of the first O sample
+to f_N, with the `roundtrip` check); and the Stage B outcome.
