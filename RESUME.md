@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-06 (WP6 Phase 2, last section); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1239,3 +1239,33 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   `requirements.yaml` cites the amended verification; `docs/error-budget.md`, `docs/verification.md` and
   `docs/requirements-traceability.md` (new "Amendments made in place") say the same.  No threshold, goal or
   sense changes, so no result is rescored.
+
+## WP6 Phase 2: coverage to the peak, NmF2 and hmF2 (2026-12-06, in progress)
+
+* Andrew, 6 December 2026 (decisions D3 = B, relayed by the project session).  Branch `claude/wp6-p2-peak`.  The
+  completion is in L4 (`src/tss/l4_retrieval/peak.py`); the tracker, the M2 numbers and every `trk_*` reference are
+  untouched.  Full write-up: `docs/error-budget.md`, last section.
+* Built: `complete_to_peak(profile, ionogram, *, model="chapman", fo_source="cusp")` and `attach_peak`;
+  `PeakEstimate` (NmF2, hmF2, topside scale height Hp, each with a sigma).  Alpha-Chapman with a free scale height,
+  the parabolic layer fitted as well and the difference added to the sigma, foF2 from the tracker's cusp fit as a
+  Gaussian prior (ground echo as cross-check and fallback; disagreement over 5 % flagged), the gap reported in km
+  and scale heights and never withheld.  `Pipeline(peak=...)`, off by default and absent from the manifest when
+  off.  L5: `coverage_gap_m`, `nmf2_error_fractional`, `hmf2_error_m` (carried in the errors, not scored), SCI-01
+  scored as a bool capability (`peak_estimate_delivered`) and listed under WP6, SCI-07 gains WP6.  The completed
+  segment is masked (`flags["model_derived"]`) and removed by `measured_part` before any span score.  Study
+  `wp6_peak` (`wp6_campaign` collects the peak columns when `peak` is set; default behaviour unchanged).
+* Tests: `test_peak.py` (exact alpha-Chapman profile and the exact field-free Chapman trace through the
+  lamination code recover NmF2 to 1e-3 and hmF2 to 0.1 km), `test_l5_peak_metrics.py`, `test_wp6_peak.py`,
+  `test_peak_pipeline.py`.
+* Reduced case (12 runs, six Chapman profiles, seeds 1 and 2, clutter on; exploratory, not strict, not citable):
+  hmF2 median 3.7 km, NmF2 0.8 %.  Two findings: the equatorial-evening profile fails with clutter on (hmF2 -97
+  and -156 km, NmF2 +17 and +27 %; the spread-F clutter puts the trace's top above foF2); and the parabolic
+  model's spread dominates the sigma (hmF2 sigma 8 to 17 km by day, 109 to 192 km by night, errors 3 to 9 km).
+* Not done, waiting on Andrew: the 30-run Chapman campaign (strict, a new folder), the ISIS-1 400-record sample
+  (seed 20261105, his explicit yes), the cusp quality floor (set from that data and reported), the choice of
+  `spread_weight`.  ISIS-1 peak truth is IRI's (the archive carries nothing else); every ISIS-1 table says so.
+* For Andrew: the SW-01 status line in Rev H still lists NmF2 and hmF2 as not implemented; changing it needs a Rev
+  H edit, so it is not changed (the YAML's SW-01 reason says so).  No threshold added; SCI-05's 15 % and SCI-07's
+  20 km are Phase 2 exit targets only.  Technical Volume (section 5.2.2 note, section 7.2 "To the peak") not yet
+  written.
+* Next: approval of the runs; the strict run; the TV on a Dissertation branch; WP6 P3 (the field term).

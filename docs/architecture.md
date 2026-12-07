@@ -232,6 +232,7 @@ and a result that does not say which is not usable.
 | --- | --- | --- | --- |
 | `lamination` | `src/tss/l4_retrieval/lamination.py` | Laminar inversion, plasma frequency linear in height per lamina; field-free and magnetoionic (Budden 12.13), the latter scored. | Delivered (WP4, M2) |
 | `error_budget` | `src/tss/l4_retrieval/error_budget.py` | Propagates the range and starting-value errors into `alt_cov_m2`, `alt_sigma_m` and `ne_sigma` (first order, dense; the sounding frequencies are exact), behind `uncertainty.enabled` (off by default); with the calibrated range sigma (`range_sigma.py`, lag-1 band), the starting value by quadrature, and the bias budget and `flags['alt_sigma_total_m']` (`bias_table.py`); `docs/error-budget.md`. | Delivered (WP6 Phases 1a and 1b); the field term is WP6 P3 |
+| `peak` | `src/tss/l4_retrieval/peak.py` | Completes the profile to the F2 peak: alpha-Chapman layer with a free topside scale height fitted to the lowest retrieved points, foF2 from the tracker's cusp fit (ground echo as cross-check) as a prior, the parabolic layer's spread added to the sigma; returns a `PeakEstimate` (NmF2, hmF2, Hp, each with a sigma) in `flags['peak']` and, on request, model-derived points masked in `flags['model_derived']` (excluded from the span scores).  Behind `Pipeline(peak=...)`, off by default; `docs/error-budget.md`. | WP6 Phase 2 (in progress) |
 
 L4 is gated by L3.  Until WP4 delivers an ionogram, there is nothing to invert
 and an L4 tier would be tested only against synthetic ionograms, which tests the
