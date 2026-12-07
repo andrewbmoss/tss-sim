@@ -874,6 +874,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_coverage,
     wp6_f0,
     wp6_f0_threshold,
+    wp6_field_error,
     wp6_first_lamina,
     wp6_first_lamina_budget,
     wp6_mc,
