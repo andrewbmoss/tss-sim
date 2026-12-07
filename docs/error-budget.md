@@ -225,6 +225,8 @@ ISIS-1 residuals within one sigma, fitted on ISIS-1 60 % (a normal gives 68 %).
 `bias_budget_m` (`l4_retrieval/error_budget.py`) gives seven signed terms, each a
 height shift of every point: `leading_edge`, `dispersion_smear`, `mislabelling`,
 `trace_quality`, `lamina_law` (unsigned), `starting_value`, `uncorrected_doppler`.
+An eighth, `first_lamina`, was added on 2026-12-07 and is zero unless its switch is on
+(last section).
 `BIAS_COMMON_MODE` lists the three WP6 expects to cancel between two passes.  With
 `bias=True`, `with_uncertainty` writes `flags["bias_budget_m"]`, the per-level terms
 and `flags["alt_sigma_total_m"]` (random and bias terms in quadrature; a convenience
@@ -765,3 +767,126 @@ own profile must differ from an exponential or something else adds to it.  The f
 
 No Technical Volume number changes.  New numbers a section could carry: the share of runs at 1.2, 1.6 and 2.0 (table (a)), the failure rates by band, the synthetic bias against
 f1 / f0, and the ratio-1 floor of the completion's hmF2 (+0.8 to +3.9 km).
+
+## WP6 first-lamina plan, step 2: the bias term and the flag (Option B, 2026-12-07)
+
+Andrew chose Option B on 7 December 2026: a term in the bias budget and a flag for a wide first lamina, with no
+change to the estimate.  Code: `tss.l4_retrieval.first_lamina`, `error_budget.bias_budget_m` and `with_uncertainty`.
+Table: `config/uncertainty/first_lamina.yaml`, written by `scripts/make_first_lamina_table.py` from the pinned
+step-1 sweep (`data/reference/wp6_first_lamina`, e7c0ddb).  Measurement: study `wp6_first_lamina_budget`, strict run
+`data/reference/wp6_first_lamina_budget` (5a956fa, a few seconds, no chain rerun).
+
+### The term
+
+The term is the height error of the step-1 sweep at the first retrieved level, retrieved less true, against f1 / f0.
+The sweep used exact exponential topsides, the L1 analytic tier with the magnetoionic group index, no noise and the
+true f0, on the grid of 0.6 % steps.  The value at a ratio of 1 is taken off, so that the lamina-law term (964 m,
+measured near a ratio of 1) is not counted twice.  The term is zero at f1 / f0 of 1.1 or less.  It rises linearly
+from zero there to the first tabulated ratio (about 1.2), is interpolated linearly between the tabulated ratios and
+is extrapolated linearly above 3.0 (the flag says so).  It is positive: the levels under a wide first lamina are too
+high.  The term is laid on every retrieved level below the spacecraft point, and the spacecraft point stays exact.
+
+| f1 / f0 | 500 km shape, first level (the term) | 500 km, median over levels | 150 km, first level | 150 km, median over levels | Field-free closed form, 500 km |
+|---|---|---|---|---|---|
+| 1.1 or less | 0 | 0 | 0 | 0 | 1.5 km (at 1.1) |
+| 1.2 | +7.3 km | +2.3 km | +2.1 km | +0.4 km | +5.2 km |
+| 1.6 | +40.8 km | +19.1 km | +13.2 km | +3.2 km | +31.7 km |
+| 2.0 | +77.9 km | +45.4 km | +24.8 km | +7.3 km | +64.3 km |
+| 3.0 | +161 km | +134 km | +50.9 km | +20.5 km | +144 km |
+
+**The shape.**  The instrument does not see the profile between f0 and f1, so the term needs an assumed shape.  The
+first-level error divided by the scale height H is nearly one curve of the ratio.  It is 0.167, 0.161 and 0.157 at a
+ratio of 2 for H = 150, 200 and 500 km, and 0.340, 0.331 and 0.324 at 3.  For a field-free exponential this is exact:
+one linear lamina from f0 to f1 = r f0 is too thin by 2H [ln r - (r - 1) arccosh(r) / (r arccos(1/r))]
+(`tests/unit/test_first_lamina.py` checks the closed form against `lamina_thicknesses_m`).  The magnetoionic values
+are 1.1 to 1.4 times the field-free ones.  The error therefore scales with H, and the choice of shape is a choice of
+scale height.  The term uses the 500 km curve, the upper of the two measured shapes, and the flag carries both.  It
+is an upper value for a topside with H of 500 km or less.  It is not an upper value for the TOPIST profiles of ISIS-2,
+whose equivalent H between f0 and the first sample is 520 to 690 km (step 1, table (c)).  A lower H was not chosen,
+because a bias that is too small leaves the sigma too small where the flag matters most.
+
+**The levels.**  The sweep records only the first-level error, the deepest level's and the median over the levels.
+The default rule (`first_level`) puts the first-level error at every level.  In every exponential case at a ratio of
+1.2 or more the first level carries the largest error of the three, so the rule bounds each level from above for
+that shape.  The other rule (`profile_median`) puts the median over the levels at every level.  It is right on
+average over the profile and low near its top.  The rule and the shape are table settings (`level_rule`, `shape`,
+rewritten by the script with `--level-rule` and `--shape`).
+
+**The limit.**  The term does not correct the profile.  It says how far the levels may be too high, so it enters the
+total sigma and the signed predicted bias, and no retrieved height moves.  The shape is an assumption made from one
+equation (plan section 5).  The term is a bound for a smooth exponential of that scale height, and not a calibration
+for a real topside.
+
+### The flag
+
+`with_uncertainty` always writes `flags["first_lamina"]`, whether or not the term is in the budget:
+
+* `f0_hz` (the starting value used), `f1_hz` (the lowest plasma frequency of the levels below the spacecraft point)
+  and `ratio`;
+* `wide`, true at f1 / f0 of 1.2 or more;
+* `term_m` (the table's shape and rule), `term_first_level_m` and `term_profile_median_m` for both shapes, and
+  `extrapolated`;
+* `in_budget` (whether the switch put the term in `bias_budget_m` and `alt_sigma_total_m`) and `corrects_profile`
+  (always false).
+
+The flag is written by the uncertainty step, so a run without `uncertainty.enabled` carries none.  No tracker quality
+bit was added, and L3 is untouched.
+
+### The switch, and what it would change
+
+`first_lamina` is the last of `BIAS_TERMS`.  It is filled only with `with_uncertainty(..., bias=True, first_lamina=True)`,
+which is the campaign key `uncertainty.first_lamina: true`.  With the switch off the term is zero at every level.
+Every sum over the terms is then the same number, bit for bit, as before, because the zero is added last.
+`wp6_coverage` reads level files written before the term as zero.
+
+The coverage of the pinned `trk_both_coverage` runs was recomputed from their stored levels, with the base treatment of
+the starting value (`quad_half_step`, as in `tab:wp6cover`).  With the term off, the study gives the pinned numbers to
+the last digit.  With the term on (500 km shape, first-level rule):
+
+| Set, clutter | Within 1, off / on | Within 2, off / on | Beyond 3, off / on | Debiased, off / on | Predicted bias, off / on |
+|---|---|---|---|---|---|
+| Chapman, off | 0.836 / 0.836 | 0.983 / 0.983 | 1.1 % / 1.1 % | 0.826 / 0.826 | 51 m / 51 m |
+| Chapman, on | 0.627 / 0.629 | 0.927 / 0.929 | 1.1 % / 1.1 % | 0.636 / 0.649 | 48 m / 101 m |
+| ISIS-1, off | 0.589 / 0.591 | 0.800 / 0.803 | 12.2 % / 11.9 % | 0.597 / 0.596 | 1.55 km / 2.10 km |
+| ISIS-1, on | 0.442 / 0.462 | 0.717 / 0.736 | 16.1 % / 14.4 % | 0.450 / 0.454 | 0.58 km / 1.75 km |
+
+With the 150 km shape the ISIS-1 clutter-on share within one sigma is 0.445, and with the profile-median rule it is
+0.447.  On the flagged ISIS-1 runs alone (f1 / f0 of 1.2 or more by the starting value used: 14 runs and 282 points
+with clutter on, 3 runs and 38 points with clutter off), the share within one sigma goes from 0.06 to 0.31 and from 0
+to 0.50.  Their mean error is 70 km and 158 km.  The predicted bias with the term is 39 km and 153 km, against 2.5 km and
+1.5 km without it.  The term covers part of the error of these runs, and the rest is the late start of step 1.
+
+* **Chapman.**  The term is zero on every clutter-off run (largest f1 / f0 1.076).  Five clutter-on runs lie between
+  1.100 and 1.103, where the ramp gives at most 0.2 km.  That moves the debiased share from 0.64 to 0.65 and the
+  predicted bias from 0.05 to 0.10 km.
+* **ISIS-1.**  The share within one sigma with clutter on moves from 0.44 to 0.46, within two from 0.72 to 0.74, beyond
+  three from 16 % to 14 %, and the predicted bias from 0.58 to 1.75 km (1.6 to 2.1 km with clutter off).  By scaling
+  quality, index 4 moves from 0.53 to 0.54 and indices 7 to 9 from 0.43 to 0.48 to 0.43 to 0.49.  By the plasma frequency
+  at the spacecraft, the bands below 4 MHz move from 0.46 to 0.54 to 0.47 to 0.54, and the band above 4 MHz stays at 0.68.
+* **Route two** (`tab:wp6routetwo`) differences the random sigma `alt_sigma_m`, which the term never enters.  Its sigma_z
+  does not change.  `tab:wp6calib` (the range residuals) and `tab:wp6mc` (the random part) do not contain the term.
+* **Phase 2.**  The peak fit (`tss.l4_retrieval.peak`) weights the points by `alt_sigma_total_m`.  With the switch on the
+  weights of the runs with a non-zero term would change.  This was not measured, because the switch is off.
+
+**The default is off**, because switching the term on changes cells of `tab:wp6cover` that the Technical Volume cites,
+and the coverage text beside it.  M2, Phase 1 and Phase 2 numbers do not move with the switch off.  The smoke campaign
+on master (c30149b) and on this branch gives identical results and ionograms.  With the uncertainty switch on, the only
+difference is the new zero term and the flag.  With `uncertainty.first_lamina` on as well, the only difference is
+`in_budget`, because the smoke case's f1 / f0 is under 1.1.
+
+### A correction to step 1: the flag sees the starting value used
+
+Step 1 measured f1 / f0 with the true f0, and noted that the value with the starting value used differs by 0.01 at
+the median.  In the tail it differs much more.  Of the 23 ISIS-1 clutter-on runs at 1.2 or more by the true f0, 14 are
+at 1.2 or more by the starting value used, and with clutter off 3 of 15 are.  In the runs the flag misses, the
+tracker's starting value is a median 1.6 times the true plasma frequency at the spacecraft, and f1 over it is 1.03 to
+1.05.  The start was taken from the same late trace, so the first lamina looks narrow.  The flag cannot see a late
+start whose starting value followed the trace, and only the follow-on tracker work can fix that (`docs/tracker.md`).
+Conversely, 108 clutter-on runs are above 1.1 by the starting value used, against 97 by the true f0, and those runs
+get a small term.
+
+### Technical Volume
+
+No Technical Volume number changes.  If the switch is ever turned on, the cells listed above move (`tab:wp6cover`, its
+text and `fig:wp6cover`).  Candidate additions, not yet made: a sentence in the bias-budget paragraph of section 7.2 that
+names the first-lamina term and its default, and a short table of the term against f1 / f0 (the first table above).

@@ -1366,3 +1366,28 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   need (about 10 MB, ask first), the OS2 reader and adapter that exist, and the effect (a real-data check of the tracker and
   of the cusp samples).  The ISIS-1 TOPIST folders exist and were not used.
 * No code or number changed.
+
+## WP6 first-lamina plan, step 2: Option B, the bias term and the flag (2026-12-07, done; decision open)
+
+* Andrew, 7 December 2026 ("Schedule B", then "execute it now", relayed by the project session).  Branch
+  `claude/wp6-first-lamina-b`.  Plan: `..\Dissertation\Plans\WP6_first_lamina_plan.md` (step 2 marked done on
+  `claude/wp6-first-lamina-step2`).  Write-up: `docs/error-budget.md`, last section.
+* Built: `tss.l4_retrieval.first_lamina` (the table, the term, the flag); `config/uncertainty/first_lamina.yaml`, written by
+  `scripts/make_first_lamina_table.py` from the pinned step-1 sweep (e7c0ddb); `first_lamina` appended to `BIAS_TERMS`,
+  filled only with `uncertainty.first_lamina: true` (off by default); `flags["first_lamina"]` always written by
+  `with_uncertainty`; study `wp6_first_lamina_budget`, strict at 5a956fa in `data/reference/wp6_first_lamina_budget` (seconds,
+  no chain rerun).  Tests: `test_first_lamina.py` (15), `test_wp6_first_lamina_budget.py` (3, one marked slow).
+* The term: the step-1 first-level error of an exponential topside less its ratio-1 value, the 500 km curve (the upper of
+  the two measured shapes): +7.3 / +41 / +78 / +161 km at f1 / f0 of 1.2 / 1.6 / 2.0 / 3.0, zero at 1.1 or less, a ramp
+  between, extrapolated above 3.0.  The first-level error over the scale height is nearly one curve (a field-free closed form
+  makes it exact), so the shape is a scale height; 500 km is not an upper value for the TOPIST profiles (520 to 690 km).
+* With the switch off nothing moves, bit for bit (tests; the smoke campaign against master; the coverage recomputed from
+  `trk_both_coverage` equals the pinned run).  On, it would move `tab:wp6cover`: ISIS-1 clutter on 0.44 to 0.46 within
+  1 sigma, 0.72 to 0.74 within 2, beyond 3 16 % to 14 %, predicted bias 0.58 to 1.75 km (1.6 to 2.1 km clutter off); Chapman
+  clutter on debiased 0.64 to 0.65 and predicted bias 0.05 to 0.10 km (five runs between 1.100 and 1.103).  Route two, the
+  calibration and the Monte Carlo use no bias term and do not move.  Hence off by default.
+* Found: the flag can only use the starting value used, and in the tail that differs from the true f0.  It marks 14 of the
+  23 ISIS-1 clutter-on runs at 1.2 or more by the true f0 (3 of 15 clutter off).  In the runs it misses, the tracker's start
+  is about 1.6 times the true f_N, so the start followed the late trace.  Step 1's "differs by 0.01" holds at the median only.
+* For Andrew: whether to switch the term on (and re-run `wp6_coverage` and the Phase 2 weights with it); whether the
+  late-start loss joins the follow-on tracker task.  TV numbers moved: none; candidate TV additions listed in the section.
