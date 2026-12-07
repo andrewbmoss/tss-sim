@@ -28,6 +28,10 @@ Module            Status    Note
                             is computed by ``with_uncertainty``, composed
                             after a tier behind a switch that is off by
                             default; the bias table is Phase 1b.
+``peak``          partial   WP6 Phase 2: completes the profile to the F2
+                            peak (NmF2, hmF2, topside scale height, each with
+                            a sigma) with an alpha-Chapman layer; behind
+                            ``Pipeline(peak=...)``, off by default.
 ``depletion``     stub      Non-monotonic crossings, WP10, goal level.
 ================  ========  ==================================================
 
@@ -45,6 +49,7 @@ from tss.l4_retrieval import (  # noqa: F401
     depletion,
     error_budget,
     lamination,
+    peak,
 )
 from tss.l4_retrieval.base import (  # noqa: F401
     STARTING_VALUE_SOURCES,
@@ -66,6 +71,7 @@ from tss.l4_retrieval.lamination import (  # noqa: F401
     virtual_range_from_laminae_m,
     virtual_range_from_laminae_magnetoionic_m,
 )
+from tss.l4_retrieval.peak import PeakEstimate, attach_peak, complete_to_peak  # noqa: F401
 
 __all__ = [
     # tiers
