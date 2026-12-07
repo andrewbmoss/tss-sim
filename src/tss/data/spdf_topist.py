@@ -54,6 +54,7 @@ __all__ = [
     "fetch_ionogram",
     "fetch_topist",
     "os2_name",
+    "os2_names",
     "parse_topist",
     "fetch_sample",
     "read_topist",
@@ -84,6 +85,13 @@ def os2_name(topist_name: str) -> str:
     """The standard-resolution ionogram that a TOPIST file was made from."""
     time, stn = stem(topist_name).split("_")
     return f"{time}_{stn.upper()}_isis2_tops_avg.os2bin"
+
+
+def os2_names(topist_name: str) -> tuple[str, str]:
+    """The ionogram's name with the station in capitals (most of the archive) and in lower case (a few files)."""
+    up = os2_name(topist_name)
+    time, stn = stem(topist_name).split("_")
+    return up, f"{time}_{stn.lower()}_isis2_tops_avg.os2bin"
 
 
 @dataclass(frozen=True)

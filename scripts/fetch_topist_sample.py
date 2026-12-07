@@ -30,6 +30,7 @@ import numpy as np
 
 from tss.data import cache
 from tss.data import spdf_topist as tp
+from tss.data.base import FetchError
 
 CELLS = (("OTT_45N_284E", 1976), ("OTT_45N_284E", 1979), ("RES_75N_265E", 1975), ("QUI_01S_281E", 1978))
 PER_CELL = 40
@@ -72,15 +73,21 @@ def os2(names: list[str], max_mb: float) -> None:
     total = 0.0
     for n in names:
         stn, y, _m, name = cand[n]
-        ion = tp.os2_name(name)
-        dest = _dir() / "os2" / ion
-        if dest.exists():
-            total += dest.stat().st_size / 1e6
+        have = [p for p in (_dir() / "os2" / v for v in tp.os2_names(name)) if p.exists()]
+        if have:
+            total += have[0].stat().st_size / 1e6
             continue
         if total > max_mb:
             print(f"stopping: {total:.1f} MB fetched, over the {max_mb} MB cap")
             return
-        total += tp.fetch_ionogram(stn, y, ion).stat().st_size / 1e6
+        for ion in tp.os2_names(name):      # the station is in capitals in most names and in lower case in a few
+            try:
+                total += tp.fetch_ionogram(stn, y, ion).stat().st_size / 1e6
+                break
+            except FetchError as exc:
+                print(f"{ion}: {str(exc)[:90]}")
+        else:
+            print(f"{name}: no ionogram under either name")
     print(f"{len(names)} ionograms, {total:.1f} MB in the cache")
 
 
