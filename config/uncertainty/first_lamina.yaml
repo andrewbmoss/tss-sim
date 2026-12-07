@@ -3,7 +3,7 @@
 # uncertainty.first_lamina: true, off by default and kept off (Andrew, 2026-12-07): it would move
 # tab:wp6cover and the Phase 2 peak-fit weights.  It never corrects the profile.  The 500 km shape
 # is not an upper value for ISIS-2 TOPIST profiles (H of 520 to 690 km).  When it might help:
-# tss.l4_retrieval.first_lamina and docs/error-budget.md (last section).
+# tss.l4_retrieval.first_lamina and docs/error-budget.md (first-lamina sections).
 provenance:
   study: wp6_first_lamina
   reference: data/reference/wp6_first_lamina

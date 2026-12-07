@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-07 (SW-01 amended, last section); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-07 (WP6 Phase 3, the field-model error, last section; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1409,3 +1409,41 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   start 8 to 12 low echoes late and fail SCI-05 at 92 to 100 %; the bias term cannot reach them and the flag marks 14 of 23.
   My reading: a neighbour of the steep-starts-and-ledges row with probably the same cause (the dropped columns rise a median
   15 km per step against 10 km for the first kept ones); the new row adds the start check, which a path model alone would not fix.
+
+## WP6 Phase 3: the field-model error (2026-12-07, done; decisions open for Friday)
+
+* **Status: complete.**  Nothing is left unfinished.  Andrew is travelling (7 to 11 December 2026); the project session
+  relayed the job at 14:58 UTC with "make reasonable choices and record each one".  No PR is reviewed or merged before
+  Friday 11 December.  Branches: `claude/wp6-p3-field` (tss-sim), `claude/tv-wp6-p3-field` (Dissertation).  Plan:
+  `..\Dissertation\Plans\WP6_plan.md`, P3 and D5 (option A; option B run once).  Write-up and every choice with its reason:
+  `docs/error-budget.md`, section "WP6 Phase 3: the field-model error".
+* Built: `l1_propagation.lamination.perturbed_field` (magnitude and tilt; no perturbation returns the same model, so the
+  retrieval is exact); study `wp6_field_error`, strict at bb34f33 in `data/reference/wp6_field_error` (6 s); the unsigned
+  term `field_model` (`tss.l4_retrieval.field_model_error`, table `config/uncertainty/field_model.yaml` from
+  `scripts/make_field_model_table.py`), appended last to `BIAS_TERMS`, in `UNSIGNED_BIAS_TERMS` and `BIAS_COMMON_MODE`,
+  filled only with `uncertainty.field_model: true` (off by default); `flags["field_model"]` always written; study
+  `wp6_field_model_budget`, strict at fa52ff5 in `data/reference/wp6_field_model_budget` (9 s).  Tests:
+  `test_perturbed_field.py` (19), `test_wp6_field_error.py` (6), `test_field_model_error.py` (8),
+  `test_wp6_field_model_budget.py` (3, one slow); `test_bias_budget.py` updated for the common-mode list.
+* Magnitudes: Beggan (2022), Earth Planets Space 74:17, doi 10.1186/s40623-022-01572-y, Table 1, read in the published PDF:
+  IGRF-13 against ground data 1980 to 2021, F 178 nT standard deviation (95.4 %: 432 nT), I 0.29 deg (0.52 deg).  At the
+  ground 178 nT is 0.3 to 0.7 % of the field, which agrees with the TV's "few tenths of a percent".
+* Result (one sigma; median over the levels, largest over six Chapman profiles, latitudes 0 to 80): at most 43 m from the
+  magnitude and 118 m from the inclination (79 m and 177 m at the deepest level); at most 0.05 % in density.  A stronger
+  field or one tilted toward the vertical puts the levels too high, on all 54 truths.  The dipole against IGRF (D5 B) gives
+  0.9 to 3.3 km (median over profiles; up to 9.6 km at the deepest level), 20 to 30 times the IGRF error.
+* Term on: no share of `tab:wp6cover` moves by more than 0.0022 (Chapman clutter on, within 2, 0.927 to 0.929), so no cited
+  number moves; the predicted bias never moves (the term is unsigned).  Route two does not move (random sigma only, and the
+  field error is common mode, I5).
+* Choices made for Andrew (reasons in the write-up): the standard deviation as one sigma (heavy tails, so conservative);
+  the magnitude as a fraction of the surface field, applied at every height (likely overstates at 500 km); the inclination
+  as a tilt in the field-vertical plane, declination left out (second order); IGRF-13 figures taken for IGRF-14; each
+  error alone at plus and minus, the two in quadrature in the term; the grid (six classes, 0 to 80 deg in 10 deg steps,
+  prime meridian, 500 km); the term unsigned, median over the levels, largest over profiles, by the angle at the
+  spacecraft; `field_model` added to `BIAS_COMMON_MODE`; **the term left off by default** (no default changes while Andrew
+  is away, although it moves no cited number).
+* For Andrew: whether to switch the term on (it moves no cited number; it would need re-runs of `wp6_coverage` and the
+  Phase 2 runs pinned in new folders); whether a per-profile term from the retrieval's own field should replace the table.
+* TV: section 7.2's second limit replaced with the numbers and `tab:fieldmodelerr`, Beggan (2022) added to `PropBib.bib`.
+  TV numbers moved: none (the paragraph's "few tenths of a percent" is now measured, and no cited table changes).
+* Next: WP6 P4 (planned without Andrew's input on Wednesday 9 December, per his instruction); Andrew's decisions above.
