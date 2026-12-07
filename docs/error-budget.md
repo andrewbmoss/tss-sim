@@ -658,3 +658,110 @@ passes (about 10 MB more; 8 of the 46 were fetched).
 No Technical Volume number changes.  New numbers a section could carry, from `data/reference/wp6_scaled_f2`: the
 selection (46 of 160); the Stage A table; the first-step finding (profile offset by the ratio of the first O sample
 to f_N, with the `roundtrip` check); and the Stage B outcome.
+
+## WP6 first-lamina plan, step 1: how far the linear first lamina is exposed (2026-12-07)
+
+`Plans/WP6_first_lamina_plan.md` (Dissertation repository) asks how much of the Phase 1, Phase 2 and ISIS-1 results is
+exposed to the lamination's linear first step, from the plasma frequency at the spacecraft f0 to the first detected
+echo f1, when f1 / f0 is large.  Step 1 is a measurement only: study `wp6_first_lamina`, strict run
+`data/reference/wp6_first_lamina` (clean tree at e7c0ddb, 6 s).  No lamination, tracker, reference or number changed.
+
+**What was used.**  (a) From the pinned `trk_both_campaign`: its level file gives f1 (the plasma frequency of the first
+retrieved level under the spacecraft point, which is the lowest traced sample), its run file f0 (true and used), its sample file
+the truth's own echoes, and its levels the height errors.  The 860 runs are 60 Chapman and 800 ISIS-1, and all 430 runs of
+`wp6_peak_chapman` and `wp6_peak_isis1` are among them by run id (the `wp6_peak_inputs` files hold only the lowest 24
+retrieved points, so they carry no f1).  (b) A synthetic sweep: exact profiles (the six Chapman classes at the campaign's
+500 km and three exponential topsides), the L1 analytic tier with the magnetoionic group index (no noise, no instrument, no
+tracker), the lowest echoes removed to set f1 / f0, the present magnetoionic lamination with the true f0 as the start, and the
+completion to the peak given the true foF2 as a cusp with no error.  Positive is too high (nearer the spacecraft).
+
+### (a) The exposure on the pinned runs
+
+f1 / f0 with f0 the true plasma frequency at the spacecraft (f1 / f0 with the starting value used differs by 0.01 at the median):
+
+| Group | Runs | Median [Q1, Q3] | At or above 1.2 | 1.6 | 2.0 |
+|---|---|---|---|---|---|
+| Chapman, clutter on (max 1.11) | 30 | 1.05 [1.03, 1.07] | 0 | 0 | 0 |
+| Chapman, clutter off (max 1.05) | 30 | 1.01 [1.01, 1.05] | 0 | 0 | 0 |
+| ISIS-1, clutter on | 400 | 1.06 [1.04, 1.10] | 23 (6 %) | 10 (3 %) | 5 (1 %) |
+| ISIS-1, clutter off | 400 | 1.03 [1.01, 1.04] | 15 (4 %) | 10 (3 %) | 4 (1 %) |
+| Phase 2 runs (clutter on) | 430 | 1.06 [1.04, 1.10] | 5 % | 2 % | 1 % |
+| ISIS-1 with f_N at the spacecraft under 1.5 MHz (both clutters) | 230 | 1.04 | 13 % | 8 % | 3 % |
+| 1.5 to 4 MHz | 452 | 1.05 | 2 % | 0.4 % | 0.4 % |
+| 4 MHz or more | 118 | 1.02 | 0 | 0 | 0 |
+
+* **Phase 1 and Phase 2 on the Chapman profiles are not exposed**: no run has f1 / f0 of 1.2 or more.  The synthetic sweep shows why that
+  matters little at their own geometry: the largest ratio of the six classes is 1.11, and a class can reach 1.4 only if its foF2 is
+  well above f0 (mid-latitude day).
+* **The exposed ISIS-1 runs are failures, and they are not made by physics.**  Of the 23 clutter-on runs at 1.2 or more, 22 fail SCI-05 (above 0.15)
+  against 32 of the 377 under 1.2 (92 % to 100 % across the three upper bands against 8 %), and 20 of the 21 with an SCI-07 value fail SCI-07 against 18 of 377; with clutter off all 15 fail SCI-05.  That is
+  22 of the 54 SCI-05 failures with clutter on (41 %) and 15 of 64 with clutter off (23 %).  The whole chain's first-level height error is a median 128 km (1.2 to 1.6), 180 km
+  (1.6 to 2.0) and 309 km (2.0 or more) in those runs, against 0.9 km under 1.2.  Yet **the truth's own first O echo is at a median 1.02 f0**
+  (Q1 1.01, Q3 1.04) in the same runs, and 8 truth echoes (median; 12 with clutter off) lie under the first level the retrieval used.
+  The ratio is large because the chain started late (the tracker's trace, the start check, the cusp trim), and not because the
+  ionosphere hid its low end.  These errors are also larger than the synthetic bias of a smooth first interval at
+  those ratios (below), so the lamination's linear law is a minor part of what happens to them.
+
+### (b) The synthetic sweep
+
+Height error of the retrieval (m, retrieved less true) against f1 / f0 for the present lamination, noise free, true f0.  First level is the level at f1, median is over
+the retrieved levels, and hmF2 is the completion to the peak (Chapman classes).  Full table: `summary.md` of the reference.
+
+| Case | f1 / f0 | Echoes | First level | Median over levels | hmF2 |
+|---|---|---|---|---|---|
+| mid_day_min | 1.03 | 33 | -1 | 359 | +1481 |
+| mid_day_min | 1.44 | 26 | +4211 | +1956 | +2163 |
+| mid_day_min | 2.08 | 18 | +13029 | +7950 | +4973 |
+| mid_day_min | 3.04 | 6 | +17464 | +15483 | +22147 |
+| mid_day_max | 1.02 / 1.41 (the most reached) | 29 / 12 | -12 / +1305 | +79 / +968 | +777 / +1335 |
+| smoke | 1.04 / 1.85 | 22 / 6 | +57 / +4684 | +152 / +3969 | +1257 / +8031 |
+| high_night | 1.02 / 1.43 | 14 / 7 | -15 / +4769 | +455 / +3597 | +3936 / +8840 |
+| mid_night_min, eq_evening_max | 1.0 only (the rest have under 6 echoes) | 9, 6 | +38, -1 | +53, -313 | +3777, +1007 |
+| exp_800km (H 150 km, 5 % steps) | 1.23 / 1.65 / 2.01 / 3.11 | 70 / 64 / 60 / 51 | +2.9 / +14.6 / +25.1 / +53.9 km | +1.3 / +3.4 / +6.2 / +18.8 km | not made |
+| exp_1400km_wide (H 500 km, 0.6 % steps) | 1.21 / 1.61 / 2.01 / 3.01 | 188 / 140 / 103 / 35 | +7.7 / +41.4 / +78.4 / +162.1 km | +2.6 / +19.6 / +45.9 / +134.9 km | not made |
+
+(The first level and median columns are in m for the Chapman classes, in km where stated.)
+
+* **One signed.**  The first-level error is positive at every ratio of 1.2 or more in the seven cases that reach it: the first lamina is too thin and every level under it is too high,
+  as the plan expected.  The error grows with the ratio and with the topside scale height H: at a ratio of 2.0 it is +25 km for H = 150 km (5 % steps) and +78 km for H = 500 km
+  (0.6 % steps).
+* **It does not persist in full.**  The second lamina absorbs part of it, so the median over the levels is a quarter to six tenths of the first-level error (the deepest level is
+  smaller still, and on the Chapman classes at low ratio it has the opposite sign).  This is what makes a bias row for the whole profile a smaller number than the first level suggests.
+* **At the peak** the shift is small on the Chapman classes at their own reach (hmF2 +1.3 km at 1.41 for mid_day_max, +2.2 km at 1.44 and +5.0 km at 2.08 for mid_day_min, +8.0 km
+  at 1.85 for smoke), and larger on the thin traces (+22 km at 3.04 with 6 echoes).  **The ratio-1 rows are a result too**: with an exact trace, an exact
+  start and an exact foF2, the completion's hmF2 is already +0.8 to +3.9 km high on the six classes (the Phase 2 median with noise is 4.8 km).  That floor is the layer
+  model and the lamination's steps, not noise, and was not known before.
+
+### (c) Against the TOPIST round trip
+
+The exp_1400km_wide topside has the equivalent exponential scale height of the TOPIST profiles between f0 and the first scaled sample (median 520 to 690 km in the three bands of the 46 passes)
+and a 0.6 % step (the median step of the TOPIST O traces).  Its median-over-levels bias, read at each pass's first sample over f_N, against the round-trip offset of `wp6_scaled_f2`
+(TOPIST's profile as the exact truth):
+
+| First sample over f_N | Passes | Round trip, median (km) | Synthetic exponential (km) |
+|---|---|---|---|
+| under 1.2 | 11 | 10.0 | 1.7 |
+| 1.2 to 1.6 | 25 | 22.7 | 7.0 |
+| 1.6 to 2.0 | 8 | 79.0 | 27.3 |
+| 2.0 or more | 2 | 83.6 | 90.4 |
+
+The linear first step on a smooth exponential interval accounts for about a third of the round-trip offset at 1.6 to 2.0 and all of it above 2.0, and for a sixth to a third below 1.6, where TOPIST's
+own profile must differ from an exponential or something else adds to it.  The first lamina is therefore a real part of the TOPIST finding and not the whole.
+
+### Reading
+
+* **B (the bias row and the flag) is enough for the Phase 1, Phase 2 and ISIS-1 results.**  No Chapman run is exposed.  ISIS-1 has 6 % of runs at 1.2 or more, they fail
+  SCI-05 at 92 to 100 %, and their errors (128 to 309 km) are well above what any first-lamina shape would explain.  A flag at f1 / f0 of 1.2 would mark 22 of 54 SCI-05 failures
+  with clutter on, and a bias row would add the curve of (b), at most a few kilometres to tens of kilometres, to the budget of the flagged runs.  Nothing moves.
+* **C (subdividing the first lamina) would not change the ISIS-1 runs that fail**, because the cause there is that the chain started 8 to 12 echoes late, which is a
+  tracker item (`docs/tracker.md`, the start check and the low end of the trace).  C is worth doing only if data whose O trace physically starts high matter, as ISIS-2 and TOPIST do
+  (10 of 46 passes at 1.6 or more), or if a flight would lose the low end to resonances or interference.
+  Any shape in C is an assumption fitted from one equation, so the synthetic exponential is a bound on what C could do and not a calibration.
+* **Limits.**  The synthetic profiles are smooth and exact: no ledge, no spread F, no noise, true f0.  Exponentials have no peak, so the peak column is Chapman only.  The pinned
+  errors are the whole chain's and an association.  f1 on the pinned runs is the retrieval's first level, so a run with a late start and a run whose echoes are
+  weak look alike; the truth's first echo separates them only in that the truth returns one at 1.02 f0 in the runs examined.
+
+### Technical Volume
+
+No Technical Volume number changes.  New numbers a section could carry: the share of runs at 1.2, 1.6 and 2.0 (table (a)), the failure rates by band, the synthetic bias against
+f1 / f0, and the ratio-1 floor of the completion's hmF2 (+0.8 to +3.9 km).
