@@ -485,7 +485,7 @@ requirements:
       assessment's errors and not scored: nmf2_error_fractional, hmf2_error_m and coverage_gap_m (and the
       z-scores).  The Phase 2 targets are the thresholds of other requirements, SCI-05's 15 per cent for
       NmF2 and SCI-07's 20 km for hmF2, applied to the medians in the wp6_peak study; no threshold is added
-      here and Rev H and the SRM are not edited.  The goal adds the scale height as a function of height,
+      here.  Rev H and the SRM were amended in place on 2026-12-07 for the SW-01 status line only.  The goal adds the scale height as a function of height,
       H(h); what is delivered is one topside scale height of the layer, with its sigma, so the goal's
       function of height is not claimed.  Scored only when the inversion is field-consistent, as SCI-05,
       SCI-07 and SCI-18, and not evaluated without a peak estimate (the peak switch of the pipeline).  The
@@ -896,8 +896,8 @@ not_scored:
       Retrieval scoring against truth.  Implemented for the density and height
       errors over the topside and, with the uncertainty switch on, the SCI-18 coverage and its tails; with
       the peak switch on, the NmF2 and hmF2 errors and the coverage gap (SCI-01, WP6 Phase 2).  The
-      fraction within 1 sigma is SCI-18's.  The Rev H status line of SW-01, which still lists NmF2 and
-      hmF2 as not yet implemented, is not edited here.
+      fraction within 1 sigma is SCI-18's.  The Rev H status line of SW-01 records this since the
+      amendment of 2026-12-07.
   SW-02:
     category: software
     reason: >-

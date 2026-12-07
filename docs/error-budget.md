@@ -504,8 +504,9 @@ the ground foF2 changes the medians by 1 km.
   where IRI's lies below; the study counts those records.
 * SCI-01 is scored as a capability (an NmF2, an hmF2 and a scale height, each with a sigma, delivered);
   the errors are reported like SCI-18's.  SCI-05's 15 % and SCI-07's 20 km are the Phase 2 exit targets in
-  the study (hmF2 median 20 km, NmF2 15 %, Chapman, clutter on) and **add no threshold**; Rev H and the SRM
-  are not edited.
+  the study (hmF2 median 20 km, NmF2 15 %, Chapman, clutter on) and **add no threshold**.  Rev H and the SRM
+  were amended in place on 2026-12-07 for the SW-01 status line only (it now says NmF2 and hmF2 are implemented and
+  scored as errors, with ISIS-1 against IRI's peak); no threshold, goal or sense changed.
 
 ### New L5 metrics
 

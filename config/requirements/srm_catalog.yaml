@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 0f87e111ecea5fc7d88a6465d62aa97c8fbbfdd0e26842150e578fdf8ac497ee
+source_sha256: 5ba4fe93ee8d9e033281a3369567e0a7692e7316f40c78dea11ad6a2ff60271c
 revision: H
 counts:
   SCI: 28
@@ -1245,10 +1245,16 @@ requirements:
       not scored. The density rms is scored against SCI-05 and the height rms against SCI-07 in requirements.yaml.
       Status (2026-09-29): the density and height errors are implemented over the topside only, with points
       below the peak counted; NmF2, hmF2 and the 1σ coverage are not yet implemented. Status (2026-12-04):
-      the coverage and its tails are implemented (WP6); NmF2 and hmF2 are not. The density and height
-      errors are scored against SCI-05 and SCI-07 only when the echoes were made with the magnetoionic
-      group index and the inversion corrected for the magnetic field; a field-free inversion is in error
-      by up to 18 km at high magnetic latitude and is reported as not evaluated (amended 2026-10-06).'
+      the coverage and its tails are implemented (WP6); NmF2 and hmF2 are not. Status (2026-12-07): NmF2
+      and hmF2 are implemented (WP6 Phase 2) as an estimate with its sigma, made from the retrieved profile
+      and the cusp fit. Their errors and the coverage gap (nmf2_error_fractional, hmf2_error_m, coverage_gap_m)
+      are reported and not scored. The completed segment of a profile is model-derived and excluded from
+      the span scores. Against Chapman truth the errors are against the truth peak. Against ISIS-1 they
+      are against IRI''s peak, because the archive carries no scaled F2 parameter, so the ISIS-1 figures
+      are agreement with IRI. The density and height errors are scored against SCI-05 and SCI-07 only
+      when the echoes were made with the magnetoionic group index and the inversion corrected for the
+      magnetic field; a field-free inversion is in error by up to 18 km at high magnetic latitude and
+      is reported as not evaluated (amended 2026-10-06).'
     flows_from: SCI-01, SCI-05, SCI-07, SCI-18
     verification: T, D. Unit tests with an injected retrieval error; WP4 campaign.
     verification_methods:
