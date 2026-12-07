@@ -180,3 +180,8 @@ def test_topist_comparison_reads_the_passes_and_clamps_under_the_curve(tmp_path)
     assert rt["synthetic_at_the_pass_ratio_by_band"][0]["median"] == pytest.approx(0.1)     # clamped to the curve's baseline
     assert rt["measured_by_band"][2]["median"] == pytest.approx(50.0)
     assert fl.topist_comparison(tmp_path / "none", syn) == {"available": False}
+
+
+def test_synthetic_rows_carry_the_grid_label_and_step() -> None:
+    r = fl.synthetic_case("exp_800km", ratios=(1.0,), step_fraction=0.02, grid="fine")[0]
+    assert r["grid"] == "fine" and r["step_fraction"] == 0.02

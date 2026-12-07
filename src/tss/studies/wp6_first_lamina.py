@@ -261,8 +261,8 @@ def synthetic_case(profile: str, *, ratios: tuple[float, ...] = TARGET_RATIOS, s
     truth, platform, has_peak = _case(profile)
     l1 = build("l1", "analytic", modes=["O"])
     f0 = float(l1.plasma_frequency_at(truth, platform.alt_m))
-    grid = sweep_grid(step_fraction=step_fraction, step_cap_hz=step_cap_hz)
-    echoes = l1.echoes(truth, platform, grid, np.random.default_rng(L1_ECHO_SEED))
+    f_grid = sweep_grid(step_fraction=step_fraction, step_cap_hz=step_cap_hz)
+    echoes = l1.echoes(truth, platform, f_grid, np.random.default_rng(L1_ECHO_SEED))
     c = 299_792_458.0
     o = np.asarray(echoes.mode) == "O"
     f_all = np.asarray(echoes.freq_hz, dtype=float)[o]
