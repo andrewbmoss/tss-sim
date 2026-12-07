@@ -874,6 +874,24 @@ on master (c30149b) and on this branch gives identical results and ionograms.  W
 difference is the new zero term and the flag.  With `uncertainty.first_lamina` on as well, the only difference is
 `in_budget`, because the smoke case's f1 / f0 is under 1.1.
 
+### When to switch it on (off for now: Andrew, 7 December 2026)
+
+Andrew decided on 7 December 2026 to leave the term off for now and to keep it documented.  The flag is written
+either way.  The term may help in four cases:
+
+* measured data like ISIS-1 with f_N at the spacecraft under about 1.5 MHz, where the first echo can sit high (13 % of
+  those runs are at f1 / f0 of 1.2 or more, by the true f0);
+* data like ISIS-2 whose ordinary trace physically starts high (10 of the 46 TOPIST passes start at 1.6 or more);
+* a flight that loses the low end of the trace to the resonance bands;
+* any use of the flag to discount profiles, which needs no switch.
+
+Switching it on needs a decision from Andrew and then four steps.  Re-run `wp6_coverage` and the Phase 2 runs
+(`wp6_peak_chapman`, `wp6_peak_isis1`) with `uncertainty.first_lamina: true`.  Measure the change in the peak-fit
+weights.  Update `tab:wp6cover`, its text and `fig:wp6cover` in the Technical Volume.  Pin the new runs in new
+folders.  The term rests on the 500 km curve, which is not an upper value for the ISIS-2 TOPIST profiles (H of 520 to
+690 km), and it never corrects the profile.  Its limit is the next subsection: the flag marks only 14 of the 23
+late-start ISIS-1 clutter-on runs, because the tracker's start follows the late trace.
+
 ### A correction to step 1: the flag sees the starting value used
 
 Step 1 measured f1 / f0 with the true f0, and noted that the value with the starting value used differs by 0.01 at
