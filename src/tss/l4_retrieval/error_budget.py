@@ -21,7 +21,8 @@ The interface is ``Plans/WP5P6_WP6_interface.md`` items I1 to I3 and I6 to I8.
 :func:`height_at_plasma_frequency_m` is I6, :func:`covariance_terms` is I7 and
 the ``flags["geometry"]`` tags are I8.  :func:`bias_budget_m` gives the terms (I4),
 ``with_uncertainty(bias=True)`` the total sigma ``alt_sigma_total_m`` (I2b) and the
-common-mode list (I5).
+common-mode list (I5).  The first-lamina term and flag (WP6 first-lamina plan, step 2) are in
+:mod:`tss.l4_retrieval.first_lamina`; the term enters the budget only with ``first_lamina=True``.
 
 What goes in, and what does not
 -------------------------------
@@ -115,6 +116,7 @@ __all__ = [
     "height_at_plasma_frequency_m",
     "height_covariance_at_plasma_frequencies_m",
     "bias_budget_m",
+    "first_lamina_of",
     "with_uncertainty",
     "BIAS_TERMS",
 ]
@@ -125,9 +127,12 @@ sigma, conservative) or a step over root twelve (uniform over that bound)."""
 
 BIAS_TERMS: tuple[str, ...] = (
     "leading_edge", "dispersion_smear", "mislabelling", "trace_quality", "lamina_law", "starting_value",
-    "uncorrected_doppler",
+    "uncorrected_doppler", "first_lamina",
 )
-"""The terms of the bias budget (:func:`bias_budget_m`), each a height shift of every profile point."""
+"""The terms of the bias budget (:func:`bias_budget_m`), each a height shift of every profile point.
+
+``first_lamina`` is last so that, while it is zero (its switch off, or ``f1 / f0`` at or below 1.1), every
+sum over the terms is the same number, bit for bit, as without it."""
 BIAS_COMMON_MODE: tuple[str, ...] = ("leading_edge", "dispersion_smear", "lamina_law")
 """The terms WP6 expects to be the same on two passes of one ground track (interface item I5)."""
 _MISLABEL_GROUPS = ("low_confidence", "blended")
@@ -679,6 +684,21 @@ def resolve_bias_table(table: Any) -> BiasTable:
     return load_bias_table(table)
 
 
+def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None, in_budget: bool = False) -> dict[str, Any]:
+    """The first-lamina flag of a profile (:func:`tss.l4_retrieval.first_lamina.first_lamina_flag`).
+
+    ``f1`` is the lowest plasma frequency of the profile's levels below the spacecraft point.
+    """
+    from tss.l4_retrieval.first_lamina import (
+        first_lamina_flag,
+        first_level_plasma_hz,
+        resolve_first_lamina_table,
+    )
+
+    f1 = first_level_plasma_hz(plasma_frequency(np.asarray(profile.ne, dtype=float)), float(f0_hz))
+    return first_lamina_flag(float(f0_hz), f1, resolve_first_lamina_table(table), in_budget=in_budget)
+
+
 def bias_budget_m(
     ionogram: Ionogram,
     profile: DensityProfile,
@@ -690,6 +710,8 @@ def bias_budget_m(
     k_f_hz_per_s: float | None = None,
     direction: int = 1,
     jacobian_method: str = "auto",
+    first_lamina: bool = False,
+    first_lamina_table: Any = None,
 ) -> dict[str, np.ndarray]:
     """The systematic part of the height error, term by term: retrieved less true, metres (I4).
 
@@ -713,6 +735,10 @@ def bias_budget_m(
     * ``uncorrected_doppler``: while ``Ionogram.residual_range_bias_m`` is ``None`` the
       full first-order bias ``mu v f / K_f`` of the vertical closing speed, given a
       sweep rate ``k_f_hz_per_s``; zero without one.
+    * ``first_lamina``: with ``first_lamina=True``, the bias of a wide first lamina at the profile's
+      ``f1 / f0`` (:mod:`tss.l4_retrieval.first_lamina`, table ``first_lamina_table``, default
+      ``config/uncertainty/first_lamina.yaml``) at every point below the spacecraft, signed (positive: the
+      levels are too high).  Zero with the switch off, and zero at ``f1 / f0`` of 1.1 or less.
 
     With no calibration the four range terms are zero (not evaluated); with no bias table
     the packaged one is used, else a leading-edge fraction of one half and no lamina law.
@@ -759,6 +785,10 @@ def bias_budget_m(
         v = closing_velocity_mps(np.asarray(platform.velocity_ned_mps, dtype=float), vertical_line_of_sight())
         out["uncorrected_doppler"] = to_profile(np.asarray(
             apparent_range_bias_m(v, lin.f, float(k_f_hz_per_s), direction=int(direction)), dtype=float))
+    if first_lamina:
+        term = float(first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=True)["term_m"])
+        if np.isfinite(term) and term != 0.0:
+            out["first_lamina"] = term * lin.embed_vector(np.ones(n))
     return out
 
 
@@ -781,6 +811,8 @@ def with_uncertainty(
     bias_table: Any = None,
     k_f_hz_per_s: float | None = None,
     direction: int = 1,
+    first_lamina: bool = False,
+    first_lamina_table: Any = None,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
 
@@ -793,6 +825,11 @@ def with_uncertainty(
     terms expected common to two passes of one ground track in ``flags["bias_common_mode"]`` (I5),
     and ``flags["alt_sigma_total_m"]`` (I2b), the random sigma and the terms added in quadrature, term
     by term, which is what SCI-18 scores.  ``alt_sigma_m`` stays the random part.
+
+    ``flags["first_lamina"]`` is always written (:func:`first_lamina_of`): ``f1 / f0``, whether it is wide
+    (1.2 or more), and the term of a wide first lamina, so that a user can discount the profile.  The
+    term enters ``bias_budget_m`` and ``alt_sigma_total_m`` only with ``first_lamina=True`` (the campaign's
+    ``uncertainty.first_lamina``), off by default.  The profile is never corrected.
 
     ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),
     ``"normal_quadrature"`` (a normal of that sigma, truncated at the first
@@ -859,9 +896,11 @@ def with_uncertainty(
         "spacecraft_alt_m": float(platform.alt_m),
         "height_reference": "the sphere L0's alt_m is measured from",
     }
+    flags["first_lamina"] = first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=bool(first_lamina and bias))
     if bias:
         terms_b = bias_budget_m(ionogram, profile, platform, l4=l4, calibration=cal, bias_table=bias_table,
-                                k_f_hz_per_s=k_f_hz_per_s, direction=direction, jacobian_method=jacobian_method)
+                                k_f_hz_per_s=k_f_hz_per_s, direction=direction, jacobian_method=jacobian_method,
+                                first_lamina=first_lamina, first_lamina_table=first_lamina_table)
         flags["bias_budget_m"] = {k: float(np.mean(v)) for k, v in terms_b.items()}
         flags["bias_budget_levels_m"] = {k: v.tolist() for k, v in terms_b.items()}
         flags["bias_common_mode"] = list(BIAS_COMMON_MODE)

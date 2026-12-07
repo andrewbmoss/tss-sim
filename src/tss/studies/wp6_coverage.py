@@ -103,15 +103,21 @@ def random_sigma(lv: dict[str, np.ndarray], variant: str) -> np.ndarray:
     return np.sqrt(np.asarray(lv["sigma_range_m"], dtype=float) ** 2 + np.asarray(lv[f"sigma_f0__{variant}_m"], dtype=float) ** 2)
 
 
+def _term(lv: dict[str, np.ndarray], t: str) -> np.ndarray:
+    """One bias term by point; zero where a run's levels predate the term (``first_lamina`` before 2026-12-07)."""
+    v = lv.get(f"bias_{t}_m")
+    return np.zeros_like(np.asarray(lv["height_error_m"], dtype=float)) if v is None else np.asarray(v, dtype=float)
+
+
 def total_sigma(lv: dict[str, np.ndarray], variant: str) -> np.ndarray:
     """The random sigma and every bias term added in quadrature (the lamina law as its magnitude)."""
-    b2 = sum(np.asarray(lv[f"bias_{t}_m"], dtype=float) ** 2 for t in BIAS_TERMS)
+    b2 = sum(_term(lv, t) ** 2 for t in BIAS_TERMS)
     return np.sqrt(random_sigma(lv, variant) ** 2 + b2)
 
 
 def predicted_bias(lv: dict[str, np.ndarray]) -> np.ndarray:
     """The signed terms of the bias budget summed: the shift the budget says the heights carry."""
-    return sum(np.asarray(lv[f"bias_{t}_m"], dtype=float) for t in SIGNED_TERMS)
+    return sum(_term(lv, t) for t in SIGNED_TERMS)
 
 
 def tails_from_histogram(rows: list[dict[str, Any]]) -> dict[str, float]:
