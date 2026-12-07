@@ -1,0 +1,454 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    }
+  },
+  "config_sha256": "3b9908d0774d80e7805f59905c5adcb1ea1a9289b6d88550b4413961bd56fe5e",
+  "configuration": "",
+  "created_utc": "2026-12-07T02:24:26+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/wp6-scaled-f2",
+    "commit": "f46049f240f3d919ea4c17d6610aad50aced2908",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "9701",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1975262T073847_res_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "ed15301614c0b924fbd1c07be86adb77163daad211d036af19108cdc286da0bc"
+    },
+    {
+      "bytes": "9377",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1975262T174015_res_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "162e51b4604f71a0de168fe372a3cef11b2531bfa53fbdf43fd21e968d36275a"
+    },
+    {
+      "bytes": "8292",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1975263T182406_res_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "14e621834e8d759e6b0aae6de25df1ade181b08d094fc523070343b83add03d3"
+    },
+    {
+      "bytes": "9661",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1975267T132045_res_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "4ac81406b86622614c30b7bdffa112fb65e96a82c8dcb163c83c31620b3e63cd"
+    },
+    {
+      "bytes": "14593",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1975267T171041_res_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "2046e5d102d1075106c6181e0179b9b9332f07cbb3bb2ee0dc5322f94914c354"
+    },
+    {
+      "bytes": "17502",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1975268T004359_res_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "a86354eb2e919de5159b036d05a4199ce798b8cf6cfeaa8f4795fb94e103031f"
+    },
+    {
+      "bytes": "14310",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976081T205850_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "27f5efbc696079f0e2f3e74353d574ae6c8cebe5def2be1ba0cb16fa3f81ce33"
+    },
+    {
+      "bytes": "14534",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976175T221708_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "bd1b8b6440e9bcd4d4c70770ef550ef57646493f8c5887c8f74753705def6903"
+    },
+    {
+      "bytes": "8697",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976270T015342_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "4c6682302c471a6276f6dd4ec86da24c96e50c1dbed6fabcecd9fd4506d14013"
+    },
+    {
+      "bytes": "11168",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976270T154401_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "5b47a8fa60a616671526609ca9bee3eb7e26d90623a3410159ebdcc847284338"
+    },
+    {
+      "bytes": "7895",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976271T043212_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "5f58e8c6337df304a11f4906ec39c74ca942e255aff78f5329903de5d9dd22fa"
+    },
+    {
+      "bytes": "9450",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976274T161447_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "a472fb5e6557b190d18e050fc7290357f86dee7c1b51d434842ef2c6ef9c4df7"
+    },
+    {
+      "bytes": "10785",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976274T162221_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "7e24b962daa00dce4a24f6bcefb02d0f58dec231620744967db805b6124dabe6"
+    },
+    {
+      "bytes": "12705",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976354T204735_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "429e3393905eda132c9ca8bf66854fbdd44ab0b5ac7876f30fb3da24a76b3904"
+    },
+    {
+      "bytes": "7472",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1976359T195837_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "fbce7b253c0c3bf078d86bac13c6bdd08b7e2ce049f249c00781616c08c5dd99"
+    },
+    {
+      "bytes": "15330",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978032T141048_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "33ac11d7bbddffc6e4794b01e375bfe09ee07af3a3e0bafc50d2ad4cbb2ece5d"
+    },
+    {
+      "bytes": "15517",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978032T141708_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "f4467e543f0f2feffa9b020fe1c93e06677a745f2aca2600a7bda8dc0ea41571"
+    },
+    {
+      "bytes": "13881",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978045T125418_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "b1445d5d18de89ce53a14938af36d1ccd8a8129a82ef3361aa3aab09638076b2"
+    },
+    {
+      "bytes": "12884",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978116T081747_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "9b982b59fa872d1dc25f3a99aabfef7bef969916ae4ca853156360e731a92f6a"
+    },
+    {
+      "bytes": "15922",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978124T073448_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "ddbdcefa655c98c721eb250a37ca5ecd3a2d5a6a27642be2959770726761f690"
+    },
+    {
+      "bytes": "14545",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978133T054417_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "0a78eeef6f4b3af70113dce4df7f4cbe5713668f177e347a607bd639722d69d3"
+    },
+    {
+      "bytes": "11724",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978135T051325_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "8554507c25a8140074c82eb4c3760d78450994637d2bcee590ec6a7759c7e8ff"
+    },
+    {
+      "bytes": "10840",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978156T152447_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "f0fae3266e5d36ccf7a7c524b0a3e1d4e050a965517da99b26f2fb8b917eca50"
+    },
+    {
+      "bytes": "10689",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978156T152932_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "e19a9f44c7b7a75953913484a094ebd5424c1ef1f7a0b50bce094f8a2f7043b8"
+    },
+    {
+      "bytes": "11943",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978161T144935_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "4210a5d790e6604b0fd846ce85c6fec4bf4842493eaed699636e53a3c7db745b"
+    },
+    {
+      "bytes": "11726",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978164T022840_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "0219c9e60dd2dbe97911d92784e8d8a517687bd036113c665abeb5254227ad39"
+    },
+    {
+      "bytes": "11885",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978164T145221_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "d4e992315963d785ac145c1fc6540c498d9948337309e0be85889d49d87ad3a2"
+    },
+    {
+      "bytes": "11918",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978167T144911_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "2ad3d2cdb372d75892f0362f9272e995f207afa826d20d72609a7c67e00f93f4"
+    },
+    {
+      "bytes": "14424",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978204T010310_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "f0d4cc416f6eab2b35e5698cd5dd25422b30c65edeacc6db48df6585d3cc0ee6"
+    },
+    {
+      "bytes": "13864",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978204T011015_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "51b04ed4e237012ac97140ede56fe8e348c9389bf1463be8c7ab8974103e25d6"
+    },
+    {
+      "bytes": "13314",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978215T230816_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "b241c6fa437821f869e9aa81f90318e20654158128bb9a9969eb9f9d80db8a00"
+    },
+    {
+      "bytes": "13727",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1978215T231521_qui_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "6e70cb2befef76957e3435d924890de0a6275a5b8b1319c7a319943d7047e611"
+    },
+    {
+      "bytes": "18360",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979018T232556_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "1c8d0e89f0ae1146923ca4147a346fb17e4b6dd682607a4f790b92382902dd15"
+    },
+    {
+      "bytes": "13141",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979114T153538_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "2e8cd15fd0cfd6d8be4fb9cbad7e7fe154df716f3e9cefe73af631ff02bfdbc6"
+    },
+    {
+      "bytes": "15558",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979117T153741_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "7892b218e2fc164f2fdae347ccfb0b3e8dd42da04fc868015adb3666594d841d"
+    },
+    {
+      "bytes": "13581",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979123T153023_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "7cec01f7b74ac95f7cda86d6c9f3aa79bf9274c7a032685b272b629a1366c3ed"
+    },
+    {
+      "bytes": "12762",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979124T160527_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "04a4bd6fc04194c372a6c0136b90d4550fdfba28544be537951039ad374fed25"
+    },
+    {
+      "bytes": "12779",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979127T160713_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "e154d02ea08a3ae9f0c8f5fe20b2a793a8a71c42af195fc58531497f0d4097b3"
+    },
+    {
+      "bytes": "12309",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979128T144724_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "6a8dbb35bbd65c0665c7d8c652cc2ab3fa1ecb20704ad1079388ad16ae049cee"
+    },
+    {
+      "bytes": "13322",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979130T141532_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "2376a28db81abfbbfb1335e05435722d2760aaa730a3a33cdf85d138a6eac203"
+    },
+    {
+      "bytes": "14925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979133T122338_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "df8be735af2cd494b6b0ad87ae5e70e8311b169df7c69d87d63860d879e83c07"
+    },
+    {
+      "bytes": "14845",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979137T125906_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "d45c51e219cb64676a833aa0b4514c285b91c7d7d799b0a62e5f064fa49fa894"
+    },
+    {
+      "bytes": "9879",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979141T113636_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "02ef5f1b9ce2e23faf7d69dfb653dda1b80a3afd8bbed26c05975432fe26efce"
+    },
+    {
+      "bytes": "12600",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979143T144920_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "1790260d7dd56659eac898ac1cec497e5a421daa720c9cb03aab4fe33eae5d5b"
+    },
+    {
+      "bytes": "14664",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979338T234110_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "ae4ff4b13588bace1b26a1a7e15526d013529883bcd3a648c2884aed5f33b16c"
+    },
+    {
+      "bytes": "14023",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\files\\1979343T225839_ott_isis2_topist_avg_bin.asc",
+      "role": "TOPIST scaled ISIS-2 profile (SPDF)",
+      "sha256": "6b79593b9584a576c63eb947babaf04ac56e7e6a91c0432e650af86417e1ca97"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1975262T073847_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "9609d6ce210f410801132cba3ae77a368fb01f1bb12766b0005369ee5b3cca80"
+    },
+    {
+      "bytes": "173985",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1975262T174015_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "630200b45198f25e81096d9f97f1b3a4406a9bd9b1a84dcd85271fd15f2a7299"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1975263T182406_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "275686151ccf45858a005b9f45e619d2eda18eac4ff978cd8d5714526e46f85d"
+    },
+    {
+      "bytes": "253519",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1976081T205850_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "489869fdf75c584a518161314a2cc72d79fdbb2f4e2d2e2c9f25a1d48ee12035"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1976270T015342_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "52536354b7d8c6f3ebe94f2cdd0801f8c1ddcb88c33421467775678477b0ae50"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1978032T141048_QUI_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "6f6de2d9ba839a55c0cb5beb1cd14c86222ea1d15f6d344a3328fca57d78d3d9"
+    },
+    {
+      "bytes": "253766",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1978215T230816_QUI_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "0fbe0e8d8b6a0a4e87d9e38590946c2603eadd540f823d962e98a4cd3665a06a"
+    },
+    {
+      "bytes": "370350",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\spdf_topist\\os2\\1979018T232556_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS-2 OS2 ionogram (SPDF)",
+      "sha256": "a7a70bbeff8cbe592734cd4fc37f55df22a5954ba0a1a4a0a550dae41c98ebeb"
+    }
+  ],
+  "notes": "WP6: the Phase 2 peak estimator on ISIS-2 passes with TOPIST scaled profiles, against TOPIST's scaled foF2 and hmF2",
+  "outputs": [
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2_selection.csv",
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2_passes.csv",
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2_tracker.csv",
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2.json",
+    "data\\reference\\wp6_scaled_f2\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "wp6_scaled_f2",
+  "tiers": {
+    "claims": [
+      "C2"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP6"
+    ]
+  }
+}

@@ -27,6 +27,7 @@ correction, and the start check) are on by default from commit 8d00df5.
 | `trk_field_inversion` | `field_inversion` | TV `tab:fieldinversion` |
 | `wp6_peak_chapman` | `wp6_peak` | WP6 Phase 2: NmF2 and hmF2 on the 30 Chapman runs, clutter on |
 | `wp6_peak_isis1` | `wp6_peak` | the same 30 and the 400-record ISIS-1 sample; truth peak is the scene's IRI-peak cap |
+| `wp6_scaled_f2` | `wp6_scaled_f2` | WP6: the peak estimator against 46 ISIS-2 TOPIST scaled profiles (TOPIST is a cusp fit too), four variants; Stage B tracker rows; strict at f46049f |
 
 `trk_both_sigma_calibration`, `trk_both_bias` and `trk_both_f0` are the same
 studies run at f8bcf56 before the tables were installed; the `trk_fix1_*` and
