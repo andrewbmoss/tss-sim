@@ -1,0 +1,47 @@
+{
+  "study": "wp6_first_lamina",
+  "status": "implemented",
+  "run_directory": "results\\wp6_first_lamina",
+  "manifest": "results\\wp6_first_lamina\\manifest.json",
+  "outputs": [
+    "results\\wp6_first_lamina\\wp6_first_lamina_pinned.csv",
+    "results\\wp6_first_lamina\\wp6_first_lamina_synthetic.csv",
+    "results\\wp6_first_lamina\\wp6_first_lamina.json",
+    "results\\wp6_first_lamina\\summary.md"
+  ],
+  "metrics": {
+    "n_pinned_runs": 860,
+    "n_synthetic_rows": 96,
+    "n_synthetic_ok": 68,
+    "chapman / clutter on": {
+      "median_ratio": 1.0476472249408935,
+      "share_ge": {
+        "1.2": 0.0,
+        "1.6": 0.0,
+        "2.0": 0.0
+      }
+    },
+    "isis1 / clutter on": {
+      "median_ratio": 1.0628881657095595,
+      "share_ge": {
+        "1.2": 0.0575,
+        "1.6": 0.025,
+        "2.0": 0.0125
+      }
+    },
+    "Phase 2 runs (wp6_peak, clutter on)": {
+      "median_ratio": 1.0619088416257458,
+      "share_ge": {
+        "1.2": 0.053488372093023255,
+        "1.6": 0.023255813953488372,
+        "2.0": 0.011627906976744186
+      }
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
