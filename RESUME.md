@@ -1404,3 +1404,8 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   traces that start high, a flight that loses the low end to the resonance bands, and the flag for discounting profiles.
   Switching it on needs Andrew's word, then a re-run of `wp6_coverage` and the Phase 2 runs and a TV update.
 * No code behaviour or number changed.
+* Late-start loss added to the follow-on tracker task (separate commit): a row of the follow-on table in
+  `docs/work-packages.md` and an open item in `docs/tracker.md`.  The 23 ISIS-1 clutter-on runs at f1 / f0 of 1.2 or more
+  start 8 to 12 low echoes late and fail SCI-05 at 92 to 100 %; the bias term cannot reach them and the flag marks 14 of 23.
+  My reading: a neighbour of the steep-starts-and-ledges row with probably the same cause (the dropped columns rise a median
+  15 km per step against 10 km for the first kept ones); the new row adds the start check, which a path model alone would not fix.
