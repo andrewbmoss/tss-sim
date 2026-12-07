@@ -72,6 +72,7 @@ from tss.data import (  # noqa: E402,F401
     local_models,
     madrigal,
     spdf_isis,
+    spdf_topist,
     wspr,
 )
 from tss.data.base import (
