@@ -86,6 +86,8 @@ __all__ = [
     "height_error_at_matched_density_m",
     "truth_altitude_at_density_m",
     "sigma_coverage_metrics",
+    "peak_metrics",
+    "measured_part",
     "along_track_sampling_m",
     "profile_scoring_basis",
     "truth_echo_cells",
@@ -230,7 +232,131 @@ def profile_scoring_basis(retrieved: DensityProfile) -> tuple[bool, str]:
     return True, ""
 
 
+def measured_part(profile: Any) -> Any:
+    """The measured points of a profile: the points ``flags["model_derived"]`` marks are cut off.
+
+    :func:`tss.l4_retrieval.peak.complete_to_peak` adds model points from the estimated peak up to
+    the lowest measured point and marks them.  They are not measurements and never enter SCI-05,
+    SCI-07 or SCI-18 (WP6 Phase 2, decision 4).  Every one-dimensional flag with one entry per point
+    is cut with them, the covariance too.  A profile with no mask, or with a mask of the wrong
+    length, is returned as it is.
+    """
+    flags: Mapping[str, Any] = getattr(profile, "flags", None) or {}
+    raw = flags.get("model_derived")
+    alt = np.asarray(profile.alt_m, dtype=float)
+    if raw is None or np.asarray(raw).shape != alt.shape or not np.any(np.asarray(raw, dtype=bool)):
+        return profile
+    keep = ~np.asarray(raw, dtype=bool)
+    n = alt.size
+
+    def cut(v: Any) -> Any:
+        if v is None:
+            return None
+        a = np.asarray(v)
+        if a.ndim == 1 and a.shape == (n,):
+            out = a[keep]
+            return out.tolist() if isinstance(v, list) else out
+        return v
+
+    new_flags = {k: cut(v) for k, v in flags.items()}
+    cov = getattr(profile, "alt_cov_m2", None)
+    if cov is not None and np.asarray(cov).shape == (n, n):
+        cov = np.asarray(cov)[np.ix_(keep, keep)]
+    return DensityProfile(
+        alt_m=alt[keep], ne=np.asarray(profile.ne, dtype=float)[keep], ne_sigma=cut(getattr(profile, "ne_sigma", None)),
+        alt_sigma_m=cut(getattr(profile, "alt_sigma_m", None)), alt_cov_m2=cov, flags=new_flags,
+        source=str(getattr(profile, "source", "")),
+    )
+
+
+def _truth_peak(truth: IonosphereState) -> tuple[float, float] | None:
+    alt_t = np.asarray(truth.alt_m, dtype=float)
+    ne_t = np.asarray(truth.ne, dtype=float)
+    ok = np.isfinite(ne_t) & np.isfinite(alt_t)
+    if alt_t.size < 2 or not np.any(ok):
+        return None
+    k = int(np.argmax(np.where(ok, ne_t, -np.inf)))
+    return float(alt_t[k]), float(ne_t[k])
+
+
+def peak_metrics(retrieved: DensityProfile, truth: IonosphereState) -> dict[str, Any]:
+    """The coverage gap, and the NmF2 and hmF2 errors of a peak estimate (SCI-01, SCI-02, SW-01).
+
+    ``coverage_gap_m`` is the lowest measured point above the true hmF2, zero where the profile reaches it
+    (the model points of a completed profile are not measured).  The rest are present when the profile
+    carries ``flags["peak"]`` (:func:`tss.l4_retrieval.peak.attach_peak`): ``nmf2_error_fractional`` and
+    ``hmf2_error_m`` are the estimate less the truth's own peak (signed), ``nmf2_zscore`` and
+    ``hmf2_zscore`` those errors over the estimate's sigma, ``peak_gap_scale_heights`` the gap the estimate
+    reports, ``peak_scale_height_error_fractional`` the scale height against the truth's where the truth
+    states one (the Chapman tier does), and ``peak_estimate_delivered`` whether an NmF2, an hmF2 and a scale
+    height were estimated, each with a finite positive sigma (what SCI-01 is scored on).  Every entry is
+    ``None`` when it cannot be computed.  Where the truth is a profile with a measured topside and a model
+    cap below it, its peak is the cap's.
+    """
+    out: dict[str, Any] = {
+        "coverage_gap_m": None, "nmf2_error_fractional": None, "hmf2_error_m": None, "nmf2_zscore": None,
+        "hmf2_zscore": None, "peak_gap_scale_heights": None, "peak_scale_height_error_fractional": None,
+        "peak_estimate_delivered": None,
+    }
+    retrieved = measured_part(retrieved)
+    tp = _truth_peak(truth)
+    alt_r = np.asarray(retrieved.alt_m, dtype=float)
+    ne_r = np.asarray(retrieved.ne, dtype=float)
+    ok = np.isfinite(alt_r) & np.isfinite(ne_r)
+    if tp is not None and np.any(ok):
+        out["coverage_gap_m"] = float(max(float(np.min(alt_r[ok])) - tp[0], 0.0))
+    pk = (retrieved.flags or {}).get("peak")
+    if not isinstance(pk, Mapping):
+        return out
+
+    def num(key: str) -> float:
+        try:
+            v = float(pk.get(key))
+        except (TypeError, ValueError):
+            return float("nan")
+        return v
+
+    vals = {k: num(k) for k in ("nmf2", "nmf2_sigma", "hmf2_m", "hmf2_sigma_m", "scale_height_m", "scale_height_sigma_m")}
+    out["peak_estimate_delivered"] = bool(
+        all(np.isfinite(vals[k]) and vals[k] > 0.0 for k in vals)
+    )
+    pf = pk.get("flags") or {}
+    if isinstance(pf, Mapping) and pf.get("gap_scale_heights") is not None:
+        out["peak_gap_scale_heights"] = _as_float(pf.get("gap_scale_heights"))
+    if tp is None:
+        return out
+    hm_t, nm_t = tp
+    if np.isfinite(vals["nmf2"]) and nm_t > 0.0:
+        out["nmf2_error_fractional"] = float((vals["nmf2"] - nm_t) / nm_t)
+        if np.isfinite(vals["nmf2_sigma"]) and vals["nmf2_sigma"] > 0.0:
+            out["nmf2_zscore"] = float((vals["nmf2"] - nm_t) / vals["nmf2_sigma"])
+    if np.isfinite(vals["hmf2_m"]):
+        out["hmf2_error_m"] = float(vals["hmf2_m"] - hm_t)
+        if np.isfinite(vals["hmf2_sigma_m"]) and vals["hmf2_sigma_m"] > 0.0:
+            out["hmf2_zscore"] = float((vals["hmf2_m"] - hm_t) / vals["hmf2_sigma_m"])
+    h_true = _as_float((getattr(truth, "extra", None) or {}).get("plasma_scale_height_km"))
+    if h_true and np.isfinite(vals["scale_height_m"]):
+        out["peak_scale_height_error_fractional"] = float(vals["scale_height_m"] / (h_true * 1.0e3) - 1.0)
+    return out
+
+
 def profile_metrics(
+    retrieved: DensityProfile,
+    truth: IonosphereState,
+) -> dict[str, Any]:
+    """Density and height error metrics for one retrieval against its truth, and the peak numbers.
+
+    The span metrics are those of :func:`_span_metrics` over the measured points
+    (:func:`measured_part`: a completed profile's model points are left out); the peak numbers are
+    :func:`peak_metrics`.
+    """
+    measured = measured_part(retrieved)
+    out = _span_metrics(measured, truth)
+    out.update(peak_metrics(measured, truth))
+    return out
+
+
+def _span_metrics(
     retrieved: DensityProfile,
     truth: IonosphereState,
 ) -> dict[str, Any]:

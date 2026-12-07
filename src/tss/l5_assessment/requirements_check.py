@@ -2,7 +2,7 @@
 WP: WP0, WP7
 Claims: C1, C2, C3, C4, C5
 Status: implemented
-Requirements: INS-01a, INS-01b, INS-02, INS-03, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, INS-11, INS-14, INS-15, INS-18, INS-23, INS-24, INS-26, INS-29, INS-30, INS-31, SCI-05, SCI-07, SCI-09, SCI-15, SCI-18, SCI-23
+Requirements: SCI-01, INS-01a, INS-01b, INS-02, INS-03, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, INS-11, INS-14, INS-15, INS-18, INS-23, INS-24, INS-26, INS-29, INS-30, INS-31, SCI-05, SCI-07, SCI-09, SCI-15, SCI-18, SCI-23
 
 Map computed metrics onto requirement IDs and score them.
 
@@ -66,6 +66,10 @@ INS-29      leakage_noise_over_system_noise_db From L2: leakage pedestal over th
 INS-30      transmit_am_noise_dbc_hz           From L2: declared, the AM allocation.
 INS-31      rf_canceller_min_depth_db          From L2: the canceller's least depth over
                                                the steps.  Absent without a canceller.
+SCI-01      peak_estimate_delivered            Boolean.  An NmF2, an hmF2 and a topside scale
+                                               height, each with a sigma (WP6 Phase 2,
+                                               Andrew, 6 December 2026); the errors are
+                                               carried, not scored.
 SCI-05      ne_rms_fractional                  Density error against truth (SW-01).
                                                Scored only when the field is treated
                                                consistently; see "SCI-05 and SCI-07".
@@ -301,6 +305,15 @@ MAPPING_TABLE: tuple[tuple[str, str | None, str], ...] = (
         "leaves per dwell.  The continuity and added-noise clauses are not scored here.",
     ),
     (
+        "SCI-01",
+        "peak_estimate_delivered",
+        "an NmF2, an hmF2 and a topside scale height are estimated from the retrieved profile "
+        "(tss.l4_retrieval.peak), each with a finite sigma; the errors (nmf2_error_fractional, "
+        "hmf2_error_m, the coverage gap) are carried in the errors and not scored, with SCI-05's 15 per "
+        "cent and SCI-07's 20 km as the targets of WP6 Phase 2 and no threshold added.  Decided for "
+        "WP6 Phase 2 (Andrew, 6 December 2026).  Not evaluated without a peak estimate (SW-01).",
+    ),
+    (
         "SCI-05",
         "ne_rms_fractional",
         "rms fractional density error of the L4 profile against its L0 truth, the "
@@ -348,7 +361,7 @@ METRIC_FOR_REQUIREMENT: dict[str, str] = {
 
 #: Requirements scored from the retrieved profile, which need the field
 #: treated consistently by the echoes and the inversion.
-FIELD_CONSISTENT_ONLY: tuple[str, ...] = ("SCI-05", "SCI-07", "SCI-18")
+FIELD_CONSISTENT_ONLY: tuple[str, ...] = ("SCI-01", "SCI-05", "SCI-07", "SCI-18")
 
 #: A metric to use when the mapped one was not computed.  INS-05 is mapped to
 #: the per-column resolution; a tier that reports only the scalar is scored on
@@ -404,6 +417,14 @@ CARRY_IN_ERRORS: tuple[str, ...] = (
     "height_outside_1sigma_high_share",
     "height_coverage_1sigma_random",
     "height_coverage_1sigma_points",
+    # WP6 Phase 2: the peak numbers beside SCI-01, and the coverage gap (SCI-02), not scored.
+    "nmf2_error_fractional",
+    "hmf2_error_m",
+    "coverage_gap_m",
+    "nmf2_zscore",
+    "hmf2_zscore",
+    "peak_gap_scale_heights",
+    "peak_scale_height_error_fractional",
     # WP3 Phase 4: the L2 evidence beside the scored numbers.
     "allan_deviation_at_0p05s",
     "allan_deviation_at_1p15s",
@@ -426,6 +447,10 @@ CARRY_IN_ERRORS: tuple[str, ...] = (
 #: Metrics only the L2 tier reports (WP3 Phase 4), and the SCI-18 coverage (WP6), and why one is absent when
 #: it is.  compute_metrics never produces them; they arrive through ``extra``.
 ABSENT_REASON: dict[str, str] = {
+    "peak_estimate_delivered": (
+        "the profile carries no peak estimate (flags['peak']): the peak switch is off, or the profile "
+        "has no trace (WP6 Phase 2)"
+    ),
     "sigma_delivered_for_every_point": (
         "the profile carries no per-point total uncertainty (flags['alt_sigma_total_m']): the uncertainty "
         "switch is off, or the points have no matched truth (WP6)"
@@ -448,7 +473,7 @@ ABSENT_REASON: dict[str, str] = {
     "rf_canceller_min_depth_db": "no RF canceller is fitted in this configuration, or the leakage is off",
 }
 #: Metrics in ABSENT_REASON that come from L5, not from the L2 tier.
-NON_L2_ABSENT: tuple[str, ...] = ("sigma_delivered_for_every_point",)
+NON_L2_ABSENT: tuple[str, ...] = ("sigma_delivered_for_every_point", "peak_estimate_delivered")
 L2_EVIDENCE_METRICS: tuple[str, ...] = tuple(k for k in ABSENT_REASON if k not in NON_L2_ABSENT)
 
 
