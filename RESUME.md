@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-06 (WP6 Phase 2, last section); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-07 (SW-01 amended, last section); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1274,10 +1274,26 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   bound in 47 %, flagged by `poor_fit`) and low-latitude day at high solar activity (129 km).  No exit target on
   ISIS-1; the figures measure agreement with a construction.  A real test needs a scaled peak (TOPIST, or the F2
   cusp traced on the CDF ionograms): new work.
-* For Andrew: (1) SW-01's status line in Rev H still lists NmF2 and hmF2 as not implemented; changing it needs a Rev H
-  edit, so it was not changed (the YAML says so).  (2) No threshold added; SCI-05's 15 % and SCI-07's 20 km are Phase 2
+* For Andrew: (1) SW-01's status line in Rev H listed NmF2 and hmF2 as not implemented; **done 2026-12-07**
+  (section "Rev H edited in place for the SW-01 status" below).  (2) No threshold added; SCI-05's 15 % and SCI-07's 20 km are Phase 2
   exit targets only.  (3) Cusp-first or ground-first foF2, and the spread weight, are his to decide.  (4) The
   Technical Volume (section 5.2.2 note, section 7.2 "To the peak") is on the Dissertation branch
   `claude/tv-wp6-peak`.
 * TV numbers moved: none; this adds new numbers (new table in section 7.2).
 * Next: Andrew's decisions above; the equatorial-evening failure (spread-F clutter above foF2); WP6 P3 (the field term).
+
+## Rev H edited in place for the SW-01 status (2026-12-07)
+
+* Andrew, 7 December 2026: "Fix SW-01."  (Decision 3 of WP6 Phase 2, merged as tss-sim PR 33 and Dissertation PR 25.)
+  Branch `claude/sw01-revh-edit` here and in the Dissertation repo.
+* `TSS_Science_Requirements_RevH.docx` and `TSS_SRM_RevH.xlsx` edited in place through their XML, keeping the Rev name
+  (nothing installed).  Changed: the SW-01 status (section 6.4; `Software (tss-sim)!C5`) gains a dated status line:
+  NmF2 and hmF2 implemented (WP6 Phase 2), errors and the coverage gap reported and not scored, the completed segment
+  model-derived and excluded from the span scores, ISIS-1 against IRI's peak because the archive has no scaled F2; one
+  revision-history row under H; one sentence in the SRM's revision notes (`SRM!A2`, `Read Me!B5`).  Every other
+  paragraph, cell and zip entry compared identical; both files open in Word and Excel.  No threshold, goal or sense
+  changes; SCI-01's entry untouched.
+* `srm_catalog.yaml` regenerated with `scripts/import_srm.py` (text changed: SW-01 only; the diff is the SHA-256 and
+  that text).  The SW-01 reason in `requirements.yaml`, `docs/requirements-traceability.md` ("Amendments made in
+  place"), `docs/error-budget.md` and `docs/verification.md` say the same.  No result is rescored.
+* Open: the other decisions of Phase 2 (cusp-first or ground-first foF2, the spread weight, a scaled-F2 test on ISIS-1).

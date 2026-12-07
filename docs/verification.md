@@ -236,7 +236,8 @@ stated with its tails.  `requirements.yaml` scores only the first (sense `bool` 
 three, and the share too high outside one sigma are carried in the assessment's
 errors with no pass or fail.  The band 0.60 to 0.76 proposed for G1 is withdrawn.
 Rev H's SCI-18 verification and SW-01 say the same (amended in place 2026-12-04);
-the threshold is unchanged.  See `docs/error-budget.md`.
+the threshold is unchanged.  The SW-01 status line was amended again on 2026-12-07: NmF2 and hmF2 are implemented
+and their errors reported, not scored.  See `docs/error-budget.md`.
 
 ## Reading a verification report
 

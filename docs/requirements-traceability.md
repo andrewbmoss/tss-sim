@@ -242,6 +242,15 @@ as above.
   number, so no verdict against a Rev H value changes.  The edit was made in
   the documents' XML, so formatting is untouched.  The wording was drafted in
   the Dissertation's `Plans/SCI18_verification_wording.md`.
+* **Rev H, 2026-12-07 (WP6 Phase 2): the SW-01 status.**  The SW-01 status line (section 6.4,
+  `Software (tss-sim)!C5`) now says that NmF2 and hmF2 are implemented (WP6 Phase 2) as an estimate with its sigma,
+  that their errors and the coverage gap (`nmf2_error_fractional`, `hmf2_error_m`, `coverage_gap_m`) are reported and
+  not scored, that the completed segment is model-derived and excluded from the span scores, and that ISIS-1 is
+  scored against IRI's peak because the archive carries no scaled F2 parameter.  One row was added to the
+  revision history and one sentence to the SRM's revision notes (`SRM!A2`, `Read Me!B5`).  No threshold, goal or
+  sense changes, SCI-01's entry is untouched, and the catalogue was regenerated with `scripts/import_srm.py`
+  (text changed: SW-01 only).  Edited in the XML as on 2026-12-04; every other paragraph, cell and zip entry
+  compares identical, and both files open in Word and Excel.
 
 ## Reading the traceability in the other direction
 
