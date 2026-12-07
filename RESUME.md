@@ -1333,3 +1333,14 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   TOPIST's hmF2 is the endpoint of a fitted function; the TOPIST readme's profile formula has a misprint; some OS2
   names have the station in lower case; the tracker's "X nearer than O" ordering is violated on a real pass.
 * Next: Andrew's decisions above; WP6 P3 (the field term).
+
+## Follow-on tracker task: real ISIS-2 ionograms noted (2026-12-07)
+
+* Andrew, 7 December 2026: "Hold off" on retrying Stage B of the scaled-F2 test (the WP4 tracker on the OS2 ionograms);
+  make note of it for the follow-on tracker task.  Branch `claude/wp6-followon-stageb-note`.
+* Recorded in the follow-on table of `docs/work-packages.md` and the open items of `docs/tracker.md`: the four blockers
+  (a start rule that knows resonance ringing; a stop-at-loss without a ground echo; O and X ordering that follows the
+  forward model, X being farther than O above about 2.4 MHz; a known amplitude scale), the 38 further ionograms it would
+  need (about 10 MB, ask first), the OS2 reader and adapter that exist, and the effect (a real-data check of the tracker and
+  of the cusp samples).  The ISIS-1 TOPIST folders exist and were not used.
+* No code or number changed.
