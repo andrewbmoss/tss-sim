@@ -31,7 +31,8 @@ the campaign's level file is the source of ``f1``.
 
 **(b) A synthetic sweep.**  Exact truth profiles (the six Chapman classes of ``wp4_campaign`` at the campaign's 500 km,
 and three exponential topsides), the L1 analytic tier with the magnetoionic group index for exact ordinary-mode ranges,
-no instrument, no noise, no tracker.  The sounding grid is the campaign's stepped sweep (5 % steps capped at 150 kHz).
+no instrument, no noise, no tracker.  The sounding grid is the campaign's stepped sweep (5 % steps capped at 150 kHz); the exponential topsides are run on a second
+grid of 0.6 % steps as well, the median step of the TOPIST traces, for the comparison with them.
 The lowest echoes are removed so that ``f1 / f0`` takes the values of :data:`TARGET_RATIOS` (a Chapman class can reach
 only as far as its foF2 over ``f0`` allows), and the present magnetoionic lamination retrieves the profile with the true
 ``f0`` as the in-situ start, so that the only error is the lamination's.  The height bias is reported at equal plasma
@@ -46,8 +47,8 @@ three bands.
 
 RUNNING
 -------
-``tss study wp6_first_lamina --out results/wp6_first_lamina --strict``.  The synthetic sweep is 9 cases of 8
-ratios, each one echo set and one retrieval, and takes under a minute.  Options under ``wp6_first_lamina`` in the
+``tss study wp6_first_lamina --out results/wp6_first_lamina --strict``.  The synthetic sweep is 9 profiles of 8
+ratios on the campaign grid and 3 on the TOPIST-like grid, each ratio one retrieval, and takes about a minute.  Options under ``wp6_first_lamina`` in the
 config: ``reference_root`` (default ``data/reference``), ``ratios``, ``profiles``.
 """
 
@@ -91,6 +92,8 @@ STEP_CAP_HZ = 1.5e5
 F_START_HZ = 3.3e5
 F_STOP_HZ = 2.0e7
 CHAPMAN_SAT_ALT_M = 5.0e5
+TOPIST_STEP_FRACTION = 0.006
+"""The median relative step of the O traces of the 46 selected TOPIST passes is 0.59 % (10th to 90th percentile 0.45 to 0.91 %)."""
 L1_ECHO_SEED = 0
 """The analytic L1 tier is deterministic and draws nothing; the generator is the protocol's argument."""
 
@@ -242,10 +245,10 @@ def _truth_peak(truth: Any) -> tuple[float, float]:
 
 
 def synthetic_case(profile: str, *, ratios: tuple[float, ...] = TARGET_RATIOS, step_fraction: float = STEP_FRACTION,
-                   step_cap_hz: float = STEP_CAP_HZ) -> list[dict[str, Any]]:
+                   step_cap_hz: float = STEP_CAP_HZ, grid: str = "campaign") -> list[dict[str, Any]]:
     """The bias of the present magnetoionic lamination against ``f1 / f0`` on one exact profile; see the module docstring.
 
-    One row per target ratio.  A ratio the profile cannot reach (the lowest remaining echo would be above foF2) gives a row
+    One row per target ratio, labelled with ``grid`` (the name of the sounding grid used).  A ratio the profile cannot reach (the lowest remaining echo would be above foF2) gives a row
     with ``status`` ``"too_few_echoes"`` and no bias.
     """
     from tss.constants import plasma_frequency
@@ -270,7 +273,7 @@ def synthetic_case(profile: str, *, ratios: tuple[float, ...] = TARGET_RATIOS, s
     rows: list[dict[str, Any]] = []
     for target in ratios:
         keep = np.isin(f_all, lowest_echoes_removed(f_all, f0, float(target))) & np.isfinite(r_all)
-        row: dict[str, Any] = {"profile": profile, "ratio_target": float(target), "f0_hz": f0, "n_echoes": int(keep.sum()),
+        row: dict[str, Any] = {"profile": profile, "grid": grid, "step_fraction": float(step_fraction), "ratio_target": float(target), "f0_hz": f0, "n_echoes": int(keep.sum()),
                                "ratio_actual": float("nan"), "status": "ok", "n_levels": 0, "err_first_m": float("nan"),
                                "err_deep_m": float("nan"), "err_median_m": float("nan"), "hmf2_err_m": float("nan"),
                                "nmf2_err_frac": float("nan")}
@@ -388,19 +391,20 @@ def exposure_tables(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def topist_comparison(reference_root: Path, synthetic: list[dict[str, Any]], curve: str = "exp_1400km_wide") -> dict[str, Any]:
+def topist_comparison(reference_root: Path, synthetic: list[dict[str, Any]], curve: str = "exp_1400km_wide",
+                      grid: str = "topist") -> dict[str, Any]:
     """The synthetic bias of ``curve`` read at each TOPIST pass's first-sample ratio, against the round-trip offset, by band."""
     p = reference_root / TOPIST_REFERENCE / "wp6_scaled_f2_passes.csv"
     if not p.exists():
         return {"available": False}
     pts = sorted((r["ratio_actual"], r["err_median_m"]) for r in synthetic
-                 if r["profile"] == curve and r["status"] == "ok" and math.isfinite(r["ratio_actual"]))
+                 if r["profile"] == curve and r.get("grid") == grid and r["status"] == "ok" and math.isfinite(r["ratio_actual"]))
     if len(pts) < 2:
         return {"available": False}
     x, y = np.array([a for a, _ in pts]), np.array([b for _, b in pts]) / 1e3
     rows = [r for r in _read_csv(p) if r["variant"] in ("roundtrip", "as_scaled") and r.get("error", "") == ""
             and math.isfinite(_f(r["first_over_fn"])) and math.isfinite(_f(r["dh_median_km"]))]
-    out: dict[str, Any] = {"available": True, "curve": curve}
+    out: dict[str, Any] = {"available": True, "curve": curve, "grid": grid}
     for variant in ("as_scaled", "roundtrip"):
         sel = [r for r in rows if r["variant"] == variant]
         ratio = np.array([_f(r["first_over_fn"]) for r in sel])
@@ -454,20 +458,20 @@ def _summary(expo: dict[str, Any], synth: list[dict[str, Any]], topist: dict[str
             continue
         cells = []
         for a, b, c in zip(g["first_level_error_by_band"], g["deep_level_error_by_band"], g["median_level_error_by_band"], strict=True):
-            cells.append(f"{_fmt(a['median'], 0)} | {_fmt(b['median'], 0)} | {_fmt(c['median'], 0)} ({a['n']})")
+            cells.append(f"{_fmt(a['median'], 0)} / {_fmt(b['median'], 0)} / {_fmt(c['median'], 0)} ({a['n']})")
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     lines += ["", "### (b) The synthetic sweep: bias of the present lamination against f1/f0 (retrieved less true, m)", "",
-              "| Profile | f1/f0 target | f1/f0 actual | echoes | err first level | err deepest level | err median over levels | hmF2 err (completion to the peak) |",
-              "|---|---|---|---|---|---|---|---|"]
+              "| Profile | Grid | f1/f0 target | f1/f0 actual | echoes | err first level | err deepest level | err median over levels | hmF2 err (completion to the peak) |",
+              "|---|---|---|---|---|---|---|---|---|"]
     for r in synth:
         if r["status"] == "too_few_echoes":
-            lines.append(f"| {r['profile']} | {r['ratio_target']:g} | - | {r['n_echoes']} | too few echoes | | | |")
+            lines.append(f"| {r['profile']} | {r['grid']} | {r['ratio_target']:g} | - | {r['n_echoes']} | too few echoes | | | |")
             continue
-        lines.append(f"| {r['profile']} | {r['ratio_target']:g} | {_fmt(r['ratio_actual'], 2)} | {r['n_echoes']} | "
+        lines.append(f"| {r['profile']} | {r['grid']} | {r['ratio_target']:g} | {_fmt(r['ratio_actual'], 2)} | {r['n_echoes']} | "
                      f"{_fmt(r['err_first_m'], 0)} | {_fmt(r['err_deep_m'], 0)} | {_fmt(r['err_median_m'], 0)} | "
                      f"{_fmt(r['hmf2_err_m'], 0)} |")
     if topist.get("available"):
-        lines += ["", f"### (c) The synthetic curve `{topist['curve']}` against the TOPIST offsets (km, profile at equal plasma frequency)", "",
+        lines += ["", f"### (c) The synthetic curve `{topist['curve']}` ({topist['grid']} grid) against the TOPIST offsets (km, profile at equal plasma frequency)", "",
                   "| Variant | Band of first sample over f_N | Passes | Measured median | Synthetic at the passes' ratios |", "|---|---|---|---|---|"]
         for v in ("as_scaled", "roundtrip"):
             for m, s in zip(topist[v]["measured_by_band"], topist[v]["synthetic_at_the_pass_ratio_by_band"], strict=True):
@@ -500,6 +504,9 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     synth: list[dict[str, Any]] = []
     for p in profiles:
         synth += synthetic_case(p, ratios=ratios)
+    for p in profiles:
+        if p in EXPONENTIALS:       # the same topsides on a TOPIST-like grid (0.6 % steps), for the comparison with its offsets
+            synth += synthetic_case(p, ratios=ratios, step_fraction=TOPIST_STEP_FRACTION, step_cap_hz=1.0e12, grid="topist")
     topist = topist_comparison(root, synth)
     out_dir.mkdir(parents=True, exist_ok=True)
     _write_csv(out_dir / "wp6_first_lamina_pinned.csv", pinned)

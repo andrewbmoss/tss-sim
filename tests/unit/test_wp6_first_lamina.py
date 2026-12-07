@@ -172,7 +172,7 @@ def test_topist_comparison_reads_the_passes_and_clamps_under_the_curve(tmp_path)
         for v in ("as_scaled", "roundtrip"):
             w.writerow([v, "", 1.01, 5.0])
             w.writerow([v, "", 1.8, 50.0])
-    syn = [{"profile": "exp_1400km_wide", "status": "ok", "ratio_actual": a, "err_median_m": b}
+    syn = [{"profile": "exp_1400km_wide", "grid": "topist", "status": "ok", "ratio_actual": a, "err_median_m": b}
            for a, b in ((1.03, 100.0), (2.0, 20_000.0), (3.0, 60_000.0))]
     t = fl.topist_comparison(tmp_path, syn)
     assert t["available"]
