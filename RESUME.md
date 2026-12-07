@@ -1334,6 +1334,28 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   names have the station in lower case; the tracker's "X nearer than O" ordering is violated on a real pass.
 * Next: Andrew's decisions above; WP6 P3 (the field term).
 
+## WP6 first-lamina plan, step 1: measured, no code change (2026-12-07, done; decisions open)
+
+* Andrew, 7 December 2026 ("Start the First-lamina step 1", relayed by the project session).  Branch
+  `claude/wp6-first-lamina-measure`.  Plan: `..\Dissertation\Plans\WP6_first_lamina_plan.md`.  Write-up:
+  `docs/error-budget.md`, last section.  No lamination, tracker, reference or number changed.
+* Built: study `wp6_first_lamina` (`tests/unit/test_wp6_first_lamina.py`, 17 tests); strict run at e7c0ddb:
+  `data/reference/wp6_first_lamina` (6 s, no chain run: the pinned `trk_both_campaign` levels, samples and runs carry f1 and
+  f0, and a synthetic sweep uses L1 and L4 only).
+* Findings: (a) no Chapman run is exposed (largest f1 / f0 1.11); ISIS-1 has 6 % of runs at 1.2 or more, 3 % at 1.6, 1 % at 2.0 with
+  clutter on (13 %, 8 %, 3 % where f_N at the spacecraft is under 1.5 MHz).  Those runs fail SCI-05 at 92 to 100 %, and they are 22
+  of the 54 SCI-05 failures with clutter on.  The truth's own first echo is at 1.02 f0 in them, so the chain started 8 to 12
+  echoes late: a tracker matter, not physics.  (b) The linear first step makes the first level too high by +2.9 / +14.6 / +25 / +54 km
+  at f1 / f0 of 1.2 / 1.65 / 2 / 3.1 (H = 150 km) and +7.7 / +41 / +78 / +162 km (H = 500 km); the median over levels is a quarter to
+  six tenths of that; the completion's hmF2 is +0.8 to +3.9 km high even at ratio 1 with everything exact.  (c) The TOPIST round
+  trip is matched in size above a ratio of 1.6 and under-predicted below it (1.7 / 7.0 / 27 / 90 km against 10 / 23 / 79 / 84 km).
+* My reading: B (bias row and flag) is enough for Phase 1, Phase 2 and ISIS-1; C would not rescue the failing ISIS-1 runs, and is
+  worth it only if ISIS-2-like data (the O trace physically starting high) or a flight that loses the low end are in scope.
+* For Andrew: B or C after step 1 (plan section 6); whether the low-end tracker loss (8 to 12 echoes dropped in the 23 exposed
+  runs) joins the follow-on tracker task.
+* TV numbers moved: none; new numbers listed in the section.
+* Next: step 2 (Option B: the bias row and the flag) on his word.
+
 ## Follow-on tracker task: real ISIS-2 ionograms noted (2026-12-07)
 
 * Andrew, 7 December 2026: "Hold off" on retrying Stage B of the scaled-F2 test (the WP4 tracker on the OS2 ionograms);
