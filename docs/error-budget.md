@@ -427,28 +427,68 @@ completed segment never enters SCI-05, SCI-07 or SCI-18.
 The tracker's cusp fit (`flags["tracker"]["cusp"]`) first; the ground-echo foF2 (`fo_from_ground_hz`) is the
 cross-check and the fallback when the cusp is missing.  A disagreement of more than 5 % is flagged
 (`fo_disagree`, `disagreement_fraction`).  The prior's sigma is a fraction of a frequency step plus a floor
-(`fo_step_factor`, `fo_floor_frac`); a quality floor on the cusp fit's rms is `cusp_rms_max_m`.  **The floor's
-value is not yet set**: the instruction is to choose it from the first cases and report it, and that needs the
-30-run data (below).  The setting is in place and tested, default `None` (no floor).
+(`fo_step_factor`, `fo_floor_frac`); a quality floor on the cusp fit's rms is `cusp_rms_max_m`.  **No floor is
+set**: the 30-run data (below) do not support one.  The setting is in place and tested, default `None` (no floor).
 
 ### Large gaps
 
 The gap is reported in metres and in scale heights (`gap_m`, `gap_scale_heights`); above one scale height
 `large_gap` is set.  The estimate is never withheld: the sigma grows with the gap and with the model spread.
 
-### What the reduced case showed (exploratory, not citable)
+### Results (strict runs, 6 December 2026)
 
-Twelve runs (six Chapman profiles, seeds 1 and 2, clutter on, `results/wp6_peak_smoke`, not strict):
-hmF2 error median 3.7 km and NmF2 0.8 %.  Two things stand out and are carried to the full run:
+`wp6_peak_chapman` (30 runs, 4b7f6d8) and `wp6_peak_isis1` (the same 30 and the 400-record ISIS-1 sample of
+seed 20261105, clutter on, 430 runs in 13.5 min on 18 workers), both in `data/reference/`.
 
-1. The equatorial-evening profile with clutter on fails (hmF2 -97 and -156 km, NmF2 +17 and +27 %): the
-   spread-F clutter beyond penetration contaminates the top of the O trace, which then runs above foF2.  The
-   model has no way to know.  Its sigma (51 to 63 km) covers about half the error.
-2. The model-spread term dominates the sigma: the parabolic layer fitted to the lowest six points gives hmF2
-   a long way from the Chapman fit, so hmF2 sigma is 8 to 17 km on the daytime profiles and 109 to 192 km at
-   night, against errors of 3 to 9 km.  The sigma is honest about the model choice and pessimistic about the
-   actual error on Chapman truth.  `spread_weight` (0, 0.1, 0.25, 1) is in the sensitivity table of the study
-   so the weight can be chosen on the evidence; it is not chosen yet.
+**Exit criterion, Chapman, clutter on: met.**  hmF2 median absolute error 4.8 km (target 20 km), NmF2 1.0 %
+(target 15 %).  Without the mid-latitude night profile: 3.4 km and 0.8 %.
+
+| Profile | hmF2 median abs (km) | NmF2 median abs (%) | median gap (km) | hmF2 within 1 (2) sigma |
+|---|---|---|---|---|
+| mid_day_max | 0.9 | 0.1 | 7.5 | 0.80 (0.80) |
+| mid_day_min | 1.9 | 0.4 | 2.6 | 1.00 (1.00) |
+| smoke | 1.3 | 0.3 | 24.5 | 1.00 (1.00) |
+| high_night | 6.9 | 3.8 | 28.2 | 0.80 (0.80) |
+| mid_night_min (reported apart) | 5.3 | 1.2 | 50.2 | 1.00 (1.00) |
+| eq_evening_max | 97.4 | 17.1 | 0.0 | 0.20 (0.60) |
+| all six | 4.8 | 1.0 | 6.7 | 0.80 (0.87) |
+
+* **The errors are not driven by the gap.**  `docs/figures/wp6_peak_errors.png`: the 50 km gap at mid-latitude night
+  gives 5.3 km, and the large errors have a gap of zero, which is a contaminated or wrongly started trace and not
+  an extrapolation.  The equatorial-evening profile fails on all five seeds (hmF2 -97 km, NmF2 +17 %): the spread-F
+  clutter beyond penetration puts the top of the O trace above foF2, and the model cannot tell.  Three single runs
+  are far out as well (mid_day_max seed 3, -43 km; mid_night_min seed 3, -94 km; high_night seed 4, -169 km and
+  NmF2 +110 %), again with the trace at fault; the ground foF2 does not rescue them.
+* **foF2.**  The cusp rms bands of the 30 runs have 1, 5 and 24 runs (1 to 2, 2 to 4, 4 km and over), too few to set
+  a floor: the cusp foF2 is good to 0.01 and 0.18 % in the two lower bands and 3.0 % (q90 12 %) above 4 km, the
+  ground echo's 3.3 % (q90 17 %).  **No cusp quality floor is set** (`cusp_rms_max_m` stays `None`).  Using the
+  ground foF2 in place of the cusp gives hmF2 3.0 km and NmF2 0.5 % medians against 4.8 km and 1.0 %, a choice for
+  Andrew.
+* **Sigma.**  The model-spread weight sets the coverage: hmF2 within 1 sigma is 0.33 at weight 0 (median sigma
+  3 km), 0.57 at 0.1 (9 km), 0.67 at 0.25 (11 km) and 0.80 at 1 (39 km), so weight 1 is the only setting near a
+  one-sigma coverage and is kept.  The parabolic layer alone is 146 km off, so the spread is a real model error.
+  The sigma is large at night (110 to 190 km median) because the two models differ most there.
+* **Fit window.**  `n_fit` 8 to 24 changes the Chapman medians by under 0.2 km; 6 gives 3.2 km and 2.3 %.
+
+**ISIS-1 (400 records, clutter on).  Truth is IRI's peak, in a cap that the scene builds, and the numbers are
+about that construction.**  In `MeasuredTopside` the profile below the lowest scaled point is a Chapman layer
+joined to it, whose peak height is IRI's value but at most 30 km under the lowest scaled point and whose peak
+density is 1.15 times the lowest scaled density or IRI's foF2, whichever is larger.  The cap is pinned in 363 of
+the 400 runs.  The archive carries no scaled F2 parameter: the SPDF page calls the CRC profiles manually scaled,
+but the README of `crc_ne_profile_ascii` says they are computed by Jackson's method and that the header's
+ln(NmF2) and hmF2 are IRI values.  Against that truth: hmF2 median absolute error 57 km (q90 205 km), signed
+-48 km; NmF2 18.6 % (signed +12.4 %); 392 of 400 estimated; hmF2 within 1 (2) sigma 0.41 (0.62), NmF2 0.21
+(0.36).  By plasma frequency at the spacecraft: 0 to 1.5 MHz 45 km and 18.9 %; 1.5 to 2.5 MHz 58 km and 17.9 %;
+2.5 to 4 MHz 54 km and 12.5 %; 4 MHz and over 166 km and 46 % (59 runs; the estimate is 150 km under the cap,
+with the fit at a bound in 47 % and a chi-square per degree of freedom above 4 in 44 %).  Low-latitude day at
+high solar activity is the worst stratum (106 runs, 129 km, 59 %).  The fit is at a bound in 20 % of the ISIS-1
+runs and `poor_fit` marks them, so the failures are flagged.  The measured topside is not alpha-Chapman in shape
+and the lowest retrieved points include the join to the cap, so an alpha-Chapman fit to them extrapolates to a
+peak that is too low and too dense.  There is no exit target on ISIS-1.  What the ISIS-1 numbers do not say is
+how well a real F2 peak is recovered: that needs a scaled peak, which the archive lacks (the options are TOPIST
+or tracing the F2 cusp on the CDF ionograms, new work).  Sensitivity on ISIS-1: `n_fit` 6 gives 55 km and 15.7 %,
+24 gives 86 km and 28.9 %; `spread_weight` 1 is the best coverage (0.41 within 1 sigma, 0.16 at weight 0);
+the ground foF2 changes the medians by 1 km.
 
 ### Limits (stated, not hidden)
 

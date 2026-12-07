@@ -1240,7 +1240,7 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   `docs/requirements-traceability.md` (new "Amendments made in place") say the same.  No threshold, goal or
   sense changes, so no result is rescored.
 
-## WP6 Phase 2: coverage to the peak, NmF2 and hmF2 (2026-12-06, in progress)
+## WP6 Phase 2: coverage to the peak, NmF2 and hmF2 (2026-12-06, done; decisions open)
 
 * Andrew, 6 December 2026 (decisions D3 = B, relayed by the project session).  Branch `claude/wp6-p2-peak`.  The
   completion is in L4 (`src/tss/l4_retrieval/peak.py`); the tracker, the M2 numbers and every `trk_*` reference are
@@ -1257,15 +1257,27 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Tests: `test_peak.py` (exact alpha-Chapman profile and the exact field-free Chapman trace through the
   lamination code recover NmF2 to 1e-3 and hmF2 to 0.1 km), `test_l5_peak_metrics.py`, `test_wp6_peak.py`,
   `test_peak_pipeline.py`.
-* Reduced case (12 runs, six Chapman profiles, seeds 1 and 2, clutter on; exploratory, not strict, not citable):
-  hmF2 median 3.7 km, NmF2 0.8 %.  Two findings: the equatorial-evening profile fails with clutter on (hmF2 -97
-  and -156 km, NmF2 +17 and +27 %; the spread-F clutter puts the trace's top above foF2); and the parabolic
-  model's spread dominates the sigma (hmF2 sigma 8 to 17 km by day, 109 to 192 km by night, errors 3 to 9 km).
-* Not done, waiting on Andrew: the 30-run Chapman campaign (strict, a new folder), the ISIS-1 400-record sample
-  (seed 20261105, his explicit yes), the cusp quality floor (set from that data and reported), the choice of
-  `spread_weight`.  ISIS-1 peak truth is IRI's (the archive carries nothing else); every ISIS-1 table says so.
-* For Andrew: the SW-01 status line in Rev H still lists NmF2 and hmF2 as not implemented; changing it needs a Rev
-  H edit, so it is not changed (the YAML's SW-01 reason says so).  No threshold added; SCI-05's 15 % and SCI-07's
-  20 km are Phase 2 exit targets only.  Technical Volume (section 5.2.2 note, section 7.2 "To the peak") not yet
-  written.
-* Next: approval of the runs; the strict run; the TV on a Dissertation branch; WP6 P3 (the field term).
+* Strict runs, approved by Andrew 6 December 2026 ("Yes to all"): `data/reference/wp6_peak_chapman` (30 runs,
+  4b7f6d8) and `data/reference/wp6_peak_isis1` (430 runs: the same 30 and the 400-record ISIS-1 sample, 13.5 min on 18
+  workers).  **Exit criterion met** on the six Chapman profiles, clutter on: hmF2 median 4.8 km (target 20), NmF2 1.0 %
+  (target 15); without mid_night_min 3.4 km and 0.8 %; mid_night_min (gap 50 km) 5.3 km and 1.2 %.  The equatorial
+  evening profile fails on all five seeds (hmF2 -97 km, NmF2 +17 %: spread-F clutter puts the top of the O trace above
+  foF2); three single runs are far out too.  The errors do not grow with the gap; the large ones have a gap of zero
+  (trace at fault).  Figure `wp6_peak_errors` (`tss figure wp6_peak_errors`).
+* foF2: the 30 runs do not support a cusp rms floor (1, 5 and 24 runs by band), so none is set (`cusp_rms_max_m`
+  None).  The ground foF2 would give 3.0 km and 0.5 % medians against 4.8 km and 1.0 % with the cusp; left to Andrew.
+  Model-spread weight 1 kept (hmF2 within 1 sigma 0.80; 0.33 at weight 0); the sigma is 110 to 190 km at night.
+* ISIS-1 (400 records): hmF2 57 km median (q90 205), NmF2 18.6 %, hmF2 within 1 sigma 0.41, against the scene's Chapman
+  cap, whose peak is IRI's but pinned 30 km under the lowest scaled point in 363 of 400 runs; the archive carries no
+  scaled F2 parameter (README of `crc_ne_profile_ascii`: ln(NmF2) and hmF2 are IRI values; the SPDF page's "manually
+  scaled" does not hold for the peak).  Worst: f_N at the spacecraft of 4 MHz and over (166 km, 46 %; fit at a
+  bound in 47 %, flagged by `poor_fit`) and low-latitude day at high solar activity (129 km).  No exit target on
+  ISIS-1; the figures measure agreement with a construction.  A real test needs a scaled peak (TOPIST, or the F2
+  cusp traced on the CDF ionograms): new work.
+* For Andrew: (1) SW-01's status line in Rev H still lists NmF2 and hmF2 as not implemented; changing it needs a Rev H
+  edit, so it was not changed (the YAML says so).  (2) No threshold added; SCI-05's 15 % and SCI-07's 20 km are Phase 2
+  exit targets only.  (3) Cusp-first or ground-first foF2, and the spread weight, are his to decide.  (4) The
+  Technical Volume (section 5.2.2 note, section 7.2 "To the peak") is on the Dissertation branch
+  `claude/tv-wp6-peak`.
+* TV numbers moved: none; this adds new numbers (new table in section 7.2).
+* Next: Andrew's decisions above; the equatorial-evening failure (spread-F clutter above foF2); WP6 P3 (the field term).
