@@ -1297,3 +1297,39 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   that text).  The SW-01 reason in `requirements.yaml`, `docs/requirements-traceability.md` ("Amendments made in
   place"), `docs/error-budget.md` and `docs/verification.md` say the same.  No result is rescored.
 * Open: the other decisions of Phase 2 (cusp-first or ground-first foF2, the spread weight, a scaled-F2 test on ISIS-1).
+
+## WP6: the scaled-F2 test on ISIS-2 (2026-12-07, done; Stage B stopped; decisions open)
+
+* Andrew, 7 December 2026 (card "TOPIST files and ionograms", relayed by the project session).  Branch
+  `claude/wp6-scaled-f2` from master e6016ff.  About 60 passes of ISIS-2: TOPIST scaled profiles (UMass Lowell, B.
+  Reinisch) and the matching OS2 ionograms (GSFC digitisation, R. Benson).  Write-up: `docs/error-budget.md`, last
+  section; data: `docs/data-sources.md` ("ISIS-2 TOPIST").
+* Built: `tss.data.spdf_topist` (parser, fetch, source `spdf_topist`), `tss.data.isis_os2` (reader of the `.os2bin`
+  layout, checked against TOPIST), `tss.l3_signal.isis_tracking` (the WP4 tracker on an ionogram image; the tracker
+  itself unchanged), study `wp6_scaled_f2` (four variants of Stage A, Stage B on one pass per class),
+  `scripts/fetch_topist_sample.py`.  Tests: `test_spdf_topist.py`, `test_isis_os2.py`, `test_isis_tracking.py`,
+  `test_wp6_scaled_f2.py`.  Strict run at f46049f: `data/reference/wp6_scaled_f2` (77 s).
+* Downloads: 7.67 MB in 213 files (160 TOPIST files 1.33 MB, 8 ionograms 1.79 MB, listings 4.5 MB of which an ISIS-1
+  listing of 3.0 MB was a miss, fetched before its size was known), one 404.  Under the 16 MB the card allowed.
+* Selection: 160 TOPIST files from four station-years evenly down the name-sorted listing, then TOPIST's own
+  conclusion code 0, quality 2 or 3, scaled foF2 and hmF2, 10 or more O points: 46 passes.  Nothing of ours is read.
+* Stage A (TOPIST's O trace through our inversion and peak step, `as_scaled`): hmF2 median -8.7 km, NmF2 -29 %.  Where
+  the trace reaches the cusp (6 passes) hmF2 is +66 km with a 21 km sigma and none within 2 sigma.  The round trip
+  (TOPIST's profile as the exact truth) reproduces it, so the cause is the lamination's linear first step from f_N at
+  the satellite to the first detected sample, which the sigma does not cover; the profile offset grows from 12 to 86 km
+  as the first sample goes from under 1.2 to over 1.6 times f_N.  Where the trace stops under 0.6 foF2 (33 passes)
+  NmF2 is -60 % in spite of the prior (31 fits at a bound, 28 `poor_fit`).
+* Stage B (tracker on the ionograms): not workable as built.  Eight passes, one per class: 0 to 37 % of TOPIST's O
+  samples found within a cell; f_N always the first column; cusp foF2 2 to 26 MHz.  Needs: a start rule that knows
+  the resonance ringing, a stop-at-loss without a ground echo, O and X labelling that follows the forward model (X
+  lies farther than O on the real pass above about 2.4 MHz), a known amplitude scale.  The other 38 ionograms (about
+  10 MB) were not fetched.
+* For Andrew: (1) whether to fix the first lamination step (a subdivided or exponential first step, or a first-step
+  sigma growing with the jump), an L4 change that would move the Phase 2 numbers.  (2) Whether Stage B is worth
+  another attempt with the four items.  (3) Whether the TV gets a short "scaled F2" subsection (new numbers only:
+  the selection, the Stage A table, the first-step finding).
+* TV numbers moved: none; this adds new numbers (the Stage A table in `docs/error-budget.md`).
+* Surprises: the ISIS-1 archive has TOPIST folders as well; the readout station is not the satellite's location;
+  TOPIST's hmF2 is the endpoint of a fitted function; the TOPIST readme's profile formula has a misprint; some OS2
+  names have the station in lower case; the tracker's "X nearer than O" ordering is violated on a real pass.
+* Next: Andrew's decisions above; WP6 P3 (the field term).

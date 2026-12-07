@@ -1,0 +1,58 @@
+{
+  "study": "wp6_scaled_f2",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp6_scaled_f2",
+  "manifest": "data\\reference\\wp6_scaled_f2\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2_selection.csv",
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2_passes.csv",
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2_tracker.csv",
+    "data\\reference\\wp6_scaled_f2\\wp6_scaled_f2.json",
+    "data\\reference\\wp6_scaled_f2\\summary.md"
+  ],
+  "metrics": {
+    "as_scaled/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": -8.700228216465959,
+      "hmf2_within_1sigma": 0.7608695652173914,
+      "hmf2_within_2sigma": 0.8478260869565217,
+      "nmf2_frac_diff_median": -0.2918638196502953
+    },
+    "free_fo/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": -73.42560979519239,
+      "hmf2_within_1sigma": 0.9565217391304348,
+      "hmf2_within_2sigma": 0.9782608695652174,
+      "nmf2_frac_diff_median": -0.3705205511292697
+    },
+    "consistent_trace/all": {
+      "n": 46,
+      "n_estimated": 45,
+      "hmf2_diff_median_km": -2.3753200255646334,
+      "hmf2_within_1sigma": 0.7777777777777778,
+      "hmf2_within_2sigma": 0.8666666666666667,
+      "nmf2_frac_diff_median": -0.3407594632216153
+    },
+    "roundtrip/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": 21.42293393010634,
+      "hmf2_within_1sigma": 0.8043478260869565,
+      "hmf2_within_2sigma": 0.8695652173913043,
+      "nmf2_frac_diff_median": -0.2918638196502953
+    },
+    "tracker": {
+      "n": 8,
+      "o_within_cell_median": 0.14815699386991482,
+      "either_within_cell_median": 0.17347344956611732
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

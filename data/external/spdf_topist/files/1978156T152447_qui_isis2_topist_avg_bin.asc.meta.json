@@ -1,0 +1,11 @@
+{
+  "bytes": 10840,
+  "etag": "\"2a58-3a68b9266af40-gzip\"",
+  "filename": "1978156T152447_qui_isis2_topist_avg_bin.asc",
+  "last_modified": "Wed, 24 Jul 2002 20:41:57 GMT",
+  "retrieved_utc": "2026-12-07T01:52:47+00:00",
+  "sha256": "f0fae3266e5d36ccf7a7c524b0a3e1d4e050a965517da99b26f2fb8b917eca50",
+  "source": "spdf_topist",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/topist_ne_profile_ascii/QUI_01S_281E/isis2/1978/06/1978156T152447_qui_isis2_topist_avg_bin.asc",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}
