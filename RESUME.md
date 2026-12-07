@@ -1391,3 +1391,16 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   is about 1.6 times the true f_N, so the start followed the late trace.  Step 1's "differs by 0.01" holds at the median only.
 * For Andrew: whether to switch the term on (and re-run `wp6_coverage` and the Phase 2 weights with it); whether the
   late-start loss joins the follow-on tracker task.  TV numbers moved: none; candidate TV additions listed in the section.
+
+## First-lamina decisions recorded (2026-12-07)
+
+* Andrew, 7 December 2026, on the three step-2 questions: leave the term off for now but keep it documented and say where it
+  might help; add the late-start tracker loss to the follow-on tracker task; add a TV sentence on the term.  Branch
+  `claude/wp6-first-lamina-docs` (tss-sim), `claude/tv-first-lamina-term` (Dissertation).
+* Term off, documented: `docs/error-budget.md` (step-2 section, "When to switch it on"), the module docstring of
+  `tss.l4_retrieval.first_lamina`, the comments at the switch (`pipeline.py`, `with_uncertainty`), the header of
+  `config/uncertainty/first_lamina.yaml` (rewritten by the script, values unchanged), `data/reference/README.md`,
+  `docs/verification.md`.  Where it might help: measured data with f_N at the spacecraft under about 1.5 MHz, ISIS-2-like
+  traces that start high, a flight that loses the low end to the resonance bands, and the flag for discounting profiles.
+  Switching it on needs Andrew's word, then a re-run of `wp6_coverage` and the Phase 2 runs and a TV update.
+* No code behaviour or number changed.

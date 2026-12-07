@@ -126,7 +126,10 @@ class Pipeline:
         self.clutter = clutter
         # WP6 Phase 1a: propagated uncertainty after L4, off unless the campaign's
         # ``uncertainty`` block says ``enabled`` (the keys other than ``enabled``
-        # are the keyword arguments of ``error_budget.with_uncertainty``).
+        # are the keyword arguments of ``error_budget.with_uncertainty``).  One of them,
+        # ``first_lamina``, puts the first-lamina term in the bias budget; it is off by default
+        # and stays off (Andrew, 2026-12-07) because it would move tab:wp6cover and the Phase 2
+        # weights (tss.l4_retrieval.first_lamina, docs/error-budget.md, last section).
         block = dict(uncertainty or {})
         self.uncertainty_enabled = bool(block.pop("enabled", False))
         self.uncertainty = block

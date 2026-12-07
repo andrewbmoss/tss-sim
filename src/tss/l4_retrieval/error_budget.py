@@ -811,7 +811,7 @@ def with_uncertainty(
     bias_table: Any = None,
     k_f_hz_per_s: float | None = None,
     direction: int = 1,
-    first_lamina: bool = False,
+    first_lamina: bool = False,      # off by default and kept off (Andrew, 2026-12-07): tss.l4_retrieval.first_lamina
     first_lamina_table: Any = None,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
