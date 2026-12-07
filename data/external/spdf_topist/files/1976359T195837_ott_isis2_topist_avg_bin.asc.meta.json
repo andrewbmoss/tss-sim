@@ -1,0 +1,11 @@
+{
+  "bytes": 7472,
+  "etag": "\"1d30-3a06fbc4b56c0-gzip\"",
+  "filename": "1976359T195837_ott_isis2_topist_avg_bin.asc",
+  "last_modified": "Wed, 08 May 2002 02:58:11 GMT",
+  "retrieved_utc": "2026-12-07T01:48:58+00:00",
+  "sha256": "fbce7b253c0c3bf078d86bac13c6bdd08b7e2ce049f249c00781616c08c5dd99",
+  "source": "spdf_topist",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/topist_ne_profile_ascii/OTT_45N_284E/isis2/1976/12/1976359T195837_ott_isis2_topist_avg_bin.asc",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}

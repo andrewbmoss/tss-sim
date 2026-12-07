@@ -1,0 +1,11 @@
+{
+  "bytes": 19571,
+  "etag": "\"4c73-3a8a7f6b20a80-gzip\"",
+  "filename": "00readme.txt",
+  "last_modified": "Tue, 20 Aug 2002 17:24:42 GMT",
+  "retrieved_utc": "2026-12-07T01:45:22+00:00",
+  "sha256": "3ccb43a8ed32134ba856d42347214fd69e2949ea28e4600ab623faaa353a06fc",
+  "source": "spdf_topist",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/topist_ne_profile_ascii/00readme.txt",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}
