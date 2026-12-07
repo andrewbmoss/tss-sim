@@ -1,0 +1,75 @@
+{
+  "study": "wp6_field_error",
+  "status": "implemented",
+  "run_directory": "results\\wp6_field_error",
+  "manifest": "results\\wp6_field_error\\manifest.json",
+  "outputs": [
+    "results\\wp6_field_error\\wp6_field_error_cases.csv",
+    "results\\wp6_field_error\\wp6_field_error_exponential.csv",
+    "results\\wp6_field_error\\wp6_field_error_by_latitude.csv",
+    "results\\wp6_field_error\\wp6_field_error.json",
+    "results\\wp6_field_error\\summary.md"
+  ],
+  "metrics": {
+    "lat_0": {
+      "theta_deg": 63.41159659314378,
+      "magnitude_median_m_max": 9.699364123225678,
+      "direction_median_m_max": 87.07059395679971,
+      "dipole_median_m_max": 4715.005680867529
+    },
+    "lat_10": {
+      "theta_deg": 87.30946680797855,
+      "magnitude_median_m_max": 0.023735164664685726,
+      "direction_median_m_max": 14.440666665090248,
+      "dipole_median_m_max": 3969.004854703904
+    },
+    "lat_20": {
+      "theta_deg": 69.01415621063421,
+      "magnitude_median_m_max": 5.145101597649045,
+      "direction_median_m_max": 81.09070991363842,
+      "dipole_median_m_max": 6230.47258842556
+    },
+    "lat_30": {
+      "theta_deg": 49.7144599026119,
+      "magnitude_median_m_max": 15.856383248406928,
+      "direction_median_m_max": 113.15204105403973,
+      "dipole_median_m_max": 4768.039754483092
+    },
+    "lat_40": {
+      "theta_deg": 35.497367445529676,
+      "magnitude_median_m_max": 27.330386659363285,
+      "direction_median_m_max": 118.2730405680486,
+      "dipole_median_m_max": 3114.3481029281393
+    },
+    "lat_50": {
+      "theta_deg": 25.25875385767651,
+      "magnitude_median_m_max": 34.913108321023174,
+      "direction_median_m_max": 109.38161561824381,
+      "dipole_median_m_max": 2159.795380650612
+    },
+    "lat_60": {
+      "theta_deg": 17.719081182556057,
+      "magnitude_median_m_max": 39.60462132486282,
+      "direction_median_m_max": 91.14364003541414,
+      "dipole_median_m_max": 1789.7134376618778
+    },
+    "lat_70": {
+      "theta_deg": 11.796301264272465,
+      "magnitude_median_m_max": 42.178151533706114,
+      "direction_median_m_max": 68.08304901595693,
+      "dipole_median_m_max": 1599.5322182446253
+    },
+    "lat_80": {
+      "theta_deg": 6.563239943287843,
+      "magnitude_median_m_max": 43.19262425537454,
+      "direction_median_m_max": 42.43048328021541,
+      "dipole_median_m_max": 1238.0113870801288
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
