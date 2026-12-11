@@ -220,16 +220,16 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.config import repo_root
     from tss.studies import wp6_campaign as wc
     from tss.studies import wp6_late_start as ls
-    from tss.studies.wp6_field_error import _as_list
+    from tss.studies.wp6_field_error import as_list
 
     opts = dict(config.get("wp6_low_start", {}) or {})
     root = Path(opts.get("reference_root") or (repo_root() / "data" / "reference"))
     sets = ls.case_sets(ls.read_pinned(root / ls.PINNED_RUNS))
-    names = tuple(str(n) for n in _as_list(opts.get("sets"))) or ("exposed", "control")
+    names = tuple(str(n) for n in as_list(opts.get("sets"))) or ("exposed", "control")
     indices = sorted({i for n in names for i in sets[n]})
     wopts = {**wc.DEFAULTS, "isis_indices": indices, "levels_hook": "tss.studies.wp6_low_start:run_measures",
-             "seeds": [int(s) for s in _as_list(opts.get("seeds"))] or list(wc.CHAPMAN_SEEDS),
-             "profiles": [str(p) for p in _as_list(opts.get("profiles"))] or None}
+             "seeds": [int(s) for s in as_list(opts.get("seeds"))] or list(wc.CHAPMAN_SEEDS),
+             "profiles": [str(p) for p in as_list(opts.get("profiles"))] or None}
     jobs = wc.job_list(wopts, 0)
     workers = int(opts.get("workers") or max(min((os.cpu_count() or 2) - 2, 12), 1))
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "chapman_noise": list(wopts["seeds"]),
@@ -277,7 +277,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = [{"preset": v, "set_name": name, **results[v][i]["row"]} for v in VARIANTS for name, ids in groups.items() for i in ids]
     p_runs, p_json, p_fig = out_dir / "wp6_low_start_runs.csv", out_dir / "wp6_low_start.json", out_dir / "wp6_low_start.png"
-    ls._write(p_runs, rows)
+    ls.write_rows(p_runs, rows)
 
     def gained(i: str) -> int:
         a, b = results["off"][i]["row"], results["on"][i]["row"]

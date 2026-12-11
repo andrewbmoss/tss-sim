@@ -226,7 +226,7 @@ def exponential_sensitivity() -> list[dict[str, Any]]:
     return rows
 
 
-def _as_list(value: Any) -> list[Any]:
+def as_list(value: Any) -> list[Any]:
     """A list option from the configuration or from ``--set key=[a,b]`` (a string)."""
     if value is None:
         return []
@@ -325,8 +325,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.studies import wp4_campaign as w
 
     opts = dict(config.get("wp6_field_error", {}) or {})
-    lats = tuple(float(x) for x in _as_list(opts.get("latitudes_deg")) or LATITUDES_DEG)
-    profiles = [str(x) for x in _as_list(opts.get("profiles"))] or list(w.PROFILES)
+    lats = tuple(float(x) for x in as_list(opts.get("latitudes_deg")) or LATITUDES_DEG)
+    profiles = [str(x) for x in as_list(opts.get("profiles"))] or list(w.PROFILES)
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "l1_echoes": L1_ECHO_SEED}
     _, prov = geomag.field_ned_t(40.0, 0.0, np.array([5.0e5]), EPOCH, prefer="igrf")
     rows: list[dict[str, Any]] = []

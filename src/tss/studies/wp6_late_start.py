@@ -364,7 +364,7 @@ def _run(name: str, job: tuple[Any, ...]) -> dict[str, Any]:
 # -- the study ---------------------------------------------------------------------------
 
 
-def _write(path: Path, rows: list[dict[str, Any]]) -> None:
+def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
     keys: list[str] = []
     for r in rows:
         keys += [k for k in r if k not in keys]
@@ -425,9 +425,9 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     root = Path(opts.get("reference_root") or (repo_root() / "data" / "reference"))
     pinned = read_pinned(root / PINNED_RUNS)
     sets = case_sets(pinned)
-    from tss.studies.wp6_field_error import _as_list
+    from tss.studies.wp6_field_error import as_list
 
-    names = tuple(str(n) for n in _as_list(opts.get("sets"))) or SETS
+    names = tuple(str(n) for n in as_list(opts.get("sets"))) or SETS
     jobs = jobs_of(sets, names)
     tracker = dict(opts.get("tracker") or {})
     cfg = dict(config)
@@ -463,8 +463,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         echoes += [{"set": name, **e} for e in res["echoes"]]
     out_dir.mkdir(parents=True, exist_ok=True)
     p_runs, p_echo = out_dir / "wp6_late_start_runs.csv", out_dir / "wp6_late_start_echoes.csv"
-    _write(p_runs, rows)
-    _write(p_echo, echoes)
+    write_rows(p_runs, rows)
+    write_rows(p_echo, echoes)
     same = [r for r in rows if math.isfinite(r["f1_pinned_hz"]) and math.isfinite(r["f1_hz"])]
     n_same = sum(abs(r["f1_hz"] - r["f1_pinned_hz"]) <= 1.0 for r in same)
     text = summarise(rows, echoes, names)
