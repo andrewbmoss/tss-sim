@@ -70,10 +70,13 @@ WHAT IT DOES
    ``wp6_late_start`` found that where the retrieval starts late, the echoes it
    misses lie behind a ledge (the virtual range of the O echo falls by tens of
    kilometres from one step to the next), in masked streak columns, under an
-   onboard start that is too high, or are too weak.  With the preset the O
-   search may take such a fall (``ledge_down_m``, at ``ledge_cost``; the X and
-   ground searches may not), and the O trace is then carried down from its
-   first point (:func:`extend_low`).  Weak echoes stay lost.
+   onboard start that is too high, or are too weak.  With the preset a second O
+   search may take such a fall (``ledge_down_m``, at ``ledge_cost``, never onto
+   the X trace), and what it finds is added to the O trace in its gaps and, if
+   it starts lower, below the point where the two join
+   (:func:`merge_ledges`); the trace is then carried down from its first point
+   (:func:`extend_low`).  The X path, and every O point above the join, are
+   unchanged.  Weak echoes stay lost.
 
 The tracker never reads the truth.  Everything it uses is in the received
 record, the sweep and the platform state.
@@ -103,6 +106,7 @@ __all__ = [
     "EDGE_POLICIES",
     "LEGACY_TRACKER",
     "LOW_START_TRACKER",
+    "merge_ledges",
     "extend_low",
     "settings_record",
     "TRACKER_PRESETS",
@@ -465,7 +469,7 @@ def _llr(snr_db: np.ndarray, s: TrackerSettings) -> np.ndarray:
 
 def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray, grid_m: float,
                  s: TrackerSettings, up_cap_cols: np.ndarray | None = None,
-                 ledges: bool = False) -> tuple[np.ndarray, float]:
+                 ledges: bool = False, ledge_ok: np.ndarray | None = None) -> tuple[np.ndarray, float]:
     """Best monotone path through ``score`` (columns in frequency order).
 
     The range of consecutive path points may fall by at most ``down_tol_m`` and
@@ -476,7 +480,9 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     ``up_cap_cols`` replaces ``up_cap_m`` column by column (cusp tracking).
     With ``ledges`` a fall of up to ``ledge_down_m`` is also allowed, at
     ``ledge_cost``: past a ledge in the topside the virtual range of the O echo
-    drops by tens of kilometres from one step to the next.
+    drops by tens of kilometres from one step to the next.  A fall may only land
+    on a cell where ``ledge_ok`` (the X trace lies below the O trace, and a fall
+    onto it is not a ledge).
     """
     n_c, n_r = score.shape
     sc = np.where(allowed, score, -np.inf)
@@ -510,6 +516,8 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
                     src_r = rr - k
                     if k < -d:
                         src = src - s.ledge_cost
+                        if ledge_ok is not None:
+                            src = np.where(ledge_ok[i], src, -np.inf)
                 ok = (k <= up_cells) & (src > best)
                 if np.any(ok):
                     best = np.where(ok, src, best)
@@ -581,6 +589,33 @@ def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings, ledges: bool = F
         keep = np.concatenate(parts)
     out[keep] = path[keep]
     return out, float(best)
+
+
+def merge_ledges(path: np.ndarray, ledge_path: np.ndarray, grid_m: float, s: TrackerSettings) -> np.ndarray:
+    """``path`` with what a search with ledge falls (``ledge_path``) adds to it.
+
+    A search with ledge falls can also leave the trace for a stronger return and
+    fall back to it, so it does not replace ``path``.  The two must join (agree
+    within twice ``down_tol_m`` in two columns running); then the columns where
+    ``path`` has no point are taken from ``ledge_path``, and, if ``ledge_path``
+    starts lower, so is everything below the first join (a start through noise).
+    A point of ``path`` above that join is never moved or dropped.
+    """
+    a, b = np.flatnonzero(path >= 0), np.flatnonzero(ledge_path >= 0)
+    if a.size == 0 or b.size == 0:
+        return path
+    both = a[ledge_path[a] >= 0]
+    near = np.abs(path[both] - ledge_path[both]) * grid_m <= 2.0 * s.down_tol_m
+    joins = both[:-1][near[:-1] & near[1:]]
+    if joins.size == 0:
+        return path
+    out = np.array(path, copy=True)
+    if b[0] < a[0]:
+        out[: joins[0]] = ledge_path[: joins[0]]
+    fill = (out < 0) & (ledge_path >= 0)
+    fill[: joins[0]] &= b[0] < a[0]
+    out[fill] = ledge_path[fill]
+    return out
 
 
 def extend_low(path: np.ndarray, img_db: np.ndarray, allowed: np.ndarray, grid_m: float,
@@ -1322,7 +1357,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             if np.isfinite(f_n):
                 steep |= (freq >= o_lo - 1.5 * half) & (freq <= f_n * (1.0 + 0.1 * s.start_steps) + half)
             caps = np.where(steep, s.cusp_up_cap_m, s.up_cap_m)
-        p_o, tot_o = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps, ledges=s.ledge_down_m > 0.0)
+        p_o, tot_o = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps)
         cols_o = np.flatnonzero(p_o >= 0)
         if cols_o.size >= 2:
             x_pred = predict_x_range_m(freq[cols_o], r_grid[p_o[cols_o]], min(f_n, float(freq[cols_o[0]]) * 0.999),
@@ -1344,6 +1379,14 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         return p
 
     p_o, p_x = accept(p_o, tot_o), accept(p_x, tot_x)
+    # The low end (preset ``low_start``): what a second O search with ledge falls adds, and the extension.
+    # Both act on the finished paths, so the X path is unchanged and so is the O path above where they join.
+    if s.ledge_down_m > 0.0 and np.any(p_o >= 0):
+        ledge_ok = gate_mask(x_pred, inside=False)  # a ledge may not land on the X trace, found or predicted
+        for i in np.flatnonzero(p_x >= 0):
+            ledge_ok[i] &= np.abs(r_grid - r_grid[p_x[i]]) > s.x_gate_m
+        p_led, _ = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps, ledges=True, ledge_ok=ledge_ok)
+        p_o = merge_ledges(p_o, p_led, s.grid_m, s)
     if s.extend_low and np.any(p_o >= 0):
         # Below the search region: the same masks and order, without the onboard start.
         below = allowed & order_mask(p_x, nearer=True)

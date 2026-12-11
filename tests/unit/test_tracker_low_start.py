@@ -115,3 +115,51 @@ def test_the_extension_is_nothing_without_a_path():
     s = tr.TrackerSettings(preset="low_start")
     path = np.full(N_C, -1)
     assert np.array_equal(tr.extend_low(path, img, np.ones_like(img, dtype=bool), s.grid_m, s), path)
+
+
+def _high_path():
+    path = np.full(N_C, -1)
+    path[18:30] = 200 + np.arange(12)
+    return path
+
+
+def test_the_ledge_search_adds_below_the_join_and_in_the_gaps():
+    s = tr.TrackerSettings(preset="low_start")
+    path = _high_path()
+    path[16:18] = [40, 90]  # a start through noise
+    path[23] = -1
+    ledge = np.full(N_C, -1)
+    ledge[8:18] = 100 + np.arange(10)
+    ledge[18:34] = 200 + np.arange(16)
+    out = tr.merge_ledges(path, ledge, s.grid_m, s)
+    assert np.array_equal(out[8:18], ledge[8:18]) and out[23] == ledge[23]
+    assert np.array_equal(out[30:34], ledge[30:34])
+
+
+def test_the_ledge_search_never_moves_a_point_above_the_join():
+    s = tr.TrackerSettings(preset="low_start")
+    path = _high_path()
+    ledge = path.copy()
+    ledge[10:18] = 100 + np.arange(8)
+    ledge[25] = 280  # an excursion
+    out = tr.merge_ledges(path, ledge, s.grid_m, s)
+    assert np.array_equal(out[18:30], path[18:30])
+
+
+def test_a_ledge_search_that_does_not_join_adds_nothing():
+    s = tr.TrackerSettings(preset="low_start")
+    apart = np.full(N_C, -1)
+    apart[2:34] = 60
+    assert np.array_equal(tr.merge_ledges(_high_path(), apart, s.grid_m, s), _high_path())
+    assert np.array_equal(tr.merge_ledges(np.full(N_C, -1), apart, s.grid_m, s), np.full(N_C, -1))
+
+
+def test_a_ledge_may_only_land_where_it_is_allowed_to():
+    truth = _ledge_trace()
+    img = _trace_img(truth)
+    s = tr.TrackerSettings(preset="low_start")
+    ok = np.ones_like(img, dtype=bool)
+    free = _path(img, s, ledges=True, ledge_ok=ok)
+    ok[20, 100:150] = False  # where the second branch starts
+    held = _path(img, s, ledges=True, ledge_ok=ok)
+    assert free[20] == truth[20] and held[20] != truth[20]
