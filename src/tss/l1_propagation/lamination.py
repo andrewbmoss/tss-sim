@@ -29,6 +29,7 @@ import numpy as np
 __all__ = [
     "FieldModel",
     "constant_field",
+    "perturbed_field",
     "geomagnetic_field_model",
     "lamination_matrix",
     "lamina_thicknesses_m",
@@ -58,6 +59,41 @@ def constant_field(f_h_hz: float, theta_rad: float) -> FieldModel:
     def model(alt_m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         alt = np.asarray(alt_m, dtype=float)
         return np.full(alt.shape, float(f_h_hz)), np.full(alt.shape, float(theta_rad))
+
+    return model
+
+
+def perturbed_field(
+    field: FieldModel,
+    *,
+    magnitude_frac: float = 0.0,
+    direction_deg: float = 0.0,
+    azimuth_deg: float = 0.0,
+) -> FieldModel:
+    """The field a retrieval uses when its field model is wrong by a stated amount (WP6 P3).
+
+    The gyrofrequency is scaled by ``1 + magnitude_frac`` (the gyrofrequency is proportional to
+    the field's magnitude).  The direction is tilted by ``direction_deg`` about a horizontal axis
+    whose orientation ``azimuth_deg`` gives, measured in the plane of the field and the vertical:
+    at 0 the tilt is toward the vertical, so the angle between the field and the vertical falls by
+    ``direction_deg``; at 180 it is away from it; at 90 the tilt is across that plane and changes
+    the angle at second order only.  So ``cos theta' = cos theta cos d + sin theta sin d cos a``,
+    and the angle is folded back into ``[0, pi/2]`` (the angle to the vertical, either way up).
+    For a vertical sounding the inclination error is a tilt at azimuth 0 or 180 and the
+    declination error is one at 90.
+
+    With no perturbation the input model itself is returned, so a retrieval given it is the
+    unperturbed retrieval exactly.
+    """
+    m, d, a = float(magnitude_frac), np.radians(float(direction_deg)), np.radians(float(azimuth_deg))
+    if m == 0.0 and d == 0.0:
+        return field
+
+    def model(alt_m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        f_h, theta = field(alt_m)
+        theta = np.asarray(theta, dtype=float)
+        cos_t = np.cos(theta) * np.cos(d) + np.sin(theta) * np.sin(d) * np.cos(a)
+        return np.asarray(f_h, dtype=float) * (1.0 + m), np.arccos(np.clip(np.abs(cos_t), 0.0, 1.0))
 
     return model
 

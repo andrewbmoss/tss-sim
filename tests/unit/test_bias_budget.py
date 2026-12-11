@@ -169,7 +169,7 @@ def test_with_uncertainty_adds_the_total_sigma_and_the_bias_flags_when_asked():
     means = out.flags["bias_budget_m"]
     assert set(means) == set(eb.BIAS_TERMS)
     assert means["lamina_law"] == pytest.approx(float(np.mean(b["lamina_law"])))
-    assert out.flags["bias_common_mode"] == ["leading_edge", "dispersion_smear", "lamina_law"]
+    assert out.flags["bias_common_mode"] == ["leading_edge", "dispersion_smear", "lamina_law", "field_model"]
     assert set(out.flags["bias_budget_levels_m"]) == set(eb.BIAS_TERMS)
     # the random part is unchanged by asking for the bias
     np.testing.assert_allclose(out.alt_sigma_m, plain.alt_sigma_m)

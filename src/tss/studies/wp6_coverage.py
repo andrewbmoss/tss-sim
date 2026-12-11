@@ -49,7 +49,7 @@ from typing import Any
 
 import numpy as np
 
-from tss.l4_retrieval.error_budget import BIAS_TERMS
+from tss.l4_retrieval.error_budget import BIAS_TERMS, UNSIGNED_BIAS_TERMS
 from tss.studies import StudyResult, register_study
 
 VARIANTS: dict[str, dict[str, Any]] = {
@@ -60,8 +60,8 @@ VARIANTS: dict[str, dict[str, Any]] = {
 }
 BASE_VARIANT = "quad_half_step"
 """The treatment the switch itself applies in these runs (``alt_sigma_total_m``)."""
-SIGNED_TERMS = tuple(t for t in BIAS_TERMS if t != "lamina_law")
-"""The bias terms with a sign; the lamina-law term is a magnitude for the quadrature sum."""
+SIGNED_TERMS = tuple(t for t in BIAS_TERMS if t not in UNSIGNED_BIAS_TERMS)
+"""The bias terms with a sign; the lamina-law and field-model terms are magnitudes for the quadrature sum."""
 Z_BINS = np.arange(-6.0, 6.0 + 1e-9, 0.25)
 
 UNCERTAINTY = {"calibration": "default", "bias": True, "jacobian_method": "frozen", "f0_method": "normal_quadrature"}

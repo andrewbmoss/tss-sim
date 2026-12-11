@@ -22,7 +22,9 @@ The interface is ``Plans/WP5P6_WP6_interface.md`` items I1 to I3 and I6 to I8.
 the ``flags["geometry"]`` tags are I8.  :func:`bias_budget_m` gives the terms (I4),
 ``with_uncertainty(bias=True)`` the total sigma ``alt_sigma_total_m`` (I2b) and the
 common-mode list (I5).  The first-lamina term and flag (WP6 first-lamina plan, step 2) are in
-:mod:`tss.l4_retrieval.first_lamina`; the term enters the budget only with ``first_lamina=True``.
+:mod:`tss.l4_retrieval.first_lamina`; the term enters the budget only with ``first_lamina=True``.  The
+field-model term and flag (WP6 Phase 3) are in :mod:`tss.l4_retrieval.field_model_error`; the term enters the
+budget only with ``field_model=True``.
 
 What goes in, and what does not
 -------------------------------
@@ -117,8 +119,10 @@ __all__ = [
     "height_covariance_at_plasma_frequencies_m",
     "bias_budget_m",
     "first_lamina_of",
+    "field_model_of",
     "with_uncertainty",
     "BIAS_TERMS",
+    "UNSIGNED_BIAS_TERMS",
 ]
 
 F0_SIGMA_RULES: tuple[str, ...] = ("half_step", "uniform")
@@ -127,13 +131,16 @@ sigma, conservative) or a step over root twelve (uniform over that bound)."""
 
 BIAS_TERMS: tuple[str, ...] = (
     "leading_edge", "dispersion_smear", "mislabelling", "trace_quality", "lamina_law", "starting_value",
-    "uncorrected_doppler", "first_lamina",
+    "uncorrected_doppler", "first_lamina", "field_model",
 )
 """The terms of the bias budget (:func:`bias_budget_m`), each a height shift of every profile point.
 
 ``first_lamina`` is last so that, while it is zero (its switch off, or ``f1 / f0`` at or below 1.1), every
-sum over the terms is the same number, bit for bit, as without it."""
-BIAS_COMMON_MODE: tuple[str, ...] = ("leading_edge", "dispersion_smear", "lamina_law")
+sum over the terms is the same number, bit for bit, as without it.  ``field_model`` (WP6 Phase 3) follows it for
+the same reason."""
+UNSIGNED_BIAS_TERMS: tuple[str, ...] = ("lamina_law", "field_model")
+"""The terms that are magnitudes for the quadrature sum, with no sign: they never enter a predicted shift."""
+BIAS_COMMON_MODE: tuple[str, ...] = ("leading_edge", "dispersion_smear", "lamina_law", "field_model")
 """The terms WP6 expects to be the same on two passes of one ground track (interface item I5)."""
 _MISLABEL_GROUPS = ("low_confidence", "blended")
 
@@ -699,6 +706,18 @@ def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None,
     return first_lamina_flag(float(f0_hz), f1, resolve_first_lamina_table(table), in_budget=in_budget)
 
 
+def field_model_of(lin: _Linearisation, *, table: Any = None, in_budget: bool = False) -> dict[str, Any]:
+    """The field-model flag of a profile (:func:`tss.l4_retrieval.field_model_error.field_model_flag`): the angle
+    between the field and the vertical at the spacecraft, from the retrieval's own field, and the term there."""
+    from tss.l4_retrieval.field_model_error import field_model_flag, resolve_field_model_table
+
+    tab = resolve_field_model_table(table)
+    if not lin.magnetoionic or lin.field is None:
+        return field_model_flag(float("nan"), tab, in_budget=in_budget, magnetoionic=False)
+    _, theta = lin.field(np.array([lin.h_s]))
+    return field_model_flag(float(np.degrees(np.asarray(theta, dtype=float).ravel()[0])), tab, in_budget=in_budget)
+
+
 def bias_budget_m(
     ionogram: Ionogram,
     profile: DensityProfile,
@@ -712,6 +731,8 @@ def bias_budget_m(
     jacobian_method: str = "auto",
     first_lamina: bool = False,
     first_lamina_table: Any = None,
+    field_model: bool = False,
+    field_model_table: Any = None,
 ) -> dict[str, np.ndarray]:
     """The systematic part of the height error, term by term: retrieved less true, metres (I4).
 
@@ -739,6 +760,11 @@ def bias_budget_m(
       ``f1 / f0`` (:mod:`tss.l4_retrieval.first_lamina`, table ``first_lamina_table``, default
       ``config/uncertainty/first_lamina.yaml``) at every point below the spacecraft, signed (positive: the
       levels are too high).  Zero with the switch off, and zero at ``f1 / f0`` of 1.1 or less.
+    * ``field_model``: with ``field_model=True``, the height shift of a one-sigma error in the reference field
+      (:mod:`tss.l4_retrieval.field_model_error`, table ``field_model_table``, default
+      ``config/uncertainty/field_model.yaml``) at the angle between the field and the vertical at the spacecraft,
+      at every point below the spacecraft.  Unsigned, like ``lamina_law``.  Zero with the switch off and for a
+      field-free retrieval.
 
     With no calibration the four range terms are zero (not evaluated); with no bias table
     the packaged one is used, else a leading-edge fraction of one half and no lamina law.
@@ -789,6 +815,10 @@ def bias_budget_m(
         term = float(first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=True)["term_m"])
         if np.isfinite(term) and term != 0.0:
             out["first_lamina"] = term * lin.embed_vector(np.ones(n))
+    if field_model:
+        term = float(field_model_of(lin, table=field_model_table, in_budget=True)["term_m"])
+        if np.isfinite(term) and term != 0.0:
+            out["field_model"] = term * lin.embed_vector(np.ones(n))
     return out
 
 
@@ -813,6 +843,8 @@ def with_uncertainty(
     direction: int = 1,
     first_lamina: bool = False,      # off by default and kept off (Andrew, 2026-12-07): tss.l4_retrieval.first_lamina
     first_lamina_table: Any = None,
+    field_model: bool = False,       # off by default (WP6 Phase 3): tss.l4_retrieval.field_model_error
+    field_model_table: Any = None,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
 
@@ -830,6 +862,11 @@ def with_uncertainty(
     (1.2 or more), and the term of a wide first lamina, so that a user can discount the profile.  The
     term enters ``bias_budget_m`` and ``alt_sigma_total_m`` only with ``first_lamina=True`` (the campaign's
     ``uncertainty.first_lamina``), off by default.  The profile is never corrected.
+
+    ``flags["field_model"]`` is always written (:func:`field_model_of`): the angle between the field and the vertical
+    at the spacecraft and the term of a one-sigma error in the reference field there.  The term enters
+    ``bias_budget_m`` and ``alt_sigma_total_m`` only with ``field_model=True`` (the campaign's
+    ``uncertainty.field_model``), off by default.
 
     ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),
     ``"normal_quadrature"`` (a normal of that sigma, truncated at the first
@@ -897,10 +934,12 @@ def with_uncertainty(
         "height_reference": "the sphere L0's alt_m is measured from",
     }
     flags["first_lamina"] = first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=bool(first_lamina and bias))
+    flags["field_model"] = field_model_of(lin, table=field_model_table, in_budget=bool(field_model and bias))
     if bias:
         terms_b = bias_budget_m(ionogram, profile, platform, l4=l4, calibration=cal, bias_table=bias_table,
                                 k_f_hz_per_s=k_f_hz_per_s, direction=direction, jacobian_method=jacobian_method,
-                                first_lamina=first_lamina, first_lamina_table=first_lamina_table)
+                                first_lamina=first_lamina, first_lamina_table=first_lamina_table,
+                                field_model=field_model, field_model_table=field_model_table)
         flags["bias_budget_m"] = {k: float(np.mean(v)) for k, v in terms_b.items()}
         flags["bias_budget_levels_m"] = {k: v.tolist() for k, v in terms_b.items()}
         flags["bias_common_mode"] = list(BIAS_COMMON_MODE)

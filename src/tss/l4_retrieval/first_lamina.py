@@ -57,7 +57,7 @@ update of ``tab:wp6cover``, its text and ``fig:wp6cover``.  It may help for meas
 under about 1.5 MHz (ISIS-1: 13 % of those runs at 1.2 or more), ISIS-2-like data whose trace starts high (10 of 46
 TOPIST passes at 1.6 or more), and a flight that loses the low end to the resonance bands.  The flag alone serves to
 discount profiles.  Its limit: it sees the starting value used, so it marks only 14 of the 23 late-start ISIS-1
-clutter-on runs, whose start followed the late trace.  ``docs/error-budget.md`` (last section) has the numbers.
+clutter-on runs, whose start followed the late trace.  ``docs/error-budget.md`` (section "WP6 first-lamina plan") has the numbers.
 """
 
 from __future__ import annotations
@@ -146,7 +146,7 @@ def write_first_lamina_table(table: FirstLaminaTable, path: str | Path, *, heade
                       "# uncertainty.first_lamina: true, off by default and kept off (Andrew, 2026-12-07): it would move\n"
                       "# tab:wp6cover and the Phase 2 peak-fit weights.  It never corrects the profile.  The 500 km shape\n"
                       "# is not an upper value for ISIS-2 TOPIST profiles (H of 520 to 690 km).  When it might help:\n"
-                      "# tss.l4_retrieval.first_lamina and docs/error-budget.md (last section).\n")
+                      "# tss.l4_retrieval.first_lamina and docs/error-budget.md (first-lamina sections).\n")
     Path(path).write_text(text + yaml.safe_dump(body, sort_keys=False, default_flow_style=False), encoding="utf-8")
 
 

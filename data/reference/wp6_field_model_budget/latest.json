@@ -1,0 +1,103 @@
+{
+  "study": "wp6_field_model_budget",
+  "status": "implemented",
+  "run_directory": "results\\wp6_field_model_budget",
+  "manifest": "results\\wp6_field_model_budget\\manifest.json",
+  "outputs": [
+    "results\\wp6_field_model_budget\\wp6_field_model_budget.json",
+    "results\\wp6_field_model_budget\\wp6_field_model_budget_runs.csv",
+    "results\\wp6_field_model_budget\\summary.md"
+  ],
+  "metrics": {
+    "off|chapman/off": {
+      "n": 535,
+      "within_1": 0.8355140186915888,
+      "within_2": 0.983177570093458,
+      "beyond_3": 0.011214953271028037,
+      "mean_predicted_bias_m": 50.65398717999188
+    },
+    "off|chapman/on": {
+      "n": 464,
+      "within_1": 0.6271551724137931,
+      "within_2": 0.9267241379310345,
+      "beyond_3": 0.010775862068965518,
+      "mean_predicted_bias_m": 48.49780008738708
+    },
+    "off|isis1/off": {
+      "n": 10777,
+      "within_1": 0.5889394079985154,
+      "within_2": 0.8002226964832514,
+      "beyond_3": 0.12164795397606012,
+      "mean_predicted_bias_m": 1549.6989119418301
+    },
+    "off|isis1/on": {
+      "n": 10855,
+      "within_1": 0.44210041455550436,
+      "within_2": 0.7171810225702441,
+      "beyond_3": 0.16103178258866882,
+      "mean_predicted_bias_m": 574.6899614882533
+    },
+    "on, one sigma (packaged)|chapman/off": {
+      "n": 535,
+      "within_1": 0.8355140186915888,
+      "within_2": 0.983177570093458,
+      "beyond_3": 0.011214953271028037,
+      "mean_predicted_bias_m": 50.65398717999188
+    },
+    "on, one sigma (packaged)|chapman/on": {
+      "n": 464,
+      "within_1": 0.6271551724137931,
+      "within_2": 0.9288793103448276,
+      "beyond_3": 0.010775862068965518,
+      "mean_predicted_bias_m": 48.49780008738708
+    },
+    "on, one sigma (packaged)|isis1/off": {
+      "n": 10777,
+      "within_1": 0.5893105688039343,
+      "within_2": 0.8003154866846061,
+      "beyond_3": 0.12146237357335066,
+      "mean_predicted_bias_m": 1549.6989119418301
+    },
+    "on, one sigma (packaged)|isis1/on": {
+      "n": 10855,
+      "within_1": 0.4424689083371718,
+      "within_2": 0.7175495163519116,
+      "beyond_3": 0.16075541225241824,
+      "mean_predicted_bias_m": 574.6899614882533
+    },
+    "on, 95.4 %|chapman/off": {
+      "n": 535,
+      "within_1": 0.8355140186915888,
+      "within_2": 0.983177570093458,
+      "beyond_3": 0.011214953271028037,
+      "mean_predicted_bias_m": 50.65398717999188
+    },
+    "on, 95.4 %|chapman/on": {
+      "n": 464,
+      "within_1": 0.6336206896551724,
+      "within_2": 0.9310344827586207,
+      "beyond_3": 0.010775862068965518,
+      "mean_predicted_bias_m": 48.49780008738708
+    },
+    "on, 95.4 %|isis1/off": {
+      "n": 10777,
+      "within_1": 0.5901456806161269,
+      "within_2": 0.8007794376913798,
+      "beyond_3": 0.12127679317064118,
+      "mean_predicted_bias_m": 1549.6989119418301
+    },
+    "on, 95.4 %|isis1/on": {
+      "n": 10855,
+      "within_1": 0.4429295255642561,
+      "within_2": 0.7183786273606633,
+      "beyond_3": 0.16029479502533395,
+      "mean_predicted_bias_m": 574.6899614882533
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

@@ -226,8 +226,11 @@ ISIS-1 residuals within one sigma, fitted on ISIS-1 60 % (a normal gives 68 %).
 height shift of every point: `leading_edge`, `dispersion_smear`, `mislabelling`,
 `trace_quality`, `lamina_law` (unsigned), `starting_value`, `uncorrected_doppler`.
 An eighth, `first_lamina`, was added on 2026-12-07 and is zero unless its switch is on
-(last section).
-`BIAS_COMMON_MODE` lists the three WP6 expects to cancel between two passes.  With
+(section "WP6 first-lamina plan").  A ninth, `field_model` (unsigned), was added the same day by WP6 Phase 3 and is
+also zero unless its switch is on (last section).
+`BIAS_COMMON_MODE` lists the terms WP6 expects to cancel between two passes (`field_model` joined the first three in
+Phase 3).  `UNSIGNED_BIAS_TERMS` lists the two magnitudes, `lamina_law` and `field_model`, which never enter a
+predicted bias.  With
 `bias=True`, `with_uncertainty` writes `flags["bias_budget_m"]`, the per-level terms
 and `flags["alt_sigma_total_m"]` (random and bias terms in quadrature; a convenience
 for SCI-18, not a variance).  The range terms carry the minus sign of
@@ -908,3 +911,188 @@ get a small term.
 No Technical Volume number changes.  If the switch is ever turned on, the cells listed above move (`tab:wp6cover`, its
 text and `fig:wp6cover`).  Candidate additions, not yet made: a sentence in the bias-budget paragraph of section 7.2 that
 names the first-lamina term and its default, and a short table of the term against f1 / f0 (the first table above).
+
+## WP6 Phase 3: the field-model error (2026-12-07)
+
+`Plans/WP6_plan.md` (Dissertation repository), P3 and decision D5: option A, the published IGRF uncertainty applied as
+a perturbation, with option B (dipole against IGRF) run once as the gross bound.  The magnetoionic lamination takes the
+gyrofrequency and the angle between the field and the vertical from a reference field.  A real reference field is in
+error, so the group index and the heights are too.  Review 5 listed this as outside the SCI-07 budget, and the
+Technical Volume (section 7.2, second limit) said only that the field is in error by a few tenths of a percent.  The
+work ran while Andrew was travelling (7 to 11 December 2026).  Every choice made on his behalf is listed below with
+its reason, for review on Friday 11 December.
+
+### What was built
+
+* `tss.l1_propagation.lamination.perturbed_field(field, *, magnitude_frac, direction_deg, azimuth_deg)`: the field a
+  retrieval uses when its model is wrong.  It scales the gyrofrequency by `1 + magnitude_frac` and tilts the field by
+  `direction_deg` (azimuth 0 toward the vertical, 180 away, 90 across).  No perturbation returns the input model
+  itself, so the retrieval is reproduced bit for bit.  Tests: `tests/unit/test_perturbed_field.py` (19).
+* Study `wp6_field_error`, strict run `data/reference/wp6_field_error` (bb34f33, 6 s).  Tests:
+  `tests/unit/test_wp6_field_error.py` (6).
+* The budget term `field_model` and its flag (`tss.l4_retrieval.field_model_error`), the table
+  `config/uncertainty/field_model.yaml` written by `scripts/make_field_model_table.py` from the pinned run, and the
+  switch `uncertainty.field_model` (off by default).  Tests: `tests/unit/test_field_model_error.py` (8).
+* Study `wp6_field_model_budget`, strict run `data/reference/wp6_field_model_budget` (fa52ff5, 9 s): the coverage
+  with the term off and on.  Tests: `tests/unit/test_wp6_field_model_budget.py` (3, one slow).
+
+### The magnitudes, and how they were verified
+
+Beggan (2022), "Evidence-based uncertainty estimates for the International Geomagnetic Reference Field", *Earth,
+Planets and Space* 74:17, doi 10.1186/s40623-022-01572-y.  Table 1 was read in the published PDF (open access).  It
+gives the residuals of IGRF-13 against ground repeat-station data and observatory annual means for 1980 to 2021.
+
+| Component | Standard deviation | 68.3 % interval | 95.4 % interval |
+|---|---|---|---|
+| Total intensity F | 178 nT | 103 nT | 432 nT |
+| Inclination I | 0.29 deg | 0.12 deg | 0.52 deg |
+| Declination D | 0.39 deg | 0.18 deg | 0.86 deg |
+
+The paper finds the residuals Laplacian, not normal, and mostly from the crustal field that IGRF does not model.  At
+the ground 178 nT is 0.3 to 0.7 % of a field of 25,000 to 65,000 nT, which agrees with the Technical Volume's "few
+tenths of a percent".
+
+### Choices made on Andrew's behalf, and why
+
+1. **One sigma is the standard deviation (178 nT, 0.29 deg), not the 68.3 % interval (103 nT, 0.12 deg).**  The
+   residuals are heavy-tailed, so the standard deviation is the larger and the conservative figure.  The 95.4 %
+   figures (432 nT, 0.52 deg) are run as a second case.
+2. **The magnitude error is a fraction of the field: 178 nT over the IGRF surface intensity at the site, applied at
+   every height.**  The paper's figures are surface values.  The crustal field that dominates them falls off with
+   height faster than the main field, so the fraction at 500 to 1000 km should be no larger than at the ground.  This
+   is an assumption and likely overstates the error.  On the study's sweep the fraction is 0.32 to 0.56 %.
+3. **The direction error is the inclination error, applied as a tilt in the plane of the field and the vertical.**
+   For a vertical sounding the angle between the field and the vertical is 90 deg less the magnitude of the
+   inclination, so an inclination error moves that angle by its own size.  The declination error tilts the field
+   across that plane and moves the angle at second order only (0.0124 deg for 0.5 deg at an angle of 10 deg), so it
+   is left out.
+4. **The figures for IGRF-13 are taken to hold for IGRF-14**, which the simulator uses (ppigrf).  No figures for
+   IGRF-14 were found, and no new data were downloaded.
+5. **Each error is applied alone, at plus and at minus.**  The budget adds the magnitude part and the inclination part
+   in quadrature, as independent errors.
+6. **The grid.**  The six Chapman classes of `wp4_campaign` at latitudes 0 to 80 deg in steps of 10 deg on the prime
+   meridian (54 truths), the spacecraft at 500 km, epoch 2026-01-01, the campaign's 5 % stepped sweep.  The exponential
+   topside of `field_inversion` at angles of 5, 10, 30, 50, 70 and 90 deg gives the sensitivities.  The latitude sweep
+   gives angles at the spacecraft from 6.6 to 87.3 deg, so the table by angle comes from the same runs.
+7. **The term is measured against the unperturbed retrieval, at equal plasma frequency.**  Exact ranges (no noise, no
+   instrument, no tracker) and the true starting value isolate the field error.  The lamina law and the other terms
+   cancel in the difference.  L1 and L4 only, as asked.
+8. **The truth's own IGRF field is the unperturbed field**, so a zero perturbation gives a zero term exactly.
+9. **The density effect is the height shift times the logarithmic density gradient of the truth**: the density error
+   at matched height.
+10. **The budget term is a magnitude, not a signed bias.**  The sign of a real IGRF error at a site is not known, so
+    the term widens the total sigma and never moves the predicted bias, like the lamina law.
+11. **The budget term is the median over the levels, the largest over the six profiles, looked up by the angle at the
+    spacecraft and laid on every level below it.**  This matches how the lamina law is laid on.  At the deepest level
+    the shift is 1.5 to 2 times larger.  The flag carries that figure (`term_deepest_m`).  Below the smallest
+    tabulated angle (6.6 deg) and above the largest (87.3 deg) the end values are held.  A per-profile computation from
+    the retrieval's own field would be more exact and is possible later.
+12. **The term is off by default** (see "The default" below).
+13. **`field_model` joins `BIAS_COMMON_MODE`.**  The interface note (`Plans/WP5P6_WP6_interface.md`, I5) says the field
+    model is common to two passes of one ground track.  While the switch is off the term is zero, so this changes no
+    number.
+
+### Results: the height shift by latitude (one sigma)
+
+The perturbed retrieval less the unperturbed one, at equal plasma frequency, over the six Chapman profiles: the median
+over the profiles and the largest, in metres.  For each truth the shift of an error is the larger of its plus and
+minus runs.
+
+| Latitude | Angle at 500 km | Magnitude error | Magnitude: median over levels | Magnitude: deepest level | Inclination: median over levels | Inclination: deepest level |
+|---|---|---|---|---|---|---|
+| 0 | 63.4 deg | 0.56 % | 9 / 10 | 14 / 18 | 45 / 87 | 81 / 133 |
+| 10 | 87.3 deg | 0.54 % | 0 / 0 | 0 / 0 | 13 / 14 | 23 / 29 |
+| 20 | 69.0 deg | 0.49 % | 4 / 5 | 7 / 8 | 44 / 81 | 78 / 126 |
+| 30 | 49.7 deg | 0.44 % | 14 / 16 | 22 / 30 | 59 / 113 | 106 / 170 |
+| 40 | 35.5 deg | 0.39 % | 22 / 27 | 34 / 50 | 60 / 118 | 112 / 177 |
+| 50 | 25.3 deg | 0.37 % | 27 / 35 | 44 / 63 | 55 / 109 | 102 / 162 |
+| 60 | 17.7 deg | 0.35 % | 29 / 40 | 51 / 72 | 45 / 91 | 85 / 136 |
+| 70 | 11.8 deg | 0.33 % | 31 / 42 | 56 / 76 | 34 / 68 | 64 / 107 |
+| 80 | 6.6 deg | 0.32 % | 32 / 43 | 59 / 79 | 21 / 42 | 41 / 71 |
+
+* **Signs.**  On all 54 truths a stronger assumed field, or one tilted toward the vertical, puts the levels too high,
+  and a weaker one or one tilted away puts them too low.  A stronger field or a smaller angle raises the ordinary
+  wave's group index, which thins the laminae.
+* **Size.**  At one sigma the shift is at most 43 m from the magnitude and 118 m from the inclination, as the median
+  over the levels, and at most 79 m and 177 m at the deepest level.  At 95.4 % the figures are 105 m and 212 m (median
+  over levels) and 192 m and 318 m (deepest).  The inclination dominates at middle latitudes and the magnitude near
+  the dip pole.  Near the dip equator the magnitude does nothing, because the ordinary wave across the field does not
+  see it.
+* **Density.**  The density error at matched height is at most 0.02 % from the magnitude and 0.05 % from the inclination
+  (median over the levels and the profiles, largest over latitude), and at most 0.06 % and 0.09 % at 95.4 %.
+* **Against the rest of the budget.**  The lamina law alone is 964 m.  Added in quadrature, a 121 m term changes a
+  total of 1 km by 7 m.
+
+**The exponential sensitivities** (`field_inversion`'s topside, scale height 150 km, spacecraft 800 km, a uniform
+0.9 MHz field), median over the levels: per 1 % of magnitude, +159 m at 5 deg, +109 m at 30 deg, +58 m at 50 deg,
++14 m at 70 deg and 0 at 90 deg; per 1 deg tilt toward the vertical, +105 m at 5 deg, +364 m at 30 deg, +396 m at
+50 deg, +323 m at 70 deg and +14 m at 90 deg.  These agree in sign and in shape with the Chapman results.
+
+### The dipole against IGRF (D5 B), once
+
+The Chapman cases retrieved with the centred dipole against the IGRF truth.  This is the gross bound, the error of a
+far worse field model than IGRF.
+
+| Latitude | Median over levels (median / largest over the profiles) | Deepest level | Signed (median over the profiles) | Density error (median) |
+|---|---|---|---|---|
+| 0 | 2.6 / 4.7 km | 4.7 / 7.7 km | -2.6 km | 2.3 % |
+| 10 | 2.5 / 4.0 km | 4.0 / 6.5 km | +2.5 km | 2.0 % |
+| 20 | 3.3 / 6.2 km | 5.9 / 9.6 km | +3.3 km | 2.9 % |
+| 30 | 2.5 / 4.8 km | 4.5 / 7.3 km | +2.5 km | 2.2 % |
+| 40 | 1.7 / 3.1 km | 3.0 / 4.8 km | +1.7 km | 1.4 % |
+| 50 | 1.2 / 2.2 km | 2.3 / 3.4 km | +1.2 km | 1.0 % |
+| 60 | 1.1 / 1.8 km | 2.1 / 3.0 km | +1.1 km | 0.9 % |
+| 70 | 1.1 / 1.6 km | 2.0 / 2.9 km | +1.1 km | 0.8 % |
+| 80 | 0.9 / 1.2 km | 1.7 / 2.3 km | +0.9 km | 0.7 % |
+
+The dipole misplaces the field by degrees, and the error is 20 to 30 times the IGRF error.  The retrieval must use
+IGRF, as it does by default (`geomagnetic_field_model(prefer="auto")`).
+
+### The budget term and the default
+
+The table holds, against the angle at the spacecraft, the magnitude and inclination parts in quadrature (median over
+the levels, largest over the profiles): 61 m at 6.6 deg, 121 m at 35.5 deg, 87 m at 63.4 deg and 14 m at 87.3 deg.
+`with_uncertainty` always writes `flags["field_model"]` (the angle, the term, its two parts, the deepest-level figure
+and the switch).  The term enters `bias_budget_m` and `alt_sigma_total_m` only with `field_model=True` (campaign key
+`uncertainty.field_model`).
+
+**Before and after** (`wp6_field_model_budget`, from the pinned `trk_both_coverage`, starting value `quad_half_step`):
+
+| Set, clutter | Within 1, off / on | Within 2, off / on | Beyond 3, off / on | Too high of outside 1, off / on |
+|---|---|---|---|---|
+| Chapman, off | 0.836 / 0.836 | 0.983 / 0.983 | 1.1 % / 1.1 % | 0.636 / 0.636 |
+| Chapman, on | 0.627 / 0.627 | 0.927 / 0.929 | 1.1 % / 1.1 % | 0.855 / 0.855 |
+| ISIS-1, off | 0.589 / 0.589 | 0.800 / 0.800 | 12.2 % / 12.1 % | 0.859 / 0.859 |
+| ISIS-1, on | 0.442 / 0.442 | 0.717 / 0.718 | 16.1 % / 16.1 % | 0.734 / 0.734 |
+
+The largest change of any share is 0.0022.  The random and debiased shares, the mean error and the predicted bias do
+not change.  The ISIS-1 shares by scaling quality and by the plasma frequency at the spacecraft change by at most
+0.001.  At 95.4 % the largest change is 0.007 (Chapman clutter on, within one sigma, 0.627 to 0.634).  **No number of
+`tab:wp6cover` or of its text changes at the precision cited.**
+
+**The default is off.**  The term moves no cited number, so it could be switched on at no cost to the Technical
+Volume.  It is left off because the instruction while Andrew is away was to change no defaults, and because it was
+off by default in the request.  Switching it on is a decision for Andrew.  It would then need a re-run of
+`wp6_coverage` and of the Phase 2 runs (whose peak fit weights the points by `alt_sigma_total_m`), pinned in new
+folders.
+
+**Route two** (`tab:wp6routetwo`) differences the random sigma `alt_sigma_m`, which the term never enters.  The field
+error is also common to two passes of one ground track (I5), so it cancels in their difference.  Its sigma_z does not
+change.
+
+### Limits
+
+* The magnitudes are ground values used at 500 km.  No figure for the error of IGRF at satellite height was found
+  without new downloads.
+* The magnitude and the inclination errors are each applied as one number for the whole path.  A real error varies
+  along the path.  Over the few hundred kilometres of a topside profile the main field changes little, so this is
+  small against the other assumptions.
+* One longitude only.  The angle at the spacecraft stands for the site.  The magnitude fraction at a given angle at
+  another longitude differs with the surface field.
+* Exact ranges and the true start.  With the tracker the other terms are far larger, so the field term is hidden
+  in them, as the before-and-after shows.
+
+### Technical Volume
+
+Section 7.2 (`tv_architecture.tex`), the second limit, "a few tenths of a percent", is replaced by the numbers above
+and a short table (`tab:fieldmodelerr`), with Beggan (2022) cited.  No other Technical Volume number moves.

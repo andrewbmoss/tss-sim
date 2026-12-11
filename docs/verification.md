@@ -229,7 +229,9 @@ clutter off (which the calibration was fitted on).  Most of the points outside o
 sigma lie too high.  This is the independent test of the calibrated sigma, and the
 sigma is too small on ISIS-1 with heavy tails.  These figures are without the first-lamina term
 (`uncertainty.first_lamina`, off by default and kept off, Andrew, 7 December 2026).  With it, the ISIS-1 clutter-on
-share within one sigma would be 0.46 and within two 0.74 (`data/reference/wp6_first_lamina_budget`).
+share within one sigma would be 0.46 and within two 0.74 (`data/reference/wp6_first_lamina_budget`).  They are also
+without the field-model term (WP6 Phase 3, `uncertainty.field_model`, off by default).  With it, no share moves by
+more than 0.0022 (`data/reference/wp6_field_model_budget`).
 
 **SCI-18 is a statement of the tails (G1, Andrew, 5 December 2026 UTC).**  The
 criterion is that an uncertainty is delivered for every point and the coverage is
