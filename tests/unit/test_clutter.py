@@ -166,6 +166,66 @@ def test_resonances_sit_in_the_step_that_contains_them_and_decay_as_stated():
         np.testing.assert_allclose(np.diff(np.sort(tau)) * C / 2, r["row_spacing_km"] * 1e3, rtol=1e-9)
 
 
+# Rows exactly 3 km apart add in phase only where the swept frequency is a multiple of c / (2 x 3 km),
+# 49.97 kHz, so a step narrower than that loses the resonance.  ``row_jitter`` spreads the rows; off by default.
+
+_COMB_HZ = C / (2 * 3.0e3)
+_F_BETWEEN_HZ = 15.5 * _COMB_HZ  # half way between two multiples: 774.5 kHz
+
+
+def _ringing_share(row_jitter):
+    """Mean power of the f_N rows over a 20 kHz step between two multiples, over the sum of the rows' powers."""
+    state, platform, _, _ = _scene()
+    g = _only("plasma_resonances", row_jitter=row_jitter)
+    rows, _ = g._resonances(state, platform.alt_m, _F_BETWEEN_HZ, np.arange(754.5e3, 815e3, 20e3),
+                            np.random.default_rng(1))
+    sel = rows["flag"] == "clutter:resonance:fN"
+    a = 10.0 ** (rows["amp"][sel].astype(float) / 20.0)
+    nu = np.linspace(_F_BETWEEN_HZ - 10e3, _F_BETWEEN_HZ + 10e3, 401)
+    field = np.exp(2j * np.pi * np.outer(nu, rows["delay"][sel].astype(float))) @ a
+    return float(np.mean(np.abs(field) ** 2) / np.sum(a**2))
+
+
+def test_coherent_rows_vanish_between_comb_frequencies_and_jittered_rows_do_not():
+    assert _ringing_share(0.0) < 0.1
+    assert 0.5 < _ringing_share(1.0) < 2.0
+
+
+def test_row_jitter_moves_only_the_resonance_delays_and_is_off_by_default():
+    state, platform, f, e0 = _scene(freqs=np.linspace(0.33e6, 20e6, 400))
+
+    def run(settings):
+        s = copy.deepcopy(cl.DEFAULTS)
+        s["plasma_resonances"].update(settings)
+        rng = np.random.default_rng(7)
+        g = cl.ClutterGenerator(s)
+        return g.augment(e0, state, platform, f, rng), g, rng.random()
+
+    assert "row_jitter" not in cl.DEFAULTS["plasma_resonances"]
+    plain, g_plain, next_plain = run({})
+    zero, _, next_zero = run({"row_jitter": 0.0})
+    on, g_on, next_on = run({"row_jitter": 1.0})
+    again, _, _ = run({"row_jitter": 1.0})
+    np.testing.assert_array_equal(zero.group_delay_s, plain.group_delay_s)
+    np.testing.assert_array_equal(zero.amplitude_db, plain.amplitude_db)
+    assert next_plain == next_zero == next_on  # the caller's random stream is not advanced
+    np.testing.assert_array_equal(on.group_delay_s, again.group_delay_s)
+    res = _clutter_rows(plain, "resonance")
+    np.testing.assert_array_equal(on.group_delay_s[~res], plain.group_delay_s[~res])
+    shift_m = (on.group_delay_s[res] - plain.group_delay_s[res]) * C / 2
+    assert 0.0 < np.max(np.abs(shift_m)) <= 1.5e3 + 1e-6
+    np.testing.assert_array_equal(on.interference["freq_hz"], plain.interference["freq_hz"])
+    assert on.group_delay_s.size == plain.group_delay_s.size
+    assert g_on.last_report["resonance_row_jitter"] == 1.0
+    assert "resonance_row_jitter" not in g_plain.last_report
+
+
+def test_row_jitter_outside_zero_to_one_is_refused():
+    state, platform, f, e0 = _scene()
+    with pytest.raises(ValueError):
+        _only("plasma_resonances", row_jitter=1.5).augment(e0, state, platform, f, np.random.default_rng(0))
+
+
 # -- interference ----------------------------------------------------------------
 
 
