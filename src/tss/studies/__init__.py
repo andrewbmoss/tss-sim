@@ -879,6 +879,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_first_lamina,
     wp6_first_lamina_budget,
     wp6_late_start,
+    wp6_low_start,
     wp6_mc,
     wp6_peak,
     wp6_scaled_f2,
