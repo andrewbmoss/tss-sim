@@ -63,9 +63,23 @@ def theta_at_deg(lat_deg: float, lon_deg: float, alt_m: float, epoch: str) -> fl
     return float(np.degrees(np.arccos(min(1.0, abs(b[2]) / float(np.linalg.norm(b))))))
 
 
-def run_theta_deg(run: dict[str, str]) -> float:
-    from tss.studies.wp6_first_lamina_budget import _f
+def _f(v: str | None) -> float:
+    """A CSV field as a float, NaN where it is empty."""
+    try:
+        return float(v) if v not in (None, "") else float("nan")
+    except ValueError:
+        return float("nan")
 
+
+def _cov(levels: list[dict[str, np.ndarray]]) -> dict[str, Any]:
+    """The coverage of these runs' levels, with the starting value of the pinned coverage study."""
+    from tss.studies.wp6_coverage import coverage_of
+    from tss.studies.wp6_first_lamina_budget import VARIANT
+
+    return coverage_of(levels, VARIANT)
+
+
+def run_theta_deg(run: dict[str, str]) -> float:
     alt_km = _f(run.get("sat_alt_km"))
     alt_m = alt_km * 1e3 if np.isfinite(alt_km) else CHAPMAN_ALT_M
     return theta_at_deg(_f(run["lat_deg"]), _f(run["lon_deg"]), alt_m, run["epoch"])
@@ -83,7 +97,6 @@ def with_term(lv: dict[str, np.ndarray], f0_hz: float, term_m: float) -> dict[st
 def evaluate(runs: list[dict[str, Any]], tables: dict[str, Any]) -> dict[str, Any]:
     """The coverage of every cell and group for the term off and for each table; the angle and term of every run."""
     from tss.l4_retrieval.field_model_error import field_model_bias_m
-    from tss.studies.wp6_first_lamina_budget import _cov, _f
 
     thetas = {r["run"]["run_id"]: run_theta_deg(r["run"]) for r in runs}
     out: dict[str, Any] = {"cases": {}, "runs": []}
