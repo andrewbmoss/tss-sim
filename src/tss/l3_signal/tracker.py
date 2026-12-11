@@ -480,8 +480,9 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
     gyrofrequency is read as the upper hybrid, ``f_N = sqrt(f^2 - f_H^2)``,
     unless the pattern says it may be f_N itself: a line, or a gyro column,
     where f_N = ``f`` would put the upper hybrid, ``sqrt(f^2 + f_H^2)``.  A
-    reading above the trace floor is refused (no echo returns below f_N).  Only
-    the instrument's own measurements are used.
+    line in a gyro column beside that place is the gyroharmonic and does not
+    count.  A reading above the trace floor is refused (no echo returns below
+    f_N).  Only the instrument's own measurements are used.
     """
     f = np.asarray(freq_hz, dtype=float)
     if not np.isfinite(f_h_hz):
@@ -499,7 +500,7 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
     partner = math.hypot(f[c], f_h_hz)
     if partner <= f[-1] + half[-1]:
         k = int(np.argmin(np.abs(f - partner)))
-        if gyro[k] or np.any(streak & (np.abs(f - partner) <= 2.0 * half[k])):
+        if gyro[k] or np.any(np.abs(f[lines] - partner) <= 2.0 * half[k]):
             return None
     return float(f_n)
 

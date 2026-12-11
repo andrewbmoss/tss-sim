@@ -70,6 +70,14 @@ def test_a_line_whose_partner_would_hide_in_a_gyro_column_is_left_alone():
     assert on["f_n_method"] == "resonance" and on["f_n_hz"] == off["f_n_hz"]
 
 
+def test_a_gyroharmonic_line_beside_the_partner_is_not_taken_for_it():
+    """Run 863 of the late runs: the 2 f_H line stands one column from where f_UH would be if the line were f_N."""
+    f_h = 500e3
+    line, gyro_line = float(FREQ[20]), float(FREQ[22])  # 897 kHz and the 2 f_H column, 989 kHz
+    on = _priors([line, gyro_line], f_h, on=True)
+    assert on["f_n_method"] == "resonance_uh" and abs(on["f_n_hz"] - math.sqrt(line**2 - f_h**2)) < 1.0
+
+
 def test_a_line_below_the_gyrofrequency_cannot_be_the_upper_hybrid():
     off, on = _priors([500e3], 900e3, on=False), _priors([500e3], 900e3, on=True)
     assert on["f_n_method"] == "resonance" and on["f_n_hz"] == off["f_n_hz"]
