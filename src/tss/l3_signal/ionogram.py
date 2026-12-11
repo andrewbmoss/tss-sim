@@ -367,6 +367,8 @@ class BaselineSignalProcessing(SignalProcessingBase):
     # -- manifest -----------------------------------------------------------
 
     def _settings(self) -> dict[str, Any]:
+        from tss.l3_signal.tracker import settings_record
+
         return {
             "window": self.window,
             "n_frequencies": self.n_frequencies,
@@ -391,8 +393,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
             "rate_search_max_cells": self.rate_search_max_cells if self.dispersion == "rate_search" else None,
             "rate_assign": self.rate_assign if self.dispersion == "rate_search" else None,
             "extractor": self.extractor,
-            "tracker": ({k: getattr(self.tracker_settings, k) for k in self.tracker_settings.__dataclass_fields__}
-                        if self.extractor == "tracker" else None),
+            "tracker": settings_record(self.tracker_settings) if self.extractor == "tracker" else None,
             "transition": self.transition,
             "mode_discrimination": False,
             "doppler_separation": False,

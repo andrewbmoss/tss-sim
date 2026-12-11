@@ -21,9 +21,9 @@ def test_the_perturbations_follow_the_published_errors():
 
 
 def test_list_options_from_the_command_line():
-    assert fe._as_list(None) == []
-    assert fe._as_list("[smoke, mid_day_max]") == ["smoke", "mid_day_max"]
-    assert fe._as_list([0, 40]) == [0, 40]
+    assert fe.as_list(None) == []
+    assert fe.as_list("[smoke, mid_day_max]") == ["smoke", "mid_day_max"]
+    assert fe.as_list([0, 40]) == [0, 40]
 
 
 def _prof(alt_m, ne):

@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-07 (WP6 Phase 3, the field-model error, last section; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -1447,3 +1447,25 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * TV: section 7.2's second limit replaced with the numbers and `tab:fieldmodelerr`, Beggan (2022) added to `PropBib.bib`.
   TV numbers moved: none (the paragraph's "few tenths of a percent" is now measured, and no cited table changes).
 * Next: WP6 P4 (planned without Andrew's input on Wednesday 9 December, per his instruction); Andrew's decisions above.
+
+## WP6 follow-on tracker: late starts and ledges (2026-12-11, done; decisions open)
+
+* **Status: plan steps 1 to 3 done.**  Branch `claude/wp6-followon-tracker`, stacked on `claude/wp6-p3-field`.  Plan:
+  `..\Dissertation\Plans\WP6_followon_tracker_plan.md`.  Write-up, tables and figure: `docs/tracker.md`, last section.
+* Step 1 (`wp6_late_start`, pinned): no single cause.  On the 23 late runs with clutter on, 253 echoes lost: weak 93,
+  ledge fall 48, streak column 48, start too high 38, X path 18, other 8.  The f_N used is within 5 % in 15 of the 23,
+  so the start check is not the main cause, contrary to the plan.
+* Step 2: preset `low_start` in `tss.l3_signal.tracker`, **off by default** (`merge_ledges`, `extend_low`,
+  `settings_record`).  Off, the output is bit for bit as at ae1daef.  Tests `test_tracker_low_start.py`,
+  `test_wp6_late_start.py`, `test_wp6_low_start.py`.
+* Step 3 (`wp6_low_start`, pinned, 152 runs): SCI-05 span fails on the late runs 22 to 17 (clutter on) and 19 to 18
+  (off); controls 5 to 3 and 7 to 6; no run pass to fail; Chapman as before.  The gain is modest and likely optimistic
+  (design and parameters chosen on these runs).
+* Choices made for Andrew: controls matched by f_N band and nearest f_N, f1/f_N under 1.1; options A and B both built
+  (step 1 put 48 echoes behind falls); the falls only add to the O trace (the first form gained more but spoiled the
+  Chapman coverage); 160 km, cost 50, 3 points, 7.8 dB; the preset left off.
+* For Andrew: (1) whether `low_start` goes on by default; that needs the full ISIS-1 run (about 4.2 h, to be approved)
+  and would move `tab:m2`, `tab:wp6calib`, `tab:wp6cover`, `tab:wp6mc`, the route-two cells and the `wp6_peak_*` and
+  first-lamina references.  (2) What next: the resonance start (17 echoes and the 8 runs with a high f_N), or stop.
+  Stage B on ISIS-2 stays held.
+* TV numbers moved: none.

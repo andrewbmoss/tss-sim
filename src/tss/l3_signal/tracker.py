@@ -66,6 +66,18 @@ WHAT IT DOES
    edge, no correction, no check), which reproduces the references made before
    5 December 2026 (``wp4_m2_*``, ``wp6_baseline`` and the other ``wp6_*``).
 
+9. **The low end** (WP6 follow-on, ``preset="low_start"``, off by default).
+   ``wp6_late_start`` found that where the retrieval starts late, the echoes it
+   misses lie behind a ledge (the virtual range of the O echo falls by tens of
+   kilometres from one step to the next), in masked streak columns, under an
+   onboard start that is too high, or are too weak.  With the preset a second O
+   search may take such a fall (``ledge_down_m``, at ``ledge_cost``, never onto
+   the X trace), and what it finds is added to the O trace in its gaps and, if
+   it starts lower, below the point where the two join
+   (:func:`merge_ledges`); the trace is then carried down from its first point
+   (:func:`extend_low`).  The X path, and every O point above the join, are
+   unchanged.  Weak echoes stay lost.
+
 The tracker never reads the truth.  Everything it uses is in the received
 record, the sweep and the platform state.
 """
@@ -93,6 +105,10 @@ __all__ = [
     "cusp_fit",
     "EDGE_POLICIES",
     "LEGACY_TRACKER",
+    "LOW_START_TRACKER",
+    "merge_ledges",
+    "extend_low",
+    "settings_record",
     "TRACKER_PRESETS",
     "echo_range_m",
     "dwell_of",
@@ -120,12 +136,21 @@ FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroid")
 
 #: ``TrackerSettings.preset``: ``current`` takes the fields as given; ``legacy``
-#: sets the fields below to the P4 reading of before 5 December 2026.
-TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy")
+#: sets the fields below to the P4 reading of before 5 December 2026;
+#: ``low_start`` (WP6 follow-on, off by default) turns on the ledge falls and
+#: the downward extension.
+TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start")
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
 LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_correction": False, "f0_check": False}
+
+#: The fields ``preset="low_start"`` sets.  Its two switches (``ledge_down_m``,
+#: ``extend_low``) are off by default, and while both are off none of these is
+#: written to the settings record (:func:`settings_record`), so that a run
+#: without them is unchanged.
+LOW_START_TRACKER: dict[str, Any] = {"ledge_down_m": 160.0e3, "ledge_cost": 50.0, "ledge_min_columns": 3,
+                                     "extend_low": True, "extend_db": 7.8}
 
 
 @dataclass(frozen=True)
@@ -218,6 +243,16 @@ class TrackerSettings:
     f0_check_steps: float = 12.0
     f0_offset_steps: float = 0.65
     preset: str = "current"
+    # The WP6 follow-on (the low end of the O trace), off by default; ``preset="low_start"`` turns it on
+    # (:data:`LOW_START_TRACKER`).  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
+    # ``ledge_cost``; an end of the path cut off by such a fall needs ``ledge_min_columns`` points.  Zero is off.
+    # ``extend_low``: carry the O trace down from its first point (:func:`extend_low`) over cells above
+    # ``extend_db``.
+    ledge_down_m: float = 0.0
+    ledge_cost: float = 50.0
+    ledge_min_columns: int = 3
+    extend_low: bool = False
+    extend_db: float = 7.8
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):
@@ -230,13 +265,20 @@ class TrackerSettings:
             raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
         if self.preset not in TRACKER_PRESETS:
             raise ValueError(f"unknown preset {self.preset!r}; expected one of {', '.join(TRACKER_PRESETS)}")
-        if self.preset == "legacy":
-            current = TrackerSettings()
-            given = [k for k in LEGACY_TRACKER if getattr(self, k) not in (getattr(current, k), LEGACY_TRACKER[k])]
+        sets = {"legacy": LEGACY_TRACKER, "low_start": LOW_START_TRACKER}.get(self.preset)
+        if sets:
+            defaults = type(self).__dataclass_fields__
+            given = [k for k in sets if getattr(self, k) not in (defaults[k].default, sets[k])]
             if given:
-                raise ValueError(f"preset 'legacy' sets {', '.join(LEGACY_TRACKER)}; do not also give {', '.join(given)}")
-            for k, v in LEGACY_TRACKER.items():
+                raise ValueError(f"preset {self.preset!r} sets {', '.join(sets)}; do not also give {', '.join(given)}")
+            for k, v in sets.items():
                 object.__setattr__(self, k, v)
+
+
+def settings_record(s: TrackerSettings) -> dict[str, Any]:
+    """The settings as written with a result; the ``low_start`` fields only where one of its two switches is on."""
+    on = s.ledge_down_m > 0.0 or s.extend_low
+    return {k: getattr(s, k) for k in s.__dataclass_fields__ if on or k not in LOW_START_TRACKER}
 
 
 @dataclass(frozen=True)
@@ -427,7 +469,8 @@ def _llr(snr_db: np.ndarray, s: TrackerSettings) -> np.ndarray:
 
 
 def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray, grid_m: float,
-                 s: TrackerSettings, up_cap_cols: np.ndarray | None = None) -> tuple[np.ndarray, float]:
+                 s: TrackerSettings, up_cap_cols: np.ndarray | None = None,
+                 ledges: bool = False, ledge_ok: np.ndarray | None = None) -> tuple[np.ndarray, float]:
     """Best monotone path through ``score`` (columns in frequency order).
 
     The range of consecutive path points may fall by at most ``down_tol_m`` and
@@ -436,10 +479,16 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     start at a cell at ``start_cost`` (``inf`` where it may not).  Returns the
     range index per column (-1 where the path has no point) and the score.
     ``up_cap_cols`` replaces ``up_cap_m`` column by column (cusp tracking).
+    With ``ledges`` a fall of up to ``ledge_down_m`` is also allowed, at
+    ``ledge_cost``: past a ledge in the topside the virtual range of the O echo
+    drops by tens of kilometres from one step to the next.  A fall may only land
+    on a cell where ``ledge_ok`` (the X trace lies below the O trace, and a fall
+    onto it is not a ledge).
     """
     n_c, n_r = score.shape
     sc = np.where(allowed, score, -np.inf)
     d = int(round(s.down_tol_m / grid_m))
+    d_ledge = max(int(round(s.ledge_down_m / grid_m)), d) if ledges else d
     rr = np.arange(n_r)
     up_base = np.maximum(s.up_max_m, s.up_frac * rr * grid_m)
     caps = (np.full(n_c, s.up_cap_m) if up_cap_cols is None
@@ -458,7 +507,7 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
         bc = np.full(n_r, -1, dtype=np.int32)
         br = np.full(n_r, -1, dtype=np.int32)
         if np.any(np.isfinite(carry)):
-            for k in range(-d, u_max + 1):
+            for k in range(-min(d_ledge, n_r - 1), u_max + 1):
                 # previous range rp = r - k: k > 0 is a rise, k < 0 a fall
                 if k >= 0:
                     src = np.concatenate([np.full(k, -np.inf), carry[: n_r - k]]) if k else carry
@@ -466,6 +515,10 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
                 else:
                     src = np.concatenate([carry[-k:], np.full(-k, -np.inf)])
                     src_r = rr - k
+                    if k < -d:
+                        src = src - s.ledge_cost
+                        if ledge_ok is not None:
+                            src = np.where(ledge_ok[i], src, -np.inf)
                 ok = (k <= up_cells) & (src > best)
                 if np.any(ok):
                     best = np.where(ok, src, best)
@@ -492,10 +545,10 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     while i >= 0 and r >= 0:
         path[i] = r
         i, r = int(back_c[i, r]), int(back_r[i, r])
-    return _trim(path, sc, s)
+    return _trim(path, sc, s, ledges=d_ledge > d)
 
 
-def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings) -> tuple[np.ndarray, float]:
+def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings, ledges: bool = False) -> tuple[np.ndarray, float]:
     """Keep the run of path points with the largest summed evidence (gaps cost ``gap_cost``).
 
     The search's end points are free, so a path can carry a tail through noise
@@ -506,6 +559,8 @@ def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings) -> tuple[np.ndar
         return path, float("-inf")
     vals = np.array([sc[c, path[c]] for c in cols], dtype=float)
     gaps = np.concatenate([[0], np.diff(cols) - 1]) * s.gap_cost
+    if ledges:
+        gaps = gaps + np.concatenate([[False], np.diff(path[cols]) * s.grid_m < -s.down_tol_m - 1e-6]) * s.ledge_cost
     best, best_lo, best_hi = -np.inf, 0, 0
     run, lo = 0.0, 0
     for k in range(cols.size):
@@ -521,8 +576,108 @@ def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings) -> tuple[np.ndar
             best, best_lo, best_hi = run, lo, k
     out = np.full(path.size, -1, dtype=int)
     keep = cols[best_lo: best_hi + 1]
+    if ledges:
+        # A ledge fall holds only if the trace goes on: an end of the path that
+        # is cut off by one and has fewer than ``ledge_min_columns`` points is dropped.
+        falls = np.flatnonzero(np.diff(path[keep]) * s.grid_m < -s.down_tol_m - 1e-6) + 1
+        parts = np.split(keep, falls)
+        while len(parts) > 1 and parts[-1].size < s.ledge_min_columns:
+            best -= float(np.sum(sc[parts[-1], path[parts[-1]]])) - s.ledge_cost
+            parts.pop()
+        while len(parts) > 1 and parts[0].size < s.ledge_min_columns:
+            best -= float(np.sum(sc[parts[0], path[parts[0]]])) - s.ledge_cost
+            parts.pop(0)
+        keep = np.concatenate(parts)
     out[keep] = path[keep]
     return out, float(best)
+
+
+def merge_ledges(path: np.ndarray, ledge_path: np.ndarray, grid_m: float, s: TrackerSettings) -> np.ndarray:
+    """``path`` with what a search with ledge falls (``ledge_path``) adds to it.
+
+    A search with ledge falls can also leave the trace for a stronger return and
+    fall back to it, so it does not replace ``path``.  The two must join (agree
+    within twice ``down_tol_m`` in two columns running); then the columns where
+    ``path`` has no point are taken from ``ledge_path``, and, if ``ledge_path``
+    starts lower, so is everything below the first join (a start through noise).
+    A point of ``path`` above that join is never moved or dropped.
+    """
+    a, b = np.flatnonzero(path >= 0), np.flatnonzero(ledge_path >= 0)
+    if a.size == 0 or b.size == 0:
+        return path
+    both = a[ledge_path[a] >= 0]
+    near = np.abs(path[both] - ledge_path[both]) * grid_m <= 2.0 * s.down_tol_m
+    joins = both[:-1][near[:-1] & near[1:]]
+    if joins.size == 0:
+        return path
+    out = np.array(path, copy=True)
+    if b[0] < a[0]:
+        out[: joins[0]] = ledge_path[: joins[0]]
+    fill = (out < 0) & (ledge_path >= 0)
+    fill[: joins[0]] &= b[0] < a[0]
+    out[fill] = ledge_path[fill]
+    return out
+
+
+def extend_low(path: np.ndarray, img_db: np.ndarray, allowed: np.ndarray, grid_m: float,
+               s: TrackerSettings) -> np.ndarray:
+    """``path`` carried on from its lowest-frequency point toward the start of the band.
+
+    The O search starts at the onboard start and pays to start late, so a trace
+    whose low end lies below that start, behind a ledge or behind a masked
+    column can be left short.  Here the search runs from the first point of the
+    path toward lower frequencies, with the same steps read backwards (a ledge
+    fall at ``ledge_cost``, up to ``max_gap`` columns skipped), the evidence
+    ``min(z, z_clip) - z_ext`` with ``z_ext`` from ``extend_db``, and no cost
+    or credit for where it ends: the extension is the part with the largest sum,
+    kept if it passes ``min_track_score`` and ``ledge_min_columns``.
+    """
+    out = np.array(path, copy=True)
+    cols = np.flatnonzero(out >= 0)
+    if cols.size == 0 or cols[0] == 0:
+        return out
+    i0, r0 = int(cols[0]), int(out[cols[0]])
+    n_r = img_db.shape[1]
+    z = 10.0 ** (np.minimum(img_db[:i0], s.score_clip_db) / 10.0)
+    sc = np.where(allowed[:i0] & np.isfinite(img_db[:i0]), z - 10.0 ** (s.extend_db / 10.0), -np.inf)
+    r_m = np.arange(n_r) * grid_m
+    v = np.full((i0 + 1, n_r), -np.inf)
+    v[i0, r0] = 0.0
+    back_c = np.full((i0 + 1, n_r), -1, dtype=np.int32)
+    back_r = np.full((i0 + 1, n_r), -1, dtype=np.int32)
+    d = int(round(s.down_tol_m / grid_m))
+    d_ledge = max(int(round(s.ledge_down_m / grid_m)), d)
+    up = np.round(np.minimum(np.maximum(s.up_max_m, s.up_frac * r_m), s.up_cap_m) / grid_m).astype(int)
+    for c in range(i0 - 1, -1, -1):
+        live = np.flatnonzero(np.isfinite(sc[c]))
+        best = np.full(n_r, -np.inf)
+        for c1 in range(c + 1, min(c + s.max_gap + 2, i0 + 1)):
+            if not np.any(np.isfinite(v[c1])):
+                continue
+            src = v[c1] - s.gap_cost * (c1 - c - 1)
+            for r in live:
+                # the step upward in frequency, r -> r1: a rise within the slope limit or a fall
+                lo, hi = max(r - d_ledge, 0), min(r + up[r], n_r - 1) + 1
+                cand = src[lo:hi] - np.where(np.arange(lo, hi) < r - d, s.ledge_cost, 0.0)
+                k = int(np.argmax(cand))
+                if cand[k] > best[r]:
+                    best[r], back_c[c, r], back_r[c, r] = cand[k], c1, lo + k
+        v[c] = sc[c] + best
+    head = v[:i0]
+    if not np.any(np.isfinite(head)):
+        return out
+    c, r = np.unravel_index(int(np.argmax(np.where(np.isfinite(head), head, -np.inf))), head.shape)
+    if head[c, r] < s.min_track_score:
+        return out
+    add = []
+    c, r = int(c), int(r)
+    while c < i0 and c >= 0:
+        add.append((c, r))
+        c, r = int(back_c[c, r]), int(back_r[c, r])
+    if len(add) >= s.ledge_min_columns:
+        for c, r in add:
+            out[c] = r
+    return out
 
 
 # -- the magnetoionic forward model for X from an O inversion ----------------------------
@@ -1050,7 +1205,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     img = _flatten_background(img, streak)
     f_h_sat = float(np.asarray(fld(np.array([h_sat_m]))[0])[0])
     pri = onboard_priors(freq, img, streak, f_h_sat, s.grid_m, s)
-    score = _llr(_shadow_suppress(img, s.grid_m, s), s)
+    shadowed = _shadow_suppress(img, s.grid_m, s)
+    score = _llr(shadowed, s)
     half = step_halfwidths(freq)
     base = np.ones_like(img, dtype=bool)
     base[streak] = False
@@ -1224,6 +1380,20 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         return p
 
     p_o, p_x = accept(p_o, tot_o), accept(p_x, tot_x)
+    # The low end (preset ``low_start``): what a second O search with ledge falls adds, and the extension.
+    # Both act on the finished paths, so the X path is unchanged and so is the O path above where they join.
+    if s.ledge_down_m > 0.0 and np.any(p_o >= 0):
+        ledge_ok = gate_mask(x_pred, inside=False)  # a ledge may not land on the X trace, found or predicted
+        for i in np.flatnonzero(p_x >= 0):
+            ledge_ok[i] &= np.abs(r_grid - r_grid[p_x[i]]) > s.x_gate_m
+        p_led, _ = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps, ledges=True, ledge_ok=ledge_ok)
+        p_o = merge_ledges(p_o, p_led, s.grid_m, s)
+    if s.extend_low and np.any(p_o >= 0):
+        # Below the search region: the same masks and order, without the onboard start.
+        below = allowed & order_mask(p_x, nearer=True)
+        if np.any(np.isfinite(x_pred)):
+            below &= gate_mask(np.where(p_x >= 0, np.nan, x_pred), inside=False)
+        p_o = extend_low(p_o, shadowed, below, s.grid_m, s)
 
     # samples
     rng_out = np.full((n, 2), np.nan)
@@ -1343,7 +1513,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         "stop_hz": f_stop,
         "n_o": int(np.count_nonzero(np.isfinite(out_rng[:, 0]))),
         "n_x": int(np.count_nonzero(np.isfinite(out_rng[:, 1]))),
-        "settings": {k: getattr(s, k) for k in s.__dataclass_fields__},
+        "settings": settings_record(s),
     }
     info["sample_bin"] = bins.tolist()
     if s.dispersion_correction:

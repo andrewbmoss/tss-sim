@@ -1,0 +1,36 @@
+{
+  "study": "wp6_late_start",
+  "status": "implemented",
+  "run_directory": "results\\wp6_late_start_p4",
+  "manifest": "results\\wp6_late_start_p4\\manifest.json",
+  "outputs": [
+    "results\\wp6_late_start_p4\\wp6_late_start_runs.csv",
+    "results\\wp6_late_start_p4\\wp6_late_start_echoes.csv",
+    "results\\wp6_late_start_p4\\wp6_late_start.json",
+    "results\\wp6_late_start_p4\\summary.md"
+  ],
+  "metrics": {
+    "exposed": {
+      "n": 23,
+      "n_exposed": 23
+    },
+    "exposed_off": {
+      "n": 23,
+      "n_exposed": 11
+    },
+    "control": {
+      "n": 23,
+      "n_exposed": 0
+    },
+    "control_off": {
+      "n": 23,
+      "n_exposed": 2
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
