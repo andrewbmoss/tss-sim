@@ -22,7 +22,11 @@ record.  The measures are those of ``wp6_start_fix``.
 RUNNING
 -------
 ``tss study wp6_start_unseen --out results/wp6_start_unseen --strict``; 800 chain runs, about 20 minutes on 18
-workers.  Options under ``wp6_start_unseen``: ``n`` (200), ``below_mhz`` (1.2), ``seed``, ``workers``.
+workers.  Options under ``wp6_start_unseen``: ``n`` (200), ``below_mhz`` (1.2), ``seed`` (20261212),
+``earlier_seeds`` (``[20261211]``: the draws whose records this one leaves out; ``[]`` for none), ``workers``.
+
+The first draw (seed 20261211) was used to refine the rule (``wp6_start_unseen_first``); the default draw is the second,
+of records neither the rule nor its refinement has seen.
 """
 
 from __future__ import annotations
@@ -41,7 +45,8 @@ from tss.studies import StudyResult, register_study
 
 N_RECORDS = 200
 BELOW_MHZ = 1.2
-SEED = 20261211
+SEED = 20261212
+EARLIER_SEEDS: tuple[int, ...] = (20261211,)
 QUALITIES: tuple[int, ...] = (4, 5, 6, 7, 8, 9)
 GROUP = "isis1, unseen records"
 
@@ -53,6 +58,15 @@ def unseen_indices(fn_mhz: Sequence[float], *, sample: set[int], below_mhz: floa
         return pool
     pick = np.random.default_rng(seed).choice(len(pool), size=n, replace=False)
     return sorted(pool[int(k)] for k in pick)
+
+
+def taken_records(fn_mhz: Sequence[float], *, sample: set[int], below_mhz: float, n: int,
+                  earlier_seeds: Sequence[int]) -> set[int]:
+    """``sample`` and the records of the earlier draws, which a later draw must not use again."""
+    taken = set(sample)
+    for seed in earlier_seeds:
+        taken |= set(unseen_indices(fn_mhz, sample=sample, below_mhz=below_mhz, n=n, seed=int(seed)))
+    return taken
 
 
 def variant_config(config: dict[str, Any], variant: str) -> dict[str, Any]:
@@ -95,6 +109,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.studies import wp6_campaign as wc
     from tss.studies import wp6_late_start as ls
     from tss.studies import wp6_start_fix as sf
+    from tss.studies.wp6_field_error import as_list
 
     opts = dict(config.get("wp6_start_unseen", {}) or {})
     n = int(opts.get("n") or N_RECORDS)
@@ -102,12 +117,14 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     seed = int(opts.get("seed") or SEED)
     records = iso.select_records(list(QUALITIES))
     sample = set(wc.isis_sample_indices(len(records), wc.ISIS_SAMPLE, wc.ISIS_SAMPLE_SEED))
-    indices = unseen_indices([float(r.plasma_freq_sat_mhz) for r in records], sample=sample, below_mhz=below, n=n,
-                             seed=seed)
+    fn = [float(r.plasma_freq_sat_mhz) for r in records]
+    earlier = [int(x) for x in as_list(opts["earlier_seeds"])] if "earlier_seeds" in opts else list(EARLIER_SEEDS)
+    taken = taken_records(fn, sample=sample, below_mhz=below, n=n, earlier_seeds=earlier)
+    indices = unseen_indices(fn, sample=taken, below_mhz=below, n=n, seed=seed)
     wopts = {**wc.DEFAULTS, "isis_indices": indices, "clutter": ["on"], "seeds": [1], "profiles": None}
     jobs = [j for j in wc.job_list(wopts, 0) if j[0] == "isis"]
     workers = int(opts.get("workers") or max((os.cpu_count() or 2) - 2, 1))
-    manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "record_draw": seed,
+    manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "record_draw": seed, "earlier_draws": earlier,
                       "isis_noise_offset": wc.ISIS_NOISE_SEED_OFFSET}
     runs: dict[str, dict[str, dict[str, Any]]] = {}
     for v in sf.VARIANTS:

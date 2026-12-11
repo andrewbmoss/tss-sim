@@ -478,17 +478,28 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
     itself is not always seen (it can lie below the sweep, in a column the
     gyroharmonics mask, or be too weak).  The lowest line ``f`` above the
     gyrofrequency is read as the upper hybrid, ``f_N = sqrt(f^2 - f_H^2)``,
-    unless the pattern says it may be f_N itself: a line, or a gyro column,
-    where f_N = ``f`` would put the upper hybrid, ``sqrt(f^2 + f_H^2)``.  A
-    line in a gyro column beside that place is the gyroharmonic and does not
-    count.  A reading above the trace floor is refused (no echo returns below
-    f_N).  Only the instrument's own measurements are used.
+    unless the pattern leaves it open that ``f`` is f_N itself:
+
+    * a line, or a gyro column, within two steps of ``sqrt(f^2 + f_H^2)``, where
+      the upper hybrid would then be.  A line the column quantisation or the
+      field model puts in the next column cannot be told from it;
+    * a line within two steps of 2, 3 or 4 f_H is a harmonic the mask missed
+      (the same width :func:`onboard_priors` uses for the trace floor), not a
+      resonance of the plasma.
+
+    A reading above the trace floor is refused (no echo returns below f_N).
+    Only the instrument's own measurements are used.
     """
     f = np.asarray(freq_hz, dtype=float)
     if not np.isfinite(f_h_hz):
         return None
     half = step_halfwidths(f)
-    lines = np.flatnonzero(np.asarray(streak, dtype=bool) & ~np.asarray(gyro, dtype=bool))
+    gyro = np.asarray(gyro, dtype=bool)
+    wide = np.zeros(f.size, dtype=bool)
+    for n in (2, 3, 4):
+        wide |= np.abs(f - n * f_h_hz) <= 2.0 * half + 1.0
+    line = np.asarray(streak, dtype=bool) & ~gyro
+    lines = np.flatnonzero(line & ~wide)
     if lines.size == 0:
         return None
     c = int(lines[0])
@@ -500,7 +511,7 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
     partner = math.hypot(f[c], f_h_hz)
     if partner <= f[-1] + half[-1]:
         k = int(np.argmin(np.abs(f - partner)))
-        if gyro[k] or np.any(np.abs(f[lines] - partner) <= 2.0 * half[k]):
+        if np.any((gyro | wide | line) & (np.abs(f - partner) <= 2.0 * half[k])):
             return None
     return float(f_n)
 

@@ -19,6 +19,16 @@ def test_the_draw_is_the_same_for_the_same_seed_and_has_the_size_asked_for():
     assert a != su.unseen_indices(fn, sample=set(range(10)), below_mhz=1.2, n=20, seed=6)
 
 
+def test_a_later_draw_leaves_out_the_records_of_the_earlier_ones():
+    fn = [0.5] * 100
+    first = su.unseen_indices(fn, sample=set(), below_mhz=1.2, n=30, seed=1)
+    taken = su.taken_records(fn, sample=set(), below_mhz=1.2, n=30, earlier_seeds=[1])
+    assert taken == set(first)
+    second = su.unseen_indices(fn, sample=taken, below_mhz=1.2, n=30, seed=2)
+    assert not set(second) & set(first) and len(second) == 30
+    assert su.taken_records(fn, sample={0}, below_mhz=1.2, n=30, earlier_seeds=[]) == {0}
+
+
 def test_each_variant_changes_only_its_own_switch():
     config = {"tiers": {"l3": "baseline"}, "clutter": {"enabled": True, "plasma_resonances": {"row_spacing_km": 3.0}}}
     v = {name: su.variant_config(config, name) for name in ("off", "start_fix", "jitter", "both")}

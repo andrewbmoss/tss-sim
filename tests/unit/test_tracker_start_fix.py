@@ -36,7 +36,7 @@ def _priors(lines_hz, f_h_hz, *, on: bool, trace_from_hz: float | None = None):
 
 
 def test_a_lone_upper_hybrid_line_is_read_back_to_f_n():
-    f_n, f_h = 800e3, 600e3
+    f_n, f_h = 800e3, 400e3
     f_uh = math.hypot(f_n, f_h)
     off = _priors([f_uh], f_h, on=False)
     assert off["f_n_method"] == "resonance" and off["f_n_hz"] == FREQ[_col(f_uh)]
@@ -70,12 +70,20 @@ def test_a_line_whose_partner_would_hide_in_a_gyro_column_is_left_alone():
     assert on["f_n_method"] == "resonance" and on["f_n_hz"] == off["f_n_hz"]
 
 
-def test_a_gyroharmonic_line_beside_the_partner_is_not_taken_for_it():
-    """Run 863 of the late runs: the 2 f_H line stands one column from where f_UH would be if the line were f_N."""
+def test_a_gyro_column_near_the_partner_leaves_the_reading_ambiguous():
+    """Where f_UH would be if the line were f_N lies a column from a gyroharmonic, the two readings cannot be told apart."""
     f_h = 500e3
-    line, gyro_line = float(FREQ[20]), float(FREQ[22])  # 897 kHz and the 2 f_H column, 989 kHz
-    on = _priors([line, gyro_line], f_h, on=True)
-    assert on["f_n_method"] == "resonance_uh" and abs(on["f_n_hz"] - math.sqrt(line**2 - f_h**2)) < 1.0
+    line = float(FREQ[20])  # 897 kHz; its partner, 1027 kHz, is 38 kHz from the 2 f_H column
+    off, on = _priors([line], f_h, on=False), _priors([line], f_h, on=True)
+    assert on["f_n_method"] == "resonance" and on["f_n_hz"] == off["f_n_hz"]
+
+
+def test_a_second_harmonic_just_outside_the_gyro_mask_is_not_the_upper_hybrid():
+    """18 kHz from 2 f_H the line is beyond the mask (14 kHz) but within two steps of it (28 kHz): a harmonic."""
+    f_h = 280e3
+    line = float(FREQ[11])
+    off, on = _priors([line], f_h, on=False), _priors([line], f_h, on=True)
+    assert off["f_n_hz"] == line and on["f_n_method"] == "resonance" and on["f_n_hz"] == line
 
 
 def test_a_line_below_the_gyrofrequency_cannot_be_the_upper_hybrid():
