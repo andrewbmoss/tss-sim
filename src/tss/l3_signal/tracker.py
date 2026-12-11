@@ -80,6 +80,12 @@ WHAT IT DOES
 
 The tracker never reads the truth.  Everything it uses is in the received
 record, the sweep and the platform state.
+
+10. **The start read high** (WP6 follow-on, ``preset="start_fix"``, off by
+   default).  Where the resonance at f_N is not seen, the lone line left is
+   often the upper hybrid, and the start reads high.  With the preset that line
+   is read as ``sqrt(f_N^2 + f_H^2)`` when nothing in the pattern says it is f_N
+   (:func:`uh_reading`).
 """
 
 from __future__ import annotations
@@ -111,6 +117,7 @@ __all__ = [
     "settings_record",
     "TRACKER_PRESETS",
     "echo_range_m",
+    "uh_reading",
     "dwell_of",
     "smear_correction_m",
     "echo_lag_m",
@@ -139,7 +146,7 @@ EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroi
 #: sets the fields below to the P4 reading of before 5 December 2026;
 #: ``low_start`` (WP6 follow-on, off by default) turns on the ledge falls and
 #: the downward extension.
-TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start")
+TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix")
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
@@ -151,6 +158,10 @@ LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_cor
 #: without them is unchanged.
 LOW_START_TRACKER: dict[str, Any] = {"ledge_down_m": 160.0e3, "ledge_cost": 50.0, "ledge_min_columns": 3,
                                      "extend_low": True, "extend_db": 7.8}
+
+#: The field ``preset="start_fix"`` sets.  To use it with ``low_start``, give ``preset="low_start"`` and
+#: ``uh_start=True``.  Not written to the settings record while off.
+START_FIX_TRACKER: dict[str, Any] = {"uh_start": True}
 
 
 @dataclass(frozen=True)
@@ -253,6 +264,9 @@ class TrackerSettings:
     ledge_min_columns: int = 3
     extend_low: bool = False
     extend_db: float = 7.8
+    # ``uh_start``: read a lone resonance as the upper hybrid where the pattern says so (:func:`uh_reading`);
+    # ``preset="start_fix"`` turns it on (:data:`START_FIX_TRACKER`).
+    uh_start: bool = False
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):
@@ -265,7 +279,7 @@ class TrackerSettings:
             raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
         if self.preset not in TRACKER_PRESETS:
             raise ValueError(f"unknown preset {self.preset!r}; expected one of {', '.join(TRACKER_PRESETS)}")
-        sets = {"legacy": LEGACY_TRACKER, "low_start": LOW_START_TRACKER}.get(self.preset)
+        sets = {"legacy": LEGACY_TRACKER, "low_start": LOW_START_TRACKER, "start_fix": START_FIX_TRACKER}.get(self.preset)
         if sets:
             defaults = type(self).__dataclass_fields__
             given = [k for k in sets if getattr(self, k) not in (defaults[k].default, sets[k])]
@@ -276,9 +290,10 @@ class TrackerSettings:
 
 
 def settings_record(s: TrackerSettings) -> dict[str, Any]:
-    """The settings as written with a result; the ``low_start`` fields only where one of its two switches is on."""
+    """The settings as written with a result; the follow-on fields only where their switch is on."""
     on = s.ledge_down_m > 0.0 or s.extend_low
-    return {k: getattr(s, k) for k in s.__dataclass_fields__ if on or k not in LOW_START_TRACKER}
+    return {k: getattr(s, k) for k in s.__dataclass_fields__
+            if (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
 
 @dataclass(frozen=True)
@@ -444,11 +459,49 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
     near_rule = f_n
     if np.isfinite(floor) and (not np.isfinite(f_n) or floor < f_n - half[min(np.searchsorted(f, f_n), f.size - 1)]):
         f_n, method = floor, "trace_floor"
+    if s.uh_start and method != "resonance_pair":
+        reading = uh_reading(f, streak, gyro, f_h_hz, floor)
+        if reading is not None:
+            f_n, method = reading, "resonance_uh"
     f_x = float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)) if np.isfinite(f_n) else float("nan")
     return {"f_n_hz": f_n, "f_h_hz": float(f_h_hz), "f_x_hz": f_x, "f_n_method": method,
             "f_n_near_rule_hz": near_rule, "trace_floor_hz": floor,
             "gyro_columns": [float(v) for v in f[gyro & streak]],
             "streak_columns": [float(v) for v in f[streak]]}
+
+
+def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz: float,
+               floor_hz: float) -> float | None:
+    """f_N read from the lowest resonance line taken as the upper hybrid, or ``None``.
+
+    The upper hybrid rings at ``sqrt(f_N^2 + f_H^2)``, and the resonance at f_N
+    itself is not always seen (it can lie below the sweep, in a column the
+    gyroharmonics mask, or be too weak).  The lowest line ``f`` above the
+    gyrofrequency is read as the upper hybrid, ``f_N = sqrt(f^2 - f_H^2)``,
+    unless the pattern says it may be f_N itself: a line, or a gyro column,
+    where f_N = ``f`` would put the upper hybrid, ``sqrt(f^2 + f_H^2)``.  A
+    reading above the trace floor is refused (no echo returns below f_N).  Only
+    the instrument's own measurements are used.
+    """
+    f = np.asarray(freq_hz, dtype=float)
+    if not np.isfinite(f_h_hz):
+        return None
+    half = step_halfwidths(f)
+    lines = np.flatnonzero(np.asarray(streak, dtype=bool) & ~np.asarray(gyro, dtype=bool))
+    if lines.size == 0:
+        return None
+    c = int(lines[0])
+    if f[c] - half[c] <= f_h_hz:
+        return None
+    f_n = math.sqrt(f[c] ** 2 - f_h_hz**2)
+    if np.isfinite(floor_hz) and f_n > floor_hz + half[c]:
+        return None
+    partner = math.hypot(f[c], f_h_hz)
+    if partner <= f[-1] + half[-1]:
+        k = int(np.argmin(np.abs(f - partner)))
+        if gyro[k] or np.any(streak & (np.abs(f - partner) <= 2.0 * half[k])):
+            return None
+    return float(f_n)
 
 
 # -- the Viterbi search ---------------------------------------------------------------
@@ -971,7 +1024,8 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
     * a start from a single resonance or the near-range trace start that lies
       more than ``f0_check_steps`` steps below the upper bound (the lower of
       the trace floor and the lowest O sample) is refused and replaced the same
-      way, or by the trace floor when there is one.  A resonance pair and the
+      way, or by the trace floor when there is one.  A resonance pair, a lone
+      line read as the upper hybrid (``resonance_uh``, :func:`uh_reading`) and the
       trace floor itself are not refused for being low: on the development
       sample they were right at up to 39 steps below the lowest O sample, where
       the O trace starts late.
