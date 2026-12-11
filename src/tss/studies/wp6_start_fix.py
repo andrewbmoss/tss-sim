@@ -50,7 +50,6 @@ HIGH = (1.08, 1.2)
 LOW = 0.9
 LOOKED_AT_RATIO = 1.1
 MOVE = 0.02
-GROUPS = ("isis1, all", "isis1, development", "isis1, held out", "chapman")
 
 
 def _num(v: Any) -> float:
@@ -159,8 +158,7 @@ def report(runs: dict[str, dict[str, dict[str, Any]]], split: dict[str, list[str
             "| SCI-07 median, km | SCI-05 better / worse | Fail to pass / pass to fail | Read as f_UH (closer / farther) |")
     lines = [head, "|" + "---|" * 13]
     metrics: dict[str, Any] = {}
-    for g in GROUPS:
-        ids = split[g]
+    for g, ids in split.items():
         for v in VARIANTS:
             m = measures([runs[v][i] for i in ids])
             d = moved(runs["off"], runs[v], ids)
