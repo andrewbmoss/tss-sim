@@ -145,7 +145,7 @@ This comparison was run at 1cbbcc3, before the wedge revert of 62076e6. The reve
 - **f_N from the trace start** can fail (high-latitude night with clutter off). The tracker then falls back to the bottom of the band. The trace is still found.  With the start check (on by default since 2026-12-05, last section) a trace-start f_N more than 12 steps under the lowest O sample is replaced.
 - **Gate G6** (draft INS-32): re-verify the echo-level numbers at P6 with the rate-per-detection default and O and X together.
 - **Cost:** the tracker adds about 0.5–1 s per record (reported, not gated).
-- **The late start on low-f_N ISIS-1 runs (follow-on, added 2026-12-07).**  In the 23 ISIS-1 clutter-on runs whose first retrieved level is at 1.2 f0 or more (true f0), the truth's first O echo is at a median 1.02 f0 and the chain starts 8 to 12 low echoes late.  These runs fail SCI-05 at 92 to 100 % (22 of the 54 clutter-on SCI-05 failures; 15 of 64 clutter off).  The start check does not catch them, because the trace-floor start follows the late trace (a median 1.6 times the true f_N in the 9 runs the first-lamina flag misses).  The fix is here, in the start check and the low end of the trace, and it is probably the same cause as the steep starts and ledges of `docs/m2.md` (the dropped columns rise more steeply than the kept ones, with falls among them).  Listed under the follow-on code enhancements in `docs/work-packages.md`; numbers in `docs/error-budget.md`, first-lamina sections.
+- **The late start on low-f_N ISIS-1 runs (follow-on, added 2026-12-07).**  In the 23 ISIS-1 clutter-on runs whose first retrieved level is at 1.2 f0 or more (true f0), the truth's first O echo is at a median 1.02 f0 and the chain starts 8 to 12 low echoes late.  These runs fail SCI-05 at 92 to 100 % (22 of the 54 clutter-on SCI-05 failures; 15 of 64 clutter off).  The start check does not catch them, because the trace-floor start follows the late trace (a median 1.6 times the true f_N in the 9 runs the first-lamina flag misses).  The fix is here, in the start check and the low end of the trace, and it is probably the same cause as the steep starts and ledges of `docs/m2.md` (the dropped columns rise more steeply than the kept ones, with falls among them).  Listed under the follow-on code enhancements in `docs/work-packages.md`; numbers in `docs/error-budget.md`, first-lamina sections.  **Diagnosed 2026-12-11** (last section): several causes, not the start check alone; the preset `low_start` (off by default) addresses two of them.
 - **Real ISIS-2 pulse ionograms (follow-on, held off 2026-12-07).**  Stage B of the scaled-F2 test ran this tracker through an adapter (`tss.l3_signal.isis_tracking`) on 8 OS2 ionograms and it is not workable as built: 0 to 37 % of TOPIST's O samples within a cell, f_N always the first column, cusp foF2 2 to 26 MHz.  Needs a start rule that knows resonance ringing, a stop-at-loss that does not use a ground echo, O and X ordering that follows the forward model (X is farther than O above about 2.4 MHz on a real pass) and a known amplitude scale; listed under the follow-on code enhancements in `docs/work-packages.md`.
 
 ## Range bias and start frequency: fixes 1 and 2 (2026-12-02; on by default 2026-12-05)
@@ -339,3 +339,106 @@ chapman:high_night:4:off, SCI-07 0.98 to 5.0 km (still at goal).  What the
 corrections do not fix: the steep starts and ledges of measured traces (the
 f_N < 1.5 MHz failures), the cusp and track-only samples (still a median 3.8
 and 19.7 km short), and a late start, which an upper bound cannot catch.
+
+## The low end: late starts and ledges (WP6 follow-on, 2026-12-11)
+
+Plan: `Plans/WP6_followon_tracker_plan.md` (Dissertation).  The preset described
+here is **off by default**; no reference, table or cited number has changed.
+
+### Where the first echoes are lost (`wp6_late_start`, `data/reference/wp6_late_start`)
+
+The 23 ISIS-1 clutter-on runs whose first retrieved level is at 1.2 f_N or more
+(true f_N at the spacecraft), their clutter-off twins, and 23 controls matched by
+f_N band and nearest f_N, each clutter on and off, with the tracker unchanged.
+Every truth O echo under the first level gets one cause.  All 92 first levels
+equal those of the pinned runs.
+
+| Cause | Late, clutter on | Late, off | Control, on | Control, off |
+|---|---|---|---|---|
+| Too weak: no cell over 7.8 dB within 8 km of the echo | 93 | 84 | 0 | 1 |
+| Fall: the trace drops past a ledge, more than the 4 km a path may fall | 48 | 43 | 0 | 19 |
+| Streak: the column is masked as a resonance or carrier | 48 | 0 | 12 | 0 |
+| Region: the onboard f_N start is above the echo | 38 | 0 | 0 | 0 |
+| The X path took the cell | 18 | 0 | 0 | 0 |
+| Other (steep rise, gap, outscored, beyond range) | 8 | 4 | 0 | 0 |
+| All | 253 | 131 | 12 | 20 |
+
+There is no single cause.
+
+* **The start value is mostly right.**  In 15 of the 23 clutter-on runs the f_N
+  used is within 5 % of the truth; in the other 8 it is 1.16 to 8.4 times it.
+  The earlier reading here, that the start check misses these runs because the
+  trace-floor start follows the late trace, does not hold for most of them.
+* **Ledges.**  The falls are a median 67 km (10th to 90th percentile 22 to
+  140 km) and touch 14 of the 23 runs.  They are in the truth traces of the
+  ISIS-1 profiles; whether the real topside has them or the interpolation of
+  the scaled points makes them has not been checked.
+* **Weak echoes** are 43 of 93 in two records with f_N near 0.2 and 0.14 MHz.
+  This is sensitivity, not tracking.
+* **Streak columns** cost the controls one echo each, at the start.
+
+### The preset `low_start`
+
+`TrackerSettings(preset="low_start")`, or in a configuration
+`tiers.l3: {name: baseline, tracker: {preset: low_start}}`:
+
+* a second O search that may fall up to 160 km (cost 50), never onto the found
+  or predicted X trace.  What it finds is added where the O trace has no point
+  and, if it starts lower, below the first point where the two join
+  (`merge_ledges`).  An end cut off by a fall needs 3 points;
+* the trace is then carried down from its first point over cells above 7.8 dB
+  (`extend_low`).
+
+The X path, and every O point above the join, are not moved or dropped.  With
+the preset off the output is bit for bit what it was (24 runs compared with
+ae1daef: arrays, tracker info and levels).
+
+The first form took the falls inside the O/X iteration.  It gained more on the
+late runs (SCI-05 fails 22 to 15 instead of 17) but on the Chapman profiles,
+which have no ledge, the path left the trace and came back: median coverage gap
+with clutter on 6.7 to 21.6 km (17.4 km with the X rule added) and O
+completeness 0.79 to 0.69.  It was replaced (exploratory runs, not pinned;
+d825c6a).
+
+### Preset off and on (`wp6_low_start`, `data/reference/wp6_low_start`)
+
+| Set, clutter | Preset | f1/f_N >= 1.2 | Flagged | SCI-05 fail | SCI-07 fail | Coverage gap, km | O completeness | Wrong samples |
+|---|---|---|---|---|---|---|---|---|
+| Late (23), on | off | 23 | 14 | 22 | 22 | 59.5 | 0.28 | 32.5 % |
+| Late (23), on | on | 17 | 10 | 17 | 17 | 45.8 | 0.32 | 31.9 % |
+| Late (23), off | off | 11 | 1 | 19 | 17 | 53.4 | 0.36 | 21.2 % |
+| Late (23), off | on | 10 | 0 | 18 | 16 | 53.4 | 0.37 | 21.9 % |
+| Control (23), on | off | 0 | 0 | 5 | 3 | 23.9 | 0.49 | 16.9 % |
+| Control (23), on | on | 0 | 0 | 3 | 3 | 15.7 | 0.49 | 18.5 % |
+| Control (23), off | off | 2 | 0 | 7 | 5 | 15.5 | 0.54 | 13.4 % |
+| Control (23), off | on | 2 | 0 | 6 | 5 | 14.7 | 0.55 | 14.4 % |
+| Chapman (30), on | off | 0 | 0 | 0 | 0 | 6.7 | 0.79 | 8.2 % |
+| Chapman (30), on | on | 0 | 0 | 0 | 0 | 6.7 | 0.79 | 8.6 % |
+| Chapman (30), off | off | 0 | 0 | 0 | 0 | 22.3 | 1.00 | 4.7 % |
+| Chapman (30), off | on | 0 | 0 | 0 | 0 | 22.3 | 1.00 | 4.7 % |
+
+A wrong sample lies more than 20 km from the truth echo of its frequency, or
+where there is none; the share is of all O samples.  SCI-05 moves by more than
+0.02 in 32 of 152 runs, for the better in 31; 9 go from fail to pass and none
+from pass to fail.  With the preset off the scores are those of the pinned
+`trk_both_campaign` in all 152.  The pinned regression chapman:high_night:4:off
+is not touched.
+
+![Four runs: truth, preset off and low_start](figures/wp6_low_start.png)
+
+*The three late-start runs that gain most correct samples with the preset, and
+(last) the run that loses most, where the preset adds samples off the trace.*
+
+### What it does not fix
+
+164 of the 253 echoes are still lost on the late runs with the preset on
+(`data/reference/wp6_late_start_low_start`): weak 83, streak 36, fall 19, region
+17.  The last needs a better start from the resonances (the same problem as the
+resonance-ringing start rule for ISIS-2); weak echoes need sensitivity.  The
+falls and the extension both matter: alone they leave 202 and 191 echoes lost,
+and only the falls change SCI-05 pass counts (22 to 19; exploratory).
+
+The gain is likely optimistic: the design and the two parameters were chosen on
+these ISIS-1 runs (cost 20 and 100, a largest fall of 80 km and a 6 dB
+extension threshold were tried on the first form and gave the same picture).
+The full ISIS-1 sample has not been run (about 4.2 hours).

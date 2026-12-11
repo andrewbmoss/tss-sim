@@ -145,9 +145,10 @@ TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start")
 #: dispersion correction, no start check).
 LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_correction": False, "f0_check": False}
 
-#: The fields ``preset="low_start"`` sets.  Each is off by default, and a field
-#: left at its default is not written to the settings record
-#: (:func:`settings_record`), so that a run without them is unchanged.
+#: The fields ``preset="low_start"`` sets.  Its two switches (``ledge_down_m``,
+#: ``extend_low``) are off by default, and while both are off none of these is
+#: written to the settings record (:func:`settings_record`), so that a run
+#: without them is unchanged.
 LOW_START_TRACKER: dict[str, Any] = {"ledge_down_m": 160.0e3, "ledge_cost": 50.0, "ledge_min_columns": 3,
                                      "extend_low": True, "extend_db": 7.8}
 
