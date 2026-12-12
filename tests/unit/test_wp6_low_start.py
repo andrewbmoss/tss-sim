@@ -19,6 +19,15 @@ def test_the_preset_goes_into_the_l3_tier_and_keeps_its_name():
     assert out["tiers"]["l4"] == "baseline" and cfg["tiers"]["l3"] == "baseline"
 
 
+def test_the_runs_are_made_with_the_start_reading_of_the_pinned_campaign():
+    """``uh_start`` is on by default since 2026-12-12; this study's runs must be those of ``trk_both_campaign``."""
+    cfg = {"tiers": {"l3": "baseline"}, "seed": 0}
+    off = lo.start_off(cfg)
+    assert off["tiers"]["l3"] == {"name": "baseline", "tracker": {"uh_start": False}} and cfg["tiers"]["l3"] == "baseline"
+    on = lo.with_preset(off, "low_start")
+    assert on["tiers"]["l3"]["tracker"] == {"uh_start": False, "preset": "low_start"}
+
+
 def test_the_totals_count_failures_and_wrong_samples():
     t = lo.totals([_row(0.02), _row(0.4, ratio=1.5, flag=True), _row(math.nan, n=0, wrong=0), {"error": "x"}])
     assert t["runs"] == 3 and t["late"] == 1 and t["flagged"] == 1

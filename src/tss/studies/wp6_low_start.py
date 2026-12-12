@@ -119,11 +119,20 @@ def _run(job: tuple[Any, ...]) -> dict[str, Any]:
 # -- the study ---------------------------------------------------------------------------
 
 
-def with_preset(config: dict[str, Any], preset: str) -> dict[str, Any]:
+def _with_tracker(config: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
     l3 = config["tiers"].get("l3") or "baseline"
     l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
-    l3["tracker"] = {**dict(l3.get("tracker") or {}), "preset": preset}
+    l3["tracker"] = {**dict(l3.get("tracker") or {}), **settings}
     return {**config, "tiers": {**config["tiers"], "l3": l3}}
+
+
+def with_preset(config: dict[str, Any], preset: str) -> dict[str, Any]:
+    return _with_tracker(config, {"preset": preset})
+
+
+def start_off(config: dict[str, Any]) -> dict[str, Any]:
+    """The tracker of ``trk_both_campaign``: ``uh_start`` off (on by default since 2026-12-12)."""
+    return _with_tracker(config, {"uh_start": False})
 
 
 def _med(v: list[float]) -> float:
@@ -236,7 +245,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                       "isis_noise_offset": wc.ISIS_NOISE_SEED_OFFSET}
     results: dict[str, dict[str, dict[str, Any]]] = {}
     for v in VARIANTS:
-        cfg = config if v == "off" else with_preset(config, PRESET)
+        cfg = start_off(config) if v == "off" else with_preset(start_off(config), PRESET)
         results[v] = {}
         if workers <= 1:
             _init(cfg, wopts)

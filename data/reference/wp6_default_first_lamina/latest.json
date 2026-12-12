@@ -1,0 +1,47 @@
+{
+  "study": "wp6_first_lamina",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\first_lamina",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\first_lamina\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\first_lamina\\wp6_first_lamina_pinned.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\first_lamina\\wp6_first_lamina_synthetic.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\first_lamina\\wp6_first_lamina.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\first_lamina\\summary.md"
+  ],
+  "metrics": {
+    "n_pinned_runs": 860,
+    "n_synthetic_rows": 96,
+    "n_synthetic_ok": 68,
+    "chapman / clutter on": {
+      "median_ratio": 1.0476472249408935,
+      "share_ge": {
+        "1.2": 0.0,
+        "1.6": 0.0,
+        "2.0": 0.0
+      }
+    },
+    "isis1 / clutter on": {
+      "median_ratio": 1.0617246249062522,
+      "share_ge": {
+        "1.2": 0.05,
+        "1.6": 0.0175,
+        "2.0": 0.0075
+      }
+    },
+    "Phase 2 runs (wp6_peak, clutter on)": {
+      "median_ratio": 1.060421739850608,
+      "share_ge": {
+        "1.2": 0.046511627906976744,
+        "1.6": 0.01627906976744186,
+        "2.0": 0.0069767441860465115
+      }
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

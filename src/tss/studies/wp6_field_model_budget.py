@@ -15,7 +15,7 @@ term is switched on, so that the default can be chosen on numbers.  It follows `
 
 HOW
 ---
-The pinned ``trk_both_coverage`` (the 860 runs of ``wp6_coverage``, magnetoionic lamination) stores, per retrieved
+The pinned ``wp6_default_coverage`` (the 860 runs of ``wp6_coverage``, magnetoionic lamination) stores, per retrieved
 point, the height error, the random terms and every bias term.  For each run the angle between the field and the
 vertical at the spacecraft is taken from IGRF (``geomag.field_ned_t``) at the run's place, height and epoch (the
 Chapman runs carry no height in the table: 800 km, ``field_inversion``'s), the term of the table there is added at
@@ -46,7 +46,7 @@ import numpy as np
 
 from tss.studies import StudyResult, register_study
 
-PINNED = "trk_both_coverage"
+PINNED = "wp6_default_coverage"
 FIELD_REFERENCE = "wp6_field_error"
 VARIANT = "quad_half_step"
 CELLS = ("chapman/off", "chapman/on", "isis1/off", "isis1/on")

@@ -34,7 +34,7 @@ def test_off_reproduces_the_pinned_coverage_and_on_moves_no_share_by_more_than_a
 
     runs = load_runs(REPO / "data" / "reference" / fmb.PINNED)
     res = fmb.evaluate(runs, {"on": load_field_model_table()})
-    pinned = {"chapman/off": 0.8355, "chapman/on": 0.6272, "isis1/off": 0.5889, "isis1/on": 0.4421}
+    pinned = {"chapman/off": 0.8355, "chapman/on": 0.6272, "isis1/off": 0.5865, "isis1/on": 0.4515}
     for cell, w1 in pinned.items():
         assert res["cases"]["off"][cell]["within_1"] == pytest.approx(w1, abs=5e-5)
         for k in ("within_1", "within_2", "beyond_3"):

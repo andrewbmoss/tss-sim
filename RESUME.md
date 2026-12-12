@@ -1534,3 +1534,22 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   `range_sigma.yaml` and `bias.yaml` from them, and (3) update `tab:m2`, `tab:wp6calib`, `tab:wp6cover`,
   `tab:wp6mc`, `tab:wp6routetwo` and the text listed in `docs/tracker.md`.
 * TV numbers moved: none yet (listed for decision).
+
+## WP6 follow-on: the `uh_start` references pinned and the TV updated (2026-12-12)
+
+* Andrew, 12 December 2026: "Go on the previous 'Decision for you'.  update the TV."  He merges after this.
+* **Pinned** (new folders `data/reference/wp6_default_*`, strict; list in `data/reference/README.md`): campaign, full
+  ISIS-1, Chapman M2, sigma calibration, bias, coverage, Monte Carlo, f0, both peaks, first lamina and the two budget
+  studies.  Nothing replaced.
+* **Installed**: `range_sigma.yaml` and `bias.yaml` from the new runs.
+* **TV** (Dissertation `claude/tv-start-fix-update`, 160fc9f, stacked on the `row_jitter` paragraph branch): tables,
+  text and figures moved, PDF rebuilt (304 pages, no undefined references).
+* **Stacking**: tss-sim `claude/wp6-start-fix-repin` on `claude/wp6-start-fix-default` (PR 44).
+* **Choices made for Andrew**: analyses of the earlier runs (`wp6_start_fix`, `low_start`, `late_start`,
+  `f0_threshold`) stay on `trk_both_*`, and `low_start` / `late_start` now set `uh_start` off so they still reproduce
+  them; the budget studies moved to the new coverage; `wp6_scaled_f2` was re-run and not pinned (one tracked pass moves,
+  no cited number).  The TV figure `wp6_resid` stays the before-and-after of the two 5 December corrections.
+* **Moved beyond the first report**: the `wp6_f0` numbers (start within half a step 87 to 88 %, over two steps 29 to 22
+  runs, pass-to-pass correlation at 1 minute 0.06 to -0.18), the Chapman peak medians (4.8 to 4.7 km) and the
+  field-term sentence (0.0022 to 0.0006).
+* TV numbers moved: `tab:m2`, `tab:wp6calib`, `tab:wp6cover`, `tab:wp6mc`, `tab:wp6routetwo`, `tab:wp6peak` and text.
