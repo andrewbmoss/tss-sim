@@ -1510,3 +1510,27 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   realisation); (3) whether to look at `clutter._append`, which does not extend `EchoSet.phase_delay_s` (unverified: the
   phase-path correction may be dropped with facet echoes plus clutter).
 * TV numbers moved: none.
+
+## WP6 follow-on: `uh_start` on by default, and the phase path (2026-12-12, run done; Andrew's go needed to pin)
+
+* Andrew, 12 December 2026, "Yes, go with your recommendations and start now": verify the clutter phase path first,
+  turn `start_fix` on by default with the full ISIS-1 run, keep `row_jitter` off and record it in the TV as a limitation.
+* **Phase path** (`claude/wp6-clutter-phase-path`, dd8874c, merged as PR 43): `clutter._append` did not extend
+  `EchoSet.phase_delay_s`, so a facet echo set plus clutter lost its phase path.  Fixed, test first.  Latent: it moves no
+  number (the campaigns' analytic L1 sets no phase path; the WP5 facet scenes pass no clutter or get no clutter rows).
+* **Default** (`claude/wp6-start-fix-default`, ce82eb8): `TrackerSettings.uh_start=True`; `uh_start=False` or
+  `preset="legacy"` give the earlier start.  `low_start` and `row_jitter` stay off.  Fast suite and ruff clean.  The
+  one-line default change was made before its test was rewritten, not after.
+* **Runs** (strict at ce82eb8, `results/default_on/`, **not pinned**): campaign, sigma calibration, bias, coverage, mc,
+  both peaks, Chapman M2 and the full ISIS-1 (4.1 h), all exit 0; one exploratory control of coverage with the switch
+  off.  Movement in `docs/tracker.md`, "What the new default moves": ISIS-1 clutter on improves (`tab:m2` 85.6 / 90.2 %
+  to 86.6 / 92.0 %), Chapman is unchanged, clutter off all but unchanged; `tab:wp6cover`'s clutter-off shifts come from
+  code changed since it was pinned, not from the switch.
+* **TV**: the `row_jitter` limitation paragraph is on Dissertation `claude/tv-row-jitter-limitation` (e401dc7); the PDF
+  was not built.  No TV number is edited.
+* **Choices made for Andrew**: `preset="start_fix"` kept as an alias; no tables reinstalled and nothing pinned until he
+  has seen the movement; the control run of coverage (exploratory, not to be cited).
+* **For Andrew**: say go to (1) pin the `results/default_on` runs in new `data/reference` folders, (2) reinstall
+  `range_sigma.yaml` and `bias.yaml` from them, and (3) update `tab:m2`, `tab:wp6calib`, `tab:wp6cover`,
+  `tab:wp6mc`, `tab:wp6routetwo` and the text listed in `docs/tracker.md`.
+* TV numbers moved: none yet (listed for decision).

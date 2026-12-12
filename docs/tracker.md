@@ -621,5 +621,70 @@ Branch `claude/wp6-start-fix-default`.
 * Tests: the pinned-run reproduction in `test_wp6_campaign.py` now checks `uh_start: false` against `trk_both_campaign`
   and the defaults against `wp6_start_fix_campaign`; `wp6_start_unseen` names the switch in each of its variants.
 * The clutter `_append` fix (`claude/wp6-clutter-phase-path`, dd8874c) moves no number and is under this branch.
-* The runs for the movement against the pinned values are in `data/reference/wp6_default_*` and `trk_*` successors,
-  given below once they are pinned.
+
+#### What the new default moves (strict at ce82eb8; `results/default_on/`, not pinned)
+
+Every step of the chain exited 0; the full ISIS-1 run (7,790 records, clutter on and off) took 4.1 h on 18 workers.
+Nothing is pinned or installed and no TV number is edited until Andrew has seen this.  Chapman is unchanged run for run
+(`wp4_campaign` 30 runs each, clutter on and off; the 30 campaign and 30 peak runs).  Clutter off is all but unchanged
+(2 of 7,790 records differ, both for the worse).
+
+**`tab:m2`** (full ISIS-1, clutter on; `isis1_retrieval`; pinned `trk_m2_isis1`)
+
+| Cell | Pinned | New default |
+|---|---|---|
+| SCI-05 / SCI-07 at threshold or better, measured span | 85.6 % / 90.2 % | 86.6 % / 92.0 % |
+| Medians, measured span | 0.028; 4.3 km | 0.027; 4.2 km |
+| Clutter off, both rows | 84.2 % / 90.7 %; 0.032; 4.4 km | the same |
+| Model profiles, clutter on | goal; 0.011; 1.4 km | the same |
+
+Not in `tab:m2` but of the same run, clutter on, full profile: SCI-05 fails 1,179 to 1,093 (92 records gained, 6 lost),
+SCI-07 fails 1,002 to 885 (127 gained, 10 lost); 730 records differ.  By f_N, SCI-05 fails 813 to 747 under 1.5 MHz,
+296 to 276 from 1.5 to 2.5 MHz, unchanged above.  The M2 gate passes both ways.
+
+**`tab:wp6calib`** (`wp6_sigma_calibration` on the new campaign; pinned `trk_sigma_calibration`).  Samples 22,612 to
+22,653.
+
+| Group | Samples | Median residual, km | Scale | Calibrated sigma, km | Outliers, % |
+|---|---|---|---|---|---|
+| Clean | 9,901 to 9,899 | -0.09 | 1.2 | 0.51 | 21.4 |
+| Blended | 613 to 614 | -0.31 to -0.32 | 3.1 to 3.2 | 1.4 | 16.8 |
+| Low confidence | 7,181 to 7,197 | +0.03 | 7.2 to 7.3 | 3.1 to 3.2 | 20.8 |
+| Spread | 3,095 | -0.10 | 1.9 | 0.84 | 16.2 |
+| Over span | 275 to 276 | -4.1 to -4.2 | 10.9 to 10.7 | 5.9 to 5.8 | 20.4 to 20.3 |
+| Cusp | 228 | -3.8 | 19.3 | 8.5 | 34.6 to 35.1 |
+| Track only | 1,319 to 1,344 | -19.7 to -18.9 | 90.4 to 88.5 | 55.9 to 54.9 | 5.5 to 6.1 |
+
+**`tab:wp6cover`** (`wp6_coverage`, `quad_half_step`).  The study's code has changed since the pinned run (f4c797c,
+8ba83ba, 408aab2), so a control run with the switch off and the same new tables separates the two effects.
+
+| Set, clutter | Points | Within 1 / 2 sigma | Debiased | Mean error | Predicted bias |
+|---|---|---|---|---|---|
+| Chapman off: pinned, control, new | 535 | 0.84 / 0.98 in all three | 0.83 | 74 m | 51, 50, 50 m |
+| Chapman on | 464 | 0.63 / 0.93 in all three | 0.64 | 916 m | 48 m |
+| ISIS-1 off: pinned | 10,777 | 0.59 / 0.80 | 0.60 | 9.0 km | 1.55 km |
+| ISIS-1 off: control and new | 10,777 | 0.59 / 0.80 | 0.59 | 9.0 km | 1.49 km |
+| ISIS-1 on: pinned | 10,855 | 0.44 / 0.72 | 0.45 | 7.68 km | 0.575 km |
+| ISIS-1 on: control | 10,855 | 0.44 / 0.72 | 0.45 | 7.68 km | 0.553 km |
+| ISIS-1 on: new default | 10,897 | 0.45 / 0.72 | 0.46 | 6.53 km | 0.598 km |
+
+The default change itself moves only the ISIS-1 clutter-on row: 42 more points, 0.44 to 0.45 within one sigma and a
+mean error 15 % lower.  The ISIS-1 clutter-off differences from the pinned run come from the later code.
+
+**`tab:wp6mc`** (`wp6_mc`, 1,200 runs).  The empirical spreads are unchanged.  The model sigma moves by at most 7 m
+(85 to 83, 357 to 350, 342 to 335, 353 to 346 m with clutter off; 172 to 171, 286 to 283, 374 to 371 m with it on) and
+the ratios by at most 0.05.
+
+**Route two** (`tab:wp6routetwo`): all sigma_w entries unchanged; sigma_z moves only in the uniform-bound row (192 to
+191 m) and the lower end of the true-start range (50 to 49 m).
+
+**ISIS-1 peak** (`wp6_peak`, 400 records, clutter on; pinned `wp6_peak_isis1`): hmF2 median 57.3 to 56.5 km, NmF2 18.6
+to 18.4 %, 392 to 391 estimated; under 1.5 MHz NmF2 18.9 to 17.9 %.  Chapman peak unchanged (4.8 km, 1.0 %).
+
+**First lamina** (`wp6_first_lamina`, exploratory run with `reference_root` at the new folders): ISIS-1 clutter on, share
+with f1/f0 at or above 1.2 falls from 6 % to 5 %, at 1.6 from 3 % to 2 %; 2.0 stays at 1 %.  Clutter off unchanged.
+
+**TV text that would follow** (`tv_uncertainty.tex`): 22,612 traced samples (22,653); "3.8 and 19.7 km short" for cusp
+and track-only (3.8 and 18.9); "6 % of the ISIS-1 runs with clutter on" reaching a ratio of 1.2 (5 %); the ISIS-1 peak
+NmF2 of 18.6 % (18.4 %); the predicted bias "1.6 km against 9.0 km and 0.6 km against 7.7 km" (1.5 against 9.0 and 0.6
+against 6.5); the ISIS-1 coverage rows above.
