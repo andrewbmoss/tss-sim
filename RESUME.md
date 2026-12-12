@@ -1570,3 +1570,6 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   100 `wp6_coverage` runs (60 Chapman, 40 ISIS-1) equal `wp6_default_coverage`.  The full coverage and ISIS-1 runs
   were not repeated.
 * TV numbers: `tab:c3req` (INS-09), `tab:c3bias`, `tab:c3methods` (up and down visits are 0 to 2 sweeps apart).
+* **TV** edited and built (306 pages) on Dissertation `claude/tv-wp5-ins09`, with a new subsection `sec:c3ins09`.
+* **P6.0 and P6.1** are on their own branch, `claude/project-thread-cgjbsr-p6` (`docs/route-two.md`, `l0/translated`).
+* Not started, waiting on Andrew: P6a (about 1 h on 18 workers, estimate) and WP6 P5.
