@@ -4,6 +4,12 @@ Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3)
 never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 `manifest.json` records the commit and the configuration.
 
+## WP6 Phase 5, depletion detection (12 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp6_depletion` | `wp6_depletion` | development (seed 101) and unseen (seed 202) sets, strict at 4e457e5 (`docs/depletion.md`); the exit is not met |
+
 ## WP5 Phase 6a, route two at signal level (12 December 2026)
 
 | Folder | Study | What it is |

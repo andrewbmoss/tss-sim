@@ -1,0 +1,834 @@
+{
+  "options": {
+    "dev_seed": 101,
+    "dev_per_profile": 15,
+    "test_seed": 202,
+    "test_per_profile": 40
+  },
+  "workers": 18,
+  "wall_s": 865.1969264000072,
+  "summary": {
+    "dev": {
+      "n_crossing_with_profile": 88,
+      "n_crossing_without_profile": 0,
+      "detection": 0.6022727272727273,
+      "n_level_with_profile": 90,
+      "n_level_without_profile": 0,
+      "false_alarm": 0.044444444444444446,
+      "n_depleted_not_crossing": 2,
+      "by_profile": {
+        "mid_day_max": {
+          "n_crossing_with_profile": 15,
+          "n_crossing_without_profile": 0,
+          "detection": 0.8666666666666667,
+          "n_level_with_profile": 15,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.0,
+          "n_depleted_not_crossing": 0
+        },
+        "mid_day_min": {
+          "n_crossing_with_profile": 13,
+          "n_crossing_without_profile": 0,
+          "detection": 0.9230769230769231,
+          "n_level_with_profile": 15,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.06666666666666667,
+          "n_depleted_not_crossing": 2
+        },
+        "mid_night_min": {
+          "n_crossing_with_profile": 15,
+          "n_crossing_without_profile": 0,
+          "detection": 0.26666666666666666,
+          "n_level_with_profile": 15,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.0,
+          "n_depleted_not_crossing": 0
+        },
+        "eq_evening_max": {
+          "n_crossing_with_profile": 15,
+          "n_crossing_without_profile": 0,
+          "detection": 0.6666666666666666,
+          "n_level_with_profile": 15,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.06666666666666667,
+          "n_depleted_not_crossing": 0
+        },
+        "high_night": {
+          "n_crossing_with_profile": 15,
+          "n_crossing_without_profile": 0,
+          "detection": 0.2,
+          "n_level_with_profile": 15,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.0,
+          "n_depleted_not_crossing": 0
+        },
+        "smoke": {
+          "n_crossing_with_profile": 15,
+          "n_crossing_without_profile": 0,
+          "detection": 0.7333333333333333,
+          "n_level_with_profile": 15,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.13333333333333333,
+          "n_depleted_not_crossing": 0
+        }
+      },
+      "median_error_m": {
+        "level": 1593.4658420442283,
+        "crossing_caught_before": 36317.62007367522,
+        "crossing_caught_kept": 1413.8266576888127,
+        "crossing_missed": 38805.369813384605
+      },
+      "levels_kept_of_caught": 54,
+      "levels_of_caught": 822,
+      "threshold_sweep": [
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.5113636363636364,
+          "false_alarm": 0.3
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.6477272727272727,
+          "false_alarm": 0.3
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.6818181818181818,
+          "false_alarm": 0.3
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.7272727272727273,
+          "false_alarm": 0.3
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.75,
+          "false_alarm": 0.3111111111111111
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.7840909090909091,
+          "false_alarm": 0.32222222222222224
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.8295454545454546,
+          "false_alarm": 0.34444444444444444
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8863636363636364,
+          "false_alarm": 0.4888888888888889
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.3409090909090909,
+          "false_alarm": 0.011111111111111112
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.5227272727272727,
+          "false_alarm": 0.022222222222222223
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.5909090909090909,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.6477272727272727,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.6818181818181818,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.7386363636363636,
+          "false_alarm": 0.07777777777777778
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.7840909090909091,
+          "false_alarm": 0.1111111111111111
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8522727272727273,
+          "false_alarm": 0.34444444444444444
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.29545454545454547,
+          "false_alarm": 0.011111111111111112
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.4772727272727273,
+          "false_alarm": 0.022222222222222223
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.5454545454545454,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.6022727272727273,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.6363636363636364,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.6931818181818182,
+          "false_alarm": 0.07777777777777778
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.7386363636363636,
+          "false_alarm": 0.1111111111111111
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8068181818181818,
+          "false_alarm": 0.34444444444444444
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.23863636363636365,
+          "false_alarm": 0.011111111111111112
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.4431818181818182,
+          "false_alarm": 0.022222222222222223
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.5113636363636364,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.5681818181818182,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.6022727272727273,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.6590909090909091,
+          "false_alarm": 0.07777777777777778
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.7159090909090909,
+          "false_alarm": 0.1111111111111111
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8068181818181818,
+          "false_alarm": 0.34444444444444444
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.17045454545454544,
+          "false_alarm": 0.011111111111111112
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.4090909090909091,
+          "false_alarm": 0.022222222222222223
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.4772727272727273,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.5340909090909091,
+          "false_alarm": 0.044444444444444446
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.5681818181818182,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.625,
+          "false_alarm": 0.07777777777777778
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.6931818181818182,
+          "false_alarm": 0.1111111111111111
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.7954545454545454,
+          "false_alarm": 0.34444444444444444
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.10227272727272728,
+          "false_alarm": 0.0
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.38636363636363635,
+          "false_alarm": 0.011111111111111112
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.4659090909090909,
+          "false_alarm": 0.03333333333333333
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.5227272727272727,
+          "false_alarm": 0.03333333333333333
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.5568181818181818,
+          "false_alarm": 0.05555555555555555
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.6136363636363636,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.6818181818181818,
+          "false_alarm": 0.1
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.7840909090909091,
+          "false_alarm": 0.3333333333333333
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.0,
+          "false_alarm": 0.0
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.3409090909090909,
+          "false_alarm": 0.011111111111111112
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.42045454545454547,
+          "false_alarm": 0.03333333333333333
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.48863636363636365,
+          "false_alarm": 0.03333333333333333
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.5340909090909091,
+          "false_alarm": 0.05555555555555555
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.5909090909090909,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.6590909090909091,
+          "false_alarm": 0.1
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.7727272727272727,
+          "false_alarm": 0.3333333333333333
+        }
+      ]
+    },
+    "test": {
+      "n_crossing_with_profile": 240,
+      "n_crossing_without_profile": 0,
+      "detection": 0.6958333333333333,
+      "n_level_with_profile": 240,
+      "n_level_without_profile": 0,
+      "false_alarm": 0.075,
+      "n_depleted_not_crossing": 0,
+      "by_profile": {
+        "mid_day_max": {
+          "n_crossing_with_profile": 40,
+          "n_crossing_without_profile": 0,
+          "detection": 0.95,
+          "n_level_with_profile": 40,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.0,
+          "n_depleted_not_crossing": 0
+        },
+        "mid_day_min": {
+          "n_crossing_with_profile": 40,
+          "n_crossing_without_profile": 0,
+          "detection": 0.825,
+          "n_level_with_profile": 40,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.2,
+          "n_depleted_not_crossing": 0
+        },
+        "mid_night_min": {
+          "n_crossing_with_profile": 40,
+          "n_crossing_without_profile": 0,
+          "detection": 0.5,
+          "n_level_with_profile": 40,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.05,
+          "n_depleted_not_crossing": 0
+        },
+        "eq_evening_max": {
+          "n_crossing_with_profile": 40,
+          "n_crossing_without_profile": 0,
+          "detection": 0.625,
+          "n_level_with_profile": 40,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.025,
+          "n_depleted_not_crossing": 0
+        },
+        "high_night": {
+          "n_crossing_with_profile": 40,
+          "n_crossing_without_profile": 0,
+          "detection": 0.325,
+          "n_level_with_profile": 40,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.0,
+          "n_depleted_not_crossing": 0
+        },
+        "smoke": {
+          "n_crossing_with_profile": 40,
+          "n_crossing_without_profile": 0,
+          "detection": 0.95,
+          "n_level_with_profile": 40,
+          "n_level_without_profile": 0,
+          "false_alarm": 0.175,
+          "n_depleted_not_crossing": 0
+        }
+      },
+      "median_error_m": {
+        "level": 1413.066859158971,
+        "crossing_caught_before": 39468.81734024,
+        "crossing_caught_kept": 1101.1651341213146,
+        "crossing_missed": 42888.987748274696
+      },
+      "levels_kept_of_caught": 229,
+      "levels_of_caught": 2573,
+      "threshold_sweep": [
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.5375,
+          "false_alarm": 0.20416666666666666
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.7208333333333333,
+          "false_alarm": 0.24166666666666667
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.7541666666666667,
+          "false_alarm": 0.24583333333333332
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.7708333333333334,
+          "false_alarm": 0.25833333333333336
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.8,
+          "false_alarm": 0.26666666666666666
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.825,
+          "false_alarm": 0.2708333333333333
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.8625,
+          "false_alarm": 0.30833333333333335
+        },
+        {
+          "late_hz": 250000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.9083333333333333,
+          "false_alarm": 0.4708333333333333
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.4083333333333333,
+          "false_alarm": 0.0125
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.6375,
+          "false_alarm": 0.058333333333333334
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.6958333333333333,
+          "false_alarm": 0.0625
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.7208333333333333,
+          "false_alarm": 0.075
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.7625,
+          "false_alarm": 0.08333333333333333
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.7916666666666666,
+          "false_alarm": 0.09583333333333334
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.8333333333333334,
+          "false_alarm": 0.15833333333333333
+        },
+        {
+          "late_hz": 300000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8916666666666667,
+          "false_alarm": 0.36666666666666664
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.37916666666666665,
+          "false_alarm": 0.0125
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.6083333333333333,
+          "false_alarm": 0.058333333333333334
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.6666666666666666,
+          "false_alarm": 0.0625
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.6958333333333333,
+          "false_alarm": 0.075
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.7375,
+          "false_alarm": 0.08333333333333333
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.7666666666666667,
+          "false_alarm": 0.09583333333333334
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.8083333333333333,
+          "false_alarm": 0.15833333333333333
+        },
+        {
+          "late_hz": 350000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8833333333333333,
+          "false_alarm": 0.36666666666666664
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.35,
+          "false_alarm": 0.008333333333333333
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.5791666666666667,
+          "false_alarm": 0.05416666666666667
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.6416666666666667,
+          "false_alarm": 0.058333333333333334
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.6708333333333333,
+          "false_alarm": 0.07083333333333333
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.7125,
+          "false_alarm": 0.07916666666666666
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.7458333333333333,
+          "false_alarm": 0.09166666666666666
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.7958333333333333,
+          "false_alarm": 0.15416666666666667
+        },
+        {
+          "late_hz": 400000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8708333333333333,
+          "false_alarm": 0.3625
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.2708333333333333,
+          "false_alarm": 0.004166666666666667
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.5333333333333333,
+          "false_alarm": 0.05
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.6,
+          "false_alarm": 0.05416666666666667
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.6375,
+          "false_alarm": 0.06666666666666667
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.6791666666666667,
+          "false_alarm": 0.075
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.7125,
+          "false_alarm": 0.0875
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.775,
+          "false_alarm": 0.15
+        },
+        {
+          "late_hz": 500000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8583333333333333,
+          "false_alarm": 0.35833333333333334
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.13333333333333333,
+          "false_alarm": 0.0
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.4625,
+          "false_alarm": 0.04583333333333333
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.5375,
+          "false_alarm": 0.05
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.575,
+          "false_alarm": 0.0625
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.6208333333333333,
+          "false_alarm": 0.07083333333333333
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.6583333333333333,
+          "false_alarm": 0.08333333333333333
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.7291666666666666,
+          "false_alarm": 0.14583333333333334
+        },
+        {
+          "late_hz": 700000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8166666666666667,
+          "false_alarm": 0.3541666666666667
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": -1.0,
+          "detection": 0.0,
+          "false_alarm": 0.0
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.0,
+          "detection": 0.42916666666666664,
+          "false_alarm": 0.04583333333333333
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.005,
+          "detection": 0.5083333333333333,
+          "false_alarm": 0.05
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.01,
+          "detection": 0.5541666666666667,
+          "false_alarm": 0.0625
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.015,
+          "detection": 0.6041666666666666,
+          "false_alarm": 0.07083333333333333
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.02,
+          "detection": 0.6416666666666667,
+          "false_alarm": 0.08333333333333333
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.03,
+          "detection": 0.7166666666666667,
+          "false_alarm": 0.14583333333333334
+        },
+        {
+          "late_hz": 1000000000.0,
+          "slope_m_per_hz": 0.05,
+          "detection": 0.8041666666666667,
+          "false_alarm": 0.3541666666666667
+        }
+      ]
+    }
+  }
+}
