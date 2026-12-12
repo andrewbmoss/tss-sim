@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import io
+
 import numpy as np
 import pytest
 
 from tss.constants import density_from_plasma_frequency
+from tss.figures import regenerate
 from tss.interfaces import IonosphereState, PlatformState
 from tss.l1_propagation.doppler import doppler_shift_hz
 from tss.registry import build
@@ -85,3 +88,19 @@ def test_the_noise_control_and_the_pair_are_set_beside_the_shift():
     # the control does not depend on the tilt, so it is counted once, on the zero-tilt rows
     assert out["n_control"] == 1 and out["fraction_control_within_one_cell"] == 1.0
     assert out["median_half_difference_over_predicted"] == pytest.approx(0.75)
+
+
+def test_the_figure_draws_from_the_reference_run(tmp_path):
+    """``wp5_ins09`` reads ``data/reference/wp5_ins09/wp5_ins09_samples.csv`` and draws both formats."""
+    pytest.importorskip("matplotlib")
+    out = tmp_path / "figures"
+    assert regenerate("wp5_ins09", out, stream=io.StringIO()) == 0
+    for ext in ("pdf", "png"):
+        assert (out / f"wp5_ins09.{ext}").stat().st_size > 1000
+
+
+def test_the_figure_reports_a_missing_table(tmp_path):
+    pytest.importorskip("matplotlib")
+    said = io.StringIO()
+    assert regenerate("wp5_ins09", tmp_path / "out", stream=said, source=tmp_path / "absent.csv") == 3
+    assert "absent.csv" in said.getvalue()
