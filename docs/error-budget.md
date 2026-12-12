@@ -1096,3 +1096,14 @@ change.
 
 Section 7.2 (`tv_architecture.tex`), the second limit, "a few tenths of a percent", is replaced by the numbers above
 and a short table (`tab:fieldmodelerr`), with Beggan (2022) cited.  No other Technical Volume number moves.
+
+## The tables and references with `uh_start` on (2026-12-12)
+
+`uh_start` is on by default (`docs/tracker.md`), and on Andrew's go the tables were reinstalled:
+`config/uncertainty/range_sigma.yaml` from `data/reference/wp6_default_sigma_calibration` (22,653 samples, global scale
+2.55, clean 1.15, lag-one correlation 0.13, so no band) and `bias.yaml` from `wp6_default_bias` (leading edge 0, lamina
+law 964 m, as before).  Both are byte copies, and `tests/unit/test_range_sigma.py` and `test_bias_budget.py` check it.
+The current coverage is `wp6_default_coverage`: within one total sigma 0.84 / 0.63 (Chapman, clutter off / on) and
+0.59 / 0.45 (ISIS-1); beyond three sigma 1.1 % on the Chapman sets and 13 / 15 % on ISIS-1.  The field-model term moves
+no share of that table by more than 0.0006.  The sections above describe the earlier references and are left as the
+record of them.

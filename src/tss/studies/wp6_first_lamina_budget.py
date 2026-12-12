@@ -15,7 +15,7 @@ change if the term is switched on, so that the default can be chosen on numbers.
 
 HOW
 ---
-The pinned ``trk_both_coverage`` (the 860 runs of ``wp6_coverage`` with the uncertainty switch on) stores, per
+The pinned ``wp6_default_coverage`` (the 860 runs of ``wp6_coverage`` with the uncertainty switch on) stores, per
 retrieved point, the height error, the random terms and every bias term, and per run the starting value used.
 ``f1`` is the lowest plasma frequency of a run's levels below the spacecraft point, as the pipeline's flag takes it
 (:func:`tss.l4_retrieval.first_lamina.first_level_plasma_hz`).  The term of the table is added at every level below
@@ -47,7 +47,7 @@ import numpy as np
 
 from tss.studies import StudyResult, register_study
 
-PINNED = "trk_both_coverage"
+PINNED = "wp6_default_coverage"
 VARIANT = "quad_half_step"
 CELLS = ("chapman/off", "chapman/on", "isis1/off", "isis1/on")
 CASES: dict[str, dict[str, Any]] = {

@@ -19,7 +19,7 @@ no lamination, no tracker, no pinned reference and no number.
 
 WHAT IS MEASURED
 ----------------
-**(a) The pinned runs.**  From ``trk_both_campaign`` (860 chain runs: 60 Chapman and 800 ISIS-1, clutter on and off), and
+**(a) The pinned runs.**  From ``wp6_default_campaign`` (``trk_both_campaign`` before 12 December 2026) (860 chain runs: 60 Chapman and 800 ISIS-1, clutter on and off), and
 the runs of ``wp6_peak_chapman`` and ``wp6_peak_isis1`` (the Phase 2 runs, all of them in the campaign by run id), the
 distribution of ``f1 / f0`` where ``f0`` is the true plasma frequency at the spacecraft and ``f1`` the plasma frequency
 of the first retrieved level under the spacecraft point (the lowest traced sample).  ``f1 / f0_used`` is given as well
@@ -79,7 +79,7 @@ SCI05_THRESHOLD = 0.15
 SCI07_THRESHOLD_M = 20.0e3
 """The thresholds of Rev H (``config/requirements/requirements.yaml``): a run above either fails it."""
 
-PINNED = {"campaign": "trk_both_campaign", "peak_chapman": "wp6_peak_chapman", "peak_isis1": "wp6_peak_isis1"}
+PINNED = {"campaign": "wp6_default_campaign", "peak_chapman": "wp6_default_peak_chapman", "peak_isis1": "wp6_default_peak_isis1"}
 TOPIST_REFERENCE = "wp6_scaled_f2"
 
 #: The exponential topsides: name -> (spacecraft altitude m, plasma frequency at it Hz, density scale height m).

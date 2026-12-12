@@ -431,10 +431,10 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     jobs = jobs_of(sets, names)
     tracker = dict(opts.get("tracker") or {})
     cfg = dict(config)
-    if tracker:
-        l3 = cfg["tiers"].get("l3") or "baseline"
-        l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
-        cfg["tiers"] = {**cfg["tiers"], "l3": {**l3, "tracker": tracker}}
+    # The pinned runs were made before ``uh_start`` was on by default (2026-12-12), so it is off unless asked for.
+    l3 = cfg["tiers"].get("l3") or "baseline"
+    l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
+    cfg["tiers"] = {**cfg["tiers"], "l3": {**l3, "tracker": {"uh_start": False, **tracker}}}
     indices = sorted({j[1] for _, j in jobs})
     wopts = {**wc.DEFAULTS, "isis_indices": indices}
     workers = int(opts.get("workers") or max(min((os.cpu_count() or 2) - 2, 12), 1))

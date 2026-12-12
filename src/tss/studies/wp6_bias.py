@@ -27,7 +27,7 @@ to route two's difference of two heights.
     profiles of the rms error.
 
 (3) THE LEADING-EDGE SHARE OF THE RANGE BIAS
-    The Chapman runs of the harness (``baseline``, default ``trk_both_campaign``)
+    The Chapman runs of the harness (``baseline``, default ``wp6_default_campaign``)
     repeated with the dispersion switched off:
     the median residual (tracker range less truth) of the clean samples with and
     without it.  Their ratio is the share of the range bias that is not dispersion.
@@ -418,7 +418,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     outputs.append(p2)
 
     # (3) the leading-edge share ---------------------------------------------------------
-    base = Path(opts.get("baseline", "data/reference/trk_both_campaign"))
+    base = Path(opts.get("baseline", "data/reference/wp6_default_campaign"))
     if not base.is_absolute():
         base = repo_root() / base
     with (base / "wp6_campaign_runs.csv").open(encoding="utf-8", newline="") as fh:

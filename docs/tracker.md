@@ -622,10 +622,18 @@ Branch `claude/wp6-start-fix-default`.
   and the defaults against `wp6_start_fix_campaign`; `wp6_start_unseen` names the switch in each of its variants.
 * The clutter `_append` fix (`claude/wp6-clutter-phase-path`, dd8874c) moves no number and is under this branch.
 
-#### What the new default moves (strict at ce82eb8; `results/default_on/`, not pinned)
+#### Pinned and installed (Andrew's go, 2026-12-12)
+
+The runs below were repeated or copied into `data/reference/wp6_default_*` (`data/reference/README.md`), the range-sigma
+and bias tables were installed from them, and the Technical Volume was updated (Dissertation branch
+`claude/tv-start-fix-update`).  Branch `claude/wp6-start-fix-repin`.  Two things moved that the first comparison did
+not cover: the starting-frequency study (`wp6_f0`: within half a step 87 to 88 %, more than two steps off 29 to 22
+runs) and the Chapman peak with the new tables (median hmF2 error 4.8 to 4.7 km).
+
+#### What the new default moves (first comparison, strict at ce82eb8)
 
 Every step of the chain exited 0; the full ISIS-1 run (7,790 records, clutter on and off) took 4.1 h on 18 workers.
-Nothing is pinned or installed and no TV number is edited until Andrew has seen this.  Chapman is unchanged run for run
+Chapman is unchanged run for run
 (`wp4_campaign` 30 runs each, clutter on and off; the 30 campaign and 30 peak runs).  Clutter off is all but unchanged
 (2 of 7,790 records differ, both for the worse).
 

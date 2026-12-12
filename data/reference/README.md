@@ -4,6 +4,30 @@ Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3)
 never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 `manifest.json` records the commit and the configuration.
 
+## `uh_start` on by default (12 December 2026)
+
+The reading of a lone resonance as the upper hybrid (`docs/tracker.md`, "The start frequency that comes out too high")
+is on by default from commit ce82eb8.  `uh_start=False` gives back `trk_both_campaign`.
+
+**Current references** (made with it on; strict, on branches `claude/wp6-start-fix-default` and
+`claude/wp6-start-fix-repin`):
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp6_default_campaign` | `wp6_campaign` | the WP6 harness, 860 runs |
+| `wp6_default_m2_isis1` | `isis1_retrieval` | all 7,790 ISIS-1 records, clutter on and off (TV `tab:m2`) |
+| `wp6_default_m2_chapman_on`, `_off` | `wp4_campaign` | 30 runs each; equal to `trk_m2_chapman_*` run for run |
+| `wp6_default_sigma_calibration` | `wp6_sigma_calibration` | installed as `config/uncertainty/range_sigma.yaml` |
+| `wp6_default_bias` | `wp6_bias` | installed as `config/uncertainty/bias.yaml` |
+| `wp6_default_coverage` | `wp6_coverage` | SCI-18, TV `tab:wp6cover` |
+| `wp6_default_mc` | `wp6_mc` | TV `tab:wp6mc` and route two |
+| `wp6_default_f0` | `wp6_f0` | the starting value |
+| `wp6_default_peak_chapman`, `_peak_isis1` | `wp6_peak` | NmF2 and hmF2, TV `tab:wp6peak` |
+| `wp6_default_first_lamina`, `_first_lamina_budget`, `_field_model_budget` | | the two budget terms on the new runs |
+
+The `trk_*`, `wp6_peak_*`, `wp6_first_lamina*` and `wp6_field_model_budget` folders below are the references made
+before it, kept as they were.
+
 ## The tracker corrections (5 December 2026)
 
 The tracker fixes of `docs/tracker.md` (centroid reading with the echo-lag
@@ -11,7 +35,7 @@ correction, and the start check) are on by default from commit 8d00df5.
 `TrackerSettings(preset="legacy")` gives back the P4 reading, and
 `tests/unit/test_wp6_campaign.py` reproduces a pinned run of each kind.
 
-**Current references** (made with the corrections on):
+**References made with the corrections on** (current until 12 December 2026):
 
 | Folder | Study | What it is |
 |---|---|---|

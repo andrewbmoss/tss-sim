@@ -142,7 +142,7 @@ def test_pinned_runs_reads_f1_from_the_levels(tmp_path) -> None:
     """A campaign folder with one run: the spacecraft point at f0 and levels below it."""
     import csv
 
-    camp = tmp_path / "trk_both_campaign"
+    camp = tmp_path / "wp6_default_campaign"
     camp.mkdir()
     cols = ["run_id", "case", "clutter", "set", "stratum", "fn_band", "fn_sat_true_hz", "f0_hz", "no_trace", "sci05", "sci07_m",
             "sci05_span", "sci07_span_m"]

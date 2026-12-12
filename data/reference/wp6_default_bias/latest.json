@@ -1,0 +1,27 @@
+{
+  "study": "wp6_bias",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\wp6_bias_steady.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\wp6_bias_lamina_law.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\wp6_bias_pairs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\bias.yaml",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\wp6_bias.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\repin\\bias\\summary.md"
+  ],
+  "metrics": {
+    "leading_edge_fraction": 0.0,
+    "lamina_law_magnitude_m": 963.5485235168601,
+    "steady_full_median_m": -311.2105215038007,
+    "pair_rms_tracker_rigid_m": 1665.9762044276683,
+    "pair_rms_in_situ_rigid_m": 62.12715245863945
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

@@ -11,7 +11,7 @@ they need kept.
 CASES
 -----
 * **Chapman**: the six ``wp4_campaign`` profiles by five seeds, clutter on and
-  off (60 runs), exactly the runs of ``data/reference/trk_m2_chapman_*``
+  off (60 runs), exactly the runs of ``data/reference/wp6_default_m2_chapman_*``
   (``wp4_m2_chapman_*`` with the tracker's ``preset: legacy``).
 * **ISIS-1**: the 400-record development sample (``sample_seed`` 20261105, as in
   WP4 Phase 6), clutter on and off (800 runs), each record at its own position
@@ -26,7 +26,7 @@ at its defaults: the tracker's range sigma at scale 1, the starting value at hal
 a step).  The switch changes no score: the Chapman rows reproduce the M2
 reference and the ISIS-1 rows its ISIS-1 rows of the same records, and the
 summary says by how much they differ (it should be nothing).  The reference is
-named by ``m2_reference``: ``trk_m2`` (default, the tracker fixes on) or
+named by ``m2_reference``: ``wp6_default_m2`` (default, ``uh_start`` on), ``trk_m2`` (the tracker fixes, before it) or
 ``wp4_m2`` (before them, for ``preset: legacy``).
 
 WHAT IS KEPT
@@ -90,7 +90,7 @@ DEFAULTS: dict[str, Any] = {
     "profiles": None, "seeds": list(CHAPMAN_SEEDS), "clutter": ["on", "off"],
     "isis_sample": ISIS_SAMPLE, "isis_sample_seed": ISIS_SAMPLE_SEED, "isis_indices": None,
     "theta_deg": None, "workers": None, "configuration": "leo_500km_single",
-    "uncertainty": {}, "levels_hook": None, "m2_reference": "trk_m2", "peak": None,
+    "uncertainty": {}, "levels_hook": None, "m2_reference": "wp6_default_m2", "peak": None,
 }
 
 _S: dict[str, Any] = {}
@@ -406,7 +406,7 @@ def summarise(results: list[dict[str, Any]], opts: dict[str, Any], wall_s: float
                                    "sci07_median_m": _median([r["sci07_m"] for r in rs])}
     # the switch changes no score: compare with the references of the M2 campaign
     if reference_root is not None:
-        m2 = str(opts.get("m2_reference") or "trk_m2")
+        m2 = str(opts.get("m2_reference") or "wp6_default_m2")
         diffs: dict[str, Any] = {}
         for c in opts["clutter"]:
             ref = reference_root / f"{m2}_chapman_{c}" / "wp4_campaign_runs.csv"
