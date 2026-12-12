@@ -114,6 +114,7 @@ present.
 | `iri2020` | `src/tss/l0_ionosphere/backends.py` | IRI-2020 through PyIRI 0.1.7.  Its topside H0 follows the NeQuick G law, not IRI-2020's; see `docs/topside-model-campaign.md`. | Delivered |
 | `tabulated` | `src/tss/l0_ionosphere/tabulated.py` | Reads a stored profile, including the hand-scaled ISIS-1 profiles used by V4. | Delivered |
 | `matlab_iri` | `src/tss/l0_ionosphere/matlab_iri.py` | Reads the `.mat` output of the MATLAB IRI batch generator.  Used for the 1.2 million profile band-edge set, which is generated MATLAB-side. | Delivered |
+| `translated` | `src/tss/l0_ionosphere/translated.py` | Wraps another L0 tier and moves its plasma: offset, ramp, vertical drift, stretch about the peak, horizontal drift.  The moving truth of route two (`docs/route-two.md`). | Delivered |
 | `nequick2` | `src/tss/l0_ionosphere/nequick.py` | NeQuick 2, giving a second independent topside formulation.  Needed for V2 cross-fidelity at L0. | Planned, WP1 |
 | `perturbed` | `src/tss/l0_ionosphere/perturbations.py` | Wraps another L0 tier and superposes travelling disturbances, gradients and depletions. | Planned, WP1 |
 | `bubble` | `src/tss/l0_ionosphere/bubbles.py` | Equatorial plasma depletion structures. | Planned, WP10, goal level |
