@@ -107,3 +107,16 @@ def test_one_case_of_each_kind_runs_through_the_chain():
     assert a["n_trace"] > 5 and not a["crossing"] and b["crossing"]
     assert np.isfinite(a["error_all_m"]) and a["error_all_m"] < 1.0e4
     assert b["error_all_m"] > a["error_all_m"]
+
+
+def test_the_depletion_figure_reads_the_pinned_run(tmp_path):
+    from tss.config import repo_root
+    from tss.figures import figures
+
+    record = figures.FIGURES["wp6_depletion"]
+    assert record.inputs == ("data/reference/wp6_depletion/wp6_depletion_cases.csv",)
+    got = figures.depletion_rates_by_profile(figures.read_table(repo_root() / record.inputs[0]))
+    assert got["all"] == pytest.approx((167 / 240, 18 / 240))
+    assert got["mid_day_max"] == pytest.approx((38 / 40, 0.0))
+    paths = record.draw(tmp_path)
+    assert {p.suffix for p in paths} == {".pdf", ".png"} and all(p.stat().st_size > 1000 for p in paths)
