@@ -153,13 +153,13 @@ def test_a_stubs_own_message_becomes_the_reason():
     from tss.verify.levels import _Registration, _run_one
 
     def _calls_a_stub():
-        from tss.l3_signal.novel.sweep_pairing import residual_bias_cells
+        from tss.l3_signal import robust_trace_extract
 
-        residual_bias_cells(None, 1.0e4)
+        robust_trace_extract([])
 
     record = _run_one(_Registration(level="V1", name="stubby", fn=_calls_a_stub))
     assert record.verdict == "not_run"
-    assert "WP5" in record.reason
+    assert "WP4" in record.reason
 
 
 def test_run_verification_returns_zero_when_nothing_failed():

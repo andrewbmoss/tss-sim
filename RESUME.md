@@ -1553,3 +1553,23 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   runs, pass-to-pass correlation at 1 minute 0.06 to -0.18), the Chapman peak medians (4.8 to 4.7 km) and the
   field-term sentence (0.0022 to 0.0006).
 * TV numbers moved: `tab:m2`, `tab:wp6calib`, `tab:wp6cover`, `tab:wp6mc`, `tab:wp6routetwo`, `tab:wp6peak` and text.
+
+## WP5 Phase 5: the ionogram-mode part of INS-09 (2026-12-12, done; TV on its own branch)
+
+* Andrew approved the WP5 finishing plan (`Plans/WP5_finish_plan.md`, "Approve, score walls too") and said "Begin
+  execution now".  Step 0 on master a05ac4d: fast suite 1744 passed, ruff clean, the slow M3 slice test passes.
+* **L3** `ionogram_doppler: off | estimate | correct` (off by default) states the ephemeris-predicted Doppler bias
+  and what a 5 degree tilt can hide; the WP6 budget takes that residual in place of `uncorrected_doppler`, same switch.
+* **Pairing** `novel/sweep_pairing.py` is no longer a stub; `run_sequence` takes one sweep per record.
+* **Fixed on the way**: a down sweep gave an empty ionogram in L3 (column order, rate-search sign, echo-lag sign).
+* **Exit** (`docs/ins09.md`, `data/reference/wp5_ins09`): within one cell 99.5 % of 2868 samples, 96.8 % at 5 degrees,
+  89.3 % for `mid_day_max` at 5 degrees; one cell is reached at 8.3 MHz at 5 degrees (`mu_sat` 1), so not at 20 MHz.
+* **Surprise**: with clutter on, two level soundings with other noise agree within one cell in only 51 % of columns,
+  so a one-cell bias cannot be checked column by column.
+* **Old numbers**: with the switch off, the 30 Chapman M2 runs equal `wp6_default_m2_chapman_on` except run time, and
+  100 `wp6_coverage` runs (60 Chapman, 40 ISIS-1) equal `wp6_default_coverage`.  The full coverage and ISIS-1 runs
+  were not repeated.
+* TV numbers: `tab:c3req` (INS-09), `tab:c3bias`, `tab:c3methods` (up and down visits are 0 to 2 sweeps apart).
+* **TV** edited and built (306 pages) on Dissertation `claude/tv-wp5-ins09`, with a new subsection `sec:c3ins09`.
+* **P6.0 and P6.1** are on their own branch, `claude/project-thread-cgjbsr-p6` (`docs/route-two.md`, `l0/translated`).
+* Not started, waiting on Andrew: P6a (about 1 h on 18 workers, estimate) and WP6 P5.

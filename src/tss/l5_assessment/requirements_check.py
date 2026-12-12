@@ -44,8 +44,9 @@ INS-05      virtual_range_resolution_by_       Window ENBW over the coherent blo
 INS-07      ionogram_period_s                  The sweep period actually transmitted.
 INS-08      mode_discrimination                Boolean.  False from a scalar receiver,
                                                and False is a failure, not a silence.
-INS-09      residual_range_bias_cells          Residual after the WP5 separation, in
-                                               INS-05 cells.  None until WP5 exists.
+INS-09      residual_range_bias_cells          Ionogram-mode part: the bias left, worst
+                                               sample, in cells of one dwell.  None
+                                               unless L3 has ionogram_doppler on.
 INS-10      snr_db_min_at_truth_echoes         Worst per-cell SNR measured at every
                                                echo the truth returned, less each
                                                mode's last step below cutoff (G5c).
@@ -231,9 +232,9 @@ MAPPING_TABLE: tuple[tuple[str, str | None, str], ...] = (
     (
         "INS-09",
         "residual_range_bias_cells",
-        "residual apparent-range bias after the WP5 separation, in INS-05 range "
-        "cells, threshold and goal both 1.0.  A tier that has not separated Doppler "
-        "reports nothing and is scored 'not_evaluated'.",
+        "ionogram-mode part: residual apparent-range bias after processing, worst "
+        "sample, in range cells of one analysis dwell; threshold 1.0.  Reported when L3 "
+        "has ionogram_doppler on (WP5 Phase 5), else scored 'not_evaluated'.",
     ),
     (
         "INS-10",

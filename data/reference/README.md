@@ -4,6 +4,12 @@ Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3)
 never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 `manifest.json` records the commit and the configuration.
 
+## WP5 Phase 5, the ionogram-mode part of INS-09 (12 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_ins09` | `wp5_ins09` | the exit run, six Chapman profiles, five seeds, tilts of 0 to 5 degrees (`docs/ins09.md`) |
+
 ## `uh_start` on by default (12 December 2026)
 
 The reading of a lone resonance as the upper hybrid (`docs/tracker.md`, "The start frequency that comes out too high")

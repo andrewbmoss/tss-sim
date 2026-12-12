@@ -194,9 +194,11 @@ index to apparent range, detect traces and form the ionogram.
 
 `virtual_range_m` is `(n_freq, n_modes)` with NaN where no trace was detected.
 `snr_db` is parallel to it.  `doppler_mps` is populated only when the
-implementation actually resolved Doppler, which is the whole point of C3; a tier
-that leaves it `None` is saying it did not, and L5 will record INS-09 as
-`not_evaluated` rather than as a failure.
+implementation actually resolved Doppler, which is the whole point of C3, or
+when the baseline tier's `ionogram_doppler` predicts it from the ephemeris
+(`flags["doppler_processing"]` marks that case, `docs/ins09.md`).  A tier that
+leaves `residual_range_bias_m` as `None` states no bias, and L5 records INS-09
+as `not_evaluated` rather than as a failure.
 
 | Tier | Module | Fidelity | Status |
 | --- | --- | --- | --- |

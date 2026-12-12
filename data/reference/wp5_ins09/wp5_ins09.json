@@ -1,0 +1,153 @@
+{
+  "profiles": [
+    "mid_day_max",
+    "mid_day_min",
+    "mid_night_min",
+    "eq_evening_max",
+    "high_night",
+    "smoke"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "tilts_deg": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0
+  ],
+  "pairing": true,
+  "workers": 18,
+  "wall_s": 446.1268104999908,
+  "one_cell_frequency_mhz": {
+    "1.0": 41.65840902982594,
+    "2.0": 20.83237738689288,
+    "3.0": 13.891778007154429,
+    "4.0": 10.422537821879983,
+    "5.0": 8.341842579715253
+  },
+  "summary": {
+    "n_samples": 2868,
+    "fraction_within_one_cell": 0.9947698744769874,
+    "n_measured": 2754,
+    "fraction_measured_within_one_cell": 0.7603485838779956,
+    "median_measured_over_predicted": 0.9789564646777753,
+    "n_control": 451,
+    "fraction_control_within_one_cell": 0.5144124168514412,
+    "median_half_difference_over_predicted": 0.9206176708036024,
+    "by_tilt": {
+      "0.0": {
+        "n_samples": 483,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 483,
+        "fraction_measured_within_one_cell": 1.0
+      },
+      "1.0": {
+        "n_samples": 484,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 454,
+        "fraction_measured_within_one_cell": 0.7334801762114538
+      },
+      "2.0": {
+        "n_samples": 475,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 456,
+        "fraction_measured_within_one_cell": 0.7302631578947368
+      },
+      "3.0": {
+        "n_samples": 471,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 449,
+        "fraction_measured_within_one_cell": 0.734966592427617
+      },
+      "4.0": {
+        "n_samples": 480,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 460,
+        "fraction_measured_within_one_cell": 0.691304347826087
+      },
+      "5.0": {
+        "n_samples": 475,
+        "fraction_within_one_cell": 0.968421052631579,
+        "n_measured": 452,
+        "fraction_measured_within_one_cell": 0.6570796460176991
+      }
+    },
+    "by_profile_at_max_tilt": {
+      "mid_day_max": {
+        "n_samples": 140,
+        "fraction_within_one_cell": 0.8928571428571429,
+        "n_measured": 139,
+        "fraction_measured_within_one_cell": 0.6474820143884892
+      },
+      "mid_day_min": {
+        "n_samples": 134,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 125,
+        "fraction_measured_within_one_cell": 0.608
+      },
+      "mid_night_min": {
+        "n_samples": 31,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 30,
+        "fraction_measured_within_one_cell": 0.8666666666666667
+      },
+      "eq_evening_max": {
+        "n_samples": 36,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 30,
+        "fraction_measured_within_one_cell": 0.8333333333333334
+      },
+      "high_night": {
+        "n_samples": 56,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 55,
+        "fraction_measured_within_one_cell": 0.8909090909090909
+      },
+      "smoke": {
+        "n_samples": 78,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 73,
+        "fraction_measured_within_one_cell": 0.4246575342465753
+      }
+    },
+    "by_band": {
+      "0-3 MHz": {
+        "n_samples": 630,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 630,
+        "fraction_measured_within_one_cell": 0.9206349206349206
+      },
+      "3-6 MHz": {
+        "n_samples": 986,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 904,
+        "fraction_measured_within_one_cell": 0.6460176991150443
+      },
+      "6-8.4 MHz": {
+        "n_samples": 523,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 519,
+        "fraction_measured_within_one_cell": 0.7630057803468208
+      },
+      "8.4-21 MHz": {
+        "n_samples": 729,
+        "fraction_within_one_cell": 0.9794238683127572,
+        "n_measured": 701,
+        "fraction_measured_within_one_cell": 0.7617689015691869
+      }
+    },
+    "pairing": {
+      "n_over": 7,
+      "flagged_of_over": 1.0,
+      "n_within": 1974,
+      "flagged_of_within": 0.270516717325228
+    }
+  }
+}

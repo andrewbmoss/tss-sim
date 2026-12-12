@@ -573,7 +573,8 @@ def ionogram_metrics(
         "snr_db_median": None,
         "n_detected": None,
         "mode_discrimination": None,
-        "doppler_resolved": bool(ionogram.doppler_mps is not None),
+        # a speed taken from the ephemeris (L3 ``ionogram_doppler``) is not a resolved one
+        "doppler_resolved": ionogram.doppler_mps is not None and "doppler_processing" not in flags,
         "residual_range_bias_cells": None,
         "drift_resolution_mps": _as_float(flags.get("drift_resolution_mps")),
         "los_velocity_accuracy_mps": _as_float(flags.get("los_velocity_accuracy_mps")),
@@ -621,14 +622,20 @@ def ionogram_metrics(
         out["snr_db_min"] = float(np.min(snr_values))
         out["snr_db_median"] = float(np.median(snr_values))
 
-    resolution = out["virtual_range_resolution_m"]
-    if ionogram.residual_range_bias_m is not None and resolution:
-        residual = np.asarray(ionogram.residual_range_bias_m, dtype=float)
-        residual = residual[np.isfinite(residual)]
-        if residual.size:
-            out["residual_range_bias_cells"] = float(
-                np.max(np.abs(residual)) / float(resolution)
-            )
+    # INS-09: the worst sample, each counted in the cell of its own dwell where
+    # the tier states it (WP5 Phase 5), else in the reported resolution.
+    if ionogram.residual_range_bias_m is not None:
+        residual = np.abs(np.asarray(ionogram.residual_range_bias_m, dtype=float))
+        cell = flags.get("residual_range_bias_cell_m")
+        if cell is not None and len(cell) == residual.shape[0]:
+            cell = np.asarray(cell, dtype=float).reshape((-1,) + (1,) * (residual.ndim - 1))
+        else:
+            cell = out["virtual_range_resolution_m"]
+        if cell is not None and np.all(np.asarray(cell) > 0.0):
+            cells = residual / cell
+            cells = cells[np.isfinite(cells)]
+            if cells.size:
+                out["residual_range_bias_cells"] = float(np.max(cells))
 
     out["along_track_sampling_m"] = along_track_sampling_m(
         out["ionogram_period_s"], platform

@@ -55,16 +55,35 @@ columns labelled by model self-consistency under the IGRF field
 ``flags["mode_discrimination_reason"]`` says which of the two it is (code
 review F7, 2026-11-08).
 
-It does not populate ``doppler_mps``.  A single sweep cannot separate the
-Doppler shift from the range, which is the whole of C3.  Leaving the field
+By default it does not populate ``doppler_mps``.  A single sweep cannot separate
+the Doppler shift from the range, which is the whole of C3.  Leaving the field
 ``None`` is the tier saying so, and L5 records INS-09 as ``not_evaluated``
-rather than as a pass or a failure.  The drift-mode L3 tier of WP5 Phase 3
-populates the drift-mode products, and :meth:`_estimate_doppler` (WP5 Phase 5)
-the ionogram-mode INS-09 correction.
+rather than as a pass or a failure.  It does not populate
+``residual_range_bias_m`` either, for the same reason: writing a zero there
+would assert that it left no bias.  The drift-mode L3 tier of WP5 Phase 3
+populates the drift-mode products.
 
-It does not populate ``residual_range_bias_m`` either, for the same reason.  A
-tier that has not estimated the Doppler does not know how much range bias it
-has left in, and writing a zero there would assert that it left none.
+The ionogram-mode part of INS-09 (WP5 Phase 5)
+----------------------------------------------
+``ionogram_doppler`` switches it on.  It does not measure the Doppler shift.  It
+predicts it from the ephemeris and states what the prediction cannot cover:
+
+* ``doppler_mps`` is the closing speed of a vertical line of sight onto a level
+  layer, which is the platform's rate of descent.  A circular orbit has zero.
+* ``residual_range_bias_m`` is the bias left, as a magnitude: the reflection off
+  a layer tilted by ``doppler_tilt_bound_deg`` adds up to
+  ``mu v_h sin(tilt) f / K_f`` with ``v_h`` the horizontal speed, and nothing in
+  the record says whether it is there.  ``mu`` is taken at its upper bound of 1,
+  as ``requirements.yaml`` states INS-09.
+* ``"estimate"`` leaves ``virtual_range_m`` as it is, so the predicted term is
+  part of what is left.  ``"correct"`` removes the predicted term from the
+  ranges, and the residual is the tilt bound alone.
+* ``flags["residual_range_bias_cell_m"]`` is the cell INS-09 counts in, the
+  unwindowed ``c / (2 K_i T_dwell)`` of each sample's own dwell, and
+  ``flags["residual_range_bias_cell_exceeded"]`` marks the samples over it.
+
+The measurement of the bias, by an up and a down sweep, is the check of
+:mod:`tss.l3_signal.novel.sweep_pairing`.
 
 Where the hooks are
 --------------------
@@ -80,10 +99,9 @@ them without touching the block loop:
     stated-P_fa detector of :mod:`tss.l3_signal.detect` (``detector="cfar"``,
     the default; ``"fixed"`` is the WP3-era 10 dB rule).
 ``_estimate_doppler``
-    Returns ``(doppler_mps, residual_range_bias_m)`` for the assembled trace.
-    The baseline returns ``(None, None)``.  The up and down sweep pairing of
-    WP5 replaces exactly this call, and it is the only place C3 touches the
-    baseline chain.
+    Returns ``(doppler_mps, residual_range_bias_m)`` for the assembled trace,
+    ``(None, None)`` unless ``ionogram_doppler`` is on.  It is the only place C3
+    touches the baseline chain.
 """
 
 from __future__ import annotations
@@ -304,8 +322,18 @@ class BaselineSignalProcessing(SignalProcessingBase):
         transition: str = "accept",
         extractor: str = "tracker",
         tracker: Mapping[str, Any] | None = None,
+        ionogram_doppler: str = "off",
+        doppler_tilt_bound_deg: float = 5.0,
     ) -> None:
         super().__init__(window=window)
+        if ionogram_doppler not in ("off", "estimate", "correct"):
+            raise ValueError(
+                f"unknown ionogram_doppler {ionogram_doppler!r}; expected 'off', 'estimate' or 'correct'"
+            )
+        if not 0.0 <= float(doppler_tilt_bound_deg) < 90.0:
+            raise ValueError(f"doppler_tilt_bound_deg must be in [0, 90); got {doppler_tilt_bound_deg}")
+        self.ionogram_doppler = str(ionogram_doppler)
+        self.doppler_tilt_bound_deg = float(doppler_tilt_bound_deg)
         if int(n_frequencies) < 1:
             raise ValueError("n_frequencies must be at least 1")
         if int(pad_factor) < 1:
@@ -398,6 +426,11 @@ class BaselineSignalProcessing(SignalProcessingBase):
             "mode_discrimination": False,
             "doppler_separation": False,
             "status": "partial",
+            # absent when off, so existing manifests are unchanged
+            **({} if self.ionogram_doppler == "off" else {
+                "ionogram_doppler": self.ionogram_doppler,
+                "doppler_tilt_bound_deg": self.doppler_tilt_bound_deg,
+            }),
         }
 
     # -- the block loop -----------------------------------------------------
@@ -470,7 +503,12 @@ class BaselineSignalProcessing(SignalProcessingBase):
         return starts, n_block
 
     def spectra(self, signal: ReceivedSignal) -> list[RangeSpectrum]:
-        """De-chirp and transform the record, one block per ionogram column."""
+        """De-chirp and transform the record, one block per ionogram column.
+
+        The columns are returned in ascending frequency, which is what the
+        extractors assume: a down sweep visits them in reverse (WP5 Phase 5).
+        """
+        down = int(signal.sweep.direction) < 0
         starts, n_block = self._block_starts(signal)
         stepped = sweep_law.is_stepped(signal.sweep)
         if stepped:
@@ -495,16 +533,21 @@ class BaselineSignalProcessing(SignalProcessingBase):
             block = dechirp(signal, start=s0, stop=s0 + n, t0_s=0.0, orient=True)
             if stepped:
                 block = _replace(block, centre_frequency_hz=float(centres[b]))
-            sp = self._transform_block(block, n)
+            sp = self._transform_block(block, n, direction=-1 if down else 1)
             if transition_steps is not None and transition_steps[b]:
                 sp = self._matched_refine(sp, signal, s0, n)
             out.append(sp)
-        return out
+        return out[::-1] if down else out
 
     # -- WP4 Phase 3: dispersion and step-transition treatments ----------------
 
-    def _transform_block(self, block: Any, n: int) -> RangeSpectrum:
-        """One block to a range spectrum under the configured dispersion treatment."""
+    def _transform_block(self, block: Any, n: int, *, direction: int = 1) -> RangeSpectrum:
+        """One block to a range spectrum under the configured dispersion treatment.
+
+        On a down sweep the range of a dispersive echo falls during the dwell,
+        so the rate search runs the other way; ``rate_hz_per_s2`` keeps the
+        sense of the slope ``dR/df`` it takes out, as on an up sweep.
+        """
         n_fft = n * self.pad_factor
         if self.dispersion == "none":
             return transform(block, window=self.window, n_fft=n_fft)
@@ -540,7 +583,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
             if j == 0:
                 specs.append(base)
                 continue
-            chirp = np.exp(-1j * np.pi * (j / dur**2) * t_rel**2)
+            chirp = np.exp(-1j * np.pi * (direction * j / dur**2) * t_rel**2)
             specs.append(transform(_replace(block, samples=block.samples * chirp[None, :]),
                                    window=self.window, n_fft=n_fft))
         gammas = np.asarray(js, dtype=float) / dur**2
@@ -645,9 +688,43 @@ class BaselineSignalProcessing(SignalProcessingBase):
 
     # -- hook: Doppler separation -------------------------------------------
     #
-    # The second replaceable hook.  The up and down sweep pairing of WP5
-    # replaces this method.  The baseline has nothing to say, and says nothing
-    # rather than saying zero.
+    # The second replaceable hook.  Off, the baseline has nothing to say, and
+    # says nothing rather than saying zero.
+
+    def _doppler_terms(
+        self,
+        freq_hz: np.ndarray,
+        signal: ReceivedSignal,
+        platform: PlatformState,
+    ) -> dict[str, Any]:
+        """The ephemeris-predicted bias, the tilt bound and the INS-09 cell of each frequency."""
+        from tss.l1_propagation.doppler import (
+            apparent_range_bias_m,
+            closing_velocity_mps,
+            vertical_line_of_sight,
+        )
+
+        sweep = signal.sweep
+        f = np.asarray(freq_hz, dtype=float)
+        velocity = np.asarray(platform.velocity_ned_mps, dtype=float)
+        v_close = float(closing_velocity_mps(velocity, vertical_line_of_sight()))
+        v_horizontal = float(np.hypot(velocity[0], velocity[1]))
+        v_tilt = v_horizontal * float(np.sin(np.radians(self.doppler_tilt_bound_deg)))
+        if sweep_law.is_stepped(sweep):
+            # each dwell has its own rate and its own cell, c / (2 df_i)
+            k = np.asarray(sweep_law.rate_hz_per_s(sweep, sweep_law.time_at_frequency_s(sweep, f)), dtype=float)
+            dwell_s = float(sweep.step_dwell_s)
+        else:
+            k = np.full(f.shape, abs(float(sweep.k_f_hz_per_s)))
+            dwell_s = self._block_plan(signal)[1] / float(signal.fs_hz)
+        direction = 1 if int(sweep.direction) >= 0 else -1
+        return {
+            "closing_velocity_mps": v_close,
+            "horizontal_speed_mps": v_horizontal,
+            "predicted_bias_m": np.asarray(apparent_range_bias_m(v_close, f, k, direction=direction), dtype=float),
+            "tilt_bias_m": np.abs(np.asarray(apparent_range_bias_m(v_tilt, f, k), dtype=float)),
+            "cell_m": _C_LIGHT / (2.0 * np.abs(k) * dwell_s),
+        }
 
     def _estimate_doppler(
         self,
@@ -655,14 +732,23 @@ class BaselineSignalProcessing(SignalProcessingBase):
         signal: ReceivedSignal,
         platform: PlatformState | None,
     ) -> tuple[np.ndarray | None, np.ndarray | None]:
-        """Doppler in m/s and residual range bias in m, or ``(None, None)``.
+        """Closing speed in m/s and residual range bias in m, or ``(None, None)``.
 
         A single sweep carries the Doppler shift and the range in one beat
-        frequency and cannot separate them.  Returning ``None`` is the tier
-        reporting that, and L5 then records INS-09 as ``not_evaluated``.
+        frequency and cannot separate them.  With ``ionogram_doppler`` off, or
+        with no ephemeris, ``None`` is the tier reporting that, and L5 then
+        records INS-09 as ``not_evaluated``.  Otherwise the values are the
+        ephemeris prediction and the bound of the module docstring, one per
+        sample; :meth:`form_ionogram` sets NaN where no mode has a trace.
         """
-        del samples, signal, platform
-        return None, None
+        if self.ionogram_doppler == "off" or platform is None or platform.velocity_ned_mps is None:
+            return None, None
+        f = np.array([s.freq_hz for s in samples], dtype=float)
+        terms = self._doppler_terms(f, signal, platform)
+        left = terms["tilt_bias_m"]
+        if self.ionogram_doppler == "estimate":
+            left = left + np.abs(terms["predicted_bias_m"])
+        return np.full(f.shape, terms["closing_velocity_mps"]), left
 
     # -- the L3 contract ----------------------------------------------------
 
@@ -682,7 +768,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
         spectra = self.spectra(signal)
         track = None
         if self.extractor == "tracker" and platform is not None:
-            track = self._track(spectra, platform)
+            track = self._track(spectra, platform, int(signal.sweep.direction))
             samples = [
                 TraceSample(freq_hz=float(f), range_m=float(r), snr_db=float(q), peak_range_m=float("nan"),
                             n_cells=0, noise_floor_db=float("nan"), flags={"mode": "O"})
@@ -703,6 +789,14 @@ class BaselineSignalProcessing(SignalProcessingBase):
             modes = (UNRESOLVED_MODE,)
 
         detected = np.any(np.isfinite(virtual_range_m), axis=1)
+        doppler_terms: dict[str, Any] | None = None
+        if doppler_mps is not None:
+            # a column with no trace in any mode carries neither value
+            doppler_mps = np.where(detected, doppler_mps, np.nan)
+            residual_bias_m = np.where(detected, residual_bias_m, np.nan)
+            doppler_terms = self._doppler_terms(freq_hz, signal, platform)
+            if self.ionogram_doppler == "correct":
+                virtual_range_m = virtual_range_m - doppler_terms["predicted_bias_m"][:, None]
         first = spectra[0]
         stepped = sweep_law.is_stepped(signal.sweep)
         if stepped:
@@ -782,6 +876,23 @@ class BaselineSignalProcessing(SignalProcessingBase):
         elif self.extractor == "tracker":
             flags["extractor_note"] = "no platform state: the legacy extractor was used"
 
+        if doppler_terms is not None:
+            flags["residual_range_bias_cell_m"] = doppler_terms["cell_m"].tolist()
+            # CELL_EXCEEDED of the drift-mode contract: INS-09 not met at this sample for this tilt
+            flags["residual_range_bias_cell_exceeded"] = (
+                np.nan_to_num(residual_bias_m, nan=0.0) > doppler_terms["cell_m"]).tolist()
+            flags["doppler_separation_reason"] = (
+                "a single sweep cannot separate the Doppler shift from the range; the ephemeris "
+                "predicts the level-layer part and the residual is a bound for a stated tilt"
+            )
+            flags["doppler_processing"] = {
+                "mode": self.ionogram_doppler,
+                "tilt_bound_deg": self.doppler_tilt_bound_deg,
+                "closing_velocity_mps": doppler_terms["closing_velocity_mps"],
+                "horizontal_speed_mps": doppler_terms["horizontal_speed_mps"],
+                "mu_sat": 1.0,
+            }
+
         return Ionogram(
             freq_hz=freq_hz,
             virtual_range_m=virtual_range_m,
@@ -794,7 +905,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
             source=f"tss.l3_signal.ionogram.{type(self).__name__}",
         )
 
-    def _track(self, spectra: Sequence[RangeSpectrum], platform: PlatformState) -> Any:
+    def _track(self, spectra: Sequence[RangeSpectrum], platform: PlatformState, sweep_direction: int = 1) -> Any:
         """The WP4 Phase 4 tracker on this record's spectra (:mod:`tss.l3_signal.tracker`)."""
         from tss.l1_propagation.lamination import geomagnetic_field_model
         from tss.l3_signal.detect import cfar_detect, spectrum_pad_factor
@@ -814,7 +925,8 @@ class BaselineSignalProcessing(SignalProcessingBase):
                 dur = 1.0 / (spectrum_pad_factor(sp) * d_beat) if d_beat > 0 else float("nan")
                 span.append(self.rate_search_max_cells / dur**2 if np.isfinite(dur) else None)
         return track_traces(list(spectra), cfars, h_sat_m=float(platform.alt_m), fld=fld,
-                            settings=self.tracker_settings, span_rate_hz_per_s2=span)
+                            settings=self.tracker_settings, span_rate_hz_per_s2=span,
+                            sweep_direction=sweep_direction)
 
     def snr_at(
         self,

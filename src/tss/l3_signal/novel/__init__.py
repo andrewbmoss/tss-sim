@@ -6,7 +6,7 @@ Requirements: INS-09, INS-15, SCI-15, SCI-23
 
 The novel L3 algorithms of claim C3: spacecraft motion separates plasma drift
 from platform motion.  The estimators here are implemented at the parameter
-level and tested by their studies; ``sweep_pairing`` is a stub.
+level and tested by their studies; ``sweep_pairing`` is the ionogram-mode check.
 
 They are separated into their own subpackage because the boundary between the
 conventional processing of WP4 and what is claimed as a contribution should be
@@ -34,8 +34,8 @@ Module                        Claim  What it does
 ``network_tilt_estimator``    C3     Route two, oblique links in a
                                      constellation.  Parameter level;
                                      ``studies/route_two_network``.
-``sweep_pairing``             C3     Stub.  The ionogram-mode INS-09 bias
-                                     check from an up and down sweep pair
+``sweep_pairing``             C3     The ionogram-mode INS-09 bias check
+                                     from an up and down sweep pair
                                      (WP5 Phase 5).  Not the contribution.
 ============================  =====  =========================================
 
@@ -67,14 +67,16 @@ from tss.l3_signal.novel.sweep_pairing import (  # noqa: F401
     range_rate_from_pair_mps,
     residual_bias_cells,
     unbiased_range_m,
+    visit_separation_s,
 )
 
 __all__ = [
-    # sweep_pairing, the INS-09 bias check (stub, WP5 Phase 5)
+    # sweep_pairing, the INS-09 bias check (WP5 Phase 5)
     "SweepPair",
     "pair_sweeps",
     "associate_traces",
     "unbiased_range_m",
     "range_rate_from_pair_mps",
     "residual_bias_cells",
+    "visit_separation_s",
 ]

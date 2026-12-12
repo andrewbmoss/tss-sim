@@ -1014,3 +1014,78 @@ def _fig_wp6_peak_errors(out: Path, *, source: str | Path | None = None) -> list
                for k, n in enumerate(profiles)]
     bottom.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3)
     return style.savefig(fig, Path(out) / "wp6_peak_errors", formats=("pdf", "png"))
+
+
+# -- the ionogram-mode part of INS-09 (WP5 P5) ----------------------------------
+
+_INS09_SAMPLES = "data/reference/wp5_ins09/wp5_ins09_samples.csv"
+
+
+@register_figure(
+    "wp5_ins09",
+    description=(
+        "WP5 Phase 5: the Doppler range bias left under 0 to 5 degrees of layer tilt, in range cells against "
+        "frequency, and how far the measured range shift scatters beside a control with no tilt."
+    ),
+    inputs=(_INS09_SAMPLES,),
+    status="implemented",
+    produced_by="tss study wp5_ins09 (reference wp5_ins09)",
+)
+def _fig_wp5_ins09(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """The exit of the ionogram-mode part of INS-09 and what limits reading it column by column.
+
+    (a), above: the bias each tilted sample is left with, computed from its own echo's Doppler shift, in the range
+    cells of its dwell, against frequency; one shade per tilt, the dashed line is one cell.  (b) The share of
+    columns below a difference, in cells: the measured range shift of the tilted runs less the computed one, and
+    the control, two level runs of the same scene with other noise and clutter.  Source:
+    ``wp5_ins09_samples.csv`` of the study.
+    """
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _INS09_SAMPLES if source is None else source)
+
+    def col(name: str) -> np.ndarray:
+        return np.array([float(r[name]) for r in rows])
+
+    tilt, f, cell = col("tilt_deg"), col("freq_hz") / 1e6, col("cell_m")
+    residual, predicted = col("residual_m") / cell, col("predicted_shift_m")
+    scatter = np.abs(col("shift_m") - predicted) / cell
+    control = np.abs(col("control_shift_m")) / cell
+
+    style.use()
+    fig, (top, bottom) = style.figure(2, 1, figsize=(6.65, 6.2))
+    shades = style.sequential("blue")
+    tilts = [t for t in sorted(set(tilt.tolist())) if t > 0.0]
+    for k, t in enumerate(tilts):
+        m = tilt == t
+        top.plot(f[m], residual[m], linestyle="none", marker="o", markersize=3.5, markeredgewidth=0.0,
+                 color=shades(0.4 + 0.6 * k / max(len(tilts) - 1, 1)), label=f"{t:g} deg", zorder=3)
+    top.axhline(1.0, color=style.INK_MUTED, linestyle="--", linewidth=1.0, zorder=2)
+    top.set_xlabel("sounding frequency (MHz)")
+    top.set_ylabel("bias left (range cells)")
+    top.set_title("(a) the Doppler bias a tilt leaves")
+    top.set_ylim(0.0, 1.4)
+    top.legend(loc="upper left", title="layer tilt", ncol=5)
+    style.grid(top)
+
+    for k, (values, mask, label) in enumerate((
+            (scatter, tilt > 0.0, "tilted runs: measured shift less computed"),
+            (control, tilt == 0.0, "control: two level runs, other noise"))):
+        v = np.sort(values[mask & np.isfinite(values)])
+        if v.size:
+            bottom.step(np.clip(v, 0.02, None), 100.0 * np.arange(1, v.size + 1) / v.size, where="post",
+                        color=style.SERIES[k], linewidth=2.0, label=label)
+    bottom.axvline(1.0, color=style.INK_MUTED, linestyle="--", linewidth=1.0, zorder=2)
+    bottom.set_xscale("log")
+    bottom.set_xlim(0.02, 50.0)
+    bottom.set_ylim(0.0, 101.0)
+    bottom.set_xlabel("difference (range cells)")
+    bottom.set_ylabel("columns below it (%)")
+    bottom.set_title("(b) what one column can show")
+    bottom.legend(loc="lower right")
+    style.grid(bottom)
+    fig.tight_layout(h_pad=2.0)
+    return style.savefig(fig, Path(out) / "wp5_ins09", formats=("pdf", "png"))

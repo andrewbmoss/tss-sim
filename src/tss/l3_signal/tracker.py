@@ -1156,10 +1156,12 @@ def _refine(sp: Any, cfar: Any, r_dp: float, s: TrackerSettings, span_rate: floa
 
 
 def _dispersion_corrections(spectra: Sequence[Any], freq: np.ndarray, rng: np.ndarray, bins: np.ndarray,
-                            s: TrackerSettings) -> np.ndarray:
+                            s: TrackerSettings, direction: int = 1) -> np.ndarray:
     """Per sample, :func:`echo_lag_m` plus, for an edge policy, :func:`smear_correction_m`; capped.
 
-    The slope is the mode's own, from its neighbouring samples.
+    The slope is the mode's own, from its neighbouring samples.  ``direction``
+    is the sweep's: on a down sweep the held echo left at a higher frequency, so
+    its lag has the other sign (WP5 Phase 5).
     """
     out = np.zeros(rng.shape)
     for m in range(rng.shape[1]):
@@ -1172,7 +1174,7 @@ def _dispersion_corrections(spectra: Sequence[Any], freq: np.ndarray, rng: np.nd
             k_f, t_s = dwell_of(spectra[i])
             rate = getattr(spectra[i], "rate_hz_per_s2", None)
             gam = float(np.asarray(rate)[bins[i, m]]) if rate is not None and bins[i, m] >= 0 else 0.0
-            corr = echo_lag_m(float(g), k_f, float(rng[i, m]))
+            corr = direction * echo_lag_m(float(g), k_f, float(rng[i, m]))
             if s.edge_policy in EDGE_SMEAR_FRACTION:
                 corr += smear_correction_m(float(g), k_f, t_s, gam, cell_m=float(spectra[i].range_resolution_m),
                                            policy=s.edge_policy, window=str(getattr(spectra[i], "window", "hann")),
@@ -1261,7 +1263,7 @@ def stop_at_loss(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, 
 
 def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float, fld: FieldModel,
                  settings: TrackerSettings | None = None, span_rate_hz_per_s2: Sequence[float] | None = None,
-                 ) -> TrackResult:
+                 sweep_direction: int = 1) -> TrackResult:
     """Labelled O and X traces from a stack of range spectra (module docstring)."""
     s = settings or TrackerSettings()
     n = len(spectra)
@@ -1482,7 +1484,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             bins[i, m] = smp["bin"]
     disp = np.zeros((n, 2))
     if s.dispersion_correction:
-        disp = _dispersion_corrections(spectra, freq, rng_out, bins, s)
+        disp = _dispersion_corrections(spectra, freq, rng_out, bins, s,
+                                       direction=1 if int(sweep_direction) >= 0 else -1)
         rng_out = rng_out + disp
     # labelling confidence from the predicted X trace
     g_all = gates(x_pred)

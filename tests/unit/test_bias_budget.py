@@ -213,3 +213,40 @@ def test_a_tracker_that_reads_short_puts_the_retrieved_heights_too_high_and_the_
     predicted = b["leading_edge"] + b["dispersion_smear"]
     assert np.all(shift[:-1] > 0.0) and np.all(predicted[:-1] > 0.0)
     np.testing.assert_allclose(predicted[:-1], shift[:-1], rtol=0.05)
+
+
+# -- WP5 Phase 5: once INS-09 states the bias left, it takes the place of the first-order term --------
+
+
+def _with_residual(ion: Ionogram, residual_m) -> Ionogram:
+    return Ionogram(freq_hz=ion.freq_hz, virtual_range_m=ion.virtual_range_m, snr_db=ion.snr_db, modes=ion.modes,
+                    flags=ion.flags, residual_range_bias_m=np.asarray(residual_m, dtype=float))
+
+
+def test_filling_the_residual_leaves_the_total_of_a_zero_tilt_record_unchanged():
+    prof, ion, pl, tier, *_ = _pieces()
+    kw = dict(l4=tier, calibration=_cal(), bias=True, bias_table=_table(), k_f_hz_per_s=5.6e6)
+    before = eb.with_uncertainty(prof, ion, pl, **kw)
+    after = eb.with_uncertainty(prof, _with_residual(ion, np.zeros(ion.freq_hz.size)), pl, **kw)
+    np.testing.assert_array_equal(after.flags["alt_sigma_total_m"], before.flags["alt_sigma_total_m"])
+    assert after.flags["bias_budget_m"] == before.flags["bias_budget_m"]
+
+
+def test_the_stated_residual_takes_the_place_of_the_first_order_term():
+    """It must not fall out of the budget: filling the field used to leave nothing in its place."""
+    prof, ion, pl, tier, *_ = _pieces(velocity=(7600.0, 0.0, 40.0))
+    kw = dict(l4=tier, calibration=_cal(), bias_table=_table(), k_f_hz_per_s=5.6e6)
+    old = eb.bias_budget_m(ion, prof, pl, **kw)["uncorrected_doppler"]
+    f = ion.freq_hz
+    same = np.abs(np.asarray(apparent_range_bias_m(40.0, f, 5.6e6)))
+    new = eb.bias_budget_m(_with_residual(ion, same), prof, pl, **kw)["uncorrected_doppler"]
+    np.testing.assert_allclose(np.abs(new), np.abs(old), rtol=1e-9, atol=1e-9)
+
+    lin = eb._Linearisation(prof, ion, pl, tier)
+    d_r = np.tril(np.ones((lin.n, lin.n))) @ lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field,
+                                                                 wrt=("range",))["range"]
+    residual = 1000.0 + f / 1.0e4
+    term = eb.bias_budget_m(_with_residual(ion, residual), prof, pl, l4=tier, calibration=_cal(),
+                            bias_table=_table())["uncorrected_doppler"]
+    np.testing.assert_allclose(term, -lin.embed_vector(d_r @ np.interp(lin.f, f, residual)), rtol=1e-9, atol=1e-9)
+    assert np.any(term != 0.0), "no sweep rate is needed once the residual is stated"
