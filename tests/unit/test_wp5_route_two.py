@@ -144,7 +144,7 @@ def test_the_change_of_virtual_range_is_taken_back_to_the_height_it_stands_for()
 def test_the_chain_follows_a_rigid_shift_with_no_noise():
     from tss.config import load_yaml, resolve_path
 
-    config = load_yaml(resolve_path("baseline", subdir="campaigns"))
+    config = load_yaml(resolve_path("default"))    # what `tss study` runs: the A1 stepped sweep
     opts = {**s.DEFAULTS}
     a = s.run_pass(("mid_day_max", 0, ("p1", 0.0)), config, opts, noise=False)
     b = s.run_pass(("mid_day_max", 0, ("p2", "shift", 120.0)), config, opts, noise=False)
