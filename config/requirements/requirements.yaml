@@ -243,7 +243,10 @@ requirements:
       platform term is removed) is not scored by this entry; Rev G states that
       the two modes need not run simultaneously.  The bias is set by the total
       line-of-sight velocity: 475 m at 20 MHz for a one-degree tilt, but 2.4 km
-      for a five-degree tilt, which is several cells.
+      for a five-degree tilt, which is several cells.  Scored since WP5 Phase 5
+      (2026-12-12) when L3 has ionogram_doppler on: the worst sample of the
+      ephemeris-predicted term (if not removed) plus the bound for an assumed
+      tilt (5 degrees), each in the cell of its own dwell (docs/ins09.md).
 
   INS-10:
     title: Sensitivity

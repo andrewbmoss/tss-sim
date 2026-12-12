@@ -718,6 +718,23 @@ def field_model_of(lin: _Linearisation, *, table: Any = None, in_budget: bool = 
     return field_model_flag(float(np.degrees(np.asarray(theta, dtype=float).ravel()[0])), tab, in_budget=in_budget)
 
 
+def _residual_at(ionogram: Ionogram, freq_hz: np.ndarray) -> np.ndarray:
+    """``Ionogram.residual_range_bias_m`` at the traced frequencies, m.
+
+    The field has one value per column of the ionogram.  A traced frequency with no
+    value of its own (none in that column) takes its neighbours' by interpolation.
+    """
+    f = np.asarray(ionogram.freq_hz, dtype=float)
+    r = np.asarray(ionogram.residual_range_bias_m, dtype=float)
+    if r.ndim == 2:
+        r = np.max(np.abs(np.where(np.isfinite(r), r, 0.0)), axis=1)
+    ok = np.isfinite(f) & np.isfinite(r)
+    if not np.any(ok):
+        return np.zeros(np.shape(freq_hz))
+    order = np.argsort(f[ok])
+    return np.interp(np.asarray(freq_hz, dtype=float), f[ok][order], r[ok][order])
+
+
 def bias_budget_m(
     ionogram: Ionogram,
     profile: DensityProfile,
@@ -755,7 +772,9 @@ def bias_budget_m(
       interval the true value lies in (:func:`_start_interval`).
     * ``uncorrected_doppler``: while ``Ionogram.residual_range_bias_m`` is ``None`` the
       full first-order bias ``mu v f / K_f`` of the vertical closing speed, given a
-      sweep rate ``k_f_hz_per_s``; zero without one.
+      sweep rate ``k_f_hz_per_s``; zero without one.  Once L3 fills that field
+      (``ionogram_doppler``, WP5 Phase 5) the term is the residual stated there, which
+      with a tilt bound is a magnitude and not a mean.
     * ``first_lamina``: with ``first_lamina=True``, the bias of a wide first lamina at the profile's
       ``f1 / f0`` (:mod:`tss.l4_retrieval.first_lamina`, table ``first_lamina_table``, default
       ``config/uncertainty/first_lamina.yaml``) at every point below the spacecraft, signed (positive: the
@@ -800,8 +819,10 @@ def bias_budget_m(
     if half > 0.0:
         _, _, shift, _ = _f0_quadrature(lin, half, center_hz=centre)
         out["starting_value"] = -lin.embed_vector(shift)
-    if (ionogram.residual_range_bias_m is None and k_f_hz_per_s and platform is not None
-            and platform.velocity_ned_mps is not None):
+    if ionogram.residual_range_bias_m is not None:
+        # WP5 Phase 5: L3 states the bias it left, per sounding frequency, and that takes this term's place.
+        out["uncorrected_doppler"] = to_profile(_residual_at(ionogram, lin.f))
+    elif k_f_hz_per_s and platform is not None and platform.velocity_ned_mps is not None:
         from tss.l1_propagation.doppler import (
             apparent_range_bias_m,
             closing_velocity_mps,
