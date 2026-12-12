@@ -81,11 +81,13 @@ WHAT IT DOES
 The tracker never reads the truth.  Everything it uses is in the received
 record, the sweep and the platform state.
 
-10. **The start read high** (WP6 follow-on, ``preset="start_fix"``, off by
-   default).  Where the resonance at f_N is not seen, the lone line left is
-   often the upper hybrid, and the start reads high.  With the preset that line
-   is read as ``sqrt(f_N^2 + f_H^2)`` when nothing in the pattern says it is f_N
-   (:func:`uh_reading`).
+10. **The start read high** (WP6 follow-on, ``uh_start``, **on by default since
+   12 December 2026**, Andrew's decision).  Where the resonance at f_N is not
+   seen, the lone line left is often the upper hybrid, and the start reads high.
+   That line is read as ``sqrt(f_N^2 + f_H^2)`` when nothing in the pattern says
+   it is f_N (:func:`uh_reading`).  ``uh_start=False`` gives the start as it was
+   before (the references ``trk_both_*`` and the studies built on them);
+   ``preset="legacy"`` sets it off with the rest of the P4 reading.
 """
 
 from __future__ import annotations
@@ -150,7 +152,8 @@ TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
-LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_correction": False, "f0_check": False}
+LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_correction": False, "f0_check": False,
+                                  "uh_start": False}
 
 #: The fields ``preset="low_start"`` sets.  Its two switches (``ledge_down_m``,
 #: ``extend_low``) are off by default, and while both are off none of these is
@@ -159,8 +162,8 @@ LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_cor
 LOW_START_TRACKER: dict[str, Any] = {"ledge_down_m": 160.0e3, "ledge_cost": 50.0, "ledge_min_columns": 3,
                                      "extend_low": True, "extend_db": 7.8}
 
-#: The field ``preset="start_fix"`` sets.  To use it with ``low_start``, give ``preset="low_start"`` and
-#: ``uh_start=True``.  Not written to the settings record while off.
+#: The field ``preset="start_fix"`` sets.  It has been on by default since 12 December 2026, so the preset is the
+#: same as ``current`` and is kept for the configurations that name it.  Not written to the settings record while off.
 START_FIX_TRACKER: dict[str, Any] = {"uh_start": True}
 
 
@@ -264,9 +267,9 @@ class TrackerSettings:
     ledge_min_columns: int = 3
     extend_low: bool = False
     extend_db: float = 7.8
-    # ``uh_start``: read a lone resonance as the upper hybrid where the pattern says so (:func:`uh_reading`);
-    # ``preset="start_fix"`` turns it on (:data:`START_FIX_TRACKER`).
-    uh_start: bool = False
+    # ``uh_start``: read a lone resonance as the upper hybrid where the pattern says so (:func:`uh_reading`).
+    # On by default (12 December 2026); ``uh_start=False`` gives the earlier start, and ``preset="legacy"`` sets it.
+    uh_start: bool = True
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):

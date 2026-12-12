@@ -445,8 +445,10 @@ The full ISIS-1 sample has not been run (about 4.2 hours).
 
 ## The start frequency that comes out too high (WP6 follow-on, 2026-12-11)
 
-Two switches, both **off by default**: the tracker preset `start_fix` and the clutter model's
-`clutter.plasma_resonances.row_jitter`.  No reference, table or cited number has changed.  With both off the output is bit
+Two switches: the tracker's `uh_start` (the preset `start_fix`) and the clutter model's
+`clutter.plasma_resonances.row_jitter`, which stays **off**.  When this section was written both were off and no
+reference, table or cited number had changed.  **`uh_start` has been on by default since 12 December 2026** (Andrew's
+decision, see "On by default" at the end of this section); `uh_start=False` gives the earlier tracker.  With both off the output is bit
 for bit what it was (28 runs compared with 0eea368: 14 ISIS-1 records including 863 and 3873, clutter on and off, and 6
 Chapman runs, arrays, tracker info, levels and run rows).
 
@@ -475,7 +477,7 @@ the late runs are not typical of the sample: in the pinned `trk_both_campaign` 6
 
 ### Decision (Andrew, 2026-12-11)
 
-* A separate preset, `start_fix`, off by default, usable alone or with `low_start`
+* A separate preset, `start_fix`, off by default at the time (now on, see the end of this section), usable alone or with `low_start`
   (`TrackerSettings(preset="low_start", uh_start=True)`).
 * **No IRI or model prior.**  The fix uses only the trace and the resonance pattern.  His reason: an instrument on
   orbit would be unlikely to have a model loaded locally.
@@ -607,3 +609,17 @@ small and in both directions); and whether the full ISIS-1 sample (about 4.2 hou
 
 A possible follow-up, not verified: `clutter._append` does not extend `EchoSet.phase_delay_s`, so with facet echoes and
 clutter the receiver may silently drop the phase-path correction.
+
+### On by default (Andrew, 2026-12-12)
+
+Andrew approved turning `uh_start` on by default, with `low_start` and `row_jitter` staying off, and the full ISIS-1 run.
+Branch `claude/wp6-start-fix-default`.
+
+* `TrackerSettings()` now has `uh_start=True`.  `uh_start=False` gives the earlier start (`trk_both_*` and the
+  references built on it); `preset="legacy"` sets it off with the rest of the P4 reading.  `preset="start_fix"` is kept
+  and equals the default.  The settings record carries `uh_start` while it is on.
+* Tests: the pinned-run reproduction in `test_wp6_campaign.py` now checks `uh_start: false` against `trk_both_campaign`
+  and the defaults against `wp6_start_fix_campaign`; `wp6_start_unseen` names the switch in each of its variants.
+* The clutter `_append` fix (`claude/wp6-clutter-phase-path`, dd8874c) moves no number and is under this branch.
+* The runs for the movement against the pinned values are in `data/reference/wp6_default_*` and `trk_*` successors,
+  given below once they are pinned.

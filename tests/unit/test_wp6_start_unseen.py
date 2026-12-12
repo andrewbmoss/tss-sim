@@ -32,9 +32,12 @@ def test_a_later_draw_leaves_out_the_records_of_the_earlier_ones():
 def test_each_variant_changes_only_its_own_switch():
     config = {"tiers": {"l3": "baseline"}, "clutter": {"enabled": True, "plasma_resonances": {"row_spacing_km": 3.0}}}
     v = {name: su.variant_config(config, name) for name in ("off", "start_fix", "jitter", "both")}
-    assert v["off"] == config
-    assert v["start_fix"]["tiers"]["l3"]["tracker"]["preset"] == "start_fix" and v["start_fix"]["clutter"] == config["clutter"]
+    def start(name):
+        return v[name]["tiers"]["l3"]["tracker"]["uh_start"]
+
+    assert [start(n) for n in ("off", "start_fix", "jitter", "both")] == [False, True, False, True]
+    assert v["off"]["clutter"] == config["clutter"] and v["start_fix"]["clutter"] == config["clutter"]
     assert v["jitter"]["clutter"]["plasma_resonances"] == {"row_spacing_km": 3.0, "row_jitter": 1.0}
-    assert v["jitter"]["tiers"] == config["tiers"]
+    assert v["jitter"]["tiers"] == v["off"]["tiers"]
     assert v["both"]["tiers"] == v["start_fix"]["tiers"] and v["both"]["clutter"] == v["jitter"]["clutter"]
     assert config["clutter"]["plasma_resonances"] == {"row_spacing_km": 3.0}  # inputs not modified
