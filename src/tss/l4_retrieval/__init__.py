@@ -32,7 +32,10 @@ Module            Status    Note
                             peak (NmF2, hmF2, topside scale height, each with
                             a sigma) with an alpha-Chapman layer; behind
                             ``Pipeline(peak=...)``, off by default.
-``depletion``     stub      Non-monotonic crossings, WP10, goal level.
+``depletion``     partial   WP6 Phase 5: detects a depletion crossing and
+                            withholds what lies under it, behind
+                            ``Pipeline(depletion=...)``, off by default.
+                            Inversion across a crossing is WP10, goal level.
 ================  ========  ==================================================
 
 The dependency worth stating: L4 is gated by L3.  Until WP4 delivers an

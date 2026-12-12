@@ -31,7 +31,7 @@ today, what it does not, and what comes next.
 | L1 | analytic: vertical incidence, magnetoionic group index for O and X, absorption, Doppler; clutter (WP4: ground echo, plasma resonances, spread F; on by default) | raytrace (WP2, PHaRLAP) | Z branch, lateral deviation, off-vertical echoes, ray-traced clutter |
 | L2 | baseline, built from `config/instrument/baseline_6u.yaml`: de-chirped baseband from the A1 stepped sweep at the INS-06 digitiser rate, in-dwell dispersion, sky noise, receiver gain, clipping, quantisation; transmit-to-receive leakage, transmit impairments (`transmit_impairments`), the receive chain (front end, per-step high-pass) and the passive canceller (WP3; defaults AM -140 dBc/Hz and an ideal 26 dB canceller); HF broadcast carriers (WP4 clutter) | - | real vector channels (WP11), measured hardware behaviour (WP9) |
 | L3 | baseline (WP4): per-step transform with the chirp-rate search (64 cells, a rate per detection); the stated-P_fa detector (1e-4 per cell); the trace tracker (track-before-detect, O and X labelled by self-consistency, ground-echo and streak masks, cusp model, per-sample sigma, confidence and quality; legacy threshold-and-connect kept); SNR measurement at given cells; Poole's stationary-phase range estimator | - | O/X by measurement (WP11; labelling is model-based), the drift mode over a sequence of sweeps (WP5), measured traces with steep starts and ledges |
-| L4 | lamination (field-free), lamination_magnetoionic (Budden 12.13, the default); starting value from the tracker's onboard f_N (`start_policy: onboard`, WP4) | - | depletion crossings, reference-field error (the propagated uncertainty with the calibrated range sigma and the bias budget is in, WP6 P1, behind a switch off by default) |
+| L4 | lamination (field-free), lamination_magnetoionic (Budden 12.13, the default); starting value from the tracker's onboard f_N (`start_policy: onboard`, WP4) | - | inversion across depletion crossings (detection is in, WP6 P5), reference-field error (the propagated uncertainty with the calibrated range sigma and the bias budget is in, WP6 P1, behind a switch off by default) |
 | L5 | standard: scores the Rev G set, reports what it does not score | feasibility (WP7) | NmF2/hmF2 errors, Kp classes (SCI-18 scored on a sigma for every point, the coverage stated with its tails: G1, 2026-12-05) |
 
 The C3 work (route one, route two, the field-aligned sheet, the tilt map, the
@@ -1573,3 +1573,12 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * **TV** edited and built (306 pages) on Dissertation `claude/tv-wp5-ins09`, with a new subsection `sec:c3ins09`.
 * **P6.0 and P6.1** are on their own branch, `claude/project-thread-cgjbsr-p6` (`docs/route-two.md`, `l0/translated`).
 * Not started, waiting on Andrew: P6a (about 1 h on 18 workers, estimate) and WP6 P5.
+
+## WP6 Phase 5: depletion crossings, the minimum
+
+* `l4_retrieval/depletion.py` detects a crossing (late trace start, flat stretch, non-positive lamina) and withholds
+  the levels under it.  Campaign block `depletion`, **off by default**; whether to switch it on is Andrew's.
+* Study `wp6_depletion` (`docs/depletion.md`).  Development set: 60 % detection at 4.4 % false alarms, against an
+  exit of 90 % and 5 %: **not met**.  Exploratory figures, not to be cited.
+* Not done: the test set (seed 202) has not been run, so nothing is pinned.  No TV text yet.  The WP6 row of
+  `docs/work-packages.md` is left alone (WP6 is paused).
