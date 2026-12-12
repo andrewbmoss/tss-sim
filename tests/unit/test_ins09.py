@@ -178,3 +178,13 @@ def test_a_predicted_doppler_is_not_counted_as_a_resolved_one():
     ion = _l3(ionogram_doppler="estimate").form_ionogram(_record(400.0), _platform(400.0))
     assert ion.doppler_mps is not None
     assert ionogram_metrics(ion)["doppler_resolved"] is False
+
+
+def test_a_sample_whose_bound_is_over_its_cell_is_flagged():
+    """``CELL_EXCEEDED`` of the drift-mode contract (docs/drift-mode.md, section 8)."""
+    ion = _l3(ionogram_doppler="estimate").form_ionogram(_record(400.0), _platform(400.0))
+    over = np.asarray(ion.flags["residual_range_bias_cell_exceeded"], dtype=bool)
+    residual = np.asarray(ion.residual_range_bias_m, dtype=float)
+    cell = np.asarray(ion.flags["residual_range_bias_cell_m"], dtype=float)
+    np.testing.assert_array_equal(over, np.isfinite(residual) & (residual > cell))
+    assert over.any() and not over.all()

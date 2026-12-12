@@ -79,7 +79,8 @@ predicts it from the ephemeris and states what the prediction cannot cover:
   part of what is left.  ``"correct"`` removes the predicted term from the
   ranges, and the residual is the tilt bound alone.
 * ``flags["residual_range_bias_cell_m"]`` is the cell INS-09 counts in, the
-  unwindowed ``c / (2 K_i T_dwell)`` of each sample's own dwell.
+  unwindowed ``c / (2 K_i T_dwell)`` of each sample's own dwell, and
+  ``flags["residual_range_bias_cell_exceeded"]`` marks the samples over it.
 
 The measurement of the bias, by an up and a down sweep, is the check of
 :mod:`tss.l3_signal.novel.sweep_pairing`.
@@ -877,6 +878,9 @@ class BaselineSignalProcessing(SignalProcessingBase):
 
         if doppler_terms is not None:
             flags["residual_range_bias_cell_m"] = doppler_terms["cell_m"].tolist()
+            # CELL_EXCEEDED of the drift-mode contract: INS-09 not met at this sample for this tilt
+            flags["residual_range_bias_cell_exceeded"] = (
+                np.nan_to_num(residual_bias_m, nan=0.0) > doppler_terms["cell_m"]).tolist()
             flags["doppler_separation_reason"] = (
                 "a single sweep cannot separate the Doppler shift from the range; the ephemeris "
                 "predicts the level-layer part and the residual is a bound for a stated tilt"

@@ -20,10 +20,22 @@ L3 takes `ionogram_doppler`: `off` (default), `estimate` or `correct`, and `dopp
   record to say whether it did.
 * `mu_sat` is taken at its upper bound of 1, as `requirements.yaml` states INS-09.  Near the local plasma frequency the
   true shift is smaller.  With an eccentric orbit, `correct` then removes too much by the factor `1 - mu_sat`.
+* `flags["residual_range_bias_cell_exceeded"]` marks the samples whose bound is over one cell.
 * The WP6 bias budget takes the stated residual in place of its first-order `uncorrected_doppler` term, behind the same
   switch.  With the switch off the budget is as before.
 * L5 counts each sample in its own cell and scores the worst one.  With the 5 degree bound that is over one cell above
   8.3 MHz, so a day-time scene fails on the bound although few of its samples are over (below).
+
+## Against the drift-mode contract
+
+`docs/drift-mode.md`, section 8, was written before this phase.  Where the code differs:
+
+* One ephemeris velocity is used for the sweep, not one per step, and truth is taken at the sweep epoch, which the
+  contract allows.  The change of range during the 4.26 s sweep under a tilt is geometry, and it is not simulated.
+* `mu_sat` is 1 and not `mu_sat(f_i)`.  It matters only for an orbit with a radial velocity.
+* The pair is flagged when its half difference is over one cell, not on a 3 sigma test against the prediction.
+* The contract's noise-free check (corrected range within 1 m at 1 km/s) is not run.  The test run compares the
+  predicted bias with the injected velocity to 1 %, which is what the approved plan asks.
 
 ## The pairing check
 
