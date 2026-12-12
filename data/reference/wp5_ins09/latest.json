@@ -1,0 +1,22 @@
+{
+  "study": "wp5_ins09",
+  "status": "implemented",
+  "run_directory": "results\\wp5_ins09",
+  "manifest": "results\\wp5_ins09\\manifest.json",
+  "outputs": [
+    "results\\wp5_ins09\\wp5_ins09_samples.csv",
+    "results\\wp5_ins09\\wp5_ins09.json",
+    "results\\wp5_ins09\\summary.md"
+  ],
+  "metrics": {
+    "fraction_within_one_cell": 0.9947698744769874,
+    "fraction_measured_within_one_cell": 0.7603485838779956,
+    "n_samples": 2868
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
