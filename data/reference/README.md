@@ -4,6 +4,12 @@ Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3)
 never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 `manifest.json` records the commit and the configuration.
 
+## WP5 Phase 6a, route two at signal level (12 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_route_two` | `wp5_route_two` | the exit run, 4,278 passes, six Chapman profiles, 30 seeds, strict at 7cfd9bc (`docs/route-two.md`) |
+
 ## WP5 Phase 5, the ionogram-mode part of INS-09 (12 December 2026)
 
 | Folder | Study | What it is |

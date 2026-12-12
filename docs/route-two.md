@@ -1,6 +1,6 @@
 # Route two at signal level: design note (WP5 P6.0)
 
-Written 12 December 2026, before any P6 run.  Nothing here has been simulated.  It follows
+Written 12 December 2026, before any P6 run; the section "As built" was added with the P6a code.  It follows
 `Plans/WP5_finish_plan.md` section 4 and reads the I1 to I8 contract of `Plans/WP5P6_WP6_interface.md`
 (Dissertation) against the code on master at a05ac4d.
 
@@ -51,6 +51,27 @@ parameter-level estimator (`l3_signal/novel/second_look_estimator.py`), not from
 * The tilt from each pass is within 20 % of the parameter-level 0.08 degrees per pass, or the difference is explained.
 * The pairing offset is reported as an error term.
 
+## As built (P6a, study `wp5_route_two`)
+
+The one-seed trial showed three faults in the first version, fixed before the full run.
+
+* **Matched frequencies.**  25 plasma frequencies from a tenth to nine tenths of the way between the one at the
+  spacecraft and foF2.  A fixed factor of the value at the spacecraft left no span in the equatorial evening, where
+  the spacecraft is 80 km above a peak of 180 km scale height.
+* **Change of virtual range.**  Under a spacecraft inside the plasma a rise `d` shortens `P'` by `d / mu_sat`, with
+  `mu_sat` from 0.6 to 1 at the sounding frequencies that echo.  Each column is multiplied by `mu_sat` (field-free,
+  true plasma frequency) before the estimator.  Without this the tilt was biased by 0.1 to 0.4 degrees.
+* **Noise-free pair.**  Inverted from the true starting value only.  The tracker takes its detection floor from the
+  noise, so without noise its starting value is not defined; the median over the seeds stands in for it.
+
+Also as built:
+
+* Every case drifts at 25 m/s; the ramp and the thick layer are added to that.
+* The ramp's echoes close at `v_h sin(tilt)` in both passes, with the L2 Doppler impairment on, so that its range
+  bias is in the ionograms and its cancellation is tested rather than assumed.
+* The ramp with 16 km offset and the shift and thick cases run at all four intervals; the ramps with 0 and 32 km
+  run at 2 min only.  That is 23 passes per profile and seed, 4,140 for 30 seeds, and 138 noise-free.
+
 ## The contract, read in the code
 
 All of it is filled only with the uncertainty switch on (`with_uncertainty`), and a `no_trace` profile is returned
@@ -80,6 +101,51 @@ No item of the contract needs a code change for P6a.
 
 ## Run size
 
-The plan counts 4,320 ionograms.  A Chapman chain run took about 12 s on Andrew's PC (`wp6_default_m2_chapman_on`),
-so this is about 14 CPU-hours, or under an hour on 18 workers.  This is an estimate.  A one-seed trial gives the
-figure, and the run waits for Andrew's yes.
+The one-seed trial (276 passes, 18 workers, 12 December) took 3.3 min, 12.4 s per pass.  The full set, 4,278
+passes, took 77 min (19.4 s per pass; the trial underestimated it).
+
+## Results (P6a)
+
+`data/reference/wp5_route_two`, strict at 7cfd9bc, 12 December 2026: six Chapman profiles, 30 seeds, 4,278 passes,
+none failed.  Figure: `tss figure wp5_route_two`.
+
+The rigid shift, 25 m/s, with the true starting value unless said (m/s where not marked):
+
+| Interval (min) | scatter (std) | robust | std over formula | median error, true / tracker start | 95 % of errors | noise-free differential, median (m) | tilt std (deg) |
+|---|---|---|---|---|---|---|---|
+| 1.0 | 14.8 | 11.1 | 0.96 | -1.6 / -10.9 | 65 | 169 | 0.12 |
+| 2.0 | 8.8 | 6.1 | 0.98 | 0.1 / -8.1 | 44 | 131 | 0.09 |
+| 4.4 | 4.5 | 2.8 | 1.18 | 0.7 / 3.0 | 23 | 97 | 0.13 |
+| 8.7 | 1.5 | 1.1 | 0.83 | -0.2 / -0.9 | 7.0 | 134 | 0.08 |
+
+### Against the exit
+
+* **The formula: met.**  The standard deviation of the drift is 0.81 to 1.18 times `sqrt(2) sigma_z / dt` with the
+  Monte Carlo `sigma_z` for every case with the true start.  With the tracker's start one case is outside the 20 %
+  (1.37: ramp of 3 degrees, 16 km, 4.4 min).  The robust measure spreads wider, to 1.42.
+* **The delivered sigma does not predict it.**  From `alt_sigma_m` of the two passes the scatter is 1.7 to 2.6 times
+  the delivered value with the true start (too small), and 0.5 to 0.7 times with the tracker's (too large).
+* **Differential bias** of the noise-free pair: median magnitude 57 to 229 m over the cases; a few levels are far
+  out (the largest 26 km, thick layer at 4.4 min), which pulls the mean of that case to 1.4 km.
+* **Tail.**  For the shift the 99th percentile is 114, 60, 43 and 16 m/s at the four intervals.  The thick layer is
+  worse at short intervals (234 m/s at 1 min, 372 at 2 min).
+* **Tilt per pass: not met.**  Against 0.08 degrees per pass, only 5 of the 20 case and interval combinations are
+  within 20 %.  Shifts and ramps give 0.08 to 0.15 degrees.  The thick layer gives 0.2 to 1.4 degrees at 1 to
+  4.4 min; probably its change of `P'` varies with frequency and the estimator reads that as tilt, which has not
+  been tested.  The rate noise is assumed (parameter level).
+* **Pairing offset.**  `dx tan(tilt) / dt` appears in the drift as computed: 14.0 m/s expected for 3 degrees and
+  32 km at 2 min, 15.2 found (true start).
+
+### What differs from the parameter level
+
+* At 2 min the Technical Volume's table (`tab:wp6routetwo`, `sigma_z` 192 m) gives 2.3 m/s.  The chain gives
+  8.8 m/s (robust 6.1), a `sigma_z` of about 760 m.  At the other intervals the chain is 2.8 to 4.4 times the table,
+  where the section itself allows that its figures are about 2 times low.
+* The table's section holds that the starting frequency is the larger term.  In the chain the scatter is the same
+  with the true and the tracker's start; the start moves the median (-8 m/s at 2 min), not the scatter.
+
+### Not explained
+
+The mid-latitude night profile has a median error of 28 m/s at 2 min with the true start (20 with the tracker's)
+and 15 m/s at 4.4 min; at 1 and 8.7 min it is 3 m/s or less.  Its trace has only six soundings.  The height
+difference grows to 5.7 km in the middle of the profile, and the noise-free pair shows nothing of the kind.

@@ -929,6 +929,74 @@ def _fig_c3_multifreq_signal(out: Path, *, source: str | Path | None = None) -> 
     return style.savefig(fig, Path(out) / "c3_multifreq_signal", formats=("pdf", "png"))
 
 
+_ROUTE_TWO_PAIRS = "data/reference/wp5_route_two/wp5_route_two_pairs.csv"
+_TV_ROUTE_TWO_SIGMA_Z_M = 192.0
+"""The height sigma of TV ``tab:wp6routetwo`` (tracker's bound, uniform), a parameter-level figure."""
+
+
+def route_two_series(rows: list[dict[str, str]], start: str, case: str = "shift") -> dict[str, list[float]]:
+    """One case and starting value of ``wp5_route_two_pairs.csv``, by interval.  ``formula_mps`` is
+    sqrt(2) sigma_z / dt with the Monte Carlo sigma_z of the first pass."""
+    mine = sorted((r for r in rows if r["case"] == case and r["start"] == start), key=lambda r: float(r["dt_s"]))
+    out = {k: [float(r[k]) for r in mine]
+           for k in ("dt_s", "sigma_w_mps", "sigma_w_robust_mps", "median_error_mps", "p95_abs_mps")}
+    out["formula_mps"] = [float(r["sigma_w_mps"]) / float(r["ratio_formula_mc"]) for r in mine]
+    return out
+
+
+@register_figure(
+    "wp5_route_two",
+    description=(
+        "Route two at signal level: the scatter and the median error of the vertical drift from two passes of one "
+        "ground track through the full chain, against the interval between the passes."
+    ),
+    inputs=(_ROUTE_TWO_PAIRS,),
+    status="implemented",
+    produced_by="tss study wp5_route_two (reference wp5_route_two)",
+)
+def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """The rigid-shift case of the study, drift 25 m/s.
+
+    (a) Scatter of the drift error with the true starting value (filled: standard deviation; open: from the median
+    absolute deviation), sqrt(2) sigma_z / dt with the Monte Carlo sigma_z (dashed), and the same with the 192 m
+    of TV ``tab:wp6routetwo`` (dotted).  (b) Median drift error with the true and the tracker's starting value.
+    Median over the six Chapman profiles for (a); all levels and seeds together for (b).  Source:
+    ``wp5_route_two_pairs.csv``; nothing is computed here but the two formula lines.
+    """
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _ROUTE_TWO_PAIRS if source is None else source)
+    truth, tracker = route_two_series(rows, "truth"), route_two_series(rows, "tracker")
+    minutes = np.asarray(truth["dt_s"]) / 60.0
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(8.8, 3.6), gridspec_kw={"wspace": 0.3})
+    a, b = axes[0], axes[1]
+    a.plot(minutes, truth["sigma_w_mps"], "o", color=style.SERIES[0], markersize=7, label="full chain, std")
+    a.plot(minutes, truth["sigma_w_robust_mps"], "o", color=style.SERIES[0], markerfacecolor=style.SURFACE,
+           markeredgewidth=1.5, markersize=7, label="full chain, robust")
+    a.plot(minutes, truth["formula_mps"], "--", color=style.SERIES[0], linewidth=1.0,
+           label=r"$\sqrt{2}\sigma_z/\Delta t$, this run")
+    a.plot(minutes, np.sqrt(2.0) * _TV_ROUTE_TWO_SIGMA_Z_M / np.asarray(truth["dt_s"]), ":", color=style.INK_2,
+           label=r"$\sigma_z$ = 192 m (parameter level)")
+    a.set_yscale("log")
+    a.set_ylabel("scatter of the drift (m/s)")
+    a.set_title("(a)", loc="left")
+    a.legend(loc="upper right", fontsize=8)
+    for series, slot, name in ((truth, 0, "true starting value"), (tracker, 2, "tracker's starting value")):
+        b.plot(minutes, series["median_error_mps"], "o-", color=style.SERIES[slot], markersize=7, label=name)
+    b.axhline(0.0, color=style.INK_2, linewidth=0.8)
+    b.set_ylabel("median drift error (m/s)")
+    b.set_title("(b)", loc="left")
+    b.legend(loc="lower right", fontsize=8)
+    for ax in (a, b):
+        ax.set_xlabel("interval between passes (min)")
+        style.grid(ax)
+    return style.savefig(fig, Path(out) / "wp5_route_two", formats=("pdf", "png"))
+
+
 _declare(
     "doppler_range_bias",
     "Apparent-range bias against sounding frequency for a range of "

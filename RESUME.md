@@ -1573,3 +1573,15 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * **TV** edited and built (306 pages) on Dissertation `claude/tv-wp5-ins09`, with a new subsection `sec:c3ins09`.
 * **P6.0 and P6.1** are on their own branch, `claude/project-thread-cgjbsr-p6` (`docs/route-two.md`, `l0/translated`).
 * Not started, waiting on Andrew: P6a (about 1 h on 18 workers, estimate) and WP6 P5.
+
+## WP5 Phase 6a: route two at signal level
+
+* Study `wp5_route_two` (`docs/route-two.md`, section "As built"): two passes of one ground track through the full chain,
+  the second moved by `l0/translated`; six Chapman profiles, 8 truth cases, 4 intervals, true and tracker's start.
+* One-seed trial: 276 passes, 3.3 min on 18 workers.
+* Full run pinned (`data/reference/wp5_route_two`, strict at 7cfd9bc): 4,278 passes, none failed, 77 min.
+* Against the exit: scatter matches sqrt(2) sigma_z / dt (0.81 to 1.18 with the true start); differential bias and
+  tail reported; tilt per pass **not** within 20 % of 0.08 degrees (5 of 20 combinations).
+* The chain's scatter at 2 min is 8.8 m/s against 2.3 m/s in TV `tab:wp6routetwo`, and it does not depend on the
+  starting value.  **The TV (`sec:wp6routetwo` and the route-two passage of `tv_c3.tex`) is not yet updated.**
+* Open: the night profile's 20 to 28 m/s median error at 2 and 4.4 min (`docs/route-two.md`, "Not explained").
