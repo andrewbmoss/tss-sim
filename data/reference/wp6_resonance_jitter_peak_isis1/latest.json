@@ -1,0 +1,27 @@
+{
+  "study": "wp6_peak",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\jitter_peak_isis1",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\jitter_peak_isis1\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\jitter_peak_isis1\\wp6_peak_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\jitter_peak_isis1\\wp6_peak_inputs.json.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\jitter_peak_isis1\\wp6_peak.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\jitter_peak_isis1\\summary.md"
+  ],
+  "metrics": {
+    "exit/chapman/on": {
+      "n": 30,
+      "hmf2_abs_median_m": 5915.5211612643325,
+      "nmf2_abs_median": 0.016671231225325146,
+      "hmf2_within_1sigma": 0.8,
+      "nmf2_within_1sigma": 0.7333333333333333
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

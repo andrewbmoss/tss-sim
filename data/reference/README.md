@@ -32,6 +32,12 @@ correction, and the start check) are on by default from commit 8d00df5.
 | `wp6_first_lamina_budget` | `wp6_first_lamina_budget` | WP6 first-lamina plan step 2: the coverage of `trk_both_coverage` with the first-lamina term off (equals the pinned run) and on in three forms, from the stored levels; strict at 5a956fa.  The term is off by default and kept off (Andrew, 2026-12-07): on, it would move `tab:wp6cover`; see `docs/error-budget.md`, section "WP6 first-lamina plan" |
 | `wp6_field_error` | `wp6_field_error` | WP6 Phase 3: the height shift of a retrieval given a perturbed field (Beggan 2022 IGRF-13 errors, one sigma and 95.4 %), six Chapman profiles at latitudes 0 to 80, the exponential sensitivities, and the dipole against IGRF once; L1 and L4 only, exact ranges, true start; strict at bb34f33.  The source of `config/uncertainty/field_model.yaml` |
 | `wp6_field_model_budget` | `wp6_field_model_budget` | WP6 Phase 3: the coverage of `trk_both_coverage` with the field-model term off (equals the pinned run), on at one sigma and on at 95.4 %, from the stored levels; strict at fa52ff5.  The term is off by default; on, no share moves by more than 0.0022; see `docs/error-budget.md`, last section |
+| `wp6_start_fix` | `wp6_start_fix` | WP6 follow-on: ISIS-1 clutter-on results with `start_fix`, `row_jitter` and both, against `trk_both_campaign`, split into development and held-out runs (from the four campaign folders; no chain run); strict at d4f2393 |
+| `wp6_start_fix_campaign` | `wp6_campaign` | `start_fix` on, the rest as `trk_both_campaign` (860 runs); strict at d4f2393 |
+| `wp6_start_fix_jitter_campaign` | `wp6_campaign` | `start_fix` and `row_jitter` 1.0 on (860 runs); strict at d4f2393 |
+| `wp6_start_unseen` | `wp6_start_unseen` | 200 ISIS-1 records outside the development sample with f_N under 1.2 MHz (seed 20261212, the first draw 20261211 left out), clutter on, four variants; strict at d4f2393 |
+| `wp6_resonance_jitter_campaign` | `wp6_campaign` | `row_jitter` 1.0 on, tracker as `trk_both_campaign` (860 runs); strict at 667c44a |
+| `wp6_resonance_jitter_sigma`, `_bias`, `_coverage`, `_mc`, `_peak_isis1`, `_peak_chapman` | `wp6_sigma_calibration`, `wp6_bias`, `wp6_coverage`, `wp6_mc`, `wp6_peak` | The downstream studies of `trk_both_*` and `wp6_peak_*` re-run on the `row_jitter` campaign; strict at 667c44a.  The tables are not installed; nothing cited moves |
 
 `trk_both_sigma_calibration`, `trk_both_bias` and `trk_both_f0` are the same
 studies run at f8bcf56 before the tables were installed; the `trk_fix1_*` and
