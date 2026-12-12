@@ -1558,10 +1558,11 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 
 * `l4_retrieval/depletion.py` detects a crossing (late trace start, flat stretch, non-positive lamina) and withholds
   the levels under it.  Campaign block `depletion`, **off by default**; whether to switch it on is Andrew's.
-* Study `wp6_depletion` (`docs/depletion.md`).  Development set: 60 % detection at 4.4 % false alarms, against an
-  exit of 90 % and 5 %: **not met**.  Exploratory figures, not to be cited.
-* Not done: the test set (seed 202) has not been run, so nothing is pinned.  No TV text yet.  The WP6 row of
-  `docs/work-packages.md` is left alone (WP6 is paused).
+* Study `wp6_depletion` (`docs/depletion.md`, pinned `data/reference/wp6_depletion`, strict at 4e457e5).  Unseen set:
+  **70 % detection at 7.5 % false alarms**, against an exit of 90 % and 5 %: **not met**.  Day 91 % and 12.5 %, night
+  41 % and 2.5 %.  A missed crossing is 43 km out, a level layer 1.4 km.
+* **Waiting on Andrew**: iterate on night detection, or accept the limit.  Any new tuning needs a new unseen seed.
+* No TV text yet.  The WP6 row of `docs/work-packages.md` is left alone (WP6 is paused).
 
 ## WP5 Phase 5: the ionogram-mode part of INS-09 (2026-12-12, done; TV on its own branch)
 

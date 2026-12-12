@@ -997,6 +997,58 @@ def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[P
     return style.savefig(fig, Path(out) / "wp5_route_two", formats=("pdf", "png"))
 
 
+_DEPLETION_CASES = "data/reference/wp6_depletion/wp6_depletion_cases.csv"
+
+
+def depletion_rates_by_profile(rows: list[dict[str, str]], case_set: str = "test") -> dict[str, tuple[float, float]]:
+    """``(detection, false alarm)`` of each profile and of ``all``, one set of ``wp6_depletion_cases.csv``.
+    Cases with no trace are left out, as in the study."""
+    mine = [r for r in rows if r["set"] == case_set and int(r["n_trace"]) > 0]
+
+    def share(sel: list[dict[str, str]]) -> float:
+        return sum(r["detected"] == "True" for r in sel) / len(sel) if sel else float("nan")
+
+    groups = {"all": mine, **{p: [r for r in mine if r["profile"] == p] for p in dict.fromkeys(r["profile"] for r in mine)}}
+    return {name: (share([r for r in sel if r["depleted"] == "True" and r["crossing"] == "True"]),
+                   share([r for r in sel if r["depleted"] != "True"])) for name, sel in groups.items()}
+
+
+@register_figure(
+    "wp6_depletion",
+    description="Detection and false alarm of the depletion screen on the unseen set, profile by profile.",
+    inputs=(_DEPLETION_CASES,),
+    status="implemented",
+    produced_by="tss study wp6_depletion (reference wp6_depletion)",
+)
+def _fig_wp6_depletion(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Share of the depletion crossings detected, (b) share of the level layers flagged, on the unseen set
+    (seed 202), by profile and for all.  Dashed: the exit, at least 90 % and at most 5 %.  Source:
+    ``wp6_depletion_cases.csv``."""
+    from tss.config import repo_root
+    from tss.figures import style
+
+    got = depletion_rates_by_profile(read_table(repo_root() / _DEPLETION_CASES if source is None else source))
+    labels = {"mid_day_max": "mid day, max", "mid_day_min": "mid day, min", "smoke": "noon default",
+              "eq_evening_max": "equator, evening", "mid_night_min": "mid night", "high_night": "high night",
+              "all": "all"}
+    names = [n for n in labels if n in got]
+    y = list(range(len(names)))[::-1]
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(8.4, 3.4), sharey=True, gridspec_kw={"wspace": 0.1})
+    for ax, k, target, title, top in ((axes[0], 0, 90.0, "(a) crossings detected (%)", 100.0),
+                                      (axes[1], 1, 5.0, "(b) level layers flagged (%)", 25.0)):
+        values = [100.0 * got[n][k] for n in names]
+        ax.barh(y, values, height=0.6, color=[style.INK_2 if n == "all" else style.SERIES[0] for n in names], zorder=3)
+        for yy, v in zip(y, values, strict=True):
+            ax.annotate(f"{round(v, 1):g}", (v, yy), xytext=(3, 0), textcoords="offset points", va="center", fontsize=8)
+        ax.axvline(target, color=style.INK_2, linestyle="--", linewidth=1.0, zorder=4)
+        ax.set_xlim(0.0, top * 1.1)
+        ax.set_title(title, loc="left", fontsize=10)
+        style.grid(ax, axis="x")
+    axes[0].set_yticks(y, [labels[n] for n in names])
+    return style.savefig(fig, Path(out) / "wp6_depletion", formats=("pdf", "png"))
+
+
 _declare(
     "doppler_range_bias",
     "Apparent-range bias against sounding frequency for a range of "
