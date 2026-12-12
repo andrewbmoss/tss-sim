@@ -46,7 +46,7 @@ it changes neither the tracker nor the starting-value estimator.
 RUNNING
 -------
 ``tss study wp6_f0 --out results/wp6_f0 --strict``; options in the ``wp6_f0`` block:
-``input`` (the ``wp6_campaign`` folder, default ``data/reference/trk_both_campaign``),
+``input`` (the ``wp6_campaign`` folder, default ``data/reference/wp6_default_campaign``),
 ``pairs_per_offset`` (80), ``pair_clutter`` (``["on", "off"]``), ``draws`` (200),
 ``workers``.
 """
@@ -77,7 +77,7 @@ DTS_S = (60.0, 120.0, 264.0, 522.0)
 MOVE_BINS = (("<0.5", 0.0, 0.5), ("0.5-1", 0.5, 1.0), ("1-2", 1.0, 2.0), (">=2", 2.0, math.inf))
 
 DEFAULTS: dict[str, Any] = {
-    "input": "data/reference/trk_both_campaign", "pairs_per_offset": 80, "pair_clutter": ["on", "off"],
+    "input": "data/reference/wp6_default_campaign", "pairs_per_offset": 80, "pair_clutter": ["on", "off"],
     "draws": 200, "workers": None, "range_sigma_m": [300.0, "calibrated"],
 }
 

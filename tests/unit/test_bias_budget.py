@@ -199,7 +199,7 @@ def test_the_installed_table_is_the_bias_study_output():
 
     t = bt.load_bias_table()
     assert t.provenance["study"] == "wp6_bias" and 0.0 <= t.leading_edge_fraction <= 1.0 and t.lamina_law_magnitude_m > 0.0
-    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "trk_bias" / "bias.yaml"
+    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp6_default_bias" / "bias.yaml"
     assert ref.read_text(encoding="utf-8") == bt.default_bias_table_path().read_text(encoding="utf-8")
 
 
