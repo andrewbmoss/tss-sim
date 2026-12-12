@@ -150,7 +150,7 @@ The mid-latitude night profile has a median error of 28 m/s at 2 min with the tr
 and 15 m/s at 4.4 min; at 1 and 8.7 min it is 3 m/s or less.  The noise-free pair shows nothing of the kind.
 Found afterwards from the pinned passes and one re-simulated pass (exploratory, nothing cited from it):
 
-* **One sounding.**  In the second pass the 2.625 MHz echo is read 15 to 60 km short in 29 of 30 seeds at 2 min and 28
+* **One sounding.**  In the second pass the 2.625 MHz echo is read 10 to 60 km short in 29 of 30 seeds at 2 min and 28
   of 30 at 4.4 min, against 1 at 1 min and none at 8.7 min or in the first pass.  Those passes retrieve heights about
   4 km higher than the others.
 * **Cause: the tracker's rise limit.**  From one point of its path to the next, `viterbi_path`
