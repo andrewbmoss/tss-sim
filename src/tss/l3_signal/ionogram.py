@@ -470,7 +470,12 @@ class BaselineSignalProcessing(SignalProcessingBase):
         return starts, n_block
 
     def spectra(self, signal: ReceivedSignal) -> list[RangeSpectrum]:
-        """De-chirp and transform the record, one block per ionogram column."""
+        """De-chirp and transform the record, one block per ionogram column.
+
+        The columns are returned in ascending frequency, which is what the
+        extractors assume: a down sweep visits them in reverse (WP5 Phase 5).
+        """
+        down = int(signal.sweep.direction) < 0
         starts, n_block = self._block_starts(signal)
         stepped = sweep_law.is_stepped(signal.sweep)
         if stepped:
@@ -495,16 +500,21 @@ class BaselineSignalProcessing(SignalProcessingBase):
             block = dechirp(signal, start=s0, stop=s0 + n, t0_s=0.0, orient=True)
             if stepped:
                 block = _replace(block, centre_frequency_hz=float(centres[b]))
-            sp = self._transform_block(block, n)
+            sp = self._transform_block(block, n, direction=-1 if down else 1)
             if transition_steps is not None and transition_steps[b]:
                 sp = self._matched_refine(sp, signal, s0, n)
             out.append(sp)
-        return out
+        return out[::-1] if down else out
 
     # -- WP4 Phase 3: dispersion and step-transition treatments ----------------
 
-    def _transform_block(self, block: Any, n: int) -> RangeSpectrum:
-        """One block to a range spectrum under the configured dispersion treatment."""
+    def _transform_block(self, block: Any, n: int, *, direction: int = 1) -> RangeSpectrum:
+        """One block to a range spectrum under the configured dispersion treatment.
+
+        On a down sweep the range of a dispersive echo falls during the dwell,
+        so the rate search runs the other way; ``rate_hz_per_s2`` keeps the
+        sense of the slope ``dR/df`` it takes out, as on an up sweep.
+        """
         n_fft = n * self.pad_factor
         if self.dispersion == "none":
             return transform(block, window=self.window, n_fft=n_fft)
@@ -540,7 +550,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
             if j == 0:
                 specs.append(base)
                 continue
-            chirp = np.exp(-1j * np.pi * (j / dur**2) * t_rel**2)
+            chirp = np.exp(-1j * np.pi * (direction * j / dur**2) * t_rel**2)
             specs.append(transform(_replace(block, samples=block.samples * chirp[None, :]),
                                    window=self.window, n_fft=n_fft))
         gammas = np.asarray(js, dtype=float) / dur**2
@@ -682,7 +692,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
         spectra = self.spectra(signal)
         track = None
         if self.extractor == "tracker" and platform is not None:
-            track = self._track(spectra, platform)
+            track = self._track(spectra, platform, int(signal.sweep.direction))
             samples = [
                 TraceSample(freq_hz=float(f), range_m=float(r), snr_db=float(q), peak_range_m=float("nan"),
                             n_cells=0, noise_floor_db=float("nan"), flags={"mode": "O"})
@@ -794,7 +804,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
             source=f"tss.l3_signal.ionogram.{type(self).__name__}",
         )
 
-    def _track(self, spectra: Sequence[RangeSpectrum], platform: PlatformState) -> Any:
+    def _track(self, spectra: Sequence[RangeSpectrum], platform: PlatformState, sweep_direction: int = 1) -> Any:
         """The WP4 Phase 4 tracker on this record's spectra (:mod:`tss.l3_signal.tracker`)."""
         from tss.l1_propagation.lamination import geomagnetic_field_model
         from tss.l3_signal.detect import cfar_detect, spectrum_pad_factor
@@ -814,7 +824,8 @@ class BaselineSignalProcessing(SignalProcessingBase):
                 dur = 1.0 / (spectrum_pad_factor(sp) * d_beat) if d_beat > 0 else float("nan")
                 span.append(self.rate_search_max_cells / dur**2 if np.isfinite(dur) else None)
         return track_traces(list(spectra), cfars, h_sat_m=float(platform.alt_m), fld=fld,
-                            settings=self.tracker_settings, span_rate_hz_per_s2=span)
+                            settings=self.tracker_settings, span_rate_hz_per_s2=span,
+                            sweep_direction=sweep_direction)
 
     def snr_at(
         self,
