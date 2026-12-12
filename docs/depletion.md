@@ -54,3 +54,43 @@ false alarm 10 % (8 of 80).
 From the development set, not rerun: looser thresholds reach about 69 % at 10 % false alarms.  Comparing the trace
 with a smooth Chapman fit reached about 80 % at 12 %, and was not adopted: it leans on the truth being a Chapman
 layer, which the synthetic set guarantees and the ionosphere does not.
+
+## Why tuning does not close the gap (second round, development set only)
+
+After the unseen-set result Andrew chose one more tuning round.  It ended early, on the development set (seed 101),
+without a fresh unseen set: **no setting tried reaches the bar for one (85 % detection at 5 % false alarms).**  The
+unseen result above stands.  Everything here is exploratory (settings changed in memory, nothing strict, not to be
+cited), and no code changed.
+
+The same detector, same thresholds, on different traces of the same 180 cases:
+
+| Trace given to the detector | Detection (of 88) | False alarm (of 90) | Night detection |
+|---|---|---|---|
+| The tracker's, as it is | 53 (60 %) | 4 | 7 of 30 |
+| True echo ranges, only at the soundings the tracker reads | 56 (64 %) | 1 | 10 of 30 |
+| True echo ranges at every sounding that has an echo | 83 (94 %) | 0 | 27 of 30 |
+
+**The limit is the trace reader, not the detector.**
+
+* The tracker reads no value at 22 % of the soundings with an echo for a level layer and 36 % for a depleted one, and
+  9 to 18 % of the values it does read are more than 10 km out.
+* The echo is mostly there: more than half of the missed soundings have a return over 25 dB above the column's median
+  at the true range.
+* The soundings just above the plasma frequency at the spacecraft matter most, and they are often among the missed.
+
+What was tried:
+
+| Tried | Result |
+|---|---|
+| Thresholds of late start and flat stretch; extra gap, step and fall signatures | 60 % at 4.4 % false alarms stays the best |
+| The tracker's rise limit relaxed (the P6a short read, `docs/route-two.md`) | 55 of 88, 6 false alarms: no real gain |
+| Falls allowed in the tracker's path | worse, 18 false alarms |
+| Longer gaps allowed in the path | 55 of 87, 4 false alarms: the best of the settings |
+| Earlier start of the path | no change |
+| Streak masking off, shadow suppression off, weak tracks kept, or all together | more soundings read, but 11 to 51 false alarms |
+| A plain reader of the strongest echoes in place of the tracker | over 25 % false alarms |
+
+Reaching the target needs a trace reader that recovers the missed soundings without admitting wrong ones.  That is L3
+development of its own, not tuning.  It could be added as a second reading for the screen alone, which would leave the
+inversion's trace and the pinned results as they are.
+

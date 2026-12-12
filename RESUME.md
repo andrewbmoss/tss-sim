@@ -1561,7 +1561,9 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Study `wp6_depletion` (`docs/depletion.md`, pinned `data/reference/wp6_depletion`, strict at 4e457e5).  Unseen set:
   **70 % detection at 7.5 % false alarms**, against an exit of 90 % and 5 %: **not met**.  Day 91 % and 12.5 %, night
   41 % and 2.5 %.  A missed crossing is 43 km out, a level layer 1.4 km.
-* **Waiting on Andrew**: iterate on night detection, or accept the limit.  Any new tuning needs a new unseen seed.
+* Second tuning round (development set only): ended without a fresh unseen run.  The detector reaches 94 % with no
+  false alarms on true echo ranges and 60 % on the tracker's: the trace reader is the limit (`docs/depletion.md`).
+* **Waiting on Andrew**: accept the limit, or develop the trace reader (L3).
 * No TV text yet.  The WP6 row of `docs/work-packages.md` is left alone (WP6 is paused).
 
 ## WP5 Phase 5: the ionogram-mode part of INS-09 (2026-12-12, done; TV on its own branch)
