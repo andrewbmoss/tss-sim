@@ -41,7 +41,7 @@ in :mod:`tss.interfaces`, and every run records which it found in
 from __future__ import annotations
 
 import zlib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -300,7 +300,7 @@ class Pipeline:
         self,
         configuration: str,
         *,
-        sweep: SweepSchedule,
+        sweep: SweepSchedule | Sequence[SweepSchedule],
         t_s: np.ndarray,
         platforms: list[PlatformState],
         alt_m: np.ndarray,
@@ -318,7 +318,8 @@ class Pipeline:
         The truth state is taken once, at ``truth_at`` (latitude, longitude;
         the facet's sub-point, say) or else at the first platform state; the
         medium is horizontally stratified over a sequence.  ``freq_hz``
-        defaults to the centre of the sweep.
+        defaults to the centre of the sweep.  ``sweep`` may be one schedule per
+        record, such as an up and a down sweep (WP5 Phase 5).
         """
         import time
 
@@ -329,7 +330,10 @@ class Pipeline:
         l1_rng = self._l1_rng(configuration)
         result = SequenceResult(configuration=configuration)
         timing: dict[str, float] = {}
-        freq = (np.array([0.5 * (sweep.f_start_hz + sweep.f_stop_hz)]) if freq_hz is None
+        sweeps = [sweep] * t.size if isinstance(sweep, SweepSchedule) else list(sweep)
+        if len(sweeps) != t.size:
+            raise ValueError("one sweep schedule per record is needed")
+        freq = (np.array([0.5 * (sweeps[0].f_start_hz + sweeps[0].f_stop_hz)]) if freq_hz is None
                 else np.atleast_1d(np.asarray(freq_hz, dtype=float)))
 
         t0 = time.perf_counter()
@@ -340,8 +344,8 @@ class Pipeline:
         timing["l0"] = time.perf_counter() - t0
 
         t0 = time.perf_counter()
-        half = 0.5 * float(sweep.sweep_period_s)
-        plats = [replace(p, t_s=float(tn) + half) for p, tn in zip(platforms, t, strict=True)]
+        plats = [replace(p, t_s=float(tn) + 0.5 * float(sw.sweep_period_s))
+                 for p, tn, sw in zip(platforms, t, sweeps, strict=True)]
         echo_sets = [self.tiers["l1"].echoes(truth, p, freq, l1_rng) for p in plats]
         timing["l1"] = time.perf_counter() - t0
 
@@ -351,7 +355,7 @@ class Pipeline:
             records = list(l2.receive_sequence(echo_sets, sweep, t, rng))
             result.flags["l2_sequence"] = True
         else:
-            records = [l2.receive(e, sweep, rng) for e in echo_sets]
+            records = [l2.receive(e, sw, rng) for e, sw in zip(echo_sets, sweeps, strict=True)]
             result.flags["l2_sequence"] = False
         timing["l2"] = time.perf_counter() - t0
 

@@ -173,7 +173,7 @@ verdict on INS-11 or INS-24 may be taken from a run made without it.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from dataclasses import replace as _replace
 from typing import Any
@@ -1150,7 +1150,7 @@ class BaselineInstrument:
     def receive_sequence(
         self,
         echo_sets: list[EchoSet],
-        sweep: SweepSchedule,
+        sweep: SweepSchedule | Sequence[SweepSchedule],
         t_s: np.ndarray,
         rng: np.random.Generator,
     ) -> list[ReceivedSignal]:
@@ -1161,10 +1161,14 @@ class BaselineInstrument:
         SEQUENCES); an echo of delay ``tau`` carries that geometry at receive
         time ``T/2 + tau/2`` in its record.  Each record blanks the first group
         delay of its echoes.  Inputs are never modified.
+
+        ``sweep`` is one schedule for every record, or one per record (an up and
+        a down sweep, WP5 Phase 5); they must give records of one length.
         """
         t = np.asarray(t_s, dtype=float)
         if len(echo_sets) != t.size:
             raise ValueError("one echo set per sweep is needed")
+        sweeps = self._sweeps_of(sweep, t.size)
         sets = list(echo_sets)
         fading_info: dict[str, Any] = {}
         if self.fading is not None:
@@ -1175,16 +1179,28 @@ class BaselineInstrument:
         windows: list[Any] = [None] * len(sets)
         if self.impairments.needs_realization:
             real, offsets = self.sequence_realization(sets, sweep, t, _substreams(rng, 1)[0])
-            n = self._record_length(sweep)
+            n = self._record_length(sweeps[0])
             windows = [RealizationWindow(real, off, n) for off in offsets]
         out = []
-        for e, win in zip(sets, windows, strict=True):
+        for e, win, sw in zip(sets, windows, sweeps, strict=True):
             extra = {"oscillator_continuous": win is not None, "fading": fading_info}
             ctx = SequenceContext(realization=win, blank_first_delay=True, apply_doppler=True,
-                                  extra_flags=extra, doppler_reference_s=0.5 * float(sweep.sweep_period_s),
+                                  extra_flags=extra, doppler_reference_s=0.5 * float(sw.sweep_period_s),
                                   geometry_delay_fraction=0.5)
-            out.append(self.receive(e, sweep, rng, sequence=ctx))
+            out.append(self.receive(e, sw, rng, sequence=ctx))
         return out
+
+    def _sweeps_of(self, sweep: SweepSchedule | Sequence[SweepSchedule], n: int) -> list[SweepSchedule]:
+        """One schedule per record of a sequence."""
+        if isinstance(sweep, SweepSchedule):
+            return [sweep] * n
+        sweeps = list(sweep)
+        if len(sweeps) != n:
+            raise ValueError(f"one sweep schedule per record is needed: {len(sweeps)} for {n}")
+        shapes = {(self.sample_rate_for(s), self._record_length(s), float(s.sweep_period_s)) for s in sweeps}
+        if len(shapes) > 1:
+            raise ValueError("the sweeps of one sequence must give records of one rate, length and period")
+        return sweeps
 
     def _record_length(self, sweep: SweepSchedule) -> int:
         """Samples in one record, as :meth:`receive` makes it."""
@@ -1205,6 +1221,8 @@ class BaselineInstrument:
         ``f0 + K mod(t, T)``.  Record ``n`` starts ``round(t_n fs)`` samples in.
         """
         t = np.asarray(t_s, dtype=float)
+        sweeps = self._sweeps_of(sweep, len(echo_sets))
+        sweep = sweeps[0]
         fs = self.sample_rate_for(sweep)
         n = self._record_length(sweep)
         offsets = [int(round((tn - t[0]) * fs)) for tn in t]
@@ -1219,6 +1237,17 @@ class BaselineInstrument:
 
         def carrier(x: np.ndarray) -> np.ndarray:
             return f0 + d * k * np.mod(np.asarray(x, dtype=float), period)
+
+        if any(int(s.direction) != int(sweep.direction) for s in sweeps):
+            # up and down records on one draw: each record's carrier runs its own way
+            starts = t - t[0]
+            d_n = np.array([1.0 if int(s.direction) >= 0 else -1.0 for s in sweeps])
+            f0_n = np.array([float(s.f_start_hz if di > 0 else s.f_stop_hz) for s, di in zip(sweeps, d_n, strict=True)])
+
+            def carrier(x: np.ndarray) -> np.ndarray:
+                x = np.asarray(x, dtype=float)
+                i = np.clip(np.searchsorted(starts, x, side="right") - 1, 0, starts.size - 1)
+                return f0_n[i] + d_n[i] * k * np.mod(x - starts[i], period)
 
         real = self.impairments.realize(
             sweep, fs, total, rng, max_delay_s=1.2 * max_delay + 1.0e-3, carrier=carrier

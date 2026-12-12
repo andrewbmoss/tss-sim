@@ -34,7 +34,6 @@ from tss.l3_signal import (
     window_gains,
     window_taper,
 )
-from tss.l3_signal.novel import sweep_pairing
 from tss.registry import available
 
 K_F = 5.6e6
@@ -289,31 +288,6 @@ def test_baseline_tier_describe_round_trips_through_json():
 def test_robust_trace_extract_is_a_stub_naming_wp4():
     with pytest.raises(NotImplementedError, match="WP4"):
         robust_trace_extract([])
-
-
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda: sweep_pairing.pair_sweeps(None, None),
-        lambda: sweep_pairing.associate_traces(None, None),
-        lambda: sweep_pairing.unbiased_range_m(np.zeros(1), np.zeros(1)),
-        lambda: sweep_pairing.range_rate_from_pair_mps(
-            np.zeros(1), np.zeros(1), np.ones(1), K_F
-        ),
-        lambda: sweep_pairing.residual_bias_cells(None, 1.0e4),
-        lambda: sweep_pairing.SweepPair(),
-    ],
-)
-def test_sweep_pairing_is_a_stub_naming_wp5(call):
-    """The INS-09 bias check is not built yet and every entry point says so.
-
-    The half-sum arithmetic is stated in the module docstring and deliberately
-    not offered as a function, because a function that averaged two range
-    arrays would be used on unassociated traces and would return a number that
-    looked like a measurement.
-    """
-    with pytest.raises(NotImplementedError, match="WP5 Phase 5"):
-        call()
 
 
 @pytest.mark.parametrize(
