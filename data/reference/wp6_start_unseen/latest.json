@@ -1,0 +1,88 @@
+{
+  "study": "wp6_start_unseen",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\unseen",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\unseen\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\unseen\\wp6_start_unseen_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\unseen\\wp6_start_unseen.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\unseen\\wp6_start_unseen.png",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\start_fix\\unseen\\summary.md"
+  ],
+  "metrics": {
+    "isis1, unseen records / off": {
+      "runs": 200,
+      "high_108": 27,
+      "high_12": 21,
+      "low_09": 1,
+      "sci05_pass": 118,
+      "sci07_pass": 146,
+      "sci05_median": 0.08004461385668964,
+      "sci07_median_m": 8859.22480053476,
+      "better": 0,
+      "worse": 0,
+      "fail_to_pass": 0,
+      "pass_to_fail": 0,
+      "uh_taken": 0,
+      "uh_closer": 0,
+      "uh_farther": 0
+    },
+    "isis1, unseen records / start_fix": {
+      "runs": 200,
+      "high_108": 7,
+      "high_12": 4,
+      "low_09": 3,
+      "sci05_pass": 133,
+      "sci07_pass": 160,
+      "sci05_median": 0.06619471174015815,
+      "sci07_median_m": 7860.129759596107,
+      "better": 28,
+      "worse": 2,
+      "fail_to_pass": 15,
+      "pass_to_fail": 0,
+      "uh_taken": 37,
+      "uh_closer": 23,
+      "uh_farther": 11
+    },
+    "isis1, unseen records / jitter": {
+      "runs": 200,
+      "high_108": 23,
+      "high_12": 20,
+      "low_09": 0,
+      "sci05_pass": 119,
+      "sci07_pass": 147,
+      "sci05_median": 0.07986750342598817,
+      "sci07_median_m": 8895.945070738633,
+      "better": 12,
+      "worse": 13,
+      "fail_to_pass": 4,
+      "pass_to_fail": 3,
+      "uh_taken": 0,
+      "uh_closer": 0,
+      "uh_farther": 0
+    },
+    "isis1, unseen records / both": {
+      "runs": 200,
+      "high_108": 4,
+      "high_12": 3,
+      "low_09": 3,
+      "sci05_pass": 128,
+      "sci07_pass": 159,
+      "sci05_median": 0.06988370163408278,
+      "sci07_median_m": 7970.905182211751,
+      "better": 31,
+      "worse": 13,
+      "fail_to_pass": 12,
+      "pass_to_fail": 2,
+      "uh_taken": 30,
+      "uh_closer": 18,
+      "uh_farther": 10
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

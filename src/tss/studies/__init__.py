@@ -884,6 +884,8 @@ from tss.studies import (  # noqa: E402,F401
     wp6_peak,
     wp6_scaled_f2,
     wp6_sigma_calibration,
+    wp6_start_fix,
+    wp6_start_unseen,
     wp6_uncertainty,
     wp9_bench,
 )

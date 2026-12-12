@@ -63,7 +63,12 @@ values are representative, not measured; they are stated here and in
   100 km, and extending 5 per cent above each mode's penetration frequency;
 * resonances: -70 dB (the EchoSet's path-gain units, per 3 km of range) at the
   start, decaying in power with time constant 0.5 ms (f_N), 1 ms (f_UH) and
-  3 ms (n f_H, n = 1 to 3), to 30 dB down or 1000 km;
+  3 ms (n f_H, n = 1 to 3), to 30 dB down or 1000 km.  The rows are 3 km apart
+  and in phase, so they add only where the swept frequency is a multiple of
+  c / (2 x 3 km) = 49.97 kHz: below about 1.2 MHz, where a sweep step is
+  narrower than that, a resonance is seen only if its step holds a multiple (a
+  fault found 2026-12-11).  ``row_jitter`` (0 to 1, in row spacings; 0, off, by
+  default) moves each row at random within its cell, which removes the comb;
 * interference: three carriers in each ITU HF broadcast band, on a 5 kHz
   raster, at -70 dBm (isotropic antenna) with a 6 dB log-normal spread, only
   above foF2.
@@ -286,8 +291,10 @@ class ClutterGenerator:
             parts.append(p)
 
         if s["plasma_resonances"].get("enabled", True):
-            p, res = self._resonances(state, h_sat, f_n, grid)
+            p, res = self._resonances(state, h_sat, f_n, grid, rng)
             report["resonances"] = res
+            if float(s["plasma_resonances"].get("row_jitter", 0.0)) > 0.0:
+                report["resonance_row_jitter"] = float(s["plasma_resonances"]["row_jitter"])
             report["resonance_rows"] = int(p["freq"].size)
             parts.append(p)
 
@@ -378,11 +385,17 @@ class ClutterGenerator:
                              dopp[i], np.nan, "clutter:spread_f")
         return _arr(out)
 
-    def _resonances(self, state: IonosphereState, h_sat: float, f_n: float, grid: np.ndarray
-                    ) -> tuple[dict[str, np.ndarray], list[dict[str, Any]]]:
+    def _resonances(self, state: IonosphereState, h_sat: float, f_n: float, grid: np.ndarray,
+                    rng: np.random.Generator) -> tuple[dict[str, np.ndarray], list[dict[str, Any]]]:
         from tss.l1_propagation import magnetoionic
 
         r = self.settings["plasma_resonances"]
+        # Not in DEFAULTS, so that a run without it records the settings it always did.
+        jitter = float(r.get("row_jitter", 0.0))
+        if not 0.0 <= jitter <= 1.0:
+            raise ValueError(f"plasma_resonances.row_jitter must be from 0 to 1, got {jitter}")
+        # Its own stream, jumped far from the caller's, so that switching it on changes nothing else drawn.
+        jrng = np.random.Generator(rng.bit_generator.jumped()) if jitter > 0.0 else None
         try:
             f_h, _theta = magnetoionic.field_at(state, h_sat)
             f_h = float(np.asarray(f_h).ravel()[0])
@@ -409,7 +422,8 @@ class ClutterGenerator:
             if j is None or n_rows < 1:
                 continue
             for q in range(1, n_rows + 1):
-                tau = 2.0 * q * dr / C_LIGHT
+                at = q if jrng is None else q + jitter * (jrng.random() - 0.5)
+                tau = 2.0 * at * dr / C_LIGHT
                 amp = float(spec["level_db"]) - _DB_PER_NEPER_POWER * tau / tau_d
                 _add(out, grid[j], "-", tau, amp, 0.0, np.nan, np.nan, f"clutter:resonance:{name}")
         return _arr(out), record

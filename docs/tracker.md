@@ -442,3 +442,168 @@ The gain is likely optimistic: the design and the two parameters were chosen on
 these ISIS-1 runs (cost 20 and 100, a largest fall of 80 km and a 6 dB
 extension threshold were tried on the first form and gave the same picture).
 The full ISIS-1 sample has not been run (about 4.2 hours).
+
+## The start frequency that comes out too high (WP6 follow-on, 2026-12-11)
+
+Two switches, both **off by default**: the tracker preset `start_fix` and the clutter model's
+`clutter.plasma_resonances.row_jitter`.  No reference, table or cited number has changed.  With both off the output is bit
+for bit what it was (28 runs compared with 0eea368: 14 ISIS-1 records including 863 and 3873, clutter on and off, and 6
+Chapman runs, arrays, tracker info, levels and run rows).
+
+### What goes wrong
+
+The earlier reading (above) was that 8 of the 23 late runs start at 1.16 to 8.4 times the true f_N, and that
+`check_start` does not catch it because it only refuses starts that are too low.  Both hold; the cause is two-fold.
+
+* **A fault in the simulator, not in the tracker.**  `clutter.py` writes each plasma resonance as rows 3 km apart in the
+  same phase.  The stepped-sweep receiver adds them coherently only where the frequency swept in a step passes a multiple
+  of c/(2 x 3 km) = 49.97 kHz.  Below about 1.2 MHz a step is narrower than 50 kHz, so a resonance whose step holds no
+  multiple is not seen (a comb filter), while the f_UH and gyro-harmonic resonances in other steps show.  The tracker
+  then takes the f_UH line for f_N and the start reads sqrt(f_N^2 + f_H^2).  Runs 606, 863, 4837, 5035 and 5705 are of
+  this kind (starts 1.16, 1.24, 1.57, 2.93, 2.32).  Isolating the f_N rows in a scratch run showed no power in the
+  step; jittering the row delays (the switch below) restored the line in 606, 863 and 4837 (start 1.00 to 1.02, method
+  `resonance_pair`).
+* **No resonance to find.**  7709 and 7738 have f_N (204 and 140 kHz) below the sweep start (330 kHz), which is real and
+  not fixable from the trace.  3873 has f_N close to f_H, and 177, 391, 981 and 6973 (starts 1.10 to 1.14) have f_N hidden
+  in the 2 f_H gyro column.
+
+Counts (exploratory, from scratch scripts, not citable; the pinned runs below are): in the development sample of
+`wp6_baseline` without the start check, ISIS-1 clutter on, 7 of 400 start more than 1.2 times high (5 `resonance`, 2
+`trace_floor`); with clutter off 12 of 400, all `trace_floor`, a weak-trace problem that neither switch touches.  The 8 of
+the late runs are not typical of the sample: in the pinned `trk_both_campaign` 6 of 400 clutter-on runs start above
+1.2 times (12 above 1.08).
+
+### Decision (Andrew, 2026-12-11)
+
+* A separate preset, `start_fix`, off by default, usable alone or with `low_start`
+  (`TrackerSettings(preset="low_start", uh_start=True)`).
+* **No IRI or model prior.**  The fix uses only the trace and the resonance pattern.  His reason: an instrument on
+  orbit would be unlikely to have a model loaded locally.
+* Scored on runs different from the design runs.
+* Added on the go (his card answer): the simulator's resonance fault as a separate off-by-default switch, so each effect
+  is measured alone and together.
+
+### The preset `start_fix` (`uh_start`)
+
+The lowest non-gyro resonance line c is read as the upper hybrid, f_N = sqrt(c^2 - f_H^2), method `resonance_uh`
+(`check_start` does not refuse it for being low), unless the pattern leaves it open that c is f_N itself:
+
+* c less its half step is at or below f_H (it cannot be f_UH);
+* the reading is above the trace floor plus a half step (no echo returns below f_N);
+* a line is within two steps of 2, 3 or 4 f_H (a harmonic the mask missed; the width the trace floor already uses);
+* where f_UH would be if c were f_N, a non-gyro line or a gyro column lies within two steps (a visible pair, or one the
+  column quantisation cannot separate).
+
+A start already found as a `resonance_pair` is left alone.  Only the instrument's own measurements are used.  The rule
+and its two refinements were made on the development runs and the first unseen draw (below); each refinement was a test
+written first and shown failing.
+
+### The switch `row_jitter`
+
+`clutter.plasma_resonances.row_jitter` (0 to 1, in row spacings; 1.0 used) moves each resonance row by a uniform draw, so
+the rows no longer add coherently on the 50 kHz comb.  It is deliberately not in `DEFAULTS` (the settings record and
+`describe()` are unchanged).  It uses its own random stream, so the carriers and the other clutter are not disturbed.
+Where it is on it changes the simulated clutter of every run, so it is a change of the simulator and not only of the
+fault: every clutter-on number would need re-running if it were adopted.
+
+### What each moves (`wp6_start_fix`, `wp6_start_unseen`; strict, d4f2393)
+
+ISIS-1 clutter on, `wp6_campaign` with each switch, against the pinned `trk_both_campaign` (the development part is the
+late runs, their controls and every run with an off start above 1.1 times truth: 50 runs; the held-out part is the other
+350).  SCI-05 limit 0.15, SCI-07 limit 20 km.
+
+| Group | Switch | Runs | Start above 1.2x | SCI-05 pass | SCI-07 pass | SCI-07 median, km | SCI-05 better / worse | Fail to pass / pass to fail |
+|---|---|---|---|---|---|---|---|---|
+| All ISIS-1 | off | 400 | 6 | 346 | 360 | 4.44 | | |
+| All ISIS-1 | start_fix | 400 | 3 | 345 | 364 | 4.21 | 11 / 2 | 0 / 1 |
+| All ISIS-1 | jitter | 400 | 6 | 343 | 359 | 4.40 | 10 / 12 | 1 / 4 |
+| All ISIS-1 | both | 400 | 2 | 343 | 363 | 4.23 | 19 / 12 | 2 / 5 |
+| Development | off | 50 | 6 | 21 | 23 | 26.0 | | |
+| Development | start_fix | 50 | 3 | 21 | 28 | 10.3 | 9 / 0 | 0 / 0 |
+| Held out | off | 350 | 0 | 325 | 337 | 4.14 | | |
+| Held out | start_fix | 350 | 0 | 324 | 336 | 4.01 | 2 / 2 | 0 / 1 |
+| Held out | jitter | 350 | 0 | 323 | 337 | 4.20 | 6 / 8 | 1 / 3 |
+| Held out | both | 350 | 0 | 321 | 336 | 4.04 | 8 / 10 | 1 / 5 |
+| Unseen, 200 records | off | 200 | 21 | 118 | 146 | 8.86 | | |
+| Unseen | start_fix | 200 | 4 | 133 | 160 | 7.86 | 28 / 2 | 15 / 0 |
+| Unseen | jitter | 200 | 20 | 119 | 147 | 8.90 | 12 / 13 | 4 / 3 |
+| Unseen | both | 200 | 3 | 128 | 159 | 7.97 | 31 / 13 | 12 / 2 |
+| Chapman (30) | all four | 30 | 0 | 30 | 30 | 1.37 | 0 / 0 | 0 / 0 |
+
+* **The held-out part of the 860-run sample cannot show a gain**: every run with a start above 1.1 times was used in the
+  design, so none is left.  It shows only that `start_fix` does little harm (one SCI-05 pass lost in 350).  The gain is
+  therefore measured on **200 unseen records** with an archive f_N under 1.2 MHz (`wp6_start_unseen`, seed 20261212, 1177
+  such records outside the sample, a second draw that leaves out the first one).  The first draw (seed 20261211) was used
+  to find the two last refinements (3452 read at 0.24 times from a harmonic; 6311 and 6480 where the line and its
+  partner were not separable); it is kept as `wp6_start_unseen_first` in the scratch results and not pinned.
+* On the unseen records `start_fix` takes the starts above 1.2 times from 21 to 4 and SCI-05 passes from 118 to 133
+  (15 gained, none lost), SCI-07 from 146 to 160.  Three starts go below 0.9 times (one before).  Three runs start
+  further from the truth (1111: 0.98 to 1.10 times; 1669: 1.06 to 0.84; 4163: 0.98 to 1.06); only 4163 scores worse,
+  and only by 0.02 (SCI-05 0.444 to 0.464, a fail either way).
+* `jitter` alone does little to the scores (SCI-05 12 better, 13 worse on the unseen records): it fixes the comb-missed
+  runs only where the line was the whole problem (606, 863, 4837, none of 5035 and 5705, whose line is only partly
+  restored), and it is a different draw of the clutter everywhere else.  `both` is not better than `start_fix` alone on
+  the unseen or the held-out runs.
+* The gain on the 50 development runs is optimistic (the rule was designed on them); the clutter-off start errors (12 of
+  400) are a weak-trace problem and are unchanged by both switches (clutter-off rows identical to the pinned ones in all
+  430 runs of each variant).
+
+![Start used over true f_N and SCI-05 with each switch (unseen records)](figures/wp6_start_unseen.png)
+
+*Left: start over true f_N on the 200 unseen records; the two records below the sweep (about 100 and 150 kHz) stay 6 to
+8 times high.  Right: SCI-05 with each switch against SCI-05 off.*
+
+![The same on the 400 ISIS-1 and 30 Chapman runs](figures/wp6_start_fix.png)
+
+### What `row_jitter` moves downstream (the whole chain re-run with the switch on, strict at 667c44a)
+
+`data/reference/wp6_resonance_jitter_*`, against the pinned `trk_both_*`, `wp6_peak_*` and `wp6_first_lamina`.  These are
+the clutter-on cells; clutter-off cells do not use the resonance rows and are identical.
+
+| Reference (table) | Quantity | Pinned | With `row_jitter` |
+|---|---|---|---|
+| `trk_both_campaign` | SCI-05 median, ISIS-1 clutter on | 0.0302 | 0.0298 |
+| | SCI-07 median, ISIS-1 clutter on, km | 5.60 | 5.60 |
+| | SCI-05, SCI-07 medians, Chapman clutter on | 0.0108, 1.37 km | 0.0108, 1.37 km |
+| `trk_both_sigma_calibration` (`tab:wp6calib`) | robust sigma over the tracker's, overall | 2.5 | 2.6 |
+| | median calibrated sigma, m | 1110 | 1117 |
+| | scale of the clean class, calibrated sigma | 1.2, 508 m | 1.2, 512 m |
+| | scale, ISIS-1 clutter on / Chapman clutter on | 6.4 / 2.6 | 6.6 / 2.2 |
+| `trk_both_coverage` (`tab:wp6cover`) | within 1 sigma, `quad_half_step`: ISIS-1 on / Chapman on / all | 0.44 / 0.63 / 0.53 | 0.44 / 0.61 / 0.52 |
+| `trk_both_mc` (`tab:wp6mc`) | clean scale of the range sigma | 1.15 (502 m) | 1.16 (507 m) |
+| route two | sigma_z of a level, median of profiles, true start | 75 m | 76 m |
+| | sigma_w at 1 min, true start, m/s | 1.77 | 1.79 |
+| | other starting-value rows (0.5 %, uniform, half step) | 140 / 192 / 239 m | 140 / 192 / 239 m |
+| `wp6_peak_chapman` | hmF2 error, median over the 30 runs, km | 4.8 | 5.9 |
+| | NmF2 error, median, % | 1.0 | 1.7 |
+| `wp6_peak_isis1` | hmF2 / NmF2 error, ISIS-1 clutter on, median | 57.3 km / 18.6 % | 54.8 km / 18.1 % |
+| `wp6_first_lamina` | f1/f0 over ISIS-1 clutter on; share at or above 2.0 | 1.06; 0.01 | 1.06; 0.02 |
+
+The Chapman peak cell moves because one of the six profiles (`smoke`, hmF2 1.3 to 4.4 km) is a different clutter draw;
+both meet the exit criterion (20 km, 15 %).  `start_fix` was run through the campaign only (it touches none of the 30
+Chapman runs); the sigma calibration, coverage, Monte Carlo and peak runs were not repeated with it.  The first-lamina
+rows are an exploratory run of `wp6_first_lamina` with `reference_root` pointed at the new folders (not pinned).
+
+### What is not fixed
+
+* Records with f_N below the sweep start (330 kHz): the start stays 6 to 8 times high (7738 at 8.35, two unseen records).
+* A weak trace giving the clutter-off start errors (12 of 400 ISIS-1 runs).
+* A resonance not seen at all (hot fraction under 0.8 after jitter): 5035 and 5705 only partly.
+* Where f_UH is the only line and its partner is not separable, the rule declines, so a few starts stay high.
+
+### Choices made on Andrew's behalf
+
+A separate preset (not a change to `current`); the development set is the late and control runs plus every off start
+above 1.1 times; the unseen draw is 200 records with f_N under 1.2 MHz outside the sample (seed 20261212; the first draw
+used to refine the rule); `row_jitter` = 1.0 row spacing; the two refinements above; scoring on SCI-05 at 0.15 and
+SCI-07 at 20 km; the pinned folders named `wp6_start_fix*`, `wp6_start_unseen` and `wp6_resonance_jitter_*`.
+
+### For Andrew
+
+Whether to turn `start_fix` on by default (it would move `tab:m2`'s ISIS-1 rows, `tab:wp6calib`, `tab:wp6cover`,
+`tab:wp6mc` for ISIS-1, and the ISIS-1 peak and first-lamina references; the Chapman rows would not move); whether
+`row_jitter` is adopted as the clutter model (it changes every clutter-on realisation; the measured movement above is
+small and in both directions); and whether the full ISIS-1 sample (about 4.2 hours) is to be run for either.
+
+A possible follow-up, not verified: `clutter._append` does not extend `EchoSet.phase_delay_s`, so with facet echoes and
+clutter the receiver may silently drop the phase-path correction.
