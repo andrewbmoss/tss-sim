@@ -144,8 +144,24 @@ The rigid shift, 25 m/s, with the true starting value unless said (m/s where not
 * The table's section holds that the starting frequency is the larger term.  In the chain the scatter is the same
   with the true and the tracker's start; the start moves the median (-8 m/s at 2 min), not the scatter.
 
-### Not explained
+### The night profile's bias: the tracker reads one sounding short
 
 The mid-latitude night profile has a median error of 28 m/s at 2 min with the true start (20 with the tracker's)
-and 15 m/s at 4.4 min; at 1 and 8.7 min it is 3 m/s or less.  Its trace has only six soundings.  The height
-difference grows to 5.7 km in the middle of the profile, and the noise-free pair shows nothing of the kind.
+and 15 m/s at 4.4 min; at 1 and 8.7 min it is 3 m/s or less.  The noise-free pair shows nothing of the kind.
+Found afterwards from the pinned passes and one re-simulated pass (exploratory, nothing cited from it):
+
+* **One sounding.**  In the second pass the 2.625 MHz echo is read 10 to 60 km short in 29 of 30 seeds at 2 min and 28
+  of 30 at 4.4 min, against 1 at 1 min and none at 8.7 min or in the first pass.  Those passes retrieve heights about
+  4 km higher than the others.
+* **Cause: the tracker's rise limit.**  From one point of its path to the next, `viterbi_path`
+  (`l3_signal/tracker.py`) lets the range rise by at most `max(up_max_m, up_frac * r)`, here about 78 km.  A column
+  without an echo gives no further allowance, and the 2.5 MHz column has none (its strongest return is at 102 km).
+  From 2.38 to 2.625 MHz the echo rises 82 km in the first pass and 86 km at 2 min.  The path therefore stops near
+  208 km, and the reading is taken from noise beside it (6.5 dB), while the echo at 224 km is 31 dB above the floor.
+  At 1 min the path is close enough for the reading window to reach the echo; at 8.7 min the 2.38 MHz sounding is
+  not traced and nothing holds the path down.
+* **Check.**  The same pass with `up_frac` 0.45 in place of 0.35, set in memory, reads 226.5 km and moves no other
+  point by more than 1 km.  **No code is changed**, so the figures above include the fault.
+* **Reach, not yet explained.**  Passes with a low sounding more than 15 km short of the noise-free reading are 365
+  of 690 for this profile and 229 of 690 for the equatorial evening.  Whether the evening has the same cause has not
+  been checked.

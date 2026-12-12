@@ -1594,4 +1594,5 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   tail reported; tilt per pass **not** within 20 % of 0.08 degrees (5 of 20 combinations).
 * The chain's scatter at 2 min is 8.8 m/s against 2.3 m/s in TV `tab:wp6routetwo`, and it does not depend on the
   starting value.  **The TV (`sec:wp6routetwo` and the route-two passage of `tv_c3.tex`) is not yet updated.**
-* Open: the night profile's 20 to 28 m/s median error at 2 and 4.4 min (`docs/route-two.md`, "Not explained").
+* The night profile's bias at 2 and 4.4 min is the tracker's rise limit (`up_frac` 0.35) leaving the 2.625 MHz echo
+  out of reach past the empty 2.5 MHz column (`docs/route-two.md`).  L3 is not changed; the pinned figures include it.
