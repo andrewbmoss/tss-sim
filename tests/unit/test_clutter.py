@@ -400,3 +400,19 @@ def test_pipeline_records_the_clutter_it_applied():
     assert row["clutter"] == "on" and row["clutter_rows"] > 0
     assert res.flags["clutter"]["ground_echo_rows"] > 0
     assert res.signal.flags["clutter_rows_used"] == row["clutter_rows"]
+
+
+def test_appended_clutter_rows_keep_the_phase_path_of_the_echoes():
+    """``phase_delay_s`` is per row like ``group_delay_s``; a clutter row has no phase path of its own, so it gets its group delay."""
+    state, platform, f, e0 = _scene()
+    pd = np.asarray(e0.group_delay_s, dtype=float) + 1.0e-9
+    e = replace(e0, phase_delay_s=pd)
+    g = cl.ClutterGenerator(copy.deepcopy(cl.DEFAULTS))
+    out = g.augment(e, state, platform, f, np.random.default_rng(3))
+    n = np.size(e.freq_hz)
+    assert np.size(out.freq_hz) > n
+    assert out.phase_delay_s is not None and np.shape(out.phase_delay_s) == np.shape(out.freq_hz)
+    assert np.array_equal(out.phase_delay_s[:n], pd, equal_nan=True)
+    assert np.array_equal(out.phase_delay_s[n:], np.asarray(out.group_delay_s, dtype=float)[n:])
+    assert cl.ClutterGenerator(copy.deepcopy(cl.DEFAULTS)).augment(e0, state, platform, f, np.random.default_rng(3)).phase_delay_s is None
+

@@ -531,6 +531,9 @@ def _append(e: EchoSet, parts: list[dict[str, np.ndarray]], carriers: dict[str, 
                  else np.concatenate([_col(e.aoa_deg, n), np.full(add, np.nan)])),
         reflection_alt_m=(None if alt is None else np.concatenate([alt, new["alt"].astype(float)])),
         flags=np.concatenate([_flags(e), new["flag"].astype(object)]),
+        # A clutter row has no phase path of its own; its group delay stands in, as it does for any echo without one.
+        phase_delay_s=(None if e.phase_delay_s is None
+                       else np.concatenate([np.asarray(e.phase_delay_s, dtype=float), new["delay"].astype(float)])),
         interference=carriers,
         source=src,
     )
