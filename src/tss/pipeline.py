@@ -145,9 +145,13 @@ class Pipeline:
         # WP6 Phase 5: the depletion screen after L4 (``tss.l4_retrieval.depletion.screen_depletion``),
         # off unless the ``depletion`` block says ``enabled``; the other keys are its keyword
         # arguments.  Where it detects a crossing it withholds the levels under it, so no peak is
-        # estimated from them.
+        # estimated from them.  ``reader: second`` judges the second reading of
+        # ``tss.l3_signal.second_reading`` with that reading's own thresholds, instead of the trace.
         dep = dict(depletion or {})
         self.depletion_enabled = bool(dep.pop("enabled", False))
+        self.depletion_reader = str(dep.pop("reader", "trace"))
+        if self.depletion_reader not in ("trace", "second"):
+            raise ValueError(f"depletion reader must be 'trace' or 'second', not {self.depletion_reader!r}")
         self.depletion = dep
 
     def _clutter_rng(self, configuration: str) -> np.random.Generator:
@@ -261,7 +265,15 @@ class Pipeline:
         if self.depletion_enabled:
             from tss.l4_retrieval.depletion import screen_depletion
 
-            retrieved = screen_depletion(retrieved, ionogram, **self.depletion)
+            settings = dict(self.depletion)
+            if self.depletion_reader == "second" and not (retrieved.flags or {}).get("no_trace"):
+                from tss.l3_signal import second_reading
+
+                settings = {**second_reading.load_model()["signatures"], **settings}
+                settings["reading"] = second_reading.second_reading(
+                    self.tiers["l3"], signal, platform, ionogram,
+                    f0_hz=(retrieved.flags or {}).get("start_plasma_hz"))
+            retrieved = screen_depletion(retrieved, ionogram, **settings)
         crossed = bool(((retrieved.flags or {}).get("depletion") or {}).get("detected"))
         if self.peak_enabled and not crossed:
             from tss.l4_retrieval.peak import attach_peak
@@ -457,4 +469,6 @@ class Pipeline:
             out["peak"] = {"enabled": True, **self.peak}
         if self.depletion_enabled:     # likewise
             out["depletion"] = {"enabled": True, **self.depletion}
+            if self.depletion_reader != "trace":
+                out["depletion"]["reader"] = self.depletion_reader
         return out

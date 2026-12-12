@@ -13,6 +13,7 @@ withholds what lies under it.  Inversion across the crossing, and the oblique ec
 | Levels from the first affected sounding down withheld, `flags["depletion"]` | `screen_depletion` |
 | Switch: campaign block `depletion: {enabled: true}`, **off by default** | `pipeline.py` |
 | Synthetic set and scoring | study `wp6_depletion` |
+| A second reading of the soundings, for the screen only: `reader: second`, **not yet scored on unseen cases** | `l3_signal/second_reading.py`, `config/depletion/reader.json` |
 
 A first echo more than 0.35 MHz above the plasma frequency at the spacecraft is late.  Four traced points over which
 the virtual range grows by less than 10 km per MHz are flat.  Where a crossing is detected no peak is estimated.
@@ -94,3 +95,48 @@ Reaching the target needs a trace reader that recovers the missed soundings with
 development of its own, not tuning.  It could be added as a second reading for the screen alone, which would leave the
 inversion's trace and the pinned results as they are.
 
+## A second reading for the screen (development numbers only)
+
+Andrew chose to improve the reading, for the detector alone.  `tss.l3_signal.second_reading` reads the soundings again;
+the tracker, the inversion and every pinned result are as they were.  Switch it on with
+`depletion: {enabled: true, reader: second}`; the default stays the trace, and the screen itself stays off.
+
+1. Each sounding's **candidates** are the peaks of its range spectrum at least 10 dB over the column's median.
+2. A **small network** (23 local clues, 12 hidden units) scores each as the O echo, against "none".  The clues are
+   strength, the detector's decision, place among the other strong returns, and distance from the tracker's two traces
+   and their interpolation.  The X echo lies nearer than the O echo and is often the stronger.
+3. A **path** takes one candidate or none per sounding, preferring continuity, with no limit on the size of a step.
+4. The signatures are the same, with a flat stretch at 25 km per MHz instead of 10.
+
+The network is trained on seeds 103 and 104 (`scripts/fit_depletion_reader.py`); the path and thresholds were chosen
+there by training on one seed and reading the other, and the flat threshold alone was then moved from 20 to 25 km per
+MHz on the development seeds.
+
+![One night case: the tracker reads nothing near the plasma frequency, the second reading does](figures/wp6_depletion_reading.png)
+
+| Development cases | Second reading | Tracker's trace, same cases |
+|---|---|---|
+| Seed 101, the original development set | **86 %** (76 of 88), false alarm 2.2 % | 60 % (53 of 88), 4.4 % |
+| Seed 102 | **90 %** (81 of 90), false alarm 2.2 % | 78 % (70 of 90), 7.8 % |
+| Day, both seeds | 100 % (88 of 88), 1.1 % | 89 %, 10.0 % |
+| Evening | 97 % (29 of 30), 6.7 % (2 of 30) | 73 %, 3.3 % |
+| Night | **67 %** (40 of 60), 1.7 % | 38 %, 1.7 % |
+
+Median height error of the levels kept of the caught crossings: 1.1 km (on the trace screen, same cases, 4.6 km).
+4 % of those crossings' levels are kept.
+
+**What these numbers do not show.**
+
+* **They are not the result.**  The clues, the network's size and the flat threshold were chosen while looking at seeds
+  101 and 102.  The result is a fresh unseen set, run once, which waits on Andrew's yes.
+* **About 6 points of detection rest on a wrong reading.**  Counting only values within 20 km of the true O range,
+  detection is 80 % (101) and 84 % (102).  The rest are crossings flagged by a stretch that is not the O echo.
+* **It has learned this simulator.**  Training and scoring cases are the same family: Chapman layers with Gaussian
+  bite-outs, analytic echoes.  A fresh seed tests new draws of that family, not another ionosphere, a ray-traced echo
+  or a recorded ionogram.
+* **It is empirical.**  A fitted network is not a physical rule, and the dissertation would have to say so.
+* **Night stays weak**: two crossings in three.
+
+**A fault in the simulator, met on the way.**  A sounding frequency that lands on a layer's peak gets an echo delay
+without bound (18,653 s in one training case), and the instrument model sizes its record by it.  The study drops echoes
+delayed more than 3,000 s; no pinned case has one.  The instrument model itself is unchanged.
