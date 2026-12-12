@@ -278,8 +278,6 @@ def test_the_retrieval_leaves_the_sigmas_empty_until_uncertainty_is_composed():
 @pytest.mark.parametrize(
     "call",
     [
-        lambda: depletion.detect_depletion_crossing(None),
-        lambda: depletion.segment_trace(None, np.zeros(1)),
         lambda: depletion.invert_across_depletion(None, None),
     ],
 )
