@@ -961,7 +961,7 @@ _declare(
 )
 
 
-_WP6_PEAK_RUNS = "data/reference/wp6_peak_chapman/wp6_peak_runs.csv"
+_WP6_PEAK_RUNS = "data/reference/wp6_default_peak_chapman/wp6_peak_runs.csv"
 
 
 @register_figure(
@@ -972,7 +972,7 @@ _WP6_PEAK_RUNS = "data/reference/wp6_peak_chapman/wp6_peak_runs.csv"
     ),
     inputs=(_WP6_PEAK_RUNS,),
     status="implemented",
-    produced_by="tss study wp6_peak (reference wp6_peak_chapman)",
+    produced_by="tss study wp6_peak (reference wp6_default_peak_chapman)",
 )
 def _fig_wp6_peak_errors(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """hmF2 and NmF2 error against the gap, per Chapman profile, with the delivered sigma.
