@@ -573,7 +573,8 @@ def ionogram_metrics(
         "snr_db_median": None,
         "n_detected": None,
         "mode_discrimination": None,
-        "doppler_resolved": bool(ionogram.doppler_mps is not None),
+        # a speed taken from the ephemeris (L3 ``ionogram_doppler``) is not a resolved one
+        "doppler_resolved": ionogram.doppler_mps is not None and "doppler_processing" not in flags,
         "residual_range_bias_cells": None,
         "drift_resolution_mps": _as_float(flags.get("drift_resolution_mps")),
         "los_velocity_accuracy_mps": _as_float(flags.get("los_velocity_accuracy_mps")),

@@ -286,7 +286,9 @@ class Ionogram:
 
     ``virtual_range_m`` has shape ``(n_freq, n_modes)`` with NaN where no trace
     was detected.  ``snr_db`` is parallel to it.  ``doppler_mps`` is populated
-    only when the L3 implementation resolved it, which is the point of C3.
+    when the L3 implementation resolved it, which is the point of C3, or, in
+    ionogram mode with ``ionogram_doppler`` on, predicted it from the ephemeris;
+    ``flags["doppler_processing"]`` marks the second case (INS-09).
     """
 
     freq_hz: np.ndarray

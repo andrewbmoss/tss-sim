@@ -171,3 +171,10 @@ def test_each_sample_is_counted_in_its_own_cell():
 
 def test_without_per_sample_cells_the_reported_resolution_is_used():
     assert ionogram_metrics(_ion([1500.0, np.nan]))["residual_range_bias_cells"] == pytest.approx(0.3)
+
+
+def test_a_predicted_doppler_is_not_counted_as_a_resolved_one():
+    """The field is filled from the ephemeris, so L5 must not read it as a measurement."""
+    ion = _l3(ionogram_doppler="estimate").form_ionogram(_record(400.0), _platform(400.0))
+    assert ion.doppler_mps is not None
+    assert ionogram_metrics(ion)["doppler_resolved"] is False
