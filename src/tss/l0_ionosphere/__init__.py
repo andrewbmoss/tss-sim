@@ -85,10 +85,12 @@ from tss.l0_ionosphere.perturbations import (  # noqa: F401
     bubble_depletion_factor,
     perturb_state,
 )
+from tss.l0_ionosphere.translated import TranslatedTruth  # noqa: F401
 
 __all__ = [
     # tiers
     "ChapmanIonosphere",
+    "TranslatedTruth",
     "AnalyticBackend",
     "PyIRIBackend",
     "IRIWrapperBackend",
