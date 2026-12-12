@@ -1,6 +1,6 @@
 # Route two at signal level: design note (WP5 P6.0)
 
-Written 12 December 2026, before any P6 run.  Nothing here has been simulated.  It follows
+Written 12 December 2026, before any P6 run; the section "As built" was added with the P6a code.  It follows
 `Plans/WP5_finish_plan.md` section 4 and reads the I1 to I8 contract of `Plans/WP5P6_WP6_interface.md`
 (Dissertation) against the code on master at a05ac4d.
 
@@ -51,6 +51,27 @@ parameter-level estimator (`l3_signal/novel/second_look_estimator.py`), not from
 * The tilt from each pass is within 20 % of the parameter-level 0.08 degrees per pass, or the difference is explained.
 * The pairing offset is reported as an error term.
 
+## As built (P6a, study `wp5_route_two`)
+
+The one-seed trial showed three faults in the first version, fixed before the full run.
+
+* **Matched frequencies.**  25 plasma frequencies from a tenth to nine tenths of the way between the one at the
+  spacecraft and foF2.  A fixed factor of the value at the spacecraft left no span in the equatorial evening, where
+  the spacecraft is 80 km above a peak of 180 km scale height.
+* **Change of virtual range.**  Under a spacecraft inside the plasma a rise `d` shortens `P'` by `d / mu_sat`, with
+  `mu_sat` from 0.6 to 1 at the sounding frequencies that echo.  Each column is multiplied by `mu_sat` (field-free,
+  true plasma frequency) before the estimator.  Without this the tilt was biased by 0.1 to 0.4 degrees.
+* **Noise-free pair.**  Inverted from the true starting value only.  The tracker takes its detection floor from the
+  noise, so without noise its starting value is not defined; the median over the seeds stands in for it.
+
+Also as built:
+
+* Every case drifts at 25 m/s; the ramp and the thick layer are added to that.
+* The ramp's echoes close at `v_h sin(tilt)` in both passes, with the L2 Doppler impairment on, so that its range
+  bias is in the ionograms and its cancellation is tested rather than assumed.
+* The ramp with 16 km offset and the shift and thick cases run at all four intervals; the ramps with 0 and 32 km
+  run at 2 min only.  That is 23 passes per profile and seed, 4,140 for 30 seeds, and 138 noise-free.
+
 ## The contract, read in the code
 
 All of it is filled only with the uncertainty switch on (`with_uncertainty`), and a `no_trace` profile is returned
@@ -80,6 +101,5 @@ No item of the contract needs a code change for P6a.
 
 ## Run size
 
-The plan counts 4,320 ionograms.  A Chapman chain run took about 12 s on Andrew's PC (`wp6_default_m2_chapman_on`),
-so this is about 14 CPU-hours, or under an hour on 18 workers.  This is an estimate.  A one-seed trial gives the
-figure, and the run waits for Andrew's yes.
+The one-seed trial (276 passes, 18 workers, 12 December) took 3.3 min, 12.4 s per pass.  The full set is 4,278
+passes, about 50 min on 18 workers.  The run waits for Andrew's yes.
