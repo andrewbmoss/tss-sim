@@ -15,7 +15,8 @@ are chosen before any run, never by how a run turns out.
 
 THE RUNS
 --------
-Each record once with clutter on, in four variants: ``off`` (the defaults), ``start_fix`` (the tracker preset),
+Each record once with clutter on, in four variants: ``off`` (``uh_start`` false, the tracker before 12 December 2026),
+``start_fix`` (``uh_start`` true, now the default),
 ``jitter`` (``clutter.plasma_resonances.row_jitter = 1``) and ``both``.  The noise seed is the campaign's for the
 record.  The measures are those of ``wp6_start_fix``.
 
@@ -72,11 +73,11 @@ def taken_records(fn_mhz: Sequence[float], *, sample: set[int], below_mhz: float
 def variant_config(config: dict[str, Any], variant: str) -> dict[str, Any]:
     """The config with the variant's switches on; ``config`` is not modified."""
     out = copy.deepcopy(config)
-    if variant in ("start_fix", "both"):
-        l3 = out["tiers"].get("l3") or "baseline"
-        l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
-        l3["tracker"] = {**dict(l3.get("tracker") or {}), "preset": "start_fix"}
-        out["tiers"]["l3"] = l3
+    l3 = out["tiers"].get("l3") or "baseline"
+    l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
+    # ``uh_start`` is on by default since 12 December 2026, so each variant says which it is.
+    l3["tracker"] = {**dict(l3.get("tracker") or {}), "uh_start": variant in ("start_fix", "both")}
+    out["tiers"]["l3"] = l3
     if variant in ("jitter", "both"):
         out["clutter"].setdefault("plasma_resonances", {})["row_jitter"] = 1.0
     return out

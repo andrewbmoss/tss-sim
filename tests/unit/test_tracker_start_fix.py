@@ -31,7 +31,7 @@ def _priors(lines_hz, f_h_hz, *, on: bool, trace_from_hz: float | None = None):
         for i in range(_col(trace_from_hz), FREQ.size):
             if not streak[i]:
                 img[i, 150] = 25.0
-    s = tr.TrackerSettings(preset="start_fix" if on else "current")
+    s = tr.TrackerSettings(uh_start=bool(on))
     return tr.onboard_priors(FREQ, img, streak, f_h_hz, s.grid_m, s)
 
 
@@ -101,15 +101,15 @@ def test_a_trace_below_the_reading_refuses_it():
 def test_the_start_check_keeps_the_reading_far_below_the_first_echo():
     pri = {"f_n_hz": 400e3, "f_n_method": "resonance_uh", "f_h_hz": 1000e3}
     range_o = np.where(FREQ >= 1500e3, 500e3, np.nan)
-    out = tr.check_start(pri, FREQ, range_o, tr.TrackerSettings(preset="start_fix"))
+    out = tr.check_start(pri, FREQ, range_o, tr.TrackerSettings())
     assert out["f0_check"] == "kept" and out["f_n_hz"] == 400e3
 
 
-def test_the_preset_is_off_by_default_and_combines_with_low_start():
+def test_the_switch_is_on_by_default_and_off_with_uh_start_false_or_legacy():
     s = tr.TrackerSettings()
-    assert s.uh_start is False and "uh_start" not in tr.settings_record(s)
-    on = tr.TrackerSettings(preset="start_fix")
-    assert on.uh_start is True and on.ledge_down_m == 0.0 and tr.settings_record(on)["uh_start"] is True
-    assert not {k for k in tr.settings_record(on) if k.startswith(("ledge_", "extend_"))}
-    both = tr.TrackerSettings(preset="low_start", uh_start=True)
-    assert both.uh_start is True and both.extend_low is True
+    assert s.uh_start is True and tr.settings_record(s)["uh_start"] is True
+    assert not {k for k in tr.settings_record(s) if k.startswith(("ledge_", "extend_"))}
+    for off in (tr.TrackerSettings(uh_start=False), tr.TrackerSettings(preset="legacy")):
+        assert off.uh_start is False and "uh_start" not in tr.settings_record(off)
+    assert tr.TrackerSettings(preset="start_fix").uh_start is True
+    assert tr.TrackerSettings(preset="low_start").uh_start is True and tr.TrackerSettings(preset="low_start").extend_low is True
