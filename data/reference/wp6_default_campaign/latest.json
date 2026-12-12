@@ -1,0 +1,59 @@
+{
+  "study": "wp6_campaign",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\wp6_campaign_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\wp6_campaign_samples.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\wp6_campaign_levels.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\wp6_campaign_exponential.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\wp6_campaign.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim\\results\\default_on\\campaign\\summary.md"
+  ],
+  "metrics": {
+    "n_runs": 860,
+    "n_failed": 0,
+    "wall_s": 863.092942000003,
+    "chapman_on": {
+      "n": 30,
+      "sci05_median": 0.010792948745401394,
+      "sci07_median_m": 1372.432827562633
+    },
+    "chapman_off": {
+      "n": 30,
+      "sci05_median": 0.015580994918373121,
+      "sci07_median_m": 1774.7767009183656
+    },
+    "isis1_on": {
+      "n": 400,
+      "sci05_median": 0.029785865171943458,
+      "sci07_median_m": 5475.132357757032
+    },
+    "isis1_off": {
+      "n": 400,
+      "sci05_median": 0.03323364425692468,
+      "sci07_median_m": 5533.694894391879
+    },
+    "against_m2": {
+      "chapman_on": {
+        "n": 30,
+        "max_abs_sci05_difference": 4.888685864613135e-07
+      },
+      "chapman_off": {
+        "n": 30,
+        "max_abs_sci05_difference": 4.754581303008376e-07
+      },
+      "isis1": {
+        "n": 800,
+        "max_abs_sci05_span_difference": 9.418896408515716
+      }
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

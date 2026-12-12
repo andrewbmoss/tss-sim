@@ -1,0 +1,2690 @@
+{
+  "options": {
+    "qualities": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "clutter": [
+      "on",
+      "off"
+    ],
+    "limit": null,
+    "workers": 18,
+    "configuration": "leo_500km_single",
+    "checkpoint": "C:/Users/Andrew/PhD/tss-sim/results/default_on/isis1_full_rows.jsonl",
+    "sample": null,
+    "sample_seed": 20261105,
+    "indices": null
+  },
+  "n_records": 7790,
+  "aggregate": {
+    "off": {
+      "overall": {
+        "n": 7790,
+        "n_failed": 0,
+        "sci05_median": 0.03457467925448507,
+        "sci05_p90": 0.3208826778446048,
+        "sci05_worst": 126.14906545688034,
+        "sci07_m_median": 5662.89068603354,
+        "sci07_m_p90": 25825.091058414695,
+        "sci07_m_worst": 635682.1271402815,
+        "sci05_span_median": 0.03159823078880944,
+        "sci05_span_p90": 0.2811392676771121,
+        "sci05_span_worst": 103.50408336598532,
+        "sci07_span_m_median": 4368.195926843271,
+        "sci07_span_m_p90": 18107.20153765063,
+        "sci07_span_m_worst": 662066.038149336,
+        "coverage_gap_m_median": 19549.126139480737,
+        "coverage_gap_m_p90": 75211.70514546127,
+        "coverage_gap_m_worst": 490849.5072187735,
+        "span_ne_err_median": 0.021370361403881766,
+        "span_ne_err_p90": 0.09458661017040047,
+        "span_ne_err_worst": 187.946244728625,
+        "span_reached_median": 1.0,
+        "span_reached_p90": 0.9276945077923504,
+        "span_reached_worst": 0.43063644420271374,
+        "ins10_db_median": 2.0479932064409923,
+        "ins10_db_p90": -1.2727341538960444,
+        "ins10_db_worst": -19.833520555292722,
+        "completeness_o_median": 0.47580015612802495,
+        "completeness_o_p90": 0.2459016393442623,
+        "completeness_o_worst": 0.0,
+        "labelling_error_median": 0.12838827838827838,
+        "labelling_error_p90": 0.3157894736842105,
+        "labelling_error_worst": 1.0,
+        "sci05_verdicts": {
+          "fail": 1320,
+          "goal": 6067,
+          "threshold": 403
+        },
+        "sci07_verdicts": {
+          "fail": 1047,
+          "goal": 5464,
+          "threshold": 1279
+        },
+        "ins10_verdicts": {
+          "fail": 7037,
+          "threshold": 753
+        },
+        "sci05_span_verdicts": {
+          "fail": 1231,
+          "goal": 6134,
+          "threshold": 425
+        },
+        "sci07_span_verdicts": {
+          "fail": 686,
+          "goal": 6008,
+          "not_evaluated": 40,
+          "threshold": 1056
+        },
+        "run_s_median": 11.092214350006543
+      },
+      "m2": {
+        "span/SCI-05": {
+          "median": 0.03159823078880944,
+          "fraction_at_threshold_or_better": 0.8419768934531451,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "span/SCI-07": {
+          "median": 4368.195926843271,
+          "fraction_at_threshold_or_better": 0.906803594351733,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "full/SCI-05": {
+          "median": 0.03457467925448507,
+          "fraction_at_threshold_or_better": 0.8305519897304237,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "full/SCI-07": {
+          "median": 5662.89068603354,
+          "fraction_at_threshold_or_better": 0.865596919127086,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "pass": true
+      },
+      "by_fn_band": {
+        "0-1.5 MHz": {
+          "n": 2295,
+          "n_failed": 0,
+          "sci05_median": 0.08304874771046475,
+          "sci05_p90": 1.1135765434564264,
+          "sci05_worst": 126.14906545688034,
+          "sci07_m_median": 11359.7302790167,
+          "sci07_m_p90": 86528.87386838051,
+          "sci07_m_worst": 603561.2121443434,
+          "sci05_span_median": 0.0793082819690316,
+          "sci05_span_p90": 1.055885071555948,
+          "sci05_span_worst": 103.50408336598532,
+          "sci07_span_m_median": 8567.85896320638,
+          "sci07_span_m_p90": 64742.415853794635,
+          "sci07_span_m_worst": 662066.038149336,
+          "coverage_gap_m_median": 23940.60768299154,
+          "coverage_gap_m_p90": 98905.75336172916,
+          "coverage_gap_m_worst": 490849.5072187735,
+          "span_ne_err_median": 0.03804059043331287,
+          "span_ne_err_p90": 0.5216413946341694,
+          "span_ne_err_worst": 187.946244728625,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9067798406444535,
+          "span_reached_worst": 0.43063644420271374,
+          "ins10_db_median": 1.354252137352404,
+          "ins10_db_p90": -1.564028369240748,
+          "ins10_db_worst": -7.435276819507607,
+          "completeness_o_median": 0.5151515151515151,
+          "completeness_o_p90": 0.2857142857142857,
+          "completeness_o_worst": 0.08,
+          "labelling_error_median": 0.16666666666666666,
+          "labelling_error_p90": 0.36363636363636365,
+          "labelling_error_worst": 0.8095238095238095,
+          "sci05_verdicts": {
+            "fail": 895,
+            "goal": 1249,
+            "threshold": 151
+          },
+          "sci07_verdicts": {
+            "fail": 760,
+            "goal": 1050,
+            "threshold": 485
+          },
+          "ins10_verdicts": {
+            "fail": 2162,
+            "threshold": 133
+          },
+          "sci05_span_verdicts": {
+            "fail": 851,
+            "goal": 1271,
+            "threshold": 173
+          },
+          "sci07_span_verdicts": {
+            "fail": 500,
+            "goal": 1280,
+            "not_evaluated": 31,
+            "threshold": 484
+          },
+          "run_s_median": 11.045191200013505
+        },
+        "1.5-2.5 MHz": {
+          "n": 2570,
+          "n_failed": 0,
+          "sci05_median": 0.03956963476807443,
+          "sci05_p90": 0.1861678792606844,
+          "sci05_worst": 12.761605121882168,
+          "sci07_m_median": 6226.9282513880225,
+          "sci07_m_p90": 18785.46719014739,
+          "sci07_m_worst": 635682.1271402815,
+          "sci05_span_median": 0.036948591047559015,
+          "sci05_span_p90": 0.170498327675252,
+          "sci05_span_worst": 12.69053420369077,
+          "sci07_span_m_median": 4915.281580506029,
+          "sci07_span_m_p90": 15305.187291163977,
+          "sci07_span_m_worst": 354420.89216699696,
+          "coverage_gap_m_median": 18057.256420886,
+          "coverage_gap_m_p90": 70884.28000680209,
+          "coverage_gap_m_worst": 434028.596770103,
+          "span_ne_err_median": 0.025109165738760986,
+          "span_ne_err_p90": 0.07989538887313868,
+          "span_ne_err_worst": 13.048673112819328,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9406388519984602,
+          "span_reached_worst": 0.47540164620193337,
+          "ins10_db_median": 2.1002435621216478,
+          "ins10_db_p90": -1.286745207214832,
+          "ins10_db_worst": -8.276295605270974,
+          "completeness_o_median": 0.4473684210526316,
+          "completeness_o_p90": 0.23161350844277678,
+          "completeness_o_worst": 0.03333333333333333,
+          "labelling_error_median": 0.16049382716049382,
+          "labelling_error_p90": 0.3294493116395494,
+          "labelling_error_worst": 0.7857142857142857,
+          "sci05_verdicts": {
+            "fail": 331,
+            "goal": 2073,
+            "threshold": 166
+          },
+          "sci07_verdicts": {
+            "fail": 217,
+            "goal": 1826,
+            "threshold": 527
+          },
+          "ins10_verdicts": {
+            "fail": 2269,
+            "threshold": 301
+          },
+          "sci05_span_verdicts": {
+            "fail": 302,
+            "goal": 2093,
+            "threshold": 175
+          },
+          "sci07_span_verdicts": {
+            "fail": 144,
+            "goal": 2022,
+            "not_evaluated": 9,
+            "threshold": 395
+          },
+          "run_s_median": 11.147356999994372
+        },
+        "2.5-4 MHz": {
+          "n": 1795,
+          "n_failed": 0,
+          "sci05_median": 0.024844586637106456,
+          "sci05_p90": 0.0917343778955872,
+          "sci05_worst": 1.5922876427019075,
+          "sci07_m_median": 4150.197774323943,
+          "sci07_m_p90": 12737.398552008419,
+          "sci07_m_worst": 151218.68243757362,
+          "sci05_span_median": 0.02190971354834519,
+          "sci05_span_p90": 0.08616587146528744,
+          "sci05_span_worst": 1.5531951691575485,
+          "sci07_span_m_median": 3186.8408672544992,
+          "sci07_span_m_p90": 10477.296744755957,
+          "sci07_span_m_worst": 203718.66473939095,
+          "coverage_gap_m_median": 16166.986920550291,
+          "coverage_gap_m_p90": 65106.814108428865,
+          "coverage_gap_m_worst": 237963.3842109124,
+          "span_ne_err_median": 0.01670700881542364,
+          "span_ne_err_p90": 0.052730229812527264,
+          "span_ne_err_worst": 0.9093539748701551,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9398693771518694,
+          "span_reached_worst": 0.5817347596263319,
+          "ins10_db_median": 2.732086943276528,
+          "ins10_db_p90": -0.8854680996787976,
+          "ins10_db_worst": -6.570296069310359,
+          "completeness_o_median": 0.4375,
+          "completeness_o_p90": 0.21739130434782608,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.11290322580645161,
+          "labelling_error_p90": 0.24605296343001265,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 82,
+            "goal": 1638,
+            "threshold": 75
+          },
+          "sci07_verdicts": {
+            "fail": 62,
+            "goal": 1508,
+            "threshold": 225
+          },
+          "ins10_verdicts": {
+            "fail": 1556,
+            "threshold": 239
+          },
+          "sci05_span_verdicts": {
+            "fail": 72,
+            "goal": 1658,
+            "threshold": 65
+          },
+          "sci07_span_verdicts": {
+            "fail": 40,
+            "goal": 1592,
+            "threshold": 163
+          },
+          "run_s_median": 11.185504100008984
+        },
+        ">= 4 MHz": {
+          "n": 1130,
+          "n_failed": 0,
+          "sci05_median": 0.01061804798863224,
+          "sci05_p90": 0.03287546511547219,
+          "sci05_worst": 0.25478505835326204,
+          "sci07_m_median": 2213.5563457893804,
+          "sci07_m_p90": 6521.915048758884,
+          "sci07_m_worst": 38691.597844314776,
+          "sci05_span_median": 0.006896025863170891,
+          "sci05_span_p90": 0.02887660945182656,
+          "sci05_span_worst": 0.2609038122034344,
+          "sci07_span_m_median": 1257.3205643320384,
+          "sci07_span_m_p90": 4438.8092613506815,
+          "sci07_span_m_worst": 39419.64630514331,
+          "coverage_gap_m_median": 19767.92200573752,
+          "coverage_gap_m_p90": 66313.61347442144,
+          "coverage_gap_m_worst": 240509.96260522516,
+          "span_ne_err_median": 0.0069808449345288015,
+          "span_ne_err_p90": 0.016924424640998772,
+          "span_ne_err_worst": 0.20035744430892788,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9195458251297801,
+          "span_reached_worst": 0.5763027116581181,
+          "ins10_db_median": 2.3917922436629766,
+          "ins10_db_p90": -0.7947650701686826,
+          "ins10_db_worst": -19.833520555292722,
+          "completeness_o_median": 0.5074626865671642,
+          "completeness_o_p90": 0.26247950819672133,
+          "completeness_o_worst": 0.1044776119402985,
+          "labelling_error_median": 0.06422018348623854,
+          "labelling_error_p90": 0.16956364947710062,
+          "labelling_error_worst": 0.4782608695652174,
+          "sci05_verdicts": {
+            "fail": 12,
+            "goal": 1107,
+            "threshold": 11
+          },
+          "sci07_verdicts": {
+            "fail": 8,
+            "goal": 1080,
+            "threshold": 42
+          },
+          "ins10_verdicts": {
+            "fail": 1050,
+            "threshold": 80
+          },
+          "sci05_span_verdicts": {
+            "fail": 6,
+            "goal": 1112,
+            "threshold": 12
+          },
+          "sci07_span_verdicts": {
+            "fail": 2,
+            "goal": 1114,
+            "threshold": 14
+          },
+          "run_s_median": 10.947118550007872
+        }
+      },
+      "by_stratum": {
+        "high/day/high_sun": {
+          "n": 593,
+          "n_failed": 0,
+          "sci05_median": 0.03475759050222158,
+          "sci05_p90": 0.39156767204386295,
+          "sci05_worst": 46.398913325272,
+          "sci07_m_median": 7559.798239763872,
+          "sci07_m_p90": 34949.793209399904,
+          "sci07_m_worst": 526960.8715724102,
+          "sci05_span_median": 0.031717292780692824,
+          "sci05_span_p90": 0.37520136446742614,
+          "sci05_span_worst": 43.21130994056387,
+          "sci07_span_m_median": 5960.098681449307,
+          "sci07_span_m_p90": 19030.554068715184,
+          "sci07_span_m_worst": 598791.8252672062,
+          "coverage_gap_m_median": 27989.958205405157,
+          "coverage_gap_m_p90": 110889.8460362269,
+          "coverage_gap_m_worst": 449611.38031953643,
+          "span_ne_err_median": 0.024945037398619307,
+          "span_ne_err_p90": 0.10273398138323675,
+          "span_ne_err_worst": 38.814770764209,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8907495478341431,
+          "span_reached_worst": 0.5541961523057644,
+          "ins10_db_median": 0.6043116404375155,
+          "ins10_db_p90": -2.0575901045555725,
+          "ins10_db_worst": -6.422792786186193,
+          "completeness_o_median": 0.6666666666666666,
+          "completeness_o_p90": 0.4121703853955375,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.05263157894736842,
+          "labelling_error_p90": 0.24228571428571447,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 109,
+            "goal": 462,
+            "threshold": 22
+          },
+          "sci07_verdicts": {
+            "fail": 122,
+            "goal": 379,
+            "threshold": 92
+          },
+          "ins10_verdicts": {
+            "fail": 581,
+            "threshold": 12
+          },
+          "sci05_span_verdicts": {
+            "fail": 107,
+            "goal": 464,
+            "threshold": 22
+          },
+          "sci07_span_verdicts": {
+            "fail": 58,
+            "goal": 430,
+            "not_evaluated": 6,
+            "threshold": 99
+          },
+          "run_s_median": 10.894962999998825
+        },
+        "high/day/low_sun": {
+          "n": 41,
+          "n_failed": 0,
+          "sci05_median": 0.08792475977688476,
+          "sci05_p90": 38.70769537225829,
+          "sci05_worst": 104.6081748528017,
+          "sci07_m_median": 18834.71493458542,
+          "sci07_m_p90": 435460.0831045536,
+          "sci07_m_worst": 603561.2121443434,
+          "sci05_span_median": 0.08181955501541265,
+          "sci05_span_p90": 37.08360281624311,
+          "sci05_span_worst": 103.50408336598532,
+          "sci07_span_m_median": 13194.29926844373,
+          "sci07_span_m_p90": 180745.26230987837,
+          "sci07_span_m_worst": 662066.038149336,
+          "coverage_gap_m_median": 64991.74463239487,
+          "coverage_gap_m_p90": 248356.57945629978,
+          "coverage_gap_m_worst": 436504.4398585893,
+          "span_ne_err_median": 0.07602510725617329,
+          "span_ne_err_p90": 51.27059162584597,
+          "span_ne_err_worst": 115.54843602866754,
+          "span_reached_median": 0.939828919763059,
+          "span_reached_p90": 0.7147109684712953,
+          "span_reached_worst": 0.4771673460683656,
+          "ins10_db_median": 0.22355439340174144,
+          "ins10_db_p90": -2.198697970196065,
+          "ins10_db_worst": -3.175908523842935,
+          "completeness_o_median": 0.5357142857142857,
+          "completeness_o_p90": 0.2619047619047619,
+          "completeness_o_worst": 0.1111111111111111,
+          "labelling_error_median": 0.09090909090909091,
+          "labelling_error_p90": 0.2857142857142857,
+          "labelling_error_worst": 0.7857142857142857,
+          "sci05_verdicts": {
+            "fail": 18,
+            "goal": 22,
+            "threshold": 1
+          },
+          "sci07_verdicts": {
+            "fail": 20,
+            "goal": 9,
+            "threshold": 12
+          },
+          "ins10_verdicts": {
+            "fail": 41
+          },
+          "sci05_span_verdicts": {
+            "fail": 18,
+            "goal": 23
+          },
+          "sci07_span_verdicts": {
+            "fail": 13,
+            "goal": 13,
+            "not_evaluated": 5,
+            "threshold": 10
+          },
+          "run_s_median": 10.698441899992758
+        },
+        "high/night/high_sun": {
+          "n": 855,
+          "n_failed": 0,
+          "sci05_median": 0.04358773022531524,
+          "sci05_p90": 0.8513215506609308,
+          "sci05_worst": 21.754972361843315,
+          "sci07_m_median": 7792.840295157331,
+          "sci07_m_p90": 62336.07361947658,
+          "sci07_m_worst": 517859.9252227061,
+          "sci05_span_median": 0.037998140634647806,
+          "sci05_span_p90": 0.8242058809783055,
+          "sci05_span_worst": 18.947090075080702,
+          "sci07_span_m_median": 5188.076435167599,
+          "sci07_span_m_p90": 39659.60664800477,
+          "sci07_span_m_worst": 585214.1293906714,
+          "coverage_gap_m_median": 27758.597862121067,
+          "coverage_gap_m_p90": 105367.2522731909,
+          "coverage_gap_m_worst": 379733.256963748,
+          "span_ne_err_median": 0.02426947255972889,
+          "span_ne_err_p90": 0.2682934193494156,
+          "span_ne_err_worst": 20.473526048812076,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8838798095703936,
+          "span_reached_worst": 0.47540164620193337,
+          "ins10_db_median": 1.096547419589001,
+          "ins10_db_p90": -1.5619495241760888,
+          "ins10_db_worst": -8.276295605270974,
+          "completeness_o_median": 0.7391304347826086,
+          "completeness_o_p90": 0.4675,
+          "completeness_o_worst": 0.045454545454545456,
+          "labelling_error_median": 0.023255813953488372,
+          "labelling_error_p90": 0.22805194805194806,
+          "labelling_error_worst": 0.9444444444444444,
+          "sci05_verdicts": {
+            "fail": 256,
+            "goal": 570,
+            "threshold": 29
+          },
+          "sci07_verdicts": {
+            "fail": 253,
+            "goal": 492,
+            "threshold": 110
+          },
+          "ins10_verdicts": {
+            "fail": 843,
+            "threshold": 12
+          },
+          "sci05_span_verdicts": {
+            "fail": 248,
+            "goal": 579,
+            "threshold": 28
+          },
+          "sci07_span_verdicts": {
+            "fail": 146,
+            "goal": 583,
+            "not_evaluated": 11,
+            "threshold": 115
+          },
+          "run_s_median": 10.749630699996487
+        },
+        "high/night/low_sun": {
+          "n": 34,
+          "n_failed": 0,
+          "sci05_median": 0.07124620137927179,
+          "sci05_p90": 6.548480823868062,
+          "sci05_worst": 126.14906545688034,
+          "sci07_m_median": 9357.691052690858,
+          "sci07_m_p90": 254339.30854670936,
+          "sci07_m_worst": 490345.01217550255,
+          "sci05_span_median": 0.06406419479761588,
+          "sci05_span_p90": 5.910310380905516,
+          "sci05_span_worst": 97.91402603652946,
+          "sci07_span_m_median": 7450.465329486463,
+          "sci07_span_m_p90": 209246.7613004294,
+          "sci07_span_m_worst": 266789.1748811863,
+          "coverage_gap_m_median": 38460.147942607204,
+          "coverage_gap_m_p90": 182051.41455731785,
+          "coverage_gap_m_worst": 347154.3631566034,
+          "span_ne_err_median": 0.04743879991147004,
+          "span_ne_err_p90": 4.301155019462898,
+          "span_ne_err_worst": 187.946244728625,
+          "span_reached_median": 0.9772661997077248,
+          "span_reached_p90": 0.7855363055736435,
+          "span_reached_worst": 0.520861187274278,
+          "ins10_db_median": 1.1099482053102605,
+          "ins10_db_p90": -1.5178638400812985,
+          "ins10_db_worst": -5.428592210426189,
+          "completeness_o_median": 0.6602564102564102,
+          "completeness_o_p90": 0.37296511627906975,
+          "completeness_o_worst": 0.18604651162790697,
+          "labelling_error_median": 0.0656084656084656,
+          "labelling_error_p90": 0.1850574712643678,
+          "labelling_error_worst": 0.64,
+          "sci05_verdicts": {
+            "fail": 14,
+            "goal": 20
+          },
+          "sci07_verdicts": {
+            "fail": 14,
+            "goal": 18,
+            "threshold": 2
+          },
+          "ins10_verdicts": {
+            "fail": 33,
+            "threshold": 1
+          },
+          "sci05_span_verdicts": {
+            "fail": 13,
+            "goal": 20,
+            "threshold": 1
+          },
+          "sci07_span_verdicts": {
+            "fail": 11,
+            "goal": 19,
+            "not_evaluated": 2,
+            "threshold": 2
+          },
+          "run_s_median": 10.852379600000859
+        },
+        "low/day/high_sun": {
+          "n": 2136,
+          "n_failed": 0,
+          "sci05_median": 0.026294746702028138,
+          "sci05_p90": 0.11389257057802041,
+          "sci05_worst": 5.951105497880166,
+          "sci07_m_median": 4700.01436183176,
+          "sci07_m_p90": 14468.661606481668,
+          "sci07_m_worst": 251123.54602362955,
+          "sci05_span_median": 0.023823271161603106,
+          "sci05_span_p90": 0.10973294373819398,
+          "sci05_span_worst": 6.118540112791875,
+          "sci07_span_m_median": 3688.0687491146346,
+          "sci07_span_m_p90": 13090.822682883378,
+          "sci07_span_m_worst": 375684.5013949984,
+          "coverage_gap_m_median": 19870.80868703677,
+          "coverage_gap_m_p90": 65196.509316649084,
+          "coverage_gap_m_worst": 408868.70953156473,
+          "span_ne_err_median": 0.017029463692420366,
+          "span_ne_err_p90": 0.06678683844598593,
+          "span_ne_err_worst": 4.613987161988086,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9384486889213659,
+          "span_reached_worst": 0.5099855802457538,
+          "ins10_db_median": 1.795528245068141,
+          "ins10_db_p90": -1.3874596978287173,
+          "ins10_db_worst": -19.833520555292722,
+          "completeness_o_median": 0.36363636363636365,
+          "completeness_o_p90": 0.19423714759535654,
+          "completeness_o_worst": 0.03333333333333333,
+          "labelling_error_median": 0.1509433962264151,
+          "labelling_error_p90": 0.3333333333333333,
+          "labelling_error_worst": 0.6285714285714286,
+          "sci05_verdicts": {
+            "fail": 138,
+            "goal": 1872,
+            "threshold": 126
+          },
+          "sci07_verdicts": {
+            "fail": 108,
+            "goal": 1671,
+            "threshold": 357
+          },
+          "ins10_verdicts": {
+            "fail": 1981,
+            "threshold": 155
+          },
+          "sci05_span_verdicts": {
+            "fail": 120,
+            "goal": 1885,
+            "threshold": 131
+          },
+          "sci07_span_verdicts": {
+            "fail": 92,
+            "goal": 1744,
+            "not_evaluated": 6,
+            "threshold": 294
+          },
+          "run_s_median": 11.315616750005574
+        },
+        "low/night/high_sun": {
+          "n": 1626,
+          "n_failed": 0,
+          "sci05_median": 0.036230575118477985,
+          "sci05_p90": 0.35380564496857125,
+          "sci05_worst": 5.899247028370274,
+          "sci07_m_median": 5140.2982172825095,
+          "sci07_m_p90": 19413.54671474269,
+          "sci07_m_worst": 436621.8451128709,
+          "sci05_span_median": 0.03432094045699459,
+          "sci05_span_p90": 0.2809859791325372,
+          "sci05_span_worst": 5.989782533593348,
+          "sci07_span_m_median": 4122.185142807835,
+          "sci07_span_m_p90": 14980.589922210927,
+          "sci07_span_m_worst": 439889.92936548364,
+          "coverage_gap_m_median": 19512.828121883416,
+          "coverage_gap_m_p90": 65098.382803567714,
+          "coverage_gap_m_worst": 490849.5072187735,
+          "span_ne_err_median": 0.020772649049449116,
+          "span_ne_err_p90": 0.08206251634817874,
+          "span_ne_err_worst": 5.494867097536305,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9609288759400652,
+          "span_reached_worst": 0.43063644420271374,
+          "ins10_db_median": 3.4856190563836407,
+          "ins10_db_p90": -0.375424375854962,
+          "ins10_db_worst": -5.938690744561313,
+          "completeness_o_median": 0.4196774193548387,
+          "completeness_o_p90": 0.2605717689100655,
+          "completeness_o_worst": 0.09302325581395349,
+          "labelling_error_median": 0.17857142857142858,
+          "labelling_error_p90": 0.3333333333333333,
+          "labelling_error_worst": 0.6231884057971014,
+          "sci05_verdicts": {
+            "fail": 293,
+            "goal": 1256,
+            "threshold": 77
+          },
+          "sci07_verdicts": {
+            "fail": 156,
+            "goal": 1173,
+            "threshold": 297
+          },
+          "ins10_verdicts": {
+            "fail": 1317,
+            "threshold": 309
+          },
+          "sci05_span_verdicts": {
+            "fail": 257,
+            "goal": 1270,
+            "threshold": 99
+          },
+          "sci07_span_verdicts": {
+            "fail": 101,
+            "goal": 1299,
+            "not_evaluated": 5,
+            "threshold": 221
+          },
+          "run_s_median": 11.130921999996644
+        },
+        "mid/day/high_sun": {
+          "n": 1351,
+          "n_failed": 0,
+          "sci05_median": 0.030305504092577436,
+          "sci05_p90": 0.15014187560716136,
+          "sci05_worst": 12.761605121882168,
+          "sci07_m_median": 5023.204953358783,
+          "sci07_m_p90": 16909.876950625487,
+          "sci07_m_worst": 635682.1271402815,
+          "sci05_span_median": 0.026633485529346756,
+          "sci05_span_p90": 0.14342667307828724,
+          "sci05_span_worst": 12.69053420369077,
+          "sci07_span_m_median": 3756.4618115427456,
+          "sci07_span_m_p90": 14860.478857126722,
+          "sci07_span_m_worst": 259054.64175296863,
+          "coverage_gap_m_median": 15910.732660440786,
+          "coverage_gap_m_p90": 61695.89643292362,
+          "coverage_gap_m_worst": 434028.596770103,
+          "span_ne_err_median": 0.020495306583122597,
+          "span_ne_err_p90": 0.08034908876530755,
+          "span_ne_err_worst": 13.048673112819328,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9464338395877113,
+          "span_reached_worst": 0.5736304951556014,
+          "ins10_db_median": 2.1380863992546892,
+          "ins10_db_p90": -1.344763340157158,
+          "ins10_db_worst": -8.239651238545264,
+          "completeness_o_median": 0.4375,
+          "completeness_o_p90": 0.23880597014925373,
+          "completeness_o_worst": 0.03636363636363636,
+          "labelling_error_median": 0.13793103448275862,
+          "labelling_error_p90": 0.32978723404255317,
+          "labelling_error_worst": 0.6730769230769231,
+          "sci05_verdicts": {
+            "fail": 136,
+            "goal": 1146,
+            "threshold": 69
+          },
+          "sci07_verdicts": {
+            "fail": 103,
+            "goal": 1044,
+            "threshold": 204
+          },
+          "ins10_verdicts": {
+            "fail": 1244,
+            "threshold": 107
+          },
+          "sci05_span_verdicts": {
+            "fail": 129,
+            "goal": 1155,
+            "threshold": 67
+          },
+          "sci07_span_verdicts": {
+            "fail": 81,
+            "goal": 1109,
+            "not_evaluated": 1,
+            "threshold": 160
+          },
+          "run_s_median": 11.33099499999662
+        },
+        "mid/day/low_sun": {
+          "n": 20,
+          "n_failed": 0,
+          "sci05_median": 0.04570878424970038,
+          "sci05_p90": 0.31622377687216524,
+          "sci05_worst": 0.43062553724056934,
+          "sci07_m_median": 6368.205366866273,
+          "sci07_m_p90": 28692.21146348519,
+          "sci07_m_worst": 30174.887233566424,
+          "sci05_span_median": 0.042416525179116024,
+          "sci05_span_p90": 0.2961232267118294,
+          "sci05_span_worst": 0.41971234932238216,
+          "sci07_span_m_median": 5669.79658398516,
+          "sci07_span_m_p90": 15034.14700500871,
+          "sci07_span_m_worst": 18523.720630037526,
+          "coverage_gap_m_median": 21940.977808464697,
+          "coverage_gap_m_p90": 63022.17178184393,
+          "coverage_gap_m_worst": 93975.94463971525,
+          "span_ne_err_median": 0.0360093951170824,
+          "span_ne_err_p90": 0.04956985249575406,
+          "span_ne_err_worst": 0.094628090232099,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9482435006809594,
+          "span_reached_worst": 0.9219406762315591,
+          "ins10_db_median": 0.1476091710039782,
+          "ins10_db_p90": -1.855521567154065,
+          "ins10_db_worst": -3.3856905419997076,
+          "completeness_o_median": 0.5519713261648745,
+          "completeness_o_p90": 0.3878378378378379,
+          "completeness_o_worst": 0.2857142857142857,
+          "labelling_error_median": 0.1611111111111111,
+          "labelling_error_p90": 0.373908111174135,
+          "labelling_error_worst": 0.43333333333333335,
+          "sci05_verdicts": {
+            "fail": 4,
+            "goal": 15,
+            "threshold": 1
+          },
+          "sci07_verdicts": {
+            "fail": 4,
+            "goal": 15,
+            "threshold": 1
+          },
+          "ins10_verdicts": {
+            "fail": 20
+          },
+          "sci05_span_verdicts": {
+            "fail": 4,
+            "goal": 15,
+            "threshold": 1
+          },
+          "sci07_span_verdicts": {
+            "goal": 15,
+            "threshold": 5
+          },
+          "run_s_median": 10.866416450000543
+        },
+        "mid/night/high_sun": {
+          "n": 1083,
+          "n_failed": 0,
+          "sci05_median": 0.048703585197836664,
+          "sci05_p90": 0.5912564108525095,
+          "sci05_worst": 16.831616297825047,
+          "sci07_m_median": 7025.9935492128025,
+          "sci07_m_p90": 43015.099202964164,
+          "sci07_m_worst": 580496.8365168228,
+          "sci05_span_median": 0.042666459368911135,
+          "sci05_span_p90": 0.5418260028948498,
+          "sci05_span_worst": 16.190072658294095,
+          "sci07_span_m_median": 4723.120247195914,
+          "sci07_span_m_p90": 34623.77490166288,
+          "sci07_span_m_worst": 484523.51859273773,
+          "coverage_gap_m_median": 17479.18284688273,
+          "coverage_gap_m_p90": 71497.66954611336,
+          "coverage_gap_m_worst": 445048.2602826671,
+          "span_ne_err_median": 0.024447872089536804,
+          "span_ne_err_p90": 0.17062214507979753,
+          "span_ne_err_worst": 18.45574561094253,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9200104318217406,
+          "span_reached_worst": 0.5032305867718915,
+          "ins10_db_median": 2.7391972737067647,
+          "ins10_db_p90": -0.8552168750540943,
+          "ins10_db_worst": -4.797395762203081,
+          "completeness_o_median": 0.6060606060606061,
+          "completeness_o_p90": 0.32432432432432434,
+          "completeness_o_worst": 0.1111111111111111,
+          "labelling_error_median": 0.08333333333333333,
+          "labelling_error_p90": 0.2994594594594596,
+          "labelling_error_worst": 0.6052631578947368,
+          "sci05_verdicts": {
+            "fail": 332,
+            "goal": 682,
+            "threshold": 69
+          },
+          "sci07_verdicts": {
+            "fail": 250,
+            "goal": 636,
+            "threshold": 197
+          },
+          "ins10_verdicts": {
+            "fail": 930,
+            "threshold": 153
+          },
+          "sci05_span_verdicts": {
+            "fail": 316,
+            "goal": 696,
+            "threshold": 71
+          },
+          "sci07_span_verdicts": {
+            "fail": 170,
+            "goal": 766,
+            "not_evaluated": 3,
+            "threshold": 144
+          },
+          "run_s_median": 10.823128899995936
+        },
+        "mid/night/low_sun": {
+          "n": 51,
+          "n_failed": 0,
+          "sci05_median": 0.10976694238637098,
+          "sci05_p90": 0.8935078354820004,
+          "sci05_worst": 3.3878624886851156,
+          "sci07_m_median": 9761.646266934627,
+          "sci07_m_p90": 70792.67754552753,
+          "sci07_m_worst": 225084.29189304638,
+          "sci05_span_median": 0.08648839077583488,
+          "sci05_span_p90": 0.9209795652882125,
+          "sci05_span_worst": 3.440571940469697,
+          "sci07_span_m_median": 6833.594823052595,
+          "sci07_span_m_p90": 65554.02352363759,
+          "sci07_span_m_worst": 147891.08168398115,
+          "coverage_gap_m_median": 4199.368559324241,
+          "coverage_gap_m_p90": 78454.29976185609,
+          "coverage_gap_m_worst": 159352.49791955668,
+          "span_ne_err_median": 0.04195663423162144,
+          "span_ne_err_p90": 0.6323028794447468,
+          "span_ne_err_worst": 3.0275909915804826,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8960324245047829,
+          "span_reached_worst": 0.6792662939959632,
+          "ins10_db_median": 3.0889511970263186,
+          "ins10_db_p90": -0.14444381765883918,
+          "ins10_db_worst": -5.896222912686682,
+          "completeness_o_median": 0.6666666666666666,
+          "completeness_o_p90": 0.391304347826087,
+          "completeness_o_worst": 0.23809523809523808,
+          "labelling_error_median": 0.058823529411764705,
+          "labelling_error_p90": 0.20833333333333334,
+          "labelling_error_worst": 0.4,
+          "sci05_verdicts": {
+            "fail": 20,
+            "goal": 22,
+            "threshold": 9
+          },
+          "sci07_verdicts": {
+            "fail": 17,
+            "goal": 27,
+            "threshold": 7
+          },
+          "ins10_verdicts": {
+            "fail": 47,
+            "threshold": 4
+          },
+          "sci05_span_verdicts": {
+            "fail": 19,
+            "goal": 27,
+            "threshold": 5
+          },
+          "sci07_span_verdicts": {
+            "fail": 14,
+            "goal": 30,
+            "not_evaluated": 1,
+            "threshold": 6
+          },
+          "run_s_median": 10.618896999993012
+        }
+      },
+      "by_quality": {
+        "4": {
+          "n": 2989,
+          "n_failed": 0,
+          "sci05_median": 0.02691539708995919,
+          "sci05_p90": 0.14003443086004505,
+          "sci05_worst": 5.951105497880166,
+          "sci07_m_median": 4499.234409045883,
+          "sci07_m_p90": 15425.896034320043,
+          "sci07_m_worst": 375459.61914471164,
+          "sci05_span_median": 0.023849759022640055,
+          "sci05_span_p90": 0.13378210641147611,
+          "sci05_span_worst": 6.118540112791875,
+          "sci07_span_m_median": 3360.362441696895,
+          "sci07_span_m_p90": 13114.580530335426,
+          "sci07_span_m_worst": 439889.92936548364,
+          "coverage_gap_m_median": 18168.713309504907,
+          "coverage_gap_m_p90": 62420.68467117221,
+          "coverage_gap_m_worst": 312167.8124910388,
+          "span_ne_err_median": 0.017256732408295505,
+          "span_ne_err_p90": 0.06751929134032265,
+          "span_ne_err_worst": 5.4618327036459995,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9371619254403808,
+          "span_reached_worst": 0.6410567460431253,
+          "ins10_db_median": 2.436921625469722,
+          "ins10_db_p90": -0.9500410940372943,
+          "ins10_db_worst": -19.833520555292722,
+          "completeness_o_median": 0.40625,
+          "completeness_o_p90": 0.21052631578947367,
+          "completeness_o_worst": 0.04225352112676056,
+          "labelling_error_median": 0.12857142857142856,
+          "labelling_error_p90": 0.3076923076923077,
+          "labelling_error_worst": 0.75,
+          "sci05_verdicts": {
+            "fail": 283,
+            "goal": 2544,
+            "threshold": 162
+          },
+          "sci07_verdicts": {
+            "fail": 176,
+            "goal": 2321,
+            "threshold": 492
+          },
+          "ins10_verdicts": {
+            "fail": 2772,
+            "threshold": 217
+          },
+          "sci05_span_verdicts": {
+            "fail": 256,
+            "goal": 2567,
+            "threshold": 166
+          },
+          "sci07_span_verdicts": {
+            "fail": 128,
+            "goal": 2483,
+            "not_evaluated": 4,
+            "threshold": 374
+          },
+          "run_s_median": 11.163567199997487
+        },
+        "5": {
+          "n": 1937,
+          "n_failed": 0,
+          "sci05_median": 0.036050856763820346,
+          "sci05_p90": 0.22303559033016454,
+          "sci05_worst": 8.567883375326163,
+          "sci07_m_median": 5492.269455553384,
+          "sci07_m_p90": 20652.141149283532,
+          "sci07_m_worst": 317898.34592901135,
+          "sci05_span_median": 0.033597233880094036,
+          "sci05_span_p90": 0.21019528180047162,
+          "sci05_span_worst": 8.7678268909735,
+          "sci07_span_m_median": 4429.233425365725,
+          "sci07_span_m_p90": 16117.795857635196,
+          "sci07_span_m_worst": 484523.51859273773,
+          "coverage_gap_m_median": 16958.668306711013,
+          "coverage_gap_m_p90": 67932.77031045986,
+          "coverage_gap_m_worst": 260103.4009012943,
+          "span_ne_err_median": 0.022481221202745094,
+          "span_ne_err_p90": 0.08731897706942246,
+          "span_ne_err_worst": 9.782085209685295,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9464746019142103,
+          "span_reached_worst": 0.5763027116581181,
+          "ins10_db_median": 2.4628909957277187,
+          "ins10_db_p90": -1.138981645849094,
+          "ins10_db_worst": -7.204983176767172,
+          "completeness_o_median": 0.4423076923076923,
+          "completeness_o_p90": 0.2574025974025974,
+          "completeness_o_worst": 0.03636363636363636,
+          "labelling_error_median": 0.1625,
+          "labelling_error_p90": 0.34347014925373137,
+          "labelling_error_worst": 0.7857142857142857,
+          "sci05_verdicts": {
+            "fail": 306,
+            "goal": 1516,
+            "threshold": 115
+          },
+          "sci07_verdicts": {
+            "fail": 205,
+            "goal": 1382,
+            "threshold": 350
+          },
+          "ins10_verdicts": {
+            "fail": 1653,
+            "threshold": 284
+          },
+          "sci05_span_verdicts": {
+            "fail": 274,
+            "goal": 1544,
+            "threshold": 119
+          },
+          "sci07_span_verdicts": {
+            "fail": 149,
+            "goal": 1528,
+            "not_evaluated": 4,
+            "threshold": 256
+          },
+          "run_s_median": 11.189584100007778
+        },
+        "6": {
+          "n": 1491,
+          "n_failed": 0,
+          "sci05_median": 0.04200456789483658,
+          "sci05_p90": 0.6459304646189918,
+          "sci05_worst": 16.831616297825047,
+          "sci07_m_median": 6862.880361988591,
+          "sci07_m_p90": 46999.02418924276,
+          "sci07_m_worst": 580496.8365168228,
+          "sci05_span_median": 0.03999013840203194,
+          "sci05_span_p90": 0.5867149275171469,
+          "sci05_span_worst": 16.190072658294095,
+          "sci07_span_m_median": 5474.106485047783,
+          "sci07_span_m_p90": 30473.597330868495,
+          "sci07_span_m_worst": 484649.37366818025,
+          "coverage_gap_m_median": 23373.151567335357,
+          "coverage_gap_m_p90": 89591.51713808253,
+          "coverage_gap_m_worst": 490849.5072187735,
+          "span_ne_err_median": 0.025346233821949782,
+          "span_ne_err_p90": 0.17937938002105658,
+          "span_ne_err_worst": 18.45574561094253,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9142395367359419,
+          "span_reached_worst": 0.43063644420271374,
+          "ins10_db_median": 1.7833462835543514,
+          "ins10_db_p90": -1.2810240143832345,
+          "ins10_db_worst": -7.435276819507607,
+          "completeness_o_median": 0.5074626865671642,
+          "completeness_o_p90": 0.27586206896551724,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.14285714285714285,
+          "labelling_error_p90": 0.3333333333333333,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 363,
+            "goal": 1054,
+            "threshold": 74
+          },
+          "sci07_verdicts": {
+            "fail": 318,
+            "goal": 942,
+            "threshold": 231
+          },
+          "ins10_verdicts": {
+            "fail": 1306,
+            "threshold": 185
+          },
+          "sci05_span_verdicts": {
+            "fail": 343,
+            "goal": 1061,
+            "threshold": 87
+          },
+          "sci07_span_verdicts": {
+            "fail": 213,
+            "goal": 1042,
+            "not_evaluated": 5,
+            "threshold": 231
+          },
+          "run_s_median": 11.100811399999657
+        },
+        "7": {
+          "n": 826,
+          "n_failed": 0,
+          "sci05_median": 0.04046355801442057,
+          "sci05_p90": 0.6369093447715444,
+          "sci05_worst": 42.021561990002795,
+          "sci07_m_median": 7468.215957947873,
+          "sci07_m_p90": 42931.06535862944,
+          "sci07_m_worst": 524565.0103509822,
+          "sci05_span_median": 0.03516695342563113,
+          "sci05_span_p90": 0.5654440411548269,
+          "sci05_span_worst": 40.957330247926016,
+          "sci07_span_m_median": 5641.030130029543,
+          "sci07_span_m_p90": 24399.04389816571,
+          "sci07_span_m_worst": 598791.8252672062,
+          "coverage_gap_m_median": 25504.132407439407,
+          "coverage_gap_m_p90": 108290.46891388556,
+          "coverage_gap_m_worst": 343818.5873436424,
+          "span_ne_err_median": 0.025187294606935806,
+          "span_ne_err_p90": 0.15105246636337855,
+          "span_ne_err_worst": 47.30473925732085,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.89333937319349,
+          "span_reached_worst": 0.5593979483450191,
+          "ins10_db_median": 1.1011445406088285,
+          "ins10_db_p90": -1.6357225763522365,
+          "ins10_db_worst": -6.422792786186193,
+          "completeness_o_median": 0.6666666666666666,
+          "completeness_o_p90": 0.3493516399694889,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.05555555555555555,
+          "labelling_error_p90": 0.2553237722729248,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 200,
+            "goal": 592,
+            "threshold": 34
+          },
+          "sci07_verdicts": {
+            "fail": 188,
+            "goal": 500,
+            "threshold": 138
+          },
+          "ins10_verdicts": {
+            "fail": 772,
+            "threshold": 54
+          },
+          "sci05_span_verdicts": {
+            "fail": 195,
+            "goal": 597,
+            "threshold": 34
+          },
+          "sci07_span_verdicts": {
+            "fail": 107,
+            "goal": 590,
+            "not_evaluated": 13,
+            "threshold": 116
+          },
+          "run_s_median": 10.862092400006077
+        },
+        "8": {
+          "n": 447,
+          "n_failed": 0,
+          "sci05_median": 0.04473825413924628,
+          "sci05_p90": 1.1008120786976485,
+          "sci05_worst": 126.14906545688034,
+          "sci07_m_median": 7455.113346028517,
+          "sci07_m_p90": 65936.8303425025,
+          "sci07_m_worst": 635682.1271402815,
+          "sci05_span_median": 0.03696786375178506,
+          "sci05_span_p90": 1.0486451271018904,
+          "sci05_span_worst": 103.50408336598532,
+          "sci07_span_m_median": 5099.459636174219,
+          "sci07_span_m_p90": 29706.14699034158,
+          "sci07_span_m_worst": 662066.038149336,
+          "coverage_gap_m_median": 22466.04198364995,
+          "coverage_gap_m_p90": 103117.48545040193,
+          "coverage_gap_m_worst": 436504.4398585893,
+          "span_ne_err_median": 0.02426947255972889,
+          "span_ne_err_p90": 0.30830334280602056,
+          "span_ne_err_worst": 187.946244728625,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9016333192670345,
+          "span_reached_worst": 0.4771673460683656,
+          "ins10_db_median": 0.943942573211018,
+          "ins10_db_p90": -2.0265875108696094,
+          "ins10_db_worst": -8.276295605270974,
+          "completeness_o_median": 0.6756756756756757,
+          "completeness_o_p90": 0.35274725274725277,
+          "completeness_o_worst": 0.045454545454545456,
+          "labelling_error_median": 0.05660377358490566,
+          "labelling_error_p90": 0.27814207650273226,
+          "labelling_error_worst": 0.9444444444444444,
+          "sci05_verdicts": {
+            "fail": 132,
+            "goal": 300,
+            "threshold": 15
+          },
+          "sci07_verdicts": {
+            "fail": 129,
+            "goal": 264,
+            "threshold": 54
+          },
+          "ins10_verdicts": {
+            "fail": 436,
+            "threshold": 11
+          },
+          "sci05_span_verdicts": {
+            "fail": 129,
+            "goal": 303,
+            "threshold": 15
+          },
+          "sci07_span_verdicts": {
+            "fail": 69,
+            "goal": 297,
+            "not_evaluated": 14,
+            "threshold": 67
+          },
+          "run_s_median": 10.836627900003805
+        },
+        "9": {
+          "n": 100,
+          "n_failed": 0,
+          "sci05_median": 0.049897436193373404,
+          "sci05_p90": 1.2056459204775793,
+          "sci05_worst": 3.463846012993188,
+          "sci07_m_median": 8426.70750580648,
+          "sci07_m_p90": 64757.77463807021,
+          "sci07_m_worst": 225692.9426249057,
+          "sci05_span_median": 0.04263122481837611,
+          "sci05_span_p90": 1.0156198997355046,
+          "sci05_span_worst": 3.517542007778782,
+          "sci07_span_m_median": 5121.82129308087,
+          "sci07_span_m_p90": 45480.81929709789,
+          "sci07_span_m_worst": 376355.6665622733,
+          "coverage_gap_m_median": 13173.854757146066,
+          "coverage_gap_m_p90": 75727.25604999809,
+          "coverage_gap_m_worst": 168100.75175220065,
+          "span_ne_err_median": 0.02419816574317979,
+          "span_ne_err_p90": 0.12166490075334221,
+          "span_ne_err_worst": 3.0508103160776057,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9180694003461736,
+          "span_reached_worst": 0.7178567029834308,
+          "ins10_db_median": 2.0299179838800256,
+          "ins10_db_p90": -0.9661854129154162,
+          "ins10_db_worst": -5.012393401718185,
+          "completeness_o_median": 0.7505827505827506,
+          "completeness_o_p90": 0.4272237196765499,
+          "completeness_o_worst": 0.1794871794871795,
+          "labelling_error_median": 0.0,
+          "labelling_error_p90": 0.18351851851851853,
+          "labelling_error_worst": 0.5,
+          "sci05_verdicts": {
+            "fail": 36,
+            "goal": 61,
+            "threshold": 3
+          },
+          "sci07_verdicts": {
+            "fail": 31,
+            "goal": 55,
+            "threshold": 14
+          },
+          "ins10_verdicts": {
+            "fail": 98,
+            "threshold": 2
+          },
+          "sci05_span_verdicts": {
+            "fail": 34,
+            "goal": 62,
+            "threshold": 4
+          },
+          "sci07_span_verdicts": {
+            "fail": 20,
+            "goal": 68,
+            "threshold": 12
+          },
+          "run_s_median": 10.851723050007422
+        }
+      }
+    },
+    "on": {
+      "overall": {
+        "n": 7790,
+        "n_failed": 0,
+        "sci05_median": 0.02961115144545723,
+        "sci05_p90": 0.2547224193796082,
+        "sci05_worst": 91.70002087811892,
+        "sci07_m_median": 5210.925805087711,
+        "sci07_m_p90": 22309.787086481083,
+        "sci07_m_worst": 573084.0716477295,
+        "sci05_span_median": 0.027466906418413237,
+        "sci05_span_p90": 0.22665978340895068,
+        "sci05_span_worst": 90.72540644567923,
+        "sci07_span_m_median": 4163.62529356193,
+        "sci07_span_m_p90": 15536.956985262525,
+        "sci07_span_m_worst": 425277.57775480795,
+        "coverage_gap_m_median": 10170.543346399325,
+        "coverage_gap_m_p90": 97655.58683418565,
+        "coverage_gap_m_worst": 635153.620434571,
+        "span_ne_err_median": 0.02203609267459461,
+        "span_ne_err_p90": 0.07141091606076715,
+        "span_ne_err_worst": 104.98463442495267,
+        "span_reached_median": 1.0,
+        "span_reached_p90": 0.8782315425138617,
+        "span_reached_worst": 0.0,
+        "ins10_db_median": 4.741804149968601,
+        "ins10_db_p90": -0.8628377202918641,
+        "ins10_db_worst": -26.358558189645038,
+        "completeness_o_median": 0.43333333333333335,
+        "completeness_o_p90": 0.2328767123287671,
+        "completeness_o_worst": 0.0,
+        "labelling_error_median": 0.17714926160337552,
+        "labelling_error_p90": 0.35714285714285715,
+        "labelling_error_worst": 1.0,
+        "sci05_verdicts": {
+          "fail": 1093,
+          "goal": 6386,
+          "not_evaluated": 5,
+          "threshold": 306
+        },
+        "sci07_verdicts": {
+          "fail": 885,
+          "goal": 5838,
+          "not_evaluated": 5,
+          "threshold": 1062
+        },
+        "ins10_verdicts": {
+          "fail": 6538,
+          "threshold": 1252
+        },
+        "sci05_span_verdicts": {
+          "fail": 1033,
+          "goal": 6463,
+          "not_evaluated": 7,
+          "threshold": 287
+        },
+        "sci07_span_verdicts": {
+          "fail": 574,
+          "goal": 6371,
+          "not_evaluated": 50,
+          "threshold": 795
+        },
+        "run_s_median": 22.9392377999975
+      },
+      "m2": {
+        "span/SCI-05": {
+          "median": 0.027466906418413237,
+          "fraction_at_threshold_or_better": 0.8664955070603337,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "span/SCI-07": {
+          "median": 4163.62529356193,
+          "fraction_at_threshold_or_better": 0.9198973042362003,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "full/SCI-05": {
+          "median": 0.02961115144545723,
+          "fraction_at_threshold_or_better": 0.8590500641848524,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "full/SCI-07": {
+          "median": 5210.925805087711,
+          "fraction_at_threshold_or_better": 0.8857509627727856,
+          "median_ok": true,
+          "fraction_ok": true,
+          "pass": true
+        },
+        "pass": true
+      },
+      "by_fn_band": {
+        "0-1.5 MHz": {
+          "n": 2295,
+          "n_failed": 0,
+          "sci05_median": 0.06277439897969732,
+          "sci05_p90": 0.8131357026309568,
+          "sci05_worst": 91.70002087811892,
+          "sci07_m_median": 9793.393248722488,
+          "sci07_m_p90": 55264.02287346419,
+          "sci07_m_worst": 573084.0716477295,
+          "sci05_span_median": 0.05773041588081903,
+          "sci05_span_p90": 0.7617523966326157,
+          "sci05_span_worst": 90.72540644567923,
+          "sci07_span_m_median": 7514.790719774568,
+          "sci07_span_m_p90": 37150.62561936341,
+          "sci07_span_m_worst": 425277.57775480795,
+          "coverage_gap_m_median": 22900.051530907047,
+          "coverage_gap_m_p90": 117635.4955019478,
+          "coverage_gap_m_worst": 635153.620434571,
+          "span_ne_err_median": 0.033633309883086826,
+          "span_ne_err_p90": 0.24750445305047392,
+          "span_ne_err_worst": 104.98463442495267,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8549616688137667,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 3.456379305953959,
+          "ins10_db_p90": -1.6311468342711464,
+          "ins10_db_worst": -20.954893361225345,
+          "completeness_o_median": 0.45652173913043476,
+          "completeness_o_p90": 0.24371482176360224,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.19444444444444445,
+          "labelling_error_p90": 0.4074074074074074,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 747,
+            "goal": 1385,
+            "not_evaluated": 2,
+            "threshold": 161
+          },
+          "sci07_verdicts": {
+            "fail": 648,
+            "goal": 1161,
+            "not_evaluated": 2,
+            "threshold": 484
+          },
+          "ins10_verdicts": {
+            "fail": 2073,
+            "threshold": 222
+          },
+          "sci05_span_verdicts": {
+            "fail": 724,
+            "goal": 1417,
+            "not_evaluated": 3,
+            "threshold": 151
+          },
+          "sci07_span_verdicts": {
+            "fail": 417,
+            "goal": 1386,
+            "not_evaluated": 45,
+            "threshold": 447
+          },
+          "run_s_median": 22.19883710000431
+        },
+        "1.5-2.5 MHz": {
+          "n": 2570,
+          "n_failed": 0,
+          "sci05_median": 0.033204666546792966,
+          "sci05_p90": 0.16322058245880278,
+          "sci05_worst": 7.529351261844179,
+          "sci07_m_median": 5675.802328260641,
+          "sci07_m_p90": 16596.71435432588,
+          "sci07_m_worst": 303670.4988933902,
+          "sci05_span_median": 0.03107840321637169,
+          "sci05_span_p90": 0.14538038532596861,
+          "sci05_span_worst": 7.7610759589876395,
+          "sci07_span_m_median": 4834.385495587562,
+          "sci07_span_m_p90": 13208.44880171665,
+          "sci07_span_m_worst": 275999.9959428756,
+          "coverage_gap_m_median": 13424.097186580533,
+          "coverage_gap_m_p90": 117226.08918999178,
+          "coverage_gap_m_worst": 525238.5192457837,
+          "span_ne_err_median": 0.02599240985163176,
+          "span_ne_err_p90": 0.06161744123574491,
+          "span_ne_err_worst": 2.151127404062382,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8277464208411931,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 5.268191727516424,
+          "ins10_db_p90": -0.19517458868001192,
+          "ins10_db_worst": -21.010035813025866,
+          "completeness_o_median": 0.4,
+          "completeness_o_p90": 0.20689655172413793,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.2018387314439946,
+          "labelling_error_p90": 0.37142857142857144,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 276,
+            "goal": 2188,
+            "not_evaluated": 3,
+            "threshold": 103
+          },
+          "sci07_verdicts": {
+            "fail": 187,
+            "goal": 1953,
+            "not_evaluated": 3,
+            "threshold": 427
+          },
+          "ins10_verdicts": {
+            "fail": 2100,
+            "threshold": 470
+          },
+          "sci05_span_verdicts": {
+            "fail": 250,
+            "goal": 2216,
+            "not_evaluated": 4,
+            "threshold": 100
+          },
+          "sci07_span_verdicts": {
+            "fail": 129,
+            "goal": 2144,
+            "not_evaluated": 5,
+            "threshold": 292
+          },
+          "run_s_median": 23.243224950005242
+        },
+        "2.5-4 MHz": {
+          "n": 1795,
+          "n_failed": 0,
+          "sci05_median": 0.02228944493438775,
+          "sci05_p90": 0.05664782455114567,
+          "sci05_worst": 1.6587268847107757,
+          "sci07_m_median": 3887.95816403676,
+          "sci07_m_p90": 8905.877802007015,
+          "sci07_m_worst": 274246.979286094,
+          "sci05_span_median": 0.02009391918623945,
+          "sci05_span_p90": 0.04929735296797065,
+          "sci05_span_worst": 1.5993022196760884,
+          "sci07_span_m_median": 3056.5023464014,
+          "sci07_span_m_p90": 6735.963341676957,
+          "sci07_span_m_worst": 206259.0994854439,
+          "coverage_gap_m_median": 3371.2339749008534,
+          "coverage_gap_m_p90": 85458.40774191235,
+          "coverage_gap_m_worst": 330693.1400578603,
+          "span_ne_err_median": 0.016596208828571823,
+          "span_ne_err_p90": 0.037227945316091804,
+          "span_ne_err_worst": 0.8621186504139496,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8913310201027257,
+          "span_reached_worst": 0.2455742019134932,
+          "ins10_db_median": 6.2654425112170316,
+          "ins10_db_p90": -0.23339390782991812,
+          "ins10_db_worst": -25.773482561440346,
+          "completeness_o_median": 0.425531914893617,
+          "completeness_o_p90": 0.23529411764705882,
+          "completeness_o_worst": 0.027777777777777776,
+          "labelling_error_median": 0.16071428571428573,
+          "labelling_error_p90": 0.30403726708074547,
+          "labelling_error_worst": 0.9166666666666666,
+          "sci05_verdicts": {
+            "fail": 60,
+            "goal": 1700,
+            "threshold": 35
+          },
+          "sci07_verdicts": {
+            "fail": 41,
+            "goal": 1643,
+            "threshold": 111
+          },
+          "ins10_verdicts": {
+            "fail": 1370,
+            "threshold": 425
+          },
+          "sci05_span_verdicts": {
+            "fail": 52,
+            "goal": 1716,
+            "threshold": 27
+          },
+          "sci07_span_verdicts": {
+            "fail": 27,
+            "goal": 1715,
+            "threshold": 53
+          },
+          "run_s_median": 23.628356499990332
+        },
+        ">= 4 MHz": {
+          "n": 1130,
+          "n_failed": 0,
+          "sci05_median": 0.015085653716931324,
+          "sci05_p90": 0.028827521308486294,
+          "sci05_worst": 0.3494424581160393,
+          "sci07_m_median": 3067.4733185941996,
+          "sci07_m_p90": 6697.310719514123,
+          "sci07_m_worst": 42850.74019691754,
+          "sci05_span_median": 0.011798603393456668,
+          "sci05_span_p90": 0.025887860748375274,
+          "sci05_span_worst": 0.3451301132321775,
+          "sci07_span_m_median": 1993.2616899741975,
+          "sci07_span_m_p90": 4047.1165249935952,
+          "sci07_span_m_worst": 22674.624659496803,
+          "coverage_gap_m_median": 0.0,
+          "coverage_gap_m_p90": 43503.40289387623,
+          "coverage_gap_m_worst": 170499.1446841975,
+          "span_ne_err_median": 0.01015093538530637,
+          "span_ne_err_p90": 0.02068459725341259,
+          "span_ne_err_worst": 0.07636747125422055,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 1.0,
+          "span_reached_worst": 0.5996726853424421,
+          "ins10_db_median": 4.266394113604335,
+          "ins10_db_p90": -0.9226422881271077,
+          "ins10_db_worst": -26.358558189645038,
+          "completeness_o_median": 0.45683229813664594,
+          "completeness_o_p90": 0.28297785069729287,
+          "completeness_o_worst": 0.06666666666666667,
+          "labelling_error_median": 0.1527777777777778,
+          "labelling_error_p90": 0.2668656716417911,
+          "labelling_error_worst": 0.5483870967741935,
+          "sci05_verdicts": {
+            "fail": 10,
+            "goal": 1113,
+            "threshold": 7
+          },
+          "sci07_verdicts": {
+            "fail": 9,
+            "goal": 1081,
+            "threshold": 40
+          },
+          "ins10_verdicts": {
+            "fail": 995,
+            "threshold": 135
+          },
+          "sci05_span_verdicts": {
+            "fail": 7,
+            "goal": 1114,
+            "threshold": 9
+          },
+          "sci07_span_verdicts": {
+            "fail": 1,
+            "goal": 1126,
+            "threshold": 3
+          },
+          "run_s_median": 23.31944609999482
+        }
+      },
+      "by_stratum": {
+        "high/day/high_sun": {
+          "n": 593,
+          "n_failed": 0,
+          "sci05_median": 0.036309474875847125,
+          "sci05_p90": 0.3581154955050933,
+          "sci05_worst": 48.08727741856066,
+          "sci07_m_median": 7990.083456363037,
+          "sci07_m_p90": 36339.502202283176,
+          "sci07_m_worst": 550377.959457632,
+          "sci05_span_median": 0.033016594377795624,
+          "sci05_span_p90": 0.3434671547185667,
+          "sci05_span_worst": 44.66592066093123,
+          "sci07_span_m_median": 6162.076302515654,
+          "sci07_span_m_p90": 20177.412332105418,
+          "sci07_span_m_worst": 311511.58496036637,
+          "coverage_gap_m_median": 43802.56207069999,
+          "coverage_gap_m_p90": 134456.52068614124,
+          "coverage_gap_m_worst": 394471.81381440035,
+          "span_ne_err_median": 0.026038338858542176,
+          "span_ne_err_p90": 0.08143669131512503,
+          "span_ne_err_worst": 39.815788361830485,
+          "span_reached_median": 0.9942295947180603,
+          "span_reached_p90": 0.8159249363628633,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 3.2119265494731906,
+          "ins10_db_p90": -3.1400608782818664,
+          "ins10_db_worst": -21.010035813025866,
+          "completeness_o_median": 0.5862068965517241,
+          "completeness_o_p90": 0.3148432055749129,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.07894736842105263,
+          "labelling_error_p90": 0.3032142857142856,
+          "labelling_error_worst": 0.9166666666666666,
+          "sci05_verdicts": {
+            "fail": 94,
+            "goal": 484,
+            "not_evaluated": 3,
+            "threshold": 12
+          },
+          "sci07_verdicts": {
+            "fail": 102,
+            "goal": 362,
+            "not_evaluated": 3,
+            "threshold": 126
+          },
+          "ins10_verdicts": {
+            "fail": 564,
+            "threshold": 29
+          },
+          "sci05_span_verdicts": {
+            "fail": 94,
+            "goal": 486,
+            "not_evaluated": 3,
+            "threshold": 10
+          },
+          "sci07_span_verdicts": {
+            "fail": 61,
+            "goal": 417,
+            "not_evaluated": 6,
+            "threshold": 109
+          },
+          "run_s_median": 21.645863400000962
+        },
+        "high/day/low_sun": {
+          "n": 41,
+          "n_failed": 0,
+          "sci05_median": 0.06693585550586266,
+          "sci05_p90": 39.161195734513186,
+          "sci05_worst": 91.70002087811892,
+          "sci07_m_median": 16708.92767863193,
+          "sci07_m_p90": 432524.21055008366,
+          "sci07_m_worst": 573084.0716477295,
+          "sci05_span_median": 0.059984113051020554,
+          "sci05_span_p90": 39.161195734513186,
+          "sci05_span_worst": 90.72540644567923,
+          "sci07_span_m_median": 10527.805680785094,
+          "sci07_span_m_p90": 49158.704056901865,
+          "sci07_span_m_worst": 260774.58078396507,
+          "coverage_gap_m_median": 75358.2447192918,
+          "coverage_gap_m_p90": 209512.4711429621,
+          "coverage_gap_m_worst": 351701.1821113096,
+          "span_ne_err_median": 0.04431457539706707,
+          "span_ne_err_p90": 38.75533070444823,
+          "span_ne_err_worst": 104.98463442495267,
+          "span_reached_median": 0.9279471461871762,
+          "span_reached_p90": 0.7445880104683611,
+          "span_reached_worst": 0.5589975729779652,
+          "ins10_db_median": 0.6603432721569504,
+          "ins10_db_p90": -5.2227172876941665,
+          "ins10_db_worst": -9.65121166784607,
+          "completeness_o_median": 0.5142857142857142,
+          "completeness_o_p90": 0.2857142857142857,
+          "completeness_o_worst": 0.19047619047619047,
+          "labelling_error_median": 0.09615384615384616,
+          "labelling_error_p90": 0.2857142857142857,
+          "labelling_error_worst": 0.43243243243243246,
+          "sci05_verdicts": {
+            "fail": 12,
+            "goal": 26,
+            "threshold": 3
+          },
+          "sci07_verdicts": {
+            "fail": 15,
+            "goal": 14,
+            "threshold": 12
+          },
+          "ins10_verdicts": {
+            "fail": 41
+          },
+          "sci05_span_verdicts": {
+            "fail": 12,
+            "goal": 28,
+            "threshold": 1
+          },
+          "sci07_span_verdicts": {
+            "fail": 7,
+            "goal": 16,
+            "not_evaluated": 6,
+            "threshold": 12
+          },
+          "run_s_median": 20.503675900006783
+        },
+        "high/night/high_sun": {
+          "n": 855,
+          "n_failed": 0,
+          "sci05_median": 0.042223972295336636,
+          "sci05_p90": 0.5985261744762885,
+          "sci05_worst": 18.297025970189125,
+          "sci07_m_median": 7588.933350901575,
+          "sci07_m_p90": 42320.607992975325,
+          "sci07_m_worst": 326374.45582120446,
+          "sci05_span_median": 0.03750017495676326,
+          "sci05_span_p90": 0.5924123775973642,
+          "sci05_span_worst": 14.416544648666157,
+          "sci07_span_m_median": 5816.0295911717085,
+          "sci07_span_m_p90": 23640.536464388835,
+          "sci07_span_m_worst": 425277.57775480795,
+          "coverage_gap_m_median": 41171.08631517948,
+          "coverage_gap_m_p90": 116263.17803113098,
+          "coverage_gap_m_worst": 345475.07691556227,
+          "span_ne_err_median": 0.02626999061788826,
+          "span_ne_err_p90": 0.10288483823111834,
+          "span_ne_err_worst": 3.7320095347344475,
+          "span_reached_median": 0.993357602149321,
+          "span_reached_p90": 0.8394309634106807,
+          "span_reached_worst": 0.5990001974471189,
+          "ins10_db_median": 2.852930595216634,
+          "ins10_db_p90": -3.8809812820156875,
+          "ins10_db_worst": -18.89516196854538,
+          "completeness_o_median": 0.6363636363636364,
+          "completeness_o_p90": 0.4136797454931071,
+          "completeness_o_worst": 0.08695652173913043,
+          "labelling_error_median": 0.03636363636363636,
+          "labelling_error_p90": 0.25,
+          "labelling_error_worst": 0.7222222222222222,
+          "sci05_verdicts": {
+            "fail": 186,
+            "goal": 618,
+            "threshold": 51
+          },
+          "sci07_verdicts": {
+            "fail": 206,
+            "goal": 494,
+            "threshold": 155
+          },
+          "ins10_verdicts": {
+            "fail": 820,
+            "threshold": 35
+          },
+          "sci05_span_verdicts": {
+            "fail": 182,
+            "goal": 629,
+            "threshold": 44
+          },
+          "sci07_span_verdicts": {
+            "fail": 108,
+            "goal": 595,
+            "not_evaluated": 4,
+            "threshold": 148
+          },
+          "run_s_median": 21.05627660000755
+        },
+        "high/night/low_sun": {
+          "n": 34,
+          "n_failed": 0,
+          "sci05_median": 0.08546655362390997,
+          "sci05_p90": 5.1582555795586895,
+          "sci05_worst": 41.37660826200713,
+          "sci07_m_median": 10839.0687744731,
+          "sci07_m_p90": 189933.62133858545,
+          "sci07_m_worst": 422092.8952975633,
+          "sci05_span_median": 0.06353291423726701,
+          "sci05_span_p90": 4.46751357357437,
+          "sci05_span_worst": 40.32210920655062,
+          "sci07_span_m_median": 7988.585962701364,
+          "sci07_span_m_p90": 131851.1842491936,
+          "sci07_span_m_worst": 266729.86906895996,
+          "coverage_gap_m_median": 16489.38905403146,
+          "coverage_gap_m_p90": 162655.9783247561,
+          "coverage_gap_m_worst": 222983.04919729184,
+          "span_ne_err_median": 0.05090381613407302,
+          "span_ne_err_p90": 2.031657103386356,
+          "span_ne_err_worst": 47.30593037492642,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8067422431963499,
+          "span_reached_worst": 0.7315023661587746,
+          "ins10_db_median": 2.915407767242357,
+          "ins10_db_p90": -0.681003136890257,
+          "ins10_db_worst": -3.184590061497687,
+          "completeness_o_median": 0.6545092838196287,
+          "completeness_o_p90": 0.3449728260869565,
+          "completeness_o_worst": 0.3,
+          "labelling_error_median": 0.07179487179487179,
+          "labelling_error_p90": 0.242110762800418,
+          "labelling_error_worst": 0.2682926829268293,
+          "sci05_verdicts": {
+            "fail": 13,
+            "goal": 20,
+            "threshold": 1
+          },
+          "sci07_verdicts": {
+            "fail": 13,
+            "goal": 16,
+            "threshold": 5
+          },
+          "ins10_verdicts": {
+            "fail": 33,
+            "threshold": 1
+          },
+          "sci05_span_verdicts": {
+            "fail": 13,
+            "goal": 20,
+            "threshold": 1
+          },
+          "sci07_span_verdicts": {
+            "fail": 11,
+            "goal": 18,
+            "not_evaluated": 1,
+            "threshold": 4
+          },
+          "run_s_median": 20.770103150003706
+        },
+        "low/day/high_sun": {
+          "n": 2136,
+          "n_failed": 0,
+          "sci05_median": 0.021723462147092833,
+          "sci05_p90": 0.08481458895100918,
+          "sci05_worst": 8.23514134543718,
+          "sci07_m_median": 4183.231768192433,
+          "sci07_m_p90": 11628.7370496457,
+          "sci07_m_worst": 325052.3303698548,
+          "sci05_span_median": 0.019568143883205897,
+          "sci05_span_p90": 0.08309961788137248,
+          "sci05_span_worst": 8.438505745164596,
+          "sci07_span_m_median": 3256.2633065697105,
+          "sci07_span_m_p90": 9769.473415142711,
+          "sci07_span_m_worst": 313854.0841193137,
+          "coverage_gap_m_median": 0.0,
+          "coverage_gap_m_p90": 71361.52437505503,
+          "coverage_gap_m_worst": 513395.96422290767,
+          "span_ne_err_median": 0.016685490990723695,
+          "span_ne_err_p90": 0.04798892185531055,
+          "span_ne_err_worst": 6.6799774780218675,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9481110747849737,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 4.130784357758259,
+          "ins10_db_p90": -0.7563155874092757,
+          "ins10_db_worst": -26.358558189645038,
+          "completeness_o_median": 0.35665362035225046,
+          "completeness_o_p90": 0.19047619047619047,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.20967741935483872,
+          "labelling_error_p90": 0.3709314969191736,
+          "labelling_error_worst": 0.8333333333333334,
+          "sci05_verdicts": {
+            "fail": 109,
+            "goal": 1958,
+            "not_evaluated": 1,
+            "threshold": 68
+          },
+          "sci07_verdicts": {
+            "fail": 86,
+            "goal": 1856,
+            "not_evaluated": 1,
+            "threshold": 193
+          },
+          "ins10_verdicts": {
+            "fail": 1875,
+            "threshold": 261
+          },
+          "sci05_span_verdicts": {
+            "fail": 98,
+            "goal": 1965,
+            "not_evaluated": 3,
+            "threshold": 70
+          },
+          "sci07_span_verdicts": {
+            "fail": 66,
+            "goal": 1921,
+            "not_evaluated": 12,
+            "threshold": 137
+          },
+          "run_s_median": 24.756860900000902
+        },
+        "low/night/high_sun": {
+          "n": 1626,
+          "n_failed": 0,
+          "sci05_median": 0.030337620577485576,
+          "sci05_p90": 0.3544636377062098,
+          "sci05_worst": 10.668798579271938,
+          "sci07_m_median": 4709.304888277381,
+          "sci07_m_p90": 19612.581655884904,
+          "sci07_m_worst": 318176.7246976727,
+          "sci05_span_median": 0.028092809155501674,
+          "sci05_span_p90": 0.28152795125972196,
+          "sci05_span_worst": 11.018686422132324,
+          "sci07_span_m_median": 3828.042955219361,
+          "sci07_span_m_p90": 13390.302297952592,
+          "sci07_span_m_worst": 210483.91197073084,
+          "coverage_gap_m_median": 10819.30966363335,
+          "coverage_gap_m_p90": 59052.95304165418,
+          "coverage_gap_m_worst": 317404.2152833658,
+          "span_ne_err_median": 0.02216984062110594,
+          "span_ne_err_p90": 0.0646968394919521,
+          "span_ne_err_worst": 8.08074754937138,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9730252861382986,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 7.012874822835414,
+          "ins10_db_p90": 0.7799344680213096,
+          "ins10_db_worst": -18.538116594048887,
+          "completeness_o_median": 0.4,
+          "completeness_o_p90": 0.2457578372159908,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.2231404958677686,
+          "labelling_error_p90": 0.38577892695539784,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 279,
+            "goal": 1275,
+            "not_evaluated": 1,
+            "threshold": 71
+          },
+          "sci07_verdicts": {
+            "fail": 157,
+            "goal": 1244,
+            "not_evaluated": 1,
+            "threshold": 224
+          },
+          "ins10_verdicts": {
+            "fail": 1165,
+            "threshold": 461
+          },
+          "sci05_span_verdicts": {
+            "fail": 260,
+            "goal": 1305,
+            "not_evaluated": 1,
+            "threshold": 60
+          },
+          "sci07_span_verdicts": {
+            "fail": 101,
+            "goal": 1372,
+            "not_evaluated": 14,
+            "threshold": 139
+          },
+          "run_s_median": 22.896148099993297
+        },
+        "mid/day/high_sun": {
+          "n": 1351,
+          "n_failed": 0,
+          "sci05_median": 0.027135168222986537,
+          "sci05_p90": 0.09372987654987901,
+          "sci05_worst": 7.529351261844179,
+          "sci07_m_median": 5065.8741712574265,
+          "sci07_m_p90": 13616.091281907531,
+          "sci07_m_worst": 303670.4988933902,
+          "sci05_span_median": 0.025467598176019946,
+          "sci05_span_p90": 0.08889482588950842,
+          "sci05_span_worst": 7.7610759589876395,
+          "sci07_span_m_median": 4164.9446816438585,
+          "sci07_span_m_p90": 12120.482088051722,
+          "sci07_span_m_worst": 275999.9959428756,
+          "coverage_gap_m_median": 0.0,
+          "coverage_gap_m_p90": 198297.61568362836,
+          "coverage_gap_m_worst": 525238.5192457837,
+          "span_ne_err_median": 0.022352338844428665,
+          "span_ne_err_p90": 0.05631779790655289,
+          "span_ne_err_worst": 2.821126987748176,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.6937230762691653,
+          "span_reached_worst": 0.2455742019134932,
+          "ins10_db_median": 5.187875607140484,
+          "ins10_db_p90": -0.1497011676896136,
+          "ins10_db_worst": -20.389494325115265,
+          "completeness_o_median": 0.391304347826087,
+          "completeness_o_p90": 0.18181818181818182,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.17883795309168443,
+          "labelling_error_p90": 0.3622257053291538,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 89,
+            "goal": 1224,
+            "threshold": 38
+          },
+          "sci07_verdicts": {
+            "fail": 73,
+            "goal": 1117,
+            "threshold": 161
+          },
+          "ins10_verdicts": {
+            "fail": 1138,
+            "threshold": 213
+          },
+          "sci05_span_verdicts": {
+            "fail": 87,
+            "goal": 1229,
+            "threshold": 35
+          },
+          "sci07_span_verdicts": {
+            "fail": 63,
+            "goal": 1161,
+            "threshold": 127
+          },
+          "run_s_median": 24.41703179999604
+        },
+        "mid/day/low_sun": {
+          "n": 20,
+          "n_failed": 0,
+          "sci05_median": 0.03681025556279334,
+          "sci05_p90": 0.130847480576865,
+          "sci05_worst": 0.23722277788188642,
+          "sci07_m_median": 7571.554455410461,
+          "sci07_m_p90": 16854.874140654865,
+          "sci07_m_worst": 23181.382286679793,
+          "sci05_span_median": 0.03516639512653024,
+          "sci05_span_p90": 0.13443500039326325,
+          "sci05_span_worst": 0.21318928090106254,
+          "sci07_span_m_median": 7700.104068940492,
+          "sci07_span_m_p90": 12466.159447188471,
+          "sci07_span_m_worst": 17205.107032663727,
+          "coverage_gap_m_median": 42788.59722391289,
+          "coverage_gap_m_p90": 123674.24762040324,
+          "coverage_gap_m_worst": 213539.14922080643,
+          "span_ne_err_median": 0.035475727135365565,
+          "span_ne_err_p90": 0.08059948711879596,
+          "span_ne_err_worst": 0.15082286559365565,
+          "span_reached_median": 0.9739998217214637,
+          "span_reached_p90": 0.8375613365195338,
+          "span_reached_worst": 0.7753255665461659,
+          "ins10_db_median": 2.6058916560474756,
+          "ins10_db_p90": -1.8605327461084693,
+          "ins10_db_worst": -7.1421437285461025,
+          "completeness_o_median": 0.4494949494949495,
+          "completeness_o_p90": 0.29244689221085757,
+          "completeness_o_worst": 0.26666666666666666,
+          "labelling_error_median": 0.2583333333333333,
+          "labelling_error_p90": 0.3975708502024292,
+          "labelling_error_worst": 0.47058823529411764,
+          "sci05_verdicts": {
+            "fail": 2,
+            "goal": 17,
+            "threshold": 1
+          },
+          "sci07_verdicts": {
+            "fail": 1,
+            "goal": 14,
+            "threshold": 5
+          },
+          "ins10_verdicts": {
+            "fail": 20
+          },
+          "sci05_span_verdicts": {
+            "fail": 2,
+            "goal": 17,
+            "threshold": 1
+          },
+          "sci07_span_verdicts": {
+            "goal": 14,
+            "threshold": 6
+          },
+          "run_s_median": 21.082957099999476
+        },
+        "mid/night/high_sun": {
+          "n": 1083,
+          "n_failed": 0,
+          "sci05_median": 0.04108829789803795,
+          "sci05_p90": 0.480093336637757,
+          "sci05_worst": 9.652342149819207,
+          "sci07_m_median": 6293.756504292255,
+          "sci07_m_p90": 35448.2131472947,
+          "sci07_m_worst": 308240.64218891494,
+          "sci05_span_median": 0.03611183819985265,
+          "sci05_span_p90": 0.4390690527372609,
+          "sci05_span_worst": 9.859940058196345,
+          "sci07_span_m_median": 4713.65375298314,
+          "sci07_span_m_p90": 26733.53751895654,
+          "sci07_span_m_worst": 340397.0059401871,
+          "coverage_gap_m_median": 16962.064874627336,
+          "coverage_gap_m_p90": 76226.67197489004,
+          "coverage_gap_m_worst": 635153.620434571,
+          "span_ne_err_median": 0.026267118559859415,
+          "span_ne_err_p90": 0.13290613854944136,
+          "span_ne_err_worst": 4.129402390116764,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8989718004767424,
+          "span_reached_worst": 0.2272652849342755,
+          "ins10_db_median": 5.848329054470042,
+          "ins10_db_p90": -0.36786341301646525,
+          "ins10_db_worst": -20.954893361225345,
+          "completeness_o_median": 0.5277777777777778,
+          "completeness_o_p90": 0.3055555555555556,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.125,
+          "labelling_error_p90": 0.3333333333333333,
+          "labelling_error_worst": 0.8333333333333334,
+          "sci05_verdicts": {
+            "fail": 289,
+            "goal": 741,
+            "threshold": 53
+          },
+          "sci07_verdicts": {
+            "fail": 214,
+            "goal": 695,
+            "threshold": 174
+          },
+          "ins10_verdicts": {
+            "fail": 842,
+            "threshold": 241
+          },
+          "sci05_span_verdicts": {
+            "fail": 266,
+            "goal": 757,
+            "threshold": 60
+          },
+          "sci07_span_verdicts": {
+            "fail": 144,
+            "goal": 827,
+            "not_evaluated": 5,
+            "threshold": 107
+          },
+          "run_s_median": 21.203336699996726
+        },
+        "mid/night/low_sun": {
+          "n": 51,
+          "n_failed": 0,
+          "sci05_median": 0.10783728747456213,
+          "sci05_p90": 0.8686458742091439,
+          "sci05_worst": 3.199129780498212,
+          "sci07_m_median": 9291.235526565679,
+          "sci07_m_p90": 65613.34524734804,
+          "sci07_m_worst": 258722.68973414076,
+          "sci05_span_median": 0.09055794210054485,
+          "sci05_span_p90": 0.8953656743222707,
+          "sci05_span_worst": 3.5042758867990678,
+          "sci07_span_m_median": 7734.267698088331,
+          "sci07_span_m_p90": 60150.20882954699,
+          "sci07_span_m_worst": 101108.83857853658,
+          "coverage_gap_m_median": 41056.42734140216,
+          "coverage_gap_m_p90": 98466.87524584006,
+          "coverage_gap_m_worst": 271050.8819022911,
+          "span_ne_err_median": 0.04796945052995649,
+          "span_ne_err_p90": 0.5542022973451235,
+          "span_ne_err_worst": 1.6906230273367149,
+          "span_reached_median": 0.9696405084095616,
+          "span_reached_p90": 0.8663241315607669,
+          "span_reached_worst": 0.29985165626154203,
+          "ins10_db_median": 5.700055702824557,
+          "ins10_db_p90": -0.7885059776093613,
+          "ins10_db_worst": -5.1224127927631,
+          "completeness_o_median": 0.5365853658536586,
+          "completeness_o_p90": 0.2916666666666667,
+          "completeness_o_worst": 0.041666666666666664,
+          "labelling_error_median": 0.11538461538461539,
+          "labelling_error_p90": 0.32,
+          "labelling_error_worst": 0.6,
+          "sci05_verdicts": {
+            "fail": 20,
+            "goal": 23,
+            "threshold": 8
+          },
+          "sci07_verdicts": {
+            "fail": 18,
+            "goal": 26,
+            "threshold": 7
+          },
+          "ins10_verdicts": {
+            "fail": 40,
+            "threshold": 11
+          },
+          "sci05_span_verdicts": {
+            "fail": 19,
+            "goal": 27,
+            "threshold": 5
+          },
+          "sci07_span_verdicts": {
+            "fail": 13,
+            "goal": 30,
+            "not_evaluated": 2,
+            "threshold": 6
+          },
+          "run_s_median": 20.025359900013427
+        }
+      },
+      "by_quality": {
+        "4": {
+          "n": 2989,
+          "n_failed": 0,
+          "sci05_median": 0.024252832011383712,
+          "sci05_p90": 0.1251835437446869,
+          "sci05_worst": 5.893417863378621,
+          "sci07_m_median": 4351.993141778597,
+          "sci07_m_p90": 13228.536061413504,
+          "sci07_m_worst": 274246.979286094,
+          "sci05_span_median": 0.022110946034890964,
+          "sci05_span_p90": 0.10767035872760847,
+          "sci05_span_worst": 6.046507630529895,
+          "sci07_span_m_median": 3386.8910545034637,
+          "sci07_span_m_p90": 9919.99660414071,
+          "sci07_span_m_worst": 231025.13606598915,
+          "coverage_gap_m_median": 0.0,
+          "coverage_gap_m_p90": 62086.79287877204,
+          "coverage_gap_m_worst": 525238.5192457837,
+          "span_ne_err_median": 0.01844088464761351,
+          "span_ne_err_p90": 0.050847472768016766,
+          "span_ne_err_worst": 2.821126987748176,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.9444722808078309,
+          "span_reached_worst": 0.2455742019134932,
+          "ins10_db_median": 5.2518020933688945,
+          "ins10_db_p90": -0.19139594093637124,
+          "ins10_db_worst": -26.358558189645038,
+          "completeness_o_median": 0.39285714285714285,
+          "completeness_o_p90": 0.21263700838168925,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.18604651162790697,
+          "labelling_error_p90": 0.35135135135135137,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 256,
+            "goal": 2646,
+            "threshold": 87
+          },
+          "sci07_verdicts": {
+            "fail": 160,
+            "goal": 2536,
+            "threshold": 293
+          },
+          "ins10_verdicts": {
+            "fail": 2493,
+            "threshold": 496
+          },
+          "sci05_span_verdicts": {
+            "fail": 235,
+            "goal": 2667,
+            "threshold": 87
+          },
+          "sci07_span_verdicts": {
+            "fail": 115,
+            "goal": 2685,
+            "not_evaluated": 6,
+            "threshold": 183
+          },
+          "run_s_median": 23.810313699999824
+        },
+        "5": {
+          "n": 1937,
+          "n_failed": 0,
+          "sci05_median": 0.02999151689305459,
+          "sci05_p90": 0.19665884908126102,
+          "sci05_worst": 8.23514134543718,
+          "sci07_m_median": 5127.603733943708,
+          "sci07_m_p90": 18541.471817153088,
+          "sci07_m_worst": 325052.3303698548,
+          "sci05_span_median": 0.028031222800477547,
+          "sci05_span_p90": 0.18098284475410645,
+          "sci05_span_worst": 8.438505745164596,
+          "sci07_span_m_median": 4216.536572573847,
+          "sci07_span_m_p90": 14544.85363501669,
+          "sci07_span_m_worst": 313854.0841193137,
+          "coverage_gap_m_median": 10556.365369680774,
+          "coverage_gap_m_p90": 95643.21305602844,
+          "coverage_gap_m_worst": 382844.31027134636,
+          "span_ne_err_median": 0.023071048354424833,
+          "span_ne_err_p90": 0.07038330738511508,
+          "span_ne_err_worst": 6.6799774780218675,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8723088380044801,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 5.5103934154057015,
+          "ins10_db_p90": -0.01742611780427948,
+          "ins10_db_worst": -25.773482561440346,
+          "completeness_o_median": 0.40625,
+          "completeness_o_p90": 0.22617163724893488,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.20902306648575303,
+          "labelling_error_p90": 0.3919011082693947,
+          "labelling_error_worst": 1.0,
+          "sci05_verdicts": {
+            "fail": 253,
+            "goal": 1602,
+            "not_evaluated": 1,
+            "threshold": 81
+          },
+          "sci07_verdicts": {
+            "fail": 171,
+            "goal": 1487,
+            "not_evaluated": 1,
+            "threshold": 278
+          },
+          "ins10_verdicts": {
+            "fail": 1550,
+            "threshold": 387
+          },
+          "sci05_span_verdicts": {
+            "fail": 235,
+            "goal": 1624,
+            "not_evaluated": 2,
+            "threshold": 76
+          },
+          "sci07_span_verdicts": {
+            "fail": 129,
+            "goal": 1613,
+            "not_evaluated": 8,
+            "threshold": 187
+          },
+          "run_s_median": 23.35473340000317
+        },
+        "6": {
+          "n": 1491,
+          "n_failed": 0,
+          "sci05_median": 0.036223784566407215,
+          "sci05_p90": 0.44801584495461627,
+          "sci05_worst": 10.668798579271938,
+          "sci07_m_median": 6281.940543094384,
+          "sci07_m_p90": 36189.20283171262,
+          "sci07_m_worst": 326374.45582120446,
+          "sci05_span_median": 0.033718442535023166,
+          "sci05_span_p90": 0.42870299754797275,
+          "sci05_span_worst": 11.018686422132324,
+          "sci07_span_m_median": 5185.282979300522,
+          "sci07_span_m_p90": 21629.84202228699,
+          "sci07_span_m_worst": 425277.57775480795,
+          "coverage_gap_m_median": 18060.834608534118,
+          "coverage_gap_m_p90": 113241.22216770309,
+          "coverage_gap_m_worst": 608414.6607551882,
+          "span_ne_err_median": 0.024706168360144387,
+          "span_ne_err_p90": 0.11429857281045874,
+          "span_ne_err_worst": 8.08074754937138,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8488447028006118,
+          "span_reached_worst": 0.2272652849342755,
+          "ins10_db_median": 4.162819558154297,
+          "ins10_db_p90": -1.9741522704294994,
+          "ins10_db_worst": -21.649531302344514,
+          "completeness_o_median": 0.45614035087719296,
+          "completeness_o_p90": 0.2413793103448276,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.17543859649122806,
+          "labelling_error_p90": 0.36363636363636365,
+          "labelling_error_worst": 0.8333333333333334,
+          "sci05_verdicts": {
+            "fail": 303,
+            "goal": 1120,
+            "threshold": 68
+          },
+          "sci07_verdicts": {
+            "fail": 265,
+            "goal": 985,
+            "threshold": 241
+          },
+          "ins10_verdicts": {
+            "fail": 1237,
+            "threshold": 254
+          },
+          "sci05_span_verdicts": {
+            "fail": 289,
+            "goal": 1130,
+            "not_evaluated": 1,
+            "threshold": 71
+          },
+          "sci07_span_verdicts": {
+            "fail": 169,
+            "goal": 1100,
+            "not_evaluated": 15,
+            "threshold": 207
+          },
+          "run_s_median": 22.66260660000262
+        },
+        "7": {
+          "n": 826,
+          "n_failed": 0,
+          "sci05_median": 0.03958385426378206,
+          "sci05_p90": 0.46491015734994023,
+          "sci05_worst": 41.37660826200713,
+          "sci07_m_median": 7667.154791580058,
+          "sci07_m_p90": 40257.662731864264,
+          "sci07_m_worst": 550377.959457632,
+          "sci05_span_median": 0.034760501501152084,
+          "sci05_span_p90": 0.4280158710543307,
+          "sci05_span_worst": 40.32210920655062,
+          "sci07_span_m_median": 5690.18132080171,
+          "sci07_span_m_p90": 20916.398439081997,
+          "sci07_span_m_worst": 311511.58496036637,
+          "coverage_gap_m_median": 34341.713798312936,
+          "coverage_gap_m_p90": 117953.54989761,
+          "coverage_gap_m_worst": 344035.6766706032,
+          "span_ne_err_median": 0.026120702838930754,
+          "span_ne_err_p90": 0.09092487166422934,
+          "span_ne_err_worst": 47.30593037492642,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8430438587070996,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 3.547127292069078,
+          "ins10_db_p90": -3.088232553815935,
+          "ins10_db_worst": -21.010035813025866,
+          "completeness_o_median": 0.5714285714285714,
+          "completeness_o_p90": 0.3125,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.08633540372670807,
+          "labelling_error_p90": 0.2947860962566845,
+          "labelling_error_worst": 0.9166666666666666,
+          "sci05_verdicts": {
+            "fail": 152,
+            "goal": 631,
+            "not_evaluated": 1,
+            "threshold": 42
+          },
+          "sci07_verdicts": {
+            "fail": 158,
+            "goal": 503,
+            "not_evaluated": 1,
+            "threshold": 164
+          },
+          "ins10_verdicts": {
+            "fail": 756,
+            "threshold": 70
+          },
+          "sci05_span_verdicts": {
+            "fail": 147,
+            "goal": 649,
+            "not_evaluated": 1,
+            "threshold": 29
+          },
+          "sci07_span_verdicts": {
+            "fail": 91,
+            "goal": 591,
+            "not_evaluated": 9,
+            "threshold": 135
+          },
+          "run_s_median": 21.39795370000502
+        },
+        "8": {
+          "n": 447,
+          "n_failed": 0,
+          "sci05_median": 0.03800727596795735,
+          "sci05_p90": 0.6779636669525482,
+          "sci05_worst": 91.70002087811892,
+          "sci07_m_median": 7170.073235614223,
+          "sci07_m_p90": 41915.68102029784,
+          "sci07_m_worst": 573084.0716477295,
+          "sci05_span_median": 0.03482102024263892,
+          "sci05_span_p90": 0.6730720847500532,
+          "sci05_span_worst": 90.72540644567923,
+          "sci07_span_m_median": 5501.113053815714,
+          "sci07_span_m_p90": 23046.544184756163,
+          "sci07_span_m_worst": 340397.0059401871,
+          "coverage_gap_m_median": 37195.03021071735,
+          "coverage_gap_m_p90": 127321.61658624027,
+          "coverage_gap_m_worst": 351701.1821113096,
+          "span_ne_err_median": 0.026655980037227356,
+          "span_ne_err_p90": 0.1417106732923381,
+          "span_ne_err_worst": 104.98463442495267,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.8187680028367733,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 3.263817349205965,
+          "ins10_db_p90": -1.9382827861802354,
+          "ins10_db_worst": -18.289942621357397,
+          "completeness_o_median": 0.5806451612903226,
+          "completeness_o_p90": 0.3004303210857332,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.08135686707115278,
+          "labelling_error_p90": 0.32432432432432434,
+          "labelling_error_worst": 0.9166666666666666,
+          "sci05_verdicts": {
+            "fail": 102,
+            "goal": 318,
+            "not_evaluated": 2,
+            "threshold": 25
+          },
+          "sci07_verdicts": {
+            "fail": 105,
+            "goal": 269,
+            "not_evaluated": 2,
+            "threshold": 71
+          },
+          "ins10_verdicts": {
+            "fail": 410,
+            "threshold": 37
+          },
+          "sci05_span_verdicts": {
+            "fail": 100,
+            "goal": 323,
+            "not_evaluated": 2,
+            "threshold": 22
+          },
+          "sci07_span_verdicts": {
+            "fail": 55,
+            "goal": 311,
+            "not_evaluated": 10,
+            "threshold": 71
+          },
+          "run_s_median": 21.376662900001975
+        },
+        "9": {
+          "n": 100,
+          "n_failed": 0,
+          "sci05_median": 0.03903973658199791,
+          "sci05_p90": 0.7244108953691759,
+          "sci05_worst": 3.5545565107085317,
+          "sci07_m_median": 6843.893709271545,
+          "sci07_m_p90": 54261.39293750643,
+          "sci07_m_worst": 209447.20973004762,
+          "sci05_span_median": 0.03688767412428237,
+          "sci05_span_p90": 0.5810738211966668,
+          "sci05_span_worst": 3.612523870513555,
+          "sci07_span_m_median": 3985.8659729597057,
+          "sci07_span_m_p90": 39390.6535000509,
+          "sci07_span_m_worst": 314867.32658799895,
+          "coverage_gap_m_median": 25762.31353278749,
+          "coverage_gap_m_p90": 111376.34990569414,
+          "coverage_gap_m_worst": 635153.620434571,
+          "span_ne_err_median": 0.022928484241617753,
+          "span_ne_err_p90": 0.17358433069090565,
+          "span_ne_err_worst": 3.131766297104138,
+          "span_reached_median": 1.0,
+          "span_reached_p90": 0.7591306255210277,
+          "span_reached_worst": 0.0,
+          "ins10_db_median": 4.275231435647427,
+          "ins10_db_p90": -2.6998749111330222,
+          "ins10_db_worst": -14.05801195828829,
+          "completeness_o_median": 0.637330754352031,
+          "completeness_o_p90": 0.3333333333333333,
+          "completeness_o_worst": 0.0,
+          "labelling_error_median": 0.04257246376811594,
+          "labelling_error_p90": 0.21473214285714287,
+          "labelling_error_worst": 0.6,
+          "sci05_verdicts": {
+            "fail": 27,
+            "goal": 69,
+            "not_evaluated": 1,
+            "threshold": 3
+          },
+          "sci07_verdicts": {
+            "fail": 26,
+            "goal": 58,
+            "not_evaluated": 1,
+            "threshold": 15
+          },
+          "ins10_verdicts": {
+            "fail": 92,
+            "threshold": 8
+          },
+          "sci05_span_verdicts": {
+            "fail": 27,
+            "goal": 70,
+            "not_evaluated": 1,
+            "threshold": 2
+          },
+          "sci07_span_verdicts": {
+            "fail": 15,
+            "goal": 71,
+            "not_evaluated": 2,
+            "threshold": 12
+          },
+          "run_s_median": 21.254632149997633
+        }
+      }
+    }
+  },
+  "wall_s": 14883.05066790001,
+  "resumed_rows": 0,
+  "cpu_s": 267684.7054904003,
+  "metrics": {
+    "off": {
+      "n": 7790,
+      "n_failed": 0,
+      "sci05_median": 0.03457467925448507,
+      "sci05_p90": 0.3208826778446048,
+      "sci07_m_median": 5662.89068603354,
+      "sci07_m_p90": 25825.091058414695,
+      "span_ne_err_median": 0.021370361403881766,
+      "span_reached_median": 1.0,
+      "coverage_gap_m_median": 19549.126139480737,
+      "sci05_verdicts": {
+        "fail": 1320,
+        "goal": 6067,
+        "threshold": 403
+      },
+      "sci07_verdicts": {
+        "fail": 1047,
+        "goal": 5464,
+        "threshold": 1279
+      },
+      "m2_pass": true
+    },
+    "on": {
+      "n": 7790,
+      "n_failed": 0,
+      "sci05_median": 0.02961115144545723,
+      "sci05_p90": 0.2547224193796082,
+      "sci07_m_median": 5210.925805087711,
+      "sci07_m_p90": 22309.787086481083,
+      "span_ne_err_median": 0.02203609267459461,
+      "span_reached_median": 1.0,
+      "coverage_gap_m_median": 10170.543346399325,
+      "sci05_verdicts": {
+        "fail": 1093,
+        "goal": 6386,
+        "not_evaluated": 5,
+        "threshold": 306
+      },
+      "sci07_verdicts": {
+        "fail": 885,
+        "goal": 5838,
+        "not_evaluated": 5,
+        "threshold": 1062
+      },
+      "m2_pass": true
+    }
+  }
+}
