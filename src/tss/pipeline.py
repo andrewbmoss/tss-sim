@@ -119,7 +119,8 @@ class Pipeline:
     def __init__(self, tiers: Mapping[str, Any], *, seed: int = 0,
                  keep_intermediates: bool = True, clutter: Any = None,
                  uncertainty: Mapping[str, Any] | None = None,
-                 peak: Mapping[str, Any] | None = None) -> None:
+                 peak: Mapping[str, Any] | None = None,
+                 depletion: Mapping[str, Any] | None = None) -> None:
         self.tiers = dict(tiers)
         self.seed = int(seed)
         self.keep_intermediates = keep_intermediates
@@ -141,6 +142,13 @@ class Pipeline:
         pk = dict(peak or {})
         self.peak_enabled = bool(pk.pop("enabled", False))
         self.peak = pk
+        # WP6 Phase 5: the depletion screen after L4 (``tss.l4_retrieval.depletion.screen_depletion``),
+        # off unless the ``depletion`` block says ``enabled``; the other keys are its keyword
+        # arguments.  Where it detects a crossing it withholds the levels under it, so no peak is
+        # estimated from them.
+        dep = dict(depletion or {})
+        self.depletion_enabled = bool(dep.pop("enabled", False))
+        self.depletion = dep
 
     def _clutter_rng(self, configuration: str) -> np.random.Generator:
         """The clutter generator's own stream (spawn key 0xC1 after the configuration's)."""
@@ -250,7 +258,12 @@ class Pipeline:
                                                     **self.uncertainty})
             except ValueError as exc:   # not hidden: recorded on the profile, the run goes on
                 retrieved = replace(retrieved, flags={**dict(retrieved.flags or {}), "uncertainty_error": str(exc)})
-        if self.peak_enabled:
+        if self.depletion_enabled:
+            from tss.l4_retrieval.depletion import screen_depletion
+
+            retrieved = screen_depletion(retrieved, ionogram, **self.depletion)
+        crossed = bool(((retrieved.flags or {}).get("depletion") or {}).get("detected"))
+        if self.peak_enabled and not crossed:
             from tss.l4_retrieval.peak import attach_peak
 
             try:
@@ -442,4 +455,6 @@ class Pipeline:
             out["uncertainty"] = {"enabled": True, **self.uncertainty}
         if self.peak_enabled:          # likewise
             out["peak"] = {"enabled": True, **self.peak}
+        if self.depletion_enabled:     # likewise
+            out["depletion"] = {"enabled": True, **self.depletion}
         return out

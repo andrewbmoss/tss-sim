@@ -737,6 +737,7 @@ def run_campaign(
             clutter=clutter,
             uncertainty=config.get("uncertainty"),
             peak=config.get("peak"),
+            depletion=config.get("depletion"),
         )
         described[name] = pipeline.describe()
         result = pipeline.run_configuration(
@@ -874,6 +875,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_bias,
     wp6_campaign,
     wp6_coverage,
+    wp6_depletion,
     wp6_f0,
     wp6_f0_threshold,
     wp6_field_error,

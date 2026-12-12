@@ -1,10 +1,33 @@
 """Layer: L4
-WP: WP10
+WP: WP6
 Claims: C2
-Status: stub
+Status: implemented
 Requirements: SCI-09
 
-Inversion across a depletion crossing.  Not implemented.  Goal level, WP10.
+Depletion crossings: the minimum.  A crossing is detected from the trace, the
+levels it spoils are withheld, and the profile says so.  Inversion across the
+crossing is not implemented; it is goal level, WP10.
+
+What is implemented (WP6 Phase 5)
+---------------------------------
+Three signatures, none of which needs an arrival angle:
+
+``late_start``
+    The first echo is more than ``late_hz`` above the plasma frequency at the
+    spacecraft: the sounding frequencies between were not returned as a trace.
+``flat``
+    Four traced points over which the virtual range grows by less than
+    ``slope_m_per_hz`` (a Theil-Sen slope), or falls.  Over a smooth layer it grows
+    by tens of kilometres per megahertz.
+``non_positive_lamina``
+    The lamination formed a layer of no thickness or less.
+
+:func:`screen_depletion` withholds the levels from the first affected sounding
+down, since nothing under a crossing has a starting height, and writes
+``flags["depletion"]``.  It is composed after L4 behind the campaign's
+``depletion`` block, off by default.  What it catches and misses on a synthetic
+set is in ``docs/depletion.md`` (study ``wp6_depletion``): weak or narrow
+traces give no signature, so a clean flag is not proof of a smooth layer.
 
 Why the classical method fails here
 ------------------------------------
@@ -70,65 +93,210 @@ NotImplementedError
 
 from __future__ import annotations
 
+from dataclasses import replace
+from typing import Any
+
 import numpy as np
 
+from tss.constants import plasma_frequency
 from tss.interfaces import DensityProfile, Ionogram, PlatformState
 
 __all__ = [
+    "LATE_HZ",
+    "SLOPE_M_PER_HZ",
     "detect_depletion_crossing",
     "invert_across_depletion",
+    "screen_depletion",
     "segment_trace",
+    "trace_signatures",
 ]
+
+LATE_HZ = 3.5e5
+"""A first echo this far above the plasma frequency at the spacecraft is late, Hz."""
+SLOPE_M_PER_HZ = 0.010
+"""Virtual range growing more slowly than this is flat, m per Hz (10 km per MHz).
+
+Both thresholds were set on the development set of ``wp6_depletion`` to keep the
+false alarms near 5 % (``docs/depletion.md``)."""
+_WINDOW = 4
+_STEP_OVER_MEDIAN = 3.0
 
 _MESSAGE = (
     "WP10: inversion across a depletion crossing is not implemented.  It is goal "
     "level and it depends on the L0 depletion model, the off-vertical geometry of "
     "tss.l1_propagation.offvertical and, for a measured rather than modelled "
-    "detection, the vector receive of tss.l3_signal.vector.  The classical "
-    "lamination assumes a smooth monotonic profile and vertical incidence, and a "
-    "depletion breaks both without raising.  See docs/work-packages.md row WP10."
+    "detection, the vector receive of tss.l3_signal.vector.  WP6 detects a crossing "
+    "and withholds what lies under it (screen_depletion); it does not invert across "
+    "one.  See docs/work-packages.md row WP10."
 )
+
+
+def _theil_sen(x: np.ndarray, y: np.ndarray) -> float:
+    i, j = np.triu_indices(x.size, 1)
+    return float(np.median((y[j] - y[i]) / (x[j] - x[i])))
+
+
+def trace_signatures(
+    freq_hz: np.ndarray,
+    range_m: np.ndarray,
+    *,
+    f0_hz: float | None,
+    late_hz: float = LATE_HZ,
+    slope_m_per_hz: float = SLOPE_M_PER_HZ,
+) -> dict[str, Any]:
+    """The signatures of a crossing in one trace.
+
+    ``range_m`` is NaN where no echo was traced.  ``first_affected`` is the column
+    from which the trace cannot be trusted, ``None`` when nothing was found.  A late
+    start spoils the whole trace.  A flat stretch spoils it from the step before it,
+    where one stands out (more than three times the median increment), and
+    otherwise wholly.  ``late_by_hz`` and ``min_slope_m_per_hz`` are the two
+    measures themselves, NaN where the trace is too short (or ``f0_hz`` unknown).
+    """
+    f = np.asarray(freq_hz, dtype=float)
+    r = np.asarray(range_m, dtype=float)
+    idx = np.flatnonzero(np.isfinite(r))
+    found: list[str] = []
+    first: list[int] = []
+    late_by = float(f[idx[0]] - float(f0_hz)) if idx.size and f0_hz is not None else float("nan")
+    slopes = [_theil_sen(f[w], r[w]) for w in (idx[k : k + _WINDOW] for k in range(idx.size - _WINDOW + 1))]
+    if late_by > float(late_hz):
+        found.append("late_start")
+        first.append(int(idx[0]))
+    for k, slope in enumerate(slopes):
+        if slope < float(slope_m_per_hz):
+            found.append("flat")
+            start = int(idx[0])
+            steps = np.diff(r[idx[: k + 1]])
+            if steps.size:
+                j = int(np.argmax(steps))
+                if steps[j] > _STEP_OVER_MEDIAN * max(float(np.median(np.diff(r[idx]))), 0.0):
+                    start = int(idx[j + 1])
+            first.append(start)
+            break
+    return {"detected": bool(found), "signatures": found, "first_affected": min(first) if first else None,
+            "late_by_hz": late_by, "min_slope_m_per_hz": min(slopes) if slopes else float("nan")}
+
+
+def _column(ionogram: Ionogram, mode_index: int) -> np.ndarray:
+    r = np.asarray(ionogram.virtual_range_m, dtype=float)
+    return r[:, int(mode_index)] if r.ndim == 2 else r
 
 
 def detect_depletion_crossing(
     ionogram: Ionogram,
     *,
     aoa_threshold_deg: float | None = None,
+    f0_hz: float | None = None,
+    late_hz: float = LATE_HZ,
+    slope_m_per_hz: float = SLOPE_M_PER_HZ,
+    mode_index: int = 0,
 ) -> np.ndarray:
-    """Boolean mask of trace points affected by a depletion.  Not implemented.
+    """Boolean mask, one per column, of the trace points a depletion spoils.
 
-    Intended to use arrival angle where the vector receive supplies it and a
-    trace-shape signature where it does not.  The signature is not established,
-    which is open question one in the module docstring.
+    ``f0_hz`` is the plasma frequency at the spacecraft; by default the tracker's
+    prior where the ionogram carries one, and without it a late start is not judged.
+    Arrival angle is not used.
 
     Raises
     ------
     NotImplementedError
-        Always.  WP10.
+        With ``aoa_threshold_deg``: detection by arrival angle is WP10.
     """
-    del ionogram, aoa_threshold_deg
-    raise NotImplementedError(_MESSAGE)
+    if aoa_threshold_deg is not None:
+        raise NotImplementedError(_MESSAGE)
+    if f0_hz is None:
+        prior = (((ionogram.flags or {}).get("tracker") or {}).get("priors") or {}).get("f_n_hz")
+        f0_hz = float(prior) if isinstance(prior, (int, float)) else None
+    r = _column(ionogram, mode_index)
+    got = trace_signatures(ionogram.freq_hz, r, f0_hz=f0_hz, late_hz=late_hz, slope_m_per_hz=slope_m_per_hz)
+    mask = np.zeros(r.shape, dtype=bool)
+    if got["first_affected"] is not None:
+        mask[got["first_affected"] :] = True
+    return mask & np.isfinite(r)
 
 
 def segment_trace(
     ionogram: Ionogram,
     affected: np.ndarray,
+    *,
+    mode_index: int = 0,
 ) -> list[tuple[int, int]]:
-    """Split a trace into segments the classical method can invert.  Not implemented.
+    """The runs of traced points the classical method can invert, as column ranges.
 
-    Intended to return index ranges either side of a crossing so that each can
-    be inverted separately with its own starting value, leaving the crossing
-    unretrieved and the gap stated.  The cost is that the segment below the gap
-    has no reliable starting value, which is the continuity the downward
-    accumulation depends on.
-
-    Raises
-    ------
-    NotImplementedError
-        Always.  WP10.
+    ``(start, stop)`` pairs, ``stop`` exclusive, split where an affected point lies.
+    Only the run that starts under the spacecraft has a starting height.
     """
-    del ionogram, affected
-    raise NotImplementedError(_MESSAGE)
+    r = _column(ionogram, mode_index)
+    bad = np.asarray(affected, dtype=bool)
+    out: list[tuple[int, int]] = []
+    open_run: list[int] = []
+    for i in np.flatnonzero(np.isfinite(r)):
+        if bad[i]:
+            if open_run:
+                out.append((open_run[0], open_run[-1] + 1))
+                open_run = []
+        else:
+            open_run.append(int(i))
+    if open_run:
+        out.append((open_run[0], open_run[-1] + 1))
+    return out
+
+
+def screen_depletion(
+    profile: DensityProfile,
+    ionogram: Ionogram,
+    *,
+    late_hz: float = LATE_HZ,
+    slope_m_per_hz: float = SLOPE_M_PER_HZ,
+    mode_index: int = 0,
+) -> DensityProfile:
+    """The profile with the levels a crossing spoils withheld, and ``flags["depletion"]``.
+
+    The levels kept are those whose plasma frequency is below the first affected
+    sounding; the spacecraft's own point is always among them.  A profile with no
+    trace is returned as it is.
+    """
+    flags = dict(profile.flags or {})
+    if flags.get("no_trace") or np.size(profile.alt_m) == 0:
+        return profile
+    f0 = flags.get("start_plasma_hz")
+    r = _column(ionogram, mode_index)
+    got = trace_signatures(ionogram.freq_hz, r, f0_hz=f0, late_hz=late_hz, slope_m_per_hz=slope_m_per_hz)
+    signatures, first = list(got["signatures"]), got["first_affected"]
+    traced = np.flatnonzero(np.isfinite(r))
+    if int(flags.get("n_nonpositive_laminae", 0) or 0) > 0 and traced.size:
+        signatures.append("non_positive_lamina")
+        first = int(traced[0])
+    record: dict[str, Any] = {
+        "detected": bool(signatures), "signatures": signatures, "affected_from_hz": None, "withheld_levels": 0,
+        "late_hz": float(late_hz), "slope_m_per_hz": float(slope_m_per_hz),
+    }
+    if not signatures or first is None:
+        flags["depletion"] = record
+        return replace(profile, flags=flags)
+
+    f_first = float(np.asarray(ionogram.freq_hz, dtype=float)[first])
+    n = int(np.size(profile.alt_m))
+    keep = plasma_frequency(np.asarray(profile.ne, dtype=float)) < f_first * (1.0 - 1.0e-6)
+    record.update(affected_from_hz=f_first, withheld_levels=int(n - np.count_nonzero(keep)),
+                  gap="nothing below the last level kept: no starting height under a crossing")
+
+    def cut(a: Any) -> Any:
+        return None if a is None else np.asarray(a)[keep]
+
+    if flags.get("bias_budget_levels_m"):
+        flags["bias_budget_levels_m"] = {k: np.asarray(v)[keep].tolist()
+                                         for k, v in flags["bias_budget_levels_m"].items()}
+    if flags.get("alt_sigma_total_m") is not None:
+        flags["alt_sigma_total_m"] = np.asarray(flags["alt_sigma_total_m"])[keep].tolist()
+    alt = np.asarray(profile.alt_m)[keep]
+    flags["lowest_retrieved_alt_m"] = float(np.min(alt)) if alt.size else float("nan")
+    flags["depletion"] = record
+    cov = profile.alt_cov_m2
+    return replace(profile, alt_m=alt, ne=cut(profile.ne), ne_sigma=cut(profile.ne_sigma),
+                   alt_sigma_m=cut(profile.alt_sigma_m),
+                   alt_cov_m2=None if cov is None else np.asarray(cov)[np.ix_(keep, keep)], flags=flags)
 
 
 def invert_across_depletion(
