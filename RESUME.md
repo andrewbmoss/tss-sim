@@ -1469,3 +1469,44 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   first-lamina references.  (2) What next: the resonance start (17 echoes and the 8 runs with a high f_N), or stop.
   Stage B on ISIS-2 stays held.
 * TV numbers moved: none.
+
+## WP6 follow-on: the start frequency that comes out too high (2026-12-11, done; decisions open)
+
+* **Status: diagnosed, two switches built and measured, both off by default.**  Branch `claude/wp6-start-fix`, from
+  master after the merges of PRs 40 and 41.  Write-up, tables and figures: `docs/tracker.md`, last section.
+* **Cause** (simulator, not tracker): `clutter.py` wrote each plasma resonance as rows 3 km apart in the same phase, which
+  add coherently only on a 49.97 kHz comb in the stepped-sweep receiver; below about 1.2 MHz the f_N line vanishes when its
+  step holds no multiple while f_UH shows, and the tracker takes f_UH for f_N (runs 606, 863, 4837, 5035, 5705).  Two
+  runs have f_N below the sweep (not fixable); others hide f_N in the 2 f_H column.  The earlier "start check misses it"
+  reading holds, but is the lesser part.
+* **`start_fix`** (`TrackerSettings(preset="start_fix")`, `uh_start`): the lowest non-gyro line is read as the upper
+  hybrid, f_N = sqrt(c^2 - f_H^2), method `resonance_uh`, unless the pattern leaves it open (line within two steps of a
+  harmonic; its partner within two steps of a line or a gyro column; a reading above the trace floor).  No IRI or model
+  prior, by Andrew's decision: an instrument on orbit would be unlikely to have a model loaded locally.  Usable with
+  `low_start` (`preset="low_start", uh_start=True`).
+* **`row_jitter`** (`clutter.plasma_resonances.row_jitter`, 0 to 1 row spacings; 1.0 measured): the simulator switch,
+  off by default and not in `DEFAULTS`; a card decision of Andrew's on 11 December.
+* **Off = old output**: 28 runs bit for bit against 0eea368; clutter-off rows of all variants equal the pinned ones.
+* **Measured** (`wp6_start_fix`, `wp6_start_unseen`, strict at d4f2393; ISIS-1 clutter on).  On 200 unseen records with f_N
+  under 1.2 MHz `start_fix` takes the starts above 1.2 times from 21 to 4 and SCI-05 passes from 118 to 133 (15 gained,
+  none lost), SCI-07 from 146 to 160.  On the 350 held-out runs of the 860-run sample (which hold no high start, so can
+  show only harm) 325 to 324.  Chapman unchanged.  `row_jitter` alone moves scores in both directions (12 better, 13
+  worse on the unseen records); `both` is no better than `start_fix`.  `row_jitter` downstream (full strict re-runs of
+  sigma calibration, bias, coverage, mc and both peaks): every clutter-on cell within about 1 point of the pinned one
+  apart from the Chapman peak cell (hmF2 4.8 to 5.9 km, NmF2 1.0 to 1.7 %, one profile's draw; still inside 20 km and
+  15 %).  `tab:m2`, `tab:wp6calib`, `tab:wp6cover`, `tab:wp6mc`, route two: see the table in `docs/tracker.md`.
+* **Pinned** (new folders, nothing replaced): `wp6_start_fix`, `wp6_start_fix_campaign`, `wp6_start_fix_jitter_campaign`,
+  `wp6_start_unseen`, `wp6_resonance_jitter_{campaign,sigma,bias,coverage,mc,peak_isis1,peak_chapman}`.  The campaign
+  with `row_jitter` and the downstream runs were made at 667c44a (the switch and the tracker preset in their first form;
+  the preset is not on in those runs); the others at d4f2393.
+* **Not fixed**: f_N below the sweep (6 to 8 times high), clutter-off weak-trace starts (12 of 400), partly restored lines.
+* **Choices made for Andrew**: a separate preset; development set = late and control runs plus every off start above
+  1.1 times; held-out = the rest of the 860; a second 200-record unseen draw (seed 20261212) after the first (20261211)
+  was used to refine the rule (harmonic exclusion, gyro-column partner); `row_jitter` 1.0; SCI-05 0.15, SCI-07 20 km.
+  The exploratory counts in the diagnosis (7 of 400 high, and so on) come from scratch scripts and are not citable.
+* **For Andrew**: (1) whether `start_fix` goes on by default (it would move the ISIS-1 rows of `tab:m2`, `tab:wp6calib`,
+  `tab:wp6cover`, `tab:wp6mc` and the ISIS-1 peak and first-lamina references, and needs the full ISIS-1 sample, about
+  4.2 h, to be approved); (2) whether `row_jitter` is adopted as the clutter model (it changes every clutter-on
+  realisation); (3) whether to look at `clutter._append`, which does not extend `EchoSet.phase_delay_s` (unverified: the
+  phase-path correction may be dropped with facet echoes plus clutter).
+* TV numbers moved: none.
