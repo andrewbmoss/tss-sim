@@ -997,6 +997,151 @@ def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[P
     return style.savefig(fig, Path(out) / "wp5_route_two", formats=("pdf", "png"))
 
 
+_FACET_DIR = "data/reference/wp5_route_two_facets"
+_FACET_INPUTS = tuple(f"{_FACET_DIR}/wp5_route_two_facets_{name}.csv" for name in ("pairs", "passes", "false_match"))
+_FACET_FADING = (("none", "no fading"), ("0.1", r"$\tau_c$ = 0.1 s"), ("0.5", r"$\tau_c$ = 0.5 s"),
+                 ("1", r"$\tau_c$ = 1.0 s"))
+FACET_MIN_PAIRS = 5
+"""A cell of the facet study with fewer correctly matched pairs than this is not plotted."""
+
+
+def facet_drift_series(rows: list[dict[str, str]], estimator: str, tau: str, column: str,
+                       min_pairs: int = FACET_MIN_PAIRS) -> tuple[list[float], list[float]]:
+    """``(interval, value)`` of one estimator and fading level of ``wp5_route_two_facets_pairs.csv``: the
+    median of ``column`` over the frequencies that have at least ``min_pairs`` correctly matched pairs."""
+    import numpy as np
+
+    by: dict[float, list[float]] = {}
+    for r in rows:
+        if r["estimator"] != estimator or r["tau_c_s"] != tau:
+            continue
+        if round(float(r["matched_correct"]) * int(r["n"])) >= min_pairs:
+            by.setdefault(float(r["dt_s"]), []).append(float(r[column]))
+    dts = sorted(by)
+    return dts, [float(np.median(by[d])) for d in dts]
+
+
+@register_figure(
+    "wp5_route_two_facets",
+    description=(
+        "Route two on a compact facet at signal level: horizontal and vertical drift scatter against the interval, "
+        "range precision of the echo, usable pairs, and false matches against the number of other facets."
+    ),
+    inputs=_FACET_INPUTS,
+    status="implemented",
+    produced_by="tss study wp5_route_two_facets (reference wp5_route_two_facets)",
+)
+def _fig_wp5_route_two_facets(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Two passes over one 2 km facet at 3, 5 and 10 MHz, 100 m/s along track and 25 m/s up, at the link budget
+    (30 to 34 dB per sweep).
+
+    (a), (b) Horizontal drift scatter (from the median absolute deviation) with the pinned and the joint fading
+    estimator, median over the frequencies; grey: the parameter level of TV ``sec:c3twohow``, which is for 10 dB
+    per sweep.  Open markers: the 0.1 s cells, 4 to 7 pairs.  (c) Vertical drift scatter from the change of
+    ``P'``, with sqrt(2) 100 m / dt.  (d) Range precision of one pass against the 100 m assumed.  (e) Correctly
+    matched pairs of 50, mean over the intervals.  (f) Calculated share of false matches at 4.4 min.  The
+    nearest-candidate rule with the partner gone is false whenever another facet is there, and is not drawn.
+    ``source`` is a folder holding the study's tables.
+    """
+    import numpy as np
+    from matplotlib.lines import Line2D
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    base = repo_root() / _FACET_DIR if source is None else Path(source)
+    pairs, passes, false = (read_table(base / f"wp5_route_two_facets_{n}.csv")
+                            for n in ("pairs", "passes", "false_match"))
+    style.use()
+    fig, axes = style.figure(3, 2, figsize=(8.8, 10.2), gridspec_kw={"wspace": 0.3, "hspace": 0.42})
+    (a, b), (c, d), (e, f) = axes
+
+    markers = ("o", "s", "D", "^")
+    for ax, est, title in ((a, "pinned", "(a) along track, pinned"),
+                           (b, "joint_fading", "(b) along track, joint fading")):
+        for i, (tau, _) in enumerate(_FACET_FADING):
+            dts, v = facet_drift_series(pairs, est, tau, "u_robust_mps")
+            ax.plot(np.asarray(dts) / 60.0, v, "-", marker=markers[i], color=style.SERIES[i], markersize=6,
+                    markerfacecolor=style.SURFACE if tau == "0.1" else style.SERIES[i])
+        ref = sorted({(float(r["dt_s"]), float(r["parameter_u_no_fading_mps"]), float(r["parameter_u_fading_mps"]))
+                      for r in pairs})
+        x = np.array([q[0] for q in ref]) / 60.0
+        ax.plot(x, [q[1] for q in ref], "--", color=style.INK_2, linewidth=1.0)
+        ax.plot(x, [q[2] for q in ref], ":", color=style.INK_2, linewidth=1.4)
+        ax.set_yscale("log")
+        ax.set_ylim(0.04, 60.0)
+        ax.set_ylabel("drift scatter (m/s)")
+        ax.set_title(title, loc="left")
+
+    for i, (tau, _) in enumerate(_FACET_FADING):
+        dts, v = facet_drift_series(pairs, "joint_fading", tau, "w_robust_mps")
+        c.plot(np.asarray(dts) / 60.0, v, "-", marker=markers[i], color=style.SERIES[i], markersize=6,
+               markerfacecolor=style.SURFACE if tau == "0.1" else style.SERIES[i])
+    dts = np.array(sorted({float(r["dt_s"]) for r in pairs}))
+    c.plot(dts / 60.0, np.sqrt(2.0) * 100.0 / dts, "--", color=style.INK_2, linewidth=1.0)
+    c.set_yscale("log")
+    c.set_ylim(0.02, 5.0)
+    c.set_ylabel("drift scatter (m/s)")
+    c.set_title("(c) vertical", loc="left")
+    for ax in (a, b, c):
+        ax.set_xlabel("interval between passes (min)")
+
+    ramp = ("#a9a0e0", "#7a6cc4", "#4a3aa7")
+    freqs = ("3", "5", "10")
+    x = np.arange(len(_FACET_FADING), dtype=float)
+    for j, mhz in enumerate(freqs):
+        rng = [float(next(r for r in passes if r["f_mhz"] == mhz and r["tau_c_s"] == tau
+                          and r["estimator"] == "pinned")["range_robust_m"]) for tau, _ in _FACET_FADING]
+        d.plot(x + 0.14 * (j - 1), rng, markers[j], color=ramp[j], markersize=7, label=f"{mhz} MHz")
+        count = [np.mean([float(r["matched_correct"]) * int(r["n"]) for r in pairs
+                          if r["f_mhz"] == mhz and r["tau_c_s"] == tau and r["estimator"] == "pinned"])
+                 for tau, _ in _FACET_FADING]
+        e.bar(x + 0.27 * (j - 1), count, 0.25, color=ramp[j], label=f"{mhz} MHz")
+    d.axhline(100.0, color=style.INK_2, linestyle="--", linewidth=1.0)
+    d.text(3.3, 96.0, "100 m assumed", ha="right", va="top", color=style.INK_2, fontsize=8)
+    d.set_ylim(0.0, 110.0)
+    d.set_ylabel("range scatter of one pass (m)")
+    d.set_title("(d) range precision", loc="left")
+    d.legend(loc="center right", fontsize=8)
+    e.set_ylim(0.0, 55.0)
+    e.set_ylabel("matched pairs of 50")
+    e.set_title("(e) usable pairs", loc="left")
+    for ax in (d, e):
+        ax.set_xticks(x, ["none", "0.1 s", "0.5 s", "1.0 s"])
+        ax.set_xlabel(r"fading, $\tau_c$")
+
+    longest = max(float(r["dt_s"]) for r in false)
+    cases = (("nearest", "True", 1, "nearest, partner there"), ("drift_gate", "True", 0, "drift gate, partner there"),
+             ("drift_gate", "False", 7, "drift gate, partner gone"))
+    for rule, partner, slot, _ in cases:
+        for tau, line in (("none", "-"), ("0.5", "--")):
+            sel = [r for r in false if r["rule"] == rule and r["partner"] == partner and r["tau_c_s"] == tau
+                   and r["estimator"] == "joint_fading" and float(r["dt_s"]) == longest]
+            ks = sorted({int(r["neighbours"]) for r in sel})
+            f.plot(ks, [100.0 * np.mean([float(r["false"]) for r in sel if int(r["neighbours"]) == k]) for k in ks],
+                   line, marker="o", color=style.SERIES[slot], markersize=5)
+    f.set_xlabel("other facets in the window")
+    f.set_ylabel("false matches (%)")
+    f.set_ylim(0.0, 65.0)
+    f.set_title("(f) false matches", loc="left")
+    f.legend(handles=[*(Line2D([], [], color=style.SERIES[slot], marker="o", label=name)
+                        for _, _, slot, name in cases),
+                      Line2D([], [], color=style.INK_2, linestyle="-", label="no fading"),
+                      Line2D([], [], color=style.INK_2, linestyle="--", label=r"$\tau_c$ = 0.5 s")],
+             loc="upper left", fontsize=7.5)
+
+    handles = [Line2D([], [], color=style.SERIES[i], marker=markers[i], label=name,
+                      markerfacecolor=style.SURFACE if tau == "0.1" else style.SERIES[i])
+               for i, (tau, name) in enumerate(_FACET_FADING)]
+    handles += [Line2D([], [], color=style.INK_2, linestyle="--", label="parameter level, quiet; (c) 100 m"),
+                Line2D([], [], color=style.INK_2, linestyle=":", label="parameter level, fading")]
+    fig.legend(handles=handles, loc="upper center", ncols=3, bbox_to_anchor=(0.5, 0.945), fontsize=8.5,
+               frameon=False)
+    for ax in axes.flat:
+        style.grid(ax)
+    return style.savefig(fig, Path(out) / "wp5_route_two_facets", formats=("pdf", "png"))
+
+
 _DEPLETION_CASES = "data/reference/wp6_depletion/wp6_depletion_cases.csv"
 
 

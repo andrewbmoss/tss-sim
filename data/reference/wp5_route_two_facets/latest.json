@@ -1,0 +1,29 @@
+{
+  "study": "wp5_route_two_facets",
+  "status": "implemented",
+  "run_directory": "results\\wp5_route_two_facets",
+  "manifest": "results\\wp5_route_two_facets\\manifest.json",
+  "outputs": [
+    "results\\wp5_route_two_facets\\wp5_route_two_facets_echoes.csv",
+    "results\\wp5_route_two_facets\\wp5_route_two_facets_pair_rows.csv",
+    "results\\wp5_route_two_facets\\wp5_route_two_facets_passes.csv",
+    "results\\wp5_route_two_facets\\wp5_route_two_facets_pairs.csv",
+    "results\\wp5_route_two_facets\\wp5_route_two_facets_noise_free.csv",
+    "results\\wp5_route_two_facets\\wp5_route_two_facets_false_match.csv",
+    "results\\wp5_route_two_facets\\wp5_route_two_facets.json",
+    "results\\wp5_route_two_facets\\summary.md"
+  ],
+  "metrics": {
+    "n_passes": 2424,
+    "u_robust_mps_tau_none": 0.18495620718072345,
+    "u_robust_mps_tau_0.1": 5.760375690093884,
+    "u_robust_mps_tau_0.5": 13.268782767382945,
+    "u_robust_mps_tau_1.0": 19.422079974174373
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

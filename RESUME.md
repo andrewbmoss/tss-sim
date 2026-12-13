@@ -1609,3 +1609,17 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   starting value.  **The TV (`sec:wp6routetwo` and the route-two passage of `tv_c3.tex`) is not yet updated.**
 * The night profile's bias at 2 and 4.4 min is the tracker's rise limit (`up_frac` 0.35) leaving the 2.625 MHz echo
   out of reach past the empty 2.5 MHz column (`docs/route-two.md`).  L3 is not changed; the pinned figures include it.
+
+## WP5 Phase 6b: route two on a compact facet (12 December 2026)
+
+* Study `wp5_route_two_facets` (`docs/route-two.md`, sections "As built (P6b)" and "Results (P6b)"), figure of the same
+  name.  Full run pinned (`data/reference/wp5_route_two_facets`, strict at f569232): 2,424 passes, none failed,
+  112 min on 18 workers (45 to 65 min had been estimated).  The one-seed rows reappear bit for bit in it.
+* Run at the link budget, 30 to 34 dB per sweep.  The parameter level is at 10 dB, so the quiet-case figures are not
+  directly comparable.  **A 10 dB run would close that; not asked for yet.**
+* `P'` of the facet echo: 8 to 51 m robust against 100 m assumed.
+* Joint fading, 0.5 and 1.0 s: horizontal drift 0.34 to 0.65 m/s at 4.4 min and 0.76 to 1.2 at 2 min (robust).  Pinned:
+  4.4 to 9.4 and 9.5 to 19.
+* Availability is the limit: 40 to 72% of pairs at 0.5 and 1.0 s, 14% or fewer at 0.1 s.
+* False matches grow with the facets in the window; lifetime has no source, so the identification limit is stated.
+* The TV is not edited.
