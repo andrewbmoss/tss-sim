@@ -277,15 +277,24 @@ class TrackerSettings:
     uh_start: bool = True
     # The rise limit (docs/tracker.md, "The rise limit"), both off by default.  ``rise_relaxed``: use
     # ``up_frac_relaxed`` in place of ``up_frac``.  ``rise_per_gap``: the limit and its cap count once for each
-    # sounding stepped, so a step over one column without a point may rise twice as far.
+    # sounding stepped, so a step over one column without a point may rise twice as far.  With
+    # ``rise_per_gap_most`` (the guarded form) they count at most that many times, however long the step; 0 sets no
+    # such bound.
     rise_relaxed: bool = False
     up_frac_relaxed: float = 0.45
     rise_per_gap: bool = False
+    rise_per_gap_most: int = 0
 
     @property
     def rise_frac(self) -> float:
         """The share of the range by which a path may rise in one step."""
         return self.up_frac_relaxed if self.rise_relaxed else self.up_frac
+
+    def rise_times(self, stepped: Any) -> Any:
+        """How often the rise limit counts for a step over ``stepped`` soundings (a number or an array)."""
+        if not self.rise_per_gap:
+            return np.ones_like(stepped)
+        return np.minimum(stepped, self.rise_per_gap_most) if self.rise_per_gap_most > 0 else stepped
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):
@@ -296,6 +305,8 @@ class TrackerSettings:
             raise ValueError(f"unknown fn_prior {self.fn_prior!r}; expected near_start or trace_floor")
         if self.edge_policy not in EDGE_POLICIES:
             raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
+        if self.rise_per_gap_most < 0:
+            raise ValueError(f"rise_per_gap_most must be 0 (no bound) or more, got {self.rise_per_gap_most}")
         if self.preset not in TRACKER_PRESETS:
             raise ValueError(f"unknown preset {self.preset!r}; expected one of {', '.join(TRACKER_PRESETS)}")
         sets = {"legacy": LEGACY_TRACKER, "low_start": LOW_START_TRACKER, "start_fix": START_FIX_TRACKER}.get(self.preset)
@@ -312,6 +323,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
     """The settings as written with a result; the follow-on fields only where their switch is on."""
     on = s.ledge_down_m > 0.0 or s.extend_low
     off = {k for switch, keys in RISE_SWITCHES.items() if not getattr(s, switch) for k in keys}
+    if not (s.rise_per_gap and s.rise_per_gap_most):
+        off.add("rise_per_gap_most")
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -595,7 +608,7 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
         if np.any(np.isfinite(carry)):
             k_top = u_max
             if s.rise_per_gap:
-                k_top = min(u_max * (1 + int(carry_gap[np.isfinite(carry)].max())), n_r - 1)
+                k_top = min(u_max * int(s.rise_times(1 + int(carry_gap[np.isfinite(carry)].max()))), n_r - 1)
             for k in range(-min(d_ledge, n_r - 1), k_top + 1):
                 # previous range rp = r - k: k > 0 is a rise, k < 0 a fall
                 if k >= 0:
@@ -611,7 +624,7 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
                 limit = up_cells
                 if s.rise_per_gap:
                     # carry_gap is the number of columns without a point between the path's end and this one
-                    limit = up_cells * (1 + carry_gap[np.clip(src_r, 0, n_r - 1)])
+                    limit = up_cells * s.rise_times(1 + carry_gap[np.clip(src_r, 0, n_r - 1)])
                 ok = (k <= limit) & (src > best)
                 if np.any(ok):
                     best = np.where(ok, src, best)
@@ -750,7 +763,7 @@ def extend_low(path: np.ndarray, img_db: np.ndarray, allowed: np.ndarray, grid_m
             src = v[c1] - s.gap_cost * (c1 - c - 1)
             for r in live:
                 # the step upward in frequency, r -> r1: a rise within the slope limit or a fall
-                rise = up[r] * (c1 - c) if s.rise_per_gap else up[r]
+                rise = up[r] * int(s.rise_times(c1 - c))
                 lo, hi = max(r - d_ledge, 0), min(r + rise, n_r - 1) + 1
                 cand = src[lo:hi] - np.where(np.arange(lo, hi) < r - d, s.ledge_cost, 0.0)
                 k = int(np.argmax(cand))

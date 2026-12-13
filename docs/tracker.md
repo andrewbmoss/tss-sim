@@ -710,6 +710,11 @@ Two switches were added to be scored.  **Both are off by default**, and with bot
 |---|---|
 | `rise_relaxed` | `up_frac_relaxed` (0.45) in place of `up_frac` |
 | `rise_per_gap` | the limit and its cap count once for each sounding stepped, so one column skipped doubles them |
+| `rise_per_gap_most` | the guarded form of `rise_per_gap`: they count at most this many times (0, no bound) |
+
+The guarded form (13 December 2026) is a candidate of the re-baseline, at 2: the P6a fault is one empty column, and the
+allowance then stops growing with a longer gap.  It has not been scored.  With 0 the path is that of `rise_per_gap`
+alone.
 
 A run turns one on in its `tiers.l3.tracker` block, for example `{rise_per_gap: true}`.  A switch's fields are in the
 settings record only while it is on.  With `rise_per_gap` the search keeps one path per range cell, the best one, so a
