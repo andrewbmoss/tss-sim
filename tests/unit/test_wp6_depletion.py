@@ -61,6 +61,28 @@ def test_the_set_is_drawn_inside_its_stated_ranges_and_reproduces():
     assert all(c["decades"] == 0.0 for c in b)
 
 
+def test_only_an_echo_delayed_without_bound_is_dropped():
+    from tss.interfaces import EchoSet
+
+    e = EchoSet(freq_hz=np.array([2.0e6, 3.0e6, 4.0e6]), mode=np.array(["O", "O", "X"]),
+                group_delay_s=np.array([2.0e-3, 2.0e4, 3.0e-3]), amplitude_db=np.zeros(3), absorption_db=np.zeros(3))
+    got = s.drop_unbounded_delays(e)
+    np.testing.assert_array_equal(got.freq_hz, [2.0e6, 4.0e6])
+    np.testing.assert_array_equal(got.mode, ["O", "X"])
+    assert s.drop_unbounded_delays(got) is got
+
+
+def test_the_true_o_range_is_the_shortest_o_echo_of_each_sounding():
+    from tss.constants import C_LIGHT
+    from tss.interfaces import EchoSet
+
+    e = EchoSet(freq_hz=np.array([2.0e6, 2.0e6, 2.0e6, 3.0e6]), mode=np.array(["O", "O", "X", "X"]),
+                group_delay_s=np.array([2.0e-3, 1.0e-3, 0.5e-3, 3.0e-3]), amplitude_db=np.zeros(4),
+                absorption_db=np.zeros(4))
+    got = s.true_o_range_m(e, np.array([2.0e6, 3.0e6]))
+    assert got[0] == pytest.approx(C_LIGHT * 1.0e-3 / 2.0) and np.isnan(got[1])
+
+
 def test_a_crossing_is_a_truth_whose_plasma_frequency_falls_again_downward():
     f = np.array([2.0, 3.0, 5.0, 4.0, 6.0]) * 1e6        # listed from the spacecraft down
     assert s.is_crossing(f)
@@ -109,6 +131,18 @@ def test_one_case_of_each_kind_runs_through_the_chain():
     assert b["error_all_m"] > a["error_all_m"]
 
 
+@pytest.mark.slow
+def test_the_second_reader_is_scored_beside_the_trace():
+    from tss.config import load_yaml, resolve_path
+
+    config = load_yaml(resolve_path("default"))
+    config["wp6_depletion"] = {"reader": "second"}
+    row = s.score_case({**s.draw_cases(1, seed=3, depleted=True)[0], "set": "test"}, config)
+    assert row["crossing"] and isinstance(row["detected_trace"], bool) and isinstance(row["detected"], bool)
+    got = s.summarise([row])["test"]
+    assert "on_the_trace" in got and "on_true_readings" in got
+
+
 def test_the_depletion_figure_reads_the_pinned_run(tmp_path):
     from tss.config import repo_root
     from tss.figures import figures
@@ -120,3 +154,17 @@ def test_the_depletion_figure_reads_the_pinned_run(tmp_path):
     assert got["mid_day_max"] == pytest.approx((38 / 40, 0.0))
     paths = record.draw(tmp_path)
     assert {p.suffix for p in paths} == {".pdf", ".png"} and all(p.stat().st_size > 1000 for p in paths)
+
+
+def test_the_reader_figure_reads_its_pinned_run(tmp_path):
+    from tss.config import repo_root
+    from tss.figures import figures
+
+    record = figures.FIGURES["wp6_depletion_reader"]
+    assert record.inputs == ("data/reference/wp6_depletion_reader/wp6_depletion_cases.csv",)
+    rows = figures.read_table(repo_root() / record.inputs[0])
+    assert figures.depletion_rates_by_profile(rows)["all"] == pytest.approx((202 / 239, 5 / 239))
+    assert figures.depletion_rates_by_profile(rows, key="detected_trace")["all"] == pytest.approx((170 / 239, 17 / 239))
+    paths = record.draw(tmp_path)
+    assert {q.suffix for q in paths} == {".pdf", ".png"} and all(q.stat().st_size > 1000 for q in paths)
+

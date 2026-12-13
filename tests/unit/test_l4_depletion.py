@@ -121,3 +121,43 @@ def test_the_pipeline_screens_only_when_the_campaign_says_so():
     assert on.depletion_enabled and on.depletion == {"late_hz": 5.0e5}
     assert on.describe()["depletion"] == {"enabled": True, "late_hz": 5.0e5}
     assert "depletion" not in Pipeline(tiers).describe()
+
+
+def test_a_second_reading_is_judged_in_place_of_the_trace():
+    clean, p = _level(), _profile()
+    reading = clean.copy()
+    reading[:4] = np.nan                                      # the second reading starts late; the trace does not
+    out = d.screen_depletion(p, _ionogram(clean), reading=reading)
+    assert out.flags["depletion"]["signatures"] == ["late_start"] and out.flags["depletion"]["reading"] == "second"
+    assert d.screen_depletion(p, _ionogram(clean)).flags["depletion"]["reading"] == "trace"
+    assert not d.screen_depletion(p, _ionogram(reading), reading=clean).flags["depletion"]["detected"]
+
+
+def test_the_flat_stretch_window_can_be_set():
+    r = _level()
+    r[10:13] = r[10]                                          # three flat points
+    assert not d.trace_signatures(FREQ, r, f0_hz=F0, window=4)["detected"]
+    assert d.trace_signatures(FREQ, r, f0_hz=F0, window=3)["detected"]
+
+
+def test_the_pipeline_reads_the_trace_unless_told_to_read_again():
+    from tss.config import load_yaml, resolve_path
+    from tss.pipeline import Pipeline, build_tiers
+
+    tiers = build_tiers(load_yaml(resolve_path("default"))["tiers"])
+    assert Pipeline(tiers, depletion={"enabled": True}).depletion_reader == "trace"
+    on = Pipeline(tiers, depletion={"enabled": True, "reader": "second"})
+    assert on.depletion_reader == "second" and on.depletion == {}
+    assert on.describe()["depletion"] == {"enabled": True, "reader": "second"}
+    with pytest.raises(ValueError, match="reader"):
+        Pipeline(tiers, depletion={"enabled": True, "reader": "other"})
+
+
+def test_a_second_reading_that_suspects_everything_withholds_every_level_of_the_trace():
+    r = _level()
+    reading = r.copy()
+    reading[:6] = np.nan                                      # late start: the trace itself was read from column 0
+    out = d.screen_depletion(_profile(), _ionogram(r), reading=reading)
+    assert out.flags["depletion"]["signatures"] == ["late_start"]
+    assert out.flags["depletion"]["affected_from_hz"] == pytest.approx(FREQ[0])
+    assert out.alt_m.size == 1                                # only the spacecraft's point

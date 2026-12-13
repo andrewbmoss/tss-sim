@@ -25,7 +25,9 @@ Three signatures, none of which needs an arrival angle:
 :func:`screen_depletion` withholds the levels from the first affected sounding
 down, since nothing under a crossing has a starting height, and writes
 ``flags["depletion"]``.  It is composed after L4 behind the campaign's
-``depletion`` block, off by default.  What it catches and misses on a synthetic
+``depletion`` block, off by default.  With ``reader: second`` in that block the
+signatures are judged on a second reading of the soundings
+(:mod:`tss.l3_signal.second_reading`), which the inversion does not use.  What it catches and misses on a synthetic
 set is in ``docs/depletion.md`` (study ``wp6_depletion``): weak or narrow
 traces give no signature, so a clean flag is not proof of a smooth layer.
 
@@ -143,6 +145,7 @@ def trace_signatures(
     f0_hz: float | None,
     late_hz: float = LATE_HZ,
     slope_m_per_hz: float = SLOPE_M_PER_HZ,
+    window: int = _WINDOW,
 ) -> dict[str, Any]:
     """The signatures of a crossing in one trace.
 
@@ -159,7 +162,8 @@ def trace_signatures(
     found: list[str] = []
     first: list[int] = []
     late_by = float(f[idx[0]] - float(f0_hz)) if idx.size and f0_hz is not None else float("nan")
-    slopes = [_theil_sen(f[w], r[w]) for w in (idx[k : k + _WINDOW] for k in range(idx.size - _WINDOW + 1))]
+    n = int(window)
+    slopes = [_theil_sen(f[w], r[w]) for w in (idx[k : k + n] for k in range(idx.size - n + 1))]
     if late_by > float(late_hz):
         found.append("late_start")
         first.append(int(idx[0]))
@@ -250,27 +254,40 @@ def screen_depletion(
     late_hz: float = LATE_HZ,
     slope_m_per_hz: float = SLOPE_M_PER_HZ,
     mode_index: int = 0,
+    window: int = _WINDOW,
+    reading: np.ndarray | None = None,
 ) -> DensityProfile:
     """The profile with the levels a crossing spoils withheld, and ``flags["depletion"]``.
 
     The levels kept are those whose plasma frequency is below the first affected
     sounding; the spacecraft's own point is always among them.  A profile with no
     trace is returned as it is.
+
+    ``reading`` is a range per sounding to judge in place of the ionogram's own trace (the second reading of
+    :mod:`tss.l3_signal.second_reading`); the profile's levels are still those inverted from the ionogram.
     """
     flags = dict(profile.flags or {})
     if flags.get("no_trace") or np.size(profile.alt_m) == 0:
         return profile
     f0 = flags.get("start_plasma_hz")
-    r = _column(ionogram, mode_index)
-    got = trace_signatures(ionogram.freq_hz, r, f0_hz=f0, late_hz=late_hz, slope_m_per_hz=slope_m_per_hz)
+    r = _column(ionogram, mode_index) if reading is None else np.asarray(reading, dtype=float)
+    got = trace_signatures(ionogram.freq_hz, r, f0_hz=f0, late_hz=late_hz, slope_m_per_hz=slope_m_per_hz,
+                           window=window)
     signatures, first = list(got["signatures"]), got["first_affected"]
     traced = np.flatnonzero(np.isfinite(r))
     if int(flags.get("n_nonpositive_laminae", 0) or 0) > 0 and traced.size:
         signatures.append("non_positive_lamina")
         first = int(traced[0])
+    if reading is not None and first is not None and traced.size and first <= traced[0]:
+        # Everything read is suspect.  The levels were inverted from the trace, which may start lower than the
+        # reading does, so withhold from the trace's own first sounding.
+        own = np.flatnonzero(np.isfinite(_column(ionogram, mode_index)))
+        if own.size:
+            first = int(min(first, own[0]))
     record: dict[str, Any] = {
         "detected": bool(signatures), "signatures": signatures, "affected_from_hz": None, "withheld_levels": 0,
-        "late_hz": float(late_hz), "slope_m_per_hz": float(slope_m_per_hz),
+        "late_hz": float(late_hz), "slope_m_per_hz": float(slope_m_per_hz), "window": int(window),
+        "reading": "trace" if reading is None else "second",
     }
     if not signatures or first is None:
         flags["depletion"] = record

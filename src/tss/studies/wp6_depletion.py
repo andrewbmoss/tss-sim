@@ -43,6 +43,11 @@ CONFIGURATION
     test_seed: 202
     test_per_profile: 40      # each depleted and level
     workers: null             # default: cores less two
+    reader: trace             # or "second": tss.l3_signal.second_reading
+
+With ``reader: second`` the screen judges the second reading, with its own thresholds, and every row also carries the
+verdict on the tracker's trace (``detected_trace``, ``error_kept_trace_m``), so the two are compared on the same
+cases, and the verdict with only the readings within 20 km of the true O echo (``detected_true_readings``).
 
 RUNNING
 -------
@@ -57,17 +62,23 @@ import os
 import time
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from tss.constants import R_EARTH_M
+from tss.constants import C_LIGHT, R_EARTH_M
 from tss.studies import StudyResult, register_study
 
 SPACECRAFT_ALT_M = 5.0e5
 ENVELOPE_FWHM_M = 3.0e5
+MAX_ECHO_DELAY_S = 3.0e3
+"""Echoes delayed longer than this are dropped before the receiver.
+
+A sounding frequency that lands on a layer's peak gets a delay without bound from the analytic L1 tier, and the
+instrument model sizes its record by the longest delay, so one such echo can ask for more memory than there is.  The
+longest delay in the pinned run is 1,875 s, so this changes nothing there."""
 
 
 class BiteOut:
@@ -150,6 +161,34 @@ def l0_for_case(case: Mapping[str, Any], *, lat_deg: float, lon_deg: float) -> A
                    centre_alt_m=case["centre_alt_m"], centre_lat_deg=lat_deg, centre_lon_deg=centre_lon)
 
 
+def drop_unbounded_delays(echoes: Any, max_delay_s: float = MAX_ECHO_DELAY_S) -> Any:
+    """The echoes delayed no longer than ``max_delay_s``; the set itself when none is longer."""
+    delay = np.asarray(echoes.group_delay_s, dtype=float)
+    keep = ~(delay > float(max_delay_s))
+    if keep.all():
+        return echoes
+    cut = {f.name: np.asarray(v)[keep] for f in fields(echoes)
+           if (v := getattr(echoes, f.name)) is not None and np.shape(v)[:1] == delay.shape}
+    return replace(echoes, **cut)
+
+
+TRUE_READING_M = 2.0e4
+"""A reading within this of the true O echo's virtual range counts as a reading of that echo."""
+
+
+def true_o_range_m(echoes: Any, freq_hz: np.ndarray) -> np.ndarray:
+    """The shortest true O virtual range at each sounding, NaN where no O echo returns."""
+    ef = np.asarray(echoes.freq_hz, dtype=float)
+    delay = np.asarray(echoes.group_delay_s, dtype=float)
+    o = np.asarray(echoes.mode).astype(str) == "O"
+    out = np.full(np.shape(freq_hz), np.nan)
+    for i, f in enumerate(np.asarray(freq_hz, dtype=float)):
+        sel = o & (np.abs(ef - f) < 2.0e3)
+        if sel.any():
+            out[i] = C_LIGHT * float(delay[sel].min()) / 2.0
+    return out
+
+
 def is_crossing(f_n_hz: np.ndarray, *, tolerance_hz: float = 1.0e3) -> bool:
     """Whether plasma frequency, listed from the spacecraft downward, falls again anywhere."""
     f = np.asarray(f_n_hz, dtype=float)
@@ -182,13 +221,17 @@ def run_case(case: Mapping[str, Any], config: Mapping[str, Any]) -> dict[str, An
     clutter = w._clutter_for(dict(config), "on")
     stream = int(case["noise_seed"])
     echoes = tiers["l1"].echoes(state, platform, freq_hz, np.random.default_rng([stream, 0]))
+    echoes_truth = echoes
     if clutter is not None:
         echoes = clutter.augment(echoes, state, platform, freq_hz, np.random.default_rng([stream, 1]))
-    ionogram = tiers["l3"].form_ionogram(l2.receive(echoes, sweep, np.random.default_rng([stream, 2])), platform)
+    echoes = drop_unbounded_delays(echoes)
+    signal = l2.receive(echoes, sweep, np.random.default_rng([stream, 2]))
+    ionogram = tiers["l3"].form_ionogram(signal, platform)
     profile = tiers["l4"].invert(ionogram, platform)
     traced = int(np.count_nonzero(np.isfinite(np.asarray(ionogram.virtual_range_m, dtype=float)[:, 0])))
     return {**case, "crossing": bool(crossing), "n_trace": traced, "ionogram": ionogram, "profile_l4": profile,
-            "truth": truth_fine, "f0_true_hz": float(plasma_frequency(np.asarray(truth_fine.ne, dtype=float))[-1])}
+            "truth": truth_fine, "l3": tiers["l3"], "signal": signal, "platform": platform,
+            "echoes_truth": echoes_truth, "f0_true_hz": float(plasma_frequency(np.asarray(truth_fine.ne, dtype=float))[-1])}
 
 
 def rates(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
@@ -210,7 +253,7 @@ def rates(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
 # -- the study -----------------------------------------------------------------------------
 
 DEFAULTS: dict[str, Any] = {"dev_seed": 101, "dev_per_profile": 15, "test_seed": 202, "test_per_profile": 40,
-                            "workers": None}
+                            "workers": None, "reader": "trace"}
 SWEEP_LATE_HZ = (2.5e5, 3.0e5, 3.5e5, 4.0e5, 5.0e5, 7.0e5, 1.0e9)
 SWEEP_SLOPE_M_PER_HZ = (-1.0, 0.0, 0.005, 0.010, 0.015, 0.020, 0.030, 0.050)
 
@@ -232,11 +275,34 @@ def score_case(case: Mapping[str, Any], config: Mapping[str, Any]) -> dict[str, 
 
     got = run_case(case, config)
     ionogram, profile, truth = got.pop("ionogram"), got.pop("profile_l4"), got.pop("truth")
+    l3, signal, platform, echoes = (got.pop(k) for k in ("l3", "signal", "platform", "echoes_truth"))
+    reader = str((config.get("wp6_depletion") or {}).get("reader", DEFAULTS["reader"]))
+    f0 = (profile.flags or {}).get("start_plasma_hz")
+    judged = np.asarray(ionogram.virtual_range_m, dtype=float)[:, 0]
     screened = screen_depletion(profile, ionogram)
+    settings: dict[str, Any] = {}
+    extra: dict[str, Any] = {}
+    if reader == "second":
+        from tss.l3_signal import second_reading
+
+        extra["detected_trace"] = bool(((screened.flags or {}).get("depletion") or {}).get("detected"))
+        extra["error_kept_trace_m"] = _height_error_m(screened, truth)
+        if not (profile.flags or {}).get("no_trace"):
+            settings = dict(second_reading.load_model()["signatures"])
+            judged = second_reading.second_reading(l3, signal, platform, ionogram, f0_hz=f0)
+            screened = screen_depletion(profile, ionogram, reading=judged, **settings)
+        # The same verdict with every reading that is not the true O echo taken out: a flag that needs one of
+        # those was raised for the wrong reason.
+        truth_o = true_o_range_m(echoes, ionogram.freq_hz)
+        right = np.where(np.abs(judged - truth_o) <= TRUE_READING_M, judged, np.nan)
+        again = screen_depletion(profile, ionogram, reading=right, **settings)
+        extra["detected_true_readings"] = bool(((again.flags or {}).get("depletion") or {}).get("detected"))
+    elif reader != "trace":
+        raise ValueError(f"wp6_depletion reader must be 'trace' or 'second', not {reader!r}")
     record = (screened.flags or {}).get("depletion") or {}
-    measures = trace_signatures(ionogram.freq_hz, np.asarray(ionogram.virtual_range_m, dtype=float)[:, 0],
-                                f0_hz=(profile.flags or {}).get("start_plasma_hz"))
-    return {**got, "detected": bool(record.get("detected")), "signatures": "+".join(record.get("signatures", [])),
+    measures = trace_signatures(ionogram.freq_hz, judged, f0_hz=f0, window=settings.get("window", 4))
+    return {**got, **extra, "detected": bool(record.get("detected")),
+            "signatures": "+".join(record.get("signatures", [])),
             "affected_from_hz": record.get("affected_from_hz"),
             "levels": int(np.size(profile.alt_m)), "withheld_levels": int(record.get("withheld_levels", 0)),
             "late_by_hz": float(measures["late_by_hz"]), "min_slope_m_per_hz": float(measures["min_slope_m_per_hz"]),
@@ -286,6 +352,9 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "levels_of_caught": int(sum(r["levels"] - 1 for r in hit if r["detected"])),
             "threshold_sweep": threshold_sweep(mine),
         }
+        if "detected_trace" in mine[0]:
+            out[name]["on_the_trace"] = rates([{**r, "detected": r["detected_trace"]} for r in mine])
+            out[name]["on_true_readings"] = rates([{**r, "detected": r["detected_true_readings"]} for r in mine])
     return out
 
 

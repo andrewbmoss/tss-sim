@@ -1000,13 +1000,14 @@ def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[P
 _DEPLETION_CASES = "data/reference/wp6_depletion/wp6_depletion_cases.csv"
 
 
-def depletion_rates_by_profile(rows: list[dict[str, str]], case_set: str = "test") -> dict[str, tuple[float, float]]:
+def depletion_rates_by_profile(rows: list[dict[str, str]], case_set: str = "test",
+                               key: str = "detected") -> dict[str, tuple[float, float]]:
     """``(detection, false alarm)`` of each profile and of ``all``, one set of ``wp6_depletion_cases.csv``.
     Cases with no trace are left out, as in the study."""
     mine = [r for r in rows if r["set"] == case_set and int(r["n_trace"]) > 0]
 
     def share(sel: list[dict[str, str]]) -> float:
-        return sum(r["detected"] == "True" for r in sel) / len(sel) if sel else float("nan")
+        return sum(r[key] == "True" for r in sel) / len(sel) if sel else float("nan")
 
     groups = {"all": mine, **{p: [r for r in mine if r["profile"] == p] for p in dict.fromkeys(r["profile"] for r in mine)}}
     return {name: (share([r for r in sel if r["depleted"] == "True" and r["crossing"] == "True"]),
@@ -1047,6 +1048,51 @@ def _fig_wp6_depletion(out: Path, *, source: str | Path | None = None) -> list[P
         style.grid(ax, axis="x")
     axes[0].set_yticks(y, [labels[n] for n in names])
     return style.savefig(fig, Path(out) / "wp6_depletion", formats=("pdf", "png"))
+
+
+_DEPLETION_READER_CASES = "data/reference/wp6_depletion_reader/wp6_depletion_cases.csv"
+
+
+@register_figure(
+    "wp6_depletion_reader",
+    description="The depletion screen on the second reading and on the tracker's trace, same unseen cases.",
+    inputs=(_DEPLETION_READER_CASES,),
+    status="implemented",
+    produced_by="tss study wp6_depletion, reader second, test seed 303 (reference wp6_depletion_reader)",
+)
+def _fig_wp6_depletion_reader(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Share of the depletion crossings detected, (b) share of the level layers flagged, by profile and for all,
+    on the unseen set of seed 303: the screen on the tracker's trace and on the second reading.  Dashed: the exit,
+    at least 90 % and at most 5 %.  Source: ``wp6_depletion_cases.csv``."""
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _DEPLETION_READER_CASES if source is None else source)
+    sets = (("tracker's trace", depletion_rates_by_profile(rows, key="detected_trace"), style.SERIES[1], 0.19),
+            ("second reading", depletion_rates_by_profile(rows), style.SERIES[0], -0.19))
+    labels = {"mid_day_max": "mid day, max", "mid_day_min": "mid day, min", "smoke": "noon default",
+              "eq_evening_max": "equator, evening", "mid_night_min": "mid night", "high_night": "high night",
+              "all": "all"}
+    names = [n for n in labels if n in sets[0][1]]
+    y = list(range(len(names)))[::-1]
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(8.4, 4.4), sharey=True, gridspec_kw={"wspace": 0.1})
+    for ax, k, target, title, top in ((axes[0], 0, 90.0, "(a) crossings detected (%)", 100.0),
+                                      (axes[1], 1, 5.0, "(b) level layers flagged (%)", 25.0)):
+        for who, got, colour, shift in reversed(sets):
+            values = [100.0 * got[n][k] for n in names]
+            ax.barh([yy - shift for yy in y], values, height=0.36, color=colour, label=who, zorder=3)
+            for yy, v in zip(y, values, strict=True):
+                ax.annotate(f"{round(v, 1):g}", (v, yy - shift), xytext=(3, 0), textcoords="offset points",
+                            va="center", fontsize=7)
+        ax.axvline(target, color=style.INK_2, linestyle="--", linewidth=1.0, zorder=4)
+        ax.set_xlim(0.0, top * 1.12)
+        ax.set_title(title, loc="left", fontsize=10)
+        style.grid(ax, axis="x")
+    axes[0].set_yticks(y, [labels[n] for n in names])
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=2, frameon=False, fontsize=9,
+               bbox_to_anchor=(0.5, -0.04))
+    return style.savefig(fig, Path(out) / "wp6_depletion_reader", formats=("pdf", "png"))
 
 
 _declare(
