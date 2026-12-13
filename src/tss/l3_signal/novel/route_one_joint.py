@@ -75,6 +75,16 @@ with ``P``, ``t0``, ``v``, ``W`` and ``tau_c`` fitted by maximum likelihood.
   both when the best fit has no sigma.  It sees only the maxima the starts
   reach.  Whether a small margin declines the echo is the caller's choice
   (``l3/drift``, ``ambiguity_margin``).
+* **The sweep-rate image** (13 December 2026).  With the sweeps evenly spaced,
+  a drift of ``v`` and one of ``v + c f_rep / (2 f mu_sat)`` give the same
+  samples up to a constant phase, which the complex gain absorbs: the two have
+  exactly the same likelihood, and which one a search returns depends on the
+  numerics.  Where both fit inside ``+/- v_max_mps`` (``f mu_sat`` above 11 MHz
+  at 45 Hz and 300 m/s), the estimate is reported in
+  ``+/- c f_rep / (4 f mu_sat)``, the interval the sampling determines, which
+  is also the value of smallest magnitude, and the other images are not counted
+  as further maxima.  A true drift outside that interval cannot be told from
+  its image by these samples.
 
 LIMITS
 ------
@@ -363,6 +373,19 @@ def _grid_starts(t: np.ndarray, y: np.ndarray, *, s_rate: float, kappa: float, n
     return out
 
 
+def _image_step_mps(dt: np.ndarray, hz_per_mps: float, v_max_mps: float) -> float:
+    """The drift step that gives the same samples (module docstring, the sweep-rate image), where it matters.
+
+    Infinite when the sweeps are not evenly spaced, so that no exact image exists, or when the step is so large that
+    no two images fit inside ``+/- v_max_mps``.
+    """
+    step_t = float(np.median(dt))
+    if float(np.max(np.abs(dt - step_t))) > 1.0e-6 * step_t:
+        return math.inf
+    step_v = 1.0 / (hz_per_mps * step_t)
+    return step_v if step_v < 2.0 * v_max_mps else math.inf
+
+
 def _hessian(fun, q: np.ndarray, steps: np.ndarray) -> np.ndarray:
     """Central second differences."""
     n = q.size
@@ -456,6 +479,12 @@ def estimate_route_one_joint_fading(
     if best is None:
         return JointEstimate(False, "no local fit returned a finite likelihood")
     q = np.clip(best.x * scale, lo, hi)
+    image = _image_step_mps(dt, s_rate * kappa, v_max_mps)
+    if abs(q[1]) > 0.5 * image:
+        q[1] -= image * round(q[1] / image)
+    if math.isfinite(image):
+        # Each local fit's drift as its image nearest the answer: an image is the same maximum.
+        found = [(f, u - image * round((u - q[1]) / image)) for f, u in found]
     t0, v = float(q[0]), float(q[1])
     w, power, tau = (float(math.exp(a)) for a in q[2:])
 
