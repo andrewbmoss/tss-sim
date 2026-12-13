@@ -164,9 +164,9 @@ def passes_per_job(s: Settings) -> int:
 def truth_tier(dz_m: float) -> Any:
     """The scenes' exponential topside, risen by ``dz_m``."""
     from tss.l0_ionosphere.translated import TranslatedTruth
-    from tss.studies.wp5_route_one import _ExponentialL0
+    from tss.studies import wp5_route_one as r1
 
-    return TranslatedTruth(_ExponentialL0(), offset_m=float(dz_m))
+    return TranslatedTruth(r1._ExponentialL0(), offset_m=float(dz_m))
 
 
 def f_n_sat_hz(dz_m: float) -> float:
