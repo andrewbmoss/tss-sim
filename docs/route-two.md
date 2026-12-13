@@ -379,3 +379,97 @@ At 10 dB the partner is usually missing, because the second pass forms no drift.
 nearest candidate is then wrong in 67 to 81 % of the trials with 1 to 9 other facets (4.4 min, joint fading).  With
 the drift gate it is 9 to 26 % when the facet is still there and 13 to 40 % when it has gone, and it declines most of
 the rest.
+
+## Depletion walls (P6c): design
+
+Added 13 December 2026, with study `wp5_route_two_walls`, before its full run.  It follows
+`Plans/WP5_P6c_walls_plan.md` (Dissertation).  SCI-23 is the zonal drift of a depletion, 50 m/s (goal 25 m/s).
+Route two gets it from where the depletion's edge is on two passes.  P6c scores how well one pass places that edge
+from its own ionograms, with the depletion screen of WP6 P5.
+
+![The depletion along the track and the sweeps of two passes](figures/wp5_route_two_walls_geometry.png)
+
+### Sweep spacing
+
+The A1 sweep is 159 steps of 26.8 ms, 4.26 s, and ionograms run back to back.  At 7.5 km/s (SCI-09, SCI-17) the
+spacecraft moves **32.0 km per sweep**, the figure the plan inferred.  The footprint speed of 7.0 km/s would give
+29.8 km, so 32 km is the coarser choice.  Drift and Doppler dwells between ionograms would widen the spacing and are
+not modelled.
+
+A perfect flag on every sweep would still leave the edge uncertain by 32 / sqrt(12) = 9.2 km on one pass, and by
+13 km on the difference of two.  That is 49 m/s over 4.4 min and 25 m/s over 8.7 min.  These are floors.
+
+### Truth
+
+| Item | Value |
+|---|---|
+| Profiles | the six of `wp4_campaign`, hmF2 and scale height varied as in WP6 P5 |
+| Height shape and depth | a Gaussian in height between the spacecraft and the peak, 1 to 3 decades |
+| Along the track | a flat floor 300 km wide between two walls, 10 to 90 % over 10 to 50 km |
+| **Entry edge** | where the depletion has half its depth |
+| Track | crosses the wall at right angles (orbit class O2, inclination 30 degrees or less, MIS-02) |
+| Motion within a sweep | each frequency is sounded where the spacecraft is when it is sent (8 places per sweep) |
+
+A high-inclination track runs nearly along a field-aligned wall, which is not what SCI-23 asks.  The profiles at 40
+and 70 degrees latitude are kept as a spread of ionospheres.  Equatorial bubbles do not occur there.
+
+### Passes and window
+
+A pass is **9 ionograms** back to back.  The edge falls at a random place against the sweep grid and up to two
+sweeps either side of the window's middle.
+
+This differs from the plan, which had about seven sweeps centred on the true edge.  With a centred window, a screen
+that flags every sweep puts the edge at the window's start on both passes.  The difference then looks as good as a
+real detection.  The window now moves at random, and the rule `blind` shows what no detection scores.
+
+### The edge from the flags
+
+| Rule | Edge |
+|---|---|
+| `first` (the plan's) | half a spacing before the first flagged sweep |
+| `two` | the same, at the first of two flagged in a row |
+| `change` | the split of the window that the fewest flags disagree with |
+| `blind` | the middle of the window, whatever the flags say |
+
+### Score
+
+* The share of sweeps flagged against the sweep's place.
+* The edge error of one pass: bias, scatter, robust scatter and 95th percentile, by profile.
+* The drift error of a pair, `(e2 - e1) / dt` at 4.4, 8.7 and 10 min: scatter, 68th and 95th percentiles, and the
+  share of **all** pairs within 50 and 25 m/s.  A pair with a missed edge counts against it.
+* The verdict rests on the screen on the tracker's trace, the default.  The second reading is reported beside it as
+  the improved case.  Its network was trained on simulated cases of the same kind, and its result on other
+  ionospheres or recorded data is not shown.
+
+For a rigid depletion the drift speed cancels.  Four cases per profile run the second pass again with the depletion
+moved 150 km (250 m/s for 10 min) as a check.
+
+**Evolution.**  In 60 % of the cases (30 % more passes) the second pass is also run with the width changed by 10 or
+20 % about the same centre.  The entry edge then moves 15 or 30 km, which over 8.7 min is 29 or 57 m/s.  One edge
+cannot separate a change of width from a drift.
+
+### One-seed trial (exploratory, not to be cited)
+
+162 ionograms, 3.4 min on 18 workers, 19.7 CPU-s each.  One pair per profile, so the figures only show that the
+study runs and roughly where it lies.
+
+* Share of sweeps flagged on the trace: 0.75 to 0.89 from the edge to three sweeps past it, 0.25 to 0.33 in the two
+  sweeps before it, and about 0.06 further out.
+* Edge error of one pass, trace: scatter 23 to 24 km for `two` and `change` with a bias of -31 to -38 km, and 51 km
+  for `first`, which one false flag moves.  The bias cancels between passes.
+* Drift scatter at 8.7 min, trace, `change`: 32 m/s on the 5 of 6 pairs with both edges found, against 120 m/s for
+  `blind`.
+* By profile (`first`), the equatorial evening and the mid-latitude noon at solar maximum place the edge to
+  about 6 km scatter.  High-latitude night found no edge on the trace.
+* The moved depletion gives the same flag in 83 % (trace) and 91 % (second reading) of ionograms, not all.  The
+  field model changes with longitude, so the echoes differ slightly (typically 60 m and 0.003 dB).  Sweeps near a
+  threshold change their flag.
+
+The full run is 40 cases per profile, 5,832 ionograms, expected at 1.8 h on 18 workers.
+
+### Limits
+
+* The window holds the edge.  Finding the depletion along the track is not scored.
+* Only the entry edge.  Rigid, except for the width change above.
+* Vertical incidence only: no oblique echo from a wall, so this is not a test of inversion across one.
+* Ionograms back to back, sweep positions known exactly, the wall crossed at right angles.

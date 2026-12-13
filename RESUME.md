@@ -1637,4 +1637,17 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   frequency, joint fading is 2 to 5 times better than the parameter level under fading (14 to 17 times at the link
   budget).  `P'` scatter 58 to 114 m against 100 m assumed.
 * The TV is not edited.  Its route-two passage still waits on Andrew.
-* Overnight check script and log: `results/watchdog/` (not tracked); restart worktree `..\tss-sim-p6c-run`.
+* Overnight check script and log: `results/watchdog/` (not tracked).
+
+## WP5 Phase 6c: depletion walls, built and tried on one seed (13 December 2026)
+
+* Andrew: plan P6c.  Answers: include a small evolution case; the SCI-23 verdict rests on the default detector setting,
+  the second reading beside it.  Branch `claude/project-thread-cgjbsr-walls`.
+* Study `wp5_route_two_walls` (`docs/route-two.md`, "Depletion walls (P6c): design"), figure
+  `wp5_route_two_walls_geometry`.  Sweep spacing confirmed at 32 km.  Screen and reader stay off by default; no pinned
+  result touched.
+* Changed from the plan: 9 sweeps with the window placed at random round the edge (a centred window flatters a screen
+  that flags everything), a `blind` baseline, and `two` and `change` edge rules beside `first`.
+* One-seed trial (exploratory): 162 ionograms, 3.4 min.  Far too small for a verdict.
+* **Waiting on Andrew:** the full run (5,832 ionograms, about 1.8 h, allow 3.6 h) and which edge rule the verdict rests
+  on.  Then P6c.4 (results, figure, TV text).

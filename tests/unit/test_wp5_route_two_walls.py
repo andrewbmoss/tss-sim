@@ -1,0 +1,140 @@
+"""WP5 P6c: the entry edge of a depletion from the sweep sequence of a pass."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from tss.studies import wp5_route_two_walls as w
+
+SPACING_M = 32.0e3
+
+
+def test_settings_refuse_an_unknown_key_and_an_even_window():
+    with pytest.raises(ValueError, match="unknown"):
+        w.settings({"wp5_route_two_walls": {"sweep": 7}})
+    with pytest.raises(ValueError, match="odd"):
+        w.settings({"wp5_route_two_walls": {"sweeps": 6}})
+
+
+def test_the_wall_is_half_way_at_the_edge_and_spans_its_stated_length():
+    got = w.wall_share(np.array([-1.0e4, 0.0, 1.0e4, 1.5e5, 3.0e5]), 3.0e5, 2.0e4)
+    assert got == pytest.approx([0.1, 0.5, 0.9, 1.0, 0.5], abs=1.0e-3)
+
+
+def test_the_window_sits_a_stated_number_of_sweeps_off_the_edge():
+    for phase in (0.0, 0.3, 0.999):
+        c = w.sweep_centres_m(phase, SPACING_M, 9, offset=-2)
+        assert c.size == 9
+        assert np.diff(c) == pytest.approx(SPACING_M)
+        assert abs(c[4] + 2 * SPACING_M) <= 0.5 * SPACING_M
+        assert c[0] < 0.0 < c[-1]
+
+
+def test_the_window_place_varies_and_keeps_the_edge_inside():
+    s = w.Settings()
+    offsets = [w.draw_case("smoke", n, s)["offset1"] for n in range(40)]
+    assert set(offsets) == {-2, -1, 0, 1, 2}
+    with pytest.raises(ValueError, match="jitter"):
+        w.settings({"wp5_route_two_walls": {"sweeps": 5, "jitter": 2}})
+
+
+def test_the_blind_rule_ignores_the_flags():
+    c = w.sweep_centres_m(0.5, SPACING_M, 9, offset=2)
+    for flags in ([False] * 9, [True] * 9):
+        assert w.edge_estimate(flags, c, SPACING_M, "blind") == pytest.approx(2 * SPACING_M)
+
+
+def test_a_width_change_about_the_same_centre_moves_the_entry_edge():
+    edge, width, wall = w.evolved_geometry(3.0e5, 2.0e4, 0.2)
+    assert (edge, width, wall) == pytest.approx((-3.0e4, 3.6e5, 2.4e4))
+    assert edge + 0.5 * width == pytest.approx(1.5e5)
+
+
+def test_perfect_flags_place_the_edge_within_half_a_spacing_with_every_rule():
+    for phase in (0.0, 0.25, 0.75):
+        c = w.sweep_centres_m(phase, SPACING_M, 7)
+        for rule in ("first", "two", "change"):
+            got = w.edge_estimate(c > 0.0, c, SPACING_M, rule)
+            assert abs(got) <= 0.5 * SPACING_M + 1.0e-6
+
+
+def test_one_false_alarm_moves_the_first_flag_and_not_the_other_rules():
+    c = w.sweep_centres_m(0.5, SPACING_M, 7)
+    flags = [True, False, False, True, True, True, True]
+    assert w.edge_estimate(flags, c, SPACING_M, "first") == pytest.approx(c[0] - 0.5 * SPACING_M)
+    assert w.edge_estimate(flags, c, SPACING_M, "two") == pytest.approx(c[3] - 0.5 * SPACING_M)
+    assert w.edge_estimate(flags, c, SPACING_M, "change") == pytest.approx(c[3] - 0.5 * SPACING_M)
+
+
+def test_no_flag_gives_no_edge():
+    c = w.sweep_centres_m(0.5, SPACING_M, 7)
+    for rule in ("first", "two", "change"):
+        assert math.isnan(w.edge_estimate([False] * 7, c, SPACING_M, rule))
+
+
+def test_the_passes_of_a_profile_hold_the_stated_shares():
+    s = w.Settings()
+    passes = [w.passes_of(w.draw_case("mid_day_max", n, s), n, s) for n in range(s.seeds)]
+    names = [p["pass"] for case in passes for p in case]
+    assert names.count("first") == names.count("second") == 40
+    assert names.count("evolved") == 24
+    assert names.count("shifted") == 4
+    changes = [p["evolve"] for case in passes for p in case if p["pass"] == "evolved"]
+    assert sorted(set(changes)) == [-0.2, -0.1, 0.1, 0.2]
+    assert all(changes.count(c) == 6 for c in set(changes))
+
+
+def test_a_case_is_the_same_whatever_the_run_size():
+    a = w.draw_case("high_night", 3, w.Settings(seeds=1))
+    assert a == w.draw_case("high_night", 3, w.Settings(seeds=40))
+    assert a != w.draw_case("high_night", 4, w.Settings())
+
+
+def _rows(flags_by_pass: dict[str, list[bool]], phase: float = 0.5) -> list[dict]:
+    c = w.sweep_centres_m(phase, SPACING_M, 7)
+    return [{"profile": "p", "seed": 0, "pass": name, "evolve": 0.0, "shift_m": 0.0, "k": k, "rel": k - 3,
+             "x_m": float(c[k]),
+             "edge_m": 0.0, "flag_trace": f, "flag_second": f}
+            for name, flags in flags_by_pass.items() for k, f in enumerate(flags)]
+
+
+def test_the_drift_error_is_the_edge_difference_over_the_interval_and_missed_pairs_count():
+    on, late = [False] * 3 + [True] * 4, [False] * 4 + [True] * 3
+    s = w.Settings(dts_min=(10.0,))
+    got = w.summarise(_rows({"first": on, "second": late}), s, SPACING_M)
+    pair = next(r for r in got["pairs"] if r["profile"] == "all" and r["config"] == "trace" and r["rule"] == "first")
+    assert pair["bias_mps"] == pytest.approx(SPACING_M / 600.0)
+    assert pair["within_threshold_of_all"] == 0.0
+    missed = w.summarise(_rows({"first": on, "second": [False] * 7}), s, SPACING_M)
+    pair = next(r for r in missed["pairs"] if r["profile"] == "all" and r["config"] == "trace" and r["rule"] == "first")
+    assert pair["both_found"] == 0.0 and pair["within_threshold_of_all"] == 0.0
+
+
+def test_the_shift_check_compares_the_moved_pass_with_the_second():
+    on = [False] * 3 + [True] * 4
+    other = [False] * 2 + [True] * 5
+    got = w.shift_check(_rows({"first": on, "second": on, "shifted": other}), SPACING_M)
+    assert got[0]["same_flag"] == pytest.approx(6.0 / 7.0)
+    assert got[0]["same_edge"] == 0.0
+
+
+def test_the_geometry_figure_draws(tmp_path):
+    from tss.figures import figures
+
+    paths = figures.FIGURES["wp5_route_two_walls_geometry"].draw(tmp_path)
+    assert {q.suffix for q in paths} == {".pdf", ".png"} and all(q.stat().st_size > 1000 for q in paths)
+
+
+@pytest.mark.slow
+def test_a_sweep_each_side_of_the_edge_runs_the_chain():
+    from tss.studies import base_config
+
+    s = w.Settings()
+    case = w.draw_case("mid_day_max", 0, s)
+    pas = {"pass": "second", "evolve": 0.0, "phase": 0.5}
+    outside, inside = (w.run_sweep(case, pas, k, s, base_config([])) for k in (0, 8))
+    assert outside["share"] < 0.01 and inside["share"] > 0.99
+    assert outside["n_trace"] > 0 and inside["flag_trace"]
