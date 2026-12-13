@@ -166,6 +166,11 @@ LOW_START_TRACKER: dict[str, Any] = {"ledge_down_m": 160.0e3, "ledge_cost": 50.0
 #: same as ``current`` and is kept for the configurations that name it.  Not written to the settings record while off.
 START_FIX_TRACKER: dict[str, Any] = {"uh_start": True}
 
+#: The two switches on the rise limit, each with the fields it brings.  Both are off by default, and a switch's
+#: fields are written to the settings record only while it is on (:func:`settings_record`).
+RISE_SWITCHES: dict[str, tuple[str, ...]] = {"rise_relaxed": ("rise_relaxed", "up_frac_relaxed"),
+                                             "rise_per_gap": ("rise_per_gap",)}
+
 
 @dataclass(frozen=True)
 class TrackerSettings:
@@ -270,6 +275,17 @@ class TrackerSettings:
     # ``uh_start``: read a lone resonance as the upper hybrid where the pattern says so (:func:`uh_reading`).
     # On by default (12 December 2026); ``uh_start=False`` gives the earlier start, and ``preset="legacy"`` sets it.
     uh_start: bool = True
+    # The rise limit (docs/tracker.md, "The rise limit"), both off by default.  ``rise_relaxed``: use
+    # ``up_frac_relaxed`` in place of ``up_frac``.  ``rise_per_gap``: the limit and its cap count once for each
+    # sounding stepped, so a step over one column without a point may rise twice as far.
+    rise_relaxed: bool = False
+    up_frac_relaxed: float = 0.45
+    rise_per_gap: bool = False
+
+    @property
+    def rise_frac(self) -> float:
+        """The share of the range by which a path may rise in one step."""
+        return self.up_frac_relaxed if self.rise_relaxed else self.up_frac
 
     def __post_init__(self) -> None:
         if self.blend_policy not in ("reject", "inflate", "separate"):
@@ -295,8 +311,9 @@ class TrackerSettings:
 def settings_record(s: TrackerSettings) -> dict[str, Any]:
     """The settings as written with a result; the follow-on fields only where their switch is on."""
     on = s.ledge_down_m > 0.0 or s.extend_low
+    off = {k for switch, keys in RISE_SWITCHES.items() if not getattr(s, switch) for k in keys}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
-            if (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
+            if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
 
 @dataclass(frozen=True)
@@ -542,7 +559,8 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     """Best monotone path through ``score`` (columns in frequency order).
 
     The range of consecutive path points may fall by at most ``down_tol_m`` and
-    rise by at most ``max(up_max_m, up_frac * r)`` (capped at ``up_cap_m``);
+    rise by at most ``max(up_max_m, up_frac * r)`` (capped at ``up_cap_m``; see ``rise_relaxed`` and
+    ``rise_per_gap`` in :class:`TrackerSettings`);
     up to ``max_gap`` columns may be skipped at ``gap_cost`` each.  A path may
     start at a cell at ``start_cost`` (``inf`` where it may not).  Returns the
     range index per column (-1 where the path has no point) and the score.
@@ -558,7 +576,7 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     d = int(round(s.down_tol_m / grid_m))
     d_ledge = max(int(round(s.ledge_down_m / grid_m)), d) if ledges else d
     rr = np.arange(n_r)
-    up_base = np.maximum(s.up_max_m, s.up_frac * rr * grid_m)
+    up_base = np.maximum(s.up_max_m, s.rise_frac * rr * grid_m)
     caps = (np.full(n_c, s.up_cap_m) if up_cap_cols is None
             else np.asarray(up_cap_cols, dtype=float))
     up_cells_c = np.round(np.minimum(up_base[None, :], caps[:, None]) / grid_m).astype(int)
@@ -575,7 +593,10 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
         bc = np.full(n_r, -1, dtype=np.int32)
         br = np.full(n_r, -1, dtype=np.int32)
         if np.any(np.isfinite(carry)):
-            for k in range(-min(d_ledge, n_r - 1), u_max + 1):
+            k_top = u_max
+            if s.rise_per_gap:
+                k_top = min(u_max * (1 + int(carry_gap[np.isfinite(carry)].max())), n_r - 1)
+            for k in range(-min(d_ledge, n_r - 1), k_top + 1):
                 # previous range rp = r - k: k > 0 is a rise, k < 0 a fall
                 if k >= 0:
                     src = np.concatenate([np.full(k, -np.inf), carry[: n_r - k]]) if k else carry
@@ -587,7 +608,11 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
                         src = src - s.ledge_cost
                         if ledge_ok is not None:
                             src = np.where(ledge_ok[i], src, -np.inf)
-                ok = (k <= up_cells) & (src > best)
+                limit = up_cells
+                if s.rise_per_gap:
+                    # carry_gap is the number of columns without a point between the path's end and this one
+                    limit = up_cells * (1 + carry_gap[np.clip(src_r, 0, n_r - 1)])
+                ok = (k <= limit) & (src > best)
                 if np.any(ok):
                     best = np.where(ok, src, best)
                     srcc = np.clip(src_r, 0, n_r - 1)
@@ -715,7 +740,7 @@ def extend_low(path: np.ndarray, img_db: np.ndarray, allowed: np.ndarray, grid_m
     back_r = np.full((i0 + 1, n_r), -1, dtype=np.int32)
     d = int(round(s.down_tol_m / grid_m))
     d_ledge = max(int(round(s.ledge_down_m / grid_m)), d)
-    up = np.round(np.minimum(np.maximum(s.up_max_m, s.up_frac * r_m), s.up_cap_m) / grid_m).astype(int)
+    up = np.round(np.minimum(np.maximum(s.up_max_m, s.rise_frac * r_m), s.up_cap_m) / grid_m).astype(int)
     for c in range(i0 - 1, -1, -1):
         live = np.flatnonzero(np.isfinite(sc[c]))
         best = np.full(n_r, -np.inf)
@@ -725,7 +750,8 @@ def extend_low(path: np.ndarray, img_db: np.ndarray, allowed: np.ndarray, grid_m
             src = v[c1] - s.gap_cost * (c1 - c - 1)
             for r in live:
                 # the step upward in frequency, r -> r1: a rise within the slope limit or a fall
-                lo, hi = max(r - d_ledge, 0), min(r + up[r], n_r - 1) + 1
+                rise = up[r] * (c1 - c) if s.rise_per_gap else up[r]
+                lo, hi = max(r - d_ledge, 0), min(r + rise, n_r - 1) + 1
                 cand = src[lo:hi] - np.where(np.arange(lo, hi) < r - d, s.ledge_cost, 0.0)
                 k = int(np.argmax(cand))
                 if cand[k] > best[r]:

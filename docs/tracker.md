@@ -696,3 +696,68 @@ with f1/f0 at or above 1.2 falls from 6 % to 5 %, at 1.6 from 3 % to 2 %; 2.0 st
 and track-only (3.8 and 18.9); "6 % of the ISIS-1 runs with clutter on" reaching a ratio of 1.2 (5 %); the ISIS-1 peak
 NmF2 of 18.6 % (18.4 %); the predicted bias "1.6 km against 9.0 km and 0.6 km against 7.7 km" (1.5 against 9.0 and 0.6
 against 6.5); the ISIS-1 coverage rows above.
+
+## The rise limit (13 December 2026)
+
+From one point of its path to the next, `viterbi_path` lets the range rise by at most `max(up_max_m, up_frac * r)`,
+capped at `up_cap_m`, with `up_frac` 0.35.  The same limit is in `extend_low`.  A column without a point gives no
+further allowance.  P6a found that at 2.625 MHz this makes the mid-latitude night profile read one sounding 10 to
+60 km short (`docs/route-two.md`).
+
+Two switches were added to be scored.  **Both are off by default**, and with both off the path is the one of before.
+
+| Switch | What it does |
+|---|---|
+| `rise_relaxed` | `up_frac_relaxed` (0.45) in place of `up_frac` |
+| `rise_per_gap` | the limit and its cap count once for each sounding stepped, so one column skipped doubles them |
+
+A run turns one on in its `tiers.l3.tracker` block, for example `{rise_per_gap: true}`.  A switch's fields are in the
+settings record only while it is on.  With `rise_per_gap` the search keeps one path per range cell, the best one, so a
+second path with a lower score and a longer gap is not carried.
+
+### Scored on the M2 samples (exploratory, not to be cited)
+
+13 December 2026, `python scripts/score_rise_limit.py results/rise_score`, commit 99b78c9, not run with `--strict`.
+Every run was repeated under each setting.  The samples are the 30 Chapman runs of each clutter setting and 200 of
+the 7,790 ISIS-1 records (clutter on, seed 1).  Counts of better and worse, and coverage, are against both off.
+
+| Set and setting | Traces changed | Median SCI-05 | SCI-07 better, worse | Coverage lost, gained (km) |
+|---|---|---|---|---|
+| Chapman, clutter on: off | | 0.0108 | | |
+| relaxed | 8 of 30 | 0.0097 | 1, 5 | 1.3, 0.8 |
+| per gap | 11 of 30 | 0.0097 | 2, 6 | 3.3, 14.0 |
+| both | 11 of 30 | 0.0097 | 3, 6 | 3.1, 14.0 |
+| Chapman, clutter off: off | | 0.0156 | | |
+| relaxed | 5 of 30 | 0.0084 | 5, 0 | 103.3, 1.7 |
+| per gap | 8 of 30 | 0.0148 | 4, 2 | 6.4, 32.8 |
+| both | 17 of 30 | 0.0125 | 9, 6 | 7.4, 276.3 |
+| ISIS-1, clutter on: off | | 0.0298 | | |
+| relaxed | 71 of 200 | 0.0290 | 30, 14 | 9.8, 17.1 |
+| per gap | 95 of 200 | 0.0284 | 35, 23 | 499.1, 256.5 |
+| both | 111 of 200 | 0.0285 | 44, 24 | 503.5, 257.6 |
+
+The coverage columns are sums over the runs of the change in the coverage gap.
+
+Paired change of SCI-05 over the changed ISIS-1 records:
+
+| Setting | Records changed | Median (95 % bootstrap) | Mean | Worst, best |
+|---|---|---|---|---|
+| relaxed | 44 | -0.0005 (-0.0014 to -0.0001) | -0.008 | +0.08, -0.11 |
+| per gap | 59 | -0.0007 (-0.0053 to +0.0001) | -0.041 | +4.03, -3.66 |
+| both | 69 | -0.0005 (-0.0016 to -0.0001) | -0.034 | +4.03, -3.66 |
+
+* **The P6a fault.**  At 2.625 MHz in the mid-latitude night second pass, 29 of 30 seeds (2 min) and 28 of 30
+  (4.4 min) are read more than 10 km short with both off.  Each switch, alone or together, gives 0 of 30.
+* **On these samples `rise_relaxed` looks the better of the two.**  It changes fewer traces.  On ISIS-1 it loses
+  little coverage and makes no gross error.
+* **Against that:**  it loses 52 km of coverage in each of two clutter-off Chapman runs.  `rise_per_gap` is the
+  lower of the two on more ISIS-1 records where they differ (SCI-05 27 to 24, SCI-07 27 to 23) and has the larger
+  mean gain.  0.45 was picked from the very case P6a found.  `rise_per_gap` has no number to pick.
+* **`rise_per_gap` has gross cases.**  One ISIS-1 record goes from SCI-05 0.18 to 4.2.  Another goes from 3.7 to
+  0.006, and loses 256 km of its span.
+* Not scored: ISIS-1 with clutter off, a value of `up_frac_relaxed` other than 0.45, and the walls, depletion,
+  INS-09 and field inversion runs.
+
+**Unchanged with both off.**  The 260 sample runs equal their pinned rows (4,220 values).  The `wp6_campaign` study
+(860 runs, same configuration hash as `wp6_default_campaign`) equals the pinned run in every value but the run times.
+No default has been changed.

@@ -1658,3 +1658,14 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   at 4.4; goal 25 not met.  The six-profile pool and a 10 % change of width do not meet it.
 * **Next:** Andrew's reading; then the TV route-two text (not edited).  PR 58 (study) is merged; results are on
   `claude/project-thread-cgjbsr-walls-results`.
+
+## The tracker's rise limit: two switches, scored (13 December 2026)
+
+* Andrew chose to add both forms of the fix as switches that are off and to score them.  `rise_relaxed` (`up_frac`
+  0.45) and `rise_per_gap` (the limit counted for each sounding stepped), `l3_signal/tracker.py`.
+* With both off nothing moves: the 860-run campaign and the 260 sample runs equal their pinned values.
+* Both clear the P6a fault at 2.625 MHz.  On the M2 samples `rise_relaxed` changes fewer traces and has no gross
+  case, but loses 52 km of coverage in two Chapman runs.  Table in `docs/tracker.md`, "The rise limit"
+  (exploratory).  `scripts/score_rise_limit.py`.
+* **Decision waiting on Andrew:** adopt one, keep both off, or ask for more scoring.  What adopting would move is in
+  `Dissertation\Plans\WP5_tracker_rise_limit_impact.md`.
