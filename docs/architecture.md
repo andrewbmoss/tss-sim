@@ -162,6 +162,13 @@ response, front end, noise, oscillator phase noise, transmit-to-receive leakage.
 **In.**  `EchoSet`, `SweepSchedule`, `rng`.
 **Out.**  `ReceivedSignal`.
 
+**Fidelity switches of the WP5 re-baseline.**  Two are off by default until it is
+frozen: `clutter.plasma_resonances.row_jitter` (L1, `docs/tracker.md`) and the
+echo Doppler in the samples, `instrument_overrides.transmit_impairments.doppler`.
+`simulator_preset: rebaseline` turns both on and `legacy` names both off, as
+every result pinned before the re-baseline had them.  `instrument_overrides`
+overrides any block of the instrument file for one run.
+
 This is where the instrument's real impairments live, and it is the layer that
 decides whether the concept closes.  The electrically small antennas give poor
 radiation efficiency at the bottom of the band, the sub-watt transmitter leaves

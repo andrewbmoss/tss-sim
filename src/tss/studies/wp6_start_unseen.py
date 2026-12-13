@@ -32,7 +32,6 @@ of records neither the rule nor its refinement has seen.
 
 from __future__ import annotations
 
-import copy
 import json
 import os
 from collections.abc import Sequence
@@ -72,7 +71,11 @@ def taken_records(fn_mhz: Sequence[float], *, sample: set[int], below_mhz: float
 
 def variant_config(config: dict[str, Any], variant: str) -> dict[str, Any]:
     """The config with the variant's switches on; ``config`` is not modified."""
-    out = copy.deepcopy(config)
+    from tss.config import apply_simulator_preset
+
+    # The pinned runs used the simulator as it was: no echo Doppler in the samples, and row jitter only where the
+    # variant asks for it.
+    out = apply_simulator_preset(config, "legacy")
     l3 = out["tiers"].get("l3") or "baseline"
     l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
     # ``uh_start`` is on by default since 12 December 2026, so each variant says which it is.
