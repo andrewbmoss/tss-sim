@@ -165,3 +165,30 @@ Found afterwards from the pinned passes and one re-simulated pass (exploratory, 
 * **Reach, not yet explained.**  Passes with a low sounding more than 15 km short of the noise-free reading are 365
   of 690 for this profile and 229 of 690 for the equatorial evening.  Whether the evening has the same cause has not
   been checked.
+
+## As built (P6b, study `wp5_route_two_facets`)
+
+Written 12 December 2026 with the code, before the full run.
+
+| Item | Built |
+|---|---|
+| Facets | the M3 plasma facets at 3, 5 and 10 MHz (2 km, exponential topside, 600 km, straight track) |
+| Motion | 100 m/s along track and 25 m/s up; the medium rises with the facet (`l0/translated`) |
+| Intervals | 1, 2 and 4.4 min; the first pass of a frequency, fading and seed serves all three |
+| Fading | none, and Rayleigh at `tau_c` 0.1, 0.5 and 1.0 s, independent between passes |
+| Chain | L1 facet, full instrument with thermal noise, oscillator at the INS-26 threshold, drift tier (all three estimators) with the true plasma frequency at the spacecraft |
+| Window | moved by up to half an envelope width from the true overflight, so the truth does not centre it |
+| Matching | one echo of the second pass within `250 m/s * dt` along track and `100 m/s * dt / mu_sat` in range, each plus 1 km |
+| False matches | calculated from the measured errors for 0 to 9 other facets in the window, with the partner there or gone, under three rules |
+
+**The tracker is not in this chain.**  The drift tier has its own windowed detector and the study gives it the true
+plasma frequency, so the rise limit that P6a found at 2.625 MHz does not reach these results.
+
+**Identification limit.**  A match cannot be checked from one echo on each pass.  With another facet in the window,
+range is the only discriminator, and along track nothing predicts where the partner is.  How long a kilometre facet
+lives has no source, so the share of passes in which the partner has gone is not known, and the false-match rate is
+given as a function of the number of facets in the window.
+
+Not done: facets that share one drift matched as a pattern, a signal-level scene with several facets (the drift tier
+resolves one echo per range peak), a tilted facet under noise (1 degree is checked noise-free), and the onboard
+plasma frequency from an ionogram.
