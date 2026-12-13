@@ -1,0 +1,29 @@
+{
+  "study": "wp5_route_two_parameter",
+  "status": "implemented",
+  "run_directory": "results\\wp5_route_two_parameter_strict",
+  "manifest": "results\\wp5_route_two_parameter_strict\\manifest.json",
+  "outputs": [
+    "results\\wp5_route_two_parameter_strict\\wp5_route_two_parameter_peak.csv",
+    "results\\wp5_route_two_parameter_strict\\wp5_route_two_parameter_drift.csv",
+    "results\\wp5_route_two_parameter_strict\\wp5_route_two_parameter_tv.csv",
+    "results\\wp5_route_two_parameter_strict\\wp5_route_two_parameter.json",
+    "results\\wp5_route_two_parameter_strict\\summary.md"
+  ],
+  "metrics": {
+    "u_mps_tv_tau_none_10dB": 2.7847763922014432,
+    "u_mps_tv_tau_none_30dB": 0.25321097035619733,
+    "u_mps_tv_tau_0.1_10dB": 10.325195596977933,
+    "u_mps_tv_tau_0.1_30dB": 9.946921468282339,
+    "u_mps_tv_tau_0.5_10dB": 16.045987927979947,
+    "u_mps_tv_tau_0.5_30dB": 15.80101879860079,
+    "u_mps_tv_tau_1_10dB": 16.3004411803289,
+    "u_mps_tv_tau_1_30dB": 15.614760255286207
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

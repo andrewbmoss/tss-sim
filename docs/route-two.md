@@ -295,3 +295,27 @@ These are capabilities with limits.
 * Choices made beyond the plan: a no-fading case, 100 m/s along track (25 m/s up), each window moved at random by up
   to half an envelope width, one first pass shared by the three intervals (so the intervals are not independent),
   and the link budget's SNR.
+
+## The two levels at the same noise level (P6b)
+
+The results above set a run at 30 to 34 dB per sweep beside a parameter level at 10 dB.  Study
+`wp5_route_two_parameter` (`data/reference/wp5_route_two_parameter`, strict at 9932c7d) evaluates the parameter
+level's own function, `route_one.overflight_time_sigma_s`, at the frequencies, apparent ranges (307, 530 and 594 km),
+fading levels and measured SNR of the pinned run.  No signal is simulated in it.
+
+Horizontal drift error at 2 min, m/s, range over 3, 5 and 10 MHz:
+
+| Fading | parameter, 10 dB | parameter, run SNR | run, pinned | run, joint fading |
+|---|---|---|---|---|
+| none | 2.2 to 2.9 | 0.12 to 0.27 | 0.12 to 0.23 | 0.12 to 0.38 |
+| `tau_c` 0.5 s | 9.5 to 17 | 9.4 to 16 | 9.6 to 13 | 0.76 to 1.2 |
+| `tau_c` 1.0 s | 9.0 to 17 | 8.6 to 16 | 9.5 to 19 | 0.76 to 1.2 |
+
+* **Without fading the two levels agree** at the same SNR.  The factor of ten between the pinned run and TV
+  `sec:c3twohow` without fading is the SNR.
+* **With fading the parameter level hardly depends on the SNR** between 10 and 34 dB, and the pinned estimator, which
+  fits the same envelope, agrees with it.  Joint fading does about ten times better than either.
+* The parameter level reproduces the TV's own case (5 MHz, 500 km, 2 min): 2.8 m/s without fading and 16 at 0.5 s,
+  against 3.0 and 15.
+* At 0.1 s the parameter level (7 to 11 m/s) is above the pinned run (3 to 6), on 1 to 5 pairs.
+* The parameter level's vertical drift rests on an assumed 100 m of range noise, so the SNR does not enter it.
