@@ -1307,6 +1307,85 @@ def _fig_wp5_route_two_walls_geometry(out: Path, *, source: str | Path | None = 
     return style.savefig(fig, Path(out) / "wp5_route_two_walls_geometry", formats=("pdf", "png"))
 
 
+_WALLS = "data/reference/wp5_route_two_walls"
+_WALL_TABLES = tuple(f"{_WALLS}/wp5_route_two_walls_{n}.csv" for n in ("sweeps", "pairs"))
+
+
+@register_figure(
+    "wp5_route_two_walls",
+    description=(
+        "Route two on a depletion's entry edge: the share of sweeps flagged against their place, and the drift "
+        "error of a pair against the interval between passes."
+    ),
+    inputs=_WALL_TABLES,
+    status="implemented",
+    produced_by="tss study wp5_route_two_walls (reference wp5_route_two_walls)",
+)
+def _fig_wp5_route_two_walls(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Left column the equatorial evening (the headline), right column the pool of the six profiles.
+
+    (a), (b) Share of sweeps flagged against the sweep's place from the edge.  (c), (d) Drift scatter of a pair,
+    1 sigma, against the interval, over the pairs that found both edges; the lines are SCI-23's 50 and 25 m/s.
+    (e), (f) Share of all pairs within 50 m/s, a missed edge counting against.  ``source`` is not used.
+    """
+    from tss.config import repo_root
+    from tss.figures import style
+
+    sweeps, pairs = (read_table(repo_root() / name) for name in _WALL_TABLES)
+    style.use()
+    fig, axes = style.figure(3, 2, figsize=(8.8, 9.6), sharey="row", gridspec_kw={"wspace": 0.12, "hspace": 0.42})
+    columns = (("eq_evening_max", "equatorial evening (120 cases)"), ("all", "six profiles pooled (40 each)"))
+    settings = (("trace", "tracker's trace (default)", style.SERIES[0]),
+                ("second", "second reading", style.SERIES[1]))
+    rules = (("change", "change point", "-", "o"), ("first", "first flag", "--", "s"))
+    letters = iter("abcdef")
+    for col, (group, title) in enumerate(columns):
+        ax = axes[0][col]
+        for config, label, colour in settings:
+            got = [r for r in sweeps if r["profile"] == group and r["config"] == config]
+            ax.plot([int(r["offset"]) for r in got], [float(r["flagged"]) for r in got], "-o", color=colour,
+                    markersize=5, label=label)
+        ax.axvline(0.0, color=style.INK_2, linewidth=1.0, linestyle=":")
+        ax.set_ylim(-0.03, 1.05)
+        ax.set_xlabel("sweep, counted from the one at the edge")
+        ax.set_title(f"({next(letters)}) {title}", fontsize=10.5)
+    for row, (key, what) in enumerate((("std_mps", "drift scatter, 1$\\sigma$ (m/s)"),
+                                       ("within_threshold_of_all", "share of all pairs within 50 m/s")), start=1):
+        for col, (group, _) in enumerate(columns):
+            ax = axes[row][col]
+            mine = [r for r in pairs if r["profile"] == group and r["kind"] == "rigid"]
+
+            def line(config: str, rule: str, mine: list = mine, key: str = key) -> tuple[list[float], list[float]]:
+                got = [r for r in mine if r["config"] == config and r["rule"] == rule]
+                return [float(r["dt_min"]) for r in got], [float(r[key]) for r in got]
+
+            for config, label, colour in settings:
+                for rule, name, dash, marker in rules:
+                    verdict = " (the verdict)" if (config, rule) == ("trace", "change") else ""
+                    ax.plot(*line(config, rule), linestyle=dash, marker=marker, color=colour, markersize=5,
+                            label=f"{label}, {name}{verdict}")
+            ax.plot(*line("trace", "blind"), linestyle=":", marker="x", color=style.INK_2, label="blind (no detection)")
+            if key == "std_mps":
+                ax.set_yscale("log")
+                ax.set_yticks([10, 25, 50, 100, 200, 400], labels=["10", "25", "50", "100", "200", "400"])
+                ax.minorticks_off()
+                for level in (50.0, 25.0):
+                    ax.axhline(level, color=style.INK_2, linewidth=0.8, linestyle="-.")
+            else:
+                ax.set_ylim(-0.03, 1.03)
+            ax.set_xlim(4.0, 10.5)
+            ax.set_xlabel("interval between passes (min)")
+            ax.set_title(f"({next(letters)})", fontsize=10.5)
+        axes[row][0].set_ylabel(what)
+    axes[0][0].set_ylabel("share of sweeps flagged")
+    for ax in axes.flat:
+        style.grid(ax)
+    handles, labels = axes[1][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncols=3, bbox_to_anchor=(0.5, 0.97), fontsize=8.5,
+               frameon=False)
+    return style.savefig(fig, Path(out) / "wp5_route_two_walls", formats=("pdf", "png"))
+
+
 _DEPLETION_CASES = "data/reference/wp6_depletion/wp6_depletion_cases.csv"
 
 

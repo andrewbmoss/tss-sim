@@ -475,3 +475,105 @@ The full run is 7,704 ionograms, expected at about 2.4 h on 18 workers.
 * Only the entry edge.  Rigid, except for the width change above.
 * Vertical incidence only: no oblique echo from a wall, so this is not a test of inversion across one.
 * Ionograms back to back, sweep positions known exactly, the wall crossed at right angles.
+
+## Depletion walls (P6c): results
+
+`data/reference/wp5_route_two_walls`, strict at 2cf64c5, 13 December 2026: 7,704 ionograms, 161 min on 18 workers.
+Study code, detector and truth are as tried on one seed.  Figure `tss figure wp5_route_two_walls`.
+
+![Flagged sweeps, drift scatter and share of pairs within 50 m/s](figures/wp5_route_two_walls.png)
+
+### The verdict
+
+Default screen (tracker's trace), `change` rule, equatorial evening, 120 pairs of passes, rigid depletion.
+
+| Interval | 1 sigma (m/s) | 95 % interval on it | 68th | 95th | All pairs within 50 | within 25 |
+|---|---|---|---|---|---|---|
+| 4.4 min | 93 | 77 to 109 | 83 | 202 | 37 % | 19 % |
+| 8.7 min | **47** | 39 to 55 | 42 | 102 | 68 % | 36 % |
+| 10 min | **41** | 34 to 48 | 36 | 89 | 74 % | 43 % |
+
+The scatter and percentiles are over the 106 pairs (88 %) that found both edges.  The last two columns count all 120.
+
+* **SCI-23's threshold of 50 m/s is met at 10 min.**  At 8.7 min it is met on the point value, and the interval spans
+  50, so the run does not separate it from the threshold.  It is not met at 4.4 min.
+* **The goal of 25 m/s is not met at any interval.**
+* The threshold is met as a 1 sigma over the pairs that found both edges.  At 8.7 min one pair in three of all pairs
+  is outside 50 m/s, through a missed edge or a tail.
+* The errors do not depend on the drift speed.  At 8.7 min, 47 m/s is 63, 31 and 19 % of 75, 150 and 250 m/s.
+* The intervals on 1 sigma are a bootstrap over the pairs; the one on the share at 8.7 min is 60 to 76 % (Wilson).
+  Both were computed from the pinned rows after the run.
+
+**The improved case (second reading).**  It finds both edges in 119 of 120 pairs and puts 48, 83 and 87 % of all pairs
+within 50 m/s.  Its 68th percentiles are 74, 37 and 32 m/s.  Its 1 sigma is no better, 105, 53 and 46 m/s, because
+of a tail.  Its network was trained on simulated cases of the same kind, and its result on other ionospheres or
+recorded data is not shown.
+
+### Edge error of one pass
+
+Equatorial evening, 240 passes; km.
+
+| Setting | Rule | Edge found | Bias | Scatter | Robust | 95th |
+|---|---|---|---|---|---|---|
+| trace | `change` | 91 % | -5 | 24 | 18 | 43 |
+| trace | `two` | 90 % | -6 | 24 | 18 | 45 |
+| trace | `first` | 94 % | -19 | 41 | 20 | 125 |
+| trace | `blind` | 100 % | -3 | 46 | 50 | 77 |
+| second | `change` | 100 % | -19 | 24 | 16 | 49 |
+| second | `two` | 100 % | -18 | 26 | 16 | 49 |
+| second | `first` | 100 % | -27 | 37 | 17 | 124 |
+
+The ideal for this sweep spacing is 9.2 km.  The bias is the same on both passes and cancels.
+
+The screen flags 63 % of the sweeps at the edge on the trace and 82 to 92 % further in; before the edge it flags 2 to
+9 %.  The second reading flags 86 % at the edge, 95 to 100 % further in and 2 to 20 % before.
+
+### By rule and interval (equatorial evening, trace; 1 sigma, m/s)
+
+| Rule | 4.4 min | 8.7 min | 10 min | Both edges found |
+|---|---|---|---|---|
+| `change` (the verdict) | 93 | 47 | 41 | 88 % |
+| `two` | 111 | 56 | 49 | 87 % |
+| `first` | 204 | 103 | 90 | 92 % |
+| `blind` | 259 | 131 | 114 | 100 % |
+
+The rule matters.  With `two` the threshold is met at 10 min only, and with `first`, the plan's rule, at none.  The
+`change` rule was chosen after the one-seed trial and before this run.
+
+### The other profiles
+
+| Group | 1 sigma at 4.4 / 8.7 / 10 min, trace | Both edges found | Same, second reading | Both edges found |
+|---|---|---|---|---|
+| Six profiles pooled (240 pairs) | 149 / 75 / 65 | 79 % | 85 / 43 / 37 | 89 % |
+
+On the trace the pool does **not** meet the threshold at any interval.  Edge scatter of one pass by profile (`change`,
+trace; km, edge found): equatorial evening 24 (91 %), mid-latitude noon at solar maximum 21 (100 %) and at minimum 41
+(89 %), noon Chapman default 52 (94 %), mid-latitude night 42 (69 %), high-latitude night 44 (39 %).  By rule, setting
+and profile: `summary.md` in the pinned folder.
+
+### A width that changes between the passes
+
+Equatorial evening, trace, `change`; 36 pairs at each size; 1 sigma, m/s.
+
+| Change of width | 4.4 min | 8.7 min | 10 min | All pairs within 50 at 8.7 min |
+|---|---|---|---|---|
+| none (120 pairs) | 93 | 47 | 41 | 68 % |
+| 10 % | 127 | 64 | 56 | 50 % |
+| 20 % | 177 | 89 | 78 | 31 % |
+
+**The rigid result does not survive a changing width.**  With 10 % the threshold is not met at any interval.  Only the
+entry edge is used, so a change of width reads as drift.  Both edges would separate the two; that is not scored here.
+
+### The moved depletion
+
+In 24 cases the second pass was run again with the depletion moved 150 km.  The edge scatter of one pass is the same,
+29 against 31 km on the trace and 26 against 25 km on the second reading.  Single passes differ: 90 % (trace) and 95 %
+(second) of ionograms keep their flag.  The field model changes with longitude, so the echoes are not identical, and
+flags near a threshold change.
+
+### What the result carries
+
+The limits listed under the design hold.  The window holds the edge, so the search for the depletion is not scored.
+The wall is crossed at right angles, ionograms run back to back, and there is no oblique echo.  The truth is one
+family of simulated depletions in six Chapman ionospheres.  The screen itself missed its own exit (WP6 P5) and stays
+off by default.
