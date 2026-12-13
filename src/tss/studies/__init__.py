@@ -869,6 +869,7 @@ from tss.studies import (  # noqa: E402,F401
     wp5_route_one,
     wp5_route_two,
     wp5_route_two_facets,
+    wp5_route_two_parameter,
     wp5_sheet,
     wp5_tilt_map,
     wp5_tilt_orbit,

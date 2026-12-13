@@ -1623,3 +1623,18 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Availability is the limit: 40 to 72% of pairs at 0.5 and 1.0 s, 14% or fewer at 0.1 s.
 * False matches grow with the facets in the window; lifetime has no source, so the identification limit is stated.
 * The TV is not edited.
+
+## WP5 Phase 6b at one SNR, and at 10 dB (13 December 2026)
+
+* Andrew: do A (the parameter level at the link SNR) and, if still useful, B (the signal-level grid at 10 dB).  Both
+  done on `claude/project-thread-cgjbsr-p6c`; `docs/route-two.md`, "The two levels at the same noise level" and "At
+  10 dB per sweep", figure `wp5_route_two_levels`.
+* A: study `wp5_route_two_parameter`, pinned (strict at 9932c7d).  Without fading the two levels agree at the same SNR.
+  With fading the parameter level hardly depends on SNR, the pinned estimator agrees with it and joint fading beats it.
+* B: `wp5_route_two_facets` with `snr_db: 10` (default still the link budget, one-seed rows bit for bit), pinned in
+  `data/reference/wp5_route_two_facets_10db` (strict at 9932c7d): 2,424 passes, none failed, 95 min.
+* At 10 dB a facet gives a usable pair in only 1 to 11 of 50 cases per cell; no cell stands alone.  Pooled over
+  frequency, joint fading is 2 to 5 times better than the parameter level under fading (14 to 17 times at the link
+  budget).  `P'` scatter 58 to 114 m against 100 m assumed.
+* The TV is not edited.  Its route-two passage still waits on Andrew.
+* Overnight check script and log: `results/watchdog/` (not tracked); restart worktree `..\tss-sim-p6c-run`.

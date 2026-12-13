@@ -16,7 +16,10 @@ scene with the facet also drifting along track at ``u_mps``.  In the second pass
 medium has risen with it (``l0/translated``), so the facet sits at the same plasma
 level.  Both passes go through L1, the full instrument with its thermal noise and the
 oscillator at the INS-26 threshold, and the drift tier with the true plasma frequency
-at the spacecraft.  Fading is none, or Rayleigh specular fading at ``tau_c``, drawn
+at the spacecraft.  The signal-to-noise ratio per sweep is the link budget's (30 to
+34 dB), or, with ``snr_db`` set, that level: the thermal noise is then off and white
+noise is added against the unfaded peak, as the M3 set does it
+(``wp5_route_one``).  Fading is none, or Rayleigh specular fading at ``tau_c``, drawn
 independently for the two passes.  The first pass of a frequency, fading and seed
 serves all the intervals, so the intervals are not independent of each other.
 
@@ -98,6 +101,7 @@ class Settings:
     f_mhz: tuple[float, ...] = (3.0, 5.0, 10.0)
     dts_s: tuple[float, ...] = (60.0, 120.0, 264.0)
     tau_c_s: tuple[Any, ...] = (None, 0.1, 0.5, 1.0)
+    snr_db: float | None = None       # SNR per sweep at the peak; None is the link budget
     estimators: tuple[str, ...] = ("pinned", "joint", "joint_fading")
     u_mps: float = 100.0
     w_mps: float = 25.0
@@ -260,10 +264,14 @@ def run_pass(job: Job, s: Settings, scene: Mapping[str, Any], dt: float) -> list
     start = int(rng.integers(0, 2 * scene["spare"] + 1)) if job.noise else scene["spare"]
     echoes, base = _window(scene, start)
     if job.noise:
-        instrument = r1._instrument(r1.Settings().oscillator_main, thermal=True, tau_c_s=job.tau_c_s)
+        link = s.snr_db is None
+        instrument = r1._instrument(r1.Settings().oscillator_main, thermal=link, tau_c_s=job.tau_c_s)
         records = instrument.receive_sequence(echoes, scene["sweep"], base.t_s,
                                               np.random.default_rng(_seed(s, "l2", *ids)))
-        base = dataclasses.replace(base, records=records)
+        if link:
+            base = dataclasses.replace(base, records=records)
+        else:
+            base = r1._noisy(base, scene, records, float(s.snr_db), _seed(s, "noise", *ids))
     prior = OnboardPrior.exponential(f_n_sat_hz=f_n_sat_hz(scene["dz_m"]), scale_height_m=SCALE_HEIGHT_M,
                                      ref_alt_m=r1.PLATFORM_ALT_M, source="truth")
     common = {"f_mhz": job.f_mhz, "tau_c_s": math.nan if job.tau_c_s is None else job.tau_c_s,
@@ -576,7 +584,8 @@ def _text(res: Mapping[str, Any]) -> str:
         "# wp5_route_two_facets: two passes over one compact facet", "",
         f"{res['n_jobs']} jobs, {res['n_passes']} passes, {res['workers']} workers, {res['wall_s'] / 60:.1f} min wall"
         f" ({res['prepare_wall_s'] / 60:.1f} min of it L1), {res['job_cpu_s'] / max(res['n_passes'], 1):.1f} CPU-s"
-        f" per pass.  Drift {s['u_mps']:g} m/s along track, {s['w_mps']:g} m/s up.", "",
+        f" per pass.  Drift {s['u_mps']:g} m/s along track, {s['w_mps']:g} m/s up.  SNR per sweep: "
+        + ("the link budget." if s["snr_db"] is None else f"set to {s['snr_db']:g} dB."), "",
         "## Per pass (facet echo)", "",
         "| f (MHz) | tau_c (s) | estimator | formed | SNR (dB) | P' std / robust (m) | peak position std / robust (m)"
         " | route-one w std / robust (m/s) |", "|" + "---|" * 8,

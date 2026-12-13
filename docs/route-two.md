@@ -203,8 +203,8 @@ passes, none failed, 112 min on 18 workers.  Figure: `tss figure wp5_route_two_f
 **Read these with the noise level in mind.**  The passes were run at the model's link budget, **30 to 34 dB per
 sweep**.  The parameter level of TV `sec:c3twohow` takes its per-pass errors from the route-one budget at **10 dB**.
 Without fading the errors are set by the noise, so at 10 dB they would be expected to be about ten times those
-below, near the parameter level.  That is a scaling, not a run.  The plan's grid named no noise level; the link
-budget was the choice made in building the study.
+below, near the parameter level.  The plan's grid named no noise level; the link budget was the choice made
+in building the study.  The grid has since been run at 10 dB ("At 10 dB per sweep" below).
 
 ### Usable pairs, of 50
 
@@ -295,3 +295,87 @@ These are capabilities with limits.
 * Choices made beyond the plan: a no-fading case, 100 m/s along track (25 m/s up), each window moved at random by up
   to half an envelope width, one first pass shared by the three intervals (so the intervals are not independent),
   and the link budget's SNR.
+
+## The two levels at the same noise level (P6b)
+
+The results above set a run at 30 to 34 dB per sweep beside a parameter level at 10 dB.  Study
+`wp5_route_two_parameter` (`data/reference/wp5_route_two_parameter`, strict at 9932c7d) evaluates the parameter
+level's own function, `route_one.overflight_time_sigma_s`, at the frequencies, apparent ranges (307, 530 and 594 km),
+fading levels and measured SNR of the pinned run.  No signal is simulated in it.
+
+Horizontal drift error at 2 min, m/s, range over 3, 5 and 10 MHz:
+
+| Fading | parameter, 10 dB | parameter, run SNR | run, pinned | run, joint fading |
+|---|---|---|---|---|
+| none | 2.2 to 2.9 | 0.12 to 0.27 | 0.12 to 0.23 | 0.12 to 0.38 |
+| `tau_c` 0.5 s | 9.5 to 17 | 9.4 to 16 | 9.6 to 13 | 0.76 to 1.2 |
+| `tau_c` 1.0 s | 9.0 to 17 | 8.6 to 16 | 9.5 to 19 | 0.76 to 1.2 |
+
+* **Without fading the two levels agree** at the same SNR.  The factor of ten between the pinned run and TV
+  `sec:c3twohow` without fading is the SNR.
+* **With fading the parameter level hardly depends on the SNR** between 10 and 34 dB, and the pinned estimator, which
+  fits the same envelope, agrees with it.  Joint fading does about ten times better than either.
+* The parameter level reproduces the TV's own case (5 MHz, 500 km, 2 min): 2.8 m/s without fading and 16 at 0.5 s,
+  against 3.0 and 15.
+* At 0.1 s the parameter level (7 to 11 m/s) is above the pinned run (3 to 6), on 1 to 5 pairs.
+* The parameter level's vertical drift rests on an assumed 100 m of range noise, so the SNR does not enter it.
+
+## At 10 dB per sweep (P6b)
+
+`data/reference/wp5_route_two_facets_10db`, strict at 9932c7d, 13 December 2026: the same grid and seeds with
+`snr_db: 10`, 2,424 passes, none failed, 95 min on 18 workers.  The thermal noise is off and white noise is added
+against the unfaded peak; the measured SNR is 10.0 dB.  Figure: `tss figure wp5_route_two_levels`.
+
+![Route two at 10 dB and at the link budget](figures/wp5_route_two_levels.png)
+
+### Usable pairs, of 50
+
+A pass forms a drift from the facet 32 to 37 % of the time without fading (TV: 36 %) and 24 to 41 % with it, so few
+pairs have both.  At 1, 2 and 4.4 min:
+
+| Fading | 3 MHz | 5 MHz | 10 MHz |
+|---|---|---|---|
+| none | 4, 5, 5 | 8, 10, 6 | 7, 6, 6 |
+| `tau_c` 0.1 s | 2, 3, 5 | 3, 5, 4 | 2, 4, 1 |
+| `tau_c` 0.5 s | 5, 9, 7 | 11, 4, 5 | 7, 3, 6 |
+| `tau_c` 1.0 s | 5, 3, 2 | 8, 9, 6 | 5, 6, 4 |
+
+**No single cell supports a figure.**  The drift errors below are pooled over the three frequencies (7 to 23 pairs).
+The pooling was chosen after seeing the counts, and a scatter from some twenty pairs is itself uncertain by tens of
+per cent.  No pair was matched wrongly in the one-facet scenes.
+
+### Horizontal drift
+
+Robust scatter, m/s, pooled; parameter level at 10 dB, median over the frequencies:
+
+| Fading | | 1 min | 2 min | 4.4 min |
+|---|---|---|---|---|
+| none | parameter | 5.5 | 2.8 | 1.3 |
+| | pinned | 3.9 | 3.7 | 1.4 |
+| | joint fading | 3.7 | 3.1 | 0.78 |
+| `tau_c` 0.5 s | parameter | 32 | 16 | 7.4 |
+| | pinned | 29 | 14 | 6.4 |
+| | joint fading | 14 | 4.5 | 1.9 |
+| `tau_c` 1.0 s | parameter | 33 | 16 | 7.5 |
+| | pinned | 22 | 11 | 4.1 |
+| | joint fading | 7.2 | 3.8 | 3.8 |
+
+* Without fading both estimators are at the parameter level, within its own scatter.
+* At 0.5 and 1.0 s joint fading is **2 to 5 times** better than the parameter level, against 14 to 17 times at the
+  link budget.  Its 95th percentile there reaches 24, 19 and 4.9 m/s at the three intervals.
+* The pairs are of the facets that formed a drift on both passes.  The parameter level counts every facet, so the two
+  are not the same population.
+
+### Range precision and vertical drift
+
+The robust scatter of `P'` on one pass is 73 to 77 m without fading, 58 to 82 m at 0.5 and 1.0 s and 68 to 114 m at
+0.1 s, against 100 m assumed.  The standard deviation reaches 132 m and the 95th percentile of the error 285 m.  The
+vertical drift from the pairs is 0.09 to 2.0 m/s without fading and up to 3.3 m/s with it (1 min), against 2.4, 1.2
+and 0.54 at the three intervals.
+
+### False matches
+
+At 10 dB the partner is usually missing, because the second pass forms no drift.  A rule that always takes the
+nearest candidate is then wrong in 67 to 81 % of the trials with 1 to 9 other facets (4.4 min, joint fading).  With
+the drift gate it is 9 to 26 % when the facet is still there and 13 to 40 % when it has gone, and it declines most of
+the rest.

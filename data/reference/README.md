@@ -16,6 +16,8 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | Folder | Study | What it is |
 |---|---|---|
 | `wp5_route_two_facets` | `wp5_route_two_facets` | 2,424 passes, 3, 5 and 10 MHz, 50 seeds, at the link budget, strict at f569232 (`docs/route-two.md`) |
+| `wp5_route_two_parameter` | `wp5_route_two_parameter` | the parameter level at 10 dB and at the SNR of the run above, strict at 9932c7d (`docs/route-two.md`) |
+| `wp5_route_two_facets_10db` | `wp5_route_two_facets` (`snr_db: 10`) | the same grid and seeds at 10 dB per sweep, strict at 9932c7d (`docs/route-two.md`) |
 
 ## WP5 Phase 6a, route two at signal level (12 December 2026)
 

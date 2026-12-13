@@ -120,3 +120,30 @@ def test_the_figure_reads_the_pinned_run(tmp_path):
     assert max(few) < figures.FACET_MIN_PAIRS
     written = figures._fig_wp5_route_two_facets(tmp_path)
     assert all(p.is_file() for p in written)
+
+
+def test_the_snr_setting_defaults_to_the_link_budget():
+    assert s.Settings().snr_db is None
+    assert s.settings({"wp5_route_two_facets": {"snr_db": 10.0}}).snr_db == 10.0
+
+
+@pytest.mark.slow
+def test_a_pass_at_a_set_level_measures_that_snr():
+    opts = s.settings({"wp5_route_two_facets": {"f_mhz": [10.0], "estimators": ["pinned"], "snr_db": 10.0}})
+    scene = s.prepare((10.0, 0.0, 0.0), opts)
+    rows = s.run_pass(s.Job(10.0), opts, scene, 0.0)
+    assert rows[0]["snr_db"] == pytest.approx(10.0, abs=0.5)
+
+
+def test_the_two_level_figure_pools_the_pinned_pairs(tmp_path):
+    pytest.importorskip("matplotlib")
+    from tss.config import repo_root
+    from tss.figures import figures
+
+    rows = figures.read_table(repo_root() / "data" / "reference" / "wp5_route_two_facets_10db"
+                              / "wp5_route_two_facets_pair_rows.csv")
+    n, joint = figures.facet_pooled_drift(rows, "joint_fading", "0.5", 120.0)
+    assert n == 16 and joint < figures.facet_pooled_drift(rows, "pinned", "0.5", 120.0)[1]
+    assert math.isnan(figures.facet_pooled_drift(rows[:3], "pinned", "none", 60.0)[1])
+    written = figures._fig_wp5_route_two_levels(tmp_path)
+    assert all(p.is_file() for p in written)
