@@ -696,3 +696,21 @@ with f1/f0 at or above 1.2 falls from 6 % to 5 %, at 1.6 from 3 % to 2 %; 2.0 st
 and track-only (3.8 and 18.9); "6 % of the ISIS-1 runs with clutter on" reaching a ratio of 1.2 (5 %); the ISIS-1 peak
 NmF2 of 18.6 % (18.4 %); the predicted bias "1.6 km against 9.0 km and 0.6 km against 7.7 km" (1.5 against 9.0 and 0.6
 against 6.5); the ISIS-1 coverage rows above.
+
+## The rise limit (13 December 2026)
+
+From one point of its path to the next, `viterbi_path` lets the range rise by at most `max(up_max_m, up_frac * r)`,
+capped at `up_cap_m`, with `up_frac` 0.35.  The same limit is in `extend_low`.  A column without a point gives no
+further allowance.  P6a found that at 2.625 MHz this makes the mid-latitude night profile read one sounding 10 to
+60 km short (`docs/route-two.md`).
+
+Two switches were added to be scored.  **Both are off by default**, and with both off the path is the one of before.
+
+| Switch | What it does |
+|---|---|
+| `rise_relaxed` | `up_frac_relaxed` (0.45) in place of `up_frac` |
+| `rise_per_gap` | the limit and its cap count once for each sounding stepped, so one column skipped doubles them |
+
+A run turns one on in its `tiers.l3.tracker` block, for example `{rise_per_gap: true}`.  A switch's fields are in the
+settings record only while it is on.  With `rise_per_gap` the search keeps one path per range cell, the best one, so a
+second path with a lower score and a longer gap is not carried.
