@@ -1,0 +1,26 @@
+{
+  "study": "wp5_route_two_walls",
+  "status": "implemented",
+  "run_directory": "results\\wp5_route_two_walls",
+  "manifest": "results\\wp5_route_two_walls\\manifest.json",
+  "outputs": [
+    "results\\wp5_route_two_walls\\wp5_route_two_walls_rows.csv",
+    "results\\wp5_route_two_walls\\wp5_route_two_walls_sweeps.csv",
+    "results\\wp5_route_two_walls\\wp5_route_two_walls_passes.csv",
+    "results\\wp5_route_two_walls\\wp5_route_two_walls_pairs.csv",
+    "results\\wp5_route_two_walls\\wp5_route_two_walls_shift_check.csv",
+    "results\\wp5_route_two_walls\\wp5_route_two_walls.json",
+    "results\\wp5_route_two_walls\\summary.md"
+  ],
+  "metrics": {
+    "n_ionograms": 7704,
+    "within_threshold_trace": 0.6833333333333333,
+    "within_threshold_second": 0.8333333333333334
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

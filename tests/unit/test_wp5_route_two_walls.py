@@ -139,6 +139,20 @@ def test_the_equatorial_evening_has_more_cases_and_the_pool_takes_an_equal_numbe
     assert counts == {"p": 4, "all": 2}
 
 
+def test_the_pinned_run_and_its_figure(tmp_path):
+    from tss.config import repo_root
+    from tss.figures import figures
+
+    record = figures.FIGURES["wp5_route_two_walls"]
+    pairs = figures.read_table(repo_root() / record.inputs[1])
+    got = {r["dt_min"]: r for r in pairs if r["profile"] == "eq_evening_max" and r["config"] == "trace"
+           and r["rule"] == w.VERDICT_RULE and r["kind"] == "rigid"}
+    assert [float(got[dt]["std_mps"]) for dt in ("4.4", "8.7", "10")] == pytest.approx([93.1, 47.1, 41.0], abs=0.1)
+    assert int(got["8.7"]["n"]) == 120 and float(got["8.7"]["both_found"]) == pytest.approx(106 / 120, abs=1.0e-4)
+    paths = record.draw(tmp_path)
+    assert {q.suffix for q in paths} == {".pdf", ".png"} and all(q.stat().st_size > 1000 for q in paths)
+
+
 @pytest.mark.slow
 def test_a_sweep_each_side_of_the_edge_runs_the_chain():
     from tss.studies import base_config

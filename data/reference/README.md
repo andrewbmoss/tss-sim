@@ -19,6 +19,12 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | `wp5_route_two_parameter` | `wp5_route_two_parameter` | the parameter level at 10 dB and at the SNR of the run above, strict at 9932c7d (`docs/route-two.md`) |
 | `wp5_route_two_facets_10db` | `wp5_route_two_facets` (`snr_db: 10`) | the same grid and seeds at 10 dB per sweep, strict at 9932c7d (`docs/route-two.md`) |
 
+## WP5 Phase 6c, the edge of a depletion (13 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_route_two_walls` | `wp5_route_two_walls` | 7,704 ionograms: 120 equatorial evening cases and 40 of each other profile, strict at 2cf64c5 (`docs/route-two.md`) |
+
 ## WP5 Phase 6a, route two at signal level (12 December 2026)
 
 | Folder | Study | What it is |

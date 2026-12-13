@@ -1650,4 +1650,11 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   that flags everything), a `blind` baseline, and `two` and `change` edge rules beside `first`.
 * One-seed trial (exploratory): 162 ionograms, 3.4 min.  Far too small for a verdict.
 * Andrew approved the full run with the `change` rule for the verdict and 120 equatorial evening cases as the headline,
-  chosen before the run.  7,704 ionograms, about 2.4 h.
+  chosen before the run.
+* Full run pinned (`data/reference/wp5_route_two_walls`, strict at 2cf64c5): 7,704 ionograms, 161 min on 18 workers.
+  `docs/route-two.md`, "Depletion walls (P6c): results", figure `wp5_route_two_walls`.
+* **SCI-23 (equatorial evening, default screen, rigid depletion):** 1 sigma 93 m/s at 4.4 min, 47 at 8.7, 41 at 10,
+  over the 88 % of pairs with both edges.  Threshold 50 met at 10 min, marginal at 8.7 (95 % interval 39 to 55), not
+  at 4.4; goal 25 not met.  The six-profile pool and a 10 % change of width do not meet it.
+* **Next:** Andrew's reading; then the TV route-two text (not edited).  PR 58 (study) is merged; results are on
+  `claude/project-thread-cgjbsr-walls-results`.
