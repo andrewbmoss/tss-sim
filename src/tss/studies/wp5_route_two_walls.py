@@ -23,6 +23,9 @@ Each case has two passes of the same depletion, independent in noise and in the 
 of the sweeps.  A share of the cases has a further second pass in which the width has
 changed by 10 or 20 per cent about the same centre.
 
+The equatorial evening, where the bubbles are, has 120 cases and is the headline; the
+other profiles have 40, and the pool of the six takes 40 of each.
+
 For a rigid depletion the drift speed cancels: the second pass sounds the same
 structure from random places, wherever it has moved to.  A few cases check that by
 running the second pass again with the depletion actually moved.
@@ -31,7 +34,8 @@ WHAT IS COUNTED
 ---------------
 Per sweep, whether the screen flags a crossing, against the sweep's place.  Per pass,
 the edge from the flags by three rules (:func:`edge_estimate`): the first flagged
-sweep, the first of two flagged in a row, and the change point.  Beside them ``blind``
+sweep, the first of two flagged in a row, and the change point, on which the verdict
+rests.  Beside them ``blind``
 takes the middle of the window whatever the flags say: a detector has to beat it.  Per pair, the drift
 error ``(e2 - e1) / dt``, ``e`` the edge error against a rigid structure.  The share of all pairs within 50 and 25 m/s
 counts the pairs lost to a missed edge.
@@ -75,6 +79,8 @@ CONFIGS = ("trace", "second")
 """The screen on the tracker's trace (the default) and on the second reading."""
 RULES = ("first", "two", "change", "blind")
 """The edge from the flags: first flagged sweep, first of two in a row, change point; ``blind`` ignores them."""
+VERDICT_RULE = "change"
+"""The rule the SCI-23 verdict rests on, chosen before the full run."""
 THRESHOLD_MPS = 50.0
 GOAL_MPS = 25.0
 _TANH_10_90 = 2.0 * math.atanh(0.8)
@@ -85,7 +91,9 @@ class Settings:
     """The study's numbers; the ``wp5_route_two_walls`` configuration block overrides them."""
 
     seed: int = 20261213
-    seeds: int = 40
+    seeds: int = 40                   # cases of each profile, and of each in the pool
+    headline_profile: str = "eq_evening_max"
+    headline_seeds: int = 120         # cases of the headline profile
     processes: int | None = None
     sweeps: int = 9
     jitter: int = 2                   # sweeps either way the window sits off the edge
@@ -433,7 +441,7 @@ def shift_check(rows: Sequence[Mapping[str, Any]], spacing_m: float) -> list[dic
         if not sweeps:
             continue
         passes = [(v, edges[(key[0], key[1], "second", key[3], key[4])]) for key, v in edges.items()
-                  if key[2] == "shifted" and key[3] == config and key[4] == "first"]
+                  if key[2] == "shifted" and key[3] == config and key[4] == VERDICT_RULE]
         out.append({"config": config, "n_sweeps": len(sweeps),
                     "same_flag": float(np.mean([a[f"flag_{config}"] == b[f"flag_{config}"] for a, b in sweeps])),
                     "n_passes": len(passes),
@@ -457,7 +465,11 @@ def summarise(rows: Sequence[Mapping[str, Any]], s: Settings, spacing_m: float) 
     names = [*dict.fromkeys(r["profile"] for r in rows), "all"]
     per_sweep, per_pass, per_pair = [], [], []
     for profile in names:
-        mine = [r for r in rows if profile in ("all", r["profile"]) and r["pass"] in ("first", "second")]
+        def member(r: Mapping[str, Any], profile: str = profile) -> bool:
+            # The pool takes the same number of cases from every profile.
+            return r["seed"] < s.seeds if profile == "all" else r["profile"] == profile
+
+        mine = [r for r in rows if member(r) and r["pass"] in ("first", "second")]
         for config in CONFIGS:
             for rel in sorted({r["rel"] for r in mine}):
                 at = [r for r in mine if r["rel"] == rel]
@@ -465,14 +477,14 @@ def summarise(rows: Sequence[Mapping[str, Any]], s: Settings, spacing_m: float) 
                                   "flagged": float(np.mean([r[f"flag_{config}"] for r in at])),
                                   "x_mean_m": float(np.mean([r["x_m"] for r in at]))})
             for rule in RULES:
-                sel = [e for e in edges if profile in ("all", e["profile"]) and e["config"] == config
+                sel = [e for e in edges if member(e) and e["config"] == config
                        and e["rule"] == rule and e["pass"] in ("first", "second")]
                 err = np.array([e["error_m"] for e in sel])
                 per_pass.append({"profile": profile, "config": config, "rule": rule, "n": int(err.size),
                                  "found": float(np.mean(np.isfinite(err))),
                                  **{f"{k}_m": v for k, v in _spread(err).items()}})
                 for kind, size in (("rigid", 0.0), ("evolved", 0.1), ("evolved", 0.2)):
-                    got = [p for p in pairs if profile in ("all", p["profile"]) and p["config"] == config
+                    got = [p for p in pairs if member(p) and p["config"] == config
                            and p["rule"] == rule and p["kind"] == kind
                            and (kind == "rigid" or abs(abs(p["evolve"]) - size) < 1.0e-9)]
                     if not got:
@@ -501,7 +513,7 @@ def jobs(s: Settings) -> list[tuple[dict[str, Any], dict[str, Any], int]]:
 
     out = []
     for profile in w.PROFILES:
-        for n in range(s.seeds):
+        for n in range(s.headline_seeds if profile == s.headline_profile else s.seeds):
             case = draw_case(profile, n, s)
             for pas in passes_of(case, n, s):
                 out += [(case, pas, k) for k in range(s.sweeps)]
@@ -560,47 +572,58 @@ def _csv(path: Path, rows: Sequence[Mapping[str, Any]]) -> Path:
     return path
 
 
+def _group_tables(summary: Mapping[str, Sequence[Mapping[str, Any]]], group: str, title: str) -> list[str]:
+    """The flag, edge and drift tables of one group of cases: a profile, or ``all`` for the pool."""
+    def shown(r: Mapping[str, Any]) -> bool:
+        return r["profile"] == group and not (r["rule"] == "blind" and r["config"] != CONFIGS[0])
+
+    at = [r for r in summary["sweeps"] if r["profile"] == group and r["config"] == CONFIGS[0]]
+    lines = [f"## {title}", "", "Share of sweeps flagged, by place (0 is the sweep at the edge).", "",
+             "| setting | " + " | ".join(f"{r['offset']:+d}" for r in at) + " |", "|" + "---|" * (len(at) + 1),
+             "| sweeps counted | " + " | ".join(str(r["n"]) for r in at) + " |"]
+    for config in CONFIGS:
+        got = [r for r in summary["sweeps"] if r["profile"] == group and r["config"] == config]
+        lines.append(f"| {config} | " + " | ".join(f"{r['flagged']:.2f}" for r in got) + " |")
+    lines += ["", "Edge error of one pass, km.", "",
+              "| setting | rule | passes | found | bias | std | robust | 95th |", "|" + "---|" * 8]
+    for r in filter(shown, summary["passes"]):
+        lines.append(f"| {r['config']} | {r['rule']} | {r['n']} | {r['found']:.2f} | {r['bias_m'] / 1e3:.1f}"
+                     f" | {r['std_m'] / 1e3:.1f} | {r['robust_m'] / 1e3:.1f} | {r['p95_abs_m'] / 1e3:.1f} |")
+    lines += ["", "Drift error of a pair, m/s.", "",
+              "| setting | rule | case | dt (min) | pairs | both found | std | 68th | 95th | within 50 of all"
+              " | within 25 |", "|" + "---|" * 11]
+    for r in filter(shown, summary["pairs"]):
+        case = "rigid" if r["kind"] == "rigid" else f"width {100 * r['width_change']:.0f} %"
+        lines.append(f"| {r['config']} | {r['rule']} | {case} | {r['dt_min']:g} | {r['n']} | {r['both_found']:.2f}"
+                     f" | {r['std_mps']:.0f} | {r['p68_abs_mps']:.0f} | {r['p95_abs_mps']:.0f}"
+                     f" | {r['within_threshold_of_all']:.2f} | {r['within_goal_of_all']:.2f} |")
+    return [*lines, ""]
+
+
 def _text(res: Mapping[str, Any]) -> str:
-    summary = res["summary"]
+    summary, s = res["summary"], res["settings"]
     lines = [
         "# wp5_route_two_walls: the entry edge of a depletion from two passes", "",
         f"{res['n_ionograms']} ionograms on {res['workers']} workers, {res['wall_s'] / 60:.1f} min wall,"
         f" {res['job_cpu_s'] / max(res['n_ionograms'], 1):.1f} CPU-s each.  Sweep {res['sweep_s']:.2f} s,"
         f" {res['spacing_m'] / 1e3:.1f} km apart.", "",
-        "The screen on the tracker's trace (`trace`) is the default setting.  `second` is the improved case: the",
-        "second reading is a small network trained on simulated cases of the same kind, and its result on other",
-        "ionospheres or recorded data is not shown.  Each window holds the true edge: finding the depletion",
-        "along the track is not scored, only placing its edge.  `blind` takes the middle of the window",
-        "whatever the flags say.", "",
-        "## Share of sweeps flagged, by place (0 is the sweep at the edge), all profiles", "",
+        f"The verdict rests on the screen on the tracker's trace (`trace`, the default) with the `{VERDICT_RULE}`",
+        f"rule, on the {s['headline_seeds']} cases of `{s['headline_profile']}`.  The pool of the six profiles",
+        f"({s['seeds']} cases each) is beside it.  `second` is the improved case: the second reading is a small",
+        "network trained on simulated cases of the same kind, and its result on other ionospheres or recorded",
+        "data is not shown.  Each window holds the true edge: finding the depletion along the track is not scored,",
+        "only placing its edge.  `blind` takes the middle of the window whatever the flags say.", "",
+        "For a rigid depletion the drift speed does not enter, so the drift errors below hold at 75, 150 and",
+        "250 m/s alike.", "",
     ]
-    at = [r for r in summary["sweeps"] if r["profile"] == "all" and r["config"] == CONFIGS[0]]
-    lines += ["| setting | " + " | ".join(f"{r['offset']:+d}" for r in at) + " |", "|" + "---|" * (len(at) + 1),
-              "| sweeps counted | " + " | ".join(str(r["n"]) for r in at) + " |"]
-    for config in CONFIGS:
-        got = [r for r in summary["sweeps"] if r["profile"] == "all" and r["config"] == config]
-        lines.append(f"| {config} | " + " | ".join(f"{r['flagged']:.2f}" for r in got) + " |")
-    lines += ["", "## Edge error of one pass, km, all profiles", "",
-              "| setting | rule | found | bias | std | robust | 95th |", "|" + "---|" * 7]
+    lines += _group_tables(summary, s["headline_profile"], f"Headline: {s['headline_profile']}")
+    lines += _group_tables(summary, "all", "The six profiles pooled")
+    lines += ["## Edge error by profile, km", "",
+              "| profile | setting | rule | passes | found | bias | std |", "|" + "---|" * 7]
     for r in summary["passes"]:
-        if r["profile"] == "all" and not (r["rule"] == "blind" and r["config"] != CONFIGS[0]):
-            lines.append(f"| {r['config']} | {r['rule']} | {r['found']:.2f} | {r['bias_m'] / 1e3:.1f}"
-                         f" | {r['std_m'] / 1e3:.1f} | {r['robust_m'] / 1e3:.1f} | {r['p95_abs_m'] / 1e3:.1f} |")
-    lines += ["", "## Edge error by profile, km (rule `first`)", "",
-              "| profile | setting | found | bias | std |", "|" + "---|" * 5]
-    for r in summary["passes"]:
-        if r["profile"] != "all" and r["rule"] == "first":
-            lines.append(f"| {r['profile']} | {r['config']} | {r['found']:.2f} | {r['bias_m'] / 1e3:.1f}"
-                         f" | {r['std_m'] / 1e3:.1f} |")
-    lines += ["", "## Drift error of a pair, m/s, all profiles", "",
-              "| setting | rule | case | dt (min) | both found | std | 68th | 95th | within 50 of all | within 25 |",
-              "|" + "---|" * 10]
-    for r in summary["pairs"]:
-        if r["profile"] == "all" and not (r["rule"] == "blind" and r["config"] != CONFIGS[0]):
-            case = "rigid" if r["kind"] == "rigid" else f"width {100 * r['width_change']:.0f} %"
-            lines.append(f"| {r['config']} | {r['rule']} | {case} | {r['dt_min']:g} | {r['both_found']:.2f}"
-                         f" | {r['std_mps']:.0f} | {r['p68_abs_mps']:.0f} | {r['p95_abs_mps']:.0f}"
-                         f" | {r['within_threshold_of_all']:.2f} | {r['within_goal_of_all']:.2f} |")
+        if r["profile"] != "all" and r["rule"] != "blind":
+            lines.append(f"| {r['profile']} | {r['config']} | {r['rule']} | {r['n']} | {r['found']:.2f}"
+                         f" | {r['bias_m'] / 1e3:.1f} | {r['std_m'] / 1e3:.1f} |")
     lines += ["", "## Check of the rigid shortcut: the second pass again with the depletion moved", ""]
     for r in summary["shift_check"]:
         lines.append(f"* `{r['config']}`: the same flag in {r['same_flag']:.2f} of {r['n_sweeps']} ionograms,"
@@ -626,6 +649,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     jpath.write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     metrics: dict[str, Any] = {"n_ionograms": res["n_ionograms"]}
     for r in res["summary"]["pairs"]:
-        if r["profile"] == "all" and r["rule"] == "first" and r["kind"] == "rigid" and r["dt_min"] == 8.7:
+        if (r["profile"] == res["settings"]["headline_profile"] and r["rule"] == VERDICT_RULE
+                and r["kind"] == "rigid" and r["dt_min"] == 8.7):
             metrics[f"within_threshold_{r['config']}"] = r["within_threshold_of_all"]
     return StudyResult(outputs=[*outputs, jpath], summary=_text(res), metrics=metrics)

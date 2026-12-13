@@ -128,6 +128,17 @@ def test_the_geometry_figure_draws(tmp_path):
     assert {q.suffix for q in paths} == {".pdf", ".png"} and all(q.stat().st_size > 1000 for q in paths)
 
 
+def test_the_equatorial_evening_has_more_cases_and_the_pool_takes_an_equal_number_of_each():
+    s = w.Settings(seeds=1, headline_seeds=3, shift_cases=0, evolve_share=0.0)
+    got = [(case["profile"], case["seed"]) for case, pas, k in w.jobs(s) if pas["pass"] == "first" and k == 0]
+    assert sum(p == "eq_evening_max" for p, _ in got) == 3 and len(got) == 8
+    on = [False] * 3 + [True] * 4
+    rows = [{**r, "seed": seed} for seed in (0, 1) for r in _rows({"first": on, "second": on})]
+    out = w.summarise(rows, w.Settings(seeds=1, dts_min=(10.0,)), SPACING_M)
+    counts = {r["profile"]: r["n"] for r in out["passes"] if r["config"] == "trace" and r["rule"] == w.VERDICT_RULE}
+    assert counts == {"p": 4, "all": 2}
+
+
 @pytest.mark.slow
 def test_a_sweep_each_side_of_the_edge_runs_the_chain():
     from tss.studies import base_config

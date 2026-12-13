@@ -437,7 +437,9 @@ real detection.  The window now moves at random, and the rule `blind` shows what
 * The edge error of one pass: bias, scatter, robust scatter and 95th percentile, by profile.
 * The drift error of a pair, `(e2 - e1) / dt` at 4.4, 8.7 and 10 min: scatter, 68th and 95th percentiles, and the
   share of **all** pairs within 50 and 25 m/s.  A pair with a missed edge counts against it.
-* The verdict rests on the screen on the tracker's trace, the default.  The second reading is reported beside it as
+* The verdict rests on the screen on the tracker's trace, the default, with the `change` rule, on the equatorial
+  evening.  Andrew chose both after the trial and before the full run.  The equatorial evening has 120 cases.  The
+  other profiles have 40, and the pool of the six takes 40 of each.  The second reading is reported beside it as
   the improved case.  Its network was trained on simulated cases of the same kind, and its result on other
   ionospheres or recorded data is not shown.
 
@@ -465,7 +467,7 @@ study runs and roughly where it lies.
   field model changes with longitude, so the echoes differ slightly (typically 60 m and 0.003 dB).  Sweeps near a
   threshold change their flag.
 
-The full run is 40 cases per profile, 5,832 ionograms, expected at 1.8 h on 18 workers.
+The full run is 7,704 ionograms, expected at about 2.4 h on 18 workers.
 
 ### Limits
 

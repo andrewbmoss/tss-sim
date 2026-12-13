@@ -1649,5 +1649,5 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * Changed from the plan: 9 sweeps with the window placed at random round the edge (a centred window flatters a screen
   that flags everything), a `blind` baseline, and `two` and `change` edge rules beside `first`.
 * One-seed trial (exploratory): 162 ionograms, 3.4 min.  Far too small for a verdict.
-* **Waiting on Andrew:** the full run (5,832 ionograms, about 1.8 h, allow 3.6 h) and which edge rule the verdict rests
-  on.  Then P6c.4 (results, figure, TV text).
+* Andrew approved the full run with the `change` rule for the verdict and 120 equatorial evening cases as the headline,
+  chosen before the run.  7,704 ionograms, about 2.4 h.
