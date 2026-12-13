@@ -120,3 +120,16 @@ def test_the_figure_reads_the_pinned_run(tmp_path):
     assert max(few) < figures.FACET_MIN_PAIRS
     written = figures._fig_wp5_route_two_facets(tmp_path)
     assert all(p.is_file() for p in written)
+
+
+def test_the_snr_setting_defaults_to_the_link_budget():
+    assert s.Settings().snr_db is None
+    assert s.settings({"wp5_route_two_facets": {"snr_db": 10.0}}).snr_db == 10.0
+
+
+@pytest.mark.slow
+def test_a_pass_at_a_set_level_measures_that_snr():
+    opts = s.settings({"wp5_route_two_facets": {"f_mhz": [10.0], "estimators": ["pinned"], "snr_db": 10.0}})
+    scene = s.prepare((10.0, 0.0, 0.0), opts)
+    rows = s.run_pass(s.Job(10.0), opts, scene, 0.0)
+    assert rows[0]["snr_db"] == pytest.approx(10.0, abs=0.5)
