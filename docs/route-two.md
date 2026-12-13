@@ -192,3 +192,106 @@ given as a function of the number of facets in the window.
 Not done: facets that share one drift matched as a pattern, a signal-level scene with several facets (the drift tier
 resolves one echo per range peak), a tilted facet under noise (1 degree is checked noise-free), and the onboard
 plasma frequency from an ionogram.
+
+## Results (P6b)
+
+`data/reference/wp5_route_two_facets`, strict at f569232, 12 December 2026: 3, 5 and 10 MHz, 50 seeds, 2,424
+passes, none failed, 112 min on 18 workers.  Figure: `tss figure wp5_route_two_facets`.
+
+![Route two on a compact facet](figures/wp5_route_two_facets.png)
+
+**Read these with the noise level in mind.**  The passes were run at the model's link budget, **30 to 34 dB per
+sweep**.  The parameter level of TV `sec:c3twohow` takes its per-pass errors from the route-one budget at **10 dB**.
+Without fading the errors are set by the noise, so at 10 dB they would be expected to be about ten times those
+below, near the parameter level.  That is a scaling, not a run.  The plan's grid named no noise level; the link
+budget was the choice made in building the study.
+
+### Usable pairs, of 50
+
+A pair needs a drift from the facet on both passes.  The counts are the same for the three estimators, because
+the pinned test is the gate for all of them.  At 1, 2 and 4.4 min:
+
+| Fading | 3 MHz | 5 MHz | 10 MHz |
+|---|---|---|---|
+| none | 50, 50, 50 | 50, 50, 50 | 50, 50, 50 |
+| `tau_c` 0.1 s | 7, 5, 6 | 6, 5, 4 | 3, 1, 0 |
+| `tau_c` 0.5 s | 22, 20, 24 | 27, 30, 27 | 22, 20, 28 |
+| `tau_c` 1.0 s | 29, 30, 35 | 36, 35, 32 | 31, 30, 27 |
+
+**The 0.1 s cells are too small to support a figure.**  No pair was matched wrongly in the one-facet scenes; a pair
+is lost only because a pass formed no drift (all 912 declined pairs: the second pass formed none).
+
+### Range precision of the facet echo
+
+Against 100 m assumed, the robust scatter of `P'` on one pass is 8 to 10 m without fading, 20 to 32 m at 0.5 and
+1.0 s and 45 to 51 m at 0.1 s.  The standard deviation reaches 67 m and the 95th percentile of the error 155 m, both
+at 0.1 s.  The bias is within 14 m.
+
+### Horizontal drift
+
+Robust scatter of the correctly matched pairs, range over the three frequencies, m/s:
+
+| Estimator, fading | 1 min | 2 min | 4.4 min |
+|---|---|---|---|
+| parameter level, quiet / 0.5 s (10 dB) | 5.9 / 31 | 3.0 / 15 | 1.3 / 7.0 |
+| pinned, none | 0.23 to 0.59 | 0.12 to 0.23 | 0.05 to 0.14 |
+| pinned, 0.5 and 1.0 s | 12 to 43 | 9.5 to 19 | 4.4 to 9.4 |
+| joint fading, none | 0.19 to 0.52 | 0.12 to 0.38 | 0.05 to 0.17 |
+| joint fading, 0.5 and 1.0 s | 1.4 to 2.6 | 0.76 to 1.2 | 0.34 to 0.65 |
+
+With joint fading the 95th percentile of the error stays under 9.5, 5.1 and 1.8 m/s at the three intervals (0.5 and
+1.0 s).  With pinned it reaches 67 m/s at 1 min.  The scatter follows `sqrt(2) sigma_x / dt` with the measured
+scatter of the peak's position, to within a factor of two except in the 0.1 s cells.  Without noise the drift is
+recovered to 0.013 m/s, also with a 1 degree tilt, and the vertical drift to 0.07 m/s.
+
+### Vertical drift
+
+From the change of `P'`, which the three estimators share; joint fading, robust, m/s:
+
+| Fading | 1 min | 2 min | 4.4 min |
+|---|---|---|---|
+| parameter level (100 m) | 2.4 | 1.2 | 0.54 |
+| none | 0.17 to 0.20 | 0.07 to 0.09 | 0.04 to 0.05 |
+| 0.5 and 1.0 s | 0.32 to 0.81 | 0.27 to 0.34 | 0.08 to 0.14 |
+
+The ephemeris radial error of the two passes, `dr / dt`, is not simulated and adds to this.
+
+### False matches
+
+A calculation from the measured errors, not a signal-level scene.  It does not depend on the interval, because the
+window and the gate both grow with `dt`; for a given density of facets the number in the window grows as `dt`
+squared.  Joint fading, mean over the frequencies, percent of all trials with 1, 2, 4 and 9 other facets:
+
+| Rule, partner | Fading | false | correct |
+|---|---|---|---|
+| window only, still there | none | 0, 0, 0, 0 | 0, 0, 0, 0 (always declines) |
+| drift gate, still there | none | 0, 0, 0, 0 | 96, 92, 86, 72 |
+| drift gate, gone | none | 4, 7, 13, 23 | - |
+| nearest, still there | none | 1, 2, 4, 8 | 99, 98, 96, 92 |
+| drift gate, still there | 0.5 s | 4, 7, 11, 12 | 58, 51, 38, 20 |
+| drift gate, gone | 0.5 s | 13, 22, 33, 37 | - |
+| nearest, still there | 0.5 s | 35, 38, 41, 50 | 65, 62, 59, 50 |
+
+"Still there" means the partner exists; under fading it forms a drift in only two passes of three.  With the partner
+gone, "nearest" is false whenever another facet is in the window, and "window only" is false when there is exactly
+one.  The drift gate needs a good route-one drift: with the pinned estimator under 0.5 s fading its gate is so wide
+that it declines almost everything (1% correct with 9 other facets).
+
+### Where this differs from the parameter level
+
+* **Range precision** is 8 to 51 m (robust) against 100 m.  Without fading that is the higher SNR.
+* **Horizontal drift with fading** is about ten times better with joint fading than the 7.0 and 15 m/s figures.  The
+  pinned estimator, the drift tier's default, is close to them.  Both SNR and estimator differ from the parameter level.
+* **Availability is not in the parameter level, and it is the larger limit.**  Under fading a pair exists in 40 to 72%
+  of the trials at 0.5 and 1.0 s and in 14% or fewer at 0.1 s.
+
+### Limits
+
+These are capabilities with limits.
+
+* One facet in the scene, rigid motion, a stratified exponential topside, a straight track, the same ground track.
+* The true plasma frequency at the spacecraft, no ephemeris error, and the link budget's SNR.
+* No source for the lifetime of a kilometre facet, so how often the partner has gone is not known.
+* Choices made beyond the plan: a no-fading case, 100 m/s along track (25 m/s up), each window moved at random by up
+  to half an envelope width, one first pass shared by the three intervals (so the intervals are not independent),
+  and the link budget's SNR.

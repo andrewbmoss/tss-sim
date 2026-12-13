@@ -103,3 +103,20 @@ def test_noise_free_pair_at_10_mhz():
     assert pair["matched"] == "correct"
     assert pair["u_mps"] == pytest.approx(opts.u_mps, abs=3.0)
     assert pair["w_mps"] == pytest.approx(opts.w_mps, abs=1.0)
+
+
+def test_the_figure_reads_the_pinned_run(tmp_path):
+    pytest.importorskip("matplotlib")
+    from tss.config import repo_root
+    from tss.figures import figures
+
+    folder = repo_root() / "data" / "reference" / "wp5_route_two_facets"
+    pairs = figures.read_table(folder / "wp5_route_two_facets_pairs.csv")
+    dts, u = figures.facet_drift_series(pairs, "joint_fading", "0.5", "u_robust_mps")
+    assert dts == [60.0, 120.0, 264.0] and u[0] > u[1] > u[2]
+    # at 0.1 s only the cells with enough pairs are drawn: none of 10 MHz
+    few = [round(float(r["matched_correct"]) * int(r["n"])) for r in pairs
+           if r["f_mhz"] == "10" and r["tau_c_s"] == "0.1" and r["estimator"] == "pinned"]
+    assert max(few) < figures.FACET_MIN_PAIRS
+    written = figures._fig_wp5_route_two_facets(tmp_path)
+    assert all(p.is_file() for p in written)
