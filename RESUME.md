@@ -1567,9 +1567,10 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   a continuity path, `config/depletion/reader.json`), `depletion: {reader: second}`, off by default.  Development
   seeds only: **86 % (101) and 90 % (102) at 2.2 % false alarms**, night 67 %; about 6 points rest on wrong readings;
   trained and judged on the same family of synthetic cases (`docs/depletion.md`).
-* **Waiting on Andrew**: the fresh unseen run (seed 303, strict, about 12 min):
-  `tss study wp6_depletion --set wp6_depletion.reader=second --set wp6_depletion.test_seed=303
-  --set wp6_depletion.dev_per_profile=0 --out results/wp6_depletion_reader --strict`.
+* **Fresh unseen run (seed 303, once; `data/reference/wp6_depletion_reader`, strict at 19caf09): 84.5 % detection at
+  2.1 % false alarms** (trace on the same cases 71.1 % and 7.1 %).  Day 95.8 %, evening 97.5 %, night 60.8 %.  **The
+  exit (90 % / 5 %) is not met.**  Figure `tss figure wp6_depletion_reader`.
+* **Waiting on Andrew**: whether this closes WP6 P5, and whether the second reading becomes the screen's default.
 * No TV text yet.  The WP6 row of `docs/work-packages.md` is left alone (WP6 is paused).
 
 ## WP5 Phase 5: the ionogram-mode part of INS-09 (2026-12-12, done; TV on its own branch)

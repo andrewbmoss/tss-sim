@@ -13,7 +13,7 @@ withholds what lies under it.  Inversion across the crossing, and the oblique ec
 | Levels from the first affected sounding down withheld, `flags["depletion"]` | `screen_depletion` |
 | Switch: campaign block `depletion: {enabled: true}`, **off by default** | `pipeline.py` |
 | Synthetic set and scoring | study `wp6_depletion` |
-| A second reading of the soundings, for the screen only: `reader: second`, **not yet scored on unseen cases** | `l3_signal/second_reading.py`, `config/depletion/reader.json` |
+| A second reading of the soundings, for the screen only: `reader: second`, off by default | `l3_signal/second_reading.py`, `config/depletion/reader.json` |
 
 A first echo more than 0.35 MHz above the plasma frequency at the spacecraft is late.  Four traced points over which
 the virtual range grows by less than 10 km per MHz are flat.  Where a crossing is detected no peak is estimated.
@@ -95,7 +95,7 @@ Reaching the target needs a trace reader that recovers the missed soundings with
 development of its own, not tuning.  It could be added as a second reading for the screen alone, which would leave the
 inversion's trace and the pinned results as they are.
 
-## A second reading for the screen (development numbers only)
+## A second reading for the screen
 
 Andrew chose to improve the reading, for the detector alone.  `tss.l3_signal.second_reading` reads the soundings again;
 the tracker, the inversion and every pinned result are as they were.  Switch it on with
@@ -112,6 +112,38 @@ The network is trained on seeds 103 and 104 (`scripts/fit_depletion_reader.py`);
 there by training on one seed and reading the other, and the flat threshold alone was then moved from 20 to 25 km per
 MHz on the development seeds.
 
+**The network is a small fitted model, trained on simulated cases of the same kind it is scored on.**  Its performance
+on other ionospheres, on ray-traced echoes or on recorded ionograms has not been shown.
+
+### Result on a fresh unseen set: better, and the exit is still not met
+
+`data/reference/wp6_depletion_reader`, strict at 19caf09, 12 December 2026; figure `tss figure wp6_depletion_reader`.
+Seed 303 (480 cases; one crossing gave no trace and one level case likewise, leaving 239 of each) was run once, after
+the reader was committed; nothing was changed afterwards.  Intervals are 95 % (Wilson).
+
+| Unseen set, seed 303 | Second reading | Tracker's trace, same cases |
+|---|---|---|
+| Detection | **84.5 %** (202 of 239; 79 to 89 %) | 71.1 % (170 of 239; 65 to 77 %) |
+| False alarm | **2.1 %** (5 of 239; 1 to 5 %) | 7.1 % (17 of 239; 4 to 11 %) |
+| Day, detection / false alarm | 95.8 % (115 of 120) / 1.7 % | 81.7 % / 13.3 % |
+| Evening | 97.5 % (39 of 40) / 2.5 % | 77.5 % / 0 % |
+| Night | **60.8 %** (48 of 79; 50 to 71 %) / 2.5 % | 51.9 % / 1.3 % |
+
+![Detection and false alarm by profile on the unseen set of seed 303](figures/wp6_depletion_reader.png)
+
+* **The exit (90 % at 5 %) is not met.**  The false alarm bar is; detection is 5.5 points short, and its interval does
+  not reach 90 %.  It is also half a point under the 85 % asked of the development cases before this run.
+* **Mid-latitude night is not improved**: `mid_night_min` 44 % (17 of 39), against 46 % on the trace.  `high_night`
+  rises from 58 % to 78 %.
+* **Detections on a wrong reading**: 6 of the 202 (3 %) disappear when every reading more than 20 km from the true O
+  range is removed.  Counting only those, detection is 83.3 % at 1.3 % false alarms.
+* **The levels kept are not all good.**  215 of 2,984 levels of the caught crossings are kept (7 %).  The median error
+  of the kept levels is 1.3 km, over the 37 crossings that keep any, but in 12 of those 37 it is over 10 km.  On the
+  trace screen, same cases: 16.2 km, 17 of 34.
+* Median height error: caught crossings before the screen 39.1 km, missed 39.4 km, level layers 1.3 km.
+
+### On the development cases
+
 ![One night case: the tracker reads nothing near the plasma frequency, the second reading does](figures/wp6_depletion_reading.png)
 
 | Development cases | Second reading | Tracker's trace, same cases |
@@ -125,17 +157,8 @@ MHz on the development seeds.
 Median height error of the levels kept of the caught crossings: 1.1 km (on the trace screen, same cases, 4.6 km).
 4 % of those crossings' levels are kept.
 
-**What these numbers do not show.**
-
-* **They are not the result.**  The clues, the network's size and the flat threshold were chosen while looking at seeds
-  101 and 102.  The result is a fresh unseen set, run once, which waits on Andrew's yes.
-* **About 6 points of detection rest on a wrong reading.**  Counting only values within 20 km of the true O range,
-  detection is 80 % (101) and 84 % (102).  The rest are crossings flagged by a stretch that is not the O echo.
-* **It has learned this simulator.**  Training and scoring cases are the same family: Chapman layers with Gaussian
-  bite-outs, analytic echoes.  A fresh seed tests new draws of that family, not another ionosphere, a ray-traced echo
-  or a recorded ionogram.
-* **It is empirical.**  A fitted network is not a physical rule, and the dissertation would have to say so.
-* **Night stays weak**: two crossings in three.
+**Against the unseen result**, the development numbers were high by about 4 points in detection (88 % over both
+seeds against 84.5 %): the clues, the network's size and the flat threshold were chosen while looking at them.
 
 **A fault in the simulator, met on the way.**  A sounding frequency that lands on a layer's peak gets an echo delay
 without bound (18,653 s in one training case), and the instrument model sizes its record by it.  The study drops echoes

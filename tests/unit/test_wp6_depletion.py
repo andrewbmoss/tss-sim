@@ -154,3 +154,17 @@ def test_the_depletion_figure_reads_the_pinned_run(tmp_path):
     assert got["mid_day_max"] == pytest.approx((38 / 40, 0.0))
     paths = record.draw(tmp_path)
     assert {p.suffix for p in paths} == {".pdf", ".png"} and all(p.stat().st_size > 1000 for p in paths)
+
+
+def test_the_reader_figure_reads_its_pinned_run(tmp_path):
+    from tss.config import repo_root
+    from tss.figures import figures
+
+    record = figures.FIGURES["wp6_depletion_reader"]
+    assert record.inputs == ("data/reference/wp6_depletion_reader/wp6_depletion_cases.csv",)
+    rows = figures.read_table(repo_root() / record.inputs[0])
+    assert figures.depletion_rates_by_profile(rows)["all"] == pytest.approx((202 / 239, 5 / 239))
+    assert figures.depletion_rates_by_profile(rows, key="detected_trace")["all"] == pytest.approx((170 / 239, 17 / 239))
+    paths = record.draw(tmp_path)
+    assert {q.suffix for q in paths} == {".pdf", ".png"} and all(q.stat().st_size > 1000 for q in paths)
+

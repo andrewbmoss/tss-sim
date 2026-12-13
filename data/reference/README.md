@@ -9,6 +9,7 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | Folder | Study | What it is |
 |---|---|---|
 | `wp6_depletion` | `wp6_depletion` | development (seed 101) and unseen (seed 202) sets, strict at 4e457e5 (`docs/depletion.md`); the exit is not met |
+| `wp6_depletion_reader` | `wp6_depletion` (`reader: second`, test seed 303) | the second reading and the tracker's trace on the same unseen cases, strict at 19caf09; 84.5 % at 2.1 %, the exit is not met |
 
 ## WP5 Phase 6a, route two at signal level (12 December 2026)
 

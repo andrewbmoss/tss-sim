@@ -1,0 +1,21 @@
+{
+  "study": "wp6_depletion",
+  "status": "implemented",
+  "run_directory": "results\\wp6_depletion_reader",
+  "manifest": "results\\wp6_depletion_reader\\manifest.json",
+  "outputs": [
+    "results\\wp6_depletion_reader\\wp6_depletion_cases.csv",
+    "results\\wp6_depletion_reader\\wp6_depletion.json",
+    "results\\wp6_depletion_reader\\summary.md"
+  ],
+  "metrics": {
+    "detection": 0.8451882845188284,
+    "false_alarm": 0.02092050209205021
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
