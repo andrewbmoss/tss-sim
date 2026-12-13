@@ -577,3 +577,65 @@ The limits listed under the design hold.  The window holds the edge, so the sear
 The wall is crossed at right angles, ionograms run back to back, and there is no oblique echo.  The truth is one
 family of simulated depletions in six Chapman ionospheres.  The screen itself missed its own exit (WP6 P5) and stays
 off by default.
+
+## Depletion walls (P6d): both edges, design
+
+Added 13 December 2026, before any run of study `wp5_route_two_walls_exit`.  Andrew chose to add the exit edge, so that
+a change of width can be told from a drift.  P6c showed that it cannot from one edge: a 10 % change takes 1 sigma at
+8.7 min from 47 to 64 m/s.
+
+![The two windows of each pass](figures/wp5_route_two_walls_exit_geometry.png)
+
+### What is kept from P6c
+
+The cases, the depletion, the noise, the two detector settings and the screen itself are P6c's.  **The detector is not
+changed.**  The screen judges one ionogram at a time, so it has nothing that is particular to the entry side.
+
+### Windows
+
+Each pass has two windows of 9 ionograms on one sweep grid: P6c's at the entry edge, and one at the exit edge, placed
+at random round it in the same way (up to two sweeps either side).  A sweep in both windows is one ionogram.  The entry
+windows are P6c's ionograms, seed for seed, so the entry-only results should be P6c's again.  A test compares one
+ionogram value for value.  The exit windows of an evolved or a moved pass are those of the second pass.
+
+About 14,900 ionograms in place of 7,704.
+
+### Estimators
+
+Fixed before any run.
+
+Per pass, `e_in` is P6c's `change` rule on the entry window's flags.  `e_out` is the same rule on the exit window's
+flags read backwards, so it puts the edge half a spacing past the last sweep inside.  Per pair, `d_in` and `d_out` are
+the shifts of the two edges from the first pass to the second.
+
+| Estimator | Shift over the interval | Pairs |
+|---|---|---|
+| **`mean`, the verdict** | `(d_in + d_out) / 2` | all four edges found |
+| `entry_same` | `d_in` | those `mean` used, to compare like with like |
+| `entry`, `exit` | `d_in`, or `d_out` | every pair with that edge |
+| `blind` | `mean` with each window's middle as its edge | all |
+
+The change of width is `d_out - d_in`.  Its error is that less the true change.
+
+A change of width about the same centre cancels in the mean.  A change that moves one edge only is a move of the centre
+by half as much, and two edges cannot tell it from a drift.  That case is not separately simulated.
+
+### Score
+
+* The verdict: 1 sigma of the drift error from `mean`, default screen (tracker's trace), equatorial evening, at 4.4,
+  8.7 and 10 min, against SCI-23's 50 m/s (goal 25), for the rigid depletion and for 10 and 20 % width change.
+* Beside it: the 68th and 95th percentiles, the RMS with the bias, the share of **all** pairs within 50 and 25 m/s,
+  the second reading, and the pool of the six profiles.
+* The change of width: bias and scatter of its error, in km.
+* Per edge: found share, bias and scatter, entry against exit.
+* The correlation of `d_in` and `d_out`.  Averaging helps only as far as the two are independent.
+
+**Expectation, not a result.**  If the two shifts were equally good and independent, `mean` would have 1/sqrt(2) of the
+entry edge's scatter: about 29, 33 and 66 m/s at 10, 8.7 and 4.4 min against P6c's 41, 47 and 93.  Width error would
+then be about twice the edge scatter of one pass, near 50 km, which is more than a 10 % change (30 km).  One pair would
+then not show a 10 % change, even though the drift would be free of it.
+
+### Limits
+
+P6c's limits hold.  In addition, each window holds its edge, so finding the two edges in one long sequence, and telling
+entry from exit, are not scored.  The width is 300 km in every rigid case.

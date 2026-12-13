@@ -1307,6 +1307,61 @@ def _fig_wp5_route_two_walls_geometry(out: Path, *, source: str | Path | None = 
     return style.savefig(fig, Path(out) / "wp5_route_two_walls_geometry", formats=("pdf", "png"))
 
 
+@register_figure(
+    "wp5_route_two_walls_exit_geometry",
+    description="The geometry of the two-edge depletion study: the depletion and the two windows of each pass.",
+    status="implemented",
+    produced_by="the geometry of tss study wp5_route_two_walls_exit; no run is read",
+)
+def _fig_wp5_route_two_walls_exit_geometry(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) The depth of the depletion along the track.  (b) The sweeps of two passes: a window of nine at the
+    entry edge and one at the exit edge, on one grid per pass.  ``source`` is not used."""
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    from tss.figures import style
+    from tss.studies import wp5_route_two_walls as walls
+    from tss.studies import wp5_route_two_walls_exit as both
+
+    s = walls.Settings()
+    spacing = s.speed_mps * 4.2612                          # m, the A1 sweep
+    x = np.linspace(-220.0, 540.0, 761)
+    style.use()
+    fig, (top, low) = style.figure(2, 1, figsize=(8.8, 4.6), sharex=True,
+                                   gridspec_kw={"height_ratios": (2.0, 1.2), "hspace": 0.12})
+    top.plot(x, walls.wall_share(x * 1.0e3, s.width_m, 30.0e3), color=style.SERIES[0], linewidth=2.0)
+    top.set_ylabel("share of full depth")
+    top.set_ylim(-0.05, 1.18)
+    for edge, text, side, ha in ((0.0, "entry edge", 8, "left"), (s.width_m / 1.0e3, "exit edge", -8, "right")):
+        top.axvline(edge, color=style.INK_2, linewidth=1.0, linestyle=":")
+        top.annotate(text, (edge, 0.12), textcoords="offset points", xytext=(side, 0), ha=ha, fontsize=8.5,
+                     color=style.INK_2)
+    for row, (name, phase, offset) in enumerate((("first pass", 0.8, -1), ("second pass", 0.25, 1))):
+        case = {"profile": "eq_evening_max", "seed": 0}
+        pas = {"pass": name.split()[0], "phase": phase, "offset": offset}
+        for sweep in both.pass_sweeps(case, pas, spacing, s):
+            centre = (sweep["g"] + phase - 0.5) * spacing
+            inside = 0.0 < centre < s.width_m
+            colour = style.SERIES[1] if sweep["entry"] and sweep["exit"] else (
+                style.SERIES[0] if sweep["entry"] else style.SERIES[2])
+            low.add_patch(Rectangle(((centre - 0.46 * spacing) / 1.0e3, 1 - row - 0.3), 0.92 * spacing / 1.0e3, 0.6,
+                                    facecolor=colour if inside else "none", alpha=0.6 if inside else 1,
+                                    edgecolor=colour, linewidth=1.0))
+        low.annotate(name, (-214.0, 1 - row + 0.42), fontsize=8.5, color=style.INK_2)
+    for edge in (0.0, s.width_m / 1.0e3):
+        low.axvline(edge, color=style.INK_2, linewidth=1.0, linestyle=":")
+    for text, colour, at in (("sweep of the entry window", style.SERIES[0], 0.9),
+                             ("sweep in both windows", style.SERIES[1], 0.75),
+                             ("sweep of the exit window", style.SERIES[2], 0.6)):
+        top.annotate(text, (356.0, at), fontsize=8.5, color=colour, fontweight="bold")
+    low.set_ylim(-0.45, 1.75)
+    low.set_yticks([])
+    low.set_xlim(-220.0, 540.0)
+    low.set_xlabel("along the track from the entry edge (km); filled: sweep centred inside")
+    style.grid(top)
+    return style.savefig(fig, Path(out) / "wp5_route_two_walls_exit_geometry", formats=("pdf", "png"))
+
+
 _WALLS = "data/reference/wp5_route_two_walls"
 _WALL_TABLES = tuple(f"{_WALLS}/wp5_route_two_walls_{n}.csv" for n in ("sweeps", "pairs"))
 
