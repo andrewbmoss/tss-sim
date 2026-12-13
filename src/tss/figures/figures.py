@@ -1258,6 +1258,55 @@ def _fig_wp5_route_two_levels(out: Path, *, source: str | Path | None = None) ->
     return style.savefig(fig, Path(out) / "wp5_route_two_levels", formats=("pdf", "png"))
 
 
+@register_figure(
+    "wp5_route_two_walls_geometry",
+    description="The geometry of the depletion wall study: the depletion along the track and two passes' sweeps.",
+    status="implemented",
+    produced_by="the geometry of tss study wp5_route_two_walls; no run is read",
+)
+def _fig_wp5_route_two_walls_geometry(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) The depth of the depletion along the track, one wall width.  (b) The nine sweeps of two passes, each
+    32 km long, the window placed differently in each.  ``source`` is not used."""
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    from tss.figures import style
+    from tss.studies import wp5_route_two_walls as walls
+
+    s = walls.Settings()
+    spacing = s.speed_mps * 4.2612 / 1.0e3                 # km, the A1 sweep
+    wall = 30.0
+    x = np.linspace(-220.0, 380.0, 601)
+    style.use()
+    fig, (top, low) = style.figure(2, 1, figsize=(8.0, 4.6), sharex=True,
+                                   gridspec_kw={"height_ratios": (2.2, 1.0), "hspace": 0.12})
+    top.plot(x, walls.wall_share(x * 1.0e3, s.width_m, wall * 1.0e3), color=style.SERIES[0], linewidth=2.0)
+    top.set_ylabel("share of full depth")
+    top.set_ylim(-0.05, 1.18)
+    for edge, text, side, ha in ((0.0, "entry edge\n(share one half)", 8, "left"),
+                                 (s.width_m / 1.0e3, "exit edge\n(not scored)", -8, "right")):
+        top.axvline(edge, color=style.INK_2, linewidth=1.0, linestyle=":")
+        top.annotate(text, (edge, 0.12), textcoords="offset points", xytext=(side, 0), ha=ha, fontsize=8.5,
+                     color=style.INK_2)
+    top.annotate("", (wall / 2 + 2, 1.08), (-wall / 2 - 2, 1.08),
+                 arrowprops={"arrowstyle": "<->", "color": style.INK_2, "linewidth": 1.0})
+    top.annotate("wall, 10 to 50 km", (wall / 2 + 6, 1.08), va="center", fontsize=8.5, color=style.INK_2)
+    for row, (name, phase, offset) in enumerate((("first pass", 0.8, -1), ("second pass", 0.25, 1))):
+        c = walls.sweep_centres_m(phase, spacing, s.sweeps, offset)
+        for centre in c:
+            low.add_patch(Rectangle((centre - 0.46 * spacing, 1 - row - 0.3), 0.92 * spacing, 0.6,
+                                    facecolor=style.SERIES[0] if centre > 0 else "none", alpha=0.55 if centre > 0 else 1,
+                                    edgecolor=style.SERIES[0], linewidth=1.0))
+        low.annotate(name, (-216.0, 1 - row + 0.42), fontsize=8.5, color=style.INK_2)
+    low.axvline(0.0, color=style.INK_2, linewidth=1.0, linestyle=":")
+    low.set_ylim(-0.45, 1.75)
+    low.set_yticks([])
+    low.set_xlim(-220.0, 380.0)
+    low.set_xlabel("along the track from the entry edge (km); filled: sweep centred inside")
+    style.grid(top)
+    return style.savefig(fig, Path(out) / "wp5_route_two_walls_geometry", formats=("pdf", "png"))
+
+
 _DEPLETION_CASES = "data/reference/wp6_depletion/wp6_depletion_cases.csv"
 
 
