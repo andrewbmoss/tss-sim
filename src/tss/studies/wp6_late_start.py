@@ -430,8 +430,11 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     names = tuple(str(n) for n in as_list(opts.get("sets"))) or SETS
     jobs = jobs_of(sets, names)
     tracker = dict(opts.get("tracker") or {})
-    cfg = dict(config)
-    # The pinned runs were made before ``uh_start`` was on by default (2026-12-12), so it is off unless asked for.
+    # The pinned runs were made before ``uh_start`` was on by default (2026-12-12), so it is off unless asked for,
+    # and with the simulator as it was then.
+    from tss.config import apply_simulator_preset
+
+    cfg = apply_simulator_preset(config, "legacy")
     l3 = cfg["tiers"].get("l3") or "baseline"
     l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
     cfg["tiers"] = {**cfg["tiers"], "l3": {**l3, "tracker": {"uh_start": False, **tracker}}}

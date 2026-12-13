@@ -236,11 +236,12 @@ def base_config(overrides: Sequence[str]) -> dict[str, Any]:
     ``--set`` reaches a study the same way it reaches a campaign and the resolved
     mapping can be hashed into the manifest.
     """
-    from tss.config import apply_overrides, config_dir, load_yaml
+    from tss.config import apply_overrides, apply_simulator_preset, config_dir, load_yaml
 
     path = config_dir() / "default.yaml"
     config = load_yaml(path) if path.exists() else {}
-    return apply_overrides(config, overrides)
+    config = apply_overrides(config, overrides)
+    return apply_simulator_preset(config) if config.get("simulator_preset") else config
 
 
 def _print_study_table(stream: TextIO) -> None:
@@ -589,7 +590,8 @@ def instrument_config(
     """The instrument one configuration flies, as an instrument mapping.
 
     The campaign's ``instrument`` file (``config/instrument/...``) with the
-    configuration's overrides applied:
+    configuration's overrides applied, after the run configuration's own
+    ``instrument_overrides`` (blocks of the file, merged key by key):
 
     * ``antenna_length_m`` sets the antenna length.  A stated
       ``radiation_efficiency_db`` belongs to the antenna it was stated for, so
@@ -603,10 +605,12 @@ def instrument_config(
     """
     import copy
 
-    from tss.config import load_yaml, resolve_path
+    from tss.config import deep_merge, load_yaml, resolve_path
 
     ref = config.get("instrument")
     cfg: dict[str, Any] = copy.deepcopy(load_yaml(resolve_path(str(ref)))) if ref else {}
+    if config.get("instrument_overrides"):
+        cfg = deep_merge(cfg, config["instrument_overrides"])
     if not configuration:
         return cfg
     notes: list[str] = list(cfg.get("configuration_overrides", []) or [])

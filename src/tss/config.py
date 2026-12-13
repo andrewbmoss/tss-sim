@@ -34,6 +34,8 @@ __all__ = [
     "load_yaml",
     "deep_merge",
     "apply_overrides",
+    "apply_simulator_preset",
+    "SIMULATOR_PRESETS",
     "resolve_path",
     "repo_root",
     "config_dir",
@@ -158,6 +160,33 @@ def apply_overrides(config: Mapping[str, Any], overrides: Iterable[str]) -> dict
     return out
 
 
+#: The two simulator fidelity switches of the WP5 re-baseline, named together.  ``legacy`` is the simulator of every
+#: result pinned before it: the plasma resonance rows in their comb (``row_jitter`` 0) and no echo Doppler in the
+#: samples.  ``rebaseline`` has both on.  A configuration names one with ``simulator_preset``; it then sets both, over
+#: whatever the files and ``--set`` say.  With no preset, which is the default, nothing changes.
+SIMULATOR_PRESETS: dict[str, dict[str, Any]] = {
+    "legacy": {"clutter.plasma_resonances.row_jitter": 0.0,
+               "instrument_overrides.transmit_impairments.doppler": False},
+    "rebaseline": {"clutter.plasma_resonances.row_jitter": 1.0,
+                   "instrument_overrides.transmit_impairments.doppler": True},
+}
+
+
+def apply_simulator_preset(config: Mapping[str, Any], name: str | None = None) -> dict[str, Any]:
+    """``config`` with the settings of a simulator preset; ``config`` itself is not modified.
+
+    ``name`` defaults to the configuration's ``simulator_preset``; with neither, the settings are left as they are.
+    """
+    name = name or config.get("simulator_preset")
+    if not name:
+        return copy.deepcopy(dict(config))
+    if name not in SIMULATOR_PRESETS:
+        raise ConfigError(f"unknown simulator_preset {name!r}; expected one of {', '.join(sorted(SIMULATOR_PRESETS))}")
+    out = apply_overrides(config, [f"{key}={json.dumps(value)}" for key, value in SIMULATOR_PRESETS[name].items()])
+    out["simulator_preset"] = name
+    return out
+
+
 @dataclass(frozen=True)
 class Campaign:
     """A resolved campaign, ready to hand to the pipeline."""
@@ -196,6 +225,8 @@ def load_campaign(name: str | Path, overrides: Iterable[str] = ()) -> Campaign:
 
     merged = deep_merge(merged, raw)
     merged = apply_overrides(merged, overrides)
+    if merged.get("simulator_preset"):
+        merged = apply_simulator_preset(merged)
     merged.pop("inherits", None)
 
     _validate(merged, path)
