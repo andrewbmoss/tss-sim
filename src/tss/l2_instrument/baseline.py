@@ -214,6 +214,16 @@ __all__ = [
 #: sample rate the digitiser runs at the INS-06 rate that reaches it.
 DEFAULT_DESIGN_RANGE_M = 1.05e6
 
+MAX_ECHO_DELAY_S = 3.0e3
+"""An echo delayed longer than this is ignored.
+
+A sounding frequency that lands on a layer's peak gets a delay without bound from the analytic L1 tier (18,653 s in
+one depletion case), and the impairment draw of the record is sized by the longest delay, so one such echo can ask for
+more memory than there is.  This is a bound on that size, not the record's length: an echo delayed longer than the
+record adds nothing to it either, but those up to this bound still size the draw, as they did in the pinned depletion
+runs (longest 1,876 s), so that their samples stay the same.
+"""
+
 #: Relative guard on the INS-06 rate, so that the unambiguous range computed
 #: back from it is not a rounding error short of the design range.
 _RATE_GUARD = 1.0e-9
@@ -696,11 +706,14 @@ class BaselineInstrument:
             & np.isfinite(delay)
             & np.isfinite(amp_db)
             & (delay > 0.0)
+            & ~(delay > MAX_ECHO_DELAY_S)  # see the constant
             & np.array(
                 [str(f) not in ("evanescent", "penetrating") for f in flags_in.ravel()[: freq.size]],
                 dtype=bool,
             )
         )
+
+        rows_unbounded = int(np.count_nonzero(np.isfinite(delay) & (delay > MAX_ECHO_DELAY_S)))
 
         duration_s = sweep_duration_s(sweep)
         direction = int(sweep.direction)
@@ -1091,6 +1104,8 @@ class BaselineInstrument:
             ),
             "unambiguous_range_m": unambiguous_m,
             "rows_beyond_unambiguous_range": rows_beyond,
+            # Written only when a row was ignored, so that every other record is as it was.
+            **({"rows_delay_unbounded": rows_unbounded} if rows_unbounded else {}),
             "clip_level_dbm": float(w_to_dbm(clip_level_w)),
             "n_clipped": n_clipped,
             "quantised": bool(self.quantise and self.receiver.n_bits is not None),
@@ -1227,8 +1242,8 @@ class BaselineInstrument:
         n = self._record_length(sweep)
         offsets = [int(round((tn - t[0]) * fs)) for tn in t]
         total = offsets[-1] + n
-        delays = [float(np.nanmax(np.asarray(e.group_delay_s, dtype=float)))
-                  for e in echo_sets if np.size(e.group_delay_s) and np.any(np.isfinite(e.group_delay_s))]
+        every = [np.asarray(e.group_delay_s, dtype=float).ravel() for e in echo_sets]
+        delays = [float(np.max(d)) for d in (d[np.isfinite(d) & ~(d > MAX_ECHO_DELAY_S)] for d in every) if d.size]
         max_delay = max(delays) if delays else 0.0
         period = float(sweep.sweep_period_s)
         d = 1.0 if int(sweep.direction) >= 0 else -1.0
