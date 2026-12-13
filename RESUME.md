@@ -1554,7 +1554,11 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   field-term sentence (0.0022 to 0.0006).
 * TV numbers moved: `tab:m2`, `tab:wp6calib`, `tab:wp6cover`, `tab:wp6mc`, `tab:wp6routetwo`, `tab:wp6peak` and text.
 
-## WP6 Phase 5: depletion crossings, the minimum
+## WP6 Phase 5: depletion crossings, the minimum (closed 13 December 2026, exit not met)
+
+* **Closed by Andrew** ("Close it, reader optional").  Result of record: **84.5 % detection at 2.1 % false alarms**
+  (`data/reference/wp6_depletion_reader`, strict at 19caf09), against an exit of 90 % and 5 %.  The second reading
+  stays optional and off by default.  Wall scoring (WP5 P6c) states this limit.
 
 * `l4_retrieval/depletion.py` detects a crossing (late trace start, flat stretch, non-positive lamina) and withholds
   the levels under it.  Campaign block `depletion`, **off by default**; whether to switch it on is Andrew's.
@@ -1570,8 +1574,8 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * **Fresh unseen run (seed 303, once; `data/reference/wp6_depletion_reader`, strict at 19caf09): 84.5 % detection at
   2.1 % false alarms** (trace on the same cases 71.1 % and 7.1 %).  Day 95.8 %, evening 97.5 %, night 60.8 %.  **The
   exit (90 % / 5 %) is not met.**  Figure `tss figure wp6_depletion_reader`.
-* **Waiting on Andrew**: whether this closes WP6 P5, and whether the second reading becomes the screen's default.
-* No TV text yet.  The WP6 row of `docs/work-packages.md` is left alone (WP6 is paused).
+* Technical Volume text: `sec:depletion` (Dissertation branch `claude/tv-wp6-depletion`).
+* The WP6 row of `docs/work-packages.md` is left to the WP6 work and still lists depletion crossings as outstanding.
 
 ## WP5 Phase 5: the ionogram-mode part of INS-09 (2026-12-12, done; TV on its own branch)
 
