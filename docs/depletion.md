@@ -162,4 +162,7 @@ seeds against 84.5 %): the clues, the network's size and the flat threshold were
 
 **A fault in the simulator, met on the way.**  A sounding frequency that lands on a layer's peak gets an echo delay
 without bound (18,653 s in one training case), and the instrument model sizes its record by it.  The study drops echoes
-delayed more than 3,000 s; no pinned case has one.  The instrument model itself is unchanged.
+delayed more than 3,000 s; no pinned case has one.  Since 13 December 2026 the instrument model ignores such an echo
+itself (`MAX_ECHO_DELAY_S` in `l2_instrument/baseline.py`, the same 3,000 s), so a study that does not drop them cannot
+run out of memory.  The bound is not the record's length (4.26 s): the pinned cases carry delays up to 1,876 s, which
+add nothing to the record and still size its impairment draw, and a tighter bound would change their noise.

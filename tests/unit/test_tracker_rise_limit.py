@@ -43,7 +43,7 @@ def test_both_switches_are_off_by_default_and_not_recorded():
     assert s.rise_relaxed is False and s.rise_per_gap is False
     assert s.rise_frac == s.up_frac
     keys = set(tr.settings_record(s))
-    assert not keys & {"rise_relaxed", "up_frac_relaxed", "rise_per_gap"}
+    assert not keys & {"rise_relaxed", "up_frac_relaxed", "rise_per_gap", "rise_per_gap_most"}
 
 
 def test_each_switch_is_recorded_only_while_on():
@@ -109,3 +109,35 @@ def test_the_low_extension_counts_the_allowance_the_same_way(per_gap, reached):
     allowed[3] = False
     out = tr.extend_low(path, img, allowed, GRID_M, s)
     assert (out[:3].tolist() == [60, 60, 60]) is reached
+
+
+def test_the_guarded_form_is_recorded_and_counts_the_limit_at_most_that_often():
+    s = _settings(rise_per_gap=True, rise_per_gap_most=2)
+    assert tr.settings_record(s)["rise_per_gap_most"] == 2
+    assert "rise_per_gap_most" not in tr.settings_record(_settings(rise_per_gap=True))
+    assert "rise_per_gap_most" not in tr.settings_record(_settings(rise_per_gap_most=2))
+    assert [int(s.rise_times(n)) for n in (1, 2, 3, 4)] == [1, 2, 2, 2]
+    assert [int(_settings(rise_per_gap=True).rise_times(n)) for n in (1, 2, 4)] == [1, 2, 4]
+    assert [int(_settings().rise_times(n)) for n in (1, 2, 4)] == [1, 1, 1]
+    with pytest.raises(ValueError, match="rise_per_gap_most"):
+        _settings(rise_per_gap_most=-1)
+
+
+def test_the_guarded_form_follows_one_missing_sounding_and_not_a_longer_climb_across_three():
+    score = _image(GAPPED)
+    one = _path(score, _settings(rise_per_gap=True, rise_per_gap_most=2), masked=[3])
+    assert _found(GAPPED, one) == [0, 1, 2, 4, 5, 6]
+    # Three soundings without an echo, then 310 km higher: within four times the limit at 430 km, not within twice.
+    far = [120e3, 120e3, 120e3, None, None, None, 430e3, 432e3, 434e3]
+    score = _image(far)
+    masked = [3, 4, 5]
+    assert _found(far, _path(score, _settings(rise_per_gap=True), masked=masked)) == [0, 1, 2, 6, 7, 8]
+    guarded = _path(score, _settings(rise_per_gap=True, rise_per_gap_most=2), masked=masked)
+    assert _found(far, guarded) != [0, 1, 2, 6, 7, 8]
+
+
+def test_the_guarded_form_with_a_high_bound_is_the_unguarded_one():
+    score = np.random.default_rng(5).normal(-1.0, 4.0, size=(25, N_R))
+    a = _path(score, _settings(rise_per_gap=True))
+    b = _path(score, _settings(rise_per_gap=True, rise_per_gap_most=10))
+    assert np.array_equal(a, b)

@@ -131,8 +131,13 @@ def with_preset(config: dict[str, Any], preset: str) -> dict[str, Any]:
 
 
 def start_off(config: dict[str, Any]) -> dict[str, Any]:
-    """The tracker of ``trk_both_campaign``: ``uh_start`` off (on by default since 2026-12-12)."""
-    return _with_tracker(config, {"uh_start": False})
+    """The tracker of ``trk_both_campaign``: ``uh_start`` off (on by default since 2026-12-12).
+
+    The simulator of those runs too (``simulator_preset: legacy``).
+    """
+    from tss.config import apply_simulator_preset
+
+    return _with_tracker(apply_simulator_preset(config, "legacy"), {"uh_start": False})
 
 
 def _med(v: list[float]) -> float:

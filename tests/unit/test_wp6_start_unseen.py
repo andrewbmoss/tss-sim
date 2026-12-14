@@ -36,7 +36,10 @@ def test_each_variant_changes_only_its_own_switch():
         return v[name]["tiers"]["l3"]["tracker"]["uh_start"]
 
     assert [start(n) for n in ("off", "start_fix", "jitter", "both")] == [False, True, False, True]
-    assert v["off"]["clutter"] == config["clutter"] and v["start_fix"]["clutter"] == config["clutter"]
+    # the variants without jitter name it off, and every variant names the echo Doppler off, as the pinned runs had them
+    assert v["off"]["clutter"]["plasma_resonances"] == {"row_spacing_km": 3.0, "row_jitter": 0.0}
+    assert v["start_fix"]["clutter"] == v["off"]["clutter"]
+    assert all(c["instrument_overrides"]["transmit_impairments"]["doppler"] is False for c in v.values())
     assert v["jitter"]["clutter"]["plasma_resonances"] == {"row_spacing_km": 3.0, "row_jitter": 1.0}
     assert v["jitter"]["tiers"] == v["off"]["tiers"]
     assert v["both"]["tiers"] == v["start_fix"]["tiers"] and v["both"]["clutter"] == v["jitter"]["clutter"]
