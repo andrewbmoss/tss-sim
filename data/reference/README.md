@@ -11,6 +11,8 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | `wp5_tracker_choice_baseline` | `scripts/score_tracker_candidates.py full` | unchanged tracker on the new simulator, all ISIS-1 records, clean tree at 835435b |
 | `wp5_tracker_choice_screen` | `... screen` | 16 candidates on 200 records; the rule picked four (`note.md`) |
 | `wp5_tracker_choice_full_relaxed060_low` | `... full` | first survivor on all ISIS-1 records |
+| `wp5_tracker_choice_full_relaxed040_low` | `... full` | second survivor on all ISIS-1 records |
+| `wp5_tracker_choice_full_relaxed050_low` | `... full` | third survivor on all ISIS-1 records |
 
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
