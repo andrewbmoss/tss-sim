@@ -270,3 +270,32 @@ def test_the_fits_say_when_they_cannot_run():
     far = J.joint_model(T, t0_s=0.0, drift_mps=900.0, width_s=W, **KW)
     r = J.estimate_route_one_joint_fading(T, 10 * far, noise_var=1.0, v_max_mps=100.0, **KW)
     assert not r.ok and "bound" in r.reason
+
+
+@pytest.mark.parametrize("drift", [-106.0, 120.0])
+def test_the_sweep_rate_image_has_the_same_likelihood_and_the_fit_reports_the_smaller(drift):
+    # 20 MHz at 45 Hz: drifts 355 m/s apart give the same samples, and both fit inside +/- 300 m/s.
+    kw = {"f_hz": 20.0e6, "group_path_m": 7.0e5, "mu_sat": 0.95, "v_s_mps": VS}
+    t = np.arange(155) / 45.0
+    y = J.joint_model(t, t0_s=1.7, drift_mps=drift, width_s=0.6, **kw) + 0.02 * _noise(np.random.default_rng(1), t.size)
+    step = J.C_LIGHT * 45.0 / (2.0 * kw["f_hz"] * kw["mu_sat"])
+    image = drift - math.copysign(step, drift)
+    assert abs(image) < 300.0
+    at = {"power": 1.0, "t0_s": 1.7, "width_s": 0.6, "tau_c_s": 5.0, "noise_var": 8e-4, **kw}
+    assert J.fading_nll(t, y, drift_mps=image, **at) == pytest.approx(J.fading_nll(t, y, drift_mps=drift, **at))
+    fit = J.estimate_route_one_joint_fading(t, y, noise_var=8e-4, **kw)
+    assert fit.ok
+    assert fit.drift_mps == pytest.approx(drift, abs=2.0)
+    # The image is not counted as a second maximum.
+    assert not abs(fit.drift_alt_mps - image) < 10.0
+
+
+def test_no_image_is_assumed_where_none_exists_or_fits():
+    dt = np.full(100, 1.0 / 45.0)
+    at_20_mhz = 2.0 * 20.0e6 * 0.95 / J.C_LIGHT
+    assert J._image_step_mps(dt, at_20_mhz, 300.0) == pytest.approx(45.0 / at_20_mhz)
+    # At 10 MHz the two images are 709 m/s apart and cannot both lie inside +/- 300 m/s.
+    assert J._image_step_mps(dt, at_20_mhz / 2.0, 300.0) == math.inf
+    uneven = dt.copy()
+    uneven[::3] *= 1.3
+    assert J._image_step_mps(uneven, at_20_mhz, 300.0) == math.inf
