@@ -16,6 +16,12 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | `wp5_tracker_choice_full_relaxed045_low` | `... full` | fourth survivor; `note.md` holds the block's table, the rule picks relaxed060_low |
 | `wp5_tracker_choice_full_unchanged_low` | `... full` | `low_start` alone, added after the screening, not part of the rule |
 
+## WP5 re-baseline, the second round of the tracker choice (15 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_tracker_choice_r2_screen` | `scripts/score_tracker_candidates.py screen --second` | relaxed 0.70, relaxed 0.80 and no rise limit, each with `low_start`, on 200 records; two go on (`note.md`) |
+
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
 | Folder | Study | What it is |
