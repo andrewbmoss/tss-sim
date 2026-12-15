@@ -14,6 +14,7 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | `wp5_tracker_choice_full_relaxed040_low` | `... full` | second survivor on all ISIS-1 records |
 | `wp5_tracker_choice_full_relaxed050_low` | `... full` | third survivor on all ISIS-1 records |
 | `wp5_tracker_choice_full_relaxed045_low` | `... full` | fourth survivor; `note.md` holds the block's table, the rule picks relaxed060_low |
+| `wp5_tracker_choice_full_unchanged_low` | `... full` | `low_start` alone, added after the screening, not part of the rule |
 
 ## WP6 Phase 5, depletion detection (12 December 2026)
 

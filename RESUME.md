@@ -1669,3 +1669,16 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   (exploratory).  `scripts/score_rise_limit.py`.
 * **Decision waiting on Andrew:** adopt one, keep both off, or ask for more scoring.  What adopting would move is in
   `Dissertation\Plans\WP5_tracker_rise_limit_impact.md`.
+
+## WP5 re-baseline: choosing the tracker (13 to 14 December 2026)
+
+* Simulator preset `rebaseline`, the 45 Hz branch-hop fix, the guarded per-gap limit and the scoring script are merged
+  (PRs 61 to 63).  16 candidates were fixed with the rule before any run.
+* Runs on all 7,790 ISIS-1 records, clutter on and off, clean tree at 835435b, no resumes, pinned in
+  `data/reference/wp5_tracker_choice_*`.
+* **The rule picks `relaxed060_low`:** 13,985 of 15,580 runs pass SCI-05 and SCI-07, against 13,134 unchanged.  No
+  model-profile verdict is lost.  0.60 is the largest `up_frac_relaxed` tried.
+* **Added after the screening, outside the rule:** `low_start` alone passes 13,914.  The relaxed limit adds 71 runs,
+  68 of them with clutter off.
+* **Next:** Andrew's decision at the freeze.  No default has changed.
+
