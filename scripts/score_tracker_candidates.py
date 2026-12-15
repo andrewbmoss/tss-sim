@@ -18,6 +18,11 @@ The configurations are those of the pinned M2 folders, which are read and not wr
 ``screen`` runs every candidate on the 60 Chapman runs and on 200 ISIS-1 records (seed 1), clutter on and off
 (about 8 min a candidate on 18 workers).  ``full`` runs the named candidates on all 7,790 records (about 4.1 h each).
 Both resume from the rows already written.
+
+The second round (larger rise limits, section 8.1 of the plan) adds ``--second``: ``screen`` then runs
+``relaxed070_low``, ``relaxed080_low`` and ``unbounded_low`` only, and ``report`` applies the second round's choice.
+The comparators (``unchanged``, ``unchanged_low``, ``relaxed060_low``) are the rows of the first round, copied into the
+new folder.
 """
 
 from __future__ import annotations
@@ -53,6 +58,21 @@ def _candidates() -> dict[str, dict]:
 
 
 CANDIDATES = _candidates()
+FIRST_ROUND = list(CANDIDATES)
+
+# The second round (15 December 2026, section 8.1 of the plan): larger rise limits, declared before it ran.  The two
+# fractions are the grid; ``unbounded_low`` has no rise limit at all (a rise of the whole 1.05 Mm search range in one
+# step) and is a bound on what the limit can give.  The scoring is that of the first round, but the comparator of the
+# screening is ``unchanged_low`` and at most two go on.
+ROUND_TWO = {
+    "relaxed070_low": {"rise_relaxed": True, "up_frac_relaxed": 0.70, "preset": "low_start"},
+    "relaxed080_low": {"rise_relaxed": True, "up_frac_relaxed": 0.80, "preset": "low_start"},
+    "unbounded_low": {"up_max_m": 1.05e6, "up_cap_m": 1.05e6, "preset": "low_start"},
+}
+CANDIDATES.update(ROUND_TWO)
+MOST_SURVIVORS_SECOND = 2
+SECOND_PICK_AMONG = [*ROUND_TWO, "relaxed060_low"]
+SECOND_EDGE = ("relaxed080_low", "unbounded_low")
 
 
 def candidate_config(folder: str, name: str) -> dict:
@@ -215,19 +235,27 @@ def score(rows: dict, unchanged: dict) -> dict:
             "violations": chapman_violations(rows, unchanged)}
 
 
-def order(scores: dict[str, dict]) -> list[str]:
-    """The candidates that meet (a), most passes first, then the smaller loss."""
-    ok = [n for n, s in scores.items() if not s["violations"] and not s["missing"]]
+def order(scores: dict[str, dict], among: list[str] | None = None) -> list[str]:
+    """The candidates that meet (a), most passes first, then the smaller loss; ``among`` limits who is ranked."""
+    ok = [n for n, s in scores.items() if not s["violations"] and not s["missing"] and (among is None or n in among)]
     return sorted(ok, key=lambda n: (-scores[n]["passes"], scores[n]["lost_km"]))
 
 
-def survivors(scores: dict[str, dict]) -> list[str]:
-    """Those that go from the screening sample to all of ISIS-1 (the unchanged tracker runs there anyway)."""
+def survivors(scores: dict[str, dict], second: bool = False) -> list[str]:
+    """Those that go from the screening sample to all of ISIS-1 (the unchanged tracker runs there anyway).
+
+    First round: no fewer sample passes than the unchanged tracker, at most four.  Second round: only the new
+    candidates, no fewer than ``unchanged_low`` (the sample cannot resolve differences of a few runs, so it guards
+    against a clearly worse candidate and nothing more), at most two.
+    """
+    if second:
+        floor = scores["unchanged_low"]["passes"]
+        return [n for n in order(scores, list(ROUND_TWO)) if scores[n]["passes"] >= floor][:MOST_SURVIVORS_SECOND]
     floor = scores["unchanged"]["passes"]
     return [n for n in order(scores) if n != "unchanged" and scores[n]["passes"] >= floor][:MOST_SURVIVORS]
 
 
-def report(out: Path) -> str:
+def report(out: Path, second: bool = False) -> str:
     lines = []
     for stage in ("screen", "full"):
         folder = out / stage
@@ -249,7 +277,13 @@ def report(out: Path) -> str:
             if s["violations"]:
                 lines.append(f"* {n}: " + "; ".join(s["violations"][:8]) + ("; ..." if len(s["violations"]) > 8 else ""))
         if stage == "screen":
-            lines += ["", f"Go on to all of ISIS-1: {', '.join(survivors(scores)) or 'none'}", ""]
+            lines += ["", f"Go on to all of ISIS-1: {', '.join(survivors(scores, second)) or 'none'}", ""]
+        elif second:
+            ranked = order(scores, SECOND_PICK_AMONG)
+            pick = ranked[0] if ranked else "none"
+            lines += ["", f"By the rule, among the new candidates and relaxed060_low: {pick}", ""]
+            if pick in SECOND_EDGE:
+                lines += [f"The best sits at the edge of the new range ({pick}).  The range was not extended.", ""]
         else:
             lines += ["", f"By the rule: {order(scores)[0] if order(scores) else 'none'}", ""]
     text = "\n".join(lines) + "\n"
@@ -264,9 +298,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--candidates", default="", help="comma separated; screen takes all by default")
     ap.add_argument("--workers", type=int, default=max((os.cpu_count() or 2) - 2, 1))
     ap.add_argument("--records", default="", help="comma separated record indices, for a quick check")
+    ap.add_argument("--second", action="store_true", help="the second round: its candidates and its choice")
     a = ap.parse_args(argv)
     if a.stage != "report":
-        names = [n for n in a.candidates.split(",") if n] or (list(CANDIDATES) if a.stage == "screen" else [])
+        every = list(ROUND_TWO) if a.second else FIRST_ROUND
+        names = [n for n in a.candidates.split(",") if n] or (every if a.stage == "screen" else [])
         unknown = [n for n in names if n not in CANDIDATES]
         if unknown or not names:
             sys.exit(f"name candidates from: {', '.join(CANDIDATES)}" + (f" (not {unknown})" if unknown else ""))
@@ -274,7 +310,7 @@ def main(argv: list[str] | None = None) -> None:
             names = ["unchanged", *[n for n in names if n != "unchanged"]]
         records = [int(i) for i in a.records.split(",") if i] or None
         run_stage(a.stage, a.out, names, a.workers, records)
-    print(report(a.out))
+    print(report(a.out, a.second))
 
 
 if __name__ == "__main__":
