@@ -125,13 +125,14 @@ def _row(folder: str, rid: str) -> dict[str, str]:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize(("tracker", "folder"), [({"preset": "legacy"}, "wp6_baseline"), ({"uh_start": False}, "trk_both_campaign"),
-                          ({}, "wp6_start_fix_campaign")])
+@pytest.mark.parametrize(("tracker", "folder"), [({"preset": "legacy"}, "wp6_baseline"), ({"preset": "pre_freeze", "uh_start": False}, "trk_both_campaign"),
+                          ({"preset": "pre_freeze"}, "wp6_start_fix_campaign")])
 def test_the_tracker_defaults_and_the_legacy_preset_reproduce_their_references(tracker, folder):
     """The fixes are on by default since 2026-12-05; ``preset: legacy`` gives back the references made before.
 
-    ``uh_start`` is on by default since 2026-12-12; ``uh_start: false`` gives back ``trk_both_campaign``, and the
-    defaults are ``wp6_start_fix_campaign``.
+    ``uh_start`` is on by default since 2026-12-12 and the low start and the relaxed rise limit since the freeze of
+    2026-12-15; ``preset: pre_freeze`` gives back ``wp6_start_fix_campaign``, and with ``uh_start: false``
+    ``trk_both_campaign``.  The frozen defaults have their own test (``test_tracker_freeze.py``).
 
     The run is the one the start offset makes worse (chapman:high_night:4:off), so both
     sides of the change are checked on it.

@@ -704,11 +704,12 @@ capped at `up_cap_m`, with `up_frac` 0.35.  The same limit is in `extend_low`.  
 further allowance.  P6a found that at 2.625 MHz this makes the mid-latitude night profile read one sounding 10 to
 60 km short (`docs/route-two.md`).
 
-Two switches were added to be scored.  **Both are off by default**, and with both off the path is the one of before.
+Two switches were added to be scored.  **Since the freeze of 15 December 2026 `rise_relaxed` is on by default, at
+0.60** (last section), and `rise_per_gap` is off.  With both off the path is the one of before.
 
 | Switch | What it does |
 |---|---|
-| `rise_relaxed` | `up_frac_relaxed` (0.45) in place of `up_frac` |
+| `rise_relaxed` | `up_frac_relaxed` (0.60; 0.45 until 15 December) in place of `up_frac` |
 | `rise_per_gap` | the limit and its cap count once for each sounding stepped, so one column skipped doubles them |
 | `rise_per_gap_most` | the guarded form of `rise_per_gap`: they count at most this many times (0, no bound) |
 
@@ -766,3 +767,32 @@ Paired change of SCI-05 over the changed ISIS-1 records:
 **Unchanged with both off.**  The 260 sample runs equal their pinned rows (4,220 values).  The `wp6_campaign` study
 (860 runs, same configuration hash as `wp6_default_campaign`) equals the pinned run in every value but the run times.
 No default has been changed.
+
+## The frozen tracker (Andrew, 15 December 2026)
+
+`TrackerSettings()` has the preset `low_start` on and the rise limit relaxed to `up_frac` 0.60.  The candidates, the rule
+and both rounds of scoring are in the Dissertation's `Plans/WP5_rebaseline_plan.md`, sections 3.1 and 8; the rows are
+pinned in `data/reference/wp5_tracker_choice_*`.  All ISIS-1 records, clutter on and off, on the re-baseline simulator:
+
+| Over 15,580 ISIS-1 runs | before | `low_start` alone | **0.60 (frozen)** | 0.70 | 0.80 (the rule's pick) |
+|---|---|---|---|---|---|
+| pass SCI-05 and SCI-07 | 13,134 | 13,914 | **13,985** | 13,990 | 13,993 |
+| coverage lost, summed over runs (km) | | 1,763 | **3,584** | 4,007 | 4,024 |
+| model-profile verdicts lost (60 runs) | | 0 | **0** | 0 | 0 |
+
+The rule fixed before the runs picks 0.80, at the edge of the second round's range.  Andrew took 0.60: it is within chance
+of 0.80 and loses 440 km less coverage.  These runs do not distinguish the three values.  `low_start` gives most of the
+gain.
+
+Earlier trackers by name:
+
+| To get | Give |
+|---|---|
+| the default of 12 to 15 December (`wp6_default_*`, `wp6_start_fix_*`) | `preset: pre_freeze` |
+| the default of 5 to 12 December (`trk_both_*`) | `preset: pre_freeze`, `uh_start: false` |
+| the P4 reading | `preset: legacy` |
+| `low_start` without the relaxed limit | `preset: low_start` |
+
+Every preset but `current` keeps the rise limit at 0.35 unless `rise_relaxed` is given.  Only the tracker's defaults
+changed.  The simulator preset, `ionogram_doppler`, the depletion screen and the uncertainty outputs are as they were.
+The installed sigma and bias tables were made with the earlier trace and are rebuilt when the chain is pinned again.

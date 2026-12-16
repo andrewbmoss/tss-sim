@@ -30,8 +30,8 @@ def _path(img, s, **kw):
 
 
 def test_the_preset_is_off_by_default():
-    s = tr.TrackerSettings()
-    assert s.preset == "current" and s.ledge_down_m == 0.0 and s.extend_low is False
+    s = tr.TrackerSettings(preset="pre_freeze")
+    assert s.ledge_down_m == 0.0 and s.extend_low is False
     on = tr.TrackerSettings(preset="low_start")
     assert on.ledge_down_m > 0.0 and on.extend_low is True
 
@@ -42,7 +42,7 @@ def test_low_start_refuses_a_conflicting_field():
 
 
 def test_the_settings_record_is_unchanged_when_the_preset_is_off():
-    keys = set(tr.settings_record(tr.TrackerSettings()))
+    keys = set(tr.settings_record(tr.TrackerSettings(preset="pre_freeze")))
     assert not {k for k in keys if k.startswith(("ledge_", "extend_"))}
     assert {"grid_m", "tbd_bias", "preset", "f0_check"} <= keys
     on = tr.settings_record(tr.TrackerSettings(preset="low_start"))
@@ -52,7 +52,7 @@ def test_the_settings_record_is_unchanged_when_the_preset_is_off():
 def test_a_ledge_fall_splits_the_path_unless_it_is_allowed():
     truth = _ledge_trace()
     img = _trace_img(truth)
-    off = _path(img, tr.TrackerSettings())
+    off = _path(img, tr.TrackerSettings(preset="pre_freeze"))
     assert sum(off[c] == r for c, r in truth.items()) <= 30  # part of one side is lost
     s = tr.TrackerSettings(preset="low_start")
     on = _path(img, s, ledges=True)
@@ -63,7 +63,7 @@ def test_ledges_are_off_unless_asked_for():
     """The X and ground searches do not pass ``ledges``, so the preset does not change them."""
     img = _trace_img(_ledge_trace())
     s = tr.TrackerSettings(preset="low_start")
-    assert np.array_equal(_path(img, s), _path(img, tr.TrackerSettings()))
+    assert np.array_equal(_path(img, s), _path(img, tr.TrackerSettings(preset="pre_freeze")))
 
 
 def test_one_strong_cell_below_a_ledge_is_not_tacked_on():

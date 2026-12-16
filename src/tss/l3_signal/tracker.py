@@ -114,6 +114,7 @@ __all__ = [
     "EDGE_POLICIES",
     "LEGACY_TRACKER",
     "LOW_START_TRACKER",
+    "PRE_FREEZE_TRACKER",
     "merge_ledges",
     "extend_low",
     "settings_record",
@@ -144,11 +145,15 @@ FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 #: The ranges a sample may report from its echo (``TrackerSettings.edge_policy``).
 EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroid")
 
-#: ``TrackerSettings.preset``: ``current`` takes the fields as given; ``legacy``
-#: sets the fields below to the P4 reading of before 5 December 2026;
-#: ``low_start`` (WP6 follow-on, off by default) turns on the ledge falls and
-#: the downward extension.
-TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix")
+#: ``TrackerSettings.preset``.  ``current`` takes the fields as given: since the freeze of 15 December 2026 the
+#: defaults have the low start on and the rise limit relaxed to 0.60.  The other presets name earlier trackers and
+#: keep the rise limit at ``up_frac`` unless ``rise_relaxed`` is given: ``legacy`` is the P4 reading of before
+#: 5 December 2026; ``start_fix`` and ``pre_freeze`` are the default from 12 to 15 December; ``low_start`` is that
+#: tracker with the ledge falls and the downward extension on.
+TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix", "pre_freeze")
+
+#: The fields ``preset="pre_freeze"`` sets: the low start off.  ``legacy`` and ``start_fix`` set them too.
+PRE_FREEZE_TRACKER: dict[str, Any] = {"ledge_down_m": 0.0, "extend_low": False}
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
@@ -156,18 +161,19 @@ LEGACY_TRACKER: dict[str, Any] = {"edge_policy": "leading_edge", "dispersion_cor
                                   "uh_start": False}
 
 #: The fields ``preset="low_start"`` sets.  Its two switches (``ledge_down_m``,
-#: ``extend_low``) are off by default, and while both are off none of these is
-#: written to the settings record (:func:`settings_record`), so that a run
-#: without them is unchanged.
+#: ``extend_low``) are on by default since 15 December 2026.  While both are off
+#: none of these is written to the settings record (:func:`settings_record`), so
+#: that a run of an earlier tracker is recorded as it was.
 LOW_START_TRACKER: dict[str, Any] = {"ledge_down_m": 160.0e3, "ledge_cost": 50.0, "ledge_min_columns": 3,
                                      "extend_low": True, "extend_db": 7.8}
 
-#: The field ``preset="start_fix"`` sets.  It has been on by default since 12 December 2026, so the preset is the
-#: same as ``current`` and is kept for the configurations that name it.  Not written to the settings record while off.
+#: The switch ``preset="start_fix"`` is named for, on by default since 12 December 2026.  The preset also sets
+#: :data:`PRE_FREEZE_TRACKER`, so that configurations which name it keep the tracker they were run with.  Not written
+#: to the settings record while off.
 START_FIX_TRACKER: dict[str, Any] = {"uh_start": True}
 
-#: The two switches on the rise limit, each with the fields it brings.  Both are off by default, and a switch's
-#: fields are written to the settings record only while it is on (:func:`settings_record`).
+#: The two switches on the rise limit, each with the fields it brings.  ``rise_relaxed`` is on by default since
+#: 15 December 2026 and ``rise_per_gap`` is off.  A switch's fields are written to the settings record only while it is on (:func:`settings_record`).
 RISE_SWITCHES: dict[str, tuple[str, ...]] = {"rise_relaxed": ("rise_relaxed", "up_frac_relaxed"),
                                              "rise_per_gap": ("rise_per_gap",)}
 
@@ -262,26 +268,27 @@ class TrackerSettings:
     f0_check_steps: float = 12.0
     f0_offset_steps: float = 0.65
     preset: str = "current"
-    # The WP6 follow-on (the low end of the O trace), off by default; ``preset="low_start"`` turns it on
-    # (:data:`LOW_START_TRACKER`).  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
+    # The WP6 follow-on (the low end of the O trace), on by default since the freeze of 15 December 2026
+    # (:data:`LOW_START_TRACKER`); ``preset="pre_freeze"`` turns it off.  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
     # ``ledge_cost``; an end of the path cut off by such a fall needs ``ledge_min_columns`` points.  Zero is off.
     # ``extend_low``: carry the O trace down from its first point (:func:`extend_low`) over cells above
     # ``extend_db``.
-    ledge_down_m: float = 0.0
+    ledge_down_m: float = 160.0e3
     ledge_cost: float = 50.0
     ledge_min_columns: int = 3
-    extend_low: bool = False
+    extend_low: bool = True
     extend_db: float = 7.8
     # ``uh_start``: read a lone resonance as the upper hybrid where the pattern says so (:func:`uh_reading`).
     # On by default (12 December 2026); ``uh_start=False`` gives the earlier start, and ``preset="legacy"`` sets it.
     uh_start: bool = True
-    # The rise limit (docs/tracker.md, "The rise limit"), both off by default.  ``rise_relaxed``: use
-    # ``up_frac_relaxed`` in place of ``up_frac``.  ``rise_per_gap``: the limit and its cap count once for each
+    # The rise limit (docs/tracker.md, "The rise limit").  ``rise_relaxed``: use ``up_frac_relaxed`` in place of
+    # ``up_frac``.  Not given, it is on with ``preset="current"`` (the freeze of 15 December 2026, at 0.60) and off
+    # with every other preset.  ``rise_per_gap``: the limit and its cap count once for each
     # sounding stepped, so a step over one column without a point may rise twice as far.  With
     # ``rise_per_gap_most`` (the guarded form) they count at most that many times, however long the step; 0 sets no
     # such bound.
-    rise_relaxed: bool = False
-    up_frac_relaxed: float = 0.45
+    rise_relaxed: bool | None = None
+    up_frac_relaxed: float = 0.60
     rise_per_gap: bool = False
     rise_per_gap_most: int = 0
 
@@ -309,7 +316,10 @@ class TrackerSettings:
             raise ValueError(f"rise_per_gap_most must be 0 (no bound) or more, got {self.rise_per_gap_most}")
         if self.preset not in TRACKER_PRESETS:
             raise ValueError(f"unknown preset {self.preset!r}; expected one of {', '.join(TRACKER_PRESETS)}")
-        sets = {"legacy": LEGACY_TRACKER, "low_start": LOW_START_TRACKER, "start_fix": START_FIX_TRACKER}.get(self.preset)
+        if self.rise_relaxed is None:
+            object.__setattr__(self, "rise_relaxed", self.preset == "current")
+        sets = {"legacy": {**LEGACY_TRACKER, **PRE_FREEZE_TRACKER}, "low_start": LOW_START_TRACKER,
+                "start_fix": {**START_FIX_TRACKER, **PRE_FREEZE_TRACKER}, "pre_freeze": PRE_FREEZE_TRACKER}.get(self.preset)
         if sets:
             defaults = type(self).__dataclass_fields__
             given = [k for k in sets if getattr(self, k) not in (defaults[k].default, sets[k])]

@@ -437,7 +437,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     cfg = apply_simulator_preset(config, "legacy")
     l3 = cfg["tiers"].get("l3") or "baseline"
     l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
-    cfg["tiers"] = {**cfg["tiers"], "l3": {**l3, "tracker": {"uh_start": False, **tracker}}}
+    cfg["tiers"] = {**cfg["tiers"], "l3": {**l3, "tracker": {"preset": "pre_freeze", "uh_start": False, **tracker}}}
     indices = sorted({j[1] for _, j in jobs})
     wopts = {**wc.DEFAULTS, "isis_indices": indices}
     workers = int(opts.get("workers") or max(min((os.cpu_count() or 2) - 2, 12), 1))

@@ -84,8 +84,9 @@ def candidate_config(folder: str, name: str) -> dict:
     l3 = cfg["tiers"].get("l3") or "baseline"
     l3 = {"name": l3} if isinstance(l3, str) else copy.deepcopy(dict(l3))
     l3["ionogram_doppler"] = "correct"
-    if CANDIDATES[name]:
-        l3["tracker"] = {**dict(l3.get("tracker") or {}), **CANDIDATES[name]}
+    # The candidates are stated against the tracker of before the freeze of 15 December 2026, so those without a
+    # preset of their own name it.
+    l3["tracker"] = {"preset": "pre_freeze", **dict(l3.get("tracker") or {}), **CANDIDATES[name]}
     cfg["tiers"] = {**cfg["tiers"], "l3": l3}
     cfg.get("isis1_retrieval", {}).pop("checkpoint", None)
     return cfg
