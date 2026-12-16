@@ -1692,3 +1692,14 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   top two (356 of 400, 370 km lost).
 * **Next:** Andrew's decision at the freeze.  No default has changed.
 
+## WP5 re-baseline: the tracker is frozen (15 December 2026)
+
+* **Andrew froze `relaxed060_low`** (`low_start` on, `up_frac_relaxed` 0.60) instead of the rule's pick at 0.80: within
+  chance of it, and 440 km less coverage lost (plan section 8.3, `docs/tracker.md`, last section).
+* `TrackerSettings()` is the frozen tracker.  `preset: pre_freeze` gives the one of 12 to 15 December, and the
+  before-and-after studies, the scoring scripts and the pinned-run tests name it.  Branch
+  `claude/project-thread-cgjbsr-tracker-freeze`, which carries both rounds' pins.
+* Only the tracker's defaults changed.  Nothing is pinned again yet, and the installed sigma and bias tables are from
+  the earlier trace.
+* **Next, each on Andrew's yes:** the Doppler check on the campaign, then retraining the second depletion reader on the
+  frozen trace with a new unseen set.

@@ -24,6 +24,8 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | `wp5_tracker_choice_r2_full_relaxed080_low` | `... full --second` | first survivor on all ISIS-1 records; `note.md` holds the round's table, the rule picks it |
 | `wp5_tracker_choice_r2_full_relaxed070_low` | `... full --second` | second survivor on all ISIS-1 records |
 
+Andrew froze `relaxed060_low` (first round, 0.60) on 15 December 2026, not the rule's pick (`docs/tracker.md`, last section).
+
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
 | Folder | Study | What it is |
