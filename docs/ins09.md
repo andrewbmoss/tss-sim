@@ -82,3 +82,18 @@ scatter by kilometres in the tail.  A one-cell Doppler bias therefore cannot be 
 The pairing check shows the same.  The median of the half difference over the computed bias is 0.92, so it recovers
 the bias over many columns.  As a per-column flag it caught all 7 paired samples that were over one cell, and also
 flagged 27 % of the 1974 that were not.
+
+## On the campaign (15 December 2026)
+
+`wp6_campaign` with the frozen tracker and the re-baseline simulator (echo Doppler in the samples), run with
+`ionogram_doppler` off and `correct`; strict at 73e75b5, `data/reference/wp5_doppler_check_*`.
+
+| 860 runs | off | `correct` |
+|---|---|---|
+| pass SCI-05 | 779 | 779 |
+| pass SCI-07 | 789 | 789 |
+| pass both | 767 | 767 |
+
+All 860 runs, their samples and their retrieved levels are identical.  The campaign orbit is circular and its layers are
+flat, so the echo Doppler is exactly zero.  This shows that the switch does no harm there.  It is no evidence that the
+correction works; that is the exit study above.

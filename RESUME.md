@@ -1703,3 +1703,11 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   the earlier trace.
 * **Next, each on Andrew's yes:** the Doppler check on the campaign, then retraining the second depletion reader on the
   frozen trace with a new unseen set.
+
+## WP5 re-baseline: the Doppler check (15 December 2026)
+
+* Run on Andrew's yes: `wp6_campaign` twice on the frozen tracker and the re-baseline simulator, `ionogram_doppler` off
+  and `correct`, 15 min each, strict at 73e75b5.  **All 860 runs are identical**, 767 pass SCI-05 and SCI-07 either way.
+* Expected: the echo Doppler is exactly zero on these campaigns.  Nothing is to be claimed for the correction from it.
+* **Next:** the second depletion reader, refitted on the frozen trace and scored once on unseen seed 404, from 9 PM on
+  15 December (branch `claude/wp5-reader-retrain`).

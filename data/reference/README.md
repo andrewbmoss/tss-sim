@@ -26,6 +26,16 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 
 Andrew froze `relaxed060_low` (first round, 0.60) on 15 December 2026, not the rule's pick (`docs/tracker.md`, last section).
 
+## WP5 re-baseline: the Doppler check (15 December 2026)
+
+`wp6_campaign`, 860 runs, frozen tracker, `simulator_preset: rebaseline`, strict at 73e75b5.  Samples and levels were
+compared and are identical between the two runs; they are not stored.
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_doppler_check_off` | `wp6_campaign` (`ionogram_doppler: off`) | 767 of 860 runs pass SCI-05 and SCI-07 |
+| `wp5_doppler_check_correct` | `wp6_campaign` (`ionogram_doppler: correct`) | the same in every column but the timings (`docs/ins09.md`) |
+
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
 | Folder | Study | What it is |
