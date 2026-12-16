@@ -1703,3 +1703,21 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   the earlier trace.
 * **Next, each on Andrew's yes:** the Doppler check on the campaign, then retraining the second depletion reader on the
   frozen trace with a new unseen set.
+
+## WP5 re-baseline: the Doppler check (15 December 2026)
+
+* Run on Andrew's yes: `wp6_campaign` twice on the frozen tracker and the re-baseline simulator, `ionogram_doppler` off
+  and `correct`, 15 min each, strict at 73e75b5.  **All 860 runs are identical**, 767 pass SCI-05 and SCI-07 either way.
+* Expected: the echo Doppler is exactly zero on these campaigns.  Nothing is to be claimed for the correction from it.
+* **Next:** the second depletion reader, refitted on the frozen trace and scored once on unseen seed 404, from 9 PM on
+  15 December (branch `claude/wp5-reader-retrain`).
+
+## WP5 re-baseline: the depletion reader on the frozen tracker (15 December 2026)
+
+* Refitted on seeds 103 and 104 with the re-baseline simulator; flat threshold 0.020 by a rule committed beforehand
+  (0716e22); reader committed (a2d6eeb) before the unseen set was run once.
+* **Unseen seed 404: 87.3 % detection at 2.9 % false alarms**, against 77.6 % at 12.1 % on the tracker's trace, same
+  cases.  Day 98.3 %, evening 95.0 %, night 67.1 %, mid-latitude night 56.4 %.  The exit (90 % at 5 %) is not met.
+  Pinned in `data/reference/wp6_depletion_reader_frozen`, `docs/depletion.md`.
+* The screen is still off.  **Open:** its false alarm rate on ISIS-1, which the plan makes the condition for turning it
+  on, has not been measured.

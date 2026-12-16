@@ -26,12 +26,25 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 
 Andrew froze `relaxed060_low` (first round, 0.60) on 15 December 2026, not the rule's pick (`docs/tracker.md`, last section).
 
+## WP5 re-baseline: the Doppler check (15 December 2026)
+
+`wp6_campaign`, 860 runs, frozen tracker, `simulator_preset: rebaseline`, strict at 73e75b5.  Samples and levels were
+compared and are identical between the two runs; they are not stored.
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_doppler_check_off` | `wp6_campaign` (`ionogram_doppler: off`) | 767 of 860 runs pass SCI-05 and SCI-07 |
+| `wp5_doppler_check_correct` | `wp6_campaign` (`ionogram_doppler: correct`) | the same in every column but the timings (`docs/ins09.md`) |
+
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
 | Folder | Study | What it is |
 |---|---|---|
 | `wp6_depletion` | `wp6_depletion` | development (seed 101) and unseen (seed 202) sets, strict at 4e457e5 (`docs/depletion.md`); the exit is not met |
 | `wp6_depletion_reader` | `wp6_depletion` (`reader: second`, test seed 303) | the second reading and the tracker's trace on the same unseen cases, strict at 19caf09; 84.5 % at 2.1 %, the exit is not met |
+
+`wp6_depletion_reader_frozen` (15 December 2026): the reader refitted on the frozen tracker and the re-baseline
+simulator, unseen seed 404, strict at a2d6eeb; 87.3 % at 2.9 %, the exit is not met (`docs/depletion.md`).
 
 ## WP5 Phase 6b, route two on a compact facet (12 December 2026)
 
