@@ -108,7 +108,7 @@ def test_the_start_check_keeps_the_reading_far_below_the_first_echo():
 def test_the_switch_is_on_by_default_and_off_with_uh_start_false_or_legacy():
     s = tr.TrackerSettings()
     assert s.uh_start is True and tr.settings_record(s)["uh_start"] is True
-    assert not {k for k in tr.settings_record(s) if k.startswith(("ledge_", "extend_"))}
+    assert not {k for k in tr.settings_record(tr.TrackerSettings(preset="start_fix")) if k.startswith(("ledge_", "extend_"))}
     for off in (tr.TrackerSettings(uh_start=False), tr.TrackerSettings(preset="legacy")):
         assert off.uh_start is False and "uh_start" not in tr.settings_record(off)
     assert tr.TrackerSettings(preset="start_fix").uh_start is True

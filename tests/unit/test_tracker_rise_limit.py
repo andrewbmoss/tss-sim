@@ -1,4 +1,5 @@
-"""The two switches on the tracker's rise limit (``rise_relaxed``, ``rise_per_gap``), both off by default."""
+"""The two switches on the tracker's rise limit: ``rise_relaxed`` (on by default at 0.60 since the freeze of
+15 December 2026) and ``rise_per_gap`` (off).  The path tests run on the tracker of before the freeze, at 0.45."""
 
 import numpy as np
 import pytest
@@ -10,7 +11,7 @@ N_R = 301
 
 
 def _settings(**kw):
-    return tr.TrackerSettings(**kw)
+    return tr.TrackerSettings(**{"preset": "pre_freeze", "up_frac_relaxed": 0.45, **kw})
 
 
 def _path(score, s, masked=()):
@@ -38,7 +39,21 @@ def _found(score_ranges, path):
     return [i for i, r in enumerate(score_ranges) if r is not None and path[i] == int(round(r / GRID_M))]
 
 
-def test_both_switches_are_off_by_default_and_not_recorded():
+def test_the_default_relaxes_the_limit_to_060_and_leaves_per_gap_off():
+    s = tr.TrackerSettings()
+    assert s.rise_relaxed is True and s.rise_frac == s.up_frac_relaxed == 0.60 and s.rise_per_gap is False
+    record = tr.settings_record(s)
+    assert record["rise_relaxed"] is True and record["up_frac_relaxed"] == 0.60 and "rise_per_gap" not in record
+
+
+@pytest.mark.parametrize("preset", ["legacy", "low_start", "start_fix", "pre_freeze"])
+def test_an_earlier_tracker_keeps_the_limit_unless_the_switch_is_given(preset):
+    assert tr.TrackerSettings(preset=preset).rise_relaxed is False
+    on = tr.TrackerSettings(preset=preset, rise_relaxed=True, up_frac_relaxed=0.45)
+    assert on.rise_relaxed is True and on.rise_frac == 0.45
+
+
+def test_both_switches_off_are_not_recorded():
     s = _settings()
     assert s.rise_relaxed is False and s.rise_per_gap is False
     assert s.rise_frac == s.up_frac

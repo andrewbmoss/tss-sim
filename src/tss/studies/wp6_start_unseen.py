@@ -78,8 +78,9 @@ def variant_config(config: dict[str, Any], variant: str) -> dict[str, Any]:
     out = apply_simulator_preset(config, "legacy")
     l3 = out["tiers"].get("l3") or "baseline"
     l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
-    # ``uh_start`` is on by default since 12 December 2026, so each variant says which it is.
-    l3["tracker"] = {**dict(l3.get("tracker") or {}), "uh_start": variant in ("start_fix", "both")}
+    # ``uh_start`` is on by default since 12 December 2026, so each variant says which it is, on the tracker of before
+    # the freeze of 15 December.
+    l3["tracker"] = {"preset": "pre_freeze", **dict(l3.get("tracker") or {}), "uh_start": variant in ("start_fix", "both")}
     out["tiers"]["l3"] = l3
     if variant in ("jitter", "both"):
         out["clutter"].setdefault("plasma_resonances", {})["row_jitter"] = 1.0

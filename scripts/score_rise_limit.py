@@ -29,8 +29,11 @@ REPO = Path(__file__).resolve().parents[1].as_posix()
 SKIP = {"run_s", "wall_s", "_result", "timing", "elapsed_s"}
 
 
-SETTINGS = {"off": {}, "relaxed": {"rise_relaxed": True}, "per_gap": {"rise_per_gap": True},
-            "both": {"rise_relaxed": True, "rise_per_gap": True}}
+# The tracker of before the freeze of 15 December 2026, with 0.45, which was then the default of up_frac_relaxed.
+_WAS = {"preset": "pre_freeze"}
+SETTINGS = {"off": _WAS, "relaxed": {**_WAS, "rise_relaxed": True, "up_frac_relaxed": 0.45},
+            "per_gap": {**_WAS, "rise_per_gap": True},
+            "both": {**_WAS, "rise_relaxed": True, "up_frac_relaxed": 0.45, "rise_per_gap": True}}
 
 
 def _with(cfg, tracker):
