@@ -46,6 +46,10 @@ compared and are identical between the two runs; they are not stored.
 `wp6_depletion_reader_frozen` (15 December 2026): the reader refitted on the frozen tracker and the re-baseline
 simulator, unseen seed 404, strict at a2d6eeb; 87.3 % at 2.9 %, the exit is not met (`docs/depletion.md`).
 
+`wp5_depletion_isis` (16 December 2026): the depletion screen on all 7,790 ISIS-1 records, clutter on and off
+(`scripts/score_depletion_isis.py`, clean tree at abc8324); 77.4 % false alarms, the screen stays off
+(`docs/depletion.md`).
+
 ## WP5 Phase 6b, route two on a compact facet (12 December 2026)
 
 | Folder | Study | What it is |
