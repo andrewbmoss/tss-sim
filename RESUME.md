@@ -1682,3 +1682,13 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   68 of them with clutter off.
 * **Next:** Andrew's decision at the freeze.  No default has changed.
 
+## WP5 re-baseline: the second round of the tracker choice (15 December 2026)
+
+* Andrew chose to test larger rise limits before the freeze.  Declared before it ran (plan section 8.1): relaxed 0.70,
+  relaxed 0.80 and no rise limit, each with `low_start`.  Script flag `--second`, branch
+  `claude/project-thread-cgjbsr-round2`, pins `data/reference/wp5_tracker_choice_r2_*`.
+* **The rule picks `relaxed080_low`:** 13,993 of 15,580 runs, against 13,990 at 0.70 and 13,985 at 0.60.  It is at the
+  edge of the range, the gain has flattened, and the range was not extended.  No rise limit did not pass the screening's
+  top two (356 of 400, 370 km lost).
+* **Next:** Andrew's decision at the freeze.  No default has changed.
+

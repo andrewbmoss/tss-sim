@@ -21,6 +21,8 @@ never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 | Folder | Study | What it is |
 |---|---|---|
 | `wp5_tracker_choice_r2_screen` | `scripts/score_tracker_candidates.py screen --second` | relaxed 0.70, relaxed 0.80 and no rise limit, each with `low_start`, on 200 records; two go on (`note.md`) |
+| `wp5_tracker_choice_r2_full_relaxed080_low` | `... full --second` | first survivor on all ISIS-1 records; `note.md` holds the round's table, the rule picks it |
+| `wp5_tracker_choice_r2_full_relaxed070_low` | `... full --second` | second survivor on all ISIS-1 records |
 
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
