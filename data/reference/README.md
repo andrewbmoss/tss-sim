@@ -4,6 +4,26 @@ Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3)
 never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 `manifest.json` records the commit and the configuration.
 
+## WP5 re-baseline, choosing the tracker (13 to 14 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_tracker_choice_baseline` | `scripts/score_tracker_candidates.py full` | unchanged tracker on the new simulator, all ISIS-1 records, clean tree at 835435b |
+| `wp5_tracker_choice_screen` | `... screen` | 16 candidates on 200 records; the rule picked four (`note.md`) |
+| `wp5_tracker_choice_full_relaxed060_low` | `... full` | first survivor on all ISIS-1 records |
+| `wp5_tracker_choice_full_relaxed040_low` | `... full` | second survivor on all ISIS-1 records |
+| `wp5_tracker_choice_full_relaxed050_low` | `... full` | third survivor on all ISIS-1 records |
+| `wp5_tracker_choice_full_relaxed045_low` | `... full` | fourth survivor; `note.md` holds the block's table, the rule picks relaxed060_low |
+| `wp5_tracker_choice_full_unchanged_low` | `... full` | `low_start` alone, added after the screening, not part of the rule |
+
+## WP5 re-baseline, the second round of the tracker choice (15 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp5_tracker_choice_r2_screen` | `scripts/score_tracker_candidates.py screen --second` | relaxed 0.70, relaxed 0.80 and no rise limit, each with `low_start`, on 200 records; two go on (`note.md`) |
+| `wp5_tracker_choice_r2_full_relaxed080_low` | `... full --second` | first survivor on all ISIS-1 records; `note.md` holds the round's table, the rule picks it |
+| `wp5_tracker_choice_r2_full_relaxed070_low` | `... full --second` | second survivor on all ISIS-1 records |
+
 ## WP6 Phase 5, depletion detection (12 December 2026)
 
 | Folder | Study | What it is |
