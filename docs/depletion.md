@@ -119,6 +119,35 @@ For the frozen tracker of 15 December 2026 the network is refitted with `--simul
 training seeds, and the flat threshold taken on the development seeds by a rule written into the script before the run
 (the most detection with false alarms at most 4 %).  It is then scored once, on seed 404.
 
+### Refitted on the frozen tracker: unseen set of seed 404 (15 December 2026)
+
+`data/reference/wp6_depletion_reader_frozen`, strict at a2d6eeb, re-baseline simulator; figure
+`tss figure wp6_depletion_reader_frozen`.  On the development seeds the rule took a flat threshold of 20 km per MHz
+(87.6 % detection, 3.4 % false alarms).  The reader was committed, and seed 404 (480 cases; one crossing gave no
+profile) was then run once.  Intervals are 95 % (Wilson).
+
+| Unseen set, seed 404 | Refitted second reading | Frozen tracker's trace, same cases |
+|---|---|---|
+| Detection | **87.3 %** (207 of 237; 83 to 91 %) | 77.6 % (184 of 237; 72 to 82 %) |
+| False alarm | **2.9 %** (7 of 240; 1.4 to 5.9 %) | 12.1 % (29 of 240; 8.5 to 16.8 %) |
+| Day, detection / false alarm | 98.3 % (116 of 118) / 4.2 % (5 of 120) | 95.8 % / 19.2 % |
+| Evening | 95.0 % (38 of 40) / 0 % (0 of 40) | 77.5 % / 2.5 % |
+| Night | 67.1 % (53 of 79; 56 to 76 %) / 2.5 % (2 of 80) | 50.6 % / 6.2 % |
+| Mid-latitude night | **56.4 %** (22 of 39; 41 to 71 %) / 2.5 % (1 of 40) | 46.2 % / 2.5 % |
+
+![Detection and false alarm by profile on the unseen set of seed 404](figures/wp6_depletion_reader_frozen.png)
+
+* **The exit (90 % at 5 %) is not met.**  Detection is 2.7 points short, with 90 % inside its interval.  The false alarm
+  rate is under 5 %, with 5 % inside its interval.
+* **Mid-latitude night remains the weak case.**  `high_night` is 77.5 % (31 of 40).
+* **False alarms are uneven by profile**: 4 of the 7 are in `mid_day_min` (10 % of its level cases).
+* **Detections on a wrong reading**: 8 of the 207 disappear when every reading more than 20 km from the true O range is
+  removed.  On true readings only, detection is 85.2 % (202 of 237) at 2.5 % false alarms.
+* Against the reader of 12 December (84.5 % at 2.1 %, seed 303) the difference is within the intervals.  The sets, the
+  tracker and the simulator all differ.
+* **The ISIS-1 false alarm rate has not been measured.**  The plan turns the screen on unless that rate is above 5 %.
+  The screen and the second reader are still off by default.
+
 ### Result on a fresh unseen set: better, and the exit is still not met
 
 `data/reference/wp6_depletion_reader`, strict at 19caf09, 12 December 2026; figure `tss figure wp6_depletion_reader`.

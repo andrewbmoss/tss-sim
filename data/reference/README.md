@@ -43,6 +43,9 @@ compared and are identical between the two runs; they are not stored.
 | `wp6_depletion` | `wp6_depletion` | development (seed 101) and unseen (seed 202) sets, strict at 4e457e5 (`docs/depletion.md`); the exit is not met |
 | `wp6_depletion_reader` | `wp6_depletion` (`reader: second`, test seed 303) | the second reading and the tracker's trace on the same unseen cases, strict at 19caf09; 84.5 % at 2.1 %, the exit is not met |
 
+`wp6_depletion_reader_frozen` (15 December 2026): the reader refitted on the frozen tracker and the re-baseline
+simulator, unseen seed 404, strict at a2d6eeb; 87.3 % at 2.9 %, the exit is not met (`docs/depletion.md`).
+
 ## WP5 Phase 6b, route two on a compact facet (12 December 2026)
 
 | Folder | Study | What it is |

@@ -1504,7 +1504,8 @@ _DEPLETION_READER_CASES = "data/reference/wp6_depletion_reader/wp6_depletion_cas
     status="implemented",
     produced_by="tss study wp6_depletion, reader second, test seed 303 (reference wp6_depletion_reader)",
 )
-def _fig_wp6_depletion_reader(out: Path, *, source: str | Path | None = None) -> list[Path]:
+def _fig_wp6_depletion_reader(out: Path, *, source: str | Path | None = None,
+                              name: str = "wp6_depletion_reader") -> list[Path]:
     """(a) Share of the depletion crossings detected, (b) share of the level layers flagged, by profile and for all,
     on the unseen set of seed 303: the screen on the tracker's trace and on the second reading.  Dashed: the exit,
     at least 90 % and at most 5 %.  Source: ``wp6_depletion_cases.csv``."""
@@ -1530,13 +1531,32 @@ def _fig_wp6_depletion_reader(out: Path, *, source: str | Path | None = None) ->
                 ax.annotate(f"{round(v, 1):g}", (v, yy - shift), xytext=(3, 0), textcoords="offset points",
                             va="center", fontsize=7)
         ax.axvline(target, color=style.INK_2, linestyle="--", linewidth=1.0, zorder=4)
-        ax.set_xlim(0.0, top * 1.12)
+        widest = max(100.0 * got[n][k] for _, got, *_ in sets for n in names)
+        ax.set_xlim(0.0, max(top, widest) * 1.12)
         ax.set_title(title, loc="left", fontsize=10)
         style.grid(ax, axis="x")
     axes[0].set_yticks(y, [labels[n] for n in names])
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=2, frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, -0.04))
-    return style.savefig(fig, Path(out) / "wp6_depletion_reader", formats=("pdf", "png"))
+    return style.savefig(fig, Path(out) / name, formats=("pdf", "png"))
+
+
+_DEPLETION_READER_FROZEN_CASES = "data/reference/wp6_depletion_reader_frozen/wp6_depletion_cases.csv"
+
+
+@register_figure(
+    "wp6_depletion_reader_frozen",
+    description="The depletion screen with the reader refitted on the frozen tracker, unseen set of seed 404.",
+    inputs=(_DEPLETION_READER_FROZEN_CASES,),
+    status="implemented",
+    produced_by="tss study wp6_depletion, reader second, test seed 404 (reference wp6_depletion_reader_frozen)",
+)
+def _fig_wp6_depletion_reader_frozen(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """As ``wp6_depletion_reader``, for the frozen tracker, the refitted reader and the unseen set of seed 404."""
+    from tss.config import repo_root
+
+    path = repo_root() / _DEPLETION_READER_FROZEN_CASES if source is None else source
+    return _fig_wp6_depletion_reader(out, source=path, name="wp6_depletion_reader_frozen")
 
 
 _declare(
