@@ -10,10 +10,16 @@ level).  Neither is a development seed (101, 102) or a test seed.
 2. The path's settings and the signature thresholds, **cross-fitted**: a network trained on one seed reads the other,
    and the settings are chosen on those readings, the most crossings detected with false alarms at most ``FA_CAP``.
 3. The installed network is then trained on both seeds.
-4. The flat-stretch threshold alone is then set on the development seeds (``DEV_SLOPE_M_PER_HZ``).
+4. The flat-stretch threshold alone is then set on the development seeds.  Without ``--tune-dev`` it is the value set
+   for the reader of 12 December 2026 (``DEV_SLOPE_M_PER_HZ``).  With it, the development cases are run and the value
+   is taken from ``DEV_SLOPE_GRID`` by :func:`choose_slope`.
 
 Run from the repository root: ``python scripts/fit_depletion_reader.py --out config/depletion/reader.json``
-(about 15 min on 16 workers).  ``--cache`` keeps the collected features between runs.
+(about 15 min on 16 workers).  ``--cache`` keeps the collected features between runs.  ``--simulator rebaseline``
+makes the cases with that simulator preset; without it they are made with the configuration's defaults.
+
+For the frozen tracker: ``python scripts/fit_depletion_reader.py --out config/depletion/reader.json --simulator
+rebaseline --tune-dev``.
 """
 
 from __future__ import annotations
@@ -40,6 +46,8 @@ DEV_SLOPE_M_PER_HZ = 0.025
 
 The cross-fit picks 0.020.  On the development seeds 0.020 to 0.030 give the same false alarms and detection rises with
 the threshold; 0.025 is the middle of that stretch."""
+DEV_SEEDS = (101, 102)
+DEV_SLOPE_GRID = (0.010, 0.015, 0.020, 0.025, 0.030, 0.035, 0.040)
 PATH_GRID = {"lam": (0.0, 0.5, 1.0), "scale_m": (4.0e4,), "cap": (3.0,), "none_cost": (0.0, 1.0, 2.0), "down": (1.0,)}
 SIGNATURE_GRID = {"late_hz": (3.5e5, 5.0e5), "slope_m_per_hz": (0.0, 0.005, 0.010, 0.020), "window": (3, 4, 5)}
 
@@ -49,11 +57,14 @@ def collect(case: dict) -> dict:
     for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ.setdefault(name, "1")
     warnings.filterwarnings("ignore", category=RuntimeWarning)
-    from tss.config import load_yaml, resolve_path
+    from tss.config import apply_simulator_preset, load_yaml, resolve_path
     from tss.l3_signal import second_reading as s
     from tss.studies import wp6_depletion as study
 
-    got = study.run_case(case, load_yaml(resolve_path("default")))
+    config = load_yaml(resolve_path("default"))
+    if case.get("simulator"):
+        config = apply_simulator_preset(config, case["simulator"])
+    got = study.run_case(case, config)
     ionogram, profile, echoes = got["ionogram"], got["profile_l4"], got["echoes_truth"]
     f0 = (profile.flags or {}).get("start_plasma_hz")
     inp = s.tracker_inputs(got["l3"], got["signal"], got["platform"], ionogram, f0)
@@ -149,23 +160,49 @@ def rates(rows: list, read: list, sig: dict) -> tuple[float, float]:
     return float(np.mean(hit[True])), float(np.mean(hit[False]))
 
 
+def choose(tried: list) -> tuple:
+    """Of ``(detection, false alarm, ...)`` rows: the most detection with false alarms at most ``FA_CAP``, then the fewest
+    false alarms, then the first listed.  With no row inside the cap, the fewest false alarms."""
+    inside = [t for t in tried if t[1] <= FA_CAP]
+    if inside:
+        return max(inside, key=lambda t: (t[0], -t[1]))
+    return min(tried, key=lambda t: (t[1], -t[0]))
+
+
+def choose_slope(rows: list, read: list, sig: dict) -> tuple[float, list]:
+    """The flat-stretch threshold for these development cases, and what each value of the grid gave.
+
+    The rule is :func:`choose` over ``DEV_SLOPE_GRID``, the smaller threshold first.
+    """
+    tried = [(*rates(rows, read, {**sig, "slope_m_per_hz": v}), v) for v in DEV_SLOPE_GRID]
+    table = [{"slope_m_per_hz": v, "detection": det, "false_alarm": fa} for det, fa, v in tried]
+    return choose(tried)[2], table
+
+
+def collect_all(seeds: tuple, simulator: str | None, workers: int) -> list:
+    from tss.studies import wp6_depletion as study
+
+    cases = [{**c, "seed": seed, "simulator": simulator} for seed in seeds for dep in (True, False)
+             for c in study.draw_cases(PER_PROFILE, seed=seed, depleted=dep)]
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        return list(ex.map(collect, cases))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--cache", type=Path)
     ap.add_argument("--workers", type=int, default=max((os.cpu_count() or 2) - 2, 1))
+    ap.add_argument("--simulator", choices=("legacy", "rebaseline"), help="simulator preset the cases are made with")
+    ap.add_argument("--tune-dev", action="store_true", help="set the flat-stretch threshold on the development seeds")
     args = ap.parse_args()
     from tss.l3_signal import second_reading as s
-    from tss.studies import wp6_depletion as study
 
     t0 = time.perf_counter()
     if args.cache and args.cache.exists():
         rows = pickle.loads(args.cache.read_bytes())
     else:
-        cases = [{**c, "seed": seed} for seed in SEEDS for dep in (True, False)
-                 for c in study.draw_cases(PER_PROFILE, seed=seed, depleted=dep)]
-        with ProcessPoolExecutor(max_workers=args.workers) as ex:
-            rows = list(ex.map(collect, cases))
+        rows = collect_all(SEEDS, args.simulator, args.workers)
         if args.cache:
             args.cache.write_bytes(pickle.dumps(rows))
     print(f"{len(rows)} cases collected, {(time.perf_counter() - t0) / 60:.1f} min")
@@ -181,7 +218,7 @@ def main() -> None:
             sig = dict(zip(SIGNATURE_GRID, sv, strict=True))
             det, fa = rates(judged, read, sig)
             tried.append((det, fa, path, sig))
-    det, fa, path, sig = max((t for t in tried if t[1] <= FA_CAP), key=lambda t: (t[0], -t[1]))
+    det, fa, path, sig = choose(tried)
     print(f"cross-fitted: detection {det:.3f}, false alarm {fa:.3f}; path {path}; signatures {sig}")
 
     model = {"features": list(s.FEATURES), **train(rows), "path": path,
@@ -189,6 +226,18 @@ def main() -> None:
              "training": {"seeds": list(SEEDS), "per_profile": PER_PROFILE, "cases": len(rows),
                           "cross_fitted_signatures": sig, "cross_fitted_detection": det,
                           "cross_fitted_false_alarm": fa, "false_alarm_cap": FA_CAP}}
+    if args.simulator:
+        model["training"]["simulator"] = args.simulator
+    if args.tune_dev:
+        dev = collect_all(DEV_SEEDS, args.simulator, args.workers)
+        slope, table = choose_slope(dev, readings(dev, model, path), sig)
+        model["signatures"]["slope_m_per_hz"] = slope
+        model["training"]["development"] = {"seeds": list(DEV_SEEDS), "cases": len(dev), "slopes": table}
+        for row in table:
+            print(f"development, slope {row['slope_m_per_hz']:.3f}: detection {row['detection']:.3f}, "
+                  f"false alarm {row['false_alarm']:.3f}")
+        print(f"flat-stretch threshold {slope:.3f}")
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(model, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {args.out}, {(time.perf_counter() - t0) / 60:.1f} min")

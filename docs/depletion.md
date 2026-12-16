@@ -115,6 +115,10 @@ MHz on the development seeds.
 **The network is a small fitted model, trained on simulated cases of the same kind it is scored on.**  Its performance
 on other ionospheres, on ray-traced echoes or on recorded ionograms has not been shown.
 
+For the frozen tracker of 15 December 2026 the network is refitted with `--simulator rebaseline --tune-dev`: the same
+training seeds, and the flat threshold taken on the development seeds by a rule written into the script before the run
+(the most detection with false alarms at most 4 %).  It is then scored once, on seed 404.
+
 ### Result on a fresh unseen set: better, and the exit is still not met
 
 `data/reference/wp6_depletion_reader`, strict at 19caf09, 12 December 2026; figure `tss figure wp6_depletion_reader`.
