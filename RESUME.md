@@ -1721,3 +1721,12 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   Pinned in `data/reference/wp6_depletion_reader_frozen`, `docs/depletion.md`.
 * The screen is still off.  **Open:** its false alarm rate on ISIS-1, which the plan makes the condition for turning it
   on, has not been measured.
+
+## WP5 re-baseline: the depletion screen on ISIS-1 (16 December 2026)
+
+* Run on Andrew's yes: all 7,790 records, clutter on and off, frozen tracker, 4 h 46 min, no errors or resumes.  Pinned in
+  `data/reference/wp5_depletion_isis`, `docs/depletion.md`.
+* **False alarms 77.4 % (76.6 to 78.2) with the second reader, 66.8 % on the tracker's trace**, against the plan's 5 %.
+  With the screen on, runs passing SCI-05 and SCI-07 would fall from 13,985 to 10,098.  **The screen stays off.**
+* An exploratory check points to the detector's premise, not the reading: it flags the true echo traces too.
+* **Open for Andrew:** recommended to carry on with the re-baseline with the screen off and state this in the TV.

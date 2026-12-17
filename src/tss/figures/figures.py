@@ -1559,6 +1559,64 @@ def _fig_wp6_depletion_reader_frozen(out: Path, *, source: str | Path | None = N
     return _fig_wp6_depletion_reader(out, source=path, name="wp6_depletion_reader_frozen")
 
 
+_DEPLETION_ISIS_ROWS = "data/reference/wp5_depletion_isis/rows.jsonl.gz"
+
+
+@register_figure(
+    "wp5_depletion_isis",
+    description="False alarms of the depletion screen on ISIS-1, by regime, with the 5 % condition for turning it on.",
+    inputs=(_DEPLETION_ISIS_ROWS,),
+    status="implemented",
+    produced_by="scripts/score_depletion_isis.py (reference wp5_depletion_isis)",
+)
+def _fig_wp5_depletion_isis(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Share of the ISIS-1 runs with a profile that the depletion screen flags, on the second reading and on the
+    tracker's trace, by regime.  None of the runs contains a depletion.  Dashed: 5 %.  Source: ``rows.jsonl.gz``."""
+    import gzip
+    import json
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    with gzip.open(repo_root() / _DEPLETION_ISIS_ROWS if source is None else source, "rt", encoding="utf-8") as fh:
+        rows = [rec["row"] for rec in map(json.loads, fh)]
+    rows = [r for r in rows if not r.get("error") and r["has_profile"]]
+
+    def part(k: int, value: str) -> Any:
+        return lambda r: str(r["stratum"]).split("/")[k] == value
+
+    def band(name: str) -> Any:
+        return lambda r: str(r.get("fn_band")) == name
+
+    groups = [("all", lambda r: True), ("clutter on", lambda r: r["clutter"] == "on"),
+              ("clutter off", lambda r: r["clutter"] == "off"), ("day", part(1, "day")), ("night", part(1, "night")),
+              ("low latitude", part(0, "low")), ("mid latitude", part(0, "mid")), ("high latitude", part(0, "high")),
+              ("high solar activity", part(2, "high_sun")), ("low solar activity", part(2, "low_sun"))]
+    bands = sorted({str(r["fn_band"]) for r in rows}, key=lambda b: float(b.strip(">= ").split("-")[0].split()[0]))
+    groups += [(f"$f_N$ {b}", band(b)) for b in bands]
+    y = list(range(len(groups)))[::-1]
+    style.use()
+    fig, ax = style.figure(1, 1, figsize=(7.0, 6.4))
+    series = (("tracker's trace", "trace_flagged", style.SERIES[1], 0.19),
+              ("second reading", "second_flagged", style.SERIES[0], -0.19))
+    for who, key, colour, shift in reversed(series):
+        values = []
+        for _, keep in groups:
+            sel = [bool(r[key]) for r in rows if keep(r)]
+            values.append(100.0 * sum(sel) / len(sel) if sel else float("nan"))
+        ax.barh([yy - shift for yy in y], values, height=0.36, color=colour, label=who, zorder=3)
+        for yy, v in zip(y, values, strict=True):
+            ax.annotate(f"{v:.0f}", (v, yy - shift), xytext=(3, 0), textcoords="offset points", va="center", fontsize=7)
+    ax.axvline(5.0, color=style.INK_2, linestyle="--", linewidth=1.0, zorder=4)
+    ax.set_xlim(0.0, 100.0)
+    ax.set_xlabel("runs flagged as a depletion (%), no depletion present; dashed: 5 %")
+    ax.set_yticks(y, [name for name, _ in groups])
+    style.grid(ax, axis="x")
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncols=2, frameon=False, fontsize=9,
+               bbox_to_anchor=(0.5, -0.05))
+    return style.savefig(fig, Path(out) / "wp5_depletion_isis", formats=("pdf", "png"))
+
+
 _declare(
     "doppler_range_bias",
     "Apparent-range bias against sounding frequency for a range of "

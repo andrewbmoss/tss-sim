@@ -148,6 +148,48 @@ profile) was then run once.  Intervals are 95 % (Wilson).
 * **The ISIS-1 false alarm rate has not been measured.**  The plan turns the screen on unless that rate is above 5 %.
   The screen and the second reader are still off by default.
 
+### On ISIS-1: 77 % false alarms (16 December 2026)
+
+`data/reference/wp5_depletion_isis`, `scripts/score_depletion_isis.py`, clean tree at abc8324.  All 7,790 records,
+clutter on and off, frozen tracker, re-baseline simulator.  Each record is simulated as a single N(h) with no
+depletion, so every flag is a false alarm.  The screen is applied to the output of one run of the chain; with it off,
+all 15,580 runs reproduce the span scores of `wp5_tracker_choice_full_relaxed060_low` exactly.  The rate and the 5 %
+condition were fixed in the script before the run.  Intervals are 95 %, bootstrap over records.
+
+| Runs with a profile | runs | Second reading | Tracker's trace |
+|---|---|---|---|
+| **all** | 15,576 | **77.4 %** (76.6 to 78.2) | 66.8 % (66.0 to 67.7) |
+| clutter on | 7,786 | 79.0 % (78.1 to 79.9) | 71.3 % (70.3 to 72.3) |
+| clutter off | 7,790 | 75.8 % (74.9 to 76.7) | 62.4 % (61.3 to 63.5) |
+| day | 8,279 | 84.0 % (83.1 to 84.9) | 72.9 % (71.9 to 74.0) |
+| night | 7,297 | 70.0 % (68.7 to 71.3) | 59.9 % (58.6 to 61.2) |
+| low latitude | 7,523 | 80.6 % (79.6 to 81.7) | 66.7 % (65.5 to 67.9) |
+| mid latitude | 5,010 | 81.5 % (80.2 to 82.7) | 73.3 % (71.9 to 74.7) |
+| high latitude | 3,043 | 62.8 % (60.7 to 64.9) | 56.6 % (54.5 to 58.8) |
+| high solar activity | 15,284 | 77.5 % (76.7 to 78.3) | 66.9 % (66.0 to 67.8) |
+| low solar activity | 292 | 72.6 % (66.4 to 78.8) | 62.7 % (55.8 to 69.5) |
+| f_N under 1.5 MHz | 4,588 | 78.8 % (77.3 to 80.3) | 68.7 % (67.1 to 70.3) |
+| f_N 1.5 to 2.5 MHz | 5,138 | 77.3 % (75.8 to 78.6) | 67.3 % (65.8 to 68.8) |
+| f_N 2.5 to 4 MHz | 3,590 | 78.1 % (76.5 to 79.7) | 67.2 % (65.5 to 68.9) |
+| f_N 4 MHz and over | 2,260 | 73.8 % (71.7 to 75.8) | 61.4 % (59.3 to 63.5) |
+
+![False alarms of the depletion screen on ISIS-1 by regime](figures/wp5_depletion_isis.png)
+
+| Passing over the measured span, of 15,580 | Screen off | Second reading | Tracker's trace |
+|---|---|---|---|
+| SCI-05 | 14,142 | 10,548 | 11,882 |
+| SCI-07 | 14,620 | 10,110 | 11,492 |
+| both | **13,985** | **10,098** | 11,479 |
+
+* **The condition for turning the screen on (5 %) is far from met, in every regime.**  It stays off.
+* **The synthetic false alarm rate (2.9 %) does not carry over to measured profile shapes.**  It holds for the Chapman
+  family the reader was fitted and scored on.
+* Most flags are the flat-stretch signature (11,877 of the 12,057 include it).
+* An exploratory check, not pinned and not to be cited: the same detector on the *true* O echo ranges of 60 of these
+  records (clutter off) flags 93 %, and 88 % with the measured points interpolated by a monotone cubic instead of
+  straight lines in log density.  That points to the detector's premise, a virtual range that grows steadily over a
+  layer without a depletion, and away from reading errors as the cause.  It has not been studied further.
+
 ### Result on a fresh unseen set: better, and the exit is still not met
 
 `data/reference/wp6_depletion_reader`, strict at 19caf09, 12 December 2026; figure `tss figure wp6_depletion_reader`.
