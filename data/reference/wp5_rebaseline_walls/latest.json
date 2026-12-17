@@ -1,0 +1,26 @@
+{
+  "study": "wp5_route_two_walls",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\wp5_route_two_walls_rows.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\wp5_route_two_walls_sweeps.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\wp5_route_two_walls_passes.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\wp5_route_two_walls_pairs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\wp5_route_two_walls_shift_check.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\wp5_route_two_walls.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\walls\\summary.md"
+  ],
+  "metrics": {
+    "n_ionograms": 7704,
+    "within_threshold_trace": 0.675,
+    "within_threshold_second": 0.7666666666666667
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
