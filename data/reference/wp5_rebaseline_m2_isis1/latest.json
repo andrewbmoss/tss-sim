@@ -1,0 +1,67 @@
+{
+  "study": "isis1_retrieval",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\m2_isis1",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\m2_isis1\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\m2_isis1\\isis1_retrieval_records.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\m2_isis1\\isis1_retrieval.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\m2_isis1\\summary.md"
+  ],
+  "metrics": {
+    "off": {
+      "n": 7790,
+      "n_failed": 0,
+      "sci05_median": 0.03153226499331882,
+      "sci05_p90": 0.17334961906741633,
+      "sci07_m_median": 5092.369391734737,
+      "sci07_m_p90": 18399.29863165734,
+      "span_ne_err_median": 0.019143743998347118,
+      "span_reached_median": 1.0,
+      "coverage_gap_m_median": 12293.761917915515,
+      "sci05_verdicts": {
+        "fail": 887,
+        "goal": 6525,
+        "threshold": 378
+      },
+      "sci07_verdicts": {
+        "fail": 700,
+        "goal": 5975,
+        "threshold": 1115
+      },
+      "m2_pass": true
+    },
+    "on": {
+      "n": 7790,
+      "n_failed": 0,
+      "sci05_median": 0.02934594917834239,
+      "sci05_p90": 0.13773301779447977,
+      "sci07_m_median": 5041.268143514194,
+      "sci07_m_p90": 16628.672716179695,
+      "span_ne_err_median": 0.021081448113896062,
+      "span_reached_median": 1.0,
+      "coverage_gap_m_median": 3484.3936718855985,
+      "sci05_verdicts": {
+        "fail": 728,
+        "goal": 6780,
+        "not_evaluated": 4,
+        "threshold": 278
+      },
+      "sci07_verdicts": {
+        "fail": 618,
+        "goal": 6252,
+        "not_evaluated": 4,
+        "threshold": 916
+      },
+      "m2_pass": true
+    }
+  },
+  "work_packages": [
+    "WP4",
+    "WP8"
+  ],
+  "claims": [
+    "C1",
+    "C3"
+  ]
+}
