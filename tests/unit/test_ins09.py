@@ -58,17 +58,21 @@ def _record(v_closing_mps: float, sweep: SweepSchedule | None = None):
 def _l3(**kw) -> BaselineSignalProcessing:
     # fine range bins and no rate search: the shift under test is a few km, and a noise-free record
     return BaselineSignalProcessing(**{"extractor": "legacy", "n_frequencies": 24, "pad_factor": 16,
-                                       "dispersion": "none", **kw})
+                                       "dispersion": "none", "ionogram_doppler": "off", **kw})
 
 
 def _rates(freq_hz: np.ndarray, sweep: SweepSchedule) -> np.ndarray:
     return np.asarray(sweep_law.rate_hz_per_s(sweep, sweep_law.time_at_frequency_s(sweep, freq_hz)))
 
 
-# -- the switch is off by default ------------------------------------------------
+# -- the switch off ---------------------------------------------------------------
 
 
-def test_by_default_the_doppler_fields_stay_empty_and_the_manifest_is_unchanged():
+def test_the_default_is_the_correction_since_the_freeze_of_16_december_2026():
+    assert BaselineSignalProcessing().ionogram_doppler == "correct"
+
+
+def test_with_the_switch_off_the_doppler_fields_stay_empty_and_the_manifest_is_unchanged():
     ion = _l3().form_ionogram(_record(100.0), _platform(100.0))
     assert ion.doppler_mps is None and ion.residual_range_bias_m is None
     assert "residual_range_bias_cell_m" not in ion.flags

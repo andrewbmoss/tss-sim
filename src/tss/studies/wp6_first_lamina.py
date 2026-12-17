@@ -49,7 +49,8 @@ RUNNING
 -------
 ``tss study wp6_first_lamina --out results/wp6_first_lamina --strict``.  The synthetic sweep is 9 profiles of 8
 ratios on the campaign grid and 3 on the TOPIST-like grid, each ratio one retrieval, and takes about a minute.  Options under ``wp6_first_lamina`` in the
-config: ``reference_root`` (default ``data/reference``), ``ratios``, ``profiles``.
+config: ``reference_root`` (default ``data/reference``), ``pinned`` (folder names that replace entries of :data:`PINNED`),
+``ratios``, ``profiles``.
 """
 
 from __future__ import annotations
@@ -339,9 +340,9 @@ def _f(v: str | None) -> float:
         return float("nan")
 
 
-def pinned_runs(reference_root: Path) -> list[dict[str, Any]]:
+def pinned_runs(reference_root: Path, pinned: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """One row per campaign run: ``f1 / f0`` and the height errors at the first and deepest level, and the Phase 2 flag."""
-    camp = reference_root / PINNED["campaign"]
+    camp = reference_root / {**PINNED, **(pinned or {})}["campaign"]
     runs = _read_csv(camp / "wp6_campaign_runs.csv")
     by_run: dict[str, list[tuple[float, float, float]]] = {}
     for r in _read_csv(camp / "wp6_campaign_levels.csv.gz"):
@@ -353,7 +354,7 @@ def pinned_runs(reference_root: Path) -> list[dict[str, Any]]:
             echo_by_run.setdefault(r["run_id"], []).append((_f(r["freq_hz"]), _f(r["truth_range_m"]), _f(r["track_range_m"])))
     phase2: set[str] = set()
     for k in ("peak_chapman", "peak_isis1"):
-        p = reference_root / PINNED[k] / "wp6_peak_runs.csv"
+        p = reference_root / {**PINNED, **(pinned or {})}[k] / "wp6_peak_runs.csv"
         if p.exists():
             phase2 |= {r["run_id"] for r in _read_csv(p)}
     out = []
@@ -473,11 +474,12 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         w.writerows(rows)
 
 
-def _summary(expo: dict[str, Any], synth: list[dict[str, Any]], topist: dict[str, Any], n_runs: int) -> str:
+def _summary(expo: dict[str, Any], synth: list[dict[str, Any]], topist: dict[str, Any], n_runs: int,
+             names: dict[str, str]) -> str:
     lines = ["WP6 first-lamina plan, step 1: how far the linear first lamina is exposed.  Measure only: no lamination, tracker, "
              "pinned reference or number is changed.", "",
-             f"Pinned runs: {n_runs} of `{PINNED['campaign']}` (ratio from the first retrieved level), Phase 2 runs flagged from "
-             f"`{PINNED['peak_chapman']}` and `{PINNED['peak_isis1']}`.", "",
+             f"Pinned runs: {n_runs} of `{names['campaign']}` (ratio from the first retrieved level), Phase 2 runs flagged from "
+             f"`{names['peak_chapman']}` and `{names['peak_isis1']}`.", "",
              "### (a) f1 / f0 on the pinned runs (f0 the true plasma frequency at the spacecraft)", "",
              "| Group | Runs | f1/f0 median [Q1, Q3] | share at or above 1.2 | 1.6 | 2.0 | f1/f0_used median |", "|---|---|---|---|---|---|---|"]
     for name, g in expo.items():
@@ -552,7 +554,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.studies import wp4_campaign as w
 
     profiles = list(opts.get("profiles") or [*w.PROFILES, *EXPONENTIALS])
-    pinned = pinned_runs(root)
+    names = {**PINNED, **dict(opts.get("pinned") or {})}
+    pinned = pinned_runs(root, names)
     expo = exposure_tables(pinned)
     synth: list[dict[str, Any]] = []
     for p in profiles:
@@ -567,7 +570,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     (out_dir / "wp6_first_lamina.json").write_text(
         json.dumps({"options": {"ratios": list(ratios), "profiles": profiles, "edges": list(EDGES), "reference_root": str(root)},
                     "exposure": expo, "synthetic": synth, "topist": topist}, indent=1, default=float) + "\n", encoding="utf-8")
-    text = _summary(expo, synth, topist, len(pinned))
+    text = _summary(expo, synth, topist, len(pinned), names)
     outputs = [out_dir / n for n in ("wp6_first_lamina_pinned.csv", "wp6_first_lamina_synthetic.csv", "wp6_first_lamina.json")]
     ok = [r for r in synth if r["status"] == "ok"]
     metrics: dict[str, Any] = {"n_pinned_runs": len(pinned), "n_synthetic_rows": len(synth), "n_synthetic_ok": len(ok)}

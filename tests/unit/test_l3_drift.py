@@ -75,7 +75,7 @@ def test_the_blanked_interval_is_gated_out_and_counted(straight_run):
 
 
 def test_contract_names_are_present(straight_run):
-    prod = DriftProcessing(prior=PRIOR).process_sequence(straight_run.sequence)
+    prod = DriftProcessing(prior=PRIOR, estimator="pinned").process_sequence(straight_run.sequence)
     for k in ("range_m", "los_rate_mps", "drift_mps", "drift_sigma_mps", "t_pk_s", "t_zc_s",
               "echo_class", "platform_doppler_hz", "slope_ratio", "peak_contrast", "along_track_m"):
         assert k in prod.products
@@ -263,9 +263,11 @@ def test_default_detector_finds_the_facet_at_10_db_with_no_second_echo(straight_
 JOINT = ("joint", "joint_fading")
 
 
-def test_the_default_estimator_is_the_pinned_one(straight_run):
-    """Decision (t): pinned until the joint fit meets its exit."""
-    tier = DriftProcessing(prior=PRIOR)
+def test_the_default_estimator_is_joint_fading_and_pinned_is_still_there(straight_run):
+    """Decision (t) kept the pinned estimator until the joint fit met its exit; the WP5 re-baseline (plan decision 1,
+    13 December 2026) made ``joint_fading`` the default."""
+    assert DriftProcessing(prior=PRIOR).describe()["estimator"] == "joint_fading"
+    tier = DriftProcessing(prior=PRIOR, estimator="pinned")
     assert tier.describe()["estimator"] == "pinned"
     prod = tier.process_sequence(straight_run.sequence)
     assert prod.flags["estimator"] == "pinned"
@@ -277,7 +279,7 @@ def test_the_default_estimator_is_the_pinned_one(straight_run):
 
 @pytest.mark.parametrize("estimator", JOINT)
 def test_joint_noise_free_straight_track_drift_within_1_mps(straight_run, estimator):
-    pinned = DriftProcessing(prior=PRIOR).process_sequence(straight_run.sequence).products
+    pinned = DriftProcessing(prior=PRIOR, estimator="pinned").process_sequence(straight_run.sequence).products
     prod = DriftProcessing(prior=PRIOR, estimator=estimator).process_sequence(straight_run.sequence)
     p = {k: v[0] for k, v in prod.products.items()}
     assert prod.flags["estimator"] == estimator and p["echo_class"] == "compact_facet"

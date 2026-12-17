@@ -13,10 +13,11 @@ def _switches(config):
     return jitter, bool(instrument_config(config)["transmit_impairments"]["doppler"])
 
 
-def test_the_defaults_are_the_simulator_as_it_was():
+def test_the_defaults_are_the_rebaseline_simulator_since_the_freeze_of_16_december_2026():
     config = base_config([])
-    assert _switches(config) == (0.0, False)
-    assert "instrument_overrides" not in config and "simulator_preset" not in config
+    assert _switches(config) == (1.0, True)
+    assert "simulator_preset" not in config
+    assert _switches(base_config(["simulator_preset=legacy"])) == (0.0, False)
 
 
 def test_a_preset_named_on_the_command_line_sets_both_switches():
@@ -33,7 +34,7 @@ def test_the_override_reaches_one_key_of_one_block():
 
 
 def test_applying_a_preset_leaves_the_input_alone_and_refuses_an_unknown_name():
-    config = base_config([])
+    config = base_config(["simulator_preset=legacy"])
     apply_simulator_preset(config, "rebaseline")
     assert _switches(config) == (0.0, False)
     with pytest.raises(ConfigError, match="simulator_preset"):

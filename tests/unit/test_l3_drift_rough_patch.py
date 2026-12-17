@@ -84,9 +84,10 @@ def sequences():
 
 
 def test_without_the_option_the_tier_is_as_it_was(sequences):
-    """Off by default: no new product, no flag, and the same numbers as with the rule on."""
+    """With ``rough_patch=None`` (the default until the re-baseline freeze of 16 December 2026): no new product, no
+    flag, and the same numbers as with the rule on."""
     seq = sequences["clean"]
-    plain = DriftProcessing(prior=PRIOR).process_sequence(seq)
+    plain = DriftProcessing(prior=PRIOR, rough_patch=None).process_sequence(seq)
     ruled = DriftProcessing(prior=PRIOR, rough_patch=RoughPatchRule.record_only()).process_sequence(seq)
     assert "rough_far_fraction" not in plain.products and "rough_edge_fraction" not in plain.products
     assert all("ROUGH_PATCH_SUSPECT" not in f for f in plain.flags["echo_flags"])
