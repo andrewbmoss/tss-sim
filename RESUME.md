@@ -1730,3 +1730,9 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   With the screen on, runs passing SCI-05 and SCI-07 would fall from 13,985 to 10,098.  **The screen stays off.**
 * An exploratory check points to the detector's premise, not the reading: it flags the true echo traces too.
 * **Open for Andrew:** recommended to carry on with the re-baseline with the screen off and state this in the TV.
+
+## WP5 re-baseline: the screen stays off, the pins come next (16 December 2026)
+
+* **Andrew, 16 December 2026:** leave the depletion screen off, report the 77.4 % ISIS-1 false alarms in the TV as a
+  measured limit, and continue with the re-baseline pins.  A new detector stays a later choice (plan section 9).
+* **Next:** freeze the remaining defaults and pin the chain in the plan's order.  The long block waits for Andrew's yes.
