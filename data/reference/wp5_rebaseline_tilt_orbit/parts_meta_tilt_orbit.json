@@ -1,0 +1,1 @@
+{"seed": 20261202, "seeds": 20, "environments": ["plasma_3MHz_mu0.5", "plasma_5MHz_mu0.5", "plasma_10MHz_mu0.8"], "tilts_deg": [1.0], "tau_c_s": [null, 0.5], "levels": ["link"], "estimators": ["pinned", "joint", "joint_fading"], "oscillator_main": 5.8e-08}

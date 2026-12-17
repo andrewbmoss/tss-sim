@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "seed": 20261202,
+    "seeds": 20,
+    "processes": 18,
+    "environments": [
+      "plasma_3MHz_mu0.5",
+      "plasma_5MHz_mu0.5",
+      "plasma_10MHz_mu0.8"
+    ],
+    "tilts_deg": [
+      1.0
+    ],
+    "tau_c_s": [
+      null,
+      0.5
+    ],
+    "levels": [
+      "link"
+    ],
+    "estimators": [
+      "pinned",
+      "joint",
+      "joint_fading"
+    ],
+    "oscillator_main": 5.8e-08
+  },
+  "metrics": {
+    "rows": 18,
+    "jobs_failed": 0,
+    "noise_free_over_bias_range": [
+      0.8852900519436159,
+      0.9294868394642896
+    ]
+  },
+  "failed": [],
+  "noise_free_err_mps": {
+    "O_plasma_3MHz_mu0.5_t1": -71.17894199441236,
+    "O_plasma_5MHz_mu0.5_t1": -62.71614227170043,
+    "O_plasma_10MHz_mu0.8_t1": -95.01367114480855
+  },
+  "jobs": 120,
+  "wall_s_this_run": 513.9564361572266
+}
