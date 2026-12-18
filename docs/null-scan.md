@@ -41,7 +41,8 @@ own gain process.  The study takes the gain from the production chain.
   layer is a question for the full study.
 * The oscillator costs the receiver time that grows as the square of the sweep count (measured 18 December
   2026 with 14 jobs running: 6 s for 91 sweeps, 25 s for 181, 67 s for 271; some 55 minutes extrapolated to
-  the 1801 sweeps of a 40 s dwell), against 1 s without it for 1801 sweeps.  The default is no oscillator.
+  the 1801 sweeps of a 40 s dwell; on an idle machine 2.2, 8.1, 17.8 and 48.3 s for 91, 181, 271 and 451
+  sweeps, exponent 1.93, so about 12 minutes extrapolated), against 1 s without it for 1801 sweeps.  The default is no oscillator.
   The reason has not been traced beyond `l2_instrument/impairments.py` (`tx_phase`, `_delayed`) and
   `leakage.py` (`leakage_signal`).
 
@@ -53,3 +54,23 @@ tss study wp5_null_scan --out results/wp5_null_scan_smoke --set wp5_null_scan.se
     --set wp5_null_scan.amplitudes_deg=[2] --set wp5_null_scan.levels_db=[20] \
     --set wp5_null_scan.tau_c_s=[0.5] --set wp5_null_scan.attitude_errors_deg=[0]
 ```
+
+## Smoke trial (18 December 2026, exploratory, not pinned, not to be cited)
+
+One case, 10 seeds, no oscillator: dither +/-2 degrees at 0.05 Hz, 20 dB per sweep, `tau_c` 0.5 s, tilt 0.5
+degree, 40 s dwell (1801 sweeps), attitude error 0.  Ten processes, `results/wp5_null_scan_smoke`.
+
+| Estimator | RMS error, deg | RMS error, m/s | Median-based spread, deg |
+|---|---|---|---|
+| Kalman ML | 0.137 | 18.2 | 0.164 |
+| power | 0.515 | 68.4 | 0.395 |
+| coherent (windows of 11 sweeps) | 1.495 | 198.2 | 0.766 |
+
+* Time: 0.78 s per job on average (0.70 to 0.85 s), 2.4 s for the 10 jobs, 6 s to prepare the scene (L1 and
+  the bare record), 8.6 s wall.  The receiver with fading but no oscillator is 1 s of the job.
+* The Kalman estimator's 18 m/s sits under the screening's 23 to 26 m/s for the same case; with 10 seeds the
+  RMS has a relative uncertainty of about 22 %, so this agrees with it and says nothing more.  The coherent
+  estimator is poor here because its window is half the decorrelation time (11 sweeps) and the signal
+  across the null is small (mean pattern loss -31.7 dB on an aligned dipole).
+* The measured gain power was 0.92 to 1.14 of its mean per 40 s draw; the gain is rescaled to unit power.
+* The delay walk over the dwell was 159 us (the plate's centre, not a plane mirror); see above.
