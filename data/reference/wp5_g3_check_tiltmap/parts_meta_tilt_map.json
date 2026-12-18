@@ -1,0 +1,1 @@
+{"seed": 20261130, "seeds": 100, "tilt_seeds": 50, "blocks": ["sigma", "tilt"], "points": [[5.0, 0.5]], "tilts_deg": [1.0], "tau_c_s": [null, 0.5], "tilt_tau_c_s": [null, 0.5], "levels": [10.0], "tilt_levels": ["link"], "estimators": ["pinned", "joint", "joint_fading"], "oscillator_main": 5.8e-08}
