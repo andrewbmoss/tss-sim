@@ -608,8 +608,14 @@ requirements:
       Rev G restates SCI-23 as the 1-sigma accuracy of the horizontal drift of
       a structure, in orbit class O2 or O3, measured from its displacement
       between a first and a second look (route two of Technical Volume Ch. 8):
-      sigma_u = sqrt(2) sigma_x / dt.  With the A1 sweep the threshold needs a
-      following node 4.4 to 10 minutes behind (MIS-10).  A nadir Doppler sees
+      sigma_u = sqrt(2) sigma_x / dt.  Rev H, amended 2026-12-18, states the
+      verdict estimator as the mean of the shifts of both depletion edges and
+      the simulated edge error (14 km both edges, 24 km entry edge alone, on the
+      equatorial evening, against the 9.2 km sampling floor), so the threshold
+      needs a following node 6.6 to 10 minutes behind (MIS-10); the pooled
+      profiles need about 10.3 minutes with the tracker trace and 7.3 with the
+      second reading, and the 25 m/s goal is not supported in ionogram mode
+      (wp5_rebaseline_walls, wp5_rebaseline_walls_exit).  A nadir Doppler sees
       horizontal drift only through a layer tilt, so this is not a Doppler
       resolution, and INS-15 and INS-26 no longer derive from it.  The mapped
       metric drift_resolution_mps should be renamed for accuracy when WP5
@@ -883,7 +889,8 @@ not_scored:
     category: mission
     reason: >-
       Phasing of the second look, by orbit propagation; the route_two study
-      uses it.
+      uses it.  Rev H, amended 2026-12-18: the ionogram-mode window is 6.6 to
+      10 minutes (it was 4.4 to 10), from the simulated edge error of SCI-23.
   MIS-11:
     category: mission
     reason: >-

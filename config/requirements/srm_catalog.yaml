@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 5ba4fe93ee8d9e033281a3369567e0a7692e7316f40c78dea11ad6a2ff60271c
+source_sha256: 8f7b4495b0b7a7adeaca90ec35f73a9f19eb6625e180694c95d3cbb8af5678fb
 revision: H
 counts:
   SCI: 28
@@ -387,10 +387,19 @@ requirements:
       G states this as the accuracy of the drift of a structure rather than a Doppler resolution. A nadir
       Doppler sees horizontal drift only through a layer tilt, and not at all when the drift is cross-track,
       so SCI-23 is met from the displacement of the same structure seen by a second node Δt later (route
-      two of TV Chapter 8). MIS-10 sets the phasing, SCI-24 the revisit and SCI-09 the wall-position accuracy
-      (§5.5).
+      two of TV Chapter 8). MIS-10 sets the phasing and SCI-24 the revisit. SCI-09 sets the along-track
+      sampling, which is the floor on the wall-position accuracy (σ_x = d/√12, 9.2 km for the A1 sweep);
+      the detector that places the edge sets the simulated error, 14 km for the mean of both edges and
+      24 km for the entry edge alone on the equatorial evening (§5.5).
     verification: S, A. Two-node following pass over a drifting simulated depletion (route two, WP5 and
-      WP10); phasing by orbit propagation (MIS-10). L5 metric to be renamed from drift_resolution_mps.
+      WP10), scored as the one-sigma drift error of the mean of the shifts of the depletion entry and
+      exit edges (the verdict estimator, fixed before the study; the entry edge alone is reported beside
+      it); phasing by orbit propagation (MIS-10). The edge error is set by the detector that places the
+      edge and not by the sweep sampling (§5.5). On the equatorial evening, 120 pairs, the mean of both
+      edges scatters by 74, 38 and 33 m/s and the entry edge alone by 127, 64 and 56 m/s at 4.4, 8.7 and
+      10 minutes; on six profiles pooled, 240 pairs, the mean scatters by 117, 59 and 51 m/s (tss-sim
+      wp5_route_two_walls and wp5_route_two_walls_exit, strict, 17 December 2026; amended 2026-12-18).
+      L5 metric to be renamed from drift_resolution_mps.
     verification_methods:
     - S
     - A
@@ -1208,11 +1217,15 @@ requirements:
     family: MIS
     requirement: Constellation phasing for the second look (O2, O3)
     value: Where SCI-23 is served, at least two nodes shall be phased so that the second crosses the ground
-      track of the first 4.4 to 10 minutes later (threshold, with the A1 sweep), with a cross-track ground-track
-      offset of no more than 140 km at the magnetic equator. The goal accuracy of SCI-23 needs 8.7 to
-      10 minutes, or the A2 sweep. Earth rotation moves a following node's track by about 28 km per minute
-      at the equator, so near 10 minutes in the ≤30° class the planes may need an offset in right ascension
-      rather than sharing one plane (§5.5).
+      track of the first 6.6 to 10 minutes later (threshold, with the A1 sweep, on the equatorial evening
+      with both edges of the depletion used; amended 2026-12-18), with a cross-track ground-track offset
+      of no more than 140 km at the magnetic equator. On the six profiles pooled the 50 m/s of SCI-23
+      needs about 10.3 minutes with the tracker trace and about 7.3 minutes with the second reading. The
+      goal accuracy of SCI-23 needs about 13 minutes on the equatorial evening, beyond the 10 minute bound
+      of SCI-24, so it is not supported in ionogram mode; the A2 sweep was not simulated for the edge
+      error (§5.5). Earth rotation moves a following node's track by about 28 km per minute at the equator,
+      so near 10 minutes in the ≤30° class the planes may need an offset in right ascension rather than
+      sharing one plane (§5.5).
     flows_from: SCI-23, SCI-24, SCI-09; §5.5
     status: New in Rev G. Not considered in any baseline document.
     verification: 'A. Orbit propagation of the phased pair: Δt and cross-track offset over the mission.
