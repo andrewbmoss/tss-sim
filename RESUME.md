@@ -1765,3 +1765,17 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   uninterrupted run (tested).  A checkpoint written under other settings is refused.  `scripts/pin_rebaseline.py` does
   not set it yet.
 * **Next:** repoint the tests, figures and study defaults at the `wp5_rebaseline_*` folders, then the Technical Volume.
+
+## WP5 re-baseline: the registered figures read the new pins (18 December 2026)
+
+* `tss figure` for `wp6_peak_errors`, `wp5_route_two`, `wp5_route_two_walls`, `wp5_ins09` and `wp6_depletion_reader` now
+  reads `data/reference/wp5_rebaseline_{peak_chapman,route_two,walls,ins09,depletion_reader}`.  The route-two figure's
+  parameter-level line is 195 m (the re-baselined median of the tracker's bound, `tab:wp6routetwo`), was 192 m.  The
+  tests that pinned old numbers carry the new ones.
+* The eight other figures of the Technical Volume that moved (`wp6_calib`, `wp6_f0fix`, `wp6_f0err`, `wp6_linear`,
+  `wp6_sigma`, `wp6_cover`, `wp6_route`, `wp6_steady`) are drawn by `figures/src/wp6_uncertainty_figs.py` in the
+  Dissertation repo from copies of the pinned CSVs; the copies are now those of the `wp5_rebaseline_*` folders.
+* **Exploratory, not pinned (17 December):** a trial of 20 equatorial cases found the one-row jitter, not the echo
+  Doppler or the tracker retune, behind the larger entry-edge error of P6c on the tracker's trace (25.0 km against 20.5 km
+  with the jitter off; the earlier pin 21.3 km).
+* Still on old inputs: `docs/figures/wp6_depletion_reader.png` (seed 303) and the static docs tables.

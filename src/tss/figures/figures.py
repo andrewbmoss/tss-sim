@@ -929,8 +929,8 @@ def _fig_c3_multifreq_signal(out: Path, *, source: str | Path | None = None) -> 
     return style.savefig(fig, Path(out) / "c3_multifreq_signal", formats=("pdf", "png"))
 
 
-_ROUTE_TWO_PAIRS = "data/reference/wp5_route_two/wp5_route_two_pairs.csv"
-_TV_ROUTE_TWO_SIGMA_Z_M = 192.0
+_ROUTE_TWO_PAIRS = "data/reference/wp5_rebaseline_route_two/wp5_route_two_pairs.csv"
+_TV_ROUTE_TWO_SIGMA_Z_M = 195.0
 """The height sigma of TV ``tab:wp6routetwo`` (tracker's bound, uniform), a parameter-level figure."""
 
 
@@ -952,13 +952,13 @@ def route_two_series(rows: list[dict[str, str]], start: str, case: str = "shift"
     ),
     inputs=(_ROUTE_TWO_PAIRS,),
     status="implemented",
-    produced_by="tss study wp5_route_two (reference wp5_route_two)",
+    produced_by="tss study wp5_route_two (reference wp5_rebaseline_route_two)",
 )
 def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """The rigid-shift case of the study, drift 25 m/s.
 
     (a) Scatter of the drift error with the true starting value (filled: standard deviation; open: from the median
-    absolute deviation), sqrt(2) sigma_z / dt with the Monte Carlo sigma_z (dashed), and the same with the 192 m
+    absolute deviation), sqrt(2) sigma_z / dt with the Monte Carlo sigma_z (dashed), and the same with the 195 m
     of TV ``tab:wp6routetwo`` (dotted).  (b) Median drift error with the true and the tracker's starting value.
     Median over the six Chapman profiles for (a); all levels and seeds together for (b).  Source:
     ``wp5_route_two_pairs.csv``; nothing is computed here but the two formula lines.
@@ -980,7 +980,7 @@ def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[P
     a.plot(minutes, truth["formula_mps"], "--", color=style.SERIES[0], linewidth=1.0,
            label=r"$\sqrt{2}\sigma_z/\Delta t$, this run")
     a.plot(minutes, np.sqrt(2.0) * _TV_ROUTE_TWO_SIGMA_Z_M / np.asarray(truth["dt_s"]), ":", color=style.INK_2,
-           label=r"$\sigma_z$ = 192 m (parameter level)")
+           label=r"$\sigma_z$ = 195 m (parameter level)")
     a.set_yscale("log")
     a.set_ylabel("scatter of the drift (m/s)")
     a.set_title("(a)", loc="left")
@@ -1362,7 +1362,7 @@ def _fig_wp5_route_two_walls_exit_geometry(out: Path, *, source: str | Path | No
     return style.savefig(fig, Path(out) / "wp5_route_two_walls_exit_geometry", formats=("pdf", "png"))
 
 
-_WALLS = "data/reference/wp5_route_two_walls"
+_WALLS = "data/reference/wp5_rebaseline_walls"
 _WALL_TABLES = tuple(f"{_WALLS}/wp5_route_two_walls_{n}.csv" for n in ("sweeps", "pairs"))
 
 
@@ -1374,7 +1374,7 @@ _WALL_TABLES = tuple(f"{_WALLS}/wp5_route_two_walls_{n}.csv" for n in ("sweeps",
     ),
     inputs=_WALL_TABLES,
     status="implemented",
-    produced_by="tss study wp5_route_two_walls (reference wp5_route_two_walls)",
+    produced_by="tss study wp5_route_two_walls (reference wp5_rebaseline_walls)",
 )
 def _fig_wp5_route_two_walls(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """Left column the equatorial evening (the headline), right column the pool of the six profiles.
@@ -1494,7 +1494,7 @@ def _fig_wp6_depletion(out: Path, *, source: str | Path | None = None) -> list[P
     return style.savefig(fig, Path(out) / "wp6_depletion", formats=("pdf", "png"))
 
 
-_DEPLETION_READER_CASES = "data/reference/wp6_depletion_reader/wp6_depletion_cases.csv"
+_DEPLETION_READER_CASES = "data/reference/wp5_rebaseline_depletion_reader/wp6_depletion_cases.csv"
 
 
 @register_figure(
@@ -1502,12 +1502,12 @@ _DEPLETION_READER_CASES = "data/reference/wp6_depletion_reader/wp6_depletion_cas
     description="The depletion screen on the second reading and on the tracker's trace, same unseen cases.",
     inputs=(_DEPLETION_READER_CASES,),
     status="implemented",
-    produced_by="tss study wp6_depletion, reader second, test seed 303 (reference wp6_depletion_reader)",
+    produced_by="tss study wp6_depletion, reader second, test seed 404 (reference wp5_rebaseline_depletion_reader)",
 )
 def _fig_wp6_depletion_reader(out: Path, *, source: str | Path | None = None,
                               name: str = "wp6_depletion_reader") -> list[Path]:
     """(a) Share of the depletion crossings detected, (b) share of the level layers flagged, by profile and for all,
-    on the unseen set of seed 303: the screen on the tracker's trace and on the second reading.  Dashed: the exit,
+    on the unseen set of seed 404: the screen on the tracker's trace and on the second reading.  Dashed: the exit,
     at least 90 % and at most 5 %.  Source: ``wp6_depletion_cases.csv``."""
     from tss.config import repo_root
     from tss.figures import style
@@ -1649,7 +1649,7 @@ _declare(
 )
 
 
-_WP6_PEAK_RUNS = "data/reference/wp6_default_peak_chapman/wp6_peak_runs.csv"
+_WP6_PEAK_RUNS = "data/reference/wp5_rebaseline_peak_chapman/wp6_peak_runs.csv"
 
 
 @register_figure(
@@ -1660,7 +1660,7 @@ _WP6_PEAK_RUNS = "data/reference/wp6_default_peak_chapman/wp6_peak_runs.csv"
     ),
     inputs=(_WP6_PEAK_RUNS,),
     status="implemented",
-    produced_by="tss study wp6_peak (reference wp6_default_peak_chapman)",
+    produced_by="tss study wp6_peak (reference wp5_rebaseline_peak_chapman)",
 )
 def _fig_wp6_peak_errors(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """hmF2 and NmF2 error against the gap, per Chapman profile, with the delivered sigma.
@@ -1706,7 +1706,7 @@ def _fig_wp6_peak_errors(out: Path, *, source: str | Path | None = None) -> list
 
 # -- the ionogram-mode part of INS-09 (WP5 P5) ----------------------------------
 
-_INS09_SAMPLES = "data/reference/wp5_ins09/wp5_ins09_samples.csv"
+_INS09_SAMPLES = "data/reference/wp5_rebaseline_ins09/wp5_ins09_samples.csv"
 
 
 @register_figure(
@@ -1717,7 +1717,7 @@ _INS09_SAMPLES = "data/reference/wp5_ins09/wp5_ins09_samples.csv"
     ),
     inputs=(_INS09_SAMPLES,),
     status="implemented",
-    produced_by="tss study wp5_ins09 (reference wp5_ins09)",
+    produced_by="tss study wp5_ins09 (reference wp5_rebaseline_ins09)",
 )
 def _fig_wp5_ins09(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """The exit of the ionogram-mode part of INS-09 and what limits reading it column by column.
