@@ -160,12 +160,12 @@ def test_the_route_two_figure_reads_the_pinned_run(tmp_path):
     from tss.figures import figures
 
     record = figures.FIGURES["wp5_route_two"]
-    assert record.inputs == ("data/reference/wp5_route_two/wp5_route_two_pairs.csv",)
+    assert record.inputs == ("data/reference/wp5_rebaseline_route_two/wp5_route_two_pairs.csv",)
     rows = figures.read_table(repo_root() / record.inputs[0])
     got = figures.route_two_series(rows, "truth")
     assert got["dt_s"] == [60.0, 120.0, 264.0, 522.0]
-    assert got["sigma_w_mps"][1] == pytest.approx(8.801, abs=0.01)
-    assert got["formula_mps"][1] == pytest.approx(8.801 / 0.982, abs=0.02)
-    assert got["median_error_mps"][1] == pytest.approx(0.12, abs=0.01)
+    assert got["sigma_w_mps"][1] == pytest.approx(6.279, abs=0.01)
+    assert got["formula_mps"][1] == pytest.approx(6.279 / 0.945, abs=0.02)
+    assert got["median_error_mps"][1] == pytest.approx(-0.692, abs=0.01)
     paths = record.draw(tmp_path)
     assert {p.suffix for p in paths} == {".pdf", ".png"} and all(p.stat().st_size > 1000 for p in paths)

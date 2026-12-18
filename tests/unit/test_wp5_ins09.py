@@ -91,7 +91,7 @@ def test_the_noise_control_and_the_pair_are_set_beside_the_shift():
 
 
 def test_the_figure_draws_from_the_reference_run(tmp_path):
-    """``wp5_ins09`` reads ``data/reference/wp5_ins09/wp5_ins09_samples.csv`` and draws both formats."""
+    """``wp5_ins09`` reads ``data/reference/wp5_rebaseline_ins09/wp5_ins09_samples.csv`` and draws both formats."""
     pytest.importorskip("matplotlib")
     out = tmp_path / "figures"
     assert regenerate("wp5_ins09", out, stream=io.StringIO()) == 0
