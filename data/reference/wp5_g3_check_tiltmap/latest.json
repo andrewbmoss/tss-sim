@@ -1,0 +1,25 @@
+{
+  "study": "wp5_tilt_map",
+  "status": "implemented",
+  "run_directory": "results\\wp5_g3_check_tiltmap",
+  "manifest": "results\\wp5_g3_check_tiltmap\\manifest.json",
+  "outputs": [
+    "results\\wp5_g3_check_tiltmap\\wp5_tilt_map_echoes.csv.gz",
+    "results\\wp5_g3_check_tiltmap\\tilt_allowance.csv",
+    "results\\wp5_g3_check_tiltmap\\tilt_check.csv",
+    "results\\wp5_g3_check_tiltmap\\wp5_tilt_map.json",
+    "results\\wp5_g3_check_tiltmap\\summary.md"
+  ],
+  "metrics": {
+    "rows": 906,
+    "jobs_failed": 0,
+    "seeds": 100,
+    "tilt_seeds": 50
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
