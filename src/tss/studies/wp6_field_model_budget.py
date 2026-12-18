@@ -32,7 +32,9 @@ difference.
 RUNNING
 -------
 ``tss study wp6_field_model_budget --out results/wp6_field_model_budget --strict``; a few seconds.  Options under
-``wp6_field_model_budget``: ``reference_root`` (default ``data/reference``).
+``wp6_field_model_budget``: ``reference_root`` (default ``data/reference``) and ``coverage`` (the folder of the coverage runs
+under it, default :data:`PINNED`).  Since the freeze of 16 December 2026 the coverage study has both terms on, so a
+run on the frozen chain names a coverage run made with them off.
 """
 
 from __future__ import annotations
@@ -128,9 +130,9 @@ def _fmt(c: dict[str, Any], key: str, spec: str) -> str:
     return "-" if v is None or not np.isfinite(v) else format(v, spec)
 
 
-def _summary(res: dict[str, Any], pinned_metrics: dict[str, Any]) -> str:
+def _summary(res: dict[str, Any], pinned_metrics: dict[str, Any], pinned: str = PINNED) -> str:
     lines = ["Coverage of the retrieved heights by the total sigma, with the field-model term off and on, recomputed from the "
-             f"pinned `{PINNED}` (starting value `{VARIANT}`).  Off must equal the pinned run.", ""]
+             f"pinned `{pinned}` (starting value `{VARIANT}`).  Off must equal the pinned run.", ""]
     lines += ["| Cell | Case | Points | Within 1 | Within 2 | Beyond 3 | Too high, of outside 1 | Random | Debiased | Mean error (m) | "
               "Pred. bias (m) | Median total sigma (m) |", "|" + "---|" * 12]
     groups = list(next(iter(res["cases"].values())).keys())
@@ -187,7 +189,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
 
     opts = dict(config.get("wp6_field_model_budget", {}) or {})
     root = Path(opts.get("reference_root") or (repo_root() / "data" / "reference"))
-    folder = root / PINNED
+    pinned = str(opts.get("coverage") or PINNED)
+    folder = root / pinned
     packaged = load_field_model_table()
     ci954 = table_from_study_rows(read_cases_csv(root / FIELD_REFERENCE / "wp6_field_error_cases.csv"), level="ci954")
     tables = {"on, one sigma (packaged)": packaged, "on, 95.4 %": ci954}
@@ -196,7 +199,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     pinned_metrics = json.loads((folder / "wp6_coverage.json").read_text(encoding="utf-8")).get("table", {})
     out_dir.mkdir(parents=True, exist_ok=True)
     p_json = out_dir / "wp6_field_model_budget.json"
-    p_json.write_text(json.dumps({"pinned": PINNED, "variant": VARIANT, "table_provenance": packaged.provenance,
+    p_json.write_text(json.dumps({"pinned": pinned, "variant": VARIANT, "table_provenance": packaged.provenance,
                                   "cases": res["cases"]}, indent=1, default=float) + "\n", encoding="utf-8")
     p_runs = out_dir / "wp6_field_model_budget_runs.csv"
     with p_runs.open("w", encoding="utf-8", newline="") as fh:
@@ -205,4 +208,4 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         wr.writerows(res["runs"])
     metrics = {f"{case}|{cell}": {k: v for k, v in cells[cell].items() if k in ("n", "within_1", "within_2", "beyond_3", "mean_predicted_bias_m")}
                for case, cells in res["cases"].items() for cell in CELLS}
-    return StudyResult(outputs=[p_json, p_runs], summary=_summary(res, pinned_metrics), metrics=metrics)
+    return StudyResult(outputs=[p_json, p_runs], summary=_summary(res, pinned_metrics, pinned), metrics=metrics)

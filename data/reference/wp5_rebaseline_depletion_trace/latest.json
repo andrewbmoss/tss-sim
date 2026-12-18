@@ -1,0 +1,21 @@
+{
+  "study": "wp6_depletion",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\depletion_trace",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\depletion_trace\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\depletion_trace\\wp6_depletion_cases.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\depletion_trace\\wp6_depletion.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\depletion_trace\\summary.md"
+  ],
+  "metrics": {
+    "detection": 0.7625,
+    "false_alarm": 0.13333333333333333
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

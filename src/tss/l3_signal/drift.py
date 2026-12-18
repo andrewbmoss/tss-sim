@@ -516,10 +516,10 @@ class DriftProcessing:
         window_sweeps: int = 21,
         pfa: float | None = None,
         pfa_per_sequence: float = 1.0e-2,
-        estimator: str = "pinned",
+        estimator: str = "joint_fading",
         ambiguity_margin: float | None = None,
         gate: str = "follow",
-        rough_patch: RoughPatchRule | None = None,
+        rough_patch: RoughPatchRule | None = ROUGH_PATCH_RULE,
         sheet_branch: SheetBranch | None = None,
     ) -> None:
         self.rough_patch = rough_patch

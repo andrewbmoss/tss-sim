@@ -1,0 +1,131 @@
+{
+  "study": "wp6_first_lamina_budget",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\first_lamina_budget",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\first_lamina_budget\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\first_lamina_budget\\wp6_first_lamina_budget.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\first_lamina_budget\\wp6_first_lamina_budget_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\first_lamina_budget\\summary.md"
+  ],
+  "metrics": {
+    "off|chapman/off": {
+      "n": 553,
+      "within_1": 0.9132007233273056,
+      "within_2": 0.9963833634719711,
+      "beyond_3": 0.0,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "off|chapman/on": {
+      "n": 469,
+      "within_1": 0.650319829424307,
+      "within_2": 0.9211087420042644,
+      "beyond_3": 0.01279317697228145,
+      "mean_predicted_bias_m": -231.32650905986597
+    },
+    "off|isis1/off": {
+      "n": 11553,
+      "within_1": 0.6035661732883234,
+      "within_2": 0.8175365705877261,
+      "beyond_3": 0.10715831385787242,
+      "mean_predicted_bias_m": 659.5464758938937
+    },
+    "off|isis1/on": {
+      "n": 11634,
+      "within_1": 0.45470173629018396,
+      "within_2": 0.740587931923672,
+      "beyond_3": 0.14173972838232765,
+      "mean_predicted_bias_m": -13.891689828909577
+    },
+    "on, 500 km shape, first level|chapman/off": {
+      "n": 553,
+      "within_1": 0.9132007233273056,
+      "within_2": 0.9963833634719711,
+      "beyond_3": 0.0,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "on, 500 km shape, first level|chapman/on": {
+      "n": 469,
+      "within_1": 0.652452025586354,
+      "within_2": 0.9211087420042644,
+      "beyond_3": 0.01279317697228145,
+      "mean_predicted_bias_m": -178.18535358156072
+    },
+    "on, 500 km shape, first level|isis1/off": {
+      "n": 11553,
+      "within_1": 0.6037392884964944,
+      "within_2": 0.8175365705877261,
+      "beyond_3": 0.10715831385787242,
+      "mean_predicted_bias_m": 669.8339361508055
+    },
+    "on, 500 km shape, first level|isis1/on": {
+      "n": 11634,
+      "within_1": 0.4712050885336084,
+      "within_2": 0.7602716176723396,
+      "beyond_3": 0.12162626783565411,
+      "mean_predicted_bias_m": 1066.306766566389
+    },
+    "on, 150 km shape, first level|chapman/off": {
+      "n": 553,
+      "within_1": 0.9132007233273056,
+      "within_2": 0.9963833634719711,
+      "beyond_3": 0.0,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "on, 150 km shape, first level|chapman/on": {
+      "n": 469,
+      "within_1": 0.650319829424307,
+      "within_2": 0.9211087420042644,
+      "beyond_3": 0.01279317697228145,
+      "mean_predicted_bias_m": -215.97190083423058
+    },
+    "on, 150 km shape, first level|isis1/off": {
+      "n": 11553,
+      "within_1": 0.6035661732883234,
+      "within_2": 0.8175365705877261,
+      "beyond_3": 0.10715831385787242,
+      "mean_predicted_bias_m": 662.5189351951627
+    },
+    "on, 150 km shape, first level|isis1/on": {
+      "n": 11634,
+      "within_1": 0.45779611483582605,
+      "within_2": 0.7459171394189444,
+      "beyond_3": 0.13675434072545986,
+      "mean_predicted_bias_m": 322.6307299533676
+    },
+    "on, 500 km shape, profile median|chapman/off": {
+      "n": 553,
+      "within_1": 0.9132007233273056,
+      "within_2": 0.9963833634719711,
+      "beyond_3": 0.0,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "on, 500 km shape, profile median|chapman/on": {
+      "n": 469,
+      "within_1": 0.650319829424307,
+      "within_2": 0.9211087420042644,
+      "beyond_3": 0.01279317697228145,
+      "mean_predicted_bias_m": -214.32096941817676
+    },
+    "on, 500 km shape, profile median|isis1/off": {
+      "n": 11553,
+      "within_1": 0.6035661732883234,
+      "within_2": 0.8175365705877261,
+      "beyond_3": 0.10715831385787242,
+      "mean_predicted_bias_m": 662.8385347818987
+    },
+    "on, 500 km shape, profile median|isis1/on": {
+      "n": 11634,
+      "within_1": 0.4595152140278494,
+      "within_2": 0.747722193570569,
+      "beyond_3": 0.1343476018566271,
+      "mean_predicted_bias_m": 534.5306167650074
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

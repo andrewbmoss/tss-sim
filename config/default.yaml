@@ -34,10 +34,24 @@ seed: 20260921
 
 instrument: instrument/baseline_6u
 
-# Blocks of the instrument file may be overridden here or with --set, for example
-# instrument_overrides.transmit_impairments.doppler=true.  ``simulator_preset: rebaseline``
-# turns on the two fidelity switches of the WP5 re-baseline (row_jitter and the echo Doppler
-# in the samples); ``legacy`` names them off, as every result pinned before it had them.
+# Blocks of the instrument file may be overridden here or with --set.  The two fidelity
+# switches of the WP5 re-baseline, the echo Doppler in the samples (below) and
+# clutter.plasma_resonances.row_jitter, are on since its freeze of 16 December 2026.
+# ``simulator_preset: legacy`` turns both off, as every result pinned before it had them.
+instrument_overrides:
+  transmit_impairments:
+    doppler: true
+
+# Propagated uncertainty after L4, with the installed calibration and bias tables and the
+# first-lamina and field-model terms, and the F2 peak.  On since the freeze of the WP5
+# re-baseline, 16 December 2026.  Neither changes a retrieved level or an L5 score.  The
+# depletion screen stays off: 77 % false alarms on ISIS-1 (docs/depletion.md).
+uncertainty:
+  enabled: true
+  first_lamina: true
+  field_model: true
+peak:
+  enabled: true
 
 # The A1 stepped ionogram sweep of Requirements Rev G (INS-02, INS-27): steps
 # of min(0.05 f, 150 kHz), each swept linearly in 26.8 ms.  159 steps over
@@ -95,7 +109,7 @@ clutter:
     row_spacing_km: 3.0
     extent_km: 1000.0
     floor_db: 30.0          # rows stop this far below the first
-    row_jitter: 0.0         # 0 to 1 row spacings; 1 removes the false 50 kHz comb (see simulator_preset)
+    row_jitter: 1.0         # 0 to 1 row spacings; 1 removes the false 50 kHz comb, 0 is the earlier simulator
     fN:  {enabled: true, level_db: -70.0, decay_ms: 0.5}
     fUH: {enabled: true, level_db: -70.0, decay_ms: 1.0}
     nfH: {enabled: true, level_db: -70.0, decay_ms: 3.0, harmonics: 3}

@@ -110,7 +110,8 @@ def test_a_two_sweep_record_from_run_sequence_recovers_the_injected_velocity():
     several times the Doppler bias."""
     from tss.pipeline import Pipeline, build_tiers
 
-    tiers = build_tiers({"l0": "chapman", "l1": "analytic", "l2": "baseline", "l3": "baseline"})   # as campaigns run
+    tiers = build_tiers({"l0": "chapman", "l1": "analytic", "l2": "baseline",
+                         "l3": {"name": "baseline", "ionogram_doppler": "off"}})   # the Doppler in the pairing is its own
     sweeps = _sweeps()
     period = sweeps[0].sweep_period_s
     plat = PlatformState(alt_m=8.0e5, lat_deg=0.0, lon_deg=0.0, velocity_ned_mps=np.array([7600.0, 0.0, 400.0]),

@@ -64,7 +64,8 @@ SIGNED_TERMS = tuple(t for t in BIAS_TERMS if t not in UNSIGNED_BIAS_TERMS)
 """The bias terms with a sign; the lamina-law and field-model terms are magnitudes for the quadrature sum."""
 Z_BINS = np.arange(-6.0, 6.0 + 1e-9, 0.25)
 
-UNCERTAINTY = {"calibration": "default", "bias": True, "jacobian_method": "frozen", "f0_method": "normal_quadrature"}
+UNCERTAINTY = {"calibration": "default", "bias": True, "jacobian_method": "frozen", "f0_method": "normal_quadrature",
+               "first_lamina": True, "field_model": True}
 """What the pipeline's uncertainty step is given in these runs."""
 
 DEFAULTS: dict[str, Any] = {"workers": None, "uncertainty": None}

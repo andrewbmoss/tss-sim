@@ -65,7 +65,8 @@ populates the drift-mode products.
 
 The ionogram-mode part of INS-09 (WP5 Phase 5)
 ----------------------------------------------
-``ionogram_doppler`` switches it on.  It does not measure the Doppler shift.  It
+``ionogram_doppler`` is ``"correct"`` by default since the freeze of 16 December 2026
+and ``"off"`` switches it off.  It does not measure the Doppler shift.  It
 predicts it from the ephemeris and states what the prediction cannot cover:
 
 * ``doppler_mps`` is the closing speed of a vertical line of sight onto a level
@@ -322,7 +323,7 @@ class BaselineSignalProcessing(SignalProcessingBase):
         transition: str = "accept",
         extractor: str = "tracker",
         tracker: Mapping[str, Any] | None = None,
-        ionogram_doppler: str = "off",
+        ionogram_doppler: str = "correct",
         doppler_tilt_bound_deg: float = 5.0,
     ) -> None:
         super().__init__(window=window)

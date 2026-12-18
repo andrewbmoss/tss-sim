@@ -1730,3 +1730,27 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   With the screen on, runs passing SCI-05 and SCI-07 would fall from 13,985 to 10,098.  **The screen stays off.**
 * An exploratory check points to the detector's premise, not the reading: it flags the true echo traces too.
 * **Open for Andrew:** recommended to carry on with the re-baseline with the screen off and state this in the TV.
+
+## WP5 re-baseline: the screen stays off, the pins come next (16 December 2026)
+
+* **Andrew, 16 December 2026:** leave the depletion screen off, report the 77.4 % ISIS-1 false alarms in the TV as a
+  measured limit, and continue with the re-baseline pins.  A new detector stays a later choice (plan section 9).
+* **Next:** freeze the remaining defaults and pin the chain in the plan's order.  The long block waits for Andrew's yes.
+
+## WP5 re-baseline: the remaining defaults are frozen (16 December 2026)
+
+* **Plan decisions 1 and 2 (approved 13 December), applied with the screen off.**  `config/default.yaml` now has the
+  echo Doppler in the samples and `row_jitter` 1 (`simulator_preset: legacy` gives the old simulator), the uncertainty
+  step with the installed calibration and bias, the first-lamina and field-model terms, and the F2 peak.  L3's
+  `ionogram_doppler` defaults to `correct`.  `DriftProcessing` defaults to `joint_fading` with the rough-patch rule.
+  The depletion screen stays off.
+* **Not made a default:** `sheet_branch`.  It needs the field's dip and heading at the site, which no default can supply,
+  so it stays a named option of `DriftProcessing`.
+* **The first-lamina term** was kept off by Andrew on 7 December 2026 and is on again under his instruction of 13
+  December.  It, with the field-model term, moves `tab:wp6cover` and the peak weights.  `coverage_terms_off` is pinned
+  beside the coverage so that the two budget studies still show what each term does.
+* The 13 tests that assumed the old defaults now name them (`ionogram_doppler: off`, `estimator: pinned`,
+  `rough_patch=None`, `simulator_preset: legacy`).
+* **Runner:** `scripts/pin_rebaseline.py` runs the chain of plan step 7 and the studies of step 8 with `--strict`, pins
+  each in `data/reference/wp5_rebaseline_<step>`, installs `range_sigma.yaml` and `bias.yaml`, commits and pushes after
+  each step.  `--rehearse` runs every step reduced and pins nothing; all 24 steps ran.

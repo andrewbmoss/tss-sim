@@ -1,0 +1,58 @@
+{
+  "study": "wp6_scaled_f2",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2\\wp6_scaled_f2_selection.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2\\wp6_scaled_f2_passes.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2\\wp6_scaled_f2_tracker.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2\\wp6_scaled_f2.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\scaled_f2\\summary.md"
+  ],
+  "metrics": {
+    "as_scaled/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": -8.700228041100559,
+      "hmf2_within_1sigma": 0.7608695652173914,
+      "hmf2_within_2sigma": 0.8478260869565217,
+      "nmf2_frac_diff_median": -0.2918638196502953
+    },
+    "free_fo/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": -73.42561003618654,
+      "hmf2_within_1sigma": 0.9565217391304348,
+      "hmf2_within_2sigma": 0.9782608695652174,
+      "nmf2_frac_diff_median": -0.3705205511292697
+    },
+    "consistent_trace/all": {
+      "n": 46,
+      "n_estimated": 45,
+      "hmf2_diff_median_km": -2.3753200255646334,
+      "hmf2_within_1sigma": 0.7777777777777778,
+      "hmf2_within_2sigma": 0.8666666666666667,
+      "nmf2_frac_diff_median": -0.3407594632216153
+    },
+    "roundtrip/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": 21.422934032222656,
+      "hmf2_within_1sigma": 0.8043478260869565,
+      "hmf2_within_2sigma": 0.8695652173913043,
+      "nmf2_frac_diff_median": -0.2918638196502953
+    },
+    "tracker": {
+      "n": 8,
+      "o_within_cell_median": 0.13876283735371386,
+      "either_within_cell_median": 0.15775017912586575
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "study": "wp6_coverage",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off\\wp6_campaign_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off\\wp6_campaign_levels.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off\\wp6_coverage_zscores.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off\\wp6_coverage.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-pin\\results\\rebaseline\\coverage_terms_off\\summary.md"
+  ],
+  "metrics": {
+    "linear_half_step|chapman/on": {
+      "n": 469,
+      "within_1": 0.6567164179104478,
+      "within_2": 0.9275053304904051,
+      "within_1_random": 0.5074626865671642,
+      "mean_error_m": 711.9004785508703,
+      "mean_predicted_bias_m": -231.32650905986597
+    },
+    "linear_half_step|chapman/off": {
+      "n": 553,
+      "within_1": 0.9873417721518988,
+      "within_2": 0.9981916817359855,
+      "within_1_random": 0.6726943942133815,
+      "mean_error_m": 473.65513929268747,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "linear_half_step|isis1/on": {
+      "n": 11634,
+      "within_1": 0.45874161939143887,
+      "within_2": 0.7438542203885165,
+      "within_1_random": 0.3984871927110194,
+      "mean_error_m": 4534.132897849809,
+      "mean_predicted_bias_m": -13.891689828909577
+    },
+    "linear_half_step|isis1/off": {
+      "n": 11553,
+      "within_1": 0.6317839522202026,
+      "within_2": 0.8309529992209815,
+      "within_1_random": 0.5551804726045183,
+      "mean_error_m": 6208.184671551627,
+      "mean_predicted_bias_m": 659.5464758938937
+    },
+    "quad_half_step|chapman/on": {
+      "n": 469,
+      "within_1": 0.650319829424307,
+      "within_2": 0.9211087420042644,
+      "within_1_random": 0.5010660980810234,
+      "mean_error_m": 711.9004785508703,
+      "mean_predicted_bias_m": -231.32650905986597
+    },
+    "quad_half_step|chapman/off": {
+      "n": 553,
+      "within_1": 0.9132007233273056,
+      "within_2": 0.9963833634719711,
+      "within_1_random": 0.593128390596745,
+      "mean_error_m": 473.65513929268747,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "quad_half_step|isis1/on": {
+      "n": 11634,
+      "within_1": 0.45470173629018396,
+      "within_2": 0.740587931923672,
+      "within_1_random": 0.3935877600137528,
+      "mean_error_m": 4534.132897849809,
+      "mean_predicted_bias_m": -13.891689828909577
+    },
+    "quad_half_step|isis1/off": {
+      "n": 11553,
+      "within_1": 0.6035661732883234,
+      "within_2": 0.8175365705877261,
+      "within_1_random": 0.5025534493205228,
+      "mean_error_m": 6208.184671551627,
+      "mean_predicted_bias_m": 659.5464758938937
+    },
+    "quad_uniform|chapman/on": {
+      "n": 469,
+      "within_1": 0.5778251599147122,
+      "within_2": 0.8997867803837953,
+      "within_1_random": 0.3795309168443497,
+      "mean_error_m": 711.9004785508703,
+      "mean_predicted_bias_m": -231.32650905986597
+    },
+    "quad_uniform|chapman/off": {
+      "n": 553,
+      "within_1": 0.8987341772151899,
+      "within_2": 0.9963833634719711,
+      "within_1_random": 0.566003616636528,
+      "mean_error_m": 473.65513929268747,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "quad_uniform|isis1/on": {
+      "n": 11634,
+      "within_1": 0.39178270586212827,
+      "within_2": 0.6751762076671824,
+      "within_1_random": 0.3178614406051229,
+      "mean_error_m": 4534.132897849809,
+      "mean_predicted_bias_m": -13.891689828909577
+    },
+    "quad_uniform|isis1/off": {
+      "n": 11553,
+      "within_1": 0.5654808274906951,
+      "within_2": 0.7952047087336622,
+      "within_1_random": 0.4416168960443175,
+      "mean_error_m": 6208.184671551627,
+      "mean_predicted_bias_m": 659.5464758938937
+    },
+    "linear_0p5pct|chapman/on": {
+      "n": 469,
+      "within_1": 0.55863539445629,
+      "within_2": 0.8869936034115139,
+      "within_1_random": 0.3091684434968017,
+      "mean_error_m": 711.9004785508703,
+      "mean_predicted_bias_m": -231.32650905986597
+    },
+    "linear_0p5pct|chapman/off": {
+      "n": 553,
+      "within_1": 0.8878842676311031,
+      "within_2": 0.9240506329113924,
+      "within_1_random": 0.3779385171790235,
+      "mean_error_m": 473.65513929268747,
+      "mean_predicted_bias_m": -142.62474453174306
+    },
+    "linear_0p5pct|isis1/on": {
+      "n": 11634,
+      "within_1": 0.3439917483238783,
+      "within_2": 0.6037476362386109,
+      "within_1_random": 0.2535671308234485,
+      "mean_error_m": 4534.132897849809,
+      "mean_predicted_bias_m": -13.891689828909577
+    },
+    "linear_0p5pct|isis1/off": {
+      "n": 11553,
+      "within_1": 0.508093135981996,
+      "within_2": 0.7248333766121354,
+      "within_1_random": 0.33757465593352376,
+      "mean_error_m": 6208.184671551627,
+      "mean_predicted_bias_m": 659.5464758938937
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
