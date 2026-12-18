@@ -1,12 +1,12 @@
 # tss-sim: where things stand
 
-Updated 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-18 (WP5 status, last section: pending gates G3 and G4 only); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3 and WP4 are complete; WP5 is in progress (Phases 0 to 2 done, Phase 3
-under way, see the last section) and WP5 and WP6 are on the critical path; WP9 is optional and depends
+WP0, WP3 and WP4 are complete; WP5's work is done and waits only on Andrew's decisions at
+gates G3 and G4 (see the last section); WP6 is on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -1779,3 +1779,32 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   Doppler or the tracker retune, behind the larger entry-edge error of P6c on the tracker's trace (25.0 km against 20.5 km
   with the jitter off; the earlier pin 21.3 km).
 * Still on old inputs: `docs/figures/wp6_depletion_reader.png` (seed 303) and the static docs tables.
+
+## WP5 status: pending G3 and G4 only (18 December 2026)
+
+* **Built and run:** Phases 0 to 6 (the drift tier, route one at signal level for M3, the tilt map, the cross-track null,
+  the field-aligned case, the several-frequency lever, the wideband check, ionogram-mode INS-09, and route two:
+  P6a the extended layer, P6b the compact facet, P6c the entry edge of a depletion, P6d both edges).  Phase 6 is run
+  through the full chain.  No run is pending.
+* **Re-baselined:** the tracker was frozen on 15 December and the newer processing improvements are on by default (the depletion screen and reader stay off).  All
+  24 studies of the plan were rerun `--strict` and pinned in `data/reference/wp5_rebaseline_*` (tss-sim PRs 68 and 69).
+  The registered figures read them (PR 70).  Numbers cited in the Technical Volume are in Dissertation PR 53, its
+  figures on `claude/tv-wp5-rebaseline-figures` after it.
+* **Headline results (equatorial evening, rigid depletion, change-point rule):** the entry edge alone gives a one-sigma
+  drift error of 127, 64 and 56 m/s at 4.4, 8.7 and 10 min; the mean of both edges, the verdict estimator, 74, 38 and
+  33 m/s; the 25 m/s goal is not reached at any interval.  The extended layer through the chain scatters by 13.3, 6.3,
+  3.6 and 1.3 m/s at 1, 2, 4.4 and 8.7 min.  SCI-23 is not scored: the verdict is Andrew's.
+* **Exploratory, not pinned:** a trial of 20 equatorial cases (17 December) found that one row of range jitter carries the
+  larger entry-edge error of P6c (25.0 km against 20.5 km with it off).  Nothing in the Technical Volume cites it.
+* **Not rerun in the re-baseline:** route one at signal level (M3), the tilt map, the cross-track null, the sheet branch,
+  the facet route two (P6b and its 10 dB case) and route one's budget.  Their pins are the earlier ones.
+* **Waiting on Andrew:** G3 (what C3 claims for route one, the headline criterion of the tilt table, what is said of rough
+  patches and sheets); G4 (whether MIS-10's 1 to 2 minute lag is adopted, and the lower bound of its 4.4 to 10 minute
+  window, which the simulated edge error puts nearer 6.6 minutes for 50 m/s); the SCI-23 estimator and verdict; and
+  whether Rev H and the SRM are edited in place or reissued.  The pack for these is Dissertation
+  `Plans/G3_G4_decision_pack.md` (branch `claude/plans-g3-g4-pack`); the Rev H comparison is
+  `Plans/requirements_rebaseline_comparison.md` (PR 54); the WP7 hand-off is `Plans/WP7_handoff_drift_accuracy.md`
+  (PR 55).
+* **Open loose ends:** the source of the rotation about B, a measured amplitude for the sheet echo (about 0 dB per sweep
+  at the link budget against about 20 dB the branch needs), the home of the null scan (WP11 recommended), and the rough
+  patch with the facet's own power, which the flag does not catch.
