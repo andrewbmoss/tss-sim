@@ -52,6 +52,10 @@ RUNNING
 -------
 ``tss study wp5_route_two_walls --out results/wp5_route_two_walls --strict``.  A
 ``wp5_route_two_walls`` configuration block sets :class:`Settings`' fields.
+
+A long run can be stopped and resumed: set ``checkpoint`` in the configuration block to a JSON-lines path,
+and each finished ionogram is kept there.  A rerun with the same settings skips them and gives the rows of an
+uninterrupted run.  A checkpoint written under other settings is refused.
 """
 
 from __future__ import annotations
@@ -108,6 +112,7 @@ class Settings:
     shift_cases: int = 4              # per profile, run again with the depletion moved
     shift_mps: float = 250.0          # the fastest of SCI-23's drifts
     shift_dt_min: float = 10.0
+    checkpoint: str | None = None     # JSON-lines file: finished ionograms are kept here and not run again
 
 
 def settings(config: Mapping[str, Any]) -> Settings:
@@ -528,6 +533,95 @@ def _worker(args: tuple) -> tuple[dict[str, Any], float]:
     return row, time.process_time() - t0
 
 
+def _plain(value: Any) -> Any:
+    """JSON's fallback for numpy scalars and arrays in a row."""
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    raise TypeError(f"cannot write {type(value).__name__} to a checkpoint")
+
+
+def checkpoint_key(s: Settings, config: Mapping[str, Any], n_jobs: int) -> str:
+    """A fingerprint of everything that decides the rows, so a checkpoint is only read by the run that wrote it."""
+    given = dataclasses.asdict(s)
+    for name in ("checkpoint", "processes"):     # where it is kept and how many workers do not change a row
+        given.pop(name)
+    blob = json.dumps({"settings": given, "config": dict(config), "jobs": n_jobs}, sort_keys=True, default=str)
+    return f"{zlib.crc32(blob.encode()):08x}-{len(blob)}"
+
+
+def _read_checkpoint(path: Path, key: str) -> dict[int, tuple[dict[str, Any], float]]:
+    done: dict[int, tuple[dict[str, Any], float]] = {}
+    if not path.exists():
+        return done
+    with path.open(encoding="utf-8") as fh:
+        for n, line in enumerate(fh):
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:    # the line cut short when the run was stopped
+                continue
+            if n == 0:
+                if rec.get("key") != key:
+                    raise ValueError(f"{path} was written by a different run (settings or configuration changed);"
+                                     " move it aside or delete it")
+                continue
+            done[int(rec["i"])] = (rec["row"], float(rec["cpu"]))
+    return done
+
+
+def run_jobs(work: Sequence[tuple], worker: Any, workers: int, label: str, s: Settings,
+             config: Mapping[str, Any]) -> tuple[list[dict[str, Any]], float]:
+    """Run every job and return ``(rows, cpu_s)`` in job order.
+
+    With ``s.checkpoint`` set, each finished row is appended to that JSON-lines file as it arrives, and a run that
+    finds the file skips the rows already in it.  The rows are the same as an uninterrupted run's: a job's row
+    depends only on its arguments, and JSON keeps a float exactly.  The ionograms take hours, and a stopped run
+    otherwise starts again.
+    """
+    path = Path(s.checkpoint) if s.checkpoint else None
+    key = checkpoint_key(s, config, len(work))
+    done = _read_checkpoint(path, key) if path else {}
+    fh = None
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fresh = not path.exists() or path.stat().st_size == 0
+        fh = path.open("a", encoding="utf-8")
+        if fresh:
+            fh.write(json.dumps({"key": key}) + "\n")
+        elif not path.read_bytes().endswith(b"\n"):    # a line cut short: end it so the next row has its own
+            fh.write("\n")
+        fh.flush()
+    results: dict[int, tuple[dict[str, Any], float]] = dict(done)
+    todo = [i for i in range(len(work)) if i not in done]
+    if done:
+        print(f"{label}: {len(done)}/{len(work)} ionograms taken from the checkpoint", flush=True)
+    t0 = time.perf_counter()
+
+    def keep(i: int, row: dict[str, Any], sec: float) -> None:
+        results[i] = (row, sec)
+        if fh:
+            fh.write(json.dumps({"i": i, "row": row, "cpu": sec}, default=_plain) + "\n")
+            fh.flush()
+        if len(results) % 250 == 0:
+            print(f"{label}: {len(results)}/{len(work)} ionograms, {(time.perf_counter() - t0) / 60:.1f} min",
+                  flush=True)
+
+    try:
+        if workers == 1 or len(todo) <= 1:
+            for i in todo:
+                keep(i, *worker(work[i]))
+        else:
+            with ProcessPoolExecutor(max_workers=workers) as ex:
+                futures = {ex.submit(worker, work[i]): i for i in todo}
+                for fut in as_completed(futures):
+                    keep(futures[fut], *fut.result())
+    finally:
+        if fh:
+            fh.close()
+    return [results[i][0] for i in range(len(work))], sum(results[i][1] for i in range(len(work)))
+
+
 def compute(config: Mapping[str, Any]) -> dict[str, Any]:
     from tss import sweep_law
     from tss.studies import sweep_from_config
@@ -536,22 +630,7 @@ def compute(config: Mapping[str, Any]) -> dict[str, Any]:
     work = [(case, pas, k, s, dict(config)) for case, pas, k in jobs(s)]
     workers = max(1, min(int(s.processes or max((os.cpu_count() or 2) - 2, 1)), len(work)))
     t0 = time.perf_counter()
-    rows, cpu = [], 0.0
-    if workers == 1:
-        for args in work:
-            row, sec = _worker(args)
-            rows.append(row)
-            cpu += sec
-    else:
-        with ProcessPoolExecutor(max_workers=workers) as ex:
-            futures = [ex.submit(_worker, args) for args in work]
-            for i, fut in enumerate(as_completed(futures), 1):
-                row, sec = fut.result()
-                rows.append(row)
-                cpu += sec
-                if i % 250 == 0:
-                    print(f"wp5_route_two_walls: {i}/{len(work)} ionograms,"
-                          f" {(time.perf_counter() - t0) / 60:.1f} min", flush=True)
+    rows, cpu = run_jobs(work, _worker, workers, "wp5_route_two_walls", s, config)
     order = {"first": 0, "second": 1, "evolved": 2, "shifted": 3}
     rows.sort(key=lambda r: (r["profile"], r["seed"], order[r["pass"]], r["k"]))
     sweep, _ = sweep_from_config(config, io.StringIO())

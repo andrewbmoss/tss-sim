@@ -45,6 +45,10 @@ RUNNING
 ``tss study wp5_route_two_walls_exit --out results/wp5_route_two_walls_exit --strict``.
 A ``wp5_route_two_walls_exit`` configuration block sets the fields of
 :class:`~tss.studies.wp5_route_two_walls.Settings`.
+
+A long run can be stopped and resumed: set ``checkpoint`` in the configuration block to a JSON-lines path,
+and each finished ionogram is kept there.  A rerun with the same settings skips them and gives the rows of an
+uninterrupted run.  A checkpoint written under other settings is refused.
 """
 
 from __future__ import annotations
@@ -56,7 +60,6 @@ import math
 import os
 import time
 from collections.abc import Mapping, Sequence
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -307,22 +310,7 @@ def compute(config: Mapping[str, Any]) -> dict[str, Any]:
     work = [(case, pas, at, s, dict(config)) for case, pas, at in jobs(s, spacing)]
     workers = max(1, min(int(s.processes or max((os.cpu_count() or 2) - 2, 1)), len(work)))
     t0 = time.perf_counter()
-    rows, cpu = [], 0.0
-    if workers == 1:
-        for args in work:
-            row, sec = _worker(args)
-            rows.append(row)
-            cpu += sec
-    else:
-        with ProcessPoolExecutor(max_workers=workers) as ex:
-            futures = [ex.submit(_worker, args) for args in work]
-            for i, fut in enumerate(as_completed(futures), 1):
-                row, sec = fut.result()
-                rows.append(row)
-                cpu += sec
-                if i % 250 == 0:
-                    print(f"{NAME}: {i}/{len(work)} ionograms, {(time.perf_counter() - t0) / 60:.1f} min",
-                          flush=True)
+    rows, cpu = walls.run_jobs(work, _worker, workers, NAME, s, config)
     order = {"first": 0, "second": 1, "evolved": 2, "shifted": 3}
     rows.sort(key=lambda r: (r["profile"], r["seed"], order[r["pass"]], r["rel"]))
     return {"settings": dataclasses.asdict(s), "workers": workers, "n_ionograms": len(work),
