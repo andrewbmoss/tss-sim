@@ -163,3 +163,55 @@ def test_a_sweep_each_side_of_the_edge_runs_the_chain():
     outside, inside = (w.run_sweep(case, pas, k, s, base_config([])) for k in (0, 8))
     assert outside["share"] < 0.01 and inside["share"] > 0.99
     assert outside["n_trace"] > 0 and inside["flag_trace"]
+
+
+# -- the checkpoint ------------------------------------------------------------------------
+
+
+def _stub_worker(args):
+    """A row that depends only on its arguments, as a real ionogram's does, with a float JSON must keep exactly."""
+    i = args[0]
+    if i in _stub_worker.fail_on:
+        raise RuntimeError("stopped")
+    return {"i": i, "x": 0.1 * i / 3.0, "flag": bool(i % 2), "name": f"r{i}"}, 0.5 + i
+
+
+_stub_worker.fail_on = set()
+
+
+def test_checkpoint_resume_gives_the_rows_of_an_uninterrupted_run(tmp_path):
+    work = [(i,) for i in range(12)]
+    s0 = w.settings({})
+    plain, cpu0 = w.run_jobs(work, _stub_worker, 1, "t", s0, {})
+    s = w.settings({"wp5_route_two_walls": {"checkpoint": str(tmp_path / "ck.jsonl")}})
+    _stub_worker.fail_on = {7}
+    with pytest.raises(RuntimeError):
+        w.run_jobs(work, _stub_worker, 1, "t", s, {})
+    assert 0 < len((tmp_path / "ck.jsonl").read_text().splitlines()) < 13
+    _stub_worker.fail_on = set()
+    with (tmp_path / "ck.jsonl").open("a") as fh:
+        fh.write('{"i": 11, "row": {"i": 1')     # a line cut short by the stop
+    ran = []
+    inner = _stub_worker
+
+    def counting(args):
+        ran.append(args[0])
+        return inner(args)
+
+    resumed, cpu1 = w.run_jobs(work, counting, 1, "t", s, {})
+    assert resumed == plain and cpu1 == cpu0
+    assert sorted(ran) == list(range(7, 12))       # the first seven came from the file
+    again, _ = w.run_jobs(work, counting, 1, "t", s, {})
+    assert again == plain and len(ran) == 5        # nothing is run twice
+
+
+def test_checkpoint_from_other_settings_is_refused(tmp_path):
+    work = [(i,) for i in range(3)]
+    path = str(tmp_path / "ck.jsonl")
+    s = w.settings({"wp5_route_two_walls": {"checkpoint": path}})
+    w.run_jobs(work, _stub_worker, 1, "t", s, {})
+    other = w.settings({"wp5_route_two_walls": {"checkpoint": path, "sweeps": 7}})
+    with pytest.raises(ValueError, match="different run"):
+        w.run_jobs(work, _stub_worker, 1, "t", other, {})
+    with pytest.raises(ValueError, match="different run"):
+        w.run_jobs(work, _stub_worker, 1, "t", s, {"other": 1})

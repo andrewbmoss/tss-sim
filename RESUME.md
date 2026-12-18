@@ -1754,3 +1754,14 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * **Runner:** `scripts/pin_rebaseline.py` runs the chain of plan step 7 and the studies of step 8 with `--strict`, pins
   each in `data/reference/wp5_rebaseline_<step>`, installs `range_sigma.yaml` and `bias.yaml`, commits and pushes after
   each step.  `--rehearse` runs every step reduced and pins nothing; all 24 steps ran.
+
+## WP5 re-baseline: the 24 pins are done, and the long studies can resume (18 December 2026)
+
+* **Pinned:** all 24 steps, `data/reference/wp5_rebaseline_*`, run unattended from 16 December 22:00 MT.  The exit-edge
+  study (P6d) was stopped at 14:26 on 17 December by an update of the Claude app, after 11,250 of 14,917 ionograms, and was
+  rerun whole (305 min).  No other step failed or retried.
+* **Checkpoint:** `wp5_route_two_walls` and `wp5_route_two_walls_exit` take `checkpoint: <path>.jsonl` in their blocks.
+  Each finished ionogram is appended as it arrives; a rerun skips those in the file and returns the rows of an
+  uninterrupted run (tested).  A checkpoint written under other settings is refused.  `scripts/pin_rebaseline.py` does
+  not set it yet.
+* **Next:** repoint the tests, figures and study defaults at the `wp5_rebaseline_*` folders, then the Technical Volume.
