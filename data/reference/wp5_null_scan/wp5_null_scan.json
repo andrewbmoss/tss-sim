@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "seed": 20261218,
+    "seeds": 100,
+    "processes": 14,
+    "tilt_deg": 0.5,
+    "dwell_s": 40.0,
+    "plate_km": 400.0,
+    "amplitudes_deg": [
+      2.0,
+      5.0
+    ],
+    "rate_hz": 0.05,
+    "levels_db": [
+      20.0,
+      30.0
+    ],
+    "tau_c_s": [
+      null,
+      0.1,
+      0.5,
+      1.0
+    ],
+    "attitude_errors_deg": [
+      0.0,
+      0.1
+    ],
+    "estimators": [
+      "coherent",
+      "power",
+      "kalman"
+    ],
+    "oscillator": null
+  },
+  "metrics": {
+    "rows": 9600,
+    "jobs": 1600,
+    "jobs_failed": 0,
+    "wall_s_this_run": 115.8517792224884,
+    "light_speed_check_m_s": 299792458.0
+  },
+  "failed": []
+}
