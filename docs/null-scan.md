@@ -2,9 +2,10 @@
 
 WP5, claim C3, requirement SCI-15.  Study `wp5_null_scan`, module
 `src/tss/studies/wp5_null_scan.py`; estimators `src/tss/l3_signal/novel/null_scan.py`; tests
-`tests/unit/test_null_scan.py`.  Status: **smoke trial only**.  The full study has not been run and waits
-for Andrew's decision (G3 item 4B, 18 December 2026: the null-scan work stays in WP5 and needs a pinned
-study on the re-baselined chain before WP5 closes).
+`tests/unit/test_null_scan.py`.  Status: **the fading-only block is run and pinned** (`data/reference/wp5_null_scan`, `--strict` at bde1ef1 from
+a clean tree, 18 December 2026; Andrew approved the run on a decision card the same day).  The oscillator block
+has not been run.  G3 item 4B (18 December 2026): the null-scan work stays in WP5 and needs a pinned study on
+the re-baselined chain before WP5 closes.
 
 ## Why
 
@@ -74,3 +75,48 @@ degree, 40 s dwell (1801 sweeps), attitude error 0.  Ten processes, `results/wp5
   across the null is small (mean pattern loss -31.7 dB on an aligned dipole).
 * The measured gain power was 0.92 to 1.14 of its mean per 40 s draw; the gain is rescaled to unit power.
 * The delay walk over the dwell was 159 us (the plate's centre, not a plane mirror); see above.
+
+## Result: the fading-only block (pin `wp5_null_scan`, 18 December 2026)
+
+`tss study wp5_null_scan --out results/wp5_null_scan --strict`, defaults: dither +/-2 and +/-5 degrees at 0.05 Hz,
+20 and 30 dB per sweep, decorrelation time none, 0.1, 0.5 and 1.0 s, 100 seeds, 1801 sweeps (40 s), tilt 0.5 degree,
+attitude error 0 and a draw of 0.1 degree RMS (a constant pitch offset per job); no oscillator.  1,600 jobs, 0 failed,
+116 s wall on 14 processes (0.77 s per job).  Drift error is `v_s sigma_a` with `v_s` = 7,600 m/s.  Files:
+`null_scan_summary.csv` (one row per case and estimator), `wp5_null_scan_rows.csv.gz` (every estimate).
+
+Kalman ML estimator, RMS drift error in m/s (the estimator is told the true SNR and decorrelation time):
+
+| Dither | SNR per sweep | no fading | 0.1 s | 0.5 s | 1.0 s |
+|---|---|---|---|---|---|
+| +/-2 deg | 20 dB | 13.2 | 25.2 | 24.1 | 24.4 |
+| +/-2 deg | 30 dB | 3.9 | 8.2 | 9.8 | 9.0 |
+| +/-5 deg | 20 dB | 12.3 | 23.8 | 27.4 | 29.6 |
+| +/-5 deg | 30 dB | 4.7 | 8.6 | 10.5 | 13.2 |
+
+With the 0.1 degree attitude error the range over all 16 cases is 12.7 to 31.5 m/s (0 error: 3.9 to 29.6).
+
+* **Against SCI-15.**  Accuracy goal 50 m/s and threshold 100 m/s.  The Kalman estimator meets the goal in all 32
+  cells (largest 31.5 m/s).  The power estimator meets the goal in 18 of 32 cells and the threshold in 28 (largest
+  105.9 m/s).  The coherent estimator meets the goal in 8 and the threshold in 11 (largest 385.5 m/s); its windows
+  of half a decorrelation time are too short for the signal across the null.
+* **Reproduction of the screening** (`Plans/wp5_screening/null_scan.py`, 24 November 2026): +/-2 degrees, 20 dB with
+  fading: 24.1 to 25.2 m/s here against 23 to 26; at 30 dB with fading: 8.2 to 9.8 here against 8 to 9.  The
+  screening's attitude figure, 13 m/s for 0.1 degree, shows as the step from 3.9 to 14.8 m/s at 30 dB without
+  fading (quadrature of 3.9 and 13).  The production chain's fading and the screening's gain process agree.
+* The mean pattern loss on an aligned dipole is -31.7 dB for +/-2 degrees and -24.1 dB for +/-5 degrees; the gain
+  power per job is 0.62 to 1.52 of its mean before the rescaling to one.
+
+### Limits of this result
+
+1. **Constant tilt over the dwell.**  The study takes the wave normal at the platform as constant at the plate's tilt
+   for 40 s, as a plane mirror gives.  The facet tier's extended plate is not a plane mirror: its group delay
+   follows the plate's centre (159 us over the dwell), and the platform moves 304 km.  Whether the screening's
+   constant tilt holds for a real extended layer is not tested.
+2. **The estimators are told the truth.**  The decorrelation time and the SNR given to the Kalman estimator are the
+   true ones.  A wrong decorrelation time or a residual Doppler (the screening's B2 and B3) is not run here.
+3. **Not modelled:** the plasma's longitudinal field component, the O/X polarisation, the boom's dynamics, and any
+   attitude error other than a constant offset; the receiver without the oscillator (INS-26), thermal noise and
+   leakage; one scene (free space, 5 MHz, 500 km, a 400 km plate, tilt 0.5 degree) and one dither rate.
+4. **The gain** is the chain's fading with the geometry phase divided out as an ideal demodulation and the range gate
+   taken from the facet's own delay; the receive pattern and the noise are the screening's model.
+5. **Attitude knowledge** is the dominant open term: 0.1 degree RMS costs 13 m/s on its own.

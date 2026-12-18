@@ -1,0 +1,25 @@
+{
+  "study": "wp5_null_scan",
+  "status": "partial",
+  "run_directory": "results\\wp5_null_scan",
+  "manifest": "results\\wp5_null_scan\\manifest.json",
+  "outputs": [
+    "results\\wp5_null_scan\\wp5_null_scan_rows.csv.gz",
+    "results\\wp5_null_scan\\null_scan_summary.csv",
+    "results\\wp5_null_scan\\wp5_null_scan.json",
+    "results\\wp5_null_scan\\summary.md"
+  ],
+  "metrics": {
+    "rows": 9600,
+    "jobs": 1600,
+    "jobs_failed": 0,
+    "wall_s_this_run": 115.8517792224884,
+    "light_speed_check_m_s": 299792458.0
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
