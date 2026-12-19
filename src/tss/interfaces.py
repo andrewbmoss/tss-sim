@@ -1,4 +1,10 @@
-"""Layer contracts for the L0 to L5 simulator.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Layer contracts for the L0 to L5 simulator.
 
 This module is the architectural keystone of the package.  It defines the data
 objects that pass between tiers and the protocol each tier implementation must

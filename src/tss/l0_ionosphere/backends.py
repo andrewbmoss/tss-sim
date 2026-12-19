@@ -2,7 +2,7 @@
 WP: WP1
 Claims: C1, C2
 Status: partial
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 The ionosphere model backends, migrated from ``MinFreqStudy/iri_adapter.py``.
 
@@ -150,7 +150,7 @@ EXTRA_COLUMNS = (
 #: on its own guess list.  ``TSS_PHARLAP_PATH`` and ``PHARLAP_ROOT`` override it.
 PHARLAP_DEFAULT = os.environ.get(
     "TSS_PHARLAP_PATH",
-    os.environ.get("PHARLAP_ROOT", r"C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4"),
+    os.environ.get("PHARLAP_ROOT", str(Path(__file__).resolve().parents[4] / "Chartier Verification" / "pharlap_4.7.4")),
 )
 
 

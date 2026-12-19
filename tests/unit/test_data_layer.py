@@ -683,3 +683,23 @@ def test_local_models_docstring_records_the_exist_lesson() -> None:
     doc = lm.__doc__ or ""
     assert "exist(" in doc
     assert "trial" in doc.lower()
+
+
+def test_nisc_provenance_names_the_folder_and_reports_no_commit_outside_git(tmp_path, monkeypatch):
+    """Code review M-08: code imported from outside the repository is named in the provenance."""
+    from tss.l1_propagation import haselgrove_links as hl
+
+    monkeypatch.setenv("NISC_VERIFY_SRC", str(tmp_path))
+    info = hl.nisc_provenance()
+    assert info["path"] == str(tmp_path)
+    assert info["commit"] is None
+    monkeypatch.setenv("NISC_VERIFY_SRC", str(tmp_path / "absent"))
+    monkeypatch.setattr(hl, "_DEFAULT_PATHS", ())
+    assert hl.nisc_provenance() == {"path": None, "commit": None, "dirty": None}
+
+
+def test_the_isis_fallback_searches_no_machine_specific_folder():
+    """Code review M-08: only ``TSS_ISIS_NE`` and the cache are searched."""
+    from tss.data import spdf_isis
+
+    assert not hasattr(spdf_isis, "_AUTHOR_PATHS")

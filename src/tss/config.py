@@ -1,4 +1,10 @@
-"""Configuration loading, merging and validation.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Configuration loading, merging and validation.
 
 A run is defined by a YAML campaign file.  The campaign names an instrument
 configuration, a set of platform configurations to sweep, the tier
@@ -34,6 +40,7 @@ __all__ = [
     "load_yaml",
     "deep_merge",
     "apply_overrides",
+    "unmatched_overrides",
     "apply_simulator_preset",
     "SIMULATOR_PRESETS",
     "resolve_path",
@@ -160,6 +167,31 @@ def apply_overrides(config: Mapping[str, Any], overrides: Iterable[str]) -> dict
     return out
 
 
+def unmatched_overrides(config: Mapping[str, Any], overrides: Iterable[str]) -> list[str]:
+    """The ``--set`` keys that name no key of ``config``, so create one.
+
+    :func:`apply_overrides` creates any missing key, which is needed for the study
+    blocks that exist only when set, but it also means that a misspelt key such as
+    ``instrument.fading.k_db`` changes nothing and says nothing (code review M-05).
+    The caller reports these; it does not refuse them.  An override is reported
+    when any part of its dotted path is absent from ``config``, with the first
+    absent part named.
+    """
+    missing: list[str] = []
+    for item in overrides:
+        if "=" not in item:
+            continue
+        dotted = item.partition("=")[0].strip()
+        node: Any = config
+        for part in dotted.split("."):
+            if isinstance(node, Mapping) and part in node:
+                node = node[part]
+            else:
+                missing.append(f"{dotted} (no key {part!r})")
+                break
+    return missing
+
+
 #: The two simulator fidelity switches of the WP5 re-baseline, named together.  ``legacy`` is the simulator of every
 #: result pinned before it: the plasma resonance rows in their comb (``row_jitter`` 0) and no echo Doppler in the
 #: samples.  ``rebaseline`` has both on.  A configuration names one with ``simulator_preset``; it then sets both, over
@@ -194,6 +226,8 @@ class Campaign:
     name: str
     config: Mapping[str, Any]
     source: Path
+    #: ``--set`` keys that were not in the merged configuration (code review M-05).
+    unmatched_overrides: tuple[str, ...] = ()
 
     @property
     def tiers(self) -> Mapping[str, Any]:
@@ -224,13 +258,16 @@ def load_campaign(name: str | Path, overrides: Iterable[str] = ()) -> Campaign:
         merged = deep_merge(merged, load_yaml(resolve_path(parent)))
 
     merged = deep_merge(merged, raw)
+    overrides = list(overrides)
+    unmatched = tuple(unmatched_overrides(merged, overrides))
     merged = apply_overrides(merged, overrides)
     if merged.get("simulator_preset"):
         merged = apply_simulator_preset(merged)
     merged.pop("inherits", None)
 
     _validate(merged, path)
-    return Campaign(name=merged.get("name", path.stem), config=merged, source=path)
+    return Campaign(name=merged.get("name", path.stem), config=merged, source=path,
+                    unmatched_overrides=unmatched)
 
 
 def _validate(config: Mapping[str, Any], source: Path) -> None:

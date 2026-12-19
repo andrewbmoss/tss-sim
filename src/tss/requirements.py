@@ -1,4 +1,10 @@
-"""The requirement set, made machine readable.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+The requirement set, made machine readable.
 
 The first governing principle of Section 3.1 is that no simulated performance
 figure is scored pass or fail until the number it is scored against exists and

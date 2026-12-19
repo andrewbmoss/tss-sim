@@ -2,7 +2,7 @@
 WP: WP3, WP12
 Claims: C1
 Status: partial
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 The external noise reference, and the open question at the bottom of the band.
 

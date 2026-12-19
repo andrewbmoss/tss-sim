@@ -61,8 +61,9 @@ __all__ = [
 ]
 
 
-DEFAULT_PHARLAP_PATH = r"C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4"
-"""Where PHaRLAP lives on the author's machine.
+DEFAULT_PHARLAP_PATH = str(Path(__file__).resolve().parents[4] / "Chartier Verification" / "pharlap_4.7.4")
+"""Where PHaRLAP is looked for when nothing is set: ``Chartier Verification/pharlap_4.7.4`` next to the folder
+that holds this repository (code review M-08: no user name in the source).
 
 ``TSS_PHARLAP_PATH`` overrides it, and should be set on any other machine.
 """

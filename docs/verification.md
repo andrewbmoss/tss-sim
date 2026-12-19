@@ -32,7 +32,7 @@ and dtypes of returned arrays, and the behaviour at the boundaries of the valid
 domain.
 
 *Contract tests.*  Every registered tier is run through the shared tests in
-`tests/test_interfaces.py`, which check the four contract rules from
+`tests/contract/test_tier_contracts.py`, which check the four contract rules from
 `src/tss/interfaces.py`: inputs are not mutated, the declared object type comes
 back, `describe()` round-trips through JSON, and two calls with the same seeded
 generator give bitwise identical output.  A new tier gets these for free by
@@ -77,8 +77,8 @@ start changes between seeds).  The limit: a noise Monte Carlo sees only the erro
 that changes between seeds, and most of the tracker's error repeats in every seed,
 so the calibrated sigma itself is tested by its coverage on ISIS-1 (V4).
 
-**Where the tests live.**  `tests/`, mirroring the layer packages, plus
-`tests/test_interfaces.py` and `tests/test_metadata.py`.  Run with `pytest -q`,
+**Where the tests live.**  `tests/unit/` (one file per module or study) and
+`tests/contract/` (tier contracts, metadata, import cost, layering).  Run with `pytest -q`,
 or `pytest -q -m "not slow"` for the fast suite.
 
 ## V2  Cross-fidelity

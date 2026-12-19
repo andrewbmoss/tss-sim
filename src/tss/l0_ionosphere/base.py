@@ -2,7 +2,7 @@
 WP: WP1
 Claims: C1, C2
 Status: implemented
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 Shared machinery for the L0 ionosphere tiers.
 

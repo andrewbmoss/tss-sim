@@ -2,7 +2,7 @@
 WP: WP1
 Claims: C1, C2
 Status: implemented
-Requirements: INS-01, SCI-02
+Requirements: INS-01a, INS-01b, SCI-02
 
 The alpha-Chapman topside, parameterised by the PLASMA scale height.
 

@@ -2,7 +2,7 @@
 WP: WP3
 Claims: C1, C4, C5
 Status: partial
-Requirements: INS-01, INS-11, INS-14, INS-23, INS-24, INS-26
+Requirements: INS-01a, INS-01b, INS-11, INS-14, INS-23, INS-24, INS-26
 
 L2, instrument: everything between the echoes arriving at the spacecraft and
 complex baseband samples leaving the receiver.

@@ -65,3 +65,41 @@ def test_a_successful_run_records_no_error(tmp_path):
         assert data["error"] is None
     finally:
         STUDIES.pop("_test_succeeds", None)
+
+
+def test_a_study_that_reports_a_failed_result_records_it_and_keeps_the_pointer(tmp_path):
+    """Code review M-09: exit code 1 from a study sets ``manifest.error`` and leaves ``latest.json`` alone."""
+    @register_study("_test_reports_failure", description="jobs failed", work_packages=["WP0"],
+                    status="implemented")
+    def _run(out_dir, *, config, manifest):
+        return StudyResult(summary="2 of 9 jobs failed", metrics={"n_failed": 2}, exit_code=1)
+
+    run_dir = tmp_path / "run"
+    try:
+        out = io.StringIO()
+        assert run_study("_test_reports_failure", out=run_dir, stream=out) == 1
+        assert "latest.json was not moved" in out.getvalue()
+        data = json.loads((run_dir / "manifest.json").read_text())
+        assert data["error"]["type"] == "StudyReportedFailure"
+        assert data["error"]["metrics"] == {"n_failed": 2}
+        assert not (run_dir / "latest.json").exists()
+    finally:
+        STUDIES.pop("_test_reports_failure", None)
+
+
+def test_a_misspelt_set_key_is_reported_and_recorded(tmp_path):
+    """Code review M-05: ``--set`` on a key the defaults lack warns and reaches the manifest notes."""
+    @register_study("_test_override", description="ok", work_packages=["WP0"], status="implemented")
+    def _run(out_dir, *, config, manifest):
+        return StudyResult(summary="fine")
+
+    try:
+        out = io.StringIO()
+        code = run_study("_test_override", out=tmp_path / "run", overrides=["no_such_block.k=1", "seed=3"],
+                         stream=out)
+        assert code == 0
+        assert "no_such_block.k" in out.getvalue() and "seed" not in out.getvalue().split("warning:")[1].split("\n")[0]
+        notes = json.loads((tmp_path / "run" / "manifest.json").read_text())["notes"]
+        assert "no_such_block.k (no key 'no_such_block')" in notes
+    finally:
+        STUDIES.pop("_test_override", None)

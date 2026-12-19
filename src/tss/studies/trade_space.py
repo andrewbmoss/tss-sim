@@ -4,7 +4,7 @@ Layer:        study
 WP:           WP7
 Claims:       C2
 Status:       stub
-Requirements: INS-01, INS-02, INS-05, INS-07, INS-14, SCI-09
+Requirements: INS-01a, INS-01b, INS-02, INS-05, INS-07, INS-14, SCI-09
 
 Section 1.3 of the proposal says the work is a design and not a point design, and
 that results are reported per configuration.  This study is what makes that true
@@ -37,7 +37,7 @@ from tss.studies import StudyResult, register_study
     work_packages=["WP7"],
     claims=["C2"],
     status="stub",
-    requirements=["INS-01", "INS-02", "INS-05", "INS-07", "INS-14", "SCI-09"],
+    requirements=["INS-01a", "INS-01b", "INS-02", "INS-05", "INS-07", "INS-14", "SCI-09"],
     blocked_on="WP4",
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:

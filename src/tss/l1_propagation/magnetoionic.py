@@ -2,7 +2,7 @@
 WP: WP2
 Claims: C1, C5
 Status: partial
-Requirements: INS-01, INS-08
+Requirements: INS-01a, INS-01b, INS-08
 
 Magnetoionic splitting: where the O and the X mode reflect, and how far apart
 their traces sit.

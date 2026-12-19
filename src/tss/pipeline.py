@@ -1,4 +1,10 @@
-"""The L0 to L5 orchestrator.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+The L0 to L5 orchestrator.
 
 The pipeline owns the sequencing and nothing else.  It builds the tier
 implementations a campaign names, runs one configuration end to end, and hands

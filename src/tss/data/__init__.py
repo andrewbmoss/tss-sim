@@ -2,7 +2,7 @@
 WP: WP1, WP2, WP8, WP12
 Claims: -
 Status: implemented
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 External data acquisition for the simulator.
 

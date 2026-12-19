@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import time
@@ -55,7 +56,7 @@ LATS = np.arange(-80.0, 81.0, 10.0)
 LONS = np.arange(-180.0, 180.0, 30.0)
 ALT_KM = np.arange(100.0, 2000.0 + 0.1, 10.0)
 REPORT_KM = (500.0, 600.0, 700.0, 800.0, 900.0)
-PHARLAP = r"C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4"
+PHARLAP = os.environ.get("TSS_PHARLAP_PATH", str(Path(__file__).resolve().parents[2] / "Chartier Verification" / "pharlap_4.7.4"))
 PYIRI_OPTS = dict(foF2_coeff="URSI", hmF2_model="SHU2015", coord="GEO", old_output=False)
 
 # iono_extra columns (1-based in PHaRLAP's help, 0-based here)

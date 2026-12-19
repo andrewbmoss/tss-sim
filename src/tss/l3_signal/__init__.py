@@ -2,7 +2,7 @@
 WP: WP4, WP5, WP11
 Claims: C1, C2, C3, C4, C5
 Status: partial
-Requirements: INS-01, INS-04, INS-05, INS-07, INS-09, INS-10
+Requirements: INS-01a, INS-01b, INS-04, INS-05, INS-07, INS-09, INS-10
 
 L3, signal processing: de-chirp against the transmitted sweep, transform, map
 bin index to apparent range, extract the trace and form the ionogram.

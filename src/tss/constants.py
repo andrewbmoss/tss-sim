@@ -1,4 +1,10 @@
-"""Physical constants and the two relations the requirement set is built on.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Physical constants and the two relations the requirement set is built on.
 
 CODATA 2018 values.  These are duplicated nowhere else in the package; a module
 that needs a constant imports it from here so that there is one place to check.

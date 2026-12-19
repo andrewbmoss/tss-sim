@@ -84,11 +84,14 @@ def echoes(self, state, platform, freq_hz, rng):
     ...
 ```
 
-`numpy` and `pyyaml` are the exceptions.  They are hard dependencies and may be
-imported at module scope.
+`numpy`, `scipy` and `pyyaml` are the exceptions.  They are hard dependencies and
+may be imported at module scope.  (`scipy` is imported at module scope by nine
+modules today, so the rule is written to match the code, not the reverse.)
 
-A test that guards this lives in `tests/test_import_cost.py`.  If you add a
-module-scope import of an optional package, that test fails.
+A test that guards this lives in `tests/contract/test_import_cost.py`.  It imports
+every module of `tss` in a subprocess in which `matplotlib`, `pandas`, `requests`,
+`h5py`, `netCDF4`, `ppigrf`, `spacepy` and `astropy` cannot be imported, and fails
+on a module that needs one at module scope.
 
 ## Docstring metadata block
 
@@ -106,8 +109,8 @@ the trade study, where an IRI call per grid point would be too slow.
 Layer:        L0
 WP:           WP1
 Claims:       C1, C2
-Status:       delivered
-Requirements: INS-01, INS-02
+Status:       implemented
+Requirements: INS-01a, INS-01b, INS-02
 """
 ```
 
@@ -115,50 +118,51 @@ Requirements: INS-01, INS-02
   `units.py`, `config.py`, `provenance.py` and `registry.py`.
 * `WP` is one or more of `WP0` to `WP12`.
 * `Claims` lists the claims the module contributes evidence to, or `none`.
-* `Status` is one of `stub`, `in progress`, `delivered`, `migrated`.  Use
-  `migrated` for code brought in from the author's earlier work whose tests
-  came with it.
+* `Status` starts with one of `implemented`, `partial`, `stub` or `superseded`,
+  and may be followed by a qualification (`partial, the ray-traced case only`).
 * `Requirements` lists the requirement IDs the module produces an achieved
   value for, or `none`.  These must exist in
   `config/requirements/requirements.yaml`.
 
-`tests/test_metadata.py` parses these blocks and fails on a missing field, an
-unknown work package, or a requirement ID that is not in the requirement set.
+`tests/contract/test_metadata.py` parses these blocks and fails on a missing
+field, a `Status` outside the list above, or a requirement ID that is not in the
+requirement catalogue (`srm_catalog.yaml`).  Rev H splits `INS-01` into `INS-01a`
+and `INS-01b`; write both.
 The check is cheap and it catches the common drift, which is a requirement being
 renumbered in the document and not in the code.
 
 ## Tests colocated by layer
 
-`tests/` mirrors the layer packages:
+`tests/` has two kinds of test:
 
 ```
 tests/
-  conftest.py              shared fixtures, including the seeded RNG
+  conftest.py              skips network, matlab and pharlap tests where they cannot run
   fixtures/                small checked-in data, used instead of the network
-  test_interfaces.py       contract tests every tier is run through
-  test_metadata.py         docstring metadata block check
-  l0_ionosphere/
-  l1_propagation/
-  l2_instrument/
-  l3_signal/
-  l4_retrieval/
-  l5_assessment/
-  verify/                  V2 to V4 drivers that are cheap enough to run in CI
+  contract/                rules every module or tier must meet
+    test_tier_contracts.py   every registered tier, through the shared contract rules
+    test_metadata.py         docstring metadata block check
+    test_import_cost.py      no optional library at module scope
+    test_layering.py         layer imports and private names
+  unit/                    one file per module or study, named after it (test_leakage.py, ...)
 ```
 
-A new tier gets tests in the directory for its layer.  At minimum it is run
-through the shared contract tests in `test_interfaces.py`, which check that the
-tier does not mutate its inputs, that it returns the declared object type, that
-`describe()` round-trips through JSON, and that two calls with the same seeded
-generator give identical output.
+A new tier gets a unit test file named after its module.  At minimum it is run
+through the shared contract tests in `tests/contract/test_tier_contracts.py`,
+which check that the tier does not mutate its inputs, that it returns the declared
+object type, that `describe()` round-trips through JSON, and that two calls with
+the same seeded generator give identical output.
 
 Markers:
 
 * `@pytest.mark.slow` for anything over a couple of seconds.  Convergence
   studies and large IRI sweeps carry it.
 * `@pytest.mark.matlab` for a test that needs MATLAB on the path.  These are
-  skipped when MATLAB is absent, which is the normal case in CI.
+  skipped when MATLAB is absent, which is the normal case in CI.  `tests/conftest.py`
+  applies the skip itself, so it holds whatever `-m` expression is given.
 * `@pytest.mark.pharlap` likewise for PHaRLAP.
+* `@pytest.mark.network` for a test that needs the network.  Skipped unless
+  `TSS_NETWORK=1`.
 * `@pytest.mark.data` for a test that needs a cached external data set under
   `data/external/`.  Skipped when the cache is cold.
 
@@ -171,7 +175,7 @@ Running them:
 ```bash
 pytest -q                       # everything available on this machine
 pytest -q -m "not slow"         # the fast suite, which is what CI runs
-pytest -q tests/l2_instrument   # one layer
+pytest -q tests/unit/test_leakage.py   # one module
 pytest -q --cov=tss --cov-report=term-missing
 tss verify --level V1           # the verification drivers rather than pytest
 ```

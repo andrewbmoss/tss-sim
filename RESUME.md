@@ -1850,3 +1850,29 @@ fresh environment (they pass with it), and the `matlab_iri` contract case failed
   three intervals are one measurement.  The 6.6 minute lower bound of MIS-10 stands (6.53 min, rounded up).  The scatter is
   over the 86 % of pairs that found both edges.  Proposed Rev H and SRM wording is waiting for Andrew's approval.
 
+
+## Code review fixes, fourth batch: infrastructure and tests (19 December 2026)
+
+None of these moves a pinned number.
+
+* **M-03:** `tests/conftest.py` skips `network`, `matlab` and `pharlap` tests itself, so `pytest -q -m "not slow"` is safe
+  on a machine without MATLAB.  The `matlab_iri` describe case skips when MATLAB is absent.
+* **M-04:** `numpy>=2.0` (`np.trapezoid` needs it).
+* **M-05:** a `--set` key that is not in the defaults (or the merged campaign) is reported on the output stream and written to
+  the manifest notes, with the first absent part of the path.  It is a warning, not an error, because study blocks exist only
+  when set.
+* **M-07, M-12:** `tests/contract/test_metadata.py` (fields, `Status` vocabulary, requirement IDs in `srm_catalog.yaml`) and
+  `tests/contract/test_import_cost.py` (no `matplotlib`, `pandas`, `requests`, `h5py` and the like at module scope).  The nine
+  support modules gained a metadata block, and `INS-01` is now `INS-01a, INS-01b` in the 26 places that cited it.
+  `CONTRIBUTING.md` and `docs/verification.md` describe the real test layout.
+* **M-08:** no user name in the source.  The author's ISIS-1 file locations are gone from `spdf_isis.py` (`TSS_ISIS_NE` and the
+  cache remain), the PHaRLAP and `nisc-verify` defaults are `Chartier Verification/...` next to the repository's parent
+  folder, and `haselgrove_links.nisc_provenance()` returns the folder, commit and dirty flag of the `nisc` code.
+* **M-09, C-M05:** a study that returns a non-zero exit code now gets `manifest.error` (`StudyReportedFailure`) and does not
+  move `latest.json`.  `wp5_route_two` and `wp6_campaign` return 1 when a pass or run raised.  `isis1_retrieval` and
+  `wp6_scaled_f2` count failed passes as part of the result and are left as they were.
+* **C-M04:** the walls checkpoint key holds the commit and the dirty files, and no longer holds the checkpoint path.
+* **C-M06:** study defaults read the `wp5_rebaseline_*` pins (`wp6_sigma_calibration`, `wp6_bias`, `wp6_f0`,
+  `wp6_first_lamina`, both budgets, `wp6_campaign.m2_reference`).  `wp6_f0_threshold` (`wp6_baseline`, `trk_*`) and
+  `wp5_route_two_parameter` (`wp5_route_two_facets`) still read their original pins, because the re-baseline has no step that
+  reproduces them.  Those two are for Andrew to decide.
