@@ -89,7 +89,17 @@ __all__ = [
     "TrackEcho",
     "echo_track",
     "point_paths",
+    "RAY_LANDING_TOLERANCE",
+    "RAY_LANDING_FLOOR_M",
+    "check_rays_landed",
 ]
+
+#: A Newton-solved ray has landed if its horizontal reach is within this fraction
+#: of the requested offset, plus ``RAY_LANDING_FLOOR_M``.  A ray that cannot (the
+#: offset is beyond what the turning limit 0.95 mu_min allows) is refused rather
+#: than returned with a wrong delay (code review A-H02).
+RAY_LANDING_TOLERANCE = 1.0e-2
+RAY_LANDING_FLOOR_M = 10.0
 
 
 @dataclass(frozen=True)
@@ -426,6 +436,17 @@ def point_paths(
     return phase, group
 
 
+def check_rays_landed(x_m: np.ndarray, offset_m: np.ndarray) -> None:
+    """Raise ``ValueError`` if any ray missed its offset by more than the landing tolerance.
+
+    A NaN reach counts as a miss.
+    """
+    miss = np.abs(np.asarray(x_m) - np.asarray(offset_m))
+    ok = miss <= RAY_LANDING_TOLERANCE * np.abs(offset_m) + RAY_LANDING_FLOOR_M  # False for NaN
+    if not np.all(ok):
+        raise ValueError("a ray does not reach its point within the turning limit of this frequency")
+
+
 def _solve(
     offset_m: np.ndarray,
     d_top: float,
@@ -444,10 +465,13 @@ def _solve(
     mu2 = profile.mu_squared(f_hz, d)
     # Start from the paraxial ray, X = q P'.
     pg0 = np.sum(half / np.sqrt(mu2), axis=1)
-    q = offset_m / pg0
     cap = 0.95 * np.sqrt(mu2.min(axis=1))
+    # The paraxial start can lie beyond the cap, where sqrt(mu^2 - q^2) is NaN
+    # and clip would carry the NaN along (code review A-H02).
+    q = np.clip(offset_m / pg0, -cap, cap)
     for _ in range(int(iterations)):
         x, dx, _, _ = _ray_integrals(q, mu2, half)
         q = np.clip(q - (x - offset_m) / dx, -cap, cap)
-    _, _, p, pg = _ray_integrals(q, mu2, half)
+    x, _, p, pg = _ray_integrals(q, mu2, half)
+    check_rays_landed(x, offset_m)
     return p, pg
