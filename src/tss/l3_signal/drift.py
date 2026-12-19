@@ -82,9 +82,10 @@ contract's names.  One receive channel (channel 0).  Steps:
     likelihood, the echo is declined: ``drift_mps``, its sigma, ``t_pk_s``,
     ``t_zc_s`` and ``along_track_m`` are NaN, flagged ``DECLINED: ambiguous``.
     ``ambiguity_nll_margin`` and ``drift_alt_mps`` are reported either way.
-    The default stays ``"pinned"`` for now; a later switch is to
-    ``"joint_fading"``, not ``"joint"``, whose sigma is far too small under
-    fading (decision (t) as amended by Andrew, 2026-11-27).
+    The default was ``"pinned"`` until the switch to ``"joint_fading"`` (16 December 2026),
+    which is the constructor default now; ``"pinned"`` reproduces the earlier pins.  ``"joint"``
+    is not a candidate: its sigma is far too small under fading (decision (t) as amended by Andrew,
+    2026-11-27).
 
 **Field-aligned branch** (``sheet_branch``, a :class:`~tss.l3_signal.novel.sheet_branch.SheetBranch`, off by
 default; WP5 P4 B3, decision D2, 2026-12-01).  An echo that step 5 declined as extended, whose slope ratio is the
@@ -92,7 +93,7 @@ closed form of a field-aligned sheet at the branch's heading, dip and height, is
 estimator instead: ``echo_class`` ``field_aligned_sheet``, ``drift_mps`` its line-of-sight drift, flagged
 ``SHEET_BRANCH``.  See :mod:`tss.l3_signal.novel.sheet_branch` and ``docs/drift-tier.md`` section 25.
 
-**Rough-patch flag** (``rough_patch``, a :class:`RoughPatchRule`, off by default; WP5 P4 B1, decision D4,
+**Rough-patch flag** (``rough_patch``, a :class:`RoughPatchRule`; ``ROUGH_PATCH_RULE`` by default, ``None`` is off; WP5 P4 B1, decision D4,
 2026-12-01).  With a rule the tier adds the products ``rough_far_fraction`` and ``rough_edge_fraction``
 (:func:`rough_patch_measures`: the shares of the peak's power found away from it and at the window's ends, with
 the noise taken out, so independent of the SNR) and flags a drift that formed ``ROUGH_PATCH_SUSPECT`` when either
@@ -572,7 +573,14 @@ class DriftProcessing:
                 "detector": self.detector, "window_sweeps": self.window_sweeps, "pfa": self.pfa,
                 "pfa_per_sequence": self.pfa_per_sequence, "estimator": self.estimator,
                 "ambiguity_margin": self.ambiguity_margin, "gate": self.gate,
-                "prior_source": None if self.prior is None else self.prior.source}
+                "prior_source": None if self.prior is None else self.prior.source,
+                # both change the products (code review M-02)
+                "rough_patch": None if self.rough_patch is None else dataclasses.asdict(self.rough_patch),
+                "sheet_branch": None if self.sheet_branch is None else {
+                    f.name: (None if getattr(self.sheet_branch, f.name) is None
+                             else type(getattr(self.sheet_branch, f.name)).__name__ if f.name == "profile"
+                             else getattr(self.sheet_branch, f.name))
+                    for f in dataclasses.fields(self.sheet_branch)}}
 
     # -- steps 1 to 3 ----------------------------------------------------------------
 

@@ -166,8 +166,10 @@ def truth_altitude_at_density_m(
     alt_rev = alt_t[::-1]
     if not np.all(np.diff(log_ne) > 0.0):
         # Not strictly monotonic, usually because the grid undersamples the
-        # peak.  Keep the longest strictly increasing run from the top.
-        keep = np.concatenate(([True], np.diff(log_ne) > 0.0))
+        # peak.  Keep each point whose density exceeds every one above it, so the
+        # kept series is strictly increasing (code review M-06; the earlier test
+        # compared each point with its neighbour only and could keep a dip).
+        keep = np.concatenate(([True], log_ne[1:] > np.maximum.accumulate(log_ne)[:-1]))
         log_ne, alt_rev = log_ne[keep], alt_rev[keep]
         if log_ne.size < 2:
             return out
@@ -209,7 +211,7 @@ def profile_scoring_basis(retrieved: DensityProfile) -> tuple[bool, str]:
     of the ordinary wave by enough to move a topside profile tens of
     kilometres, so a profile is evidence about the instrument only when the
     echoes were made with the magnetoionic group index and the inversion
-    corrected for it.  Three cases are refused:
+    corrected for it.  Two cases are refused:
 
     * the inversion was field-free, whatever made the echoes.  If the echoes
       were field-free as well the pair is self-consistent and still says

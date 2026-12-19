@@ -1876,3 +1876,33 @@ None of these moves a pinned number.
   `wp6_first_lamina`, both budgets, `wp6_campaign.m2_reference`).  `wp6_f0_threshold` (`wp6_baseline`, `trk_*`) and
   `wp5_route_two_parameter` (`wp5_route_two_facets`) still read their original pins, because the re-baseline has no step that
   reproduces them.  Those two are for Andrew to decide.
+
+## Code review fixes, fifth batch: code (19 December 2026)
+
+Pinned numbers: none moves.  The only change that can alter a number is the matched-density rule below, and only for a truth
+topside that is not monotonic in density.
+
+* **M-02:** `describe()` now carries `rough_patch` and `sheet_branch` (drift), `fading` and `thermal_noise` (L2 baseline) and
+  `rate_search_effective_looks` (ionogram).  A fading-on instrument and a fading-off one no longer describe alike.
+* **M-06:** docstrings corrected: the drift estimator default (`joint_fading` since 16 December), `rough_patch` default on,
+  the `K_f` sign convention in `doppler.py`, and `profile_scoring_basis` (two refused cases).  `truth_altitude_at_density_m`
+  now keeps the points whose density exceeds every one above them (the earlier test compared with the neighbour only and
+  could keep a dip, which the new test shows), which agrees with its comment.
+* **M-11:** requirement counts and revision (Rev H, 78) in `requirements.yaml`, README, `work-packages.md`; the tier tables
+  of `docs/architecture.md` follow the registry.
+* **M-13:** with a feed loss the antenna and feed noise are referred to the LNA, where the signal and the receiver noise are:
+  `L T_ant + (1 - L) T_phys + T_rx`.  `feed_loss_db` is 0 in every configuration, so no cited budget changes.
+* **A-M01:** the phase-path row correction is not applied to a row on a dispersion trace (it counted `2 pi f (tau_p - tau_g)`
+  twice).  No study has such a row; there is no dedicated test, because the case needs a two-frequency `layer_echo` sequence.
+* **A-M02:** `TabulatedProfile.hmf2`, so the link budget runs on a tabulated profile.
+* **A-M03:** oscillator docstrings: crossover `1/(6 tau)`, peak `1/(2 tau)`, enhancement band to `5/(6 tau)`.  The TV wording on
+  the range correlation of the phase noise should be checked against the same numbers (42 Hz at 4 ms, not 125 Hz).
+* **B-M01:** `settings_from(preset=...)` equals `TrackerSettings(preset=...)`.
+* **B-M02:** `screen_depletion` cuts `flags["uncertainty"]["sigma_terms_m"]` with the levels.  `measured_part` still does not cut
+  that nested dictionary, and `peak._window_covariance` still skips the common f0 term silently on a shape mismatch (B-L07,
+  left as it is, because making it raise might stop a path that is in use today).
+* **B-M03:** the field-model error flag is merged into the inversion's `flags["field_model"]`, so the model, the gyrofrequency and
+  the field angle survive when uncertainty is on.
+* **B-M04:** `TranslatedTruth` scales `plasma_scale_height_km` by `thickness_factor`.
+* **B-M05:** not a code change.  `docs/drift-tier.md` section 26 states the under-coverage and says not to cite the per-echo
+  sigma until its coverage has been measured at 10 and 20 dB.

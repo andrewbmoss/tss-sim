@@ -148,3 +148,15 @@ def test_a_switch_without_the_bias_budget_changes_nothing():
     b = eb.with_uncertainty(prof, ion, pl, l4=tier, field_model=True)
     assert np.array_equal(np.asarray(a.alt_sigma_m), np.asarray(b.alt_sigma_m))
     assert not b.flags["field_model"]["in_budget"] and "bias_budget_m" not in b.flags
+
+
+def test_the_inversions_field_record_survives_the_uncertainty_flag():
+    """Code review B-M03: the error flag is merged into ``flags["field_model"]``, not written over it."""
+    prof, ion, pl, tier = _pieces(theta_deg=40.0)
+    before = dict(prof.flags["field_model"])
+    out = eb.with_uncertainty(prof, ion, pl, l4=tier, bias=True, bias_table=_BIAS)
+    after = out.flags["field_model"]
+    for key, value in before.items():
+        assert after[key] == value, key
+    assert "model" in after and "field_angle_from_vertical_deg" in after
+    assert after["theta_deg"] == pytest.approx(40.0) and "term_m" in after

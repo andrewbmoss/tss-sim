@@ -173,6 +173,9 @@ class TranslatedTruth:
         extra.update(displacement_m=dz, thickness_factor=stretch)
         if "hmf2_km" in extra:
             extra["hmf2_km"] = float(extra["hmf2_km"]) + dz / 1.0e3
+        if "plasma_scale_height_km" in extra:
+            # the layer is stretched about its peak, so its scale height is too (code review B-M04)
+            extra["plasma_scale_height_km"] = float(extra["plasma_scale_height_km"]) * stretch
         return replace(
             there, alt_m=alt, b_field_t=here.b_field_t, lat_deg=here.lat_deg, lon_deg=here.lon_deg,
             epoch=here.epoch, source=f"{there.source} + translated(dz={dz:.1f} m, x{stretch:g})", extra=extra,

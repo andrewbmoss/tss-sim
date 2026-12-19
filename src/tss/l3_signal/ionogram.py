@@ -420,6 +420,8 @@ class BaselineSignalProcessing(SignalProcessingBase):
             "dispersion": self.dispersion,
             "dispersion_blocks": self.dispersion_blocks if self.dispersion == "blocks" else None,
             "rate_search_max_cells": self.rate_search_max_cells if self.dispersion == "rate_search" else None,
+            "rate_search_effective_looks": (
+                self.rate_search_effective_looks if self.dispersion == "rate_search" else None),
             "rate_assign": self.rate_assign if self.dispersion == "rate_search" else None,
             "extractor": self.extractor,
             "tracker": settings_record(self.tracker_settings) if self.extractor == "tracker" else None,

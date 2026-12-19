@@ -233,6 +233,11 @@ class TabulatedProfile:
     ne_arr: np.ndarray     # m^-3
     te_arr: np.ndarray     # K
 
+    @property
+    def hmf2(self) -> float:
+        """Height of the tabulated density maximum, m (code review A-M02): what the link budget reads as the F2 peak."""
+        return float(np.asarray(self.h, dtype=float)[int(np.argmax(self.ne_arr))])
+
     def ne(self, h):
         return np.interp(h, self.h, self.ne_arr)
 
@@ -524,11 +529,13 @@ def link_budget(f_hz, cfg: SounderConfig) -> BudgetResult:
 
     t_sky = float(sky_temperature(f_mhz, cfg.sky_model))
     t_ant = float(cfg.rx_antenna.noise_temperature(f_mhz, t_sky))
-    # Feed loss attenuates the antenna noise and adds its own thermal noise.
+    # Feed loss attenuates the antenna noise and adds its own thermal noise.  The signal power ``pr`` is
+    # at the LNA input (it includes the feed loss), and so is the receiver's noise temperature, so the
+    # antenna and feed noise are referred to the same plane: L T_ant + (1 - L) T_phys + T_rx (code review M-13).
     l_feed = undb(cfg.feed_loss_db)                      # <= 1
-    t_feed = (1.0 / l_feed - 1.0) * cfg.rx_antenna.physical_temperature if l_feed < 1 else 0.0
+    t_ant_at_lna = l_feed * t_ant + (1.0 - l_feed) * cfg.rx_antenna.physical_temperature if l_feed < 1 else t_ant
     t_rx = (undb(cfg.rx_noise_figure_db) - 1.0) * T0_REF
-    t_sys = t_ant + t_feed + t_rx
+    t_sys = t_ant_at_lna + t_rx
 
     b = cfg.noise_bandwidth
     n_dbw = db(K_BOLTZ * t_sys * b)

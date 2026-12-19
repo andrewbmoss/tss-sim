@@ -90,7 +90,9 @@ Open questions
 Raises
 ------
 NotImplementedError
-    On every call.  WP10.
+    :func:`invert_across_depletion`, and :func:`detect_depletion_crossing` with ``aoa_threshold_deg``, raise it
+    (WP10).  The trace-signature detector and :func:`screen_depletion` are implemented and used (WP6; code
+    review B-M02).
 """
 
 from __future__ import annotations
@@ -307,6 +309,14 @@ def screen_depletion(
                                          for k, v in flags["bias_budget_levels_m"].items()}
     if flags.get("alt_sigma_total_m") is not None:
         flags["alt_sigma_total_m"] = np.asarray(flags["alt_sigma_total_m"])[keep].tolist()
+    unc = flags.get("uncertainty")
+    if isinstance(unc, dict) and isinstance(unc.get("sigma_terms_m"), dict):
+        # the per-level terms of the budget follow the levels (code review B-M02)
+        n_all = int(keep.size)
+        unc = dict(unc)
+        unc["sigma_terms_m"] = {k: (np.asarray(v)[keep].tolist() if np.asarray(v).shape == (n_all,) else v)
+                                for k, v in unc["sigma_terms_m"].items()}
+        flags["uncertainty"] = unc
     alt = np.asarray(profile.alt_m)[keep]
     flags["lowest_retrieved_alt_m"] = float(np.min(alt)) if alt.size else float("nan")
     flags["depletion"] = record
