@@ -1808,3 +1808,23 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * **Open loose ends:** the source of the rotation about B, a measured amplitude for the sheet echo (about 0 dB per sweep
   at the link budget against about 20 dB the branch needs), the home of the null scan (WP11 recommended), and the rough
   patch with the facet's own power, which the flag does not catch.
+
+## Code review fixes (19 December 2026)
+
+A review of the code at 5045df8 (reports in the project files, `code-review/`) led to five changes, none of which moves a
+cited number:
+
+* `--strict` now refuses when the git state is unknown (git missing, installed copy, `git status` failing), not only when
+  the tree is dirty; `dirty_files` no longer loses its first character.
+* INS-02 is scored against its own goal law, `min(0.025 f, 150 kHz)`, which crosses over at 6 MHz, through a second metric
+  `frequency_step_fraction_goal_max`.  The threshold law is unchanged, so the A1 verdicts are unchanged.
+* A run never writes into a populated folder of `data/reference/` (exit status 7), and `pin_rebaseline.py` will not replace
+  a folder that holds committed files.
+* `tests/unit/test_requirement_constants.py` ties every threshold copied into code to `requirements.yaml`, and watches the
+  MIS-10 window.  `route_two.MIS10_DT_S` is still the 4.4 minute edge from before the 18 December amendment, which keeps
+  the pinned route_two geometry; moving it is Andrew's decision at G4.
+* The two "installed table" tests now compare with `wp5_rebaseline_bias` and `wp5_rebaseline_sigma_calibration`, the pins
+  the tables were installed from.
+
+Without `ppigrf`, `test_clutter`, `test_wp6_field_error`, `test_wp6_field_model_budget` and `test_sweep_pairing` fail in a
+fresh environment (they pass with it), and the `matlab_iri` contract case failed there as well.
