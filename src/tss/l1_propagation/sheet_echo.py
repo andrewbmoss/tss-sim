@@ -64,7 +64,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from tss.constants import C_LIGHT
-from tss.l1_propagation.plate_echo import ExponentialTopside
+from tss.l1_propagation.plate_echo import ExponentialTopside, check_rays_landed
 
 __all__ = [
     "FieldAlignedSheet",
@@ -369,17 +369,20 @@ def _rays(rho, d_top, d_bot, f, profile, nodes, weights, iterations, q0):
     d = centre[:, None] + 0.5 * span[:, None] * nodes[None, :]
     half = 0.5 * span[:, None] * weights[None, :]
     mu2 = profile.mu_squared(f, d)
+    cap = 0.95 * np.sqrt(mu2.min(axis=1))
     if q0 is None:
         q = rho / np.sum(half / np.sqrt(mu2), axis=1)
     else:
         q = q0
-    cap = 0.95 * np.sqrt(mu2.min(axis=1))
+    # The start can lie beyond the cap, where the root is NaN (code review A-H02).
+    q = np.clip(q, 0.0, cap)
     for _ in range(int(iterations)):
         root = np.sqrt(mu2 - (q * q)[:, None])
         x = np.sum(half * q[:, None] / root, axis=1)
         dx = np.sum(half * mu2 / root**3, axis=1)
         q = np.clip(q - (x - rho) / dx, 0.0, cap)
     root = np.sqrt(mu2 - (q * q)[:, None])
+    check_rays_landed(np.sum(half * q[:, None] / root, axis=1), rho)
     p = np.sum(half * mu2 / root, axis=1)
     pg = np.sum(half / root, axis=1)
     return p, pg, q

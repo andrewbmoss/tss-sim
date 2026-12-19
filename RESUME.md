@@ -1828,3 +1828,16 @@ cited number:
 
 Without `ppigrf`, `test_clutter`, `test_wp6_field_error`, `test_wp6_field_model_budget` and `test_sweep_pairing` fail in a
 fresh environment (they pass with it), and the `matlab_iri` contract case failed there as well.
+
+## Code review fixes, second batch (19 December 2026)
+
+* **A-H01:** the fading of a drift-mode sequence draws from a stream keyed on the generator's seed sequence, not from
+  `Generator.spawn`, so switching fading on no longer shifts the oscillator, leakage and canceller streams.  A run with fading
+  off is bit-identical to before (checked by hash against master).  A run with fading on draws different fading values for
+  the same seed, so a pinned fading-on result is the same in distribution but not sample for sample if rerun; the pins are
+  not touched.  A fading-on against fading-off comparison at one seed is now paired.
+* **A-H02:** the three Newton ray solvers (`plate_echo`, `sheet_echo`, `sphere`) clip the paraxial start to the turning
+  limit, which removes the NaN rays at long offsets, and raise `ValueError` when a ray does not land within 1 per cent of
+  its offset plus 10 m, which is an offset beyond the reach of the limit.  The facet tier already treats that error as
+  beyond reflection.  Which pinned studies reach those offsets was not checked; none of the test files that read pins fails.
+

@@ -73,6 +73,8 @@ from typing import Any
 
 import numpy as np
 
+from tss.l1_propagation.plate_echo import check_rays_landed
+
 __all__ = [
     "LocalFrame",
     "SphericalMedium",
@@ -221,12 +223,15 @@ def _flat_rays(hp, hx, psi, f_hz, medium, n_nodes, iterations, q0, *, r0_m):
     else:
         q = np.asarray(q0, dtype=float).copy()
     cap = 0.95 * np.sqrt(mu2.min(axis=1))
+    # The start can lie beyond the cap, where the root is NaN (code review A-H02).
+    q = np.clip(q, 0.0, cap)
     for _ in range(int(iterations)):
         root = np.sqrt(mu2 - (q * q)[:, None])
         xr = np.sum(half * q[:, None] / root, axis=1)
         dx = np.sum(half * mu2 / root**3, axis=1)
         q = np.clip(q - (xr - offset) / dx, 0.0, cap)
     root = np.sqrt(mu2 - (q * q)[:, None])
+    check_rays_landed(np.sum(half * q[:, None] / root, axis=1), offset)
     phase = np.sum(half * mu2 / root, axis=1)
     group = np.sum(half * ratio * ratio / root, axis=1)
     return phase, group, q

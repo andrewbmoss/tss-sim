@@ -109,7 +109,9 @@ RANDOM STREAMS
 The transmit impairments, the leakage and the RF canceller each draw from a
 child stream spawned from the generator the tier is given, which does not
 advance it; the thermal noise and the extra receive channels draw from that
-generator itself.  Switching a sub-model on or off therefore leaves every
+generator itself.  The fading of a sequence draws from a stream keyed on the seed
+sequence rather than spawned, so that it does not shift the counter either.
+Switching a sub-model on or off therefore leaves every
 other draw as it was, and a record with all three off is the record this tier
 made before 2026-11-08, when one stream served every draw in turn (code review
 F3).  ``flags["l2_substreams"]`` records whether the generator could spawn.
@@ -383,6 +385,28 @@ def _substreams(rng: np.random.Generator, n: int) -> list[np.random.Generator]:
         return list(rng.spawn(n))
     except (AttributeError, TypeError, ValueError):
         return [rng] * n
+
+
+#: Spawn-key element of the fading stream.  It is far above any child counter, so
+#: the stream cannot coincide with a spawned child of the same generator.
+_FADING_STREAM_KEY = 0xFAD1
+
+def _keyed_stream(rng: np.random.Generator, key: int) -> np.random.Generator:
+    """An independent child stream of ``rng`` named by ``key``, which leaves ``rng`` alone.
+
+    :meth:`numpy.random.Generator.spawn` advances the generator's child counter,
+    so a sub-model that spawns when it is switched on shifts every stream spawned
+    after it.  A stream built from the seed sequence and a fixed key does not, so
+    switching fading on leaves the oscillator, leakage and canceller draws as
+    they were (code review A-H01).  A generator without a seed sequence falls
+    back to :func:`_substreams`.
+    """
+    seed_seq = getattr(getattr(rng, "bit_generator", None), "seed_seq", None)
+    if seed_seq is None or not hasattr(seed_seq, "spawn_key"):
+        return _substreams(rng, 1)[0]
+    child = np.random.SeedSequence(entropy=seed_seq.entropy,
+                                   spawn_key=(*seed_seq.spawn_key, int(key)))
+    return np.random.Generator(type(rng.bit_generator)(child))
 
 
 def _leakage_model_from_config(leak: Mapping[str, Any], isolation: Mapping[str, Any]) -> Any:
@@ -1187,7 +1211,7 @@ class BaselineInstrument:
         sets = list(echo_sets)
         fading_info: dict[str, Any] = {}
         if self.fading is not None:
-            gains = self.fading_gains(sets, t, _substreams(rng, 1)[0])
+            gains = self.fading_gains(sets, t, _keyed_stream(rng, _FADING_STREAM_KEY))
             sets = [self._apply_gains(e, gains, n) for n, e in enumerate(sets)]
             fading_info = {k: {"tau_i_s": d.tau_i_s, "specular": self.fading.specular,
                                "kind": self.fading.kind} for k, d in gains.items()}
