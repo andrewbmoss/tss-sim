@@ -1841,3 +1841,12 @@ fresh environment (they pass with it), and the `matlab_iri` contract case failed
   its offset plus 10 m, which is an offset beyond the reach of the limit.  The facet tier already treats that error as
   beyond reflection.  Which pinned studies reach those offsets was not checked; none of the test files that read pins fails.
 
+## Code review fixes, third batch (19 December 2026)
+
+* `docs/route-two.md` now carries the re-baselined P6c and P6d results (`wp5_rebaseline_walls`, `wp5_rebaseline_walls_exit`) and
+  marks the 13 December verdict as superseded.  On the re-baselined pin the entry edge alone does not meet SCI-23's
+  threshold at any interval; the mean of both edges does at 8.7 and 10 min.
+* The walls studies say in a comment that the interval only divides one sample of shift errors, so the rows for the
+  three intervals are one measurement.  The 6.6 minute lower bound of MIS-10 stands (6.53 min, rounded up).  The scatter is
+  over the 86 % of pairs that found both edges.  Proposed Rev H and SRM wording is waiting for Andrew's approval.
+
