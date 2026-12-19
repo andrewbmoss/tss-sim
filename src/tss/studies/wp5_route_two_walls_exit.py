@@ -232,6 +232,10 @@ def summarise(rows: Sequence[Mapping[str, Any]], s: walls.Settings,
                 for estimator in ESTIMATORS:
                     d = np.array([p[f"{estimator}_m"] for p in got])
                     for dt_min in s.dts_min:
+                        # The interval only divides one sample of shift errors, so the rows
+                        # for the intervals are one measurement scaled, not three independent
+                        # ones (code review C-M01).  The scatter is over the pairs that found
+                        # the edges; the share of all pairs is reported beside it.
                         u = d / (60.0 * float(dt_min))
                         spread = walls._spread(u)
                         away = np.nan_to_num(np.abs(u), nan=np.inf)

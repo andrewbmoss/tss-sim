@@ -496,6 +496,8 @@ def summarise(rows: Sequence[Mapping[str, Any]], s: Settings, spacing_m: float) 
                         continue
                     d = np.array([p["difference_m"] for p in got])
                     for dt_min in s.dts_min:
+                        # One sample of shift errors scaled by 1 / interval: the rows for
+                        # the intervals are not independent measurements (code review C-M01).
                         u = d / (60.0 * float(dt_min))
                         spread = _spread(u)
                         per_pair.append({

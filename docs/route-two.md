@@ -485,6 +485,11 @@ Study code, detector and truth are as tried on one seed.  Figure `tss figure wp5
 
 ### The verdict
 
+**Superseded for citation.**  This section is the 13 December run, before the tracker was frozen and the studies were
+re-baselined.  The re-baselined pin is `data/reference/wp5_rebaseline_walls`, and its entry-edge numbers are in the table
+under "Re-baselined results" below.  On them the entry edge alone does not meet SCI-23's threshold at any interval.
+The verdict estimator is now the mean of both edges (P6d, below).
+
 Default screen (tracker's trace), `change` rule, equatorial evening, 120 pairs of passes, rigid depletion.
 
 | Interval | 1 sigma (m/s) | 95 % interval on it | 68th | 95th | All pairs within 50 | within 25 |
@@ -639,3 +644,32 @@ then not show a 10 % change, even though the drift would be free of it.
 
 P6c's limits hold.  In addition, each window holds its edge, so finding the two edges in one long sequence, and telling
 entry from exit, are not scored.  The width is 300 km in every rigid case.
+
+## Re-baselined results (P6c entry edge and P6d both edges)
+
+Pins `data/reference/wp5_rebaseline_walls` (P6c) and `data/reference/wp5_rebaseline_walls_exit` (P6d), strict, after the
+tracker freeze of 15 December 2026.  Equatorial evening, rigid depletion, tracker's trace, `change` rule, 120 pairs of
+passes, the same ionograms in both studies at the entry edge.  One sigma of the drift error, m/s.
+
+| Estimator | 4.4 min | 8.7 min | 10 min | Pairs used | All pairs within 50 m/s at 4.4, 8.7, 10 min |
+|---|---|---|---|---|---|
+| Entry edge alone | 127 | 64 | 56 | 88 % | 39, 68, 72 % |
+| Entry edge, on the pairs `mean` used | 106 | 54 | 47 | 86 % | 39, 68, 72 % |
+| **Mean of both edges, the verdict** | **74** | **38** | **33** | 86 % | 52, 73, 76 % |
+
+* The threshold of 50 m/s is met by the mean of both edges at 8.7 and 10 min, and not by the entry edge alone at any
+  interval.  The goal of 25 m/s is not met at any interval.
+* The scatter is over the pairs that found both edges (86 %).  The share of **all** pairs within 50 m/s is lower, and it
+  is 73 % at 8.7 min.  Both numbers belong with a verdict.
+* **The interval enters by division only.**  The shift error of a pair, in km, comes from the edge errors of its two
+  passes and does not depend on the interval.  The drift error at an interval is that error divided by the interval
+  (`u = d / (60 dt)` in the study), so the rows at 4.4, 8.7 and 10 min are one measurement scaled three ways.  Their
+  agreement on the shift error is by construction and says nothing about whether the edge error is independent of the
+  interval.  A rigid depletion is assumed throughout.  The width cases (10 and 20 %) are separate runs.
+* The shift error of the mean of both edges is 19.6 km (equal to 13.85 km for each of two independent passes) at all
+  three intervals.  The interval at which the 1 sigma reaches 50 m/s is that divided by 50 m/s, 6.53 min, and for 25 m/s,
+  13.06 min.  The second reading gives 6.51 and 13.01 min.  Rounded up to one decimal, these are the 6.6 and 13.1 min
+  of the decision pack.  Recomputed from the pinned rows, the 1 sigma is 50.2 m/s at 6.5 min and 49.5 m/s at 6.6 min, and
+  64 % of all pairs are within 50 m/s at 6.6 min.
+* Bootstrap 95 % interval on the 1 sigma at 8.7 min: 29.7 to 44.6 m/s.
+
