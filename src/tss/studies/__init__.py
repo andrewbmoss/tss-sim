@@ -58,10 +58,13 @@ than raising, because :mod:`tss.cli` hands it straight to the shell:
     3   the study could not run for want of an input, such as an uncached
         archive; the message names the file and the command that fetches it
     4   no study of that name is registered
-    5   the working tree is dirty and ``--strict`` was given
+    5   the working tree is dirty or its git state is unknown, and ``--strict``
+        was given
     6   the study raised an unexpected exception; the run directory keeps
         whatever it wrote, plus a ``manifest.json`` whose ``error`` records the
         exception and its traceback, and ``latest.json`` is not moved
+    7   ``--out`` names a pinned result under ``data/reference/``, which a run
+        never writes into
 
 Those are distinguished rather than collapsed because they call for different
 actions, and a nightly job that reruns the study set should be able to tell a
@@ -287,7 +290,7 @@ def run_study(
         )
         return 4
 
-    from tss.provenance import Manifest, check_clean
+    from tss.provenance import Manifest, check_clean, check_not_pinned
 
     try:
         check_clean(strict=strict)
@@ -297,6 +300,11 @@ def run_study(
 
     config = base_config(overrides)
     out_dir = Path(out) if out is not None else results_root() / name / _timestamp()
+    try:
+        check_not_pinned(out_dir)
+    except RuntimeError as exc:
+        print(str(exc), file=out_stream)
+        return 7
     out_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = Manifest(
@@ -693,7 +701,7 @@ def run_campaign(
     from tss.config import load_campaign, load_yaml, resolve_path
     from tss.l5_assessment.report import to_dict, write_report
     from tss.pipeline import Pipeline, build_tiers
-    from tss.provenance import Manifest, check_clean
+    from tss.provenance import Manifest, check_clean, check_not_pinned
 
     out_stream = stream if stream is not None else sys.stdout
 
@@ -707,6 +715,11 @@ def run_campaign(
         return 5
 
     out_dir = Path(out) if out is not None else results_root() / loaded.name / _timestamp()
+    try:
+        check_not_pinned(out_dir)
+    except RuntimeError as exc:
+        print(str(exc), file=out_stream)
+        return 7
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Every layer but L2 is the same for every configuration.  L2 is the
