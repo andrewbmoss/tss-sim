@@ -890,7 +890,10 @@ not_scored:
     reason: >-
       Phasing of the second look, by orbit propagation; the route_two study
       uses it.  Rev H, amended 2026-12-18: the ionogram-mode window is 6.6 to
-      10 minutes (it was 4.4 to 10), from the simulated edge error of SCI-23.
+      10 minutes (it was 4.4 to 10), from the simulated edge error of SCI-23.  The lower bound
+      is the 6.53 minutes at which the one-sigma drift error of the mean of both edges reaches 50 m/s,
+      rounded up (amended 2026-12-19; the interval only divides one sample of shift errors, and the
+      scatter is over the 86 % of pairs that found both edges).
   MIS-11:
     category: mission
     reason: >-
