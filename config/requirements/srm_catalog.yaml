@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 8f7b4495b0b7a7adeaca90ec35f73a9f19eb6625e180694c95d3cbb8af5678fb
+source_sha256: 07c41597b2dd827eceab8ce3ee8dd84529fa32223db50be19c8adcbd32e5a7df
 revision: H
 counts:
   SCI: 28
@@ -399,7 +399,10 @@ requirements:
       edges scatters by 74, 38 and 33 m/s and the entry edge alone by 127, 64 and 56 m/s at 4.4, 8.7 and
       10 minutes; on six profiles pooled, 240 pairs, the mean scatters by 117, 59 and 51 m/s (tss-sim
       wp5_route_two_walls and wp5_route_two_walls_exit, strict, 17 December 2026; amended 2026-12-18).
-      L5 metric to be renamed from drift_resolution_mps.
+      The scatter is over the 86 % of equatorial pairs in which both edges were found; the share of all
+      pairs within 50 m/s is 52, 73 and 76 % at 4.4, 8.7 and 10 minutes. The drift error at each interval
+      is one sample of shift errors divided by the interval (amended 2026-12-19). L5 metric to be renamed
+      from drift_resolution_mps.
     verification_methods:
     - S
     - A
@@ -1225,7 +1228,9 @@ requirements:
       of SCI-24, so it is not supported in ionogram mode; the A2 sweep was not simulated for the edge
       error (§5.5). Earth rotation moves a following node's track by about 28 km per minute at the equator,
       so near 10 minutes in the ≤30° class the planes may need an offset in right ascension rather than
-      sharing one plane (§5.5).
+      sharing one plane (§5.5). The lower bound is the interval at which the one-sigma drift error of
+      the mean of both edges reaches 50 m/s, 6.53 minutes, rounded up to 6.6 (amended 2026-12-19). At
+      6.6 minutes 64 % of all pairs are within 50 m/s, because 14 % of pairs lose an edge.
     flows_from: SCI-23, SCI-24, SCI-09; §5.5
     status: New in Rev G. Not considered in any baseline document.
     verification: 'A. Orbit propagation of the phased pair: Δt and cross-track offset over the mission.
