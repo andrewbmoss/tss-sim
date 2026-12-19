@@ -11,7 +11,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from tss.l1_propagation.plate_echo import ExponentialTopside, _ray_integrals, _solve, check_rays_landed
+from tss.l1_propagation.plate_echo import (
+    ExponentialTopside,
+    _ray_integrals,
+    _solve,
+    check_rays_landed,
+)
 from tss.l1_propagation.sheet_echo import _rays
 
 NODES, WEIGHTS = np.polynomial.legendre.leggauss(64)
