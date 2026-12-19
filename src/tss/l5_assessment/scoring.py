@@ -79,6 +79,7 @@ from tss.constants import C_LIGHT
 from tss.interfaces import DensityProfile, EchoSet, Ionogram, IonosphereState, PlatformState
 
 __all__ = [
+    "INS02_GOAL_STEP_CROSSOVER_HZ",
     "INS02_STEP_CROSSOVER_HZ",
     "compute_metrics",
     "profile_metrics",
@@ -102,6 +103,12 @@ _NO_ECHO_FLAGS = ("evanescent", "penetrating")
 #: the binding constraint; above it the 150 kHz cap is.  The requirement's own
 #: note names the 3 MHz crossover, and this is where that number comes from.
 INS02_STEP_CROSSOVER_HZ = 150.0e3 / 0.05
+
+#: The same crossover for the INS-02 goal law, ``min(0.025 f, 150 kHz)``, which
+#: is ``150 kHz / 0.025`` = 6 MHz.  The goal keeps the 150 kHz cap of the
+#: threshold law (SRM Rev H, INS-02 and the INS-03 goal of 211 steps), so one
+#: fraction normalised at 3 MHz cannot express both laws.
+INS02_GOAL_STEP_CROSSOVER_HZ = 150.0e3 / 0.025
 
 
 def _finite_pairs(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -568,6 +575,7 @@ def ionogram_metrics(
         "sweep_min_frequency_hz": _as_float(flags.get("sweep_min_frequency_hz")),
         "sweep_max_frequency_hz": _as_float(flags.get("sweep_max_frequency_hz")),
         "frequency_step_fraction_max": None,
+        "frequency_step_fraction_goal_max": None,
         "frequency_step_count": None,
         "snr_db_min": None,
         "snr_db_median": None,
@@ -616,6 +624,15 @@ def ionogram_metrics(
         fraction = np.round(fraction, 12)
         if fraction.size:
             out["frequency_step_fraction_max"] = float(np.max(fraction))
+        # The goal law has its own crossover (6 MHz), so it needs its own
+        # fraction, scored against the goal of 0.025 in check_requirements.
+        goal_reference = np.minimum(f_sorted[:-1], INS02_GOAL_STEP_CROSSOVER_HZ)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            goal_fraction = steps / goal_reference
+        goal_fraction = goal_fraction[np.isfinite(goal_fraction)]
+        goal_fraction = np.round(goal_fraction, 12)
+        if goal_fraction.size:
+            out["frequency_step_fraction_goal_max"] = float(np.max(goal_fraction))
 
     snr_values = snr[np.isfinite(snr)] if snr.size else np.empty(0)
     if snr_values.size:

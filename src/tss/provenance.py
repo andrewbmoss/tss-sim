@@ -28,7 +28,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-__all__ = ["Manifest", "config_hash", "file_digest", "git_state", "check_clean"]
+__all__ = [
+    "Manifest", "check_clean", "check_not_pinned", "config_hash", "file_digest", "git_state",
+]
 
 
 def config_hash(config: Mapping[str, Any]) -> str:
@@ -49,24 +51,33 @@ def file_digest(path: str | Path, chunk: int = 1 << 20) -> str:
 def git_state(repo: str | Path | None = None) -> dict[str, Any]:
     """Return the commit, branch and dirty flag, or a reason they are unknown."""
     cwd = str(repo) if repo is not None else str(Path(__file__).resolve().parents[2])
-    def _run(*args: str) -> str | None:
+    def _run(*args: str, strip: bool = True) -> str | None:
         try:
-            return subprocess.check_output(
+            out = subprocess.check_output(
                 ["git", *args], cwd=cwd, stderr=subprocess.DEVNULL, text=True
-            ).strip()
+            )
         except (OSError, subprocess.CalledProcessError):
             return None
+        # ``git status --porcelain`` lines start with a status column that can
+        # be a space, so only the trailing end may be stripped there.
+        return out.strip() if strip else out.rstrip()
 
     commit = _run("rev-parse", "HEAD")
     if commit is None:
         return {"commit": None, "branch": None, "dirty": None,
                 "note": "not a git working tree, or git is not on PATH"}
-    status = _run("status", "--porcelain")
+    status = _run("status", "--porcelain", strip=False)
+    if status is None:
+        # The commit is known but the tree state is not.  This must not read
+        # as clean, so ``dirty`` is None and ``check_clean`` refuses it.
+        return {"commit": commit, "branch": _run("rev-parse", "--abbrev-ref", "HEAD"),
+                "dirty": None, "dirty_files": [],
+                "note": "git status failed, so whether the tree is clean is unknown"}
     return {
         "commit": commit,
         "branch": _run("rev-parse", "--abbrev-ref", "HEAD"),
         "dirty": bool(status),
-        "dirty_files": [line[3:] for line in (status or "").splitlines()][:50],
+        "dirty_files": [line[3:] for line in status.splitlines()][:50],
     }
 
 
@@ -131,16 +142,52 @@ class Manifest:
 
 
 def check_clean(repo: str | Path | None = None, *, strict: bool = True) -> None:
-    """Raise if the working tree is dirty.
+    """Raise if the working tree is dirty, or if its state cannot be determined.
 
     Campaigns whose output is destined for the dissertation call this with
     ``strict=True``.  Exploratory runs pass ``strict=False`` and get a manifest
-    that honestly records the tree as dirty.
+    that honestly records the tree as dirty.  A strict run also refuses when git
+    is not on the path, the code is not in a working tree (an installed copy) or
+    ``git status`` fails, because the manifest would then record no commit and
+    could not be reproduced.
     """
     state = git_state(repo)
-    if state.get("dirty") and strict:
+    if not strict:
+        return
+    if state.get("dirty") is None:
+        reason = state.get("note") or "the git state could not be read"
+        raise RuntimeError(
+            "refusing to run a publication campaign without a known git state; "
+            f"{reason}"
+        )
+    if state.get("dirty"):
         files = ", ".join(state.get("dirty_files", [])[:5])
         raise RuntimeError(
             "refusing to run a publication campaign from a dirty working tree; "
             f"uncommitted: {files}"
+        )
+
+
+def check_not_pinned(out_dir: str | Path, repo: str | Path | None = None) -> None:
+    """Raise if ``out_dir`` is, or is inside, a pinned reference result.
+
+    The results in ``data/reference/`` are checked in and pinned, and a run
+    must not write into one (tss-sim CLAUDE.md rule 3).  A rerun goes to a new
+    folder.  A folder under ``data/reference/`` that does not exist yet is a new
+    pin and is allowed.  A top-level folder there that holds anything, whether
+    tracked by git or not, is a pin, and so is ``data/reference`` itself.
+    """
+    root = Path(repo) if repo is not None else Path(__file__).resolve().parents[2]
+    reference = (root / "data" / "reference").resolve()
+    target = Path(out_dir).resolve()
+    if target != reference and reference not in target.parents:
+        return
+    if target == reference:
+        pin = reference
+    else:
+        pin = reference / target.relative_to(reference).parts[0]
+    if pin.is_dir() and any(pin.iterdir()):
+        raise RuntimeError(
+            f"refusing to write into the pinned reference result {pin.relative_to(root).as_posix()}; "
+            "a rerun goes to a new folder (tss-sim CLAUDE.md, rule 3)"
         )

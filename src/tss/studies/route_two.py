@@ -95,7 +95,10 @@ ANGLE_TOL_DEG = 0.01
 HDRIFT_TOL_MPS = 1.0
 REPETITION_HZ = 45.0
 DF_HZ = 50.0                 # frequency step for the two-frequency range, P' < 1500 km
-MIS10_DT_S = 264.0           # 4.4 minutes, the earliest phasing MIS-10 allows
+# 4.4 minutes, the earliest phasing MIS-10 allowed before Rev H was amended on
+# 2026-12-18 to 6.6 to 10 minutes.  Kept so the pinned route_two geometry still
+# reproduces; moving it moves those pinned numbers (tests/unit/test_requirement_constants.py).
+MIS10_DT_S = 264.0
 SIGMA_RATE_MPS = 10.0        # per-pass line-of-sight rate error, route-one budget without fading
 SIGMA_RANGE_M = (30.0, 100.0, 300.0)
 LAGS_MIN = (1.0, 2.0, 4.4, 6.0, 8.7, 10.0, 15.0, 20.0)

@@ -162,6 +162,11 @@ def run_study(step: Step, work: Path, rehearse: bool) -> str | None:
 
 def pin(step: Step, work: Path) -> None:
     folder = REF / f"{PREFIX}{step.name}"
+    if git("ls-files", "--", folder.relative_to(REPO).as_posix()):
+        # A pin is never replaced from here (CLAUDE.md rule 3).  `pinned` skips a
+        # step whose manifest is committed, so this stops a folder that holds
+        # other committed files, or a manifest that was removed from the index.
+        raise RuntimeError(f"{folder.relative_to(REPO).as_posix()} holds committed files; refusing to replace a pin")
     if folder.exists():
         shutil.rmtree(folder)
     shutil.copytree(work / step.name, folder, ignore=shutil.ignore_patterns("*.log", "*.jsonl", "__pycache__"))

@@ -35,7 +35,10 @@ Requirement Metric                             Note
 INS-01a     sweep_min_frequency_hz             Lowest frequency swept (sense max).
 INS-01b     sweep_max_frequency_hz             Highest frequency swept (sense min).
 INS-02      frequency_step_fraction_max        df / min(f, 3 MHz), so the fractional
-                                               rule and the 150 kHz cap are one number.
+                                               rule and the 150 kHz cap are one number
+                                               for the threshold.  The goal law
+                                               crosses over at 6 MHz and is scored from
+                                               frequency_step_fraction_goal_max.
 INS-03      frequency_step_count               Ionogram columns the sweep produced.
 INS-04      unambiguous_range_m                From the sample rate and the sweep rate.
 INS-05      virtual_range_resolution_by_       Window ENBW over the coherent block,
@@ -175,6 +178,7 @@ __all__ = [
     "MAPPING_TABLE",
     "FIELD_CONSISTENT_ONLY",
     "METRIC_FOR_REQUIREMENT",
+    "GOAL_METRIC_FOR_REQUIREMENT",
     "NOT_SCORED_HERE",
     "CARRY_IN_ERRORS",
     "ABSENT_REASON",
@@ -204,7 +208,9 @@ MAPPING_TABLE: tuple[tuple[str, str | None, str], ...] = (
         "INS-02",
         "frequency_step_fraction_max",
         "df / min(f, 150 kHz / 0.05), which expresses the fractional rule and the "
-        "absolute cap as one fraction scored against 0.05.",
+        "absolute cap as one fraction scored against the threshold of 0.05.  The goal, "
+        "min(0.025 f, 150 kHz), crosses over at 6 MHz, so it is scored from "
+        "frequency_step_fraction_goal_max = df / min(f, 150 kHz / 0.025) against 0.025.",
     ),
     (
         "INS-03",
@@ -360,6 +366,14 @@ METRIC_FOR_REQUIREMENT: dict[str, str] = {
     rid: metric for rid, metric, _ in MAPPING_TABLE if metric is not None
 }
 
+#: A second metric that carries the goal, for a requirement whose goal law has a
+#: different normalisation from its threshold law.  The primary metric then
+#: decides between ``fail`` and ``threshold``, and this one decides ``goal``.
+#: INS-02: the threshold law crosses over at 3 MHz and the goal law at 6 MHz.
+GOAL_METRIC_FOR_REQUIREMENT: dict[str, str] = {
+    "INS-02": "frequency_step_fraction_goal_max",
+}
+
 #: Requirements scored from the retrieved profile, which need the field
 #: treated consistently by the echoes and the inversion.
 FIELD_CONSISTENT_ONLY: tuple[str, ...] = ("SCI-01", "SCI-05", "SCI-07", "SCI-18")
@@ -499,6 +513,35 @@ def achieved_from_metrics(metrics: Mapping[str, Any]) -> dict[str, Any]:
     return achieved
 
 
+def _apply_goal_metric(record: dict[str, Any], goal_value: Any, goal_metric: str) -> None:
+    """Re-decide ``goal`` against a goal metric with its own normalisation.
+
+    The primary metric gave the verdict.  A ``fail`` stands.  Otherwise the
+    requirement is at ``goal`` only if the goal metric meets the goal, and at
+    ``threshold`` if it does not, whatever the primary metric said.  A primary
+    ``goal`` cannot be overturned by a correct goal metric (a sweep inside the
+    tighter threshold fraction is inside the goal law too), so the check can
+    only raise a ``threshold`` to ``goal``, but is applied both ways so a
+    disagreement shows in the record.
+    """
+    record["goal_metric"] = goal_metric
+    record["goal_achieved"] = goal_value
+    if record.get("verdict") in (None, "fail", "not_evaluated") or goal_value is None:
+        return
+    goal = record.get("goal")
+    if goal is None:
+        return
+    if goal_value <= goal:
+        record["verdict"] = "goal"
+        record["margin"] = float(goal - goal_value)
+    else:
+        record["verdict"] = "threshold"
+        threshold = record.get("threshold")
+        achieved = record.get("achieved")
+        if threshold is not None and achieved is not None:
+            record["margin"] = float(threshold - achieved)
+
+
 def check_requirements(
     metrics: Mapping[str, Any],
     requirements: RequirementSet | str | None = None,
@@ -545,6 +588,9 @@ def check_requirements(
             if metrics.get(FALLBACK_METRIC[rid]) is not None:
                 metric = FALLBACK_METRIC[rid]
         record["metric"] = metric
+        goal_metric = GOAL_METRIC_FOR_REQUIREMENT.get(rid)
+        if goal_metric is not None:
+            _apply_goal_metric(record, metrics.get(goal_metric), goal_metric)
         if metric is not None and metrics.get(f"{metric}_basis") is not None:
             record["basis"] = str(metrics[f"{metric}_basis"])
         if record.get("verdict") != "not_evaluated":

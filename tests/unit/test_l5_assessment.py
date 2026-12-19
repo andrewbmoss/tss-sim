@@ -341,6 +341,50 @@ def test_frequency_step_metric_expresses_both_branches_of_ins02():
     assert records["INS-02"]["verdict"] == "fail"
 
 
+def _sweep_on_law(fraction: float, cap_hz: float, f_lo_hz: float = 0.33e6, f_hi_hz: float = 20.0e6):
+    """Edges of a sweep with steps ``min(fraction f, cap)``, the INS-02 laws."""
+    edges = [f_lo_hz]
+    while edges[-1] < f_hi_hz:
+        edges.append(edges[-1] + min(fraction * edges[-1], cap_hz))
+    return np.array(edges)
+
+
+def _ins02_record(freq_hz):
+    ionogram = Ionogram(
+        freq_hz=freq_hz,
+        virtual_range_m=np.full((freq_hz.size, 1), 3.0e5),
+        snr_db=np.full((freq_hz.size, 1), 20.0),
+        modes=("unresolved",),
+        flags={"range_resolution_m": 1.8e3},
+    )
+    return check_requirements(compute_metrics(_retrieved(), _truth(), ionogram))["INS-02"]
+
+
+def test_ins02_goal_law_is_scored_at_goal_not_threshold():
+    """Code review H-02: the goal law ``min(0.025 f, 150 kHz)`` crosses over at 6 MHz.
+
+    A sweep built exactly on it meets the goal.  One normalised at 3 MHz would
+    score 0.042 at 4 MHz and 0.05 above 6 MHz, and so report ``threshold``.
+    """
+    record = _ins02_record(_sweep_on_law(0.025, 150.0e3))
+    assert record["verdict"] == "goal"
+    assert record["goal_achieved"] == pytest.approx(0.025, abs=1e-9)
+    assert record["margin"] >= -1e-12
+
+
+def test_ins02_threshold_law_is_scored_at_threshold():
+    record = _ins02_record(_sweep_on_law(0.05, 150.0e3))
+    assert record["verdict"] == "threshold"
+    assert record["achieved"] == pytest.approx(0.05, abs=1e-9)
+    assert record["goal_achieved"] > 0.025
+
+
+def test_ins02_between_the_laws_and_beyond_the_cap():
+    """4 per cent at 1 MHz meets the threshold only, 200 kHz at 8 MHz is beyond the cap."""
+    assert _ins02_record(np.array([1.0e6, 1.04e6]))["verdict"] == "threshold"
+    assert _ins02_record(np.array([8.0e6, 8.2e6]))["verdict"] == "fail"
+
+
 # ---------------------------------------------------------------------------
 # The tier and the report
 # ---------------------------------------------------------------------------
