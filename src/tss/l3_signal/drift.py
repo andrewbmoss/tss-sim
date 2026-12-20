@@ -149,7 +149,7 @@ from typing import Any
 
 import numpy as np
 
-from tss.constants import C_LIGHT
+from tss.constants import C_LIGHT, PLASMA_CONST
 from tss.interfaces import DriftProduct, ReceivedSequence
 from tss.l3_signal.novel.route_one_estimator import estimate_route_one, fit_overflight_time
 from tss.l3_signal.novel.route_one_joint import (
@@ -167,7 +167,7 @@ __all__ = ["OnboardPrior", "DriftProcessing", "RoughPatchRule", "ROUGH_PATCH_RUL
            "beat_walk_hz", "group_curvature_factor", "onboard_prior_from_ionogram", "range_gate_from_ionogram"]
 
 #: ``f_N^2 / N_e``, Hz^2 m^3.
-_FN2_PER_NE = 80.6163
+_FN2_PER_NE = PLASMA_CONST**2
 
 #: ``far_power_over_noise`` counts the samples further than this many fitted
 #: envelope widths from the fitted overflight time.

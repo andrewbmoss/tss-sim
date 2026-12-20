@@ -72,9 +72,10 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT as _C_LIGHT
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
-_C_LIGHT = 299_792_458.0
 DEFAULTS: dict[str, Any] = {
     "seeds": [1, 2, 3, 4, 5], "tilts_deg": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0], "profiles": None,
     "configuration": "leo_500km_single", "pairing": True, "control": True, "workers": None,
@@ -322,6 +323,7 @@ def _text(res: dict[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    record_seeds(manifest, res)
     rows = res.pop("rows")
     path = out_dir / "wp5_ins09_samples.csv"
     cols = list(rows[0]) if rows else []

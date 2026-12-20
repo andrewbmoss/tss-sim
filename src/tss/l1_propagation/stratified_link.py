@@ -103,12 +103,13 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import brentq
 
+from tss.constants import PLASMA_CONST
 from tss.l1_propagation.bistatic_mirror import R_EARTH_M, Patch
 
 __all__ = ["ChapmanProfile", "StratifiedRay", "solve_ray", "link_sensitivity", "LinkSensitivity",
            "QUIET_DAYTIME", "max_central_angle", "PatchState", "link_forward"]
 
-K806 = 80.6163849431291
+K806 = PLASMA_CONST**2  # f_p^2 = K806 Ne, 80.61639 Hz^2 m^3
 _NODES, _WEIGHTS = np.polynomial.legendre.leggauss(64)
 _SUB_X = 0.5 * (_NODES + 1.0)          # sub-quadrature nodes on [0, 1]
 _SUB_W = 0.5 * _WEIGHTS

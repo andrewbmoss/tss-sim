@@ -81,6 +81,7 @@ from typing import Any
 import numpy as np
 
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
 DEFAULTS: dict[str, Any] = {
     "seeds": list(range(1, 31)), "profiles": None, "dts_s": [60.0, 120.0, 264.0, 522.0], "cases": None,
@@ -323,7 +324,11 @@ def summarise(records: Mapping[tuple, Mapping[str, Any]], noise_free: Mapping[tu
     pairs_out: list[dict[str, Any]] = []
     free_out: list[dict[str, Any]] = []
     tilt_out: list[dict[str, Any]] = []
+    # The tilt draw is keyed on the case's place in the full list, so a run of a subset of cases
+    # draws what the full run draws for the same case.
+    place = {c["name"]: k for k, c in enumerate(cases())}
     for i_case, case in enumerate(chosen):
+        i_case = place.get(case["name"], i_case)
         tilt = float(case["tilt_deg"])
         for dt in _dts_of(case, dts_s):
             term = float(case["offset_m"]) * float(np.tan(np.radians(tilt))) / dt
@@ -524,6 +529,7 @@ def _text(res: dict[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    record_seeds(manifest, res)
     records = res.pop("records")
     keys = sorted(records, key=str)
     n_col = max(records[k]["range_m"].size for k in keys)

@@ -67,6 +67,7 @@ import numpy as np
 from tss.l3_signal.drift import RoughPatchRule
 from tss.studies import StudyResult, register_study
 from tss.studies import wp5_route_one as W
+from tss.studies.jobs import resume_key
 from tss.studies.route_one_tilt_map import SCI15
 
 __all__ = [
@@ -230,7 +231,8 @@ def flag_table(rows: Sequence[Mapping[str, Any]], rule: RoughPatchRule, *, calib
     for (case, length, tau, level, which), sel in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0]))):
         formed = [r for r in sel if r["formed"]]
         flagged = [r for r in formed if rule.suspect(float(r["rough_far_fraction"]), float(r["rough_edge_fraction"]))]
-        kept = [r for r in formed if r not in flagged]
+        flagged_ids = {id(r) for r in flagged}
+        kept = [r for r in formed if id(r) not in flagged_ids]
         err = np.array([r["err_mps"] for r in formed], dtype=float)
         kept_err = np.array([r["err_mps"] for r in kept], dtype=float)
         wrong = np.abs(err) > WRONG_MPS
@@ -316,15 +318,13 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     requirements=["SCI-15"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
-    from tss.provenance import git_state
-
     s = settings(config)
     out_dir = Path(out_dir)
     parts, cache_dir = out_dir / "parts", out_dir / "cache"
     for folder in (parts, cache_dir):
         folder.mkdir(parents=True, exist_ok=True)
     ws = _w_settings(s)
-    W._check_parts(out_dir, str(git_state().get("commit")), ws)
+    W._check_parts(out_dir, resume_key(), ws)
     meta = out_dir / "parts_meta_halo_fading.json"
     wanted = json.loads(json.dumps({k: v for k, v in dataclasses.asdict(s).items() if k != "processes"},
                                    default=str))

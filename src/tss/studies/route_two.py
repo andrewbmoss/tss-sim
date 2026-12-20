@@ -602,6 +602,7 @@ def _figure(lag, tid, geom, cross, out_dir: Path) -> list[Path]:
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("route_two", {}))
     seed = int(opts.get("seed", 20261009))
+    manifest.seeds["route_two"] = seed
     rng = np.random.default_rng(seed)
 
     po = _po_checks()

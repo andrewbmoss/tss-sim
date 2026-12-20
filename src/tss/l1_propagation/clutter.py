@@ -103,6 +103,7 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT
 from tss.interfaces import EchoSet, IonosphereState, PlatformState
 
 __all__ = [
@@ -115,7 +116,6 @@ __all__ = [
     "d_region_loss_db",
 ]
 
-C_LIGHT = 299_792_458.0
 CLUTTER_PREFIX = "clutter:"
 _NO_ECHO = ("evanescent", "penetrating")
 _DB_PER_NEPER_POWER = 10.0 / math.log(10.0)  # 4.343 dB per e-fold of power

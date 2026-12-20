@@ -278,3 +278,29 @@ def test_a_following_patch_alone_has_the_facets_power_through_the_pass():
         _, e = _echoes({**FACET, "halo": {"k": 0.0, "ratio": 2.0, "n_points": 100, "seed": seed, "follow": True}}, 1.0)
         power.append(abs(_field(e, "halo:")) ** 2)
     assert np.mean(power) / p_ref == pytest.approx(1.0, rel=0.3)
+
+
+def test_two_halo_facets_with_the_default_seed_do_not_share_their_scatterers():
+    a = {**_halo(3.0, n=30), "id": "a"}
+    b = {**_halo(3.0, n=30), "id": "b", "x_m": 0.0}
+    tier = build("l1", "facet", facets=[a, b])
+    spec_a, spec_b = tier.facets
+    sa, pa = spec_a.halo.draw(spec_a.plate.length_m, tier._halo_stream["a"])
+    sb, pb = spec_b.halo.draw(spec_b.plate.length_m, tier._halo_stream["b"])
+    assert not np.allclose(sa, sb) and not np.allclose(pa, pb)
+    # the first halo facet keeps the draw of the seed alone, so a single-halo scene is unchanged
+    s0, p0 = spec_a.halo.draw(spec_a.plate.length_m)
+    np.testing.assert_array_equal(sa, s0)
+    np.testing.assert_array_equal(pa, p0)
+
+
+def test_a_bad_argument_in_the_halo_is_not_reported_as_beyond_reflection():
+    assert issubclass(pe.BeyondReflection, ValueError)
+    tier = build("l1", "facet", facets=[_halo(3.0, n=5)])
+    spec = tier.facets[0]
+    times = np.array([0.0, -0.05, 0.05])
+    plat = PlatformState(alt_m=600e3, lat_deg=0.0, lon_deg=0.0, t_s=0.0)
+    bad = {**spec.plate.__dict__, "taper": "no_such_taper"}
+    object.__setattr__(spec, "plate", pe.Plate(**bad))
+    with pytest.raises(ValueError, match="unknown taper"):
+        tier._halo_paths(spec, F, times, plat, None)

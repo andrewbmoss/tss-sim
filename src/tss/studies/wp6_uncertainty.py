@@ -81,9 +81,9 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT
 from tss.studies import StudyResult, register_study
 
-C_LIGHT = 299_792_458.0
 EPOCH = "2026-01-01T12:00:00Z"
 L1_ECHO_SEED = 0
 """Seed of the analytic L1 tier's generator; the tier draws nothing for a noise-free O echo, and the seed is recorded anyway (code review F9)."""

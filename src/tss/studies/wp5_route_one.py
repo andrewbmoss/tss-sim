@@ -105,8 +105,9 @@ from typing import Any
 
 import numpy as np
 
-from tss.constants import C_LIGHT
+from tss.constants import C_LIGHT, PLASMA_CONST
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import resume_key, save_pickle_once, write_json
 
 __all__ = [
     "BLOCKS",
@@ -346,7 +347,7 @@ class _ExponentialL0:
         from tss.interfaces import IonosphereState
 
         alt = np.asarray(alt_m, dtype=float)
-        ne = 1.5e6**2 * np.exp((PLATFORM_ALT_M - alt) / 200e3) / 80.6163
+        ne = 1.5e6**2 * np.exp((PLATFORM_ALT_M - alt) / 200e3) / PLASMA_CONST**2
         return IonosphereState(alt_m=alt, ne=ne)
 
     def describe(self) -> dict[str, Any]:
@@ -715,7 +716,10 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "n": len(mine), "detected": sum(bool(r["detected"]) for r in mine), "formed": len(formed),
             "rms_mps": float(np.sqrt(np.mean(err**2))) if err.size else math.nan,
             "robust_mps": float(1.4826 * np.median(np.abs(err - np.median(err)))) if err.size else math.nan,
+            # ``bias_mps`` stays for the readers of the pinned tables; per-row ``bias_mps`` is the
+            # predicted tilt bias, so this summary's mean error is also given its own name.
             "bias_mps": float(err.mean()) if err.size else math.nan,
+            "mean_error_mps": float(err.mean()) if err.size else math.nan,
             "bound_mps": bound,
             "outliers": float(np.mean(np.abs(err) > 3.0 * bound)) if err.size and math.isfinite(bound)
             else math.nan,
@@ -833,18 +837,12 @@ def _report(rows: list[dict[str, Any]], summary: list[dict[str, Any]], s: Settin
 # ---------------------------------------------------------------------------
 
 
-def _write_json(path: Path, value: Any) -> None:
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(value), encoding="utf-8")
-    os.replace(tmp, path)
+_write_json = write_json
 
 
 def _worker_prepare(args: tuple[str, Settings, Path]) -> str:
     key, s, path = args
-    if not path.exists():
-        tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(pickle.dumps(prepare(key, s)))
-        os.replace(tmp, path)
+    save_pickle_once(path, lambda: prepare(key, s))
     return key
 
 
@@ -899,14 +897,12 @@ def _file_name(job: Job) -> str:
     requirements=["SCI-15", "INS-15", "INS-26"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
-    from tss.provenance import git_state
-
     s = settings(config)
     out_dir = Path(out_dir)
     parts, cache_dir = out_dir / "parts", out_dir / "cache"
     for folder in (parts, cache_dir):
         folder.mkdir(parents=True, exist_ok=True)
-    _check_parts(out_dir, str(git_state().get("commit")), s)
+    _check_parts(out_dir, resume_key(), s)
     work = jobs(s)
     manifest.seeds.update({"study": s.seed, "seeds_per_case": s.seeds})
     todo = [j for j in work if not (parts / _file_name(j)).exists()]

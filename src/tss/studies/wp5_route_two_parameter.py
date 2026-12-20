@@ -45,6 +45,7 @@ from typing import Any
 import numpy as np
 
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
 #: The TV's parameter-level case: frequency and apparent range.
 TV_F_MHZ = 5.0
@@ -197,6 +198,7 @@ def _text(res: Mapping[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(config)
+    record_seeds(manifest, res)
     outputs = [_csv(out_dir / f"wp5_route_two_parameter_{name}.csv", res[name]) for name in ("peak", "drift", "tv")]
     jpath = out_dir / "wp5_route_two_parameter.json"
     jpath.write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")

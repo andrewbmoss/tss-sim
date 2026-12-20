@@ -205,7 +205,10 @@ class Receiver:
         The step is set by the full-scale level and the bit depth, with one bit
         given to the sign, so the step is ``2 * sqrt(P_fs) / 2**n_bits``.  A
         sample beyond full scale is limited to the last code, which is what a
-        real converter does and is not the same thing as wrapping.
+        real converter does and is not the same thing as wrapping.  The largest
+        code of the mid-tread grid is ``full_scale - step``; the limit is that
+        code on both sides, so a saturated signal has no offset (the smallest
+        code, ``-full_scale``, is not used).
         """
         if self.n_bits is None:
             return np.asarray(samples, dtype=complex).copy()
@@ -213,7 +216,7 @@ class Receiver:
         full_scale = np.sqrt(float(clip_level_w))
         levels = 2 ** self.n_bits
         step = 2.0 * full_scale / levels
-        limit = full_scale - step / 2.0
+        limit = full_scale - step
 
         def _q(x: np.ndarray) -> np.ndarray:
             return np.clip(np.round(x / step) * step, -limit, limit)

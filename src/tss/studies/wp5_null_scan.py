@@ -65,6 +65,7 @@ import numpy as np
 from tss.constants import C_LIGHT
 from tss.studies import StudyResult, register_study
 from tss.studies import wp5_route_one as W
+from tss.studies.jobs import resume_key, save_pickle_once, write_json
 from tss.studies.wp5_campaign import Scene
 
 __all__ = ["Job", "Settings", "jobs", "prepare", "row_fields", "run_job", "scene", "settings", "summarise"]
@@ -250,18 +251,12 @@ def summarise(rows: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
-def _write_json(path: Path, value: Any) -> None:
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(value), encoding="utf-8")
-    os.replace(tmp, path)
+_write_json = write_json
 
 
 def _worker_prepare(args: tuple[Settings, Path]) -> str:
     s, path = args
-    if not path.exists():
-        tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(pickle.dumps(prepare(s)))
-        os.replace(tmp, path)
+    save_pickle_once(path, lambda: prepare(s))
     return path.name
 
 
@@ -303,14 +298,12 @@ def _report(summary: list[dict[str, Any]], s: Settings, failed: list[str], wall_
     requirements=["SCI-15"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
-    from tss.provenance import git_state
-
     s = settings(config)
     out_dir = Path(out_dir)
     parts = out_dir / "parts"
     parts.mkdir(parents=True, exist_ok=True)
     cache_path = out_dir / "cache.pkl"
-    wanted = json.loads(json.dumps({"commit": str(git_state().get("commit")),
+    wanted = json.loads(json.dumps({"commit": resume_key(),
                                     "settings": {k: v for k, v in dataclasses.asdict(s).items() if k != "processes"}},
                                    default=str))
     meta = out_dir / "parts_meta.json"

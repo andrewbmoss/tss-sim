@@ -214,7 +214,7 @@ def _fit(model: str, alt: np.ndarray, ne: np.ndarray, chol: np.ndarray, *, prior
     move 30 km for a 5 per cent change of ``nm``, so the profile overrules a foF2 that is a few per
     cent wrong; far above it the foF2 decides.  ``None`` fits ``nm`` with no prior.  Returns the
     parameters in metres (and ``ln nm``), their 3 x 3 covariance over ``hm``, ``s`` and ``ln nm``,
-    and the chi-squared.
+    and the chi-squared and its degrees of freedom: the points (one more with a prior) less the three parameters.
     """
     fn = _HEIGHT[model]
     nm_floor = float(np.max(ne))
@@ -240,7 +240,7 @@ def _fit(model: str, alt: np.ndarray, ne: np.ndarray, chol: np.ndarray, *, prior
     theta = np.array([sol.x[1] * _KM, sol.x[2] * _KM, sol.x[0]])
     at_bound = bool(np.any(np.abs(sol.x - lo) < 1e-6 * np.maximum(1.0, np.abs(lo)))
                     or np.any(np.abs(sol.x - hi) < 1e-6 * np.maximum(1.0, np.abs(hi))))
-    return {"theta": theta, "cov": cov, "chi2": float(2.0 * sol.cost), "dof": int(max(alt.size - 2, 1)),
+    return {"theta": theta, "cov": cov, "chi2": float(2.0 * sol.cost), "dof": int(max(alt.size + (0 if prior is None else 1) - 3, 1)),
             "at_bound": at_bound, "success": bool(sol.success)}
 
 
@@ -304,7 +304,8 @@ def _window_covariance(profile: DensityProfile, idx: np.ndarray, default_sigma_m
     With the total sigma of the uncertainty switch (``flags["alt_sigma_total_m"]``: the random terms and
     every bias term in quadrature) each point has that sigma, independently, except for the
     starting-frequency term (``flags["uncertainty"]["sigma_terms_m"]["f0"]``), which moves every height
-    together and so stays one common error.  The dense covariance of the random part
+    together and so stays one common error.  A ``f0`` array whose length is not the profile's raises
+    (it used to be skipped, which dropped the common term without a word).  The dense covariance of the random part
     (``alt_cov_m2``) is not used there: it makes the heights a random walk (each is the sum of the
     laminae above it), which the model misfit and the tracker's biases, a few kilometres from point to
     point, are not, and the fit then reads a good profile as a bad one.  Without a total sigma the
@@ -324,7 +325,12 @@ def _window_covariance(profile: DensityProfile, idx: np.ndarray, default_sigma_m
         t = np.maximum(t, rnd)
         f0 = np.zeros(idx.size)
         terms = (flags.get("uncertainty") or {}).get("sigma_terms_m") or {}
-        if terms.get("f0") is not None and np.asarray(terms["f0"]).shape == (n,):
+        if terms.get("f0") is not None:
+            if np.asarray(terms["f0"]).shape != (n,):
+                raise ValueError(
+                    f"flags['uncertainty']['sigma_terms_m']['f0'] has shape {np.asarray(terms['f0']).shape}, "
+                    f"the profile has {n} points: a profile cut after the sigmas were made must cut them too "
+                    "(scoring.measured_part does)")
             f = np.asarray(terms["f0"], dtype=float)[idx]
             f0 = np.where(np.isfinite(f), np.minimum(f, t), 0.0)
         return np.diag(t**2 - f0**2) + np.outer(f0, f0) + np.eye(idx.size) * 1.0

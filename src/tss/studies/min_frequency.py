@@ -475,6 +475,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     alt_grid = np.arange(lo * 1e3, hi * 1e3 + 1.0, step * 1e3)
     n = int(plan["samples"])
     seed = int(plan.get("seed", 17))
+    manifest.seeds["sample"] = seed
     chunk = int(plan.get("chunk", 20000))
     keep_samples = bool(plan.get("keep_samples", True))
     work = out_dir / "iri_work"

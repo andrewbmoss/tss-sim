@@ -145,6 +145,7 @@ def _table(ps: dict[str, np.ndarray]) -> str:
     requirements=["INS-10", "INS-11", "INS-23", "INS-24"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
+    manifest.seeds["leakage_residual"] = int(config.get("seed", 0))
     res = compute(int(config.get("seed", 0)))
     outputs: list[Path] = []
     metrics: dict[str, Any] = {}

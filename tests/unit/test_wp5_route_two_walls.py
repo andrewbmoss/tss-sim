@@ -231,3 +231,9 @@ def test_checkpoint_from_another_commit_is_refused_and_its_path_is_not_in_the_ke
     here = {"wp5_route_two_walls": {"checkpoint": path, "sweeps": 5}}
     moved = {"wp5_route_two_walls": {"checkpoint": str(tmp_path / "elsewhere.jsonl"), "sweeps": 5}}
     assert w.checkpoint_key(s, here, 3) == w.checkpoint_key(s, moved, 3)
+
+
+def test_the_spread_is_the_sample_standard_deviation():
+    e = np.array([1.0, 2.0, 4.0, 8.0, np.nan])
+    assert w._spread(e)["std"] == pytest.approx(np.std([1.0, 2.0, 4.0, 8.0], ddof=1))
+    assert math.isnan(w._spread(np.array([3.0]))["std"])

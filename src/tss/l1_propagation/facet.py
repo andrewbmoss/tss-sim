@@ -151,10 +151,11 @@ from typing import Any
 
 import numpy as np
 
-from tss.constants import C_LIGHT
+from tss.constants import C_LIGHT, PLASMA_CONST
 from tss.interfaces import EchoSet, IonosphereState, PlatformState
 from tss.l1_propagation import sheet_echo as se
 from tss.l1_propagation.plate_echo import (
+    BeyondReflection,
     ExponentialTopside,
     Plate,
     echo_track,
@@ -182,7 +183,7 @@ __all__ = [
 DEFAULT_FACET: Mapping[str, Any] = {"id": "f1", "depth_m": 400e3}
 
 #: ``f_N^2 / N_e``, Hz^2 m^3: ``e^2 / (4 pi^2 eps0 m_e)``.
-FN2_PER_NE = 80.6163
+FN2_PER_NE = PLASMA_CONST**2
 
 
 class TabulatedTopside:
@@ -324,9 +325,14 @@ class HaloSpec:
         """False for ``K = inf``, which is no halo."""
         return math.isfinite(self.k)
 
-    def draw(self, facet_length_m: float) -> tuple[np.ndarray, np.ndarray]:
-        """Positions along the plate's line about its centre, m, and phases, rad."""
-        rng = np.random.default_rng(self.seed)
+    def draw(self, facet_length_m: float, stream: int = 0) -> tuple[np.ndarray, np.ndarray]:
+        """Positions along the plate's line about its centre, m, and phases, rad.
+
+        ``stream`` is the place of the facet among the scene's halo facets.  Stream 0 is
+        the draw of ``seed`` alone, so a scene with one halo is unchanged, and each
+        further halo facet gets its own draw instead of the same positions and phases.
+        """
+        rng = np.random.default_rng(self.seed if stream == 0 else [self.seed, int(stream)])
         length = self.ratio * float(facet_length_m)
         s = rng.uniform(-0.5 * length, 0.5 * length, self.n_points)
         return s, rng.uniform(-math.pi, math.pi, self.n_points)
@@ -597,6 +603,11 @@ class FacetTier:
             raise ValueError("a halo on the orbit needs plate_model '3d'")
         #: The halo's reference field |E| of each facet at overflight, by (id, frequency).
         self._halo_ref: dict[tuple[str, float], float] = {}
+        #: Place of each halo facet among the halo facets, which keys its halo draw.
+        self._halo_stream = {
+            f.facet_id: i
+            for i, f in enumerate(f for f in self.facets if isinstance(f, FacetSpec) and f.halo is not None and f.halo.present)
+        }
         ids = [f.facet_id for f in self.facets]
         if len(set(ids)) != len(ids):
             raise ValueError("facet ids must be unique")
@@ -872,7 +883,7 @@ class FacetTier:
     def _halo_paths(self, spec: FacetSpec, f: float, times: np.ndarray, p: PlatformState, base: Any):
         """One-way phase and group paths to the scatterers, ``(times, points)``, and
         the facet's reference field at overflight.  ``None`` beyond reflection."""
-        s, _ = spec.halo.draw(spec.plate.length_m)
+        s, _ = spec.halo.draw(spec.plate.length_m, self._halo_stream.get(spec.facet_id, 0))
         key = (spec.facet_id, float(f))
         plate = spec.plate
         if self.plate_model == "2d":  # the straight track
@@ -882,7 +893,7 @@ class FacetTier:
                     t_over = plate.x_m / (self.v_s_mps - plate.drift_x_mps)
                     ref = echo_track(np.array([t_over]), f, plate, base, v_s_mps=self.v_s_mps)
                     self._halo_ref[key] = float(abs(ref.field[0]))
-            except ValueError:
+            except BeyondReflection:
                 return None
             return phase, group, self._halo_ref[key]
         # The 3-D engine: the same frame and medium as the facet's own row.
@@ -908,7 +919,9 @@ class FacetTier:
             def platform(tau: float) -> np.ndarray:
                 return np.array([-spec.y_m, self.v_s_mps * tau - plate.x_m, plate.depth_m])
 
-            t_over = plate.x_m / self.v_s_mps
+            # The plate drifts along track, so the platform is overhead when the relative
+            # offset vanishes, as in the 2-D form above.
+            t_over = plate.x_m / (self.v_s_mps - plate.drift_x_mps)
             overhead = platform(t_over)
         med0 = SphericalMedium(base, r_base)
         phase = np.empty((times.size, s.size))
@@ -924,7 +937,7 @@ class FacetTier:
                                      med0.shifted(surf.rise_mps * tau_ref), frame.r0_m)
                 k0 = 2.0 * math.pi * f / C_LIGHT
                 self._halo_ref[key] = float(abs(np.sum(surf.w * np.exp(-2j * k0 * ph))))
-        except ValueError:
+        except BeyondReflection:
             return None
         return phase, group, self._halo_ref[key]
 
@@ -942,7 +955,7 @@ class FacetTier:
         if got is None:
             return [(f, math.nan, math.nan, math.nan, math.nan, f"{tag};beyond_reflection")]
         phase, group, ref = got
-        _, theta = spec.halo.draw(spec.plate.length_m)
+        _, theta = spec.halo.draw(spec.plate.length_m, self._halo_stream.get(spec.facet_id, 0))
         share = spec.halo.k if spec.halo.k > 0.0 else 1.0
         amplitude = ref / math.sqrt(share * spec.halo.n_points)
         if spec.halo.follow:

@@ -373,6 +373,7 @@ def _figure(grid: list[GridPoint], spots: list[SpotCheck], out_dir: Path) -> lis
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("route_one_tilt_map", {}))
     seed = int(opts.get("seed", 20261009))
+    manifest.seeds["tilt_map"] = seed
     n_trials = int(opts.get("n_trials", 300))
     check = Path(opts.get("oscillator_check", oscillator_check_csv()))
     residuals = shared_oscillator_residuals(check)

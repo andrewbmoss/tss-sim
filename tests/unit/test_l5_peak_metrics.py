@@ -185,3 +185,16 @@ def test_measured_part_cuts_every_array_that_follows_the_points():
     assert q.alt_cov_m2.shape == (n - 4, n - 4)
     assert q.flags["alt_sigma_total_m"] == list(range(4, n)) and q.flags["kept"] == "x"
     assert measured_part(DensityProfile(alt_m=p.alt_m, ne=p.ne)).alt_m.size == n, "no mask, nothing cut"
+
+
+def test_measured_part_also_cuts_the_per_term_sigmas_one_level_down():
+    n = 12
+    mask = np.zeros(n, dtype=bool)
+    mask[:4] = True
+    terms = {"f0": np.arange(n, dtype=float).tolist(), "other": 3.0}
+    p = DensityProfile(alt_m=np.linspace(300.0e3, 500.0e3, n), ne=np.linspace(1.0e12, 1.0e11, n),
+                       flags={"model_derived": mask.tolist(), "uncertainty": {"sigma_terms_m": terms, "k": 1}})
+    q = measured_part(p)
+    assert q.flags["uncertainty"]["sigma_terms_m"]["f0"] == list(range(4, n))
+    assert q.flags["uncertainty"]["sigma_terms_m"]["other"] == 3.0 and q.flags["uncertainty"]["k"] == 1
+    assert p.flags["uncertainty"]["sigma_terms_m"]["f0"] == list(range(n)), "the input is not changed"

@@ -378,6 +378,7 @@ def _summary(res: dict[str, Any]) -> str:
     requirements=["INS-11", "INS-24", "INS-29", "INS-30", "INS-31"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
+    manifest.seeds["bench"] = list(SEEDS)
     res = compute()
     rows = res["rows"]
     cols = list(rows[0].keys())

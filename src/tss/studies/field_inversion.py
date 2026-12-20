@@ -177,6 +177,7 @@ def whole_chain(config: dict[str, Any], seeds: tuple[int, ...]) -> np.ndarray:
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("field_inversion", {}))
     seeds = tuple(int(s) for s in opts.get("seeds", (1, 2, 3, 4, 5, 6)))
+    manifest.seeds["noise"] = list(seeds)
 
     alone = inversion_only()
     alone_path = out_dir / "field_inversion_alone.csv"

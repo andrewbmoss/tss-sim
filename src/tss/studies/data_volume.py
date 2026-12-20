@@ -74,9 +74,9 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from tss.constants import C_LIGHT as C
 from tss.studies import StudyResult, register_study
 
-C = 299_792_458.0
 DAY_S = 86_400.0
 MU_EARTH = 3.986004418e14
 R_EARTH = 6_378_137.0

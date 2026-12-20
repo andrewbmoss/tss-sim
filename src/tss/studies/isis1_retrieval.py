@@ -50,6 +50,7 @@ from typing import Any
 import numpy as np
 
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
 DEFAULTS: dict[str, Any] = {"qualities": [4, 5, 6, 7, 8, 9], "clutter": ["on", "off"], "limit": None,
                             "workers": None, "configuration": "leo_500km_single",
@@ -447,6 +448,7 @@ def _summary(res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    record_seeds(manifest, res)
     path = out_dir / "isis1_retrieval_records.csv"
     cols = sorted({k for r in res["rows"] for k in r})
     with path.open("w", encoding="utf-8", newline="") as fh:

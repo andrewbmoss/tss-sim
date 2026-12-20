@@ -71,9 +71,9 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import R_EARTH_M
 from tss.studies import StudyResult, register_study
 
-R_EARTH_M = 6371.0e3
 MU = 3.986004418e14
 OMEGA_E = 7.2921150e-5
 FREQS_HZ = tuple(float(f) * 1e6 for f in range(2, 21))

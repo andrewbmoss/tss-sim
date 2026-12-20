@@ -771,8 +771,12 @@ def bias_budget_m(
     * ``starting_value``: the height at the tracker's value less the mean height over the
       interval the true value lies in (:func:`_start_interval`).
     * ``uncorrected_doppler``: while ``Ionogram.residual_range_bias_m`` is ``None`` the
-      full first-order bias ``mu v f / K_f`` of the vertical closing speed, given a
-      sweep rate ``k_f_hz_per_s``; zero without one.  Once L3 fills that field
+      full first-order bias ``v f / K_f`` of the vertical closing speed, given a
+      sweep rate ``k_f_hz_per_s``; zero without one.  The refractive index at the spacecraft
+      is taken as 1 (the default of :func:`tss.l1_propagation.doppler.apparent_range_bias_m`),
+      which is the upper bound: the true bias is smaller by ``mu_sat``, which is below 1 near
+      the plasma frequency at the spacecraft.  The closing speed is zero on a circular orbit,
+      so a budget run on one is unaffected.  Once L3 fills that field
       (``ionogram_doppler``, WP5 Phase 5) the term is the residual stated there, which
       with a tilt bound is a magnitude and not a mean.
     * ``first_lamina``: with ``first_lamina=True``, the bias of a wide first lamina at the profile's

@@ -247,7 +247,7 @@ def measured_part(profile: Any) -> Any:
     :func:`tss.l4_retrieval.peak.complete_to_peak` adds model points from the estimated peak up to
     the lowest measured point and marks them.  They are not measurements and never enter SCI-05,
     SCI-07 or SCI-18 (WP6 Phase 2, decision 4).  Every one-dimensional flag with one entry per point
-    is cut with them, the covariance too.  A profile with no mask, or with a mask of the wrong
+    is cut with them, the covariance too and the per-term sigmas of ``flags["uncertainty"]["sigma_terms_m"]``.  A profile with no mask, or with a mask of the wrong
     length, is returned as it is.
     """
     flags: Mapping[str, Any] = getattr(profile, "flags", None) or {}
@@ -268,6 +268,11 @@ def measured_part(profile: Any) -> Any:
         return v
 
     new_flags = {k: cut(v) for k, v in flags.items()}
+    # The per-term sigmas of the uncertainty switch are one entry per point too, one level down.
+    unc = flags.get("uncertainty")
+    if isinstance(unc, Mapping) and isinstance(unc.get("sigma_terms_m"), Mapping):
+        new_flags["uncertainty"] = {
+            **unc, "sigma_terms_m": {k: cut(v) for k, v in unc["sigma_terms_m"].items()}}
     cov = getattr(profile, "alt_cov_m2", None)
     if cov is not None and np.asarray(cov).shape == (n, n):
         cov = np.asarray(cov)[np.ix_(keep, keep)]

@@ -99,6 +99,8 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT
+
 __all__ = [
     "TrackerSettings",
     "TrackResult",
@@ -128,7 +130,6 @@ __all__ = [
     "check_start",
 ]
 
-C_LIGHT = 299_792_458.0
 
 #: Quality bits per sample.
 Q_TRACK_ONLY = 1      # on the track, but no cell over the detector threshold

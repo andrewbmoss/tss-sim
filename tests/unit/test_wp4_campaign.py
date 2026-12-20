@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from tss.constants import C_LIGHT
 from tss.interfaces import EchoSet
 from tss.studies import wp4_campaign as w
 
@@ -14,7 +15,7 @@ def _echoes(rows):
     f, m, r, fl = zip(*rows, strict=True)
     return EchoSet(
         freq_hz=np.asarray(f, float), mode=np.asarray(m, object),
-        group_delay_s=2.0 * np.asarray(r, float) / w.C_LIGHT,
+        group_delay_s=2.0 * np.asarray(r, float) / C_LIGHT,
         amplitude_db=np.full(len(f), -100.0), absorption_db=np.zeros(len(f)),
         flags=np.asarray(fl, object),
     )

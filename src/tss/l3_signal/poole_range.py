@@ -44,6 +44,7 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT
 from tss.l3_signal.transform import window_gains, window_taper
 
 __all__ = [
@@ -60,7 +61,6 @@ __all__ = [
     "phase_error_rms_rad",
 ]
 
-C_LIGHT = 299_792_458.0
 
 
 def ambiguity_interval_m(delta_f_hz: float) -> float:

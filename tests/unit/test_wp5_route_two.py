@@ -169,3 +169,17 @@ def test_the_route_two_figure_reads_the_pinned_run(tmp_path):
     assert got["median_error_mps"][1] == pytest.approx(-0.692, abs=0.01)
     paths = record.draw(tmp_path)
     assert {p.suffix for p in paths} == {".pdf", ".png"} and all(p.stat().st_size > 1000 for p in paths)
+
+
+def test_a_subset_of_cases_draws_the_same_tilt_rows_as_the_full_run():
+    names = [c["name"] for c in s.cases()]
+    assert len(names) >= 2
+    pick = names[-1]
+    case = _case(pick)
+    rec = _synthetic(50.0, 0.0, 6, case, 120.0)
+    kw = {"w_mps": 25.0, "rate_noise_mps": 10.0, "v_h_mps": 7600.0}
+    alone = s.summarise(rec, {}, [case], [120.0], **kw)["tilt"]
+    full = s.summarise(rec, {}, list(s.cases()), [120.0], **kw)["tilt"]
+    a = [r for r in alone if r["case"] == pick]
+    f = [r for r in full if r["case"] == pick]
+    assert a and a == f

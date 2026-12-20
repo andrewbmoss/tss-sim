@@ -15,6 +15,8 @@ hmF2 to 0.1 km.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 from scipy.integrate import quad
@@ -234,6 +236,17 @@ def test_the_total_sigma_is_each_points_sigma_and_the_starting_frequency_term_is
     assert s_common == pytest.approx(1500.0, abs=250.0) or (s_common > 1200.0 and s_common < with_total)
 
 
+def test_a_starting_frequency_sigma_of_the_wrong_length_is_refused_not_skipped():
+    n = 40
+    base = _profile(gap_m=60.0e3)
+    ion = _ionogram(cusp=_cusp(_fo()))
+    flags = {**base.flags, "alt_sigma_total_m": np.full(n, 1500.0).tolist(),
+             "uncertainty": {"sigma_terms_m": {"f0": np.full(n - 3, 1500.0).tolist()}}}
+    bad = DensityProfile(alt_m=base.alt_m, ne=base.ne, alt_sigma_m=base.alt_sigma_m, alt_cov_m2=base.alt_cov_m2, flags=flags)
+    with pytest.raises(ValueError, match="f0"):
+        complete_to_peak(bad, ion)
+
+
 def test_noisy_heights_scatter_the_estimate_by_about_its_sigma():
     ion = _ionogram(cusp=_cusp(_fo()))
     rng = np.random.default_rng(12)
@@ -331,3 +344,15 @@ def test_the_truth_state_used_by_the_scorer_is_a_valid_alpha_chapman():
     alt = np.linspace(150.0e3, 600.0e3, 4000)
     st = IonosphereState(alt_m=alt, ne=chapman_density(alt, NM, HM, HP), lat_deg=0.0, lon_deg=0.0, epoch="x", source="t")
     assert abs(alt[int(np.argmax(st.ne))] - HM) < 200.0
+
+
+def test_degrees_of_freedom_count_the_prior_residual_and_the_three_parameters():
+    from tss.l4_retrieval import peak as pk
+
+    p = _profile(gap_m=60.0e3)
+    a, ne = np.asarray(p.alt_m, dtype=float), np.asarray(p.ne, dtype=float)
+    chol = np.eye(a.size) * 500.0
+    nm = float(ne.max()) * 1.05
+    with_prior = pk._fit("chapman", a, ne, chol, prior=(math.log(nm), 0.05))
+    without = pk._fit("chapman", a, ne, chol, prior=None)
+    assert with_prior["dof"] == a.size + 1 - 3 and without["dof"] == a.size - 3

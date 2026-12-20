@@ -280,6 +280,32 @@ def _print_study_table(stream: TextIO) -> None:
     )
 
 
+def record_settings_seeds(
+    manifest: Any, config: Mapping[str, Any], name: str, metrics: Mapping[str, Any] | None = None
+) -> None:
+    """Put every seed the study's configuration block and its metrics name into ``manifest.seeds``.
+
+    Looked at: the study's block of ``config`` and the top level (and an ``options`` mapping) of the
+    metrics the study returns, for keys with ``seed`` in the name and an integer or a list of
+    integers as the value.  They are recorded as ``settings.<key>`` and ``metrics.<key>`` unless the
+    study named the role itself.  A study that draws from a seed that neither shows (a module
+    constant) records it in ``manifest.seeds`` itself (code review L-06).
+    """
+    def _take(prefix: str, source: Any) -> None:
+        if not isinstance(source, Mapping):
+            return
+        for key, value in source.items():
+            if "seed" not in str(key).lower() or isinstance(value, bool):
+                continue
+            if isinstance(value, (int, list, tuple)):
+                manifest.seeds.setdefault(f"{prefix}.{key}", list(value) if isinstance(value, tuple) else value)
+
+    _take("settings", config.get(name))
+    if metrics:
+        _take("metrics", metrics)
+        _take("metrics", metrics.get("options"))
+
+
 def run_study(
     name: str,
     out: str | Path | None = None,
@@ -341,6 +367,7 @@ def run_study(
 
     try:
         result = study.run(out_dir, config=config, manifest=manifest)
+        record_settings_seeds(manifest, config, name, result.metrics)
     except NotImplementedError as exc:
         _remove_if_empty(out_dir)
         print(f"study {name!r} is a stub.\n  {exc}", file=out_stream)
@@ -358,6 +385,7 @@ def run_study(
             "message": str(exc),
             "traceback": traceback.format_exc(),
         }
+        record_settings_seeds(manifest, config, name)
         manifest.outputs = sorted(str(p) for p in out_dir.rglob("*") if p.is_file())
         manifest_path = manifest.write(out_dir)
         print(

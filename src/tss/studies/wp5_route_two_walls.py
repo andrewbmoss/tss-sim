@@ -78,6 +78,7 @@ import numpy as np
 
 from tss.constants import R_EARTH_M
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
 CONFIGS = ("trace", "second")
 """The screen on the tracker's trace (the default) and on the second reading."""
@@ -458,7 +459,7 @@ def _spread(err: np.ndarray) -> dict[str, float]:
     e = err[np.isfinite(err)]
     if not e.size:
         return dict.fromkeys(("bias", "std", "robust", "p68_abs", "p95_abs"), math.nan)
-    return {"bias": float(np.mean(e)), "std": float(np.std(e)),
+    return {"bias": float(np.mean(e)), "std": float(np.std(e, ddof=1)) if e.size > 1 else math.nan,
             "robust": float(1.4826 * np.median(np.abs(e - np.median(e)))),
             "p68_abs": float(np.percentile(np.abs(e), 68)), "p95_abs": float(np.percentile(np.abs(e), 95))}
 
@@ -743,6 +744,7 @@ def _text(res: Mapping[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(config)
+    record_seeds(manifest, res)
     rows = res.pop("rows")
     outputs = [_csv(out_dir / "wp5_route_two_walls_rows.csv", rows)]
     for name, table in res["summary"].items():
