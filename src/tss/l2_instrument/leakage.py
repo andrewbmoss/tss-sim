@@ -87,6 +87,7 @@ an ideal-canceller bound instead.
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from dataclasses import replace as _replace
@@ -1046,6 +1047,10 @@ class RFCanceller:
     def weight_errors(self, n: int, rng: np.random.Generator | None) -> np.ndarray:
         """``(1 + e_a) e^(j e_p)`` for ``n`` calibrations."""
         n = int(n)
+        if self.error_draw == "random" and rng is None:
+            warnings.warn(
+                "weight_errors called with error_draw='random' and no rng: using the fixed "
+                "nominal error, not a random draw", RuntimeWarning, stacklevel=2)
         if self.error_draw == "worst" or rng is None:
             ea = 10.0 ** (self.amplitude_error_db / 20.0) - 1.0
             ep = math.radians(self.phase_error_deg)

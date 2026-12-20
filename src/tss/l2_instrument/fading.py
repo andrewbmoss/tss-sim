@@ -9,9 +9,9 @@ frequency to frequency.
 
 STATUS
 ------
-Standalone (WP5 Phase 1, 2026-11-24).  Nothing in the L2 tier or the
-route-one estimator calls it yet; Phase 2 wires it in.  ``Status: partial``
-until then.
+Written standalone (WP5 Phase 1, 2026-11-24) and wired in at Phase 2:
+``BaselineInstrument.receive_sequence`` realises it per echo and the route-one
+joint estimators use its covariance (code review A-L04).
 
 WHAT THE LITERATURE GIVES, AND WHAT IT DOES NOT
 -----------------------------------------------

@@ -470,17 +470,28 @@ def download(
     dest.parent.mkdir(parents=True, exist_ok=True)
     response = polite_get(url, stream=True, **get_kwargs)
     tmp = dest.with_name(dest.name + ".part")
+    headers = getattr(response, "headers", {}) or {}
+    written = 0
     try:
         with open(tmp, "wb") as fh:
             for block in response.iter_content(chunk_size=chunk):
                 if block:
                     fh.write(block)
+                    written += len(block)
+        declared = headers.get("Content-Length")
+        # A compressed body is decoded on the way in, so its length is not the declared one.
+        if declared is not None and not headers.get("Content-Encoding") and str(declared).isdigit():
+            if written != int(declared):
+                raise FetchError(f"GET {url} delivered {written} bytes, but the server declared {declared}")
         tmp.replace(dest)
+    except FetchError:
+        raise
+    except OSError as exc:      # a transport error part-way through the body (requests' errors are OSErrors)
+        raise FetchError(f"GET {url} failed while streaming the body: {exc}") from exc
     finally:
         if tmp.exists():
             tmp.unlink()
 
-    headers = getattr(response, "headers", {}) or {}
     record_meta(
         dest,
         url=url,

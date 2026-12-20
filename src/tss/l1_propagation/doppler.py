@@ -157,9 +157,9 @@ class DopplerGeometry:
     doppler_hz
         Two-way Doppler shift, positive for a closing geometry.
     range_bias_m
-        Apparent-range bias on an up-sweep.  Negate it for a down-sweep.
+        Apparent-range bias for the sweep direction in ``sweep_direction``: it is already signed for that direction.
     sweep_direction
-        +1 for the up-sweep the bias was computed for, -1 for a down-sweep.
+        +1 for an up-sweep, -1 for a down-sweep, the direction ``range_bias_m`` was computed for.
     mu_sat
         Refractive index at the platform that the shift and the bias were
         computed with.  1.0 is the free-space relation.
@@ -204,7 +204,7 @@ def refractive_index_at_platform(
     differs between the ordinary and extraordinary modes and depends on the
     angle between the wave normal and the field (Budden 1961, eq. 6.1).  That
     belongs with :func:`tss.l1_propagation.magnetoionic.appleton_hartree`,
-    which is a stub.
+    which is implemented but is not used here.
     """
     f = np.asarray(f_hz, dtype=float)
     f_n = np.asarray(f_n_sat_hz, dtype=float)

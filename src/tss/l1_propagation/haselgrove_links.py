@@ -28,7 +28,9 @@ truth for drift and tilt.
         dP/dt = -mu_A k_A . v_A + mu_B k_B . v_B - (1/2) integral dX/dt dP'
 
     where ``k_A`` is the launch direction at A and ``k_B`` the arrival
-    direction at B.  By reciprocity in an isotropic medium the arrival direction
+    direction at B.  The code returns the closing-positive rate, ``los_rate_mps = -dP/dt``, with ``k_B'`` the launch
+    direction of the ray from B (minus the arrival direction), so its signs are those of this expression reversed
+    (code review A-L12).  By reciprocity in an isotropic medium the arrival direction
     at B is minus the launch direction of the ray homed from B back to A, so
     both are known to the precision of the homing.  The last term is the
     medium's own change along the fixed path, which Fermat's principle allows,

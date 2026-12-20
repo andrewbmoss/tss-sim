@@ -212,6 +212,9 @@ class Requirement:
 
     def _verdict(self, achieved: Any) -> tuple[Verdict, float | None]:
         if self.sense == "bool":
+            if isinstance(achieved, float) and achieved != achieved:
+                # bool(nan) is True, which would score a missing value as the goal.
+                return "not_evaluated", None
             met = bool(achieved)
             return ("goal" if met else "fail"), None
 

@@ -364,6 +364,8 @@ def test_climatology_occurrence_and_scaling():
 
 
 def test_clutter_off_reproduces_the_phase0_baseline():
+    # The pinned baseline was drawn with the IGRF field, which needs ppigrf.
+    pytest.importorskip("ppigrf")
     import csv
     from pathlib import Path
 

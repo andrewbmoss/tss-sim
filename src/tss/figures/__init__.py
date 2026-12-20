@@ -113,7 +113,7 @@ def regenerate(
         return 5
     except FileNotFoundError as exc:
         print(
-            f"cannot draw {name!r}: the input {exc} is not on disk.\n"
+            f"cannot draw {name!r}: a file it needs is not available ({exc}).\n"
             f"  it is written by: {figure.produced_by or '(unstated)'}",
             file=out_stream,
         )

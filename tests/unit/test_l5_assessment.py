@@ -189,6 +189,11 @@ def test_bool_sense_verdicts(achieved, expected):
     assert _req("bool", True, None).evaluate(achieved)["verdict"] == expected
 
 
+def test_bool_sense_does_not_score_a_missing_value_as_the_goal():
+    """``bool(nan)`` is True, so a NaN achieved value must not reach ``goal``."""
+    assert _req("bool", True, None).evaluate(float("nan"))["verdict"] == "not_evaluated"
+
+
 @pytest.mark.parametrize("sense", ["min", "max", "range", "bool"])
 def test_every_sense_reports_not_evaluated_for_a_missing_value(sense):
     """``None`` is ``not_evaluated`` in all four senses, never a pass."""
