@@ -1609,3 +1609,18 @@ closed form for the plasma slope, which the sheet's curvature and the refraction
 frequency (5 MHz) and one height; the rotation `phi` given from outside or assumed zero (the source of `phi` is open,
 `docs/field-alignment.md`); the dipole's radius of curvature; the sheet's reflection level is the model's default,
 which sets the SNR.
+
+## 26. The stated sigma of the fading fit under-covers (code review B-M05, 2026-12-19)
+
+A check by the code review (`code-review/opus_L3_L4_L0_review_2026-12-19.md`, `joint_mc.py`, seed 7, 40 trials) found that
+`drift_sigma_mps` of the `joint_fading` estimator, which is the inverse observed information at the maximum, is
+optimistic at one operating point: 5 MHz, 300 km, `mu_sat` 0.9, window 0.6 s, `tau_c` 0.5 s, true drift 40 m/s, 45 Hz over 4 s,
+20 dB peak SNR, Rayleigh fading.  The error is unbiased (-0.5 m/s) with a standard deviation of 10.2 m/s (7.7 m/s with the
+one outlier at -42 m/s removed).  The median stated sigma is 5.7 m/s and the Cramer-Rao bound is 5.18 m/s.  **0.48 of the
+errors fall within 1 sigma, against 0.68 expected.**  The sample is 40 trials at one point, so the size of the shortfall is a
+rough estimate, but the direction agrees with the heavy tail of the error.
+
+Until the coverage of `drift_sigma_mps` has been measured at 10 and 20 dB in a study (not run yet, since it needs a run of
+some hours that Andrew has to approve), **do not cite `sigma_median_mps`, or any per-echo `drift_sigma_mps` of
+`joint_fading`, as an uncertainty.**  The RMS of the error against the truth is the number to cite.  The `pinned` estimator
+forms no sigma.

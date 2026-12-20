@@ -905,14 +905,18 @@ class BaselineInstrument:
                 )
                 imp_phase = imp_phase - 2.0 * np.pi * float(dopp[row]) * (tt - t_ref)
                 rows_doppler += 1
+            trace = None if off_trace[row] else traces.get(str(row_mode[row]))
             if phase_delay is not None and np.isfinite(phase_delay[row]):
                 # The carrier follows the phase path (module docstring, THE
-                # PHASE PATH).  Zero when the two delays are equal.
+                # PHASE PATH).  Zero when the two delays are equal.  A row on a
+                # dispersion trace takes its phase from the trace, whose phase
+                # path d(f tau_p)/df = tau_g already holds ``2 pi f (tau_p - tau_g)``;
+                # adding the row correction as well would count it twice (code
+                # review A-M01).
                 d_path = float(phase_delay[row]) - tau
-                if d_path != 0.0:
+                if d_path != 0.0 and trace is None:
                     imp_phase = imp_phase + 2.0 * np.pi * f_k * d_path
                 rows_phase_path += 1
-            trace = None if off_trace[row] else traces.get(str(row_mode[row]))
             if trace is not None:
                 # The delay follows the trace through the dwell.  Find when each
                 # received sample left the antenna, t = t_e + tau_g(f(t_e)), and
@@ -1574,6 +1578,10 @@ class BaselineInstrument:
             "sky_model": self.sky_model,
             "quantise": self.quantise,
             "in_dwell_dispersion": self.in_dwell_dispersion,
+            # both change the samples (code review M-02)
+            "thermal_noise": self.thermal_noise,
+            "fading": None if self.fading is None else (
+                dict(self.fading.describe()) if hasattr(self.fading, "describe") else repr(self.fading)),
             "efficiency_source": (
                 "configuration radiation_efficiency_db"
                 if self.stated_efficiency_db is not None

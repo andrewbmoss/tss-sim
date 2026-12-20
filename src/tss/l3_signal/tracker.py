@@ -94,7 +94,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -1644,5 +1644,13 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
 
 
 def settings_from(**kw: Any) -> TrackerSettings:
-    """TrackerSettings with unknown keys refused."""
-    return replace(TrackerSettings(), **kw)
+    """TrackerSettings with unknown keys refused.
+
+    Built through the constructor, so that a preset resolves the fields that depend on it (``rise_relaxed`` is on
+    only with ``current``).  ``replace`` on a default instance carried the resolved default over and a preset could
+    not turn it off (code review B-M01).
+    """
+    unknown = sorted(set(kw) - set(TrackerSettings.__dataclass_fields__))
+    if unknown:
+        raise TypeError(f"unknown tracker setting(s): {', '.join(unknown)}")
+    return TrackerSettings(**kw)

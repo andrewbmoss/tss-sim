@@ -174,7 +174,7 @@ is open there and the honest statement is that the band edge derived at
 
 | WP | Title | Status |
 | --- | --- | --- |
-| WP0 | Close the science requirements | Complete (2026-10-20).  Requirement set at Rev G as amended 2026-10-20 (72 requirements). |
+| WP0 | Close the science requirements | Complete (2026-10-20).  Requirement set at Rev G as amended 2026-10-20 (72 requirements); the set is now Rev H, 78 requirements (SCI 28, INS 35, MIS 11, SW 4), and `config/requirements/srm_catalog.yaml` states the revision. |
 | WP1 | Ionosphere truth model and perturbation library | Partial.  IRI-2020 in use; NeQuick 2 and the depletion generator outstanding. |
 | WP2 | Propagation and echo model | Partial.  Absorption delivered and tested; ray-traced tier and off-vertical echoes outstanding. |
 | WP3 | Instrument model, link budget and leakage | Complete (2026-10-29).  Link budget; leakage model, transmitter impairments, receive chain, residual scoring and the leakage budget (`docs/leakage.md`; studies `leakage_receive_chain`, `leakage_residual`, `leakage_budget`, `wp9_bench`).  C4 closes in simulation with a passive canceller (INS-31) and AM <= -140 dBc/Hz (INS-30) at 35 dB isolation. |

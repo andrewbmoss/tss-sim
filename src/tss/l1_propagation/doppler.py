@@ -90,9 +90,10 @@ properties of that expression drive the whole of C3.
   it is worst at the top of the band.  At 20 MHz with a 5.6 MHz/s sweep, 1 m/s of closing velocity is 3.6 m
   of range error, and a few hundred metres per second of unmodelled radial
   motion is kilometres.
-* It changes sign with the sweep direction.  ``K_f`` is negative on a
-  down-sweep, so the same closing velocity displaces the two traces opposite
-  ways: short range on the up-sweep, long range on the down-sweep, by the same
+* It changes sign with the sweep direction.  Written with a signed ``K_f``
+  (negative on a down-sweep) the same closing velocity displaces the two traces
+  opposite ways; in the code ``k_f_hz_per_s`` is a magnitude and ``direction``
+  carries the sign: short range on the up-sweep, long range on the down-sweep, by the same
   amount.  That sign change is the entire lever C3 pulls on, and it is why
   :class:`~tss.interfaces.SweepSchedule` carries ``direction`` as a field rather
   than leaving the sign implicit in ``k_f_hz_per_s``.

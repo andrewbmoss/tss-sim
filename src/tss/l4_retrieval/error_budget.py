@@ -955,7 +955,13 @@ def with_uncertainty(
         "height_reference": "the sphere L0's alt_m is measured from",
     }
     flags["first_lamina"] = first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=bool(first_lamina and bias))
-    flags["field_model"] = field_model_of(lin, table=field_model_table, in_budget=bool(field_model and bias))
+    # Merged into the inversion's own record (model, gyrofrequency, field angle from the vertical), not written
+    # over it, so a profile with uncertainty on still says which field was used (code review B-M03).
+    prior_record = flags.get("field_model")
+    flags["field_model"] = {
+        **(prior_record if isinstance(prior_record, dict) else {}),
+        **field_model_of(lin, table=field_model_table, in_budget=bool(field_model and bias)),
+    }
     if bias:
         terms_b = bias_budget_m(ionogram, profile, platform, l4=l4, calibration=cal, bias_table=bias_table,
                                 k_f_hz_per_s=k_f_hz_per_s, direction=direction, jacobian_method=jacobian_method,

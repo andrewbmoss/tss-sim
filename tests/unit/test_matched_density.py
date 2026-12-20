@@ -61,3 +61,21 @@ def test_a_profile_with_a_nan_point_keeps_its_place():
     ne[4] = np.nan
     t = truth_altitude_at_density_m(DensityProfile(alt_m=alt, ne=ne), _truth())
     assert t.shape == alt.shape and np.isnan(t[4]) and np.all(np.isfinite(np.delete(t, 4)))
+
+
+def test_a_dip_in_the_truth_topside_does_not_leave_the_height_non_monotonic():
+    """Code review M-06: the kept truth points are strictly monotonic in density, not only against a neighbour."""
+    truth = _truth()
+    ne = truth.ne.copy()
+    # Going up in altitude: n, 0.85 n, 0.8 n, then the original 0.97 n.  Read from the top the density rises
+    # 0.97, 0.8, 0.85, 1.0, so a test against the neighbour alone keeps 0.85, which is below the 0.97 above it.
+    ne[200], ne[201] = 0.85 * ne[199], 0.80 * ne[199]
+    ne[202] = 0.97 * ne[199]
+    dipped = IonosphereState(alt_m=truth.alt_m, ne=ne, lat_deg=0.0, lon_deg=0.0,
+                             epoch="2026-01-01T00:00:00Z", source="topside with a dip")
+    # 0.98 n is crossed first at 351.1 km on the way down from the top.  A test against the neighbour alone keeps
+    # the 0.85 n point, interpolates between it and the 1.0 n point below, and returns 349.7 km, under the point
+    # that has 0.97 n.
+    probe = DensityProfile(alt_m=np.array([3.50e5]), ne=np.array([0.98 * ne[199]]))
+    t = truth_altitude_at_density_m(probe, dipped)
+    assert np.isfinite(t[0]) and t[0] > 3.505e5

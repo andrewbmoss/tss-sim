@@ -51,11 +51,11 @@ for a phase-noise Fourier offset ``f_m`` and a round-trip delay ``tau``.  This
 is the factor the phase noise spectrum is multiplied by.  It goes to zero as
 ``f_m tau -> 0``, which is the correlation: slow phase noise is common to the
 transmitted signal and the reference and cancels.  It reaches 4, that is +6 dB,
-at ``f_m tau = 1/2``, which is worth knowing because the suppression is a
-suppression only for offsets below ``1 / (2 tau)`` and is an enhancement above.
-A topside echo at 600 km has a round-trip delay of about 4 ms, so the crossover
-sits near 125 Hz, and everything below that is credited while everything above
-is not.
+at ``f_m tau = 1/2``, the peak of the factor.  It crosses unity at ``1 / (6 tau)``
+and stays above unity up to ``5 / (6 tau)``, so the suppression is a suppression only
+for offsets below ``1 / (6 tau)`` and an enhancement above.  A topside echo at 600 km has
+a round-trip delay of about 4 ms, so the crossover sits near 42 Hz (the peak, +6 dB, is
+at 125 Hz), and everything below 42 Hz is credited while everything above is not.
 
 OPEN ITEM 12, WHICH IS NOT SETTLED
 ----------------------------------
@@ -198,8 +198,8 @@ def range_correlation_suppression(
 ) -> np.ndarray:
     """``4 sin^2(pi f_m tau)``, the factor applied to the phase noise spectrum.
 
-    Below unity for offsets under ``1/(3 tau)`` or so, above unity between there
-    and ``1/tau``, and oscillating about 2 beyond.  A caller quoting a
+    Below unity for offsets under ``1/(6 tau)``, above unity from there to
+    ``5/(6 tau)`` (peak 4 at ``1/(2 tau)``), and oscillating about 2 beyond.  A caller quoting a
     suppression should say at which offset, because a single number is
     meaningless for this factor.
     """

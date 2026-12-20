@@ -239,7 +239,7 @@ The rules are in `docs/matlab-python-bridge.md`.  The short form:
   under `src/tss/data/`.
 * A change in requirement thresholds: change
   `config/requirements/requirements.yaml`, and follow the procedure in
-  `docs/requirements-traceability.md` so the YAML, the Rev E document and the
+  `docs/requirements-traceability.md` so the YAML, the current Rev of the requirements document and the
   SRM spreadsheet do not drift apart.
 * A decision with consequences that outlive the change: write an ADR under
   `docs/adr/`, numbered sequentially.  ADRs are short.  Context, Decision,

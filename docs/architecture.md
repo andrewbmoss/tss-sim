@@ -112,12 +112,12 @@ present.
 | `chapman` | `src/tss/l0_ionosphere/chapman.py` | Closed-form alpha-Chapman with a parametrised topside scale height.  Fast, smooth, used for V1 limiting cases and the fast tier of the trade study. | Delivered |
 | `iri` | `src/tss/l0_ionosphere/backends.py` | IRI-2020 with the implementation a configuration option: `model: pharlap` (the default, through `matlab_iri`) or `model: pyiri` (through `iri2020`).  The reference truth for most campaigns. | Delivered |
 | `iri2020` | `src/tss/l0_ionosphere/backends.py` | IRI-2020 through PyIRI 0.1.7.  Its topside H0 follows the NeQuick G law, not IRI-2020's; see `docs/topside-model-campaign.md`. | Delivered |
-| `tabulated` | `src/tss/l0_ionosphere/tabulated.py` | Reads a stored profile, including the hand-scaled ISIS-1 profiles used by V4. | Delivered |
-| `matlab_iri` | `src/tss/l0_ionosphere/matlab_iri.py` | Reads the `.mat` output of the MATLAB IRI batch generator.  Used for the 1.2 million profile band-edge set, which is generated MATLAB-side. | Delivered |
+| `tabulated` | (none) | Planned as a tier.  Stored profiles are read today by the data layer (`src/tss/data/`) and the studies that need them, and `linkbudget.TabulatedProfile` wraps one for the link budget. | Not a registered tier |
+| `matlab_iri` | `src/tss/l0_ionosphere/backends.py` | Reads the `.mat` output of the MATLAB IRI batch generator.  Used for the 1.2 million profile band-edge set, which is generated MATLAB-side. | Delivered |
 | `translated` | `src/tss/l0_ionosphere/translated.py` | Wraps another L0 tier and moves its plasma: offset, ramp, vertical drift, stretch about the peak, horizontal drift.  The moving truth of route two (`docs/route-two.md`). | Delivered |
-| `nequick2` | `src/tss/l0_ionosphere/nequick.py` | NeQuick 2, giving a second independent topside formulation.  Needed for V2 cross-fidelity at L0. | Planned, WP1 |
-| `perturbed` | `src/tss/l0_ionosphere/perturbations.py` | Wraps another L0 tier and superposes travelling disturbances, gradients and depletions. | Planned, WP1 |
-| `bubble` | `src/tss/l0_ionosphere/bubbles.py` | Equatorial plasma depletion structures. | Planned, WP10, goal level |
+| `nequick2` | `src/tss/l0_ionosphere/nequick.py` (not yet written) | NeQuick 2, giving a second independent topside formulation.  Needed for V2 cross-fidelity at L0. | Planned, WP1 |
+| `perturbed` | `src/tss/l0_ionosphere/perturbations.py` | Wraps another L0 tier and superposes travelling disturbances, gradients and depletions. | Module present; not a registered tier.  WP1 |
+| `bubble` | `src/tss/l0_ionosphere/bubbles.py` (not yet written) | Equatorial plasma depletion structures. | Planned, WP10, goal level |
 
 **Fidelity ladder at L0.**  `chapman` for analytic tractability, `iri` or
 `nequick2` for realism, `perturbed` on top of either for structure, `tabulated`
@@ -178,11 +178,11 @@ while the receiver is listening.
 | Tier | Module | Fidelity | Status |
 | --- | --- | --- | --- |
 | `linkbudget` | `src/tss/l2_instrument/linkbudget.py` | Power budget from transmitter through antennas, path, absorption and external noise to SNR per range cell.  Migrated with its 21 unit tests. | Delivered, WP3 |
-| `baseline` | `src/tss/l2_instrument/receiver.py` | Sweep synthesis, mixing, filtering, quantisation, thermal and external noise, phase noise against INS-26. | In progress, WP3 |
-| `waveform` | `src/tss/l2_instrument/waveform.py` | Sweep law generation including the INS-02 frequency step law and sweep nonlinearity. | In progress, WP3 |
+| `baseline` | `src/tss/l2_instrument/baseline.py` (with `receiver.py`, `receive_chain.py`, `impairments.py`, `oscillator.py`, `fading.py`) | Sweep synthesis, mixing, filtering, quantisation, thermal and external noise, phase noise against INS-26, leakage, and the drift-mode sequence path. | Delivered, WP3 and WP5 |
+| `waveform` | `src/tss/l2_instrument/waveform.py` | Sweep law generation including the INS-02 frequency step law and sweep nonlinearity. | Delivered, WP3 |
 | `antenna` | `src/tss/l2_instrument/antenna.py` | Electrically small antenna efficiency, pattern and impedance against frequency. | Delivered as part of the link budget, WP3 |
-| `leakage` | `src/tss/l2_instrument/leakage.py` | Transmit-to-receive coupling as a frequency-dependent isolation profile, scoring INS-23, plus the de-chirped residual that scores INS-24. | Not started.  **Critical path**, WP3, C4 |
-| `vector` | `src/tss/l2_instrument/vector_array.py` | Three-channel vector receive for INS-18. | Planned, WP11, goal level |
+| `leakage` | `src/tss/l2_instrument/leakage.py` | Transmit-to-receive coupling as a frequency-dependent isolation profile, scoring INS-23, plus the de-chirped residual that scores INS-24. | Delivered, WP3 (complete, 2026-10-29) |
+| `vector` | `src/tss/l2_instrument/vector_array.py` (not yet written; `src/tss/l3_signal/vector.py` is a stub) | Three-channel vector receive for INS-18. | Planned, WP11, goal level |
 
 **Fidelity ladder at L2.**  The link budget answers "is there enough signal" in
 closed form without generating samples.  The baseline receiver generates samples
@@ -210,10 +210,10 @@ as `not_evaluated` rather than as a failure.
 
 | Tier | Module | Fidelity | Status |
 | --- | --- | --- | --- |
-| `baseline` | `src/tss/l3_signal/dechirp.py`, `transform.py`, `ionogram.py`, `detect.py` | De-chirp, windowed transform, bin-to-range mapping, CFAR-style trace extraction. | Not started.  Next package, WP4 |
+| `baseline` | `src/tss/l3_signal/dechirp.py`, `transform.py`, `ionogram.py`, `detect.py` | De-chirp, windowed transform, bin-to-range mapping, CFAR-style trace extraction. | Delivered, WP4 (M2 met 2026-11-06) |
 | `tracker` | `src/tss/l3_signal/tracker.py` | The trace tracker used by `baseline` (`extractor: tracker`): labelled O and X traces by track-before-detect and self-consistency (`docs/tracker.md`).  Frozen on 15 December 2026 with `low_start` on (ledge falls and a downward extension of the O trace; studies `wp6_late_start` and `wp6_low_start`) and the rise limit at 0.60; `preset: pre_freeze` gives the tracker of before.  `uh_start` (on by default since 12 December 2026; `uh_start=False` or `preset="legacy"` turn it off): the lowest resonance line read as the upper hybrid; clutter switch `row_jitter` (off); studies `wp6_start_fix` and `wp6_start_unseen`.  `second_reading.py` (WP6 P5, a fitted second reading) is used only by the depletion screen with `reader: second`, and changes nothing here. | Delivered (WP4); frozen 15 December 2026 |
 | `drift` | `src/tss/l3_signal/drift.py` | Drift mode over a sequence of sweeps (`Pipeline.run_sequence`): the ephemeris platform Doppler removed, the facet echo range-gated per sweep, Doppler from phase steps, route one's power peak against Doppler zero crossing, with the extended-reflector refusal; the first delay of each record gated out, velocities converted at the gate's transmitted frequency, an explicit N(h) prior (onboard: the tracker's f_N from an ionogram of the same scene, `Pipeline.run_prior_ionogram`, `onboard_prior_from_ionogram`); a windowed detector at a stated false-alarm rate per sequence (1e-2, divided over the sequence's cells) and an optional range gate from the trace.  The Cramer-Rao bound is `novel/drift_crb.py`.  Joint estimators (`novel/route_one_joint.py`, option `estimator`: `pinned`, the default, `joint`, `joint_fading`) form `drift_sigma_mps`, and the fading one `tau_c_fit_s`, on the echoes route one accepts; its optional ambiguity check (`ambiguity_margin`, off) declines an echo with a second likelihood maximum close to the best.  One receive channel.  Up and down sweep pairing is not the contribution; it is the ionogram-mode INS-09 check (`novel/sweep_pairing.py`, WP5 Phase 5).  See `docs/drift-tier.md`. | Implemented in part (no halo; sigma with the joint estimators only), WP5 Phase 3, C3 |
-| `aoa` | `src/tss/l3_signal/aoa.py` | Arrival angle and polarization mode separation from the vector channels. | Not started, WP11, C5, goal level |
+| `aoa` | `src/tss/l3_signal/aoa.py` (not yet written) | Arrival angle and polarization mode separation from the vector channels. | Not started, WP11, C5, goal level |
 
 **Bin index to apparent range.**  This mapping is where the FMCW-specific
 errors enter and it deserves its own note.  The de-chirped beat frequency maps
@@ -270,7 +270,7 @@ reason.
 
 | Tier | Module | Fidelity | Status |
 | --- | --- | --- | --- |
-| `score` | `src/tss/l5_assessment/score.py` | Truth-versus-retrieval error metrics and requirement scoring. | In progress, WP0 and WP7 |
+| `standard` | `src/tss/l5_assessment/scoring.py`, `requirements_check.py`, `standard.py` | Truth-versus-retrieval error metrics and requirement scoring. | Delivered, WP0 and WP6 |
 | `feasibility` | `src/tss/l5_assessment/feasibility.py` | Aggregates many runs into a feasibility map over the configuration space. | Not started, WP7 |
 
 Requirements absent from the achieved mapping are reported as `not_evaluated`

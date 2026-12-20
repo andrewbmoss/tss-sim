@@ -161,3 +161,21 @@ def test_a_second_reading_that_suspects_everything_withholds_every_level_of_the_
     assert out.flags["depletion"]["signatures"] == ["late_start"]
     assert out.flags["depletion"]["affected_from_hz"] == pytest.approx(FREQ[0])
     assert out.alt_m.size == 1                                # only the spacecraft's point
+
+
+def test_the_per_level_terms_of_the_budget_are_cut_with_the_levels():
+    """Code review B-M02: ``sigma_terms_m`` follows the kept levels, so the peak fit still sees the common f0 term."""
+    r = _level()
+    r[8:13] = r[8] + 6.0e4 + 500.0 * np.arange(5)
+    r[13:] += 6.0e4
+    p = _profile()
+    n = p.alt_m.size
+    terms = {"f0": np.arange(float(n)).tolist(), "range": (10.0 * np.arange(float(n))).tolist()}
+    p.flags["uncertainty"] = {"sigma_terms_m": terms, "model": "kept as it was"}
+    out = d.screen_depletion(p, _ionogram(r))
+    kept = out.alt_m.size
+    assert kept == 9
+    cut = out.flags["uncertainty"]["sigma_terms_m"]
+    assert len(cut["f0"]) == kept and len(cut["range"]) == kept
+    assert out.flags["uncertainty"]["model"] == "kept as it was"
+    assert len(p.flags["uncertainty"]["sigma_terms_m"]["f0"]) == n       # the input is not changed
