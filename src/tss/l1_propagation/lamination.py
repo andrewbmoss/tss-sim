@@ -201,13 +201,6 @@ def _checked_grid(freq_hz: np.ndarray, f_start_hz: float) -> tuple[np.ndarray, n
     return f, np.concatenate(([f0], f))
 
 
-#: The field of a lamina is taken at its mid height, which depends on its thickness, which
-#: depends on the field.  The pair is iterated until the thickness moves by less than this
-#: fraction of itself (or 1 m), so the stored field is the one that fixed the thickness.
-_FIELD_TOLERANCE = 1.0e-12
-_FIELD_ITERATIONS = 20
-
-
 def lamina_thicknesses_magnetoionic_m(
     virtual_range_m: np.ndarray,
     freq_hz: np.ndarray,
@@ -221,9 +214,7 @@ def lamina_thicknesses_magnetoionic_m(
     coefficients of :func:`magnetoionic_lamination_row`.  The field of each
     lamina is taken at its mid height.  For the lamina being solved that height
     is not yet known, so its coefficient is formed with the field at its top
-    and the pair (thickness, field at the mid height) is iterated to a relative
-    tolerance of ``1e-12`` (about three passes), so the stored field is the one
-    that fixed the thickness.  Earlier versions stopped after one correction.
+    and corrected once with the field at the mid height that results.
 
     No clamping, for the reason given in :func:`lamina_thicknesses_m`.
     """
@@ -241,7 +232,7 @@ def lamina_thicknesses_magnetoionic_m(
     top = h_s
     for k in range(n):
         f_h[k], theta[k] = (float(np.ravel(v)[0]) for v in field(np.array([top])))
-        for _iteration in range(_FIELD_ITERATIONS):
+        for _ in range(2):
             row = magnetoionic_lamination_row(
                 f[k], lower[: k + 1], upper[: k + 1], f_h[: k + 1], theta[: k + 1]
             )
@@ -252,14 +243,10 @@ def lamina_thicknesses_magnetoionic_m(
                     f"{diagonal!r}; the frequency grid or the field model is degenerate"
                 )
             accumulated = float(row[:k] @ t[:k]) if k else 0.0
-            t_new = (float(r[k]) - accumulated) / diagonal
-            moved = abs(t_new - t[k])
-            t[k] = t_new
+            t[k] = (float(r[k]) - accumulated) / diagonal
             f_h[k], theta[k] = (
                 float(np.ravel(v)[0]) for v in field(np.array([top - 0.5 * t[k]]))
             )
-            if moved <= _FIELD_TOLERANCE * max(abs(t_new), 1.0):
-                break
         top -= t[k]
     return t
 
@@ -276,7 +263,7 @@ def virtual_range_from_laminae_magnetoionic_m(
     The group range each sounding frequency would show for a profile made of
     these laminae, with the field of each lamina taken at its mid height.  A
     round trip through this and :func:`lamina_thicknesses_magnetoionic_m`
-    returns the thicknesses to the tolerance of the field iteration.
+    returns the thicknesses to the accuracy of the one field correction.
     """
     t = np.asarray(thickness_m, dtype=float)
     f, edges = _checked_grid(freq_hz, f_start_hz)

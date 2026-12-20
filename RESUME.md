@@ -1948,9 +1948,10 @@ what it moves.  No file under `data/reference/` was touched.
   `x / (v_s - drift_x)`; a second halo facet draws from its own stream.  The first halo facet keeps the draw of `seed`, so
   every pinned study (one halo facet) is unchanged.  The overflight time changes only for a 3-D straight plate with a
   nonzero `drift_x_mps` and a halo, which no study has.
-* **A-L11:** `lamina_thicknesses_magnetoionic_m` iterates thickness and mid-height field to 1e-12 (three passes) instead of
-  correcting once.  On a 40-lamina case with a dipole-like field gradient the round trip error falls from 0.12 m (1.7e-5 of
-  a lamina) to 5e-11 m.
+* **A-L11 (not applied):** iterating thickness and mid-height field to 1e-12 (three passes) in `lamina_thicknesses_magnetoionic_m`
+  makes the round trip exact (0.12 m, 1.7e-5 of a lamina, on a 40-lamina case with a dipole-like gradient) but moves the pinned
+  scored runs by 1e-6 to 1e-5 relative (`test_tracker_freeze`, `test_wp6_campaign` and the Phase 0 baseline of `test_clutter`
+  failed on it), so it needs the references re-pinned.  Held for Andrew.
 * **L-04:** `K806` and the `80.6163` literals in `drift`, `facet` and `wp5_route_one` now read `PLASMA_CONST**2` (80.61639):
   1.1e-6 relative on `f_N^2 / N_e` for the three literals, 1.4e-8 for `K806`.  The identical copies of the speed of light
   (11 modules) and of the mean Earth radius (`bistatic_mirror`, `route_two_network`, `haselgrove_links`) import `tss.constants`.
@@ -1981,4 +1982,16 @@ what it moves.  No file under `data/reference/` was touched.
   sample only where the converter saturates.
 * **B-L02:** `bias_budget_m` states that `mu_sat` is taken as 1.
 * **C-L08:** `wp5_route_one` summaries add `mean_error_mps` beside `bias_mps`.
+
+**Found by the full run on Andrew's PC (20 December 2026)**
+
+* A-L11 above moved five pinned scored runs; reverted (see its entry).
+* `test_wp6_field_model_budget` had failed since the study defaults were repointed to the `wp5_rebaseline_*` pins (batch four): the
+  study now reads `wp5_rebaseline_coverage_terms_off`, so the test's expected shares are that pin's (0.9132, 0.6503, 0.6036,
+  0.4547, equal to `wp5_rebaseline_field_model_budget`).  The test is updated; no pin changes.
+* `test_wp5_halo_fading.py::test_a_slice_of_the_m3_set_is_unchanged` fails since A-H01 (second batch): it compares a fading-on job
+  sample for sample with `wp5_route_one_follow`, and the fading is now drawn from a keyed stream, so the samples differ (the
+  pin matches in distribution).  Held for Andrew: re-pin `wp5_route_one_follow` with the new stream, or retire the test.
+* `test_requirements_catalog.py::test_the_catalogue_matches_the_workbook_on_this_machine` fails on the PC because the
+  `TSS_SRM_RevH.xlsx` there is not the committed one (its hash differs from the one the catalogue was generated from).
 

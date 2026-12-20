@@ -127,18 +127,3 @@ def test_the_jacobian_refuses_what_the_solve_refuses():
         lamination_jacobian(r, f, F0, method="fd")
     with pytest.raises(ValueError, match="wrt"):
         lamination_jacobian(r, f, F0, wrt=("nonsense",))
-
-
-def test_the_magnetoionic_round_trip_is_exact_with_a_field_that_varies_with_height():
-    """The field stored for a lamina is the one that fixed its thickness (iterated, not corrected once)."""
-    f, t = _grid(40)
-    r_e = 6.371e6
-
-    def field(h):
-        h = np.asarray(h, dtype=float)
-        gyro = F_H * ((r_e + ALT_S) / (r_e + h)) ** 3
-        return gyro, np.radians(40.0 + 20.0 * (ALT_S - h) / ALT_S) * np.ones_like(h)
-
-    r = virtual_range_from_laminae_magnetoionic_m(t, f, F0, ALT_S, field)
-    back = lamina_thicknesses_magnetoionic_m(r, f, F0, ALT_S, field)
-    assert np.max(np.abs(back - t)) < 1e-6  # one correction left 0.12 m here
