@@ -120,7 +120,7 @@ def git(*args: str, check: bool = True) -> str:
 def environment() -> dict[str, str]:
     env = dict(os.environ)
     env.update({"PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "1",
-                "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "PYTHONWARNINGS": "ignore::RuntimeWarning"})
+                "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
     env.setdefault("TSS_DATA_CACHE", str(REPO / "data" / "external"))
     env.setdefault("TSS_ISIS_NE", str(REPO.parent / "Dissertation" / "ISISValidation" / "isis1_ne.asc"))
     return env
@@ -169,7 +169,9 @@ def pin(step: Step, work: Path) -> None:
         raise RuntimeError(f"{folder.relative_to(REPO).as_posix()} holds committed files; refusing to replace a pin")
     if folder.exists():
         shutil.rmtree(folder)
-    shutil.copytree(work / step.name, folder, ignore=shutil.ignore_patterns("*.log", "*.jsonl", "__pycache__"))
+    # Resume state (cache, parts, progress) is not part of a pin.
+    skip = shutil.ignore_patterns("*.log", "*.jsonl", "__pycache__", "cache", "parts", "progress.json")
+    shutil.copytree(work / step.name, folder, ignore=skip)
     paths = [folder.relative_to(REPO).as_posix()]
     if step.install:
         target = REPO / "config" / "uncertainty" / step.install

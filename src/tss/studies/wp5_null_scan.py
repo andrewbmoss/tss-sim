@@ -9,7 +9,8 @@ WP5 G3 item 4B: the receive-null scan (candidate C4) through the signal-level ch
 The screening of 24 November 2026 (``Plans/wp5_screening/null_scan.py``) gave 23 to 26 m/s for a pitch dither of
 +/-2 degrees at 0.05 Hz over 40 s at 20 dB per sweep with fading, from a gain process of its own.  This study takes
 the gain from the production chain instead: L1 ``facet`` (the extended plate), L2 ``receive_sequence`` with specular
-Rayleigh fading and the oscillator at the INS-26 threshold, and then the null-scan model of
+Rayleigh fading and, only when ``oscillator`` is set (the default, and the pinned run, use none), the oscillator at the
+INS-26 threshold, and then the null-scan model of
 ``tss.l3_signal.novel.null_scan`` on the gated per-sweep values.
 
 HOW A JOB IS BUILT

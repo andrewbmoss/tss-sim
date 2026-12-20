@@ -428,7 +428,6 @@ def _span_metrics(
     if a.size == 0:
         return out
 
-    t = np.interp(a, alt_t, ne_t)
     a, r = _finite_pairs(a, r)
     t = np.interp(a, alt_t, ne_t)
     usable = np.isfinite(t) & (t > 0.0)

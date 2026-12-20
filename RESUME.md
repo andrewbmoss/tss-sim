@@ -1797,7 +1797,10 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 * **Exploratory, not pinned:** a trial of 20 equatorial cases (17 December) found that one row of range jitter carries the
   larger entry-edge error of P6c (25.0 km against 20.5 km with it off).  Nothing in the Technical Volume cites it.
 * **Not rerun in the re-baseline:** route one at signal level (M3), the tilt map, the cross-track null, the sheet branch,
-  the facet route two (P6b and its 10 dB case) and route one's budget.  Their pins are the earlier ones.
+  the facet route two (P6b and its 10 dB case) and route one's budget.  Their pins are the earlier ones.  The sheet branch
+  and the tilt-map orbit have since been rerun (`wp5_rebaseline_sheet`, `wp5_rebaseline_tilt_orbit`).  The sheet rows match
+  the earlier pin on keys, `accepted` and `accepted_wide` (14,482 rows); only the drift of declined echoes differs (up to
+  166 m/s in 1,580 rows), so the Technical Volume, which cites `wp5_sheet` for accepted sheets, still holds.
 * **Waiting on Andrew:** G3 (what C3 claims for route one, the headline criterion of the tilt table, what is said of rough
   patches and sheets); G4 (whether MIS-10's 1 to 2 minute lag is adopted, and the lower bound of its 4.4 to 10 minute
   window, which the simulated edge error puts nearer 6.6 minutes for 50 m/s); the SCI-23 estimator and verdict; and
@@ -1906,3 +1909,26 @@ topside that is not monotonic in density.
 * **B-M04:** `TranslatedTruth` scales `plasma_scale_height_km` by `thickness_factor`.
 * **B-M05:** not a code change.  `docs/drift-tier.md` section 26 states the under-coverage and says not to cite the per-echo
   sigma until its coverage has been measured at 10 and 20 dB.
+
+## Code review fixes, sixth batch: Lows (20 December 2026)
+
+Pinned numbers: none moves.  The Lows that could move a number, or that need a decision, are listed in the pull request and
+left alone.
+
+* **A-L04, A-L05, A-L06, A-L12:** docstrings brought into line with the code (fading is wired in; leakage is modelled when
+  enabled; `range_bias_m` is already signed for the sweep direction; `los_rate_mps = -dP/dt`).
+* **L-07:** `wp5_null_scan` states that the oscillator is applied only when set; `_coherent` raises when the series is shorter
+  than the window.
+* **L-02:** `spdf_isis._read_records` counts records with an unreadable or too-short point count and logs them.
+* **L-03:** `cache.download` reports a connection that fails mid-body as a `FetchError` and checks `Content-Length` against the
+  bytes written (skipped when the response is content-encoded).
+* **L-09 (part):** `matlab/startup_tss.m` adds only folders that exist.
+* **L-10:** dead helpers removed (`_quantile_over_mean`, `_band`, a duplicated `np.interp` in `scoring.py`).
+* **L-11:** a `bool` requirement with a NaN achieved value scores `not_evaluated`, not `goal`.
+* **L-14:** the figure command no longer says every `FileNotFoundError` is a missing study output.
+* **A-L02:** `RFCanceller.weight_errors` warns when `error_draw="random"` is called without a generator.
+* **A-L13:** the phase 0 baseline test skips without `ppigrf`.
+* **C-L02, C-L04:** `pin_rebaseline.py` leaves resume state (`cache`, `parts`, `progress.json`) out of a new pin and no longer
+  hides `RuntimeWarning`.  Existing pins are untouched.
+* **C-L03:** the WP5 status names the sheet and tilt-orbit pins as rerun.
+* **C-L09:** `wp5_ins09` raises when `tilts_deg` lacks 0.

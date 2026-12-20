@@ -110,6 +110,8 @@ def _refine(cost, lo: float, hi: float) -> float:
 
 
 def _coherent(v: np.ndarray, beta: np.ndarray, window: int, lo: float, hi: float) -> float:
+    if v.size < window:
+        raise ValueError(f"the coherent window of {window} sweeps is longer than the record of {v.size}")
     nw = max(1, v.size // window)
     vv = v[: nw * window].reshape(nw, window)
     bb = beta[: nw * window].reshape(nw, window)

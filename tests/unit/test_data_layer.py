@@ -703,3 +703,59 @@ def test_the_isis_fallback_searches_no_machine_specific_folder():
     from tss.data import spdf_isis
 
     assert not hasattr(spdf_isis, "_AUTHOR_PATHS")
+
+
+class _StreamResponse(_Response):
+    """A 200 response whose body streams in chunks, and may fail or fall short."""
+
+    def __init__(self, chunks, headers=None, fail_after=None):
+        super().__init__(200, b"".join(chunks))
+        self._chunks = list(chunks)
+        self.headers = dict(headers or {})
+        self._fail_after = fail_after
+
+    def iter_content(self, chunk_size=0):
+        for i, block in enumerate(self._chunks):
+            if self._fail_after is not None and i >= self._fail_after:
+                raise ConnectionResetError("connection reset by peer")
+            yield block
+
+
+def test_download_wraps_a_failure_part_way_through_the_body(no_sleep, tmp_path) -> None:
+    """Code review L-03: a transport error while streaming is a FetchError and leaves no file."""
+    from tss.data.base import FetchError
+
+    session = _Session(_StreamResponse([b"abc", b"def"], fail_after=1))
+    dest = tmp_path / "x.bin"
+    with pytest.raises(FetchError, match="while streaming"):
+        no_sleep.download("https://example.invalid/x", dest, session=session, min_interval_s=0.0)
+    assert not dest.exists() and not (tmp_path / "x.bin.part").exists()
+
+
+def test_download_checks_the_declared_length(no_sleep, tmp_path) -> None:
+    from tss.data.base import FetchError
+
+    short = _Session(_StreamResponse([b"abc"], headers={"Content-Length": "6"}))
+    with pytest.raises(FetchError, match="declared"):
+        no_sleep.download("https://example.invalid/x", tmp_path / "x.bin", session=short, min_interval_s=0.0)
+    whole = _Session(_StreamResponse([b"abc", b"def"], headers={"Content-Length": "6"}))
+    path = no_sleep.download("https://example.invalid/y", tmp_path / "y.bin", session=whole, min_interval_s=0.0)
+    assert path.read_bytes() == b"abcdef"
+    gz = _Session(_StreamResponse([b"abc"], headers={"Content-Length": "99", "Content-Encoding": "gzip"}))
+    assert no_sleep.download("https://example.invalid/z", tmp_path / "z.bin", session=gz, min_interval_s=0.0).exists()
+
+
+def test_a_record_with_an_unreadable_point_count_is_reported_not_dropped_silently(tmp_path, caplog) -> None:
+    """Code review L-02: skipped records are counted and a warning says how many were read of those declared."""
+    import logging
+
+    from tss.data.spdf_isis import read_ne_ascii
+
+    lines = FIXTURE.read_text().splitlines()
+    head = lines[1]
+    lines[1] = head[:-2] + "xx"                                # the point-count field no longer parses
+    bad = tmp_path / "bad.asc"
+    bad.write_text("\n".join(lines) + "\n")
+    with caplog.at_level(logging.WARNING, logger="tss.data.spdf_isis"):
+        read_ne_ascii(bad)
+    assert any("unreadable point count" in r.message for r in caplog.records)

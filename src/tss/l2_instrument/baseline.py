@@ -162,14 +162,12 @@ with ``t - tau / 2`` recovers the geometry's time.
 ``thermal_noise=False`` leaves the thermal noise out, for noise-free checks.
 It is a verification switch; every campaign keeps the default.
 
-WHAT IS NOT IN IT YET
----------------------
-Transmit-to-receive leakage.  :mod:`tss.l2_instrument.leakage` models it (WP3
-Phase 1) but this tier does not yet add it (Phase 3), so the samples this tier
-produces have no leakage in them and the receiver therefore never clips on leakage.  That is the single
-largest gap between this tier and the instrument, it is recorded in every
-``ReceivedSignal`` this tier returns under the flag ``leakage_modelled``, and no
-verdict on INS-11 or INS-24 may be taken from a run made without it.
+LEAKAGE
+-------
+Transmit-to-receive leakage (:mod:`tss.l2_instrument.leakage`) is added to the samples when the configuration
+enables it (``baseline_6u.yaml`` does, WP3 Phase 3).  Without it the samples have no leakage in them and the receiver
+never clips on leakage.  Every ``ReceivedSignal`` this tier returns records whether it was modelled under the flag
+``leakage_modelled``, and no verdict on INS-11 or INS-24 may be taken from a run made without it (code review A-L05).
 """
 
 from __future__ import annotations

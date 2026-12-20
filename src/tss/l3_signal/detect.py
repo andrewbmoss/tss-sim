@@ -215,15 +215,6 @@ def _median_over_mean(m: int) -> float:
     return float(gammaincinv(m, 0.5)) / m
 
 
-def _quantile_over_mean(m: int, p: float) -> float:
-    """Upper ``p`` point over the mean of the average of ``m`` exponential cells."""
-    if m <= 1:
-        return -math.log(p)
-    from scipy.special import gammaincinv
-
-    return float(gammaincinv(m, 1.0 - p)) / m
-
-
 _GAMMA_ALPHA: dict[tuple[int, int, float], float] = {}
 
 

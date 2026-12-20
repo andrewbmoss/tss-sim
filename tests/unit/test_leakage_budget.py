@@ -198,3 +198,10 @@ def test_ins10_predicted_excludes_cutoff_step_echoes():
     # Without the mask every echo is scored, as before.
     del truth["cutoff_step"]
     assert ins10_predicted(truth, f_steps, np.full(3, -100.0), power_w=1.0)["ins10_min_db"] == pytest.approx(12.0)
+
+
+def test_random_weight_errors_without_a_generator_warn_instead_of_going_silent():
+    c = lk.RFCanceller(amplitude_error_db=0.5, phase_error_deg=3.0)
+    with pytest.warns(RuntimeWarning, match="no rng"):
+        w = c.weight_errors(3, None)
+    assert w.shape == (3,) and np.all(w == w[0])

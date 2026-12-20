@@ -157,6 +157,8 @@ def run_scene(job: tuple[str, int], config: Mapping[str, Any], opts: Mapping[str
     rows: list[dict[str, Any]] = []
     still: np.ndarray | None = None
     tilts = sorted(float(t) for t in opts["tilts_deg"])
+    if 0.0 not in tilts:
+        raise ValueError("wp5_ins09 tilts_deg must hold 0: the shift is measured against the first tilt")
     for tilt in tilts:
         l1 = TiltedEchoes(tiers["l1"], sign * tilt)
         ions, echoes = [], None

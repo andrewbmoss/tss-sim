@@ -38,6 +38,7 @@ the local copies are all missing.
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
@@ -49,6 +50,8 @@ import numpy as np
 
 from tss.data import cache
 from tss.data.base import FetchError, register_source
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "BASE_URL",
@@ -201,6 +204,7 @@ def _read_records(
         lines = f.readlines()
     m = int(lines[0].strip())
     recs: list[dict[str, Any]] = []
+    unreadable = too_short = 0
     li = 1
     while li < len(lines) and (limit is None or len(recs) < limit):
         if not lines[li].strip():
@@ -209,7 +213,11 @@ def _read_records(
         h = _fixed(lines[li], HDR)
         li += 1
         n = h["n"]
-        if not n or n < 2:
+        if n is None:
+            unreadable += 1     # the point-count field would not parse (code review L-02)
+            continue
+        if n < 2:
+            too_short += 1
             continue
         hts, li = _packed(lines, n, 5, li)
         den, li = _packed(lines, n, 7, li)
@@ -234,6 +242,10 @@ def _read_records(
             h.pop("h_km")
             h.pop("ne_cm3")
         recs.append(h)
+    if unreadable or too_short:
+        message = (f"{path}: {unreadable} record(s) with an unreadable point count and {too_short} with fewer than "
+                   f"two points were skipped; {len(recs)} read, {m} declared")
+        (logger.warning if unreadable else logger.info)(message)
     return m, recs
 
 

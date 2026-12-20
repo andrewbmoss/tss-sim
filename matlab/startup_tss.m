@@ -5,7 +5,7 @@ function info = startup_tss(pharlap_path)
 %   Status:       implemented
 %   Requirements: -
 %
-%   Put the tss_ functions, the bridge and the studies on the MATLAB path.
+%   Put the tss_ functions and the bridge on the MATLAB path.
 %
 %   Inputs
 %     pharlap_path   optional PHaRLAP installation root.  When omitted the
@@ -49,7 +49,7 @@ info.added       = {};
 % Explicit list rather than genpath(here).  genpath would also pick up
 % matlab/tests, and a test class on the path in every session is a good way to
 % shadow something by accident.  tss_run_tests adds the tests folder itself.
-for d = {'tss', 'bridge', 'studies'}
+for d = {'tss', 'bridge'}
     p = fullfile(here, d{1});
     if isfolder(p)
         addpath(p);

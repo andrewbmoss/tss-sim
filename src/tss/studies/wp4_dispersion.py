@@ -334,13 +334,6 @@ def run_scene(name: str, l0: Any, platform: Any, epoch: str, *, config: dict[str
 # -- aggregation -----------------------------------------------------------------
 
 
-def _band(f: float) -> str:
-    for lo, hi in BANDS_MHZ:
-        if lo <= f < hi:
-            return f"{lo:g}-{hi:g}"
-    return "other"
-
-
 def _stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
     def med(k: str) -> float:
         v = np.array([r[k] for r in rows if k in r], dtype=float)
