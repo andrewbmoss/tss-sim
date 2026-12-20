@@ -76,3 +76,39 @@ def test_the_seeds_keep_their_historical_values():
     assert leakage_budget.VALIDATION_SAMPLE_SEED == 12345
     assert leakage_budget.START_UP_SEED == 0
     assert wp4_dispersion.L1_ECHO_SEED == 0
+
+
+#: Studies that draw nothing at random (closed forms, reads of pinned outputs, transcriptions).
+_NO_RANDOMNESS = {
+    "antenna_scale", "data_volume", "isis_validation", "link_budget", "reference_echo",
+    "route_one_multifreq", "route_two_network", "sky_noise", "trade_space", "transcription",
+    "wp5_wideband", "wp6_field_model_budget", "wp6_first_lamina_budget", "wp6_sigma_calibration",
+    "wp6_start_fix", "wp6_f0_threshold",
+}
+
+
+def test_every_study_that_draws_at_random_records_its_seeds():
+    """Code review L-06: a study either records its seeds in the manifest (itself, or through
+    ``record_seeds`` or the runner's reading of its settings block) or is listed as drawing nothing,
+    and a listed study must not make a generator."""
+    import inspect
+
+    offenders = []
+    for name, study in sorted(studies_pkg.STUDIES.items()):
+        text = Path(inspect.getmodule(study.run).__file__).read_text(encoding="utf-8")
+        records = "manifest.seeds" in text or "record_seeds" in text
+        if name in _NO_RANDOMNESS:
+            if "default_rng(" in text:
+                offenders.append(f"{name} is listed as drawing nothing but makes a generator")
+        elif not records:
+            offenders.append(f"{name} records no seeds in its manifest")
+    assert not offenders, "\n".join(offenders)
+
+
+def test_the_runner_reads_seeds_from_the_settings_block_and_the_metrics():
+    m = Manifest(study="x")
+    studies_pkg.record_settings_seeds(
+        m, {"x": {"seed": 5, "seeds": [1, 2], "samples": 9, "flag": True}}, "x", {"seed": 7, "options": {"sample_seed": 8}}
+    )
+    assert m.seeds == {"settings.seed": 5, "settings.seeds": [1, 2], "metrics.seed": 7, "metrics.sample_seed": 8}
+

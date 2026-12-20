@@ -79,7 +79,18 @@ import numpy as np
 
 from tss.constants import C_LIGHT
 
+
+class BeyondReflection(ValueError):
+    """A plate, sheet, point or ray reaches the reflection level of the frequency.
+
+    A ``ValueError`` subclass, so existing handlers still catch it.  The facet halo
+    catches this class only, so a different ``ValueError`` (a bad argument) is not
+    reported as a masked ``beyond_reflection`` row.
+    """
+
+
 __all__ = [
+    "BeyondReflection",
     "Plate",
     "ExponentialTopside",
     "PlateEcho",
@@ -279,7 +290,7 @@ def echo_stratified(
     s, w = plate_points(plate, f)
     xi, di = _point_coordinates(plate, s)
     if np.any(profile.mu_squared(f, di.max() + abs(plate.drift_mps) * float(np.ptp(t))) <= 0.05):
-        raise ValueError("the plate reaches the reflection level of this frequency")
+        raise BeyondReflection("the plate reaches the reflection level of this frequency")
     nodes, weights = np.polynomial.legendre.leggauss(int(n_nodes))
     mu_sat = float(np.sqrt(profile.mu_squared(f, 0.0)))
 
@@ -371,7 +382,7 @@ def echo_track(
     k0 = 2.0 * np.pi * f / C_LIGHT
     span = float(np.ptp(t)) if t.size else 0.0
     if np.any(profile.mu_squared(f, di.max() + abs(plate.drift_mps) * span) <= 0.05):
-        raise ValueError("the plate reaches the reflection level of this frequency")
+        raise BeyondReflection("the plate reaches the reflection level of this frequency")
     nodes, weights = np.polynomial.legendre.leggauss(int(n_nodes))
     mu_sat = float(np.sqrt(profile.mu_squared(f, 0.0)))
     xc, dc = np.array([plate.x_m]), np.array([plate.depth_m])
@@ -427,7 +438,7 @@ def point_paths(
         return phase, phase.copy()
     span = float(np.ptp(t)) if t.size else 0.0
     if np.any(profile.mu_squared(f, di.max() + abs(plate.drift_mps) * span) <= 0.05):
-        raise ValueError("a point reaches the reflection level of this frequency")
+        raise BeyondReflection("a point reaches the reflection level of this frequency")
     nodes, weights = np.polynomial.legendre.leggauss(int(n_nodes))
     for j, tj in enumerate(t):
         offset = float(v_s_mps) * tj - xi - float(plate.drift_x_mps) * tj
@@ -444,7 +455,7 @@ def check_rays_landed(x_m: np.ndarray, offset_m: np.ndarray) -> None:
     miss = np.abs(np.asarray(x_m) - np.asarray(offset_m))
     ok = miss <= RAY_LANDING_TOLERANCE * np.abs(offset_m) + RAY_LANDING_FLOOR_M  # False for NaN
     if not np.all(ok):
-        raise ValueError("a ray does not reach its point within the turning limit of this frequency")
+        raise BeyondReflection("a ray does not reach its point within the turning limit of this frequency")
 
 
 def _solve(

@@ -252,6 +252,7 @@ def _figure(rows: list[SheetTrial], out_dir: Path) -> list[Path]:
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("field_aligned_verify", {}))
     seed = int(opts.get("seed", 20261009))
+    manifest.seeds["trials"] = seed
     include_plasma = bool(opts.get("plasma", True))
     rng = np.random.default_rng(seed)
     rows: list[SheetTrial] = []

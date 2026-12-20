@@ -43,9 +43,10 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT as C
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
-C = 299_792_458.0
 DEFAULTS = {"mc_trials": 2000, "seed": 20261103, "a9_snr_db": 30.0}
 
 
@@ -616,6 +617,7 @@ def _summary(res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    record_seeds(manifest, res)
     path = out_dir / "fmcw_acceptance_items.csv"
     cols = ["item", "statement", "source", "published", "measured", "tolerance", "outcome", "note"]
     with path.open("w", encoding="utf-8") as fh:

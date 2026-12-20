@@ -65,6 +65,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from tss import sweep_law
+from tss.constants import C_LIGHT as _C_LIGHT
 from tss.interfaces import Ionogram, SweepSchedule
 
 __all__ = [
@@ -77,7 +78,6 @@ __all__ = [
     "visit_separation_s",
 ]
 
-_C_LIGHT = 299_792_458.0
 #: Closing speed beyond which a half-difference is read as two different echoes, m/s.
 _MAX_CLOSING_MPS = 1000.0
 _GATE_CELLS = 2.0

@@ -201,3 +201,12 @@ def test_the_roughpatch_rows_are_the_held_out_seeds_by_case_fading_and_level():
     rows = figures.rough_rows(figures.read_table("data/reference/wp5_halo_fading/flag_table.csv"))
     assert ("none", "0.5", "link") in rows and ("K3f", "none", "10.0") in rows
     assert all(r["set"] == "held_out" for r in rows.values())
+
+
+def test_every_registered_figure_says_which_pins_it_reads():
+    from tss.figures import FIGURES, pin_set
+
+    kinds = {name: pin_set(f) for name, f in FIGURES.items()}
+    assert set(kinds.values()) <= {"rebaselined", "earlier", "mixed", "none"}
+    assert kinds["wp5_route_two"] == "rebaselined" and kinds["c3_sheet_branch"] == "earlier"
+    assert kinds["verification_summary"] == "none"

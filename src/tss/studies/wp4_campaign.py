@@ -85,8 +85,8 @@ from typing import Any
 import numpy as np
 
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
-C_LIGHT = 299_792_458.0
 EPOCH = "2026-01-01T12:00:00Z"
 DEFAULT_SEEDS = (1, 2, 3, 4, 5)
 TOL_EXTRA_M = 15.0e3
@@ -459,6 +459,7 @@ def _summary(res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    record_seeds(manifest, res)
     rows = res["rows"]
     cols = [c for c in rows[0] if not c.startswith("_")]
     path = out_dir / "wp4_campaign_runs.csv"

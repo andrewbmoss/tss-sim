@@ -1152,7 +1152,7 @@ class RFCanceller:
             amplitude_error_db=float(c.get("amplitude_error_db", 0.0)),
             phase_error_deg=float(c.get("phase_error_deg", 0.0)),
             delay_mismatch_s=float(c.get("delay_mismatch_s", 0.0)),
-            retune=str(c.get("retune", "step")),
+            retune=str(c.get("retune", "track")),
             calibration_hz=float(c.get("calibration_hz", 1.0e6)),
             added_noise_dbm_hz=None if noise is None else float(noise),
             ideal_depth_db=None if depth is None else float(depth),

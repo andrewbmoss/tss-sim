@@ -108,3 +108,18 @@ def test_score_reports_the_credit_and_scores_without_it():
     assert score["credit_factor"] == pytest.approx(53.2, abs=0.5)
     assert set(score["credit_factor_by_noise_type"]) == set(FM_NOISE_TYPES)
     assert Oscillator.from_config({"noise_type": "white_fm"}).noise_type == "white_fm"
+
+
+@pytest.mark.parametrize("noise,slope", [("white_fm", -0.5), ("flicker_fm", 0.0), ("random_walk_fm", 0.5)])
+def test_sigma_y_outside_the_table_follows_the_slope_of_the_noise_type(noise, slope):
+    osc = Oscillator({1.0: 2.0e-9, 2.0: 2.0e-9 * 2.0**slope}, noise_type=noise)
+    for tau in (0.05, 0.5, 4.0, 10.0):
+        want = 2.0e-9 * (tau / 1.0) ** slope
+        assert float(osc.sigma_y(tau)) == pytest.approx(want, rel=1e-12)
+    # inside the table nothing changes
+    assert float(osc.sigma_y(1.5)) == pytest.approx(2.0e-9 * 1.5**slope, rel=1e-12)
+
+
+def test_baseline_table_is_unchanged_by_the_extrapolation():
+    osc = Oscillator()
+    assert np.all(osc.sigma_y(np.array([0.05, 1.15, 5.0])) == osc.sigma_y(1.0))

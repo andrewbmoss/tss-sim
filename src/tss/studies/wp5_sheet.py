@@ -77,6 +77,7 @@ from tss.l3_signal.novel.sheet_branch import (
 )
 from tss.studies import StudyResult, register_study
 from tss.studies import wp5_route_one as W
+from tss.studies.jobs import resume_key
 from tss.studies.wp5_campaign import SCENES, Scene
 
 __all__ = [
@@ -597,13 +598,11 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     requirements=["SCI-15"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
-    from tss.provenance import git_state
-
     s = settings(config)
     out_dir = Path(out_dir)
     parts = out_dir / "parts"
     parts.mkdir(parents=True, exist_ok=True)
-    W._check_parts(out_dir, str(git_state().get("commit")), _ws(s))
+    W._check_parts(out_dir, resume_key(), _ws(s))
     meta = out_dir / "parts_meta_sheet.json"
     wanted = json.loads(json.dumps({k: v for k, v in dataclasses.asdict(s).items() if k != "processes"}, default=str))
     if meta.exists() and json.loads(meta.read_text(encoding="utf-8")) != wanted:

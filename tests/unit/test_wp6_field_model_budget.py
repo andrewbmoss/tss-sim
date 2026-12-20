@@ -34,7 +34,9 @@ def test_off_reproduces_the_pinned_coverage_and_on_moves_no_share_by_more_than_a
 
     runs = load_runs(REPO / "data" / "reference" / fmb.PINNED)
     res = fmb.evaluate(runs, {"on": load_field_model_table()})
-    pinned = {"chapman/off": 0.8355, "chapman/on": 0.6272, "isis1/off": 0.5865, "isis1/on": 0.4515}
+    # the coverage of ``wp5_rebaseline_coverage_terms_off`` (the study's input since the re-baseline), which is also
+    # what ``wp5_rebaseline_field_model_budget`` pins; the earlier ``wp6_default_coverage`` gave 0.8355, 0.6272, 0.5865, 0.4515
+    pinned = {"chapman/off": 0.9132, "chapman/on": 0.6503, "isis1/off": 0.6036, "isis1/on": 0.4547}
     for cell, w1 in pinned.items():
         assert res["cases"]["off"][cell]["within_1"] == pytest.approx(w1, abs=5e-5)
         for k in ("within_1", "within_2", "beyond_3"):

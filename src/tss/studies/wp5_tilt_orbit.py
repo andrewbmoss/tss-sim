@@ -49,6 +49,7 @@ import numpy as np
 
 from tss.studies import StudyResult, register_study
 from tss.studies import wp5_route_one as W
+from tss.studies.jobs import resume_key, save_pickle_once
 
 __all__ = [
     "ENVIRONMENTS",
@@ -210,10 +211,7 @@ def _report(table: list[dict[str, Any]], s: Settings, failed: list[str]) -> tupl
 
 def _worker_prepare(args: tuple[str, Settings, Path]) -> str:
     sid, s, path = args
-    if not path.exists():
-        tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(pickle.dumps(prepare(sid, s)))
-        os.replace(tmp, path)
+    save_pickle_once(path, lambda: prepare(sid, s))
     return sid
 
 
@@ -248,14 +246,12 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     requirements=["SCI-15"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
-    from tss.provenance import git_state
-
     s = settings(config)
     out_dir = Path(out_dir)
     parts, cache_dir = out_dir / "parts", out_dir / "cache"
     for folder in (parts, cache_dir):
         folder.mkdir(parents=True, exist_ok=True)
-    W._check_parts(out_dir, str(git_state().get("commit")), _w_settings(s))
+    W._check_parts(out_dir, resume_key(), _w_settings(s))
     meta = out_dir / "parts_meta_tilt_orbit.json"
     wanted = json.loads(json.dumps({k: v for k, v in dataclasses.asdict(s).items() if k != "processes"},
                                    default=str))

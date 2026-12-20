@@ -64,7 +64,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from tss.constants import C_LIGHT
-from tss.l1_propagation.plate_echo import ExponentialTopside, check_rays_landed
+from tss.l1_propagation.plate_echo import BeyondReflection, ExponentialTopside, check_rays_landed
 
 __all__ = [
     "FieldAlignedSheet",
@@ -285,7 +285,7 @@ def echo_stratified(
     nodes, weights = np.polynomial.legendre.leggauss(int(n_nodes))
     mu_sat = float(np.sqrt(profile.mu_squared(f, 0.0)))
     if np.any(profile.mu_squared(f, (p0[2] - pts[:, 2]).max() + 5e3) <= 0.05):
-        raise ValueError("the sheet reaches the reflection level of this frequency")
+        raise BeyondReflection("the sheet reaches the reflection level of this frequency")
     field = np.empty(t.size, dtype=complex)
     group = np.empty(t.size)
     q_prev = None
@@ -345,7 +345,7 @@ def echo_track(
     nodes, weights = np.polynomial.legendre.leggauss(int(n_nodes))
     mu_sat = float(np.sqrt(profile.mu_squared(f, 0.0)))
     if np.any(profile.mu_squared(f, (p0[2] - pts[:, 2]).max() + 5e3) <= 0.05):
-        raise ValueError("the sheet reaches the reflection level of this frequency")
+        raise BeyondReflection("the sheet reaches the reflection level of this frequency")
     field = np.empty(t.size, dtype=complex)
     group = np.empty(t.size)
     phase_ref = np.empty(t.size)

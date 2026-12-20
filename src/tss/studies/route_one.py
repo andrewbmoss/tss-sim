@@ -603,6 +603,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("route_one", {}))
     n_trials = int(opts.get("n_trials", 1000))
     seed = int(opts.get("seed", 20261006))
+    manifest.seeds["route_one"] = seed
     f_n_sat = float(opts.get("f_n_sat_hz", REFERENCE_F_N_SAT_HZ))
 
     f_ref, p_ref = 5.0e6, 5.0e5

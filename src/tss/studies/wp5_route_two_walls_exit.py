@@ -67,6 +67,7 @@ import numpy as np
 
 from tss.studies import StudyResult, register_study
 from tss.studies import wp5_route_two_walls as walls
+from tss.studies.jobs import record_seeds
 
 NAME = "wp5_route_two_walls_exit"
 EDGES = ("entry", "exit")
@@ -383,6 +384,7 @@ def _text(res: Mapping[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(config)
+    record_seeds(manifest, res)
     rows = res.pop("rows")
     outputs = [walls._csv(out_dir / f"{NAME}_rows.csv", rows)]
     for name, table in res["summary"].items():

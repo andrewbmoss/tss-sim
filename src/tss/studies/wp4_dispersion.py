@@ -78,9 +78,9 @@ from typing import Any
 
 import numpy as np
 
+from tss.constants import C_LIGHT
 from tss.studies import StudyResult, register_study
 
-C_LIGHT = 299_792_458.0
 WINDOW_M = 150.0e3
 BANDS_MHZ = ((0.0, 0.5), (0.5, 2.0), (2.0, 5.0), (5.0, 10.0), (10.0, 20.0))
 DEFAULT_SEEDS = (1, 2, 3)

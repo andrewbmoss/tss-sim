@@ -727,6 +727,7 @@ def _figure(rows: _Rows, out_dir: Path) -> list[Path]:
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("aoa_options", {}))
     seed = int(opts.get("seed", 20261009))
+    manifest.seeds["aoa"] = seed
     n_draws = int(opts.get("n_draws", 400))
     budget = Path(opts.get("budget_csv", budget_reference_csv()))
     sigma_rest = reference_sigma_rest_mps(budget)

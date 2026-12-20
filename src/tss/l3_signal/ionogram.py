@@ -114,14 +114,13 @@ from typing import Any
 import numpy as np
 
 from tss import sweep_law
+from tss.constants import C_LIGHT as _C_LIGHT
 from tss.interfaces import Ionogram, PlatformState, ReceivedSignal
 from tss.l3_signal.base import SignalProcessingBase, sweep_duration_s
 from tss.l3_signal.dechirp import dechirp
 from tss.l3_signal.trace_extract import TraceSample, extract_trace, noise_floor_db
 from tss.l3_signal.transform import RangeSpectrum, transform
 from tss.registry import register
-
-_C_LIGHT = 299_792_458.0
 
 __all__ = ["BaselineSignalProcessing", "UNRESOLVED_MODE"]
 

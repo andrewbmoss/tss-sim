@@ -87,6 +87,29 @@ def git_state(repo: str | Path | None = None) -> dict[str, Any]:
     }
 
 
+def resume_key(repo: str | Path | None = None) -> str:
+    """What a resumable study compares before it reuses parts from an earlier run.
+
+    The commit on a clean tree, so the key of a pinned (strict, clean) run is the commit alone,
+    as it always was.  On a dirty tree the key adds a short hash of the uncommitted diff and the
+    names of the dirty files, so an exploratory run resumed after an edit does not reuse parts
+    made by the older code (code review L-05).  ``"None"`` where git is not available, as before.
+    """
+    import hashlib
+
+    state = git_state(repo)
+    commit = str(state.get("commit"))
+    if state.get("commit") is None or (not state.get("dirty") and state.get("dirty") is not None):
+        return commit
+    cwd = str(repo) if repo is not None else str(Path(__file__).resolve().parents[2])
+    try:
+        diff = subprocess.check_output(["git", "diff", "HEAD"], cwd=cwd, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        diff = b"unreadable"
+    names = "\n".join(sorted(state.get("dirty_files") or [])).encode()
+    return f"{commit}+dirty:{hashlib.sha1(diff + b'|' + names).hexdigest()[:12]}"
+
+
 @dataclass
 class Manifest:
     """Everything needed to reproduce one run.

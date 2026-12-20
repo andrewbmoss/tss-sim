@@ -324,13 +324,26 @@ class Oscillator:
     # -- the specification ---------------------------------------------------
 
     def sigma_y(self, tau_s: np.ndarray | float) -> np.ndarray:
-        """Allan deviation at an arbitrary interval, log-log interpolated."""
+        """Allan deviation at an arbitrary interval.
+
+        Log-log interpolated inside the table.  Outside it the end value is carried on
+        the slope of the declared noise type: ``tau^-1/2`` for white FM, flat for flicker
+        FM and ``tau^+1/2`` for random-walk FM (:func:`outside_tabulated` says when this
+        applies).  With one tabulated point the same slope is used on both sides.  The
+        baseline table is flicker FM, where the extrapolation is flat, so its values are
+        unchanged.
+        """
         taus = np.array(sorted(self.allan_deviation), dtype=float)
         vals = np.array([self.allan_deviation[float(t)] for t in taus], dtype=float)
         query = np.asarray(tau_s, dtype=float)
+        slope = -(1.0 + FM_NOISE_TYPES[self.noise_type]) / 2.0
+        lq = np.log(query)
         if taus.size == 1:
-            return np.full(np.shape(query), vals[0], dtype=float)
-        return np.exp(np.interp(np.log(query), np.log(taus), np.log(vals)))
+            return np.exp(np.log(vals[0]) + slope * (lq - np.log(taus[0])))
+        inside = np.exp(np.interp(lq, np.log(taus), np.log(vals)))
+        below = np.exp(np.log(vals[0]) + slope * (lq - np.log(taus[0])))
+        above = np.exp(np.log(vals[-1]) + slope * (lq - np.log(taus[-1])))
+        return np.where(query < taus[0], below, np.where(query > taus[-1], above, inside))
 
     def outside_tabulated(self, tau_s: np.ndarray | float) -> bool:
         """True when the requested interval is outside the tabulated range."""

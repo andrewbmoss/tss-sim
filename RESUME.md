@@ -1932,3 +1932,66 @@ left alone.
   hides `RuntimeWarning`.  Existing pins are untouched.
 * **C-L03:** the WP5 status names the sheet and tilt-orbit pins as rerun.
 * **C-L09:** `wp5_ins09` raises when `tilts_deg` lacks 0.
+
+## Code review fixes, seventh batch: the Lows that could move a number (20 December 2026)
+
+Andrew's instruction of 20 December: implement the A and B recommendations of the held list
+(`/mnt/project-files/code-review/lows_held_for_decision_2026-12-20.md`), leave the C wording items.  Each change below says
+what it moves.  No file under `data/reference/` was touched.
+
+**Changes that can move a number**
+
+* **A-L03:** `Oscillator.sigma_y` extrapolates outside its table with the slope of the declared noise type (white FM
+  `tau^-1/2`, flicker flat, random walk `tau^+1/2`).  The baseline table is flicker FM, so no shipped value changes.
+* **A-L09:** the facet halo catches `BeyondReflection` (a `ValueError` subclass raised where a plate, sheet, point or ray reaches
+  the reflection level) instead of any `ValueError`; the 3-D straight halo uses the overflight time of the 2-D form,
+  `x / (v_s - drift_x)`; a second halo facet draws from its own stream.  The first halo facet keeps the draw of `seed`, so
+  every pinned study (one halo facet) is unchanged.  The overflight time changes only for a 3-D straight plate with a
+  nonzero `drift_x_mps` and a halo, which no study has.
+* **A-L11 (not applied):** iterating thickness and mid-height field to 1e-12 (three passes) in `lamina_thicknesses_magnetoionic_m`
+  makes the round trip exact (0.12 m, 1.7e-5 of a lamina, on a 40-lamina case with a dipole-like gradient) but moves the pinned
+  scored runs by 1e-6 to 1e-5 relative (`test_tracker_freeze`, `test_wp6_campaign` and the Phase 0 baseline of `test_clutter`
+  failed on it), so it needs the references re-pinned.  Held for Andrew.
+* **L-04:** `K806` and the `80.6163` literals in `drift`, `facet` and `wp5_route_one` now read `PLASMA_CONST**2` (80.61639):
+  1.1e-6 relative on `f_N^2 / N_e` for the three literals, 1.4e-8 for `K806`.  The identical copies of the speed of light
+  (11 modules) and of the mean Earth radius (`bistatic_mirror`, `route_two_network`, `haselgrove_links`) import `tss.constants`.
+  Not changed, because each moves a pinned study and needs a rerun first: `80.6` in `wp4_campaign` and `wp4_dispersion` (2e-4 in
+  density, the Phase 0 baseline), `6371.2e3` in `sheet_echo`, the own orbit of `wp5_sheet` (6371e3 and its period 0.15 %
+  shorter than `platform.orbits`), and geocentric against geodetic latitude (0.19 deg).
+* **B-L01:** the Birge degrees of freedom are the points (one more with the foF2 prior) less three parameters.  With the prior
+  nothing changes; without it dof falls by one, which raises the sigma inflation by `sqrt((n-2)/(n-3))` (4 % at n = 12) where
+  the reduced chi-squared exceeds 1.
+* **B-L07:** `measured_part` cuts `flags["uncertainty"]["sigma_terms_m"]` with the points, and `_window_covariance` raises on a
+  `f0` array of the wrong length.  Nothing in the pipeline feeds a cut profile back into the peak estimate, so no sigma moves.
+* **C-L10:** walls `std` is the sample (`ddof=1`) deviation (0.5 % at n = 103) and the route-two tilt draw keys on the case's place
+  in the full list, so a subset run draws what the full run draws.  Equal for the full run.  The `std` column of
+  `wp5_rebaseline_walls` and `wp5_rebaseline_walls_exit` is 0.5 % low against this code until they are rerun (about 5 h each).
+
+**Changes that move nothing**
+
+* **L-05:** `tss.studies.jobs` (`write_json`, `save_pickle_once`, `resume_key`) replaces eight copies; `provenance.resume_key`
+  is the commit on a clean tree and adds a hash of the uncommitted diff on a dirty one, so a non-strict run resumed after an
+  edit no longer reuses parts from the older code.
+* **L-06:** the runner records the seeds named in a study's block and metrics, 20 studies record their own, and
+  `test_study_seeds.py` fails for a study that draws at random and records none.
+* **L-12:** all 96 commits named in `data/reference/*/manifest.json` resolve in the full history (the 44 of the review were a
+  shallow clone).
+* **L-13:** `tss figure list` and `tss figure <name>` say whether a figure reads re-baselined or earlier pins.
+* **A-L01:** `RFCanceller.from_config` defaults `retune` to `track`, as the class does.
+* **A-L07:** the quantiser limit is the largest code of its grid (`full_scale - step`), not `full_scale - step/2`.  This changes a
+  sample only where the converter saturates.
+* **B-L02:** `bias_budget_m` states that `mu_sat` is taken as 1.
+* **C-L08:** `wp5_route_one` summaries add `mean_error_mps` beside `bias_mps`.
+
+**Found by the full run on Andrew's PC (20 December 2026)**
+
+* A-L11 above moved five pinned scored runs; reverted (see its entry).
+* `test_wp6_field_model_budget` had failed since the study defaults were repointed to the `wp5_rebaseline_*` pins (batch four): the
+  study now reads `wp5_rebaseline_coverage_terms_off`, so the test's expected shares are that pin's (0.9132, 0.6503, 0.6036,
+  0.4547, equal to `wp5_rebaseline_field_model_budget`).  The test is updated; no pin changes.
+* `test_wp5_halo_fading.py::test_a_slice_of_the_m3_set_is_unchanged` fails since A-H01 (second batch): it compares a fading-on job
+  sample for sample with `wp5_route_one_follow`, and the fading is now drawn from a keyed stream, so the samples differ (the
+  pin matches in distribution).  Held for Andrew: re-pin `wp5_route_one_follow` with the new stream, or retire the test.
+* `test_requirements_catalog.py::test_the_catalogue_matches_the_workbook_on_this_machine` fails on the PC because the
+  `TSS_SRM_RevH.xlsx` there is not the committed one (its hash differs from the one the catalogue was generated from).
+

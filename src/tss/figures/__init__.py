@@ -51,6 +51,7 @@ from tss.figures.figures import (  # noqa: F401
 
 __all__ = [
     "regenerate",
+    "pin_set",
     "available_figures",
     "FIGURES",
     "Figure",
@@ -58,6 +59,22 @@ __all__ = [
     "default_figure_dir",
     "style",
 ]
+
+
+def pin_set(figure: Figure) -> str:
+    """Which pins a figure reads: ``rebaselined``, ``earlier``, ``mixed`` or ``none``.
+
+    ``rebaselined`` means every pinned input is a ``data/reference/wp5_rebaseline_*`` folder.
+    ``earlier`` means the pins were made before the WP5 re-baseline (the studies RESUME.md lists
+    as not rerun), so figures of the two sets sit side by side only with this label (code review L-13).
+    """
+    pinned = [i for i in figure.inputs if "data/reference/" in i]
+    if not pinned:
+        return "none"
+    new = [i for i in pinned if "data/reference/wp5_rebaseline_" in i]
+    if len(new) == len(pinned):
+        return "rebaselined"
+    return "mixed" if new else "earlier"
 
 
 def regenerate(
@@ -77,7 +94,9 @@ def regenerate(
     if name == "list":
         for figure_name, record in available_figures().items():
             marker = "  " if record["status"] == "implemented" else "* "
-            print(f"{marker}{figure_name:26s} {record['description']}", file=out_stream)
+            tag = pin_set(FIGURES[figure_name]) if figure_name in FIGURES else "none"
+            tag = "" if tag == "none" else f" [{tag} pins]"
+            print(f"{marker}{figure_name:26s} {record['description']}{tag}", file=out_stream)
         print(
             "\n* declared but not yet written; the entry names the study that has "
             "to run first.",
@@ -100,6 +119,14 @@ def regenerate(
             file=out_stream,
         )
         return 2
+
+    kind = pin_set(figure)
+    if kind in ("earlier", "mixed"):
+        print(
+            f"note: {name!r} reads {kind} pins, made before the WP5 re-baseline; "
+            "RESUME.md lists the studies that were not rerun.",
+            file=out_stream,
+        )
 
     target = Path(out) if out is not None else default_figure_dir()
     try:

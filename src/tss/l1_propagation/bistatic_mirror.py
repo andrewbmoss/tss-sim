@@ -63,6 +63,8 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from tss.constants import R_EARTH_M
+
 __all__ = [
     "R_EARTH_M",
     "Patch",
@@ -74,7 +76,6 @@ __all__ = [
     "link_state",
 ]
 
-R_EARTH_M = 6371.0e3
 
 
 def llh_to_ecef(lat_deg, lon_deg, alt_m) -> np.ndarray:

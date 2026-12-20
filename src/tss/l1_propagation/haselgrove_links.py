@@ -51,6 +51,8 @@ from pathlib import Path
 
 import numpy as np
 
+from tss.constants import PLASMA_CONST, R_EARTH_M
+
 __all__ = ["available", "nisc_provenance", "TiltedDriftingIonosphere", "TracedLink", "trace_link", "home_precise"]
 
 #: Where the reproduction is looked for when ``NISC_VERIFY_SRC`` is not set: ``Chartier Verification/nisc-verify/src``
@@ -108,8 +110,8 @@ def available() -> bool:
         return False
 
 
-R_E = 6371.0e3
-K806 = 80.6163849431291  # f_p^2 = K806 Ne
+R_E = R_EARTH_M
+K806 = PLASMA_CONST**2  # f_p^2 = K806 Ne, 80.61639 Hz^2 m^3
 
 
 def _tangent(lat, lon, lat0, lon0):

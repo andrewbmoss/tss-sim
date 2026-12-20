@@ -77,6 +77,7 @@ import numpy as np
 
 from tss.constants import C_LIGHT
 from tss.studies import StudyResult, register_study
+from tss.studies.jobs import record_seeds
 
 MATCH_RULES = ("window", "drift_gate", "nearest")
 SCENE_IDS = {3.0: "A_plasma_3MHz_mu0.5_x0_v25", 5.0: "A_plasma_5MHz_mu0.5_x0_v25",
@@ -628,6 +629,7 @@ def _text(res: Mapping[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(config)
+    record_seeds(manifest, res)
     rows, made = res.pop("rows"), res.pop("made")
     outputs = [_csv(out_dir / "wp5_route_two_facets_echoes.csv", rows),
                _csv(out_dir / "wp5_route_two_facets_pair_rows.csv", made)]

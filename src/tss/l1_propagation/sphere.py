@@ -73,7 +73,7 @@ from typing import Any
 
 import numpy as np
 
-from tss.l1_propagation.plate_echo import check_rays_landed
+from tss.l1_propagation.plate_echo import BeyondReflection, check_rays_landed
 
 __all__ = [
     "LocalFrame",
@@ -217,7 +217,7 @@ def _flat_rays(hp, hx, psi, f_hz, medium, n_nodes, iterations, q0, *, r0_m):
     h = float(hp) + big_r * np.expm1(-d / big_r)
     mu2 = medium.mu_squared(f_hz, h) * ratio * ratio
     if np.any(mu2 <= 0.0):
-        raise ValueError("a ray meets the reflection level before its point")
+        raise BeyondReflection("a ray meets the reflection level before its point")
     if q0 is None or np.shape(q0) != offset.shape:
         q = offset / np.sum(half / np.sqrt(mu2), axis=1)
     else:
@@ -258,7 +258,7 @@ def bouguer_paths(
     w = 0.5 * (rp - rx) * weights
     m2 = mu_squared_of_r(f_hz, r)
     if np.any(m2 <= 0.0):
-        raise ValueError("the ray meets the reflection level")
+        raise BeyondReflection("the ray meets the reflection level")
     a2 = r * r * m2
 
     def reach(c: float) -> float:
