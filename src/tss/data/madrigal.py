@@ -2,7 +2,7 @@
 WP: WP1, WP8
 Claims: -
 Status: implemented
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 Madrigal (CEDAR), incoherent scatter radar profiles and DMSP in-situ density.
 

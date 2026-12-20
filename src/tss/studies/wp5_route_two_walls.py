@@ -544,12 +544,33 @@ def _plain(value: Any) -> Any:
     raise TypeError(f"cannot write {type(value).__name__} to a checkpoint")
 
 
+def _code_state() -> dict[str, Any]:
+    """The commit and the dirty files of the code that computes the rows (code review C-M04)."""
+    from tss.provenance import git_state
+
+    state = git_state()
+    return {"commit": state.get("commit"), "dirty": state.get("dirty"),
+            "dirty_files": sorted(state.get("dirty_files") or [])}
+
+
+def _without_checkpoint(value: Any) -> Any:
+    """``value`` with every ``checkpoint`` key removed: where the file is kept does not change a row."""
+    if isinstance(value, Mapping):
+        return {k: _without_checkpoint(v) for k, v in value.items() if k != "checkpoint"}
+    return value
+
+
 def checkpoint_key(s: Settings, config: Mapping[str, Any], n_jobs: int) -> str:
-    """A fingerprint of everything that decides the rows, so a checkpoint is only read by the run that wrote it."""
+    """A fingerprint of everything that decides the rows, so a checkpoint is only read by the run that wrote it.
+
+    The commit and the dirty files are part of it, so a run stopped at one commit is not resumed at another and
+    the manifest's single commit stays true of every row.  The checkpoint path is not part of it.
+    """
     given = dataclasses.asdict(s)
     for name in ("checkpoint", "processes"):     # where it is kept and how many workers do not change a row
         given.pop(name)
-    blob = json.dumps({"settings": given, "config": dict(config), "jobs": n_jobs}, sort_keys=True, default=str)
+    blob = json.dumps({"settings": given, "config": _without_checkpoint(config), "jobs": n_jobs,
+                       "code": _code_state()}, sort_keys=True, default=str)
     return f"{zlib.crc32(blob.encode()):08x}-{len(blob)}"
 
 
@@ -565,7 +586,7 @@ def _read_checkpoint(path: Path, key: str) -> dict[int, tuple[dict[str, Any], fl
                 continue
             if n == 0:
                 if rec.get("key") != key:
-                    raise ValueError(f"{path} was written by a different run (settings or configuration changed);"
+                    raise ValueError(f"{path} was written by a different run (settings, configuration or commit changed);"
                                      " move it aside or delete it")
                 continue
             done[int(rec["i"])] = (rec["row"], float(rec["cpu"]))

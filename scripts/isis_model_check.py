@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import subprocess
 import sys
 import time
@@ -50,7 +51,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-PHARLAP = r"C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4"
+PHARLAP = os.environ.get("TSS_PHARLAP_PATH", str(Path(__file__).resolve().parents[2] / "Chartier Verification" / "pharlap_4.7.4"))
 QUALITIES = (4, 5, 6, 7, 8, 9)
 SOLAR = (("solar_min", 0.0, 30.0), ("intermediate", 30.0, 100.0), ("solar_max", 100.0, 1e9))
 

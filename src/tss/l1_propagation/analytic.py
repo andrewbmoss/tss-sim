@@ -2,7 +2,7 @@
 WP: WP2
 Claims: C1, C2, C3
 Status: implemented
-Requirements: INS-01, INS-10
+Requirements: INS-01a, INS-01b, INS-10
 
 The analytic L1 tier: vertical incidence, no ray bending.
 

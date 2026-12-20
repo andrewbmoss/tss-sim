@@ -8,7 +8,7 @@ name: tss
 channels: [conda-forge]
 dependencies:
   - python=3.11
-  - numpy
+  - numpy>=2.0
   # OpenBLAS, not MKL.  On Windows, conda-forge's MKL 2026 next to the LLVM
   # OpenMP runtime that fortran-compiler brings in fails to load on the first
   # matrix multiply (fatal exception 0xc06d007f).  Found 2026-09-23.

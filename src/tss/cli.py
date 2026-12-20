@@ -1,4 +1,10 @@
-"""Command line entry point.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Command line entry point.
 
 ``tss`` is the single driver for the campaign.  Every figure and table in the
 dissertation is produced by one of these subcommands from a stored

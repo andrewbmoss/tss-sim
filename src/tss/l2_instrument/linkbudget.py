@@ -2,7 +2,7 @@
 WP: WP3
 Claims: C1
 Status: implemented
-Requirements: INS-01, INS-10, INS-14, SCI-06
+Requirements: INS-01a, INS-01b, INS-10, INS-14, SCI-06
 
 Link budget for a spaceborne HF FMCW topside ionospheric sounder.
 

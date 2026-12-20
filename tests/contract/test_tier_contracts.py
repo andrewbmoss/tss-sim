@@ -38,6 +38,7 @@ import pytest
 
 import tss  # noqa: F401  (registers the tiers)
 from tss.config import load_campaign, load_yaml, resolve_path
+from tss.data.local_models import MissingModel
 from tss.interfaces import (
     Assessment,
     DensityProfile,
@@ -220,7 +221,10 @@ def test_every_registered_tier_is_covered_by_these_contracts():
     sorted({(lay, n) for lay, names in available().items() for n in names}),
 )
 def test_every_tier_describes_itself_in_json(layer, name):
-    tier = _build(layer, name)
+    try:
+        tier = _build(layer, name)
+    except MissingModel as exc:  # an external tier (MATLAB, IRI) not installed here
+        pytest.skip(str(exc))
     record = tier.describe()
     json.dumps(dict(record))  # raises on anything that is not JSON
     assert getattr(tier, "name", None) == name

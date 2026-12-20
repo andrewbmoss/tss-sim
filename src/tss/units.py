@@ -1,4 +1,10 @@
-"""Unit conventions and conversions.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Unit conventions and conversions.
 
 The convention is SI everywhere, with a suffix on the attribute name whenever a
 quantity is carried in anything else.  A bare ``alt`` would be ambiguous, so the

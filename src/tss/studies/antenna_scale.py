@@ -4,7 +4,7 @@ Layer:        study
 WP:           WP3
 Claims:       C1
 Status:       implemented
-Requirements: INS-01, INS-10, INS-14
+Requirements: INS-01a, INS-01b, INS-10, INS-14
 
 A resonant dipole at the lower band edge is 454 m, which no nanosatellite will
 deploy.  This study prices every practical length instead.  Three results come
@@ -45,7 +45,7 @@ LENGTHS_M = (0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0)
     work_packages=["WP3"],
     claims=["C1"],
     status="implemented",
-    requirements=["INS-01", "INS-10", "INS-14"],
+    requirements=["INS-01a", "INS-01b", "INS-10", "INS-14"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.l2_instrument import antenna as ant

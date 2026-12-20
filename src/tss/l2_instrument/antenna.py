@@ -2,7 +2,7 @@
 WP: WP3
 Claims: C1
 Status: implemented
-Requirements: INS-01, INS-14
+Requirements: INS-01a, INS-01b, INS-14
 
 The electrically short dipole: physical length to radiation efficiency, and the
 antenna noise temperature that goes with it.

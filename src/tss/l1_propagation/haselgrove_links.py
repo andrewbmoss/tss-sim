@@ -42,23 +42,53 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
-__all__ = ["available", "TiltedDriftingIonosphere", "TracedLink", "trace_link", "home_precise"]
+__all__ = ["available", "nisc_provenance", "TiltedDriftingIonosphere", "TracedLink", "trace_link", "home_precise"]
 
+#: Where the reproduction is looked for when ``NISC_VERIFY_SRC`` is not set: ``Chartier Verification/nisc-verify/src``
+#: next to the folder that holds this repository (code review M-08: no user name in the source).
 _DEFAULT_PATHS = (
-    r"C:\Users\Andrew\PhD\Chartier Verification\nisc-verify\src",
-    "/home/claude/work/nisc-verify/src",
+    str(Path(__file__).resolve().parents[4] / "Chartier Verification" / "nisc-verify" / "src"),
 )
 
 
-def _import_nisc():
+def _nisc_source() -> str | None:
+    """The folder ``nisc`` is imported from, or None when none of the candidates exists."""
     for p in [os.environ.get("NISC_VERIFY_SRC", "")] + list(_DEFAULT_PATHS):
-        if p and os.path.isdir(p) and p not in sys.path:
-            sys.path.insert(0, p)
+        if p and os.path.isdir(p):
+            return p
+    return None
+
+
+def nisc_provenance() -> dict[str, str | None]:
+    """Where ``nisc`` came from and which commit it is at, for a manifest note (code review M-08).
+
+    ``nisc`` is code outside this repository and is not in ``environment.yml``, so a result that uses it
+    records the folder and, when that folder is a git checkout, its commit and whether it has changes.
+    """
+    src = _nisc_source()
+    if src is None:
+        return {"path": None, "commit": None, "dirty": None}
+    def _git(*args: str) -> str | None:
+        try:
+            return subprocess.check_output(["git", *args], cwd=src, stderr=subprocess.DEVNULL, text=True).strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+    status = _git("status", "--porcelain")
+    return {"path": src, "commit": _git("rev-parse", "HEAD"),
+            "dirty": None if status is None else str(bool(status))}
+
+
+def _import_nisc():
+    src = _nisc_source()
+    if src is not None and src not in sys.path:
+        sys.path.insert(0, src)
     import nisc  # noqa: F401
     from nisc.geodesy import relaz2ecef
     from nisc.iono.base import IonosphereModel

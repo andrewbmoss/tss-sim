@@ -560,4 +560,6 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     for r in base:
         metrics[f"sigma_w_{r['start']}_mps"] = r["sigma_w_mps"]
         metrics[f"ratio_formula_{r['start']}"] = r["ratio_formula_mc"]
-    return StudyResult(outputs=[*outputs, jpath], summary=_text(res), metrics=metrics)
+    # A pass that raised is a hole in the result, not a data point (code review C-M05).
+    return StudyResult(outputs=[*outputs, jpath], summary=_text(res), metrics=metrics,
+                       exit_code=1 if res["errors"] else 0)

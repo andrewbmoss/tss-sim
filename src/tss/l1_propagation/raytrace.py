@@ -2,7 +2,7 @@
 WP: WP2
 Claims: C1, C2
 Status: stub
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 The ray-traced L1 tier.  Not implemented.
 

@@ -1,4 +1,10 @@
-"""Run manifests.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Run manifests.
 
 The proposal promises that every figure is regenerable from a stored
 configuration by the same driver that produces the corresponding table.  That

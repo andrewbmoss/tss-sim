@@ -2,7 +2,7 @@
 WP: WP4
 Claims: C1, C2
 Status: partial
-Requirements: INS-01, INS-04, INS-05, INS-07, INS-10
+Requirements: INS-01a, INS-01b, INS-04, INS-05, INS-07, INS-10
 
 The baseline L3 tier: de-chirp, transform, extract, assemble an ionogram.
 

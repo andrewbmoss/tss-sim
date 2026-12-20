@@ -2,7 +2,7 @@
 WP: WP2
 Claims: C1, C2, C3
 Status: partial
-Requirements: INS-01, INS-09, INS-10
+Requirements: INS-01a, INS-01b, INS-09, INS-10
 
 L1, propagation: turn a truth ionosphere state and a platform state into the
 echoes that return to the platform.

@@ -4,7 +4,7 @@ Layer:        study
 WP:           WP12
 Claims:       C1
 Status:       partial
-Requirements: INS-01, INS-10
+Requirements: INS-01a, INS-01b, INS-10
 
 Franklin and MacLean measured the galactic background in orbit from 0.6 to
 12 MHz.  The lower edge of the sounding band is 0.33 MHz, so across the bottom
@@ -39,7 +39,7 @@ from tss.studies import StudyResult, register_study
     work_packages=["WP12"],
     claims=["C1"],
     status="partial",
-    requirements=["INS-01", "INS-10"],
+    requirements=["INS-01a", "INS-01b", "INS-10"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.l2_instrument import linkbudget as lb

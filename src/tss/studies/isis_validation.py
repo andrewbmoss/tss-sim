@@ -4,7 +4,7 @@ Layer:        study
 WP:           WP8
 Claims:       C1, C2
 Status:       implemented
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 Verification level V4.  Each archived observation is paired with a model profile
 at that observation's own time, place and altitude, and the two are compared.
@@ -34,7 +34,7 @@ from tss.studies import StudyInputMissing, StudyResult, register_study
     work_packages=["WP8"],
     claims=["C1", "C2"],
     status="implemented",
-    requirements=["INS-01"],
+    requirements=["INS-01a", "INS-01b"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.constants import plasma_frequency

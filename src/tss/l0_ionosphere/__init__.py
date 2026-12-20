@@ -2,7 +2,7 @@
 WP: WP1
 Claims: C1, C2
 Status: partial
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 L0, ionosphere state: produce the truth ionosphere at a location and epoch on a
 given altitude grid.  Nothing in this layer knows that a radar exists.

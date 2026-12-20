@@ -53,7 +53,9 @@ EXIT STATUS
 than raising, because :mod:`tss.cli` hands it straight to the shell:
 
     0   the study ran and wrote its outputs
-    1   a campaign scored ``fail`` on at least one threshold requirement
+    1   a campaign scored ``fail`` on at least one threshold requirement, or a
+        study reports a failed result (jobs or passes that raised): its
+        ``manifest.json`` then has ``error`` set and ``latest.json`` is not moved
     2   the study is a stub; the message names the work package
     3   the study could not run for want of an input, such as an uncached
         archive; the message names the file and the command that fetches it
@@ -247,6 +249,23 @@ def base_config(overrides: Sequence[str]) -> dict[str, Any]:
     return apply_simulator_preset(config) if config.get("simulator_preset") else config
 
 
+def _unmatched_text(unmatched: Sequence[str], stream: TextIO) -> str:
+    """Report ``--set`` keys that created a key, and return a manifest note (code review M-05)."""
+    if not unmatched:
+        return ""
+    text = "  --set created keys absent from the configuration: " + "; ".join(unmatched) + "."
+    print(f"warning:{text}  A misspelt key changes nothing.", file=stream)
+    return text
+
+
+def _unmatched_note(overrides: Sequence[str], stream: TextIO) -> str:
+    from tss.config import config_dir, load_yaml, unmatched_overrides
+
+    path = config_dir() / "default.yaml"
+    defaults = load_yaml(path) if path.exists() else {}
+    return _unmatched_text(unmatched_overrides(defaults, overrides), stream)
+
+
 def _print_study_table(stream: TextIO) -> None:
     for name, record in available_studies().items():
         marker = {"implemented": "  ", "partial": "~ ", "stub": "* "}[record["status"]]
@@ -299,6 +318,7 @@ def run_study(
         return 5
 
     config = base_config(overrides)
+    override_note = _unmatched_note(overrides, out_stream)
     out_dir = Path(out) if out is not None else results_root() / name / _timestamp()
     try:
         check_not_pinned(out_dir)
@@ -310,7 +330,7 @@ def run_study(
     manifest = Manifest(
         study=name,
         config=config,
-        notes=study.description,
+        notes=study.description + override_note,
         tiers={
             "status": study.status,
             "work_packages": list(study.work_packages),
@@ -350,6 +370,23 @@ def run_study(
     summary_path = _write_summary(out_dir, study, result)
     result.outputs.append(summary_path)
     manifest.outputs = [str(p) for p in result.outputs]
+    if result.exit_code != 0:
+        # The study ran but reports that its result is a failure (jobs that did
+        # not complete, rows that could not be computed).  Say so in the manifest
+        # and leave latest.json where it was, so that a figure never reads it
+        # (code review M-09).
+        manifest.error = {
+            "type": "StudyReportedFailure",
+            "message": f"the study returned exit code {result.exit_code}; see summary.md",
+            "metrics": result.metrics,
+        }
+        manifest_path = manifest.write(out_dir)
+        print(
+            f"{study.name} [{study.status}] reports a failed result (exit code {result.exit_code}); "
+            f"latest.json was not moved.  Outputs are in {out_dir}",
+            file=out_stream,
+        )
+        return result.exit_code
     manifest_path = manifest.write(out_dir)
     _write_pointer(name, out_dir, study, result, manifest_path)
 
@@ -820,6 +857,7 @@ def run_campaign(
             f"Campaign {loaded.name} from {loaded.source}.  "
             f"{len(loaded.configurations)} configuration(s), "
             f"{freq_hz.size} sounding frequencies, {alt_m.size} altitudes."
+            + _unmatched_text(loaded.unmatched_overrides, out_stream)
         ),
     )
 

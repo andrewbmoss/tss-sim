@@ -2,7 +2,7 @@
 WP: WP1, WP8
 Claims: -
 Status: implemented
-Requirements: INS-01
+Requirements: INS-01a, INS-01b
 
 NASA SPDF Alouette/ISIS topside sounder archive.
 
@@ -453,9 +453,9 @@ def iter_profiles(
 def local_ne_path(spacecraft: str = "isis1") -> Path | None:
     """Find an already-present copy of the Ne profile file, or None.
 
-    Search order: ``TSS_ISIS_NE``, then the cache directory, then the places the
-    author's own working tree keeps it.  The last of those is a convenience for
-    one machine and is checked last so that it never shadows a deliberate copy.
+    Search order: ``TSS_ISIS_NE`` (a file, or a directory that holds it), then the
+    cache directory.  No machine-specific location is searched (code review M-08):
+    a file found anywhere else would carry no ``.meta.json`` sidecar and no checksum.
     """
     filename = NE_FILES.get(spacecraft, NE_FILES["isis1"])
 
@@ -475,18 +475,7 @@ def local_ne_path(spacecraft: str = "isis1") -> Path | None:
         for candidate in sorted(d.glob(f"{Path(filename).stem}-*{Path(filename).suffix}")):
             return candidate
 
-    for candidate in _AUTHOR_PATHS:
-        p = Path(candidate) / filename
-        if p.is_file():
-            return p
     return None
-
-
-_AUTHOR_PATHS: tuple[str, ...] = (
-    r"C:\Users\Andrew\PhD\Dissertation\ISISValidation",
-    "/mnt/user-data/uploads/PhD/Dissertation/ISISValidation",
-)
-"""Working copies on the author's machines.  Checked last, never written to."""
 
 
 @register_source(

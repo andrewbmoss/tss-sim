@@ -121,8 +121,8 @@ def environment() -> dict[str, str]:
     env = dict(os.environ)
     env.update({"PYTHONPATH": str(REPO / "src"), "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "1",
                 "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "PYTHONWARNINGS": "ignore::RuntimeWarning"})
-    env.setdefault("TSS_DATA_CACHE", "C:/Users/Andrew/PhD/tss-sim/data/external")
-    env.setdefault("TSS_ISIS_NE", "C:/Users/Andrew/PhD/Dissertation/ISISValidation/isis1_ne.asc")
+    env.setdefault("TSS_DATA_CACHE", str(REPO / "data" / "external"))
+    env.setdefault("TSS_ISIS_NE", str(REPO.parent / "Dissertation" / "ISISValidation" / "isis1_ne.asc"))
     return env
 
 

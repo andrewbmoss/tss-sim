@@ -1,4 +1,10 @@
-"""Tier registry.
+"""Layer: support
+WP: WP0
+Claims: none
+Status: implemented
+Requirements: none
+
+Tier registry.
 
 A campaign configuration names the implementation it wants for each layer, for
 example ``l0: iri2020`` or ``l1: raytrace``.  This module maps those names onto

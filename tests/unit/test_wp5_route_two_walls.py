@@ -215,3 +215,19 @@ def test_checkpoint_from_other_settings_is_refused(tmp_path):
         w.run_jobs(work, _stub_worker, 1, "t", other, {})
     with pytest.raises(ValueError, match="different run"):
         w.run_jobs(work, _stub_worker, 1, "t", s, {"other": 1})
+
+
+def test_checkpoint_from_another_commit_is_refused_and_its_path_is_not_in_the_key(tmp_path, monkeypatch):
+    """Code review C-M04: the key holds the commit, and not where the file is kept."""
+    work = [(i,) for i in range(3)]
+    path = str(tmp_path / "ck.jsonl")
+    s = w.settings({"wp5_route_two_walls": {"checkpoint": path}})
+    monkeypatch.setattr(w, "_code_state", lambda: {"commit": "aaaa", "dirty": False, "dirty_files": []})
+    w.run_jobs(work, _stub_worker, 1, "t", s, {})
+    monkeypatch.setattr(w, "_code_state", lambda: {"commit": "bbbb", "dirty": False, "dirty_files": []})
+    with pytest.raises(ValueError, match="different run"):
+        w.run_jobs(work, _stub_worker, 1, "t", s, {})
+    monkeypatch.setattr(w, "_code_state", lambda: {"commit": "aaaa", "dirty": False, "dirty_files": []})
+    here = {"wp5_route_two_walls": {"checkpoint": path, "sweeps": 5}}
+    moved = {"wp5_route_two_walls": {"checkpoint": str(tmp_path / "elsewhere.jsonl"), "sweeps": 5}}
+    assert w.checkpoint_key(s, here, 3) == w.checkpoint_key(s, moved, 3)

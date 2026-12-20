@@ -2,7 +2,7 @@
 WP: WP6, WP7
 Claims: C1, C2
 Status: implemented
-Requirements: INS-01, INS-02, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, SCI-09, SCI-18
+Requirements: INS-01a, INS-01b, INS-02, INS-04, INS-05, INS-07, INS-08, INS-09, INS-10, SCI-09, SCI-18
 
 Truth-versus-retrieval error metrics, and the achieved instrument numbers read
 off the ionogram.
