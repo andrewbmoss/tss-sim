@@ -75,6 +75,7 @@ from tss.l3_signal.novel.sheet_branch import (
     phi_error_mps,
     phi_max_deg,
 )
+from tss.platform import orbits as _orbits
 from tss.studies import StudyResult, register_study
 from tss.studies import wp5_route_one as W
 from tss.studies.jobs import resume_key
@@ -254,7 +255,8 @@ def orbit_fraction(window_by_dip: Mapping[float, float], *, inclination_deg: flo
     from tss.l0_ionosphere.geomag import field_ned_t
 
     inc = math.radians(inclination_deg)
-    period = 2.0 * math.pi * math.sqrt((6371e3 + altitude_m) ** 3 / 3.986004418e14)
+    # The orbit of ``tss.platform.orbits`` (semi-major axis RE + h), so the period is the platform's.
+    period = 2.0 * math.pi * math.sqrt((_orbits.RE + altitude_m) ** 3 / _orbits.MU)
     omega_e = 7.2921159e-5
     headings: list[float] = []
     dips: list[float] = []

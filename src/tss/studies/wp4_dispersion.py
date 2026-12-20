@@ -122,7 +122,7 @@ class MeasuredTopside:
         ex = dict(getattr(profile, "extra", {}) or {})
         hm = min(float(ex.get("hmf2_iri_km", 300.0)) * 1e3, h_low - 30.0e3)
         fo = float(ex.get("fof2_iri_mhz", 0.0) or 0.0) * 1e6
-        nm = max(1.15 * n_low, fo**2 / 80.6)
+        nm = max(1.15 * n_low, fo**2 / 80.6)  # the ionosonde 80.6, as in wp4_campaign (kept on purpose)
         # Solve n_low = nm exp(0.5 (1 - z - exp(-z))) for z > 0.
         target = 2.0 * math.log(n_low / nm)  # = 1 - z - exp(-z), negative
         lo, hi = 1e-6, 50.0

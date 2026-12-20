@@ -93,7 +93,11 @@ TOL_EXTRA_M = 15.0e3
 
 
 def _nm_from_fo(fo_hz: float) -> float:
-    """NmF2 (m^-3) from foF2 (Hz): f_N^2 = 80.6 N."""
+    """NmF2 (m^-3) from foF2 (Hz): f_N^2 = 80.6 N.
+
+    80.6 is the ionosonde convention, 2e-4 below ``tss.constants.PLASMA_CONST**2`` (80.616).  It is kept on purpose: the Phase 0
+    baseline (``data/reference/wp4_baseline``, guarded by ``test_clutter_off_reproduces_the_phase0_baseline``) was made with it.
+    """
     return float(fo_hz) ** 2 / 80.6
 
 

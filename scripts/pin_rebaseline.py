@@ -100,6 +100,10 @@ STEPS: tuple[Step, ...] = (
     Step("scaled_f2", "wp6_scaled_f2", 1, (), ("sigma_calibration", "bias"), small=("wp6_scaled_f2.max_passes=3",)),
     Step("tilt_orbit", "wp5_tilt_orbit", 4, ("wp5_tilt_orbit.processes=18",), small=("wp5_tilt_orbit.seeds=1",)),
     Step("sheet", "wp5_sheet", 8, ("wp5_sheet.processes=9",), small=("wp5_sheet.seeds=1", "wp5_sheet.halo_draws=1")),
+    # The sheet again after the shared constants (20 December 2026): the mean Earth radius of tss.constants in sheet_echo and the
+    # platform's orbit for the meridian share.  A new folder, because a pin is never replaced.
+    Step("sheet_constants", "wp5_sheet", 8, ("wp5_sheet.processes=9",),
+         small=("wp5_sheet.seeds=1", "wp5_sheet.halo_draws=1")),
     Step("walls_exit", "wp5_route_two_walls_exit", 16, (), ("sigma_calibration", "bias"),
          small=tuple(f"wp5_route_two_walls_exit.{k}" for k in ONE_CASE)),
 )

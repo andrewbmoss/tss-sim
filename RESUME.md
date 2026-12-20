@@ -1995,3 +1995,18 @@ what it moves.  No file under `data/reference/` was touched.
 * `test_requirements_catalog.py::test_the_catalogue_matches_the_workbook_on_this_machine` fails on the PC because the
   `TSS_SRM_RevH.xlsx` there is not the committed one (its hash differs from the one the catalogue was generated from).
 
+## Constants bundled with a sheet rerun (20 December 2026)
+
+Andrew's instruction of 20 December: bundle the held constant duplicates with the sheet rerun and run it at 22:00.
+
+* **`sheet_echo.EARTH_RADIUS_M`** is `tss.constants.R_EARTH_M` (6371.0 km, was 6371.2 km, 3e-5 lower).  It sets the dipole curvature
+  radius of the sheet and so the sheet geometry of `wp5_sheet` (and `field_aligned_verify`, which has no pin).
+* **`wp5_sheet` meridian share** takes the period from `tss.platform.orbits` (`RE`, `MU`; the period is 0.15 % longer than the
+  study's own 6371 km orbit gave).
+* **Kept on purpose:** `80.6` in `wp4_campaign` and `wp4_dispersion` (the ionosonde convention, 2e-4 below `PLASMA_CONST**2`; the
+  Phase 0 baseline of `test_clutter` was made with it, so changing it re-defines Phase 0), and the spherical latitude of the
+  platform and the sheet orbit share (`platform/orbits.py` states the 0.19 degree difference from geodetic).
+* **Rerun:** step `sheet_constants` of `scripts/pin_rebaseline.py` (`--only sheet_constants`, strict, about 2 h at 9 processes; the
+  first sheet pin took 1 h 50 min) pins to `data/reference/wp5_rebaseline_sheet_constants`.  `wp5_rebaseline_sheet` is not replaced.
+  Which TV sheet numbers move is listed here once the rerun is compared with it.
+

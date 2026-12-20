@@ -63,7 +63,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from tss.constants import C_LIGHT
+from tss.constants import C_LIGHT, R_EARTH_M
 from tss.l1_propagation.plate_echo import BeyondReflection, ExponentialTopside, check_rays_landed
 
 __all__ = [
@@ -80,7 +80,8 @@ __all__ = [
     "echo_track",
 ]
 
-EARTH_RADIUS_M = 6371.2e3
+#: The mean Earth radius of ``tss.constants`` (it was 6371.2 km here until 20 December 2026, 3e-5 higher).
+EARTH_RADIUS_M = R_EARTH_M
 
 
 def dipole_curvature_radius_m(dip_rad: float, radius_m: float) -> float:
