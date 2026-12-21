@@ -1,12 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-18 (WP5 status, last section: pending gates G3 and G4 only); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3 and WP4 are complete; WP5's work is done and waits only on Andrew's decisions at
-gates G3 and G4 (see the last section); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 21 December 2026, pending the SCI-01 effort; see the section "WP5 close-out" at the end); WP6 is on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -1782,6 +1781,8 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 
 ## WP5 status: pending G3 and G4 only (18 December 2026)
 
+*Superseded by the section "WP5 close-out" at the end of this file; kept as the record of what the gates were asked.*
+
 * **Built and run:** Phases 0 to 6 (the drift tier, route one at signal level for M3, the tilt map, the cross-track null,
   the field-aligned case, the several-frequency lever, the wideband check, ionogram-mode INS-09, and route two:
   P6a the extended layer, P6b the compact facet, P6c the entry edge of a depletion, P6d both edges).  Phase 6 is run
@@ -2063,3 +2064,95 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   agreement in distribution only.  The full M3 set (12 h 32 min) and the full tracker choice were not re-run.
 * **ISIS-1 file for runs on a clean branch:** since M-08 `local_ne_path` does not search `Dissertation\ISISValidation`; set `TSS_ISIS_NE`
   to `C:\Users\Andrew\PhD\Dissertation\ISISValidation\isis1_ne.asc` (its SHA-256 equals the one in the old tracker-choice manifest).
+
+## WP5 close-out: gates G3 and G4 closed (21 December 2026)
+
+**WP5 is complete.  Gates G3 and G4 are closed.**
+
+* **Andrew, 21 December 2026, 23:55 UTC:** "G3 and G4 can be closed with all recommendations accepted, pending the effort
+  running now to test SCI-01 against empirical data."  Condition: the SCI-01 effort.  It is handled in the project thread
+  "Find recorded datasets to test retrieval"; nothing for it is scoped, built or run here.
+* **The item-level cards of 18 December 2026** (G3 items 1A, 2B, 3A, 4B; G4 items on the SCI-23 verdict, the MIS-10 bound,
+  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closure of
+  21 December is what settles them.  The dates below are the dates of the cards.
+* **G3 item 4 changed.**  Andrew tapped 4B (null scan stays in WP5) on 18 December.  The recommendation was 4A (WP11).  He
+  accepted the recommendations on 21 December and, asked which home stands, chose **4A: WP11** (card, 21 December 23:57 UTC).
+  The study and its pin move to WP11 as its starting result.
+* Decision notes: Dissertation `Plans/project-notes/WP5/` (G3 items 1 to 4, G4 items 1 to 4); the questions asked are in
+  `Plans/G3_G4_decision_pack.md` and `Plans/G3_decision_sheet.md` (a record, left as written).
+
+### Decisions (closed 21 December 2026)
+
+* **G4: SCI-23 verdict "met on the main profile, conditional".**  Route two on depletion walls, with the mean of both edges
+  and the tracker's trace as the verdict estimator, meets the SCI-23 threshold (50 m/s) on the equatorial evening at the
+  6.6 to 10 min of MIS-10 (74, 38 and 33 m/s at 4.4, 8.7 and 10 min), does not meet it on the pool of six ionospheres (117,
+  59 and 51 m/s; 10.3 min would be needed), and does not meet the goal (25 m/s: about 13 min needed on the equatorial
+  evening, beyond the SCI-24 bound).  The condition: smooth Chapman layers and a rigid depletion only, not demonstrated on
+  measured profiles (the depletion screen flags 77.4 % of ISIS-1 runs, so it stays off).  The second reading of the trace
+  gives 83, 42 and 37 m/s on the pool, which would meet the threshold at 8.7 and 10 min; it is reported beside the
+  verdict and does not replace it.  Source: `Plans/G3_G4_decision_pack.md` section 2, Dissertation PR 59.
+* **G4: MIS-10 window 6.6 to 10 min** (lower bound was 4.4 min; equatorial evening, both edges).  The 1 to 2 min drift-mode lag
+  stays a **candidate, not adopted**.
+* **G4: Rev H and the SRM amended in place** (section 4.5, 5.5, 6.2 and 6.5 of Rev H, the SRM cells for SCI-23 and MIS-10, a
+  revision-history row; Dissertation branch `claude/revh-sci23-amend`, tss-sim branch `claude/srm-revh-sci23-amend`, PR
+  72); the catalogue regenerated by `scripts/import_srm.py`.  No requirement ID, threshold, goal or sense changed.  Rule 4 of `CLAUDE.md` holds: the YAML is never edited by hand.
+* **G3 item 1, option 1A: route one is claimed as a capability with limits**: a compact facet at signal level, where an
+  echo forms and the tilt is inside `tab:c3tiltallow`; not for extended layers, sheets, or a rough patch with the facet's
+  own power.  Before the claim a reduced re-run checked the pins on the re-baselined chain (PR 73): the M3 scene
+  `A_plasma_5MHz_mu0.5_x0_v25` at 10 dB and the link SNR, without fading and at 0.5 s, 1,209 of 1,209 echoes identical to
+  the pin; the tilt-map scenes `T_plasma_5MHz_mu0.5_t0_v25` and `_t1_v25` (0 and 1 degree), 906 of 906 identical.  Pins `data/reference/wp5_g3_check_m3` (strict at 9b74e30) and `wp5_g3_check_tiltmap` (34934cf).  The wording is
+  "checked on the re-baselined chain at one scene and one point, reproduced the earlier pins"; the other cells were not
+  re-run.
+* **G3 item 2, option 2B: the tilt headline is the measured RMS with outliers, in quadrature with the bias**; the linear sum
+  and the outlier-free value sit beside it (`tab:c3tiltalt`).  Source `data/reference/wp5_tilt_map` (609d94d).
+* **G3 item 3, option 3A: rough patches and sheets are stated as limits.**  A read-only search found no measured sheet
+  reflection amplitude at HF; candidates are in the Dissertation `bib_candidates/sheet_amplitude_2026-12-18.bib`.
+* **G3 item 4, option 4A: the null scan moves to WP11** (card of 18 December: 4B; recommendation and closure of 21
+  December: 4A).  Before the move, a pinned study on the re-baselined chain was run: `wp5_null_scan`
+  (`docs/null-scan.md`, `data/reference/wp5_null_scan`, strict at bde1ef1; fading only, no oscillator, 1,600 jobs in
+  116 s).  The Kalman estimator reads the along-track tilt to 3.9 to 29.6 m/s RMS (12.7 to 31.5 m/s with 0.1 degree RMS of
+  attitude error) over 32 cells, inside the SCI-15 goal of 50 m/s, and reproduces the 24 November screening (23 to 26 m/s at
+  20 dB, 8 to 9 at 30 dB).  The power and coherent estimators do not meet the goal everywhere.  The limits are unchanged:
+  constant tilt over the dwell, the estimator told the true decorrelation time and SNR, no polarisation, oscillator or
+  thermal noise, one scene and one dither rate.  The study and its pin are **transferred from WP5 to WP11** as its
+  starting result.
+* **Defaults frozen before the pins (13 to 16 December):** the tracker is `relaxed060_low` (relaxed limit 0.60 with
+  `low_start`); the depletion screen and reader stay off (77.4 % ISIS-1 false alarms); `sheet_branch` stays a named option.
+
+### What later work packages inherit
+
+0. **SCI-01 against empirical data** (the condition of the closure of G3 and G4, 21 December).  Handled in the project
+   thread "Find recorded datasets to test retrieval"; not scoped or run here.
+1. **A depletion detector for measured profiles.**  Not built.  The screen fails on ISIS-1 (77.4 % false alarms against the
+   plan's 5 %), and an exploratory check says the premise, not the reading, is at fault.  SCI-23 stays "not demonstrated
+   on measured profiles" until one exists (plan section 9).
+2. **The null scan, now WP11's** (study `wp5_null_scan` and its pin transferred from WP5), **and its oscillator block**: not run.  The chain's receiver time with the INS-26 oscillator grows as the
+   square of the sweep count (exponent 1.93; 2.2 s for 91 sweeps, 48 s for 451 on an idle machine, about 12 min
+   extrapolated for a 40 s dwell, up to 55 min with 14 jobs running).  The cause is in `l2_instrument/impairments.py`
+   (`tx_phase`, `_delayed`) and `leakage.py`, not traced.  Also untested: a wrong decorrelation time or a residual Doppler
+   given to the estimator, the plasma's longitudinal field and O/X polarisation, the boom, and **a constant tilt over the
+   40 s dwell** (the chain's extended plate is not a plane mirror: its delay walks by 159 us while the spacecraft covers
+   304 km).
+3. **A measured sheet amplitude.**  The sheet echo is about 0 dB per sweep at the link budget against about 20 dB the branch
+   needs; the search found no measurement; the Alouette and ISIS duct-echo papers need a direct search.
+4. **The rotation about B** of kilometre facets: no source (`docs/field-alignment.md`); a field-model dip error costs
+   125 m/s per degree.
+5. **The 45 Hz branch hop, stated honestly: the fix was checked on the stored tilt-map echoes, and a fresh signal-level
+   run at 20 MHz has not confirmed it.**  With evenly spaced sweeps a drift and its image c f_rep / (2 f mu_sat) away give
+   the same samples, so `joint_fading` returned either.  It was fixed on 13 December (PRs 61 to 63; commit e6d3790): it now
+   reports the image inside +/- c f_rep / (4 f mu_sat).  The commit message records that on the tilt map at 20 MHz, 30 of 80
+   rows at 1 degree had been on the image and now read the bias law, and that no echo at 3 to 10 MHz can change.  The
+   `wp5_tilt_map` pin is the earlier run, from before the fix (18 of 50 draws hopped at 20 MHz, `mu_f` 0.8, 1 degree).  The
+   G3 re-check used 5 MHz, where the fix changes nothing, so it does not test it.  A tilt-map rerun at 20 MHz would.
+6. **Cells not re-run in the re-baseline**: route one at signal level (M3) except the one scene, the tilt map except the
+   one point, the cross-track null, the sheet branch, the facet route two (P6b and its 10 dB case) and route one's budget.
+   Their pins are the earlier ones; the drift tier was not changed by the re-baseline, and the two re-checks agree.
+7. **SW-01, a field-free tidy**: carried on the close-out list by the coordinator.  I found no written description of it in
+   this repository or the Plans, so it is recorded by name only.  It needs a one-line definition from Andrew.
+8. **The one-row jitter finding** (exploratory, 17 December, 20 equatorial cases, not pinned): one row of range jitter
+   carries the larger entry-edge error of P6c (25.0 km with it, 20.5 km with it off).  Nothing in the Technical Volume
+   cites it.  A pinned study would be needed before it could be.
+9. **Accepted, to be applied** (the G4 wording draft of 19 December 2026): Rev H, the SRM and the decision pack section 3
+   were amended by Dissertation PR 69 (b22a91f); the coordinator schedules anything further.
+10. **A rough patch with the facet's own power** is not caught by `ROUGH_PATCH_SUSPECT`; the 1 to 2 min drift-mode lag is a
+   candidate for WP7.
