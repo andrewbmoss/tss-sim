@@ -1,11 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-18 (WP5 close-out, last section: complete, gates G3 and G4 decided); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-21 (WP5 close-out, last section: work complete, gate G3 closed, G4 still open); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 decided on 18 December 2026, see the last section); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4 and WP5 are complete in work (WP5: gate G3 closed on 21 December 2026 pending SCI-01 verification against empirical data; gate G4 not yet decided; see the last section); WP6 is on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -1781,7 +1781,7 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
 
 ## WP5 status: pending G3 and G4 only (18 December 2026)
 
-*Superseded the same day by the last section, "WP5 close-out"; kept as the record of what the gates were asked.*
+*Superseded by the last section, "WP5 close-out"; kept as the record of what the gates were asked.*
 
 * **Built and run:** Phases 0 to 6 (the drift tier, route one at signal level for M3, the tilt map, the cross-track null,
   the field-aligned case, the several-frequency lever, the wideband check, ionogram-mode INS-09, and route two:
@@ -1810,15 +1810,26 @@ moment-method anchor) and G2 (coupling paths 1, 3, 10, 30 m; baseline 3 ns).
   at the link budget against about 20 dB the branch needs), the home of the null scan (WP11 recommended), and the rough
   patch with the facet's own power, which the flag does not catch.
 
-## WP5 close-out: gates G3 and G4 decided (18 December 2026)
+## WP5 close-out: G3 closed, G4 open (18 and 21 December 2026)
 
-**WP5 is complete.**  Andrew decided every open item on 18 December 2026.  Nothing is pending in WP5.  Decision notes:
-Dissertation `Plans/project-notes/WP5/` (dated `2026-12-18` notes, one per decision); the questions asked are in
-`Plans/G3_G4_decision_pack.md` and `Plans/G3_decision_sheet.md`.
+**WP5's work is complete.  Gate G3 is closed; gate G4 is not decided.**
 
-### Decisions
+* **Correction of 18 December 2026.**  An earlier version of this section said Andrew had decided G3 and G4 on 18 December.
+  He had not: the decision-card answers on which that rested were not final, and he told the project so the same day.
+* **G3, 21 December 2026 (Andrew):** "G3 review is complete and can be closed pending efforts to verify SCI-01 against
+  empirical data."  The four G3 items below are recorded as the content of the closed review: they are the options worded
+  on `Plans/G3_decision_sheet.md` and merged into the Technical Volume (Dissertation PRs 64, 65 and 67).  His message does
+  not name the options, so this reading should be confirmed.  **Condition:** SCI-01 (NmF2 and hmF2) still has to be verified
+  against empirical data; nothing for it is built or run yet (see the hand-off list).
+* **G4 is open.**  The SCI-23 verdict, the MIS-10 lower bound, the 1 to 2 min lag and the in-place Rev H and SRM edit are
+  proposals.  They are already on master as if decided (Dissertation PR 59 and `claude/revh-sci23-amend`, tss-sim PR 72),
+  which Andrew has not approved; the items marked G4 below record what that text says, not a decision.
+* Decision notes: Dissertation `Plans/project-notes/WP5/`; the questions asked are in `Plans/G3_G4_decision_pack.md` and
+  `Plans/G3_decision_sheet.md`.
 
-* **SCI-23 verdict: "met on the main profile, conditional".**  Route two on depletion walls, with the mean of both edges
+### G3 decisions (closed 21 December 2026) and G4 proposals (open)
+
+* **G4 proposal, on master but not decided: SCI-23 verdict "met on the main profile, conditional".**  Route two on depletion walls, with the mean of both edges
   and the tracker's trace as the verdict estimator, meets the SCI-23 threshold (50 m/s) on the equatorial evening at the
   6.6 to 10 min of MIS-10 (74, 38 and 33 m/s at 4.4, 8.7 and 10 min), does not meet it on the pool of six ionospheres (117,
   59 and 51 m/s; 10.3 min would be needed), and does not meet the goal (25 m/s: about 13 min needed on the equatorial
@@ -1826,9 +1837,9 @@ Dissertation `Plans/project-notes/WP5/` (dated `2026-12-18` notes, one per decis
   measured profiles (the depletion screen flags 77.4 % of ISIS-1 runs, so it stays off).  The second reading of the trace
   gives 83, 42 and 37 m/s on the pool, which would meet the threshold at 8.7 and 10 min; it is reported beside the
   verdict and does not replace it.  Source: `Plans/G3_G4_decision_pack.md` section 2, Dissertation PR 59.
-* **MIS-10 window 6.6 to 10 min** (lower bound was 4.4 min; equatorial evening, both edges).  The 1 to 2 min drift-mode lag
+* **G4 proposal, on master but not decided: MIS-10 window 6.6 to 10 min** (lower bound was 4.4 min; equatorial evening, both edges).  The 1 to 2 min drift-mode lag
   stays a **candidate, not adopted**.
-* **Rev H and the SRM amended in place** (section 4.5, 5.5, 6.2 and 6.5 of Rev H, the SRM cells for SCI-23 and MIS-10, a
+* **G4 proposal, on master but not decided: Rev H and the SRM amended in place** (section 4.5, 5.5, 6.2 and 6.5 of Rev H, the SRM cells for SCI-23 and MIS-10, a
   revision-history row; Dissertation branch `claude/revh-sci23-amend`, tss-sim branch `claude/srm-revh-sci23-amend`, PR
   72); the catalogue regenerated by `scripts/import_srm.py`.  No requirement ID, threshold, goal or sense changed.  Rule 4 of `CLAUDE.md` holds: the YAML is never edited by hand.
 * **G3 item 1, option 1A: route one is claimed as a capability with limits**: a compact facet at signal level, where an
@@ -1852,6 +1863,10 @@ Dissertation `Plans/project-notes/WP5/` (dated `2026-12-18` notes, one per decis
 
 ### What later work packages inherit
 
+0. **SCI-01 against empirical data** (condition of the G3 closure, 21 December).  Not started.  What exists: NmF2 and hmF2
+   errors are reported and not scored (WP6 Phase 2); the ISIS-1 archive has no scaled F2, so it is scored against IRI's peak;
+   the scaled-F2 test on ISIS-2 was run and Stage B stopped (WP6, 7 December).  What to verify, on which data, and the
+   threshold are for Andrew to set.
 1. **A depletion detector for measured profiles.**  Not built.  The screen fails on ISIS-1 (77.4 % false alarms against the
    plan's 5 %), and an exploratory check says the premise, not the reading, is at fault.  SCI-23 stays "not demonstrated
    on measured profiles" until one exists (plan section 9).
