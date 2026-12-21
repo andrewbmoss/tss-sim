@@ -104,6 +104,22 @@ STEPS: tuple[Step, ...] = (
     # platform's orbit for the meridian share.  A new folder, because a pin is never replaced.
     Step("sheet_constants", "wp5_sheet", 8, ("wp5_sheet.processes=9",),
          small=("wp5_sheet.seeds=1", "wp5_sheet.halo_draws=1")),
+    # The references that tests reproduce one run of, made again after the lamination field iteration (A-L11) and the keyed fading
+    # stream (A-H01).  Each is the same study as the older pin it replaces for its test, on the current simulator, in a new folder.
+    # The campaigns are 860 runs each (about 15 min on 18 workers); the other two are minutes.
+    Step("lam_legacy_campaign", "wp6_campaign", 2,
+         ('tiers.l3={"name":"baseline","tracker":{"preset":"legacy"}}',), small=FEW),
+    Step("lam_both_campaign", "wp6_campaign", 2,
+         ('tiers.l3={"name":"baseline","tracker":{"preset":"pre_freeze","uh_start":false}}',), small=FEW),
+    Step("lam_start_fix_campaign", "wp6_campaign", 2,
+         ('tiers.l3={"name":"baseline","tracker":{"preset":"pre_freeze"}}',), small=FEW),
+    Step("lam_phase0_baseline", "wp4_campaign", 1,
+         ('tiers.l3={"name":"baseline","detector":"fixed","dispersion":"none","extractor":"legacy"}', "clutter.enabled=false"),
+         small=('wp4_campaign.profiles=["smoke"]', "wp4_campaign.seeds=[1]")),
+    Step("lam_route_one_halo_slice", "wp5_route_one", 1,
+         ('wp5_route_one.blocks=["monte_carlo"]', 'wp5_route_one.mc_scenes=["A_free_5MHz_500km_x0_v25"]',
+          "wp5_route_one.seeds=1", 'wp5_route_one.levels=[10.0,"link"]', "wp5_route_one.processes=4"),
+         small=("wp5_route_one.tau_c_s=[0.5]",)),
     Step("walls_exit", "wp5_route_two_walls_exit", 16, (), ("sigma_calibration", "bias"),
          small=tuple(f"wp5_route_two_walls_exit.{k}" for k in ONE_CASE)),
 )

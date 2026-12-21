@@ -2018,7 +2018,10 @@ Andrew's instruction of 20 December: bundle the held constant duplicates with th
 * **Why the noisy rows differ.**  The old pin was made on 17 December.  The fading stream was keyed on 19 December (A-H01), so a
   fading-on run draws different fading values for the same seed, and every robust cell with a few accepts of 16 moves by one or
   two counts (for example `igrf` link at tau 0.5, 0 of 16 to 1 of 16).  The unchanged noise-free blocks are the evidence that
-  the constants are not the cause.  A rerun of the old constants on the new fading stream would separate the two; it was not made.
+  the constants are not the cause.  Settled on 21 December: the old constants on the new fading stream (`a596cd7`, strict, 115 min,
+  not pinned) differ from `wp5_rebaseline_sheet_constants` in 17 of 12,672 noisy rows on `accepted` and 20 on `accepted_wide`,
+  and from `wp5_rebaseline_sheet` in 1,232 and 2,123, with identical `grid`, `false_accept` and `plasma` acceptances in all three.
+  The keyed fading stream moved the noisy block; the constants moved 39 acceptance-edge rows.
 * **Headline numbers, old and new:** noise-free accepted 93 of 147 both; phi given, largest error 13.22 m/s both; false accepts all
   0 both; share of the reference orbit inside the window, phi 5 deg goal 11.4 % and 11.6 %, threshold 26.9 % both, phi 10 deg
   goal 1.1 % both, threshold 7.6 % and 7.7 %; median heading off the meridian 15.5 and 15.4 deg.
@@ -2031,3 +2034,32 @@ Andrew's instruction of 20 December: bundle the held constant duplicates with th
   (`tab:c3sheetavail`, `fig:c3sheetbranch`, the orbit shares, the fading and compact-read counts, the field-model sensitivities)
   was refreshed in the Dissertation repository on branch `claude/tv-sheet-refresh`.
 
+## A-L11 and the references of five slow tests (21 December 2026)
+
+Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo slice test."
+
+* **A-L11 (done).**  `lamina_thicknesses_magnetoionic_m` iterates the pair (thickness, field at the lamina's mid height) to a relative
+  tolerance of 1e-12 (about three passes, at most 20) instead of correcting once.  New test
+  `test_magnetoionic_round_trip_is_exact_when_the_field_changes_with_height` fails on the old code and passes on the new.
+* **Full suite on Andrew's PC** (aa617a6, 48 min 46 s serial): 2211 passed, 7 failed.  Five are pinned scores that A-L11 moves by 1e-6 to
+  1e-5 relative (the Phase 0 baseline of `test_clutter`, `test_tracker_freeze[mid_day_max-1-on]`, three cases of `test_wp6_campaign`),
+  one is the halo slice test (A-H01, since 19 December), one is the catalogue test against Andrew's old workbook copy (needs a pull of the
+  Dissertation master).
+* **Re-made, new folders, nothing replaced** (steps `lam_*` of `scripts/pin_rebaseline.py`, `scripts/pin_tracker_choice_slice.py`,
+  strict, on the simulator after A-L11 and A-H01, 14.5 to 14.6 min for each campaign): `wp5_rebaseline_lam_phase0_baseline` (30 runs),
+  `wp5_rebaseline_lam_legacy_campaign`, `_lam_both_campaign`, `_lam_start_fix_campaign` (860 runs each), `wp5_rebaseline_lam_route_one_halo_slice`
+  (one Monte Carlo job of `wp5_route_one`), `wp5_rebaseline_tracker_choice_slice_relaxed060_low` (60 Chapman rows and 2 ISIS-1 rows).  The
+  five tests read these.  The older folders (`wp4_baseline`, `wp6_baseline`, `trk_both_campaign`, `wp6_start_fix_campaign`,
+  `wp5_tracker_choice_full_relaxed060_low`, `wp5_route_one_follow`) stay as the cited records.
+* **Measured shifts, new against old.**  Phase 0 baseline: `sci05` at most 1.0e-6 absolute, `sci07_m` at most 1.1 cm (1e-7 relative).  Tracker
+  Chapman rows: `sci05` at most 1.5e-5 relative, `sci07_m` at most 2.7e-5 relative (3.9 cm), no verdict changed.  The three campaigns:
+  the clutter-off rows move by about 1e-6 relative (median 1.5e-6 to 2.5e-6), the effect of A-L11.  The clutter-on rows (106 to 109 of 860
+  in each) move by much more, up to 34 times in `sci05`, because the old campaigns were made on the earlier simulator
+  (`row_jitter` 0, no echo Doppler; `config.py` preset `legacy` against `rebaseline`) and the new ones on the current defaults.  So the new
+  campaign folders are references for the one clutter-off run the test compares (`chapman:high_night:4:off`), not replacements for the
+  old campaigns as records, and a table that cites a clutter-on row of the old folders does not move.
+* **Halo slice job.**  Same job, new stream: peak contrast 9.18 against 50.97 (10 dB) and 293 against 1078 (link), the estimators now form
+  at the link level (drift 76.6, 86.1 and 38.3 m/s) where the old set gave NaN; `snr_db` agrees to 3e-4 relative.  A single job shows
+  agreement in distribution only.  The full M3 set (12 h 32 min) and the full tracker choice were not re-run.
+* **ISIS-1 file for runs on a clean branch:** since M-08 `local_ne_path` does not search `Dissertation\ISISValidation`; set `TSS_ISIS_NE`
+  to `C:\Users\Andrew\PhD\Dissertation\ISISValidation\isis1_ne.asc` (its SHA-256 equals the one in the old tracker-choice manifest).

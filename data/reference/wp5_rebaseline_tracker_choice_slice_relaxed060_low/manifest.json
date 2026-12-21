@@ -1,0 +1,48 @@
+{
+  "config": {
+    "relaxed060_low": {
+      "candidate": {
+        "preset": "low_start",
+        "rise_relaxed": true,
+        "up_frac_relaxed": 0.6
+      }
+    }
+  },
+  "config_sha256": "19da08b66e21d6e97a15a45e40a2557c80979b7a176b25b7c1f5b64cf30216d6",
+  "configuration": "",
+  "created_utc": "2026-12-21T17:16:35+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/lamination-field-iteration",
+    "commit": "43d0d63b258e9297ce28223a54c1fbaccf24e80f",
+    "dirty": true,
+    "dirty_files": [
+      "data/reference/wp5_rebaseline_tracker_choice_slice_relaxed060_low/"
+    ]
+  },
+  "inputs": [
+    {
+      "bytes": "10438",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\data\\reference\\wp5_tracker_choice_full_relaxed060_low\\manifest.json",
+      "role": "the full pin it replaces for the test",
+      "sha256": "554354c8d4c86fff8dd8bd444d2858d1b91291a01eafc49ddb29ff5ed39d3649"
+    }
+  ],
+  "notes": "scripts/pin_tracker_choice_slice.py: scripts/score_tracker_candidates.py full, candidate relaxed060_low, 18 workers, records 0 only; strict: the tree was clean when the run began.",
+  "outputs": [
+    "relaxed060_low.jsonl.gz"
+  ],
+  "seed": null,
+  "seeds": {
+    "chapman": "the seeds of the pinned M2 folders",
+    "isis1_noise": "record index + 1"
+  },
+  "study": "score_tracker_candidates:slice",
+  "tiers": {}
+}

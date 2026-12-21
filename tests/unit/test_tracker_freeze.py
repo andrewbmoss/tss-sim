@@ -44,7 +44,7 @@ def test_the_defaults_reproduce_the_scored_runs_of_the_chosen_candidate(profile,
     spec.loader.exec_module(script)
     config = script.candidate_config(f"wp6_default_m2_chapman_{clutter}", "relaxed060_low")
     del config["tiers"]["l3"]["tracker"]                      # nothing named: the defaults
-    pinned = REPO / "data" / "reference" / "wp5_tracker_choice_full_relaxed060_low" / "relaxed060_low.jsonl.gz"
+    pinned = REPO / "data" / "reference" / "wp5_rebaseline_tracker_choice_slice_relaxed060_low" / "relaxed060_low.jsonl.gz"
     with gzip.open(pinned, "rt", encoding="utf-8") as fh:
         want = next(rec["row"] for rec in map(json.loads, fh)
                     if rec["job"] == ["relaxed060_low", "chapman", profile, seed, clutter])

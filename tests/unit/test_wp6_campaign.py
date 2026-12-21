@@ -125,14 +125,19 @@ def _row(folder: str, rid: str) -> dict[str, str]:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize(("tracker", "folder"), [({"preset": "legacy"}, "wp6_baseline"), ({"preset": "pre_freeze", "uh_start": False}, "trk_both_campaign"),
-                          ({"preset": "pre_freeze"}, "wp6_start_fix_campaign")])
+@pytest.mark.parametrize(("tracker", "folder"), [({"preset": "legacy"}, "wp5_rebaseline_lam_legacy_campaign"),
+                         ({"preset": "pre_freeze", "uh_start": False}, "wp5_rebaseline_lam_both_campaign"),
+                          ({"preset": "pre_freeze"}, "wp5_rebaseline_lam_start_fix_campaign")])
 def test_the_tracker_defaults_and_the_legacy_preset_reproduce_their_references(tracker, folder):
     """The fixes are on by default since 2026-12-05; ``preset: legacy`` gives back the references made before.
 
     ``uh_start`` is on by default since 2026-12-12 and the low start and the relaxed rise limit since the freeze of
     2026-12-15; ``preset: pre_freeze`` gives back ``wp6_start_fix_campaign``, and with ``uh_start: false``
     ``trk_both_campaign``.  The frozen defaults have their own test (``test_tracker_freeze.py``).
+
+    The references are those three campaigns made again on the simulator after the lamination field iteration (A-L11,
+    21 December 2026), steps ``lam_*_campaign`` of ``scripts/pin_rebaseline.py``.  The originals stay pinned; the
+    iteration moves their scores by 1e-6 to 1e-5 relative.
 
     The run is the one the start offset makes worse (chapman:high_night:4:off), so both
     sides of the change are checked on it.
