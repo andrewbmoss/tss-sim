@@ -234,6 +234,20 @@ def test_magnetoionic_round_trip_is_exact():
     assert back == pytest.approx(trace, abs=1e-6)
 
 
+def test_magnetoionic_round_trip_is_exact_when_the_field_changes_with_height():
+    """A-L11: the field stored with each lamina is the one at its own mid height, not the one at its first guess."""
+    freq, _ = _grid()
+    trace = _trace(25.0, freq)
+
+    def field(height_m):
+        h = np.asarray(height_m, dtype=float)
+        return F_H * (1.0 + 4.0e-7 * (ALT_S - h)), np.radians(25.0) + 2.0e-7 * (ALT_S - h)
+
+    thickness = lamina_thicknesses_magnetoionic_m(trace, freq, F0, ALT_S, field)
+    back = virtual_range_from_laminae_magnetoionic_m(thickness, freq, F0, ALT_S, field)
+    assert back == pytest.approx(trace, abs=1e-6)
+
+
 def test_field_model_follows_the_dipole():
     field, provenance = geomagnetic_field_model(60.0, 0.0, "2026-01-01T00:00:00Z", 8.0e5, prefer="dipole")
     f_h, theta = field(np.array([3.0e5, 8.0e5]))
