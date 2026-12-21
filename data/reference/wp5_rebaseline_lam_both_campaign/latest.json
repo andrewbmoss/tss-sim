@@ -1,0 +1,59 @@
+{
+  "study": "wp6_campaign",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\wp6_campaign_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\wp6_campaign_samples.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\wp6_campaign_levels.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\wp6_campaign_exponential.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\wp6_campaign.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_both_campaign\\summary.md"
+  ],
+  "metrics": {
+    "n_runs": 860,
+    "n_failed": 0,
+    "wall_s": 875.898253899999,
+    "chapman_on": {
+      "n": 30,
+      "sci05_median": 0.010792984874143345,
+      "sci07_median_m": 1372.447371086319
+    },
+    "chapman_off": {
+      "n": 30,
+      "sci05_median": 0.015580984183688704,
+      "sci07_median_m": 1774.7753519813655
+    },
+    "isis1_on": {
+      "n": 400,
+      "sci05_median": 0.029784482977266352,
+      "sci07_median_m": 5601.816968270632
+    },
+    "isis1_off": {
+      "n": 400,
+      "sci05_median": 0.033233629032444686,
+      "sci07_median_m": 5533.680819816631
+    },
+    "against_m2": {
+      "chapman_on": {
+        "n": 30,
+        "max_abs_sci05_difference": 0.016406162017685855
+      },
+      "chapman_off": {
+        "n": 30,
+        "max_abs_sci05_difference": 0.02293747494895451
+      },
+      "isis1": {
+        "n": 800,
+        "max_abs_sci05_span_difference": 9.418858048790783
+      }
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
