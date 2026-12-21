@@ -1,0 +1,24 @@
+{
+  "study": "wp5_route_one",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_route_one_halo_slice",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_route_one_halo_slice\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_route_one_halo_slice\\wp5_route_one_echoes.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_route_one_halo_slice\\wp5_route_one_summary.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_route_one_halo_slice\\wp5_route_one.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-lampin\\results\\rebaseline\\lam_route_one_halo_slice\\summary.md"
+  ],
+  "metrics": {
+    "rows": 24,
+    "jobs_failed": 0,
+    "seeds": 1,
+    "link_snr_db_A_free_5MHz_500km_x0_v25": 30.61332659808309
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
