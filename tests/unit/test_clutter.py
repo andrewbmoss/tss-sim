@@ -364,7 +364,8 @@ def test_climatology_occurrence_and_scaling():
 
 
 def test_clutter_off_reproduces_the_phase0_baseline():
-    # The pinned baseline was drawn with the IGRF field, which needs ppigrf.
+    # The pinned baseline was drawn with the IGRF field, which needs ppigrf.  It is the Phase 0 study again on the
+    # simulator after A-L11 (``wp4_baseline`` of 8 November 2026 is the original; its sci07_m differs by 1.4 mm).
     pytest.importorskip("ppigrf")
     import csv
     from pathlib import Path
@@ -373,7 +374,7 @@ def test_clutter_off_reproduces_the_phase0_baseline():
     from tss.studies import base_config
     from tss.studies import wp4_campaign as w
 
-    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp4_baseline" / "wp4_campaign_runs.csv"
+    ref = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp5_rebaseline_lam_phase0_baseline" / "wp4_campaign_runs.csv"
     rows = {(r["profile"], r["seed"]): r for r in csv.DictReader(ref.open(encoding="utf-8"))}
     cfg = base_config(())
     # The Phase 0 chain: the WP3-era fixed threshold and one transform per

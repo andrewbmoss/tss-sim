@@ -134,12 +134,15 @@ def test_a_halo_job_carries_its_case_fading_levels_and_the_measures():
 
 @pytest.mark.slow
 def test_a_slice_of_the_m3_set_is_unchanged():
-    """P4 changes nothing that moves ``wp5_route_one_follow``: one Monte Carlo job of its settings, run again from the
-    refactored shared receive step, gives the reference rows (the study's seed, the job's own noise)."""
+    """One Monte Carlo job of the M3 settings, run again, gives the reference rows (the study's seed, the job's own noise).
+
+    The reference is that job's slice of the study made again on the keyed fading stream (A-H01), step
+    ``lam_route_one_halo_slice`` of ``scripts/pin_rebaseline.py``.  ``wp5_route_one_follow`` is the cited M3 set and was
+    drawn before the stream was keyed, so it matches this job in distribution only."""
     import csv
     import gzip
 
-    path = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp5_route_one_follow" / "wp5_route_one_echoes.csv.gz"
+    path = Path(__file__).resolve().parents[2] / "data" / "reference" / "wp5_rebaseline_lam_route_one_halo_slice" / "wp5_route_one_echoes.csv.gz"
     scene = "A_free_5MHz_500km_x0_v25"
     job = W.Job("monte_carlo", scene, 0, tau_c_s=0.5)
     s = W.Settings(levels=(10.0, "link"))
