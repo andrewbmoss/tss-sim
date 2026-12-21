@@ -1,0 +1,31 @@
+{
+  "study": "wp5_sheet",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\wp5_sheet_rows.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\false_accept.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\robust.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\window.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\wp5_sheet.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-sheetrerun\\results\\rebaseline\\sheet_constants\\summary.md"
+  ],
+  "metrics": {
+    "rows": 14482,
+    "jobs_failed": 0,
+    "seeds": 16,
+    "grid_accepted": 93,
+    "grid_given_max_abs_err_mps": 13.218428398345107,
+    "orbit_share_phi5_goal": 0.11611111111111111,
+    "orbit_share_phi5_threshold": 0.26944444444444443,
+    "orbit_share_phi10_goal": 0.011111111111111112,
+    "orbit_share_phi10_threshold": 0.07666666666666666
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

@@ -1995,3 +1995,34 @@ what it moves.  No file under `data/reference/` was touched.
 * `test_requirements_catalog.py::test_the_catalogue_matches_the_workbook_on_this_machine` fails on the PC because the
   `TSS_SRM_RevH.xlsx` there is not the committed one (its hash differs from the one the catalogue was generated from).
 
+## Constants bundled with a sheet rerun (20 December 2026)
+
+Andrew's instruction of 20 December: bundle the held constant duplicates with the sheet rerun and run it at 22:00.
+
+* **`sheet_echo.EARTH_RADIUS_M`** is `tss.constants.R_EARTH_M` (6371.0 km, was 6371.2 km, 3e-5 lower).  It sets the dipole curvature
+  radius of the sheet and so the sheet geometry of `wp5_sheet` (and `field_aligned_verify`, which has no pin).
+* **`wp5_sheet` meridian share** takes the period from `tss.platform.orbits` (`RE`, `MU`; the period is 0.15 % longer than the
+  study's own 6371 km orbit gave).
+* **Kept on purpose:** `80.6` in `wp4_campaign` and `wp4_dispersion` (the ionosonde convention, 2e-4 below `PLASMA_CONST**2`; the
+  Phase 0 baseline of `test_clutter` was made with it, so changing it re-defines Phase 0), and the spherical latitude of the
+  platform and the sheet orbit share (`platform/orbits.py` states the 0.19 degree difference from geodetic).
+* **Rerun:** step `sheet_constants` of `scripts/pin_rebaseline.py` (`--only sheet_constants`, strict, about 2 h at 9 processes; the
+  first sheet pin took 1 h 50 min) pins to `data/reference/wp5_rebaseline_sheet_constants`.  `wp5_rebaseline_sheet` is not replaced.
+  Which TV sheet numbers move is below.
+* **Result** (strict, 22:18, 114.7 min, 367 jobs, none failed; commit `c1536a9`).  Against `wp5_rebaseline_sheet`: the same 14,482 rows
+  on every key.  The noise-free `grid` and `plasma` blocks and the `false_accept` block did not change (`false_accept.csv` and
+  `window.csv` are identical, every echo configuration still has 0 accepts), so the radius and period changes did not move any
+  noise-free number.  Only the `robust` block (12,672 rows, with fading and noise) differs: `accepted` in 1,243 rows (true
+  1,638 to 1,749), `accepted_wide` in 2,143 (2,901 to 3,166), `drift_mps` median change 4.8 m/s (90th percentile 53 m/s, largest
+  594 m/s), `range_m` median change 261 m (largest 5.2 km); `truth_mps` moves by 1e-8 m/s.
+* **Why the noisy rows differ.**  The old pin was made on 17 December.  The fading stream was keyed on 19 December (A-H01), so a
+  fading-on run draws different fading values for the same seed, and every robust cell with a few accepts of 16 moves by one or
+  two counts (for example `igrf` link at tau 0.5, 0 of 16 to 1 of 16).  The unchanged noise-free blocks are the evidence that
+  the constants are not the cause.  A rerun of the old constants on the new fading stream would separate the two; it was not made.
+* **Headline numbers, old and new:** noise-free accepted 93 of 147 both; phi given, largest error 13.22 m/s both; false accepts all
+  0 both; share of the reference orbit inside the window, phi 5 deg goal 11.4 % and 11.6 %, threshold 26.9 % both, phi 10 deg
+  goal 1.1 % both, threshold 7.6 % and 7.7 %; median heading off the meridian 15.5 and 15.4 deg.
+* **For the Technical Volume:** the tables built from the 16-seed robust cells (accepts, bias, rms, max) move by the counts above
+  and should be refreshed from `wp5_rebaseline_sheet_constants` if it is adopted; the noise-free, false-accept, window and
+  angle-accuracy tables do not move beyond the 0.1 to 0.2 point of the orbit shares.  No TV edit was made.
+

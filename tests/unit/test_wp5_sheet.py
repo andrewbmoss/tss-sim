@@ -86,3 +86,14 @@ def test_a_robust_job_carries_level_fading_and_the_field_model_error():
     assert all(r["level_db"] == "link" for r in rows)
     igrf = [r for r in rows if r["treatment"] == "igrf"]
     assert {(r["igrf_heading_err_deg"], r["igrf_dip_err_deg"]) for r in igrf} == {(1.0, 0.0), (0.0, 1.0)}
+
+
+def test_the_sheet_study_uses_the_platform_orbit_and_the_shared_earth_radius():
+    from tss.constants import R_EARTH_M
+    from tss.l1_propagation import sheet_echo as se
+    from tss.platform import orbits
+
+    assert se.EARTH_RADIUS_M == R_EARTH_M
+    # the 500 km circular orbit's period is the platform's, 5,677 s to the second
+    a = orbits.RE + 500.0e3
+    assert 2.0 * math.pi * math.sqrt(a**3 / orbits.MU) == pytest.approx(5676.9, abs=0.5)
