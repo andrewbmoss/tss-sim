@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCE = ROOT / "data" / "reference" / "wp5_sheet"
+REFERENCES = tuple(ROOT / "data" / "reference" / name for name in ("wp5_sheet", "wp5_rebaseline_sheet_constants"))
 
 
 @pytest.fixture(scope="module")
@@ -52,7 +52,8 @@ def test_availability_counts_the_accepted_and_the_wide_band(script):
     assert (row["sequences"], row["accepted"], row["accepted_wide"]) == (3, 1, 2)
 
 
-def test_the_script_makes_the_committed_tables(script, tmp_path):
+@pytest.mark.parametrize("REFERENCE", REFERENCES, ids=lambda p: p.name)
+def test_the_script_makes_the_committed_tables(script, tmp_path, REFERENCE):
     if not (REFERENCE / "wp5_sheet_rows.csv.gz").exists():
         pytest.skip("no reference run on this checkout")
     script.main([str(tmp_path), "--reference", str(REFERENCE)])

@@ -2024,5 +2024,10 @@ Andrew's instruction of 20 December: bundle the held constant duplicates with th
   goal 1.1 % both, threshold 7.6 % and 7.7 %; median heading off the meridian 15.5 and 15.4 deg.
 * **For the Technical Volume:** the tables built from the 16-seed robust cells (accepts, bias, rms, max) move by the counts above
   and should be refreshed from `wp5_rebaseline_sheet_constants` if it is adopted; the noise-free, false-accept, window and
-  angle-accuracy tables do not move beyond the 0.1 to 0.2 point of the orbit shares.  No TV edit was made.
+  angle-accuracy tables do not move beyond the 0.1 to 0.2 point of the orbit shares.
+* **TV refresh (21 December):** `data/reference/wp5_rebaseline_sheet_constants/analysis/` holds the derived tables (made with
+  `scripts/wp5_sheet_tables.py`), the figure `c3_sheet_branch` reads this pin (its label in `tss figure list` is now `rebaselined`),
+  and `test_wp5_sheet_tables_script.py` checks both sheet pins.  The Technical Volume subsection "sheet signal" of `tv_c3.tex`
+  (`tab:c3sheetavail`, `fig:c3sheetbranch`, the orbit shares, the fading and compact-read counts, the field-model sensitivities)
+  was refreshed in the Dissertation repository on branch `claude/tv-sheet-refresh`.
 
