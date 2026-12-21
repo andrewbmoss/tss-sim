@@ -147,7 +147,7 @@ def test_the_lettering_is_at_least_8_pt_on_the_page(name, tmp_path, m3_csv, budg
 
 
 def test_the_sheet_branch_figure_draws_from_the_reference_run(tmp_path):
-    """WP5 P4 B3: ``c3_sheet_branch`` reads ``data/reference/wp5_sheet`` and draws both formats."""
+    """WP5 P4 B3: ``c3_sheet_branch`` reads the sheet reference run and draws both formats."""
     pytest.importorskip("matplotlib")
     out = tmp_path / "figures"
     assert regenerate("c3_sheet_branch", out, stream=io.StringIO()) == 0
@@ -208,5 +208,5 @@ def test_every_registered_figure_says_which_pins_it_reads():
 
     kinds = {name: pin_set(f) for name, f in FIGURES.items()}
     assert set(kinds.values()) <= {"rebaselined", "earlier", "mixed", "none"}
-    assert kinds["wp5_route_two"] == "rebaselined" and kinds["c3_sheet_branch"] == "earlier"
+    assert kinds["wp5_route_two"] == "rebaselined" and kinds["c3_sheet_branch"] == "rebaselined"
     assert kinds["verification_summary"] == "none"
