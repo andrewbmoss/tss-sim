@@ -802,7 +802,8 @@ The installed sigma and bias tables were made with the earlier trace and are reb
 The cusp fit reads foF2 from the top of the O trace, and it can only read above the highest sample.  A sample tracked past
 the O penetration frequency therefore lifts the estimate.  With `trace_end: true` the O trace ends at the first track-only
 sample at or above the fraction `trace_end_from` (0.5) of its frequency span, and the cut is made before the cusp fit and
-the inversion.  `stop_at_loss` differs in that it needs an unbroken tail and acts after the cusp fit.
+the inversion.  `trace_end_run` (1) asks for that many track-only samples in a row, and `trace_end_max_cut` (1.0) refuses a
+cut that would remove more than that fraction of the trace.  `stop_at_loss` differs in that it needs an unbroken tail and acts after the cusp fit.
 
 The rule was chosen on 182 ground-anchored ISIS-1 runs (odd-numbered passes), where it removed 85 % of the samples above
 penetration and lost 3 % of those below (exploratory, 22 December 2026).  The switch changes no result while off and is
