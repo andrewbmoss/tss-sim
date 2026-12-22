@@ -150,10 +150,49 @@ def test_offset_is_minus_the_integral_of_the_slope(mode, dip_deg):
     alt, ne = ramp_profile()
     field = uniform_field(b_t, dip_deg, alt.size)
     freqs = np.array([1.5e6, 2.5e6])
-    got = mi.lateral_offset_m(freqs, alt, ne, field, mode=mode)
+    got = mi.lateral_offset_m(freqs, alt, ne, field, mode=mode, earth_radius_m=None)
     for f, g in zip(freqs, got, strict=True):
         want = quadrature_offset_m(float(f), alt, ne, dip_deg, b_t, mode)
         assert g == pytest.approx(want, rel=2.0e-4), (mode, dip_deg, f)
+
+
+def test_the_offset_is_measured_on_the_ground_under_a_curved_shell():
+    """The ray moves along the tangent at each height, and the ground distance under it is shorter by R / (R + z).
+
+    The flat-Earth sum is the limit of a large radius, and the curved one is the flat integrand weighted by that factor,
+    so it lies between the flat sum times R / (R + h_sat) and the flat sum.  (A PHaRLAP trace through a horizontally
+    uniform ionosphere gave the same ratio: WP6 P4, ``docs/error-budget.md``.)
+    """
+    alt, ne = ramp_profile()
+    f = np.array([1.5e6, 2.5e6])
+    field = uniform_field(4.0e-5, 55.0, alt.size)
+    flat = mi.lateral_offset_m(f, alt, ne, field, mode="O", earth_radius_m=None)
+    huge = mi.lateral_offset_m(f, alt, ne, field, mode="O", earth_radius_m=1.0e15)
+    np.testing.assert_allclose(huge, flat, rtol=1.0e-9)
+    r = 6.371e6
+    curved = mi.lateral_offset_m(f, alt, ne, field, mode="O", earth_radius_m=r)
+    ratio = curved / flat
+    assert np.all(ratio < 1.0) and np.all(ratio > r / (r + ALT_TOP_M))
+    # against a quadrature of the weighted independent slope
+    lc, n = line_cosines(55.0)
+    f_ce = float(gyrofrequency(4.0e-5))
+    f_grid = plasma_frequency(ne)
+    for freq, got in zip(f, curved, strict=True):
+        z_r = float(np.interp(freq, f_grid[::-1], alt[::-1]))
+
+        def integrand(z, freq=freq):
+            x = (float(np.interp(z, alt, f_grid)) / freq) ** 2
+            return slope_from_index_surface(x, f_ce / freq, lc, n, "O") * r / (r + z)
+
+        value, _ = quad(integrand, z_r, float(alt[-1]), limit=200)
+        assert got == pytest.approx(-value, rel=2.0e-4)
+
+
+def test_the_default_is_the_curved_ground_distance():
+    alt, ne = ramp_profile()
+    f = np.array([2.0e6])
+    field = uniform_field(4.0e-5, 55.0, alt.size)
+    assert mi.lateral_offset_m(f, alt, ne, field)[0] == mi.lateral_offset_m(f, alt, ne, field, earth_radius_m=6.371e6)[0]
 
 
 def test_zero_field_gives_zero_offset():

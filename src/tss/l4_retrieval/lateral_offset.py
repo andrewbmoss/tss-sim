@@ -72,7 +72,7 @@ def reflection_offset(
     geomagnetic_model: str = "auto",
     field_ned_t: np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
-    """Offset of the ordinary reflection point of each retrieved level from the point beneath the spacecraft, metres.
+    """Offset of the ordinary reflection point of each retrieved level from the point beneath the spacecraft, metres on the ground.
 
     Arrays over the profile's points, in its order: ``along_m`` (along the horizontal field, positive toward
     magnetic north), ``north_m`` and ``east_m`` (geographic).  The spacecraft point is zero; a point whose
@@ -139,9 +139,9 @@ def reflection_offset_flag(
     return {
         "north_m": off["north_m"].tolist(), "east_m": off["east_m"].tolist(), "along_m": off["along_m"].tolist(),
         "mode": "O",
-        "convention": ("displacement of the reflection point from the point beneath the spacecraft, metres; along_m is "
-                       "along the horizontal field, positive toward magnetic north; Budden 1961 eq. 13.44 integrated "
-                       "through the retrieved profile"),
+        "convention": ("displacement of the reflection point from the point beneath the spacecraft, metres on the "
+                       "ground; along_m is along the horizontal field, positive toward magnetic north; Budden 1961 "
+                       "eq. 13.44 integrated through the retrieved profile"),
         "max_abs_m": float(np.max(np.abs(finite))) if finite.size else 0.0,
         "tilt_deg": float(tilt_deg), "in_budget": bool(in_budget),
         "applied": False, "corrects_profile": False, "signed": False,

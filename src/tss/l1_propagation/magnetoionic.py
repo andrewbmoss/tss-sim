@@ -83,7 +83,11 @@ ray is the reversed upgoing one, a ground sounder's ordinary echo comes from the
 poleward side of the station and a spacecraft's from the equatorward side of
 the point beneath it (and the extraordinary echo the opposite).  The deviation
 moves the reflection point and does not change the virtual range
-(:func:`group_range_m`).
+(:func:`group_range_m`).  The offsets are distances on the ground, so each step
+of the path is weighted by ``R / (R + z)``: the flat-Earth sum is 6 to 8 % longer
+at a spacecraft height of 500 km, and PHaRLAP's ray trace through a uniform
+ionosphere agrees with the curved form to 0.3 to 3.9 % (WP6 Phase 4,
+``docs/error-budget.md``).
 """
 
 from __future__ import annotations
@@ -92,7 +96,7 @@ from typing import Literal
 
 import numpy as np
 
-from tss.constants import gyrofrequency, plasma_frequency, x_mode_cutoff
+from tss.constants import R_EARTH_M, gyrofrequency, plasma_frequency, x_mode_cutoff
 from tss.interfaces import IonosphereState
 from tss.l1_propagation.base import (
     EVANESCENT,
@@ -590,6 +594,7 @@ def lateral_offset_vector_m(
     mode: str = "O",
     h_sat_m: float | None = None,
     n_nodes: int = 8,
+    earth_radius_m: float | None = R_EARTH_M,
 ) -> np.ndarray:
     """Displacement of the reflection point, ``(along, north, east)`` for each frequency, metres.
 
@@ -648,6 +653,8 @@ def lateral_offset_vector_m(
         y_z = f_ce / f
         slope = lateral_slope(x_z, y_z, l_z, n_z, mode).reshape(z.shape)
         wt = 0.5 * (c - a)[:, None] * weights[None, :]
+        if earth_radius_m is not None:
+            wt = wt * (float(earth_radius_m) / (float(earth_radius_m) + z))
         along = -float(np.sum(slope * wt))
         north = -float(np.sum(slope * cd.reshape(z.shape) * wt))
         east = -float(np.sum(slope * sd.reshape(z.shape) * wt))
@@ -664,6 +671,7 @@ def lateral_offset_m(
     mode: str = "O",
     h_sat_m: float | None = None,
     n_nodes: int = 8,
+    earth_radius_m: float | None = R_EARTH_M,
 ) -> np.ndarray:
     """Where the reflection point lies relative to the point beneath the spacecraft, metres (WP6 Phase 4).
 
@@ -679,12 +687,19 @@ def lateral_offset_m(
     where the wave does not reflect inside the profile (above its peak, in cutoff at the
     spacecraft, or an X wave below the gyrofrequency).
 
+    The distance is on the ground: the ray moves along the horizontal at each height, and the ground under it
+    moves ``R / (R + z)`` as far, so the integrand is weighted by that factor (``earth_radius_m``, default the
+    mean Earth radius).  ``earth_radius_m=None`` is the flat-Earth sum, which is longer by 6 to 8 % for a spacecraft
+    at 500 km.  A PHaRLAP trace through a horizontally uniform ionosphere agrees with the curved form
+    (``docs/error-budget.md``, WP6 Phase 4).
+
     The field is taken as the same at every point of the path, which is the vertical through
     the spacecraft: the path wanders tens of kilometres and the field changes little.  The
     reflection altitude, found by bisection on the profile as interpolated (linear in density),
     is also where the range of a sounding is measured to.
     """
-    return lateral_offset_vector_m(freq_hz, alt_m, ne, field, mode=mode, h_sat_m=h_sat_m, n_nodes=n_nodes)[:, 0]
+    return lateral_offset_vector_m(freq_hz, alt_m, ne, field, mode=mode, h_sat_m=h_sat_m, n_nodes=n_nodes,
+                                   earth_radius_m=earth_radius_m)[:, 0]
 
 
 def lateral_offset_ne_m(
@@ -696,10 +711,12 @@ def lateral_offset_ne_m(
     mode: str = "O",
     h_sat_m: float | None = None,
     n_nodes: int = 8,
+    earth_radius_m: float | None = R_EARTH_M,
 ) -> np.ndarray:
     """The offset of :func:`lateral_offset_m` as geographic ``(north, east)`` metres, shape ``(n_freq, 2)``.
 
     The horizontal field points to magnetic north, so the offset runs along it: its north and
     east parts follow the declination at each point of the path.
     """
-    return lateral_offset_vector_m(freq_hz, alt_m, ne, field, mode=mode, h_sat_m=h_sat_m, n_nodes=n_nodes)[:, 1:]
+    return lateral_offset_vector_m(freq_hz, alt_m, ne, field, mode=mode, h_sat_m=h_sat_m, n_nodes=n_nodes,
+                                   earth_radius_m=earth_radius_m)[:, 1:]
