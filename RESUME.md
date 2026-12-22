@@ -2218,3 +2218,10 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   does not raise it.
 * For Andrew: an exit criterion for F4 is proposed in the note (50 % found at the median pass among others) and the O and X
   order as the first blocker, after a path-level look at where the track leaves TOPIST's.
+
+## The peak fit uses 8 points (2026-12-22)
+
+`tss.l4_retrieval.peak` `n_fit` is 8, not 12 (Andrew, 22 December 2026).  The pinned peak results were **not** rerun: they
+and the Technical Volume numbers from them (`tab:wp6peak`, `fig:wp6peak`, `tab:wp6scaledf2`) still describe 12.  The list
+is in `data/reference/README.md`.  Rerun them once the other retrieval changes are settled.
+
