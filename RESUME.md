@@ -2236,3 +2236,10 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * For Andrew: the exit criterion was set on a wrong baseline (11.5 %, now 21.5 %); next in code, the start (blocker 1), then the
   stop (2), each behind its own switch.
 * Not checked: the fast suite (run the tracker tests only: 83 passed); the switch is not used by the FMCW chain.
+
+## The peak fit uses 8 points (2026-12-22)
+
+`tss.l4_retrieval.peak` `n_fit` is 8, not 12 (Andrew, 22 December 2026).  The pinned peak results were **not** rerun: they
+and the Technical Volume numbers from them (`tab:wp6peak`, `fig:wp6peak`, `tab:wp6scaledf2`) still describe 12.  The list
+is in `data/reference/README.md`.  Rerun them once the other retrieval changes are settled.
+

@@ -1777,3 +1777,62 @@ def _fig_wp5_ins09(out: Path, *, source: str | Path | None = None) -> list[Path]
     style.grid(bottom)
     fig.tight_layout(h_pad=2.0)
     return style.savefig(fig, Path(out) / "wp5_ins09", formats=("pdf", "png"))
+
+
+_BUDGET_TABLE = "data/reference/wp6_budget/wp6_budget_table.csv"
+
+
+def budget_series(rows: list[dict[str, str]]) -> dict[Any, Any]:
+    """``{900: [(antenna_m, sigma_h_random_m, share_sci05), ...], 1400: [...], "control": (5, sigma, share)}`` from the
+    all-cases, clutter-on rows of ``wp6_budget_table.csv``."""
+    out: dict[Any, Any] = {900: [], 1400: []}
+    for r in rows:
+        if r["basis"] != "case" or r["cell"] != "all" or r["clutter"] != "on":
+            continue
+        name = r["configuration"]
+        point = (float(r["sigma_h_random_m"]), float(r["share_sci05_threshold"]))
+        if name == "leo_500km_single":
+            out["control"] = (5, *point)
+            continue
+        alt = int(name.split("_")[2].removesuffix("km"))
+        out[alt].append((int(name.rsplit("_", 1)[1].removesuffix("m")), *point))
+    for alt in (900, 1400):
+        out[alt].sort()
+    return out
+
+
+@register_figure(
+    "wp6_budget",
+    description="WP7 budget tables: random height sigma and the share of runs at SCI-05 against antenna length.",
+    inputs=(_BUDGET_TABLE,),
+    status="implemented",
+    produced_by="tss study wp6_budget (reference wp6_budget)",
+)
+def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Median random height sigma and (b) the share of runs at or better than SCI-05, against antenna length, for the
+    A1 sweep at 900 and 1400 km (all six Chapman cases, clutter on); dotted, the 500 km, 5 m control.  Source:
+    ``wp6_budget_table.csv``."""
+    from matplotlib.ticker import NullFormatter
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    got = budget_series(read_table(repo_root() / _BUDGET_TABLE if source is None else source))
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(8.4, 3.4), gridspec_kw={"wspace": 0.28})
+    for ax, k, ylabel in ((axes[0], 1, "random height sigma, median (m)"), (axes[1], 2, "share of runs at or better than SCI-05")):
+        for color, marker, alt in ((style.SERIES[0], "o", 900), (style.SERIES[1], "s", 1400)):
+            pts = got[alt]
+            ax.plot([p[0] for p in pts], [p[k] for p in pts], marker + "-", color=color, label=f"{alt} km", zorder=3)
+        ax.axhline(got["control"][k], color=style.INK_MUTED, linestyle=":", linewidth=1.2, label="500 km, 5 m", zorder=2)
+        ax.set_xscale("log")
+        ax.set_xticks([5, 10, 20, 40], ["5", "10", "20", "40"])
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel("antenna length (m)")
+        ax.set_ylabel(ylabel)
+        style.grid(ax)
+    axes[1].set_ylim(0.0, 1.05)
+    axes[0].set_title("(a) random part", loc="left", fontsize=10)
+    axes[1].set_title("(b) where the budget is defined", loc="left", fontsize=10)
+    axes[0].legend(frameon=False, fontsize=8)
+    return style.savefig(fig, Path(out) / "wp6_budget", formats=("pdf", "png"))
