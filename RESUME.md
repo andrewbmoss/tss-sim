@@ -2249,3 +2249,8 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   as built; needed 50 %), lower quartile 1.9 % (25 %), tracked O above TOPIST's top 70.6 % (at most 20 %), f_N within 10 % 2.2 % (60 %),
   foF2 within 15 % 7.3 % (60 %).  None met.  The f_N line is the onboard prior, untouched; the stop lines are blocker 2.
 * Next: the f_N prior (first column in 27 of 46 passes), the ten passes still with none; the stop is the SCI-01 thread's `trace_end`.
+
+* F4 blocker 1, the rest (22 December 2026): the f_N prior stays at 0.52 MHz in 40 of 46 passes (ratio 0.45 to TOPIST's f_N, within 10 % in 2 %).
+  A narrow-echo filter and a fixed-range-line filter on the trace floor did not move it; the switch written for it (`floor_narrow_m`) was
+  identical to `xo_bridge` on every pass and was removed.  The ten passes with none all start the tracked O at the first column, lie
+  on the nearer ridge and have short TOPIST traces; see `docs/tracker.md`.

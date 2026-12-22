@@ -954,3 +954,39 @@ first column 0.5 MHz in 27 of 46 passes), which no switch of this work changes, 
 TOPIST's highest, foF2) belong to blocker 2, the SCI-01 thread's `trace_end` work.  The f_N prior is the next start item: the
 resonance rule finds f_N in 13 passes and the first column is it in 27.  Not looked at: the ten passes with none, and the
 rise limit across ringing columns on real data (the rise across a bridged run is not bounded).
+
+### The f_N prior and the ten passes with none (22 December 2026, same branch; no switch added)
+
+**The f_N prior is not fixed by a cheap rule, and no switch was kept.**  The prior is the trace floor (`fn_prior="trace_floor"`,
+the default): the lowest column with a cell over `design_snr_db + 2` dB (12 dB) that persists in at least 2 of the next 3
+columns, at any range.  It is the first 0.50 to 0.55 MHz column of the sweep in 40 of 46 passes (median 0.52 MHz against TOPIST's
+f_N of 1.15 MHz; ratio 0.45, within 10 % in 2 %, within 25 % in 15 %), because the ISIS-2 columns hold narrow, strong, persistent
+cells everywhere at low frequency (fixed-range spurs near 1700, 2700 to 2800 and 3300 km, the diffuse echo and the ringing
+bars below the trace) and the rule asks only that a cell persist, not that it move as a trace does.  Two principled changes were
+tried offline (inline analysis, not kept, not tuned): counting only cells whose run of cells over the threshold in their column is
+at most 90 km (a pulse and a little spread; a smear is longer), and leaving out range cells that are hot in more than 30 % of the
+columns (a fixed-range line; 14 of the 46 passes have one).  Neither moved it: median ratio to TOPIST's f_N 0.45 for both,
+within 10 % in 4 % of passes, within 25 % in 15 to 17 %.  A tracker switch for the narrow-echo filter (`floor_narrow_m`, tests
+first) was written, run on all 46 passes at 90, 150 and 300 km, found identical to `xo_bridge` on every pass, and removed.  The
+`resonance` prior (13 passes) is no better: it takes the highest ringing line not above the floor, so it inherits the floor (median
+ratio 0.47).  The prior needs a different principle (the start of a path that keeps moving, or the resonance lines read without the
+floor), which is a design question for Andrew, not a constant.  The f_N exit line therefore stays at 2 %.
+
+**The ten passes with none (`xo_order` and `streak_bridge` on; `scripts/wp6_f4_none_plots.py` for the images,
+`scripts/wp6_f4_path.py --variant xo_bridge` for the classes).**  What they have in common:
+
+* In all ten the tracked O begins at the first column of the sweep (0.50 to 0.55 MHz; prior `trace_floor` in eight, `trace_start`
+  in two, all within 0.55 MHz), and in seven the tracker has no O at TOPIST's first sample at all (first departure class "none").
+  TOPIST's first O sample is at 0.68 to 1.98 MHz.  Not one of their 451 O samples is matched (the others: 41 %).
+* Of TOPIST's samples on them: 35 % have a tracked O nearer by more than a cell, 22 % beyond, 29 % none, 14 % on the X trace that
+  TOPIST's O implies (the others: nearer 12 %, beyond 18 %, none 20 %, on X 9 %).  In the images the tracked O follows the visible
+  trace from its start up the ionogram, offset by tens of kilometres from TOPIST's, and where it lies nearer the tracked X often
+  lies on the farther ridge: it is the O and X labelling and offset again, not a path through noise, in most of them (the two
+  exceptions are 1975268T004359 and 1979114T153538, where the tracked O leaves the trace for the clutter above or the
+  ground echo and the X goes to the top of the range).
+* TOPIST's traces on them are short (median 49 samples against 78.5 on the others) and the tracker traces 11 times as many O
+  samples as TOPIST (4.9 times on the others): the tracker follows the visible trace beyond where TOPIST stopped, which the score
+  cannot reward.  Seven of ten are day passes, five at low and four at mid latitude, one at high; none at night.
+
+So the passes with none are not one failure: a late or wrong start (the prior), an O that takes the nearer ridge, and a trace that
+runs on where TOPIST's reference stops.
