@@ -287,3 +287,45 @@ def test_measured_topside_keeps_the_data_and_adds_a_peak():
         assert np.interp(h * 1e3, st.alt_m, st.ne) == pytest.approx(n, rel=0.02)
     assert st.alt_m[np.argmax(st.ne)] == pytest.approx(300e3, abs=5e3)
     assert np.max(st.ne) >= 1.15 * 4.2e11 * 0.99
+
+
+def _isis_profile(extra):
+    import datetime as dt
+    from types import SimpleNamespace
+
+    return SimpleNamespace(alt_km=np.array([600.0, 550.0, 500.0, 450.0, 400.0, 360.0]),
+                           ne_m3=np.array([6e10, 8e10, 1.2e11, 1.9e11, 3.0e11, 4.2e11]), extra=extra,
+                           epoch=dt.datetime(1969, 2, 2), lat_deg=10.0, lon_deg=-73.0, sat_alt_km=600.0)
+
+
+def test_a_ground_peak_replaces_iras_where_the_data_allow_it():
+    from tss.studies.wp4_dispersion import MeasuredTopside
+
+    # the lowest scaled point is 360 km, 4.2e11 m^-3 (5.8 MHz); the ground peak is 8 MHz at 320 km
+    prof = _isis_profile({"hmf2_iri_km": 300.0, "fof2_iri_mhz": 7.0, "fof2_ground_mhz": 8.0, "hmf2_ground_km": 320.0})
+    l0 = MeasuredTopside(prof)
+    assert l0.ground_anchored
+    assert l0.cap.hmf2_m == pytest.approx(320e3) and l0.cap.nmf2 == pytest.approx((8.0e6) ** 2 / 80.6, rel=1e-9)
+    st = l0.state_at(10.0, -73.0, "1969-02-02T03:00:00Z", np.arange(90e3, 2.0e6 + 1, 5e3))
+    assert st.alt_m[np.argmax(st.ne)] == pytest.approx(320e3, abs=5e3)
+    assert np.max(st.ne) == pytest.approx((8.0e6) ** 2 / 80.6, rel=0.02)
+
+
+def test_a_ground_peak_the_data_contradict_is_held_off_the_data_and_not_called_anchored():
+    from tss.studies.wp4_dispersion import GROUND_CAP_FLOOR, GROUND_CAP_PIN_KM, MeasuredTopside
+
+    # ground hmF2 above the lowest scaled point, and a ground foF2 under the lowest scaled plasma frequency
+    prof = _isis_profile({"fof2_ground_mhz": 5.0, "hmf2_ground_km": 380.0})
+    l0 = MeasuredTopside(prof)
+    assert not l0.ground_anchored
+    assert l0.cap.hmf2_m == pytest.approx(360e3 - GROUND_CAP_PIN_KM * 1e3)
+    assert l0.cap.nmf2 == pytest.approx(GROUND_CAP_FLOOR * 4.2e11)
+
+
+def test_a_profile_without_ground_keys_gives_the_iri_scene_unchanged():
+    from tss.studies.wp4_dispersion import MeasuredTopside
+
+    l0 = MeasuredTopside(_isis_profile({"hmf2_iri_km": 300.0, "fof2_iri_mhz": 7.0}))
+    assert not l0.ground_anchored
+    assert l0.cap.hmf2_m == pytest.approx(300e3) and l0.cap.nmf2 == pytest.approx(max(1.15 * 4.2e11, (7.0e6) ** 2 / 80.6))
+
