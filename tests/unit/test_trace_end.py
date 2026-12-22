@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from tss.l3_signal.tracker import (
     Q_REJECTED,
@@ -12,8 +11,6 @@ from tss.l3_signal.tracker import (
     settings_record,
     trace_end,
 )
-
-pytestmark = pytest.mark.l3
 
 
 def _trace(track_only=(), rejected=()):
