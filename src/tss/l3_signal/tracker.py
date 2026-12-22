@@ -121,6 +121,7 @@ __all__ = [
     "extend_low",
     "settings_record",
     "TRACKER_PRESETS",
+    "XO_ORDERS",
     "echo_range_m",
     "uh_reading",
     "dwell_of",
@@ -142,6 +143,10 @@ Q_REJECTED = 64       # removed by the G4 policy
 Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss)
 
 FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
+
+#: ``TrackerSettings.xo_order``: ``o_beyond`` keeps the O path beyond the X path at every frequency, ``predicted`` keeps the
+#: two paths apart and leaves the order to the predicted X trace.
+XO_ORDERS: tuple[str, ...] = ("o_beyond", "predicted")
 
 #: The ranges a sample may report from its echo (``TrackerSettings.edge_policy``).
 EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroid")
@@ -292,6 +297,12 @@ class TrackerSettings:
     up_frac_relaxed: float = 0.60
     rise_per_gap: bool = False
     rise_per_gap_most: int = 0
+    # ``xo_order`` (F4, blocker 3, 22 December 2026): how the O and X paths are kept apart.  ``o_beyond`` (the default and
+    # the frozen tracker) keeps O beyond X at every frequency, which holds for the FMCW chain's traces but not for much of
+    # an ISIS-2 pass, where the X trace the forward model implies lies beyond O above about 2.4 MHz.  ``predicted`` only
+    # keeps the two paths one ``order_sep_m`` apart, and the predicted X trace (:func:`predict_x_range_m`) tells them apart.
+    # Not written to the settings record while it is ``o_beyond``.
+    xo_order: str = "o_beyond"
 
     @property
     def rise_frac(self) -> float:
@@ -313,6 +324,8 @@ class TrackerSettings:
             raise ValueError(f"unknown fn_prior {self.fn_prior!r}; expected near_start or trace_floor")
         if self.edge_policy not in EDGE_POLICIES:
             raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
+        if self.xo_order not in XO_ORDERS:
+            raise ValueError(f"unknown xo_order {self.xo_order!r}; expected one of {', '.join(XO_ORDERS)}")
         if self.rise_per_gap_most < 0:
             raise ValueError(f"rise_per_gap_most must be 0 (no bound) or more, got {self.rise_per_gap_most}")
         if self.preset not in TRACKER_PRESETS:
@@ -336,6 +349,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
     off = {k for switch, keys in RISE_SWITCHES.items() if not getattr(s, switch) for k in keys}
     if not (s.rise_per_gap and s.rise_per_gap_most):
         off.add("rise_per_gap_most")
+    if s.xo_order == "o_beyond":
+        off.add("xo_order")
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -1424,6 +1439,10 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
 
     def order_mask(other: np.ndarray, nearer: bool) -> np.ndarray:
         m = np.ones((n, n_r), dtype=bool)
+        if s.xo_order == "predicted":
+            for i in np.flatnonzero(other >= 0):
+                m[i, max(other[i] - sep, 0): other[i] + sep + 1] = False
+            return m
         for i in np.flatnonzero(other >= 0):
             if nearer:
                 m[i, : other[i] + sep + 1] = False
@@ -1452,6 +1471,10 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         return m
 
     p_x, tot_x = viterbi_path(score, allowed & region_x, sc_x, s.grid_m, s)
+    if s.xo_order == "predicted":
+        # An X path found first, with nothing to tell it from O, may follow the O trace; O is searched first instead,
+        # and the X path is then taken on the trace that O implies.
+        p_x = np.full(n, -1, dtype=int)
     p_o = np.full(n, -1, dtype=int)
     tot_o = float("-inf")
     x_pred = np.full(n, np.nan)
@@ -1570,6 +1593,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             continue
         cell = float(spectra[i].range_resolution_m)
         sep_m = rng_out[i, 0] - rng_out[i, 1]
+        if s.xo_order == "predicted":
+            sep_m = abs(sep_m)          # X may be the farther trace: a negative separation is not a blend
         if sep_m >= s.blend_cells * cell:
             continue
         qual[i, 0] |= Q_BLENDED

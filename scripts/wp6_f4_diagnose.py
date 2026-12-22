@@ -55,18 +55,16 @@ def _selected_passes() -> list[Path]:
     return sorted(files)
 
 
-def _pair(tr: np.ndarray, freq: np.ndarray, f_t: np.ndarray) -> np.ndarray:
-    """Index of the scan line at each TOPIST frequency (within 0.1 %), else -1."""
-    i = np.clip(np.searchsorted(freq, f_t * 1e6), 0, freq.size - 1)
-    return np.where(np.abs(freq[i] - f_t * 1e6) <= 1e-3 * f_t * 1e6, i, -1)
-
-
 VARIANTS: dict[str, dict[str, Any]] = {
     "as_built": {},
     "near_start": {"fn_prior": "near_start"},
     "stop_at_loss": {"stop_at_loss": True},
     "oracle_fn": {"_oracle_fn": True},
     "oracle_fn_stop": {"_oracle_fn": True, "stop_at_loss": True},
+    "xo_predicted": {"xo_order": "predicted"},
+    "xo_predicted_near_start": {"xo_order": "predicted", "fn_prior": "near_start"},
+    "xo_predicted_stop": {"xo_order": "predicted", "stop_at_loss": True},
+    "xo_predicted_oracle_fn": {"xo_order": "predicted", "_oracle_fn": True},
 }
 """One-at-a-time probes through options the tracker already has, and one oracle (TOPIST's own f_N handed to the tracker as its
 onboard prior, by wrapping ``onboard_priors`` here and not in the tracker) to say how much of the miss the start accounts for.
@@ -124,7 +122,7 @@ def diagnose(args: tuple[str, str, str]) -> dict[str, Any]:
     f_t, r_t = rec.o_trace_mhz_km
     n_t = int(f_t.size)
     row["n_topist_o"] = n_t
-    idx = _pair(tr, freq, f_t)
+    idx = sf.nearest_line(freq, f_t * 1e6)
     have = idx >= 0
     row["n_on_grid"] = int(have.sum())
     d_o = np.where(have, tr[np.maximum(idx, 0), 0] / 1e3 - r_t, np.nan)
