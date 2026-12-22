@@ -36,11 +36,13 @@ def _run(i: int, case: str, clutter: str, *, fn_hz: float = 2.0e6, sci05: float 
             "sci05": sci05, "sci07_m": sci07}
 
 
-def test_the_bands_are_those_of_isis1_retrieval():
+def test_the_bands_are_those_of_isis1_retrieval_with_the_lowest_split_at_the_band_edge():
     from tss.studies import isis1_retrieval as iso
 
-    assert bt.FN_BANDS_MHZ == iso.FN_BANDS
-    assert bt.band_of(0.3) == "0-1.5 MHz" and bt.band_of(2.0) == "1.5-2.5 MHz"
+    assert bt.FN_BANDS_MHZ[1:] == ((0.33, 1.5),) + tuple(iso.FN_BANDS[1:])
+    assert bt.FN_BANDS_MHZ[0] == (0.0, 0.33) and iso.FN_BANDS[0] == (0.0, 1.5)
+    assert bt.band_of(0.2) == "0-0.33 MHz"
+    assert bt.band_of(0.5) == "0.33-1.5 MHz" and bt.band_of(2.0) == "1.5-2.5 MHz"
     assert bt.band_of(3.0) == "2.5-4 MHz" and bt.band_of(7.0) == ">= 4 MHz"
     assert bt.band_of(1.5) == "1.5-2.5 MHz"      # the lower edge belongs to the band above
 
@@ -118,11 +120,11 @@ def test_cells_by_case_and_by_both_band_cuts():
     rows = bt.build_rows("cfg", runs, lv)
     by = {(r["basis"], r["cell"], r["clutter"]): r for r in rows}
     assert by[("case", "a", "on")]["n_runs"] == 1 and by[("case", "all", "all")]["n_runs"] == 4
-    assert by[("spacecraft_fn_band", "0-1.5 MHz", "on")]["n_runs"] == 1          # only run a
+    assert by[("spacecraft_fn_band", "0.33-1.5 MHz", "on")]["n_runs"] == 1       # only run a
     assert by[("spacecraft_fn_band", "2.5-4 MHz", "on")]["n_runs"] == 1          # only run b
     assert ("spacecraft_fn_band", "1.5-2.5 MHz", "on") not in by                  # empty cells are not written
     # level band: the points of case a run from 1 to 10 MHz, b from 3 to 12 MHz
-    lb = by[("level_fn_band", "0-1.5 MHz", "on")]
+    lb = by[("level_fn_band", "0.33-1.5 MHz", "on")]
     assert lb["n_runs"] == 1 and 1 <= lb["n_points"] <= 2
     assert all(r["configuration"] == "cfg" for r in rows)
     total_points = sum(r["n_points"] for r in rows if r["basis"] == "level_fn_band" and r["clutter"] == "all")
@@ -244,7 +246,9 @@ class TestThePin:
 
         info = json.loads((PIN / "wp6_budget.json").read_text(encoding="utf-8"))
         assert info["control"]["available"] and info["control"]["points_matched"] == info["control"]["points_run"]
-        assert max(info["control"]["largest_relative_difference"].values()) < 1e-3
+        diff = info["control"]["largest_absolute_difference"]
+        assert diff["alt_sigma_m"] < 0.01 and diff["height_error_m"] < 1.0       # metres; rounding of the pinned csv
+        assert max(v for k, v in info["control"]["largest_relative_difference"].items() if k != "height_error_m") < 1e-4
 
     def test_a2_and_an_off_grid_antenna_are_refused(self):
         with pytest.raises(KeyError):

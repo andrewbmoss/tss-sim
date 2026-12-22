@@ -47,12 +47,15 @@ from tss.l4_retrieval.error_budget import BIAS_TERMS, UNSIGNED_BIAS_TERMS
 
 __all__ = [
     "FN_BANDS_MHZ", "BIAS_STATES", "SCI05_THRESHOLD", "SCI07_THRESHOLD_M", "SIGNED_TERMS", "band_of",
-    "configuration_name", "cell_row", "build_rows", "assemble_folder", "budget_table", "default_folder",
+    "BAND_EDGE_MHZ", "configuration_name", "cell_row", "build_rows", "assemble_folder", "budget_table", "default_folder",
     "covered_configurations",
 ]
 
-FN_BANDS_MHZ: tuple[tuple[float, float], ...] = ((0.0, 1.5), (1.5, 2.5), (2.5, 4.0), (4.0, 99.0))
-"""The plasma-frequency bands of ``isis1_retrieval`` (MHz), so the bands read across the two tables."""
+BAND_EDGE_MHZ = 0.33
+"""The lower end of the sweep (INS-01): a plasma frequency below it has no echo of its own to start the inversion from."""
+FN_BANDS_MHZ: tuple[tuple[float, float], ...] = ((0.0, BAND_EDGE_MHZ), (BAND_EDGE_MHZ, 1.5), (1.5, 2.5), (2.5, 4.0), (4.0, 99.0))
+"""The plasma-frequency bands of ``isis1_retrieval`` (MHz) with its lowest band split at the band edge, so the cell where the
+start is below the sweep is not mixed with the one where it is not."""
 SCI05_THRESHOLD = 0.15
 """SCI-05, fractional density error (``config/requirements/requirements.yaml``), checked by a test."""
 SCI07_THRESHOLD_M = 2.0e4
@@ -118,6 +121,9 @@ def cell_row(runs: Sequence[Mapping[str, Any]], levels: Sequence[Mapping[str, np
     sci07 = np.array([float(r.get("sci07_m", np.nan)) for r in keep_runs])
     row["share_sci05_threshold"] = float(np.mean(sci05 <= SCI05_THRESHOLD)) if sci05.size else float("nan")
     row["share_sci07_threshold"] = float(np.mean(sci07 <= SCI07_THRESHOLD_M)) if sci07.size else float("nan")
+    row["sci05_median"] = _med(sci05)
+    row["sci07_median_m"] = _med(sci07)
+    row["fn_spacecraft_mhz_median"] = _med(np.array([float(r.get("fn_sat_true_hz", np.nan)) for r in keep_runs]) / 1e6)
     if not n_pts:
         return row
     for q, tag in zip(_P, ("", "_p90"), strict=True):
@@ -240,7 +246,8 @@ def budget_table(config: Mapping[str, Any] | str, *, folder: str | Path | None =
     return got.reset_index(drop=True)
 
 
-_CELL = ("configuration", "basis", "cell", "clutter", "n_runs", "n_points", "share_sci05_threshold", "share_sci07_threshold")
+_CELL = ("configuration", "basis", "cell", "clutter", "n_runs", "n_points", "fn_spacecraft_mhz_median", "share_sci05_threshold",
+         "share_sci07_threshold", "sci05_median", "sci07_median_m")
 
 
 def columns_of(table: str, columns: Sequence[str]) -> list[str]:

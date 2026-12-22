@@ -86,6 +86,7 @@ def compare_control(results: list[dict[str, Any]], ref_dir: Path) -> dict[str, A
     names = ["alt_sigma_m", "sigma_range_m", "sigma_f0_m", "ne_sigma", "height_error_m",
              *[f"bias_{t}_m" for t in BIAS_TERMS if t != "lateral_gradient"]]
     worst: dict[str, float] = {}
+    worst_abs: dict[str, float] = {}
     matched = 0
     lv = _levels_of_rows(results)
     for rid, cols in lv.items():
@@ -99,8 +100,10 @@ def compare_control(results: list[dict[str, Any]], ref_dir: Path) -> dict[str, A
                 if name in r and name in cols and np.isfinite(r[name]) and np.isfinite(cols[name][k]):
                     scale = max(abs(r[name]), 1.0)
                     worst[name] = max(worst.get(name, 0.0), abs(cols[name][k] - r[name]) / scale)
+                    worst_abs[name] = max(worst_abs.get(name, 0.0), abs(cols[name][k] - r[name]))
     return {"available": True, "points_matched": matched, "points_run": int(sum(len(c["alt_m"]) for c in lv.values())),
-            "largest_relative_difference": worst}
+            "largest_relative_difference": worst,
+            "largest_absolute_difference": worst_abs}
 
 
 @register_study(
@@ -286,7 +289,8 @@ def _summary(rows: list[dict[str, Any]], per_config: dict[str, dict[str, Any]], 
         worst = control["largest_relative_difference"]
         top = max(worst.items(), key=lambda kv: kv[1]) if worst else ("none", float("nan"))
         lines += [f"Control ({CONTROL}) against `{copts['control_reference']}`: {control['points_matched']} of {control['points_run']} points matched; "
-                  f"largest relative difference {top[1]:.2e} ({top[0]}).", ""]
+                  f"largest relative difference {top[1]:.2e} ({top[0]}); in absolute terms "
+                  + ", ".join(f"{k} {v:.3g}" for k, v in control["largest_absolute_difference"].items() if k in ("alt_sigma_m", "height_error_m", "ne_sigma")) + ".", ""]
     else:
         lines += [f"Control ({CONTROL}) was not compared (no `{copts['control_reference']}` levels).", ""]
     lines += ["Not covered:"] + [f"* {t}" for t in NOT_COVERED] + [""]
