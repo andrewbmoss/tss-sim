@@ -2261,3 +2261,10 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   foF2 7.3 %.  The median is not monotone in the chain length (4, 8, 12: 36.2, 25.9, 37.1 %).  An f_N within 10 % cannot be read from the
   trace start (TOPIST's first O is 1.33 f_N) and the resonance lines are too dense to read (7 of 45 with an oracle start), so the f_N line is out
   of reach of a start rule.  See `docs/tracker.md`.
+
+## The peak fit uses 8 points (2026-12-22)
+
+`tss.l4_retrieval.peak` `n_fit` is 8, not 12 (Andrew, 22 December 2026).  The pinned peak results were **not** rerun: they
+and the Technical Volume numbers from them (`tab:wp6peak`, `fig:wp6peak`, `tab:wp6scaledf2`) still describe 12.  The list
+is in `data/reference/README.md`.  Rerun them once the other retrieval changes are settled.
+

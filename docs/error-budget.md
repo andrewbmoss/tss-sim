@@ -440,6 +440,11 @@ set**: the 30-run data (below) do not support one.  The setting is in place and 
 The gap is reported in metres and in scale heights (`gap_m`, `gap_scale_heights`); above one scale height
 `large_gap` is set.  The estimate is never withheld: the sigma grows with the gap and with the model spread.
 
+**`n_fit` is 8 from 22 December 2026** (12 before).  On data not used to choose it, the median absolute errors against the
+scene truth went from 12 to 8 points: Chapman, clutter on, hmF2 6.5 to 4.7 km and NmF2 2.0 to 1.1 %; 365 held-out ISIS-1
+runs, hmF2 58 to 54 km and NmF2 17 to 14 % (exploratory, not citable).  The results below, and every pinned peak result,
+were made with 12 (`data/reference/README.md`).
+
 ### Results (strict runs, 6 December 2026)
 
 `wp6_peak_chapman` (30 runs, 4b7f6d8) and `wp6_peak_isis1` (the same 30 and the 400-record ISIS-1 sample of
@@ -1337,8 +1342,11 @@ The 500 km, 5 m configuration is run again with the same options and compared wi
 * **The share is set by the plasma frequency at the spacecraft.**  At 900 km the two profiles that fail (`mid_day_min` and
   `high_night`; the smoke profile at 0.8 to 0.9 for the 5 and 10 m antennas) have f_N at the spacecraft of 0.15 and 0.25 MHz,
   below the sweep's lower end (0.33 MHz): the chain has no first echo to start the inversion from and the profile is offset.
-  By the spacecraft band: below 0.33 MHz the share is 0.00 to 0.10 for every configuration (0.02 for one); from 0.33 to
-  1.5 MHz it is 0.93 to 1.00 (0.70 for 1400 km, 40 m).
+  By the spacecraft band, with clutter on: below 0.33 MHz the share is 0.00 to 0.20 (0.00 at 900 km and 0.00, 0.04, 0.20,
+  0.20 at 1400 km for 5 to 40 m); from 0.33 to 1.5 MHz it is 1.00 except 0.80 at 1400 km, 40 m (five runs).  Pooled over clutter
+  on and off the same shares are 0.00 to 0.10 and 0.93 to 1.00 (0.70).  The levels in the lowest band show a zero sigma: the first
+  level of a profile is placed at the spacecraft height with no random error by construction, and in the case inspected (900 km,
+  20 m) the true height of its plasma frequency is 59 km lower, so a zero sigma there is not a statement of knowledge.
 * **At 1400 km f_N at the spacecraft is 0.007 to 0.16 MHz in five of the six Chapman profiles** (1.0 MHz in the equatorial
   evening one), all below the band edge, so most of the grid there is outside the chain's reach (the median SCI-05 over
   runs is 11 to 36, SCI-07 168 to 343 km; the equatorial-evening profile is the one that closes it, at 0.017).  The reported total sigma (5 to 14 km) is then far below the true error: the table's budget is
