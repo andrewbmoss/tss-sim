@@ -1280,3 +1280,95 @@ Section 7.2 (`tv_architecture.tex`), the third limit, is replaced by the numbers
 2. Whether the bound's tilt of 1 deg is the right default, and whether to switch `lateral_offset` on.
 3. Whether the iri3d disagreement is to be followed up (PHaRLAP with a measured gradient) or accepted as the bound's
    job.
+
+## WP6 Phase 6a: the two budget tables for WP7 (2026-12-22)
+
+Plan: `..\Dissertation\Plans\WP6_plan.md` P6, `Remaining_phases_plan.md` section 4.  WP7 sweeps the configuration space and
+needs, per configuration, the error budget in a form it can read.  This phase builds the tables; it does not change a term.
+
+### What is delivered
+
+* `tss.l4_retrieval.error_budget.budget_table(config) -> pandas.DataFrame` (code in `l4_retrieval/budget_tables.py`).
+  `config` is a name (`wp7_a1_900km_20m`) or a mapping with `altitude_km`, `antenna_length_m` and `sweep`.  It reads the
+  pinned table and refuses a configuration that was not run (`KeyError` naming the ones that were); it never interpolates,
+  because the budget is not smooth in altitude (see the 1400 km finding).  `columns=...` of `budget_tables.columns_of` gives
+  the "random" table or the "bias" table alone.
+* The study `wp6_budget` (`data/reference/wp6_budget`, strict at e28852d, 540 chain runs, 11.8 min on 18 workers):
+  `wp6_budget_table.csv` (one row per configuration, basis, cell and clutter state), `wp6_budget_random.csv`,
+  `wp6_budget_bias.csv`, the run and level tables, `wp6_budget_sigma.png`, `wp6_budget.json`, `summary.md`.
+* Eight new configurations `config/configurations/wp7_a1_{900,1400}km_{5,10,20,40}m.yaml` (sun-synchronous
+  inclination, circular, one antenna).
+
+### Design
+
+Each configuration is run through the chain (the Chapman set of `wp6_campaign`: six profiles, five seeds, clutter on and
+off) with the whole uncertainty step on and every optional bias term evaluated (`first_lamina`, `field_model`, and
+`lateral_gradient` at the plan's 1 deg tilt).  The tables cut the levels three ways: by case, by the plasma frequency at the
+spacecraft (the cut that decides whether the retrieval starts), and by the plasma frequency at the level (the bands of
+`isis1_retrieval`, with the lowest one split at the 0.33 MHz band edge), each for clutter on, off and both.
+
+* **Random table:** `sigma_h` from the range, from the starting value and in quadrature (median and p90 over the
+  retrieved points), `sigma_Ne/Ne`.
+* **Bias table:** one column per term, `<term>_median_m`, `<term>_p90_m` and `<term>_state`: `on`, `off_default` (the term
+  is evaluated but is not in the default pipeline: the lateral gradient) or `not_evaluated` (the column is NaN, never a
+  silent zero).  The signed terms add to `bias_predicted_m`; the unsigned ones (lamina law, field model, lateral gradient)
+  go into the total by quadrature, with and without the lateral term.  `bias_measured_mean_m` is the mean error against truth
+  of the same points, for comparison.
+* **Where the budget is defined:** every row carries `share_sci05_threshold` and `share_sci07_threshold` (the share of runs at
+  or better than the requirement), the median SCI-05 and SCI-07 and the median plasma frequency at the spacecraft.
+
+### Control
+
+The 500 km, 5 m configuration is run again with the same options and compared with the pinned
+`wp5_rebaseline_coverage` levels: 1118 of 1118 points matched; the largest differences are 0.003 m in `alt_sigma_m`, 0.12 m in
+`height_error_m` (relative 2.7e-3 on small values) and 1e4 in `ne_sigma` (1e-6 relative to the level's density).  The table's
+500 km row therefore agrees with the numbers in `tab:wp6cover`.
+
+### Result
+
+| Configuration | Share of runs at or better than SCI-05 (clutter on) | Random sigma_h, median | sigma_Ne/Ne |
+|---|---|---|---|
+| 500 km, 5 m (control) | 1.00 | 1186 m | 0.010 |
+| 900 km, 5 / 10 / 20 / 40 m | 0.67 / 0.67 / 0.67 / 0.67 | 3261 / 1540 / 1345 / 1139 m | 0.024 / 0.012 / 0.011 / 0.009 |
+| 1400 km, 5 / 10 / 20 / 40 m | 0.24 / 0.20 / 0.33 / 0.30 | 10052 / 10502 / 3062 / 2952 m | 0.040 / 0.059 / 0.020 / 0.019 |
+
+* **The antenna length matters through the range sigma at 900 km:** the range part falls from 2.9 km (5 m) to 0.33 km (40 m);
+  the starting-value part stays at 0.56 to 0.60 km.  The share of runs that close SCI-05 does not move with the antenna.
+* **The share is set by the plasma frequency at the spacecraft.**  At 900 km the two profiles that fail (`mid_day_min` and
+  `high_night`; the smoke profile at 0.8 to 0.9 for the 5 and 10 m antennas) have f_N at the spacecraft of 0.15 and 0.25 MHz,
+  below the sweep's lower end (0.33 MHz): the chain has no first echo to start the inversion from and the profile is offset.
+  By the spacecraft band: below 0.33 MHz the share is 0.00 to 0.10 for every configuration (0.02 for one); from 0.33 to
+  1.5 MHz it is 0.93 to 1.00 (0.70 for 1400 km, 40 m).
+* **At 1400 km f_N at the spacecraft is 0.007 to 0.16 MHz in five of the six Chapman profiles** (1.0 MHz in the equatorial
+  evening one), all below the band edge, so most of the grid there is outside the chain's reach (the median SCI-05 over
+  runs is 11 to 36, SCI-07 168 to 343 km; the equatorial-evening profile is the one that closes it, at 0.017).  The reported total sigma (5 to 14 km) is then far below the true error: the table's budget is
+  not defined there, and the `share_sci05_threshold` column is what says so.  This is a finding for WP7 and the mission
+  design (a lower start frequency, a probe of f_N, or a better onboard f_N), not a tuning job for WP6.
+* The predicted signed bias is within a few hundred metres where the chain closes (−92 to −263 m at 900 km, −145 m at the
+  control) against a measured mean error of 7 to 18 km at 900 km: the starting error and the lack of echoes in the failing
+  profiles dominate the measured mean, which the budget does not predict.
+* `lateral_gradient` (1 deg tilt) is 0.3 km at the control and 0.4 to 0.45 km at 900 km (0.8 to 1.0 km at 1400 km);
+  `lamina_law` 0.96 km and `field_model` 0.12 km are as in P3.  `first_lamina` is zero in the Chapman set (no run starts late).
+
+### What the tables do not cover
+
+* **A2** (37.3 MHz/s continuous): no chain result exists, the tracker and L3 are built for A1; `budget_table` refuses it.
+* **Orbit classes O1 to O3**: they set local time and latitude, and the six Chapman profiles override both.
+* **ISIS-1 rows**: the measured archive is a different instrument and altitude; use the pinned `wp5_rebaseline_coverage`
+  levels, which were not re-run.
+* Altitudes other than 900 and 1400 km, antennas other than 5, 10, 20 and 40 m, transmit power and sweep rate off the
+  defaults.  The configurations are one antenna, sun-synchronous, circular.
+* Median sigmas are over the retrieved points; points the chain did not retrieve have no sigma (1400 km, 5 m has 21 of 30 runs
+  with points).
+
+### Tests
+
+`tests/unit/test_budget_tables.py` (20 tests): the table's columns and states, the band cuts, the lookup and its refusals,
+and, against the pin, nine configurations, every lateral state `off_default`, the control matching the pinned coverage.  They
+were written after the code in this piece and passed on first run (not test-first, unlike P4); the pin tests are skipped until
+the folder exists.
+
+### Technical Volume
+
+Not changed in this phase: no cited number moves.  The tables are for the WP7 hand-over (due 12 March 2027); a TV table is a
+decision for Andrew.

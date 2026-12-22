@@ -1,0 +1,160 @@
+{
+  "options": {
+    "configurations": [
+      "leo_500km_single",
+      "wp7_a1_900km_5m",
+      "wp7_a1_900km_10m",
+      "wp7_a1_900km_20m",
+      "wp7_a1_900km_40m",
+      "wp7_a1_1400km_5m",
+      "wp7_a1_1400km_10m",
+      "wp7_a1_1400km_20m",
+      "wp7_a1_1400km_40m"
+    ],
+    "profiles": null,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "clutter": [
+      "on",
+      "off"
+    ],
+    "workers": null,
+    "tilt_deg": 1.0,
+    "control_reference": "wp5_rebaseline_coverage"
+  },
+  "uncertainty": {
+    "calibration": "default",
+    "bias": true,
+    "jacobian_method": "frozen",
+    "f0_method": "normal_quadrature",
+    "first_lamina": true,
+    "field_model": true,
+    "lateral_offset": true,
+    "lateral_tilt_deg": 1.0
+  },
+  "bias_states": {
+    "leading_edge": "on",
+    "dispersion_smear": "on",
+    "mislabelling": "on",
+    "trace_quality": "on",
+    "lamina_law": "on",
+    "starting_value": "on",
+    "uncorrected_doppler": "on",
+    "first_lamina": "on",
+    "field_model": "on",
+    "lateral_gradient": "off_default"
+  },
+  "configurations": {
+    "leo_500km_single": {
+      "altitude_km": 500.0,
+      "antenna_length_m": 5.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 65.40959270007443
+    },
+    "wp7_a1_900km_5m": {
+      "altitude_km": 900.0,
+      "antenna_length_m": 5.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 143.7135305000702
+    },
+    "wp7_a1_900km_10m": {
+      "altitude_km": 900.0,
+      "antenna_length_m": 10.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 222.69910870003514
+    },
+    "wp7_a1_900km_20m": {
+      "altitude_km": 900.0,
+      "antenna_length_m": 20.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 301.6535826000618
+    },
+    "wp7_a1_900km_40m": {
+      "altitude_km": 900.0,
+      "antenna_length_m": 40.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 381.0568070000736
+    },
+    "wp7_a1_1400km_5m": {
+      "altitude_km": 1400.0,
+      "antenna_length_m": 5.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 461.98689820000436
+    },
+    "wp7_a1_1400km_10m": {
+      "altitude_km": 1400.0,
+      "antenna_length_m": 10.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 543.061091599986
+    },
+    "wp7_a1_1400km_20m": {
+      "altitude_km": 1400.0,
+      "antenna_length_m": 20.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 625.5005607000785
+    },
+    "wp7_a1_1400km_40m": {
+      "altitude_km": 1400.0,
+      "antenna_length_m": 40.0,
+      "runs": 60,
+      "failed": 0,
+      "wall_s": 708.2334141000174
+    }
+  },
+  "control": {
+    "available": true,
+    "points_matched": 1118,
+    "points_run": 1118,
+    "largest_relative_difference": {
+      "alt_sigma_m": 1.6164290162172702e-06,
+      "sigma_range_m": 1.4463351416469202e-08,
+      "sigma_f0_m": 3.204202193655645e-06,
+      "ne_sigma": 2.7620103663305687e-06,
+      "height_error_m": 0.002667188469786197,
+      "bias_leading_edge_m": 0.0,
+      "bias_dispersion_smear_m": 1.9603153957081737e-09,
+      "bias_mislabelling_m": 1.4604689799791638e-08,
+      "bias_trace_quality_m": 1.2886940314233923e-08,
+      "bias_lamina_law_m": 0.0,
+      "bias_starting_value_m": 1.2193736462300068e-05,
+      "bias_uncorrected_doppler_m": 2.871396913988241e-09,
+      "bias_first_lamina_m": 0.0,
+      "bias_field_model_m": 0.0
+    },
+    "largest_absolute_difference": {
+      "alt_sigma_m": 0.0028333709669823293,
+      "sigma_range_m": 7.568680393887917e-05,
+      "sigma_f0_m": 0.0032103905507483432,
+      "ne_sigma": 10021.152458190918,
+      "height_error_m": 0.12450850021559745,
+      "bias_leading_edge_m": 0.0,
+      "bias_dispersion_smear_m": 1.2370810509310104e-07,
+      "bias_mislabelling_m": 1.4567277162313985e-07,
+      "bias_trace_quality_m": 2.930495702457847e-05,
+      "bias_lamina_law_m": 0.0,
+      "bias_starting_value_m": 0.0002998703857883811,
+      "bias_uncorrected_doppler_m": 8.328436820193019e-07,
+      "bias_first_lamina_m": 0.0,
+      "bias_field_model_m": 0.0
+    }
+  },
+  "not_covered": [
+    "The A2 sweep (37.3 MHz/s continuous): the tracker and the L3 chain are built for the A1 stepped sweep, so no A2 chain result exists.",
+    "Orbit classes O1 to O3: they set local time and latitude, which the six Chapman profiles override.",
+    "ISIS-1: measured records at the altitudes and with the instrument of ISIS-1, not a point of the WP7 grid; see wp5_rebaseline_coverage.",
+    "Altitudes other than 900 and 1400 km, antennas other than 5, 10, 20 and 40 m, transmit power and sweep rate off the defaults."
+  ]
+}

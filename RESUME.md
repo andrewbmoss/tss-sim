@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-22 (WP6 Phase 4, the lateral ray deviation, last section); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -2189,3 +2189,32 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * Not checked: the fast suite was run on the branch (see the pull request); the PHaRLAP tier of L1 is still a stub, so
   the spot check is a script run by hand, one epoch, one longitude.
 * Next: WP6 P6a and P6b (not started).
+
+## WP6 Phase 6a: the budget tables for WP7 (22 December 2026, done)
+
+* **Status: complete.**  Branch `claude/wp6-p6a-budget` (stacked on `claude/wp6-p4-lateral`, which is merged).  Write-up and
+  every choice: `docs/error-budget.md`, last section.  Andrew's go for the 12-minute strict run came on the decision card
+  (22 December, 01:24 UTC).
+* Built: `l4_retrieval/budget_tables.py` and `error_budget.budget_table(config)`; eight configurations
+  `config/configurations/wp7_a1_{900,1400}km_{5,10,20,40}m.yaml`; study `wp6_budget`, strict at e28852d in
+  `data/reference/wp6_budget` (540 runs, 11.8 min).  A first strict run at bb371ea showed the lowest f_N band mixing cases
+  inside and below the sweep; it was split at 0.33 MHz and the study run again (the first folder was removed before the
+  second was committed, never pinned).
+* Result: the control reproduces `wp5_rebaseline_coverage` (1118 of 1118 points); share of runs at SCI-05 (clutter on) 1.00 at
+  500 km, 0.67 at 900 km (all four antennas), 0.20 to 0.33 at 1400 km; the cut that decides it is f_N at the spacecraft against
+  the 0.33 MHz band edge.  The antenna length lowers the range sigma at 900 km from 2.9 to 0.33 km.
+* Not covered: A2, orbit classes O1 to O3, ISIS-1 rows (use `wp5_rebaseline_coverage`), other altitudes and antennas.
+* Tests: `test_budget_tables.py`, 20 passed, written after the code.  No cited number moves; no Technical Volume change.
+* For Andrew: whether a TV table of the 900 and 1400 km budget is wanted; the 1400 km finding (start below the band edge) is
+  for WP7 and the mission design.
+
+## F4 diagnosis: the tracker on 46 ISIS-2 ionograms (22 December 2026, exploratory)
+
+* Branch `claude/wp6-f4-stage-b`; note in `docs/tracker.md`, last section; script `scripts/wp6_f4_diagnose.py`; output in
+  `results/wp6_f4_stage_b/` (git-ignored, not citable).  Tracker unchanged.
+* 38 further ISIS-2 ionograms fetched with Andrew's yes of 15 December (8.5 MB; 46 on disk); the sidecars are committed.
+* The tracker finds 11.8 % of TOPIST's O samples within one cell (median 11.5 %, 17 of 46 passes none), as before.  The four
+  blockers with numbers are in the note; probing the start (TOPIST's own f_N) and the stop (`stop_at_loss`) one at a time
+  does not raise it.
+* For Andrew: an exit criterion for F4 is proposed in the note (50 % found at the median pass among others) and the O and X
+  order as the first blocker, after a path-level look at where the track leaves TOPIST's.

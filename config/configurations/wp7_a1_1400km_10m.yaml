@@ -1,0 +1,13 @@
+name: wp7_a1_1400km_10m
+description: >-
+  WP7 grid point for the WP6 budget tables (P6a): the A1 stepped sweep (the
+  campaign default), a circular sun-synchronous orbit at 1400 km and one antenna of
+  10 m deployed scale.  Orbit class O1 to O3 sets local time and latitude
+  coverage, which the Chapman cases of the budget override, so it is not a
+  parameter here.
+orbit:
+  altitude_m: 1400.0e3
+  inclination_deg: 101.43
+  eccentricity: 0.0
+antenna_count: 1
+antenna_length_m: 10.0

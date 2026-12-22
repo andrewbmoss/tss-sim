@@ -1,0 +1,29 @@
+{
+  "study": "wp6_budget",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp6_budget",
+  "manifest": "data\\reference\\wp6_budget\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp6_budget\\wp6_budget_table.csv",
+    "data\\reference\\wp6_budget\\wp6_budget_random.csv",
+    "data\\reference\\wp6_budget\\wp6_budget_bias.csv",
+    "data\\reference\\wp6_budget\\wp6_budget_runs.csv",
+    "data\\reference\\wp6_budget\\wp6_budget_levels.csv.gz",
+    "data\\reference\\wp6_budget\\wp6_budget_sigma.png",
+    "data\\reference\\wp6_budget\\wp6_budget.json",
+    "data\\reference\\wp6_budget\\summary.md"
+  ],
+  "metrics": {
+    "n_configurations": 9,
+    "n_runs": 540,
+    "n_cells": 383,
+    "control_largest_relative_difference": 0.002667188469786197
+  },
+  "work_packages": [
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
