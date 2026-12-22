@@ -948,7 +948,7 @@ None is met.  Mean found share 24.1 %, 26.8 %, 29.6 %, 32.3 %; passes with none 
 53.3 %, 54.5 %.  With `near_start` as well the median is 33.6 %, and with TOPIST's own f_N given as the prior 34.6 %
 (f_N within 10 % in 78 % of passes by construction).  With `stop_at_loss` it falls to 4.1 %, as before.
 
-**What this says.**  The first line has gone from 21.5 % to 29.2 % (23.3 % of the 50 % gap closed), and the late start is
+**What this says.**  The first line has gone from 21.5 % to 29.2 % (27 % of the way from 21.5 % to the 50 % line), and the late start is
 mostly this one cause, but it is not the whole of it: ten passes still find none.  The f_N line is the *prior* (`onboard_priors`:
 first column 0.5 MHz in 27 of 46 passes), which no switch of this work changes, and the two lines on the stop (tracked O above
 TOPIST's highest, foF2) belong to blocker 2, the SCI-01 thread's `trace_end` work.  The f_N prior is the next start item: the
