@@ -50,3 +50,19 @@ def test_a_short_trace_is_left_alone():
     rng[10] = np.nan
     rng[3] = np.nan
     assert np.isnan(trace_end(freq, rng, qual, TrackerSettings(trace_end=True)))
+
+
+def test_a_run_of_weak_samples_can_be_required():
+    freq, rng, qual = _trace(track_only=(6, 8, 9))
+    assert trace_end(freq, rng, qual, TrackerSettings(trace_end=True, trace_end_run=2)) == freq[8]
+
+
+def test_a_single_weak_sample_at_the_top_still_ends_the_trace():
+    freq, rng, qual = _trace(track_only=(10,))
+    assert trace_end(freq, rng, qual, TrackerSettings(trace_end=True, trace_end_run=3)) == freq[10]
+
+
+def test_a_cut_longer_than_the_limit_is_not_made():
+    freq, rng, qual = _trace(track_only=(6, 10))  # cutting at 6 removes 5 of 11
+    s = TrackerSettings(trace_end=True, trace_end_max_cut=0.2)
+    assert trace_end(freq, rng, qual, s) == freq[10]

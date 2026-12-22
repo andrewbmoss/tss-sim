@@ -252,6 +252,8 @@ class TrackerSettings:
     # fraction ``trace_end_from`` of the span (see :func:`trace_end`).
     trace_end: bool = False
     trace_end_from: float = 0.5
+    trace_end_run: int = 1
+    trace_end_max_cut: float = 1.0
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
     # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
@@ -357,7 +359,7 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
     if s.xo_order == "o_beyond":
         off.add("xo_order")
     if not s.trace_end:
-        off |= {"trace_end", "trace_end_from"}
+        off |= {"trace_end", "trace_end_from", "trace_end_run", "trace_end_max_cut"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -1336,9 +1338,12 @@ def stop_at_loss(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, 
 def trace_end(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, s: TrackerSettings) -> float:
     """The frequency from which the O trace is treated as past penetration; ``nan`` if none.
 
-    The first track-only sample (no cell over the detector threshold) at or
-    above the fraction ``trace_end_from`` of the trace's frequency span, after
-    the first four samples.  Past the O penetration frequency the path has no
+    The first run of ``trace_end_run`` track-only samples (no cell over the
+    detector threshold; a shorter run counts at the top of the trace) starting
+    at or above the fraction ``trace_end_from`` of the trace's frequency span,
+    after the first four samples.  A cut that would remove more than the
+    fraction ``trace_end_max_cut`` of the trace is not made, and a later run is
+    looked for.  Past the O penetration frequency the path has no
     O echo to follow, and samples taken there lift the cusp fit's foF2.
     Unlike :func:`stop_at_loss` it needs no unbroken tail and is applied
     before the cusp fit.
@@ -1349,9 +1354,12 @@ def trace_end(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, s: 
     if idx.size < 5:
         return float("nan")
     f = freq_hz[idx]
-    past = ((quality[idx] & Q_TRACK_ONLY) != 0) & (f >= f[0] + s.trace_end_from * (f[-1] - f[0]))
-    past[:4] = False
-    return float(f[np.argmax(past)]) if past.any() else float("nan")
+    weak = (quality[idx] & Q_TRACK_ONLY) != 0
+    lowest = f[0] + s.trace_end_from * (f[-1] - f[0])
+    for k in range(4, idx.size):
+        if f[k] >= lowest and weak[k] and np.all(weak[k: k + s.trace_end_run]) and idx.size - k <= s.trace_end_max_cut * idx.size:
+            return float(f[k])
+    return float("nan")
 
 
 def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float, fld: FieldModel,
