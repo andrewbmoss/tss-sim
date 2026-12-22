@@ -2236,3 +2236,16 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * For Andrew: the exit criterion was set on a wrong baseline (11.5 %, now 21.5 %); next in code, the start (blocker 1), then the
   stop (2), each behind its own switch.
 * Not checked: the fast suite (run the tracker tests only: 83 passed); the switch is not used by the FMCW chain.
+
+## F4 blocker 1: the late start and `streak_bridge` (22 December 2026, done; exit not met)
+
+* Branch `claude/wp6-f4-start` (from `claude/wp6-f4-blocker3`).  Write-up: `docs/tracker.md`, last section.
+* Cause: 41 % of the columns between TOPIST's first O sample and the tracker's first are ringing columns, which the search
+  leaves out; a path may skip only `max_gap` (3), so a longer run ends it.  Start costs, the start range and the rise limit change nothing.
+* Built: `TrackerSettings.streak_bridge` (off by default; ringing columns cost no gap, are not counted against `max_gap`, count as soundings
+  for the rise limit); `tests/unit/test_tracker_streak_bridge.py` (5 failing first); `scripts/wp6_f4_start_cause.py`; new
+  variants in `scripts/wp6_f4_diagnose.py`.  Bit for bit with it off (`wp6_campaign`, 3 profiles, 2 seeds, clutter on and off).
+* Result on the 46 passes (exploratory, optimistic): median found 29.2 % with `xo_order` and `streak_bridge` (26.6 % with the bridge alone; 21.5 %
+  as built; needed 50 %), lower quartile 1.9 % (25 %), tracked O above TOPIST's top 70.6 % (at most 20 %), f_N within 10 % 2.2 % (60 %),
+  foF2 within 15 % 7.3 % (60 %).  None met.  The f_N line is the onboard prior, untouched; the stop lines are blocker 2.
+* Next: the f_N prior (first column in 27 of 46 passes), the ten passes still with none; the stop is the SCI-01 thread's `trace_end`.

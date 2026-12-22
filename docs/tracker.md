@@ -905,3 +905,52 @@ the Viterbi start cost, the 60 % rise limit and the ringing columns are the cand
 * Not covered: TOPIST's trace is an automatic scaling, not a measurement; the 46 are the passes that clear the selection of
   `wp6_scaled_f2`; the scores use a one-cell tolerance on the 15 km grid and no weighting by frequency; the exit numbers were
   read on the same 46 passes the criterion is for, and any further gain made on them must be called optimistic.
+
+### Blocker 1, the late start: the cause and `streak_bridge` (22 December 2026, branch `claude/wp6-f4-start`)
+
+**Cause.**  Andrew chose to continue with the start.  The probes through the options the tracker already has change nothing
+(`late_start_cost` 0 or 2, `far_start_cost` 0, `start_max_m` 800 km, `up_frac_relaxed` 1.0: identical to the `xo_order` run on all
+46 passes), and a first column placed at TOPIST's first O sample makes it worse (median found 10.9 %).  The tracker's first O
+sample is 1.11 of TOPIST's first (median), and in pass 3 the columns from 0.55 MHz (TOPIST's first O, 847 km) to the tracker's first O
+at 1.12 MHz have a cell over 10 dB at TOPIST's range in 50 of 71 columns, and the rest are ringing columns.  Over all 46
+passes (`scripts/wp6_f4_start_cause.py`), of the 1584 columns between TOPIST's first O sample and the tracker's first, **657
+(41 %) are ringing columns** (`streak_columns`) that the search leaves out, and 927 are open to it.  The search is one path and
+may skip only `max_gap` (3) columns, so a run of ringing columns longer than that ends the path: the trace starts after the last
+long run and everything below it is lost.  `max_gap` 12 alone lifts the median found share from 21.5 % to 35.9 % (33.6 % with
+`xo_order`).  It is not taken: it lets a path cross any gap, ringing or not.
+
+**Switch.**  `TrackerSettings.streak_bridge` (default `False`, the frozen tracker; recorded in the settings only while on).  On,
+a ringing column costs no `gap_cost` and does not count against `max_gap` (it carries no evidence either way), `_trim` charges only
+the columns that were not ringing, and the rise limit counts each ringing column crossed as one sounding (a trace rises across
+them).  No range is reported in a ringing column.  Implemented in `viterbi_path` through `free_cols`, passed for the O, the X and
+the ledge searches (not the ground echo).  Tests first (`tests/unit/test_tracker_streak_bridge.py`: 5 failing, with the switch
+unknown); on a synthetic trace with 8 ringing columns after 30 trace columns the default (with `xo_order="predicted"`) loses the
+early part (found 0 %) and the switch finds it (100 %), the later part is kept, and a scene without ringing, and the default
+named, give identical traces.  One test scene had to be changed after the implementation (the first scene did not make the path
+choose the later part, because the default tracker's X path followed the O trace; the scene now uses `xo_order="predicted"` and
+a shorter lead): the switch was not adjusted to the test.  **Bit for bit with the switch off:** `wp6_campaign` on the smoke,
+mid-day-maximum and high-night profiles, two seeds, clutter on and off, `isis_sample` 0, gives levels, samples and exponential
+files identical to master (only `run_s` and `wall_s` differ).  120 tracker and scaled-F2 tests pass.
+
+**Against the exit criterion (46 passes, one cell, the first four lines of Andrew's card).**  Optimistic: the switch was chosen
+after looking at these 46 passes, and nothing was fitted to them (no constant was introduced), but any further gain made here
+must be called optimistic.
+
+| Line | Needed | As built | `xo_order` | `streak_bridge` | both |
+|---|---|---|---|---|---|
+| Found, median pass | at least 50 % | 21.5 % | 15.3 % | 26.6 % | 29.2 % |
+| Found, lower quartile pass | at least 25 % | 0 % | 0 % | 1.9 % | 1.9 % |
+| Tracked O above TOPIST's highest (median pass) | at most 20 % | 83.5 % | 86.6 % | 74.0 % | 70.6 % |
+| f_N within 10 % of TOPIST's | at least 60 % of passes | 2.2 % | 2.2 % | 2.2 % | 2.2 % |
+| Cusp foF2 within 15 % of TOPIST's | at least 60 % of passes with a fit | 7.3 % | 7.5 % | 7.3 % | 7.3 % |
+
+None is met.  Mean found share 24.1 %, 26.8 %, 29.6 %, 32.3 %; passes with none 16, 13, 10, 10; upper quartile 44.9 %, 50.5 %,
+53.3 %, 54.5 %.  With `near_start` as well the median is 33.6 %, and with TOPIST's own f_N given as the prior 34.6 %
+(f_N within 10 % in 78 % of passes by construction).  With `stop_at_loss` it falls to 4.1 %, as before.
+
+**What this says.**  The first line has gone from 21.5 % to 29.2 % (23.3 % of the 50 % gap closed), and the late start is
+mostly this one cause, but it is not the whole of it: ten passes still find none.  The f_N line is the *prior* (`onboard_priors`:
+first column 0.5 MHz in 27 of 46 passes), which no switch of this work changes, and the two lines on the stop (tracked O above
+TOPIST's highest, foF2) belong to blocker 2, the SCI-01 thread's `trace_end` work.  The f_N prior is the next start item: the
+resonance rule finds f_N in 13 passes and the first column is it in 27.  Not looked at: the ten passes with none, and the
+rise limit across ringing columns on real data (the rise across a bridged run is not bounded).
