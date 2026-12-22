@@ -247,13 +247,16 @@ class TrackerSettings:
     # to ``up_cap_m`` it is off (400 km changed nothing measurable).
     stop_at_loss: bool = False
     stop_run: int = 2
-    # ``trace_end`` (off): end the O trace before the cusp fit at the first
-    # track-only sample in the upper part of its frequency span, from the
-    # fraction ``trace_end_from`` of the span (see :func:`trace_end`).
-    trace_end: bool = False
+    # ``trace_end``: end the O trace before the cusp fit at the first run of
+    # ``trace_end_run`` track-only samples in the upper part of its frequency
+    # span, from the fraction ``trace_end_from`` of the span, unless that would
+    # remove more than the fraction ``trace_end_max_cut`` of the trace (see
+    # :func:`trace_end`).  Not given, it is on with ``preset="current"`` (the
+    # default from 22 December 2026) and off with every other preset.
+    trace_end: bool | None = None
     trace_end_from: float = 0.5
     trace_end_run: int = 1
-    trace_end_max_cut: float = 1.0
+    trace_end_max_cut: float = 0.15
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
     # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
@@ -339,6 +342,8 @@ class TrackerSettings:
             raise ValueError(f"unknown preset {self.preset!r}; expected one of {', '.join(TRACKER_PRESETS)}")
         if self.rise_relaxed is None:
             object.__setattr__(self, "rise_relaxed", self.preset == "current")
+        if self.trace_end is None:
+            object.__setattr__(self, "trace_end", self.preset == "current")
         sets = {"legacy": {**LEGACY_TRACKER, **PRE_FREEZE_TRACKER}, "low_start": LOW_START_TRACKER,
                 "start_fix": {**START_FIX_TRACKER, **PRE_FREEZE_TRACKER}, "pre_freeze": PRE_FREEZE_TRACKER}.get(self.preset)
         if sets:

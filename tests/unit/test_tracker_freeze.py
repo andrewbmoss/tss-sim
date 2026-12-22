@@ -1,4 +1,5 @@
-"""The tracker's defaults are the tracker frozen on 15 December 2026: ``low_start`` with the rise limit at 0.60.
+"""The tracker's defaults are the tracker frozen on 15 December 2026 (``low_start`` with the rise limit at 0.60) with the
+``trace_end`` cut added on 22 December 2026.  The runs pinned before then are reproduced with ``trace_end`` off.
 
 Layer: tests
 WP: WP5
@@ -22,7 +23,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def test_the_defaults_are_the_chosen_candidate():
-    chosen = tr.TrackerSettings(preset="low_start", rise_relaxed=True, up_frac_relaxed=0.60)
+    chosen = tr.TrackerSettings(preset="low_start", rise_relaxed=True, up_frac_relaxed=0.60, trace_end=True)
     default = tr.TrackerSettings()
     assert {**tr.settings_record(default), "preset": None} == {**tr.settings_record(chosen), "preset": None}
 
@@ -43,7 +44,7 @@ def test_the_defaults_reproduce_the_scored_runs_of_the_chosen_candidate(profile,
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
     config = script.candidate_config(f"wp6_default_m2_chapman_{clutter}", "relaxed060_low")
-    del config["tiers"]["l3"]["tracker"]                      # nothing named: the defaults
+    config["tiers"]["l3"]["tracker"] = {"trace_end": False}   # the defaults, less the cut added after this pin
     pinned = REPO / "data" / "reference" / "wp5_rebaseline_tracker_choice_slice_relaxed060_low" / "relaxed060_low.jsonl.gz"
     with gzip.open(pinned, "rt", encoding="utf-8") as fh:
         want = next(rec["row"] for rec in map(json.loads, fh)

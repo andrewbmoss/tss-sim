@@ -906,14 +906,33 @@ the Viterbi start cost, the 60 % rise limit and the ringing columns are the cand
   `wp6_scaled_f2`; the scores use a one-cell tolerance on the 15 km grid and no weighting by frequency; the exit numbers were
   read on the same 46 passes the criterion is for, and any further gain made on them must be called optimistic.
 
-## `trace_end`: cutting the O trace before the cusp fit (off by default)
+## `trace_end`: cutting the O trace before the cusp fit (on by default, 22 December 2026)
 
 The cusp fit reads foF2 from the top of the O trace, and it can only read above the highest sample.  A sample tracked past
-the O penetration frequency therefore lifts the estimate.  With `trace_end: true` the O trace ends at the first track-only
+the O penetration frequency therefore lifts the estimate.  With `trace_end` the O trace ends at the first track-only
 sample at or above the fraction `trace_end_from` (0.5) of its frequency span, and the cut is made before the cusp fit and
-the inversion.  `trace_end_run` (1) asks for that many track-only samples in a row, and `trace_end_max_cut` (1.0) refuses a
-cut that would remove more than that fraction of the trace.  `stop_at_loss` differs in that it needs an unbroken tail and acts after the cusp fit.
+the inversion.  A cut that would remove more than `trace_end_max_cut` (0.15) of the trace is not made.  `trace_end_run`
+(1) asks for that many track-only samples in a row.  `stop_at_loss` differs in that it needs an unbroken tail and acts
+after the cusp fit.  Andrew turned it on by default on 22 December 2026.  Every preset but `current` keeps it off, and
+`trace_end: false` gives the tracker of 15 December.
 
-The rule was chosen on 182 ground-anchored ISIS-1 runs (odd-numbered passes), where it removed 85 % of the samples above
-penetration and lost 3 % of those below (exploratory, 22 December 2026).  The switch changes no result while off and is
-left out of the settings record.  Results with it on are exploratory until Andrew decides whether to adopt it.
+**How it was chosen (exploratory, not citable).**  The first form, with no limit on the cut, was chosen on 182
+ground-anchored ISIS-1 runs.  It failed with the clutter off, where it raised the NmF2 error from 16 to 32 %.  The limit
+was then chosen on 200 records of passes used for nothing before, and judged on 400 further records under a rule written
+first.  Median absolute errors against the scene truth, peak fit on 8 points, off to on:
+
+| Set | Clutter | hmF2 (km) | NmF2 (%) |
+|---|---|---|---|
+| ISIS-1 test (392, 400 runs) | on | 63.1 to 54.5 | 19.2 to 16.7 |
+| ISIS-1 test | off | 37.1 to 32.7 | 11.9 to 11.9 |
+| Chapman (30 runs) | on | 4.7 to 4.7 | 1.1 to 1.1 |
+| Chapman | off | 4.3 to 3.5 | 2.4 to 2.0 |
+
+The SCI-05 and SCI-07 profile scores did not get worse in any cell (same records), with 1 to 3 % fewer retrieved levels.
+
+**ISIS-2.**  On the 46 TOPIST passes it changes little: tracked O above TOPIST's top 83.5 to 80.7 % (median pass), cusp
+foF2 over TOPIST's 2.33 to 2.07, the found share unchanged, and 3 fewer cusp fits.  The F4 numbers above were measured
+with `trace_end` off.
+
+**Pinned results are not rerun.**  Every result pinned before 22 December 2026 was made with the cut off, as were the
+installed range sigma and bias tables (`data/reference/README.md`).
