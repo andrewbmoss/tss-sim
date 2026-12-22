@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-22 (WP6 Phase 4, the lateral ray deviation, last section); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -2156,3 +2156,36 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
    were amended by Dissertation PR 69 (b22a91f); the coordinator schedules anything further.
 10. **A rough patch with the facet's own power** is not caught by `ROUGH_PATCH_SUSPECT`; the 1 to 2 min drift-mode lag is a
    candidate for WP7.
+
+## WP6 Phase 4: the lateral ray deviation (22 December 2026, done; decisions open for G3 of WP6)
+
+* **Status: complete.**  Started on Andrew's "Start WP6 immediately" (22 December).  Branches: `claude/wp6-p4-lateral`
+  (tss-sim), `claude/tv-wp6-p4-lateral` (Dissertation).  Plan: `..\Dissertation\Plans\WP6_plan.md`, P4.  Write-up, every
+  choice and its reason, and the tables: `docs/error-budget.md`, last section.
+* **The tracker follow-on F1 to F3 was not redone**: it is in the WP5 re-baseline (the tracker default is
+  `relaxed060_low`, which includes `low_start`; see the sections of 14 to 16 December above).
+* Built: `l1_propagation.magnetoionic.lateral_offset_m` (and `_vector_m`, `_ne_m`, `lateral_slope`), from Budden (1961)
+  eqs. 13.43 and 13.44 (pages 246 to 248, read in `References\Budden1961.pdf`), as a distance on the ground (each step
+  weighted by R/(R+z)); `l4_retrieval.lateral_offset` (`reflection_offset`, `gradient_bias_m`, flag), the unsigned bias
+  term `lateral_gradient` and `flags["reflection_offset_m"]` behind `uncertainty.lateral_offset`, off by default;
+  `scripts/matlab/wp6_p4_lateral_raytrace.m`; study `wp6_p4_lateral`, strict at 975cdd4 in `data/reference/wp6_p4_lateral`
+  (4 s).  Tests: `test_lateral_offset.py` (written first, 91 failed on the empty module), `test_reflection_offset.py`,
+  `test_wp6_p4_lateral.py`.
+* Result: for a spacecraft the ordinary reflection point is equatorward of the point beneath it (3 to 19 km median over
+  the levels and profiles, 35 km for the largest profile, 52 km at its deepest level, 40 deg N) and the extraordinary one
+  poleward (2 to 10 km, up to 23 km).  Budden's text is the ground-sounder sense; the sign reverses for a spacecraft.
+* PHaRLAP (15, 45, 70 deg N, IRI-2020 and IGRF-2020, 21 March 2026 12 UT, spacecraft 500 km, four frequencies a mode):
+  uniform ionosphere, analytic over PHaRLAP 1.003 to 1.014 (O) and 1.013 to 1.039 (X), **6 of 6 rows within 10 %**;
+  the first flat-Earth cut was 7 to 11 % high, and the cause (ground arc, R/(R+z)) was put in the definition, not a
+  tolerance.  Full IRI 3-D grid: **0 of 6 within 10 %**; the grid's horizontal gradients shift the point by up to 1.8 km
+  (O) and 11.8 km (X) at 15 deg N and 3.5 to 6.4 km at 45 and 70 deg N.  Not tuned; the exit criterion as written
+  (IRI 3-D) is not met, the formula alone is.
+* Gradient bound `|offset| tan(tilt)`, ordinary offset: at 1 deg 0.22 to 0.34 km median over the levels (0.7 to 0.9 km
+  at the deepest level) at 30 to 70 deg; at 3 deg up to 1.0 km median and 2.7 km deepest (40 deg N).
+* No TV number moved; section 7.2's third limit is replaced by these values (`tab:lateraloffset`, `tab:lateralbound`).
+* For Andrew: (1) apply the offset to the product, or report it (implemented: report-only); (2) the default tilt (1 deg)
+  and whether to switch `lateral_offset` on (it is off; on, it adds to the total sigma); (3) whether to follow the
+  IRI-3-D disagreement up with a measured gradient.
+* Not checked: the fast suite was run on the branch (see the pull request); the PHaRLAP tier of L1 is still a stub, so
+  the spot check is a script run by hand, one epoch, one longitude.
+* Next: WP6 P6a and P6b (not started).
