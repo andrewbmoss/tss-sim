@@ -303,6 +303,13 @@ class TrackerSettings:
     # keeps the two paths one ``order_sep_m`` apart, and the predicted X trace (:func:`predict_x_range_m`) tells them apart.
     # Not written to the settings record while it is ``o_beyond``.
     xo_order: str = "o_beyond"
+    # ``streak_bridge`` (F4, blocker 1, 22 December 2026): ringing columns (see :func:`streak_columns`) are cut out of the
+    # search and a path may skip only ``max_gap`` columns, so a run of ringing columns longer than that ends the O and X paths
+    # and the trace starts after the last long run (41 % of the columns between TOPIST's first O sample and the tracker's first
+    # on 46 ISIS-2 passes).  On, a ringing column neither costs ``gap_cost`` nor counts against ``max_gap``: it carries no
+    # evidence either way, so a path may cross it.  No range is reported in such a column.  Off (the default) is the frozen
+    # tracker; not written to the settings record while it is off.
+    streak_bridge: bool = False
 
     @property
     def rise_frac(self) -> float:
@@ -351,6 +358,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off.add("rise_per_gap_most")
     if s.xo_order == "o_beyond":
         off.add("xo_order")
+    if not s.streak_bridge:
+        off.add("streak_bridge")
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -594,7 +603,8 @@ def _llr(snr_db: np.ndarray, s: TrackerSettings) -> np.ndarray:
 
 def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray, grid_m: float,
                  s: TrackerSettings, up_cap_cols: np.ndarray | None = None,
-                 ledges: bool = False, ledge_ok: np.ndarray | None = None) -> tuple[np.ndarray, float]:
+                 ledges: bool = False, ledge_ok: np.ndarray | None = None,
+                 free_cols: np.ndarray | None = None) -> tuple[np.ndarray, float]:
     """Best monotone path through ``score`` (columns in frequency order).
 
     The range of consecutive path points may fall by at most ``down_tol_m`` and
@@ -608,7 +618,8 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     ``ledge_cost``: past a ledge in the topside the virtual range of the O echo
     drops by tens of kilometres from one step to the next.  A fall may only land
     on a cell where ``ledge_ok`` (the X trace lies below the O trace, and a fall
-    onto it is not a ledge).
+    onto it is not a ledge).  ``free_cols`` (``streak_bridge``): columns that cost no ``gap_cost`` and do not count against
+    ``max_gap`` when a path skips them.
     """
     n_c, n_r = score.shape
     sc = np.where(allowed, score, -np.inf)
@@ -626,6 +637,7 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     carry = np.full(n_r, -np.inf)
     carry_c = np.full(n_r, -1, dtype=np.int32)
     carry_gap = np.zeros(n_r, dtype=np.int32)
+    carry_free = np.zeros(n_r, dtype=np.int32)      # ringing columns crossed since the path's last point (``free_cols``)
     for i in range(n_c):
         up_cells = up_cells_c[i]
         best = -np.inf * np.ones(n_r)
@@ -633,8 +645,9 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
         br = np.full(n_r, -1, dtype=np.int32)
         if np.any(np.isfinite(carry)):
             k_top = u_max
-            if s.rise_per_gap:
-                k_top = min(u_max * int(s.rise_times(1 + int(carry_gap[np.isfinite(carry)].max()))), n_r - 1)
+            if s.rise_per_gap or free_cols is not None:
+                k_top = min(u_max * (int(s.rise_times(1 + int(carry_gap[np.isfinite(carry)].max())))
+                                     + int(carry_free[np.isfinite(carry)].max())), n_r - 1)
             for k in range(-min(d_ledge, n_r - 1), k_top + 1):
                 # previous range rp = r - k: k > 0 is a rise, k < 0 a fall
                 if k >= 0:
@@ -648,9 +661,11 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
                         if ledge_ok is not None:
                             src = np.where(ledge_ok[i], src, -np.inf)
                 limit = up_cells
-                if s.rise_per_gap:
-                    # carry_gap is the number of columns without a point between the path's end and this one
-                    limit = up_cells * s.rise_times(1 + carry_gap[np.clip(src_r, 0, n_r - 1)])
+                if s.rise_per_gap or free_cols is not None:
+                    # carry_gap is the number of columns without a point between the path's end and this one; a ringing
+                    # column crossed (``free_cols``) lets the trace rise as a sounding would, though it is not a gap
+                    srcg = np.clip(src_r, 0, n_r - 1)
+                    limit = up_cells * (s.rise_times(1 + carry_gap[srcg]) + carry_free[srcg])
                 ok = (k <= limit) & (src > best)
                 if np.any(ok):
                     best = np.where(ok, src, best)
@@ -664,12 +679,15 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
         back_c[i] = np.where(use_start, -1, bc)
         back_r[i] = np.where(use_start, -1, br)
         # carry: the best path ending at each range in the last max_gap + 1 columns
-        decayed = carry - s.gap_cost
-        gap = carry_gap + 1
+        free = free_cols is not None and bool(free_cols[i])
+        decayed = carry if free else carry - s.gap_cost
+        gap = carry_gap if free else carry_gap + 1
         take = (v[i] >= decayed) | (gap > s.max_gap)
         carry = np.where(take, v[i], decayed)
         carry_c = np.where(take, i, carry_c).astype(np.int32)
         carry_gap = np.where(take, 0, gap).astype(np.int32)
+        if free_cols is not None:
+            carry_free = np.where(take, 0, carry_free + (1 if free else 0)).astype(np.int32)
     path = np.full(n_c, -1, dtype=int)
     if not np.any(np.isfinite(v)):
         return path, float("-inf")
@@ -677,10 +695,11 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
     while i >= 0 and r >= 0:
         path[i] = r
         i, r = int(back_c[i, r]), int(back_r[i, r])
-    return _trim(path, sc, s, ledges=d_ledge > d)
+    return _trim(path, sc, s, ledges=d_ledge > d, free_cols=free_cols)
 
 
-def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings, ledges: bool = False) -> tuple[np.ndarray, float]:
+def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings, ledges: bool = False,
+          free_cols: np.ndarray | None = None) -> tuple[np.ndarray, float]:
     """Keep the run of path points with the largest summed evidence (gaps cost ``gap_cost``).
 
     The search's end points are free, so a path can carry a tail through noise
@@ -690,7 +709,10 @@ def _trim(path: np.ndarray, sc: np.ndarray, s: TrackerSettings, ledges: bool = F
     if cols.size == 0:
         return path, float("-inf")
     vals = np.array([sc[c, path[c]] for c in cols], dtype=float)
-    gaps = np.concatenate([[0], np.diff(cols) - 1]) * s.gap_cost
+    skipped = np.concatenate([[0], np.diff(cols) - 1])
+    if free_cols is not None:
+        skipped = np.concatenate([[0], [int(np.count_nonzero(~free_cols[a + 1: b])) for a, b in zip(cols[:-1], cols[1:], strict=True)]])
+    gaps = skipped * s.gap_cost
     if ledges:
         gaps = gaps + np.concatenate([[False], np.diff(path[cols]) * s.grid_m < -s.down_tol_m - 1e-6]) * s.ledge_cost
     best, best_lo, best_hi = -np.inf, 0, 0
@@ -1470,7 +1492,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             m[i] = near if inside else ~near
         return m
 
-    p_x, tot_x = viterbi_path(score, allowed & region_x, sc_x, s.grid_m, s)
+    free = streak if s.streak_bridge else None      # ringing columns a path may cross
+    p_x, tot_x = viterbi_path(score, allowed & region_x, sc_x, s.grid_m, s, free_cols=free)
     if s.xo_order == "predicted":
         # An X path found first, with nothing to tell it from O, may follow the O trace; O is searched first instead,
         # and the X path is then taken on the trace that O implies.
@@ -1502,7 +1525,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             if np.isfinite(f_n):
                 steep |= (freq >= o_lo - 1.5 * half) & (freq <= f_n * (1.0 + 0.1 * s.start_steps) + half)
             caps = np.where(steep, s.cusp_up_cap_m, s.up_cap_m)
-        p_o, tot_o = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps)
+        p_o, tot_o = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps, free_cols=free)
         cols_o = np.flatnonzero(p_o >= 0)
         if cols_o.size >= 2:
             x_pred = predict_x_range_m(freq[cols_o], r_grid[p_o[cols_o]], min(f_n, float(freq[cols_o[0]]) * 0.999),
@@ -1510,7 +1533,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         ax = allowed & region_x & order_mask(p_o, nearer=False)
         if np.any(np.isfinite(x_pred)):
             ax &= gate_mask(x_pred, inside=True) | ~np.isfinite(x_pred)[:, None]
-        p_x_new, tot_x = viterbi_path(score, ax, sc_x, s.grid_m, s)
+        p_x_new, tot_x = viterbi_path(score, ax, sc_x, s.grid_m, s, free_cols=free)
         history.append({"iteration": it, "o_points": int(cols_o.size),
                         "x_points": int(np.count_nonzero(p_x_new >= 0)), "o_score": tot_o, "x_score": tot_x})
         if np.array_equal(p_x_new, p_x):
@@ -1530,7 +1553,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         ledge_ok = gate_mask(x_pred, inside=False)  # a ledge may not land on the X trace, found or predicted
         for i in np.flatnonzero(p_x >= 0):
             ledge_ok[i] &= np.abs(r_grid - r_grid[p_x[i]]) > s.x_gate_m
-        p_led, _ = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps, ledges=True, ledge_ok=ledge_ok)
+        p_led, _ = viterbi_path(score, am, sc_o, s.grid_m, s, up_cap_cols=caps, ledges=True, ledge_ok=ledge_ok, free_cols=free)
         p_o = merge_ledges(p_o, p_led, s.grid_m, s)
     if s.extend_low and np.any(p_o >= 0):
         # Below the search region: the same masks and order, without the onboard start.
