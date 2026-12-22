@@ -105,7 +105,7 @@ __all__ = [
     "TrackerSettings",
     "TrackResult",
     "Q_TRACK_ONLY", "Q_BLENDED", "Q_SPREAD", "Q_CUSP", "Q_OVER_SPAN", "Q_LOW_CONFIDENCE", "Q_REJECTED",
-    "Q_STOPPED", "stop_at_loss",
+    "Q_STOPPED", "stop_at_loss", "trace_end",
     "track_traces",
     "predict_x_range_m",
     "viterbi_path",
@@ -140,7 +140,7 @@ Q_CUSP = 8            # far off the cusp model
 Q_OVER_SPAN = 16      # compressed at the edge of the rate-search span (N > span)
 Q_LOW_CONFIDENCE = 32  # labelling confidence under 0.5
 Q_REJECTED = 64       # removed by the G4 policy
-Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss)
+Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss, trace_end)
 
 FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 
@@ -247,6 +247,11 @@ class TrackerSettings:
     # to ``up_cap_m`` it is off (400 km changed nothing measurable).
     stop_at_loss: bool = False
     stop_run: int = 2
+    # ``trace_end`` (off): end the O trace before the cusp fit at the first
+    # track-only sample in the upper part of its frequency span, from the
+    # fraction ``trace_end_from`` of the span (see :func:`trace_end`).
+    trace_end: bool = False
+    trace_end_from: float = 0.5
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
     # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
@@ -351,6 +356,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off.add("rise_per_gap_most")
     if s.xo_order == "o_beyond":
         off.add("xo_order")
+    if not s.trace_end:
+        off |= {"trace_end", "trace_end_from"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -1326,6 +1333,27 @@ def stop_at_loss(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, 
     return float(freq_hz[idx[stop]]) if stop is not None else float("nan")
 
 
+def trace_end(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, s: TrackerSettings) -> float:
+    """The frequency from which the O trace is treated as past penetration; ``nan`` if none.
+
+    The first track-only sample (no cell over the detector threshold) at or
+    above the fraction ``trace_end_from`` of the trace's frequency span, after
+    the first four samples.  Past the O penetration frequency the path has no
+    O echo to follow, and samples taken there lift the cusp fit's foF2.
+    Unlike :func:`stop_at_loss` it needs no unbroken tail and is applied
+    before the cusp fit.
+    """
+    ok = np.isfinite(range_m) & ((quality & Q_REJECTED) == 0)
+    idx = np.flatnonzero(ok)
+    idx = idx[np.argsort(freq_hz[idx])]
+    if idx.size < 5:
+        return float("nan")
+    f = freq_hz[idx]
+    past = ((quality[idx] & Q_TRACK_ONLY) != 0) & (f >= f[0] + s.trace_end_from * (f[-1] - f[0]))
+    past[:4] = False
+    return float(f[np.argmax(past)]) if past.any() else float("nan")
+
+
 def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float, fld: FieldModel,
                  settings: TrackerSettings | None = None, span_rate_hz_per_s2: Sequence[float] | None = None,
                  sweep_direction: int = 1) -> TrackResult:
@@ -1613,6 +1641,11 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
 
     # cusp model on the O trace
     cusp = None
+    if s.trace_end:
+        f_end = trace_end(freq, rng_out[:, 0], qual[:, 0], s)
+        if np.isfinite(f_end):
+            beyond = np.isfinite(rng_out[:, 0]) & (freq >= f_end)
+            qual[beyond, 0] |= Q_STOPPED | Q_REJECTED
     ok_o = np.isfinite(rng_out[:, 0]) & ((qual[:, 0] & Q_REJECTED) == 0)
     if np.count_nonzero(ok_o) >= s.cusp_min_samples:
         cusp = cusp_fit(freq[ok_o], rng_out[ok_o, 0], fo_hint_hz=fo_ground)
