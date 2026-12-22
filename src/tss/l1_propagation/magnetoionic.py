@@ -64,6 +64,26 @@ guaranteed inside it.
 What is still not here: the branch below the gyrofrequency that reflects at
 ``X = 1 + Y``, which topside ionograms show as the Z trace, and oblique wave
 normals.
+
+Lateral deviation (WP6 Phase 4)
+-------------------------------
+The wave normal of a vertical sounding stays vertical, but the ray does not
+(Budden 1961, section 13.13).  In the magnetic meridian, with x toward magnetic
+north and z up, the ray path has the slope of his equation 13.44,
+
+    ``dx/dz = -/+ l n Y^2 (1 - mu^2) / sqrt(4 Y_L^2 (1 - X)^2 + Y_T^4)``
+
+(upper sign the ordinary ray), where ``l`` and ``n`` are the direction cosines of
+the field line along x and z.  Two statements of the book fix the signs: at the
+ordinary reflection level the ray is perpendicular to the field, and the
+ordinary ray goes toward the nearer magnetic pole and the extraordinary ray
+toward the equator.  :func:`lateral_slope` is the slope and
+:func:`lateral_offset_m` integrates it through a profile.  Because the downgoing
+ray is the reversed upgoing one, a ground sounder's ordinary echo comes from the
+poleward side of the station and a spacecraft's from the equatorward side of
+the point beneath it (and the extraordinary echo the opposite).  The deviation
+moves the reflection point and does not change the virtual range
+(:func:`group_range_m`).
 """
 
 from __future__ import annotations
@@ -72,7 +92,7 @@ from typing import Literal
 
 import numpy as np
 
-from tss.constants import gyrofrequency, x_mode_cutoff
+from tss.constants import gyrofrequency, plasma_frequency, x_mode_cutoff
 from tss.interfaces import IonosphereState
 from tss.l1_propagation.base import (
     EVANESCENT,
@@ -98,6 +118,9 @@ __all__ = [
     "group_index",
     "field_at",
     "group_range_m",
+    "lateral_slope",
+    "lateral_offset_m",
+    "lateral_offset_ne_m",
 ]
 
 Mode = Literal["O", "X"]
@@ -507,3 +530,176 @@ def appleton_hartree(
         n2 = 1.0 - x / (u - half + sign * np.sqrt(half * half + y_l2))
     n = np.sqrt(n2)
     return np.where(n.real < 0.0, -n, n)
+
+
+def lateral_slope(
+    x: np.ndarray | float,
+    y: np.ndarray | float,
+    l: np.ndarray | float,  # noqa: E741  (Budden's symbol)
+    n: np.ndarray | float,
+    mode: str = "O",
+) -> np.ndarray:
+    """Slope ``dx/dz`` of the ray of a vertically incident wave (Budden 1961, eq. 13.44).
+
+    ``x = (f_N / f)^2`` and ``y = f_H / f``.  The axes are those of section 13.13:
+    x is horizontal in the magnetic meridian toward magnetic north, z is up, and
+    ``(l, n)`` are the direction cosines of the field line along them, so
+    ``Y_T = Y |l|`` and ``Y_L = Y |n|``.  Only the product ``l n`` and the squares
+    enter, so the sign of the line is immaterial; ``l n`` is negative in the
+    northern hemisphere (the field dips toward the ground there) and positive in
+    the southern.
+
+    ``dx/dz = -/+ l n Y^2 (1 - mu^2) / sqrt(4 Y_L^2 (1 - X)^2 + Y_T^4)``, the upper
+    sign the ordinary ray, with ``mu^2`` the Appleton-Hartree index of the same
+    mode for a wave normal along the vertical.  The slope is that of the path
+    whichever way the wave travels along it.  It is zero without a field, at the
+    magnetic equator (``n = 0``) and over the magnetic pole (``l = 0``).  At the
+    ordinary reflection level ``X = 1`` it is ``-n / l``, the path perpendicular
+    to the field.
+    """
+    sign = _mode_sign(mode)
+    x, y, l_, n_ = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (x, y, l, n)))
+    theta = np.arctan2(np.abs(l_), np.abs(n_))
+    mu2 = refractive_index_squared(x, y, theta, mode)
+    num = -sign * l_ * n_ * y**2 * (1.0 - mu2)
+    den = np.sqrt(4.0 * (y * n_) ** 2 * (1.0 - x) ** 2 + (y * l_) ** 4)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = np.where(den > 0.0, num / den, 0.0)
+    return out
+
+
+def _profile_arrays(alt_m, ne, field):
+    alt = np.asarray(alt_m, dtype=float)
+    dens = np.asarray(ne, dtype=float)
+    b = np.asarray(field, dtype=float)
+    if alt.ndim != 1 or dens.shape != alt.shape:
+        raise ValueError("alt_m and ne must be one-dimensional and parallel")
+    if alt.size < 2 or np.any(np.diff(alt) <= 0.0):
+        raise ValueError("alt_m must increase")
+    if b.shape != (3, alt.size):
+        raise ValueError(f"field must be (3, {alt.size}) north, east, down components in tesla; got {b.shape}")
+    return alt, dens, b
+
+
+def lateral_offset_vector_m(
+    freq_hz: np.ndarray | float,
+    alt_m: np.ndarray,
+    ne: np.ndarray,
+    field: np.ndarray,
+    *,
+    mode: str = "O",
+    h_sat_m: float | None = None,
+    n_nodes: int = 8,
+) -> np.ndarray:
+    """Displacement of the reflection point, ``(along, north, east)`` for each frequency, metres.
+
+    See :func:`lateral_offset_m`.  Shape ``(n_freq, 3)``: the component along the horizontal
+    field (magnetic north, signed) and its geographic north and east parts.  NaN where the
+    wave does not reflect inside the profile.
+    """
+    _mode_sign(mode)                                    # refuse an unknown mode before any work
+    alt, dens, b = _profile_arrays(alt_m, ne, field)
+    freqs = np.atleast_1d(np.asarray(freq_hz, dtype=float))
+    h_top = float(alt[-1]) if h_sat_m is None else min(float(h_sat_m), float(alt[-1]))
+    mag = np.sqrt(np.sum(b**2, axis=0))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        horiz = np.hypot(b[0], b[1])
+        l_grid = np.where(mag > 0.0, horiz / mag, 0.0)
+        n_grid = np.where(mag > 0.0, -b[2] / mag, 0.0)
+        cos_d = np.where(horiz > 0.0, b[0] / horiz, 1.0)
+        sin_d = np.where(horiz > 0.0, b[1] / horiz, 0.0)
+    f_ce_grid = np.asarray(gyrofrequency(mag), dtype=float)
+    nodes, weights = np.polynomial.legendre.leggauss(int(n_nodes))
+
+    def at(z: np.ndarray):
+        d = np.clip(np.interp(z, alt, dens), 0.0, None)
+        return (plasma_frequency(d), np.interp(z, alt, f_ce_grid), np.interp(z, alt, l_grid),
+                np.interp(z, alt, n_grid), np.interp(z, alt, cos_d), np.interp(z, alt, sin_d))
+
+    out = np.full((freqs.size, 3), np.nan)
+    for k, f in enumerate(freqs):
+        def gap(z: float, f: float = float(f)) -> float:
+            f_n, f_ce, *_ = at(np.array([z]))
+            return float(cutoff_frequency(mode, f_n[0], f_ce[0])) - f
+
+        if gap(h_top) >= 0.0:
+            continue                                    # already in cutoff at the spacecraft
+        below = alt[alt < h_top]
+        hit = [z for z in below[::-1] if gap(float(z)) >= 0.0]
+        if not hit:
+            continue                                    # penetrates the profile
+        hi = float(min(alt[alt > hit[0]].min(), h_top)) if np.any(alt > hit[0]) else h_top
+        lo = float(hit[0])
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if gap(mid) >= 0.0 else (lo, mid)
+        z_r = 0.5 * (lo + hi)
+        edges = [z_r] + [float(z) for z in alt if z_r < z < h_top] + [h_top]
+        # the interval above the reflection level holds the structure of the integrand (the
+        # quasi-longitudinal region is thin), so it is split geometrically toward z_r
+        first = edges[1] - edges[0]
+        cuts = [edges[0] + first * 0.5**j for j in range(14, 0, -1)] + [edges[1]]
+        edges = [edges[0]] + cuts + edges[2:]
+        a = np.asarray(edges[:-1])
+        c = np.asarray(edges[1:])
+        z = 0.5 * (a + c)[:, None] + 0.5 * (c - a)[:, None] * nodes[None, :]
+        f_n, f_ce, l_z, n_z, cd, sd = at(z.ravel())
+        x_z = (f_n / f) ** 2
+        y_z = f_ce / f
+        slope = lateral_slope(x_z, y_z, l_z, n_z, mode).reshape(z.shape)
+        wt = 0.5 * (c - a)[:, None] * weights[None, :]
+        along = -float(np.sum(slope * wt))
+        north = -float(np.sum(slope * cd.reshape(z.shape) * wt))
+        east = -float(np.sum(slope * sd.reshape(z.shape) * wt))
+        out[k] = (along, north, east)
+    return out
+
+
+def lateral_offset_m(
+    freq_hz: np.ndarray | float,
+    alt_m: np.ndarray,
+    ne: np.ndarray,
+    field: np.ndarray,
+    *,
+    mode: str = "O",
+    h_sat_m: float | None = None,
+    n_nodes: int = 8,
+) -> np.ndarray:
+    """Where the reflection point lies relative to the point beneath the spacecraft, metres (WP6 Phase 4).
+
+    ``-integral of dx/dz dz`` (:func:`lateral_slope`, Budden 1961 eq. 13.43 and 13.44) from the
+    reflection level of ``mode`` at each ``freq_hz`` up to the spacecraft, along the horizontal
+    field, positive toward magnetic north.  ``alt_m`` increases, ``ne`` is the density in m^-3
+    and ``field`` is ``(3, N)`` north, east, down components in tesla on the same grid
+    (the layout of ``IonosphereState.b_field_t``).  The spacecraft is at the top of the
+    profile, or at ``h_sat_m``.  The ray from the spacecraft is the reversed path of one going
+    up, so in the northern hemisphere the ordinary reflection point is south of the point
+    beneath the spacecraft and the extraordinary point north of it; a ground sounder sees
+    the opposite.  Zero for a zero field, at the dip equator and over the dip pole.  NaN
+    where the wave does not reflect inside the profile (above its peak, in cutoff at the
+    spacecraft, or an X wave below the gyrofrequency).
+
+    The field is taken as the same at every point of the path, which is the vertical through
+    the spacecraft: the path wanders tens of kilometres and the field changes little.  The
+    reflection altitude, found by bisection on the profile as interpolated (linear in density),
+    is also where the range of a sounding is measured to.
+    """
+    return lateral_offset_vector_m(freq_hz, alt_m, ne, field, mode=mode, h_sat_m=h_sat_m, n_nodes=n_nodes)[:, 0]
+
+
+def lateral_offset_ne_m(
+    freq_hz: np.ndarray | float,
+    alt_m: np.ndarray,
+    ne: np.ndarray,
+    field: np.ndarray,
+    *,
+    mode: str = "O",
+    h_sat_m: float | None = None,
+    n_nodes: int = 8,
+) -> np.ndarray:
+    """The offset of :func:`lateral_offset_m` as geographic ``(north, east)`` metres, shape ``(n_freq, 2)``.
+
+    The horizontal field points to magnetic north, so the offset runs along it: its north and
+    east parts follow the declination at each point of the path.
+    """
+    return lateral_offset_vector_m(freq_hz, alt_m, ne, field, mode=mode, h_sat_m=h_sat_m, n_nodes=n_nodes)[:, 1:]
