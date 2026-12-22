@@ -108,8 +108,23 @@ GROUP = {"D0": "both", "D1x2": "G2", "D1x4": "G2", "D2": "G2", "D2w": "G2", "D3"
 # -- ISIS-1 scenes -----------------------------------------------------------------
 
 
+GROUND_CAP_FLOOR = 1.02
+"""The cap peak of a ground-anchored scene is at least this times the lowest scaled density (the Chapman cap needs a
+peak above its junction with the data; the IRI scene uses 1.15)."""
+GROUND_CAP_PIN_KM = 10.0
+"""A ground-anchored cap peak is at least this far under the lowest scaled point (the IRI scene uses 30 km)."""
+
+
 class MeasuredTopside:
-    """An L0 tier from one ISIS-1 profile, completed below by an alpha-Chapman peak."""
+    """An L0 tier from one ISIS-1 profile, completed below by an alpha-Chapman peak.
+
+    The peak is IRI's (``extra["hmf2_iri_km"]``, ``["fof2_iri_mhz"]``) unless the profile carries a ground
+    ionosonde's peak, ``extra["fof2_ground_mhz"]`` and ``["hmf2_ground_km"]`` (WP6, the ground-anchored scene).  The cap
+    then takes the ground peak, held at least :data:`GROUND_CAP_PIN_KM` under the lowest scaled point and at least
+    :data:`GROUND_CAP_FLOOR` times the lowest scaled density so that the cap joins the data;
+    ``self.ground_anchored`` is true only where neither limit moved the ground peak.  A profile with no ground
+    keys gives the IRI scene unchanged.
+    """
 
     def __init__(self, profile: Any) -> None:
         from tss.l0_ionosphere.chapman import ChapmanIonosphere
@@ -120,9 +135,19 @@ class MeasuredTopside:
         self.alt, self.ln = alt[order], np.log(ne[order])
         h_low, n_low = float(self.alt[0]), float(ne[order][0])
         ex = dict(getattr(profile, "extra", {}) or {})
-        hm = min(float(ex.get("hmf2_iri_km", 300.0)) * 1e3, h_low - 30.0e3)
-        fo = float(ex.get("fof2_iri_mhz", 0.0) or 0.0) * 1e6
-        nm = max(1.15 * n_low, fo**2 / 80.6)  # the ionosonde 80.6, as in wp4_campaign (kept on purpose)
+        self.ground_anchored = False
+        if ex.get("fof2_ground_mhz") is not None and ex.get("hmf2_ground_km") is not None:
+            pin_m = float(ex.get("cap_pin_km", GROUND_CAP_PIN_KM)) * 1e3
+            floor = float(ex.get("cap_floor", GROUND_CAP_FLOOR))
+            hm_g = float(ex["hmf2_ground_km"]) * 1e3
+            nm_g = (float(ex["fof2_ground_mhz"]) * 1e6) ** 2 / 80.6
+            hm = min(hm_g, h_low - pin_m)
+            nm = max(floor * n_low, nm_g)
+            self.ground_anchored = bool(hm == hm_g and nm == nm_g)
+        else:
+            hm = min(float(ex.get("hmf2_iri_km", 300.0)) * 1e3, h_low - 30.0e3)
+            fo = float(ex.get("fof2_iri_mhz", 0.0) or 0.0) * 1e6
+            nm = max(1.15 * n_low, fo**2 / 80.6)  # the ionosonde 80.6, as in wp4_campaign (kept on purpose)
         # Solve n_low = nm exp(0.5 (1 - z - exp(-z))) for z > 0.
         target = 2.0 * math.log(n_low / nm)  # = 1 - z - exp(-z), negative
         lo, hi = 1e-6, 50.0
@@ -140,7 +165,8 @@ class MeasuredTopside:
         da = float(np.diff(self.alt[top])[0]) if self.alt.size >= 2 else 1.0
         self.top_slope = float(np.diff(self.ln[top])[0]) / da if self.alt.size >= 2 else -1.0 / 300e3
         self.label = (f"ISIS-1 {profile.epoch:%Y-%m-%d %H:%M} {profile.lat_deg:.1f},{profile.lon_deg:.1f} "
-                      f"sat {profile.sat_alt_km:.0f} km + Chapman cap (hmF2 {hm / 1e3:.0f} km)")
+                      f"sat {profile.sat_alt_km:.0f} km + Chapman cap (hmF2 {hm / 1e3:.0f} km"
+                      f"{', ground peak' if self.ground_anchored else ''})")
 
     def describe(self) -> dict[str, Any]:
         return {"name": "measured_topside", "label": self.label}

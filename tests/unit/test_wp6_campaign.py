@@ -153,3 +153,20 @@ def test_the_tracker_defaults_and_the_legacy_preset_reproduce_their_references(t
     for key in ("sci05", "sci07_m", "f0_hz"):
         assert run[key] == pytest.approx(float(ref[key]), rel=1e-9, abs=1e-9), key
     assert run["f0_method"] == ref["f0_method"] and int(run["n_traced"]) == int(ref["n_traced"])
+
+
+def test_ground_peaks_are_read_from_json_and_put_on_the_records(tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    path = tmp_path / "peaks.json"
+    path.write_text(json.dumps({"1": {"fof2_mhz": 7.5, "hmf2_km": 310.0, "station": "OT945", "distance_km": 120.0},
+                                "9": {"fof2_mhz": 6.0, "hmf2_km": 280.0}}))
+    peaks = wc.load_ground_peaks(str(path))
+    assert sorted(peaks) == [1, 9]
+    records = [SimpleNamespace(extra={}) for _ in range(3)]
+    assert wc.apply_ground_peaks(records, peaks) == 1       # record 9 does not exist here
+    assert records[1].extra["fof2_ground_mhz"] == 7.5 and records[1].extra["hmf2_ground_km"] == 310.0
+    assert records[1].extra["ground_station"] == "OT945" and records[1].extra["ground_distance_km"] == 120.0
+    assert "fof2_ground_mhz" not in records[0].extra and "fof2_ground_mhz" not in records[2].extra
+
