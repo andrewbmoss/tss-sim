@@ -82,7 +82,7 @@ without it.
 | I1 | `DensityProfile.alt_cov_m2` | As written: dense, range and starting value.  The field term of the covariance is zero by default; the field-model error is carried as a bias |
 | I2, I2b | `alt_sigma_m`, `flags["alt_sigma_total_m"]` | As written.  The total needs `bias=True` |
 | I3 | `ne_sigma` | As written; at the spacecraft point it is `2 Ne sigma_f0 / f0` |
-| I4 | `flags["bias_budget_m"]` | As written, with three more terms than the note: `trace_quality`, `first_lamina`, `field_model` (the last two behind switches).  By level in `bias_budget_levels_m`.  No lateral-deviation term yet (WP6 P4) |
+| I4 | `flags["bias_budget_m"]` | As written, with three more terms than the note: `trace_quality`, `first_lamina`, `field_model` (the last two behind switches).  By level in `bias_budget_levels_m`.  The lateral-deviation term `lateral_gradient` (WP6 P4, `docs/error-budget.md`) is behind `uncertainty.lateral_offset`, off by default |
 | I5 | `flags["bias_common_mode"]` | `leading_edge`, `dispersion_smear`, `lamina_law`, `field_model`, as written |
 | I6 | `height_at_plasma_frequency_m(profile, f_hz)` | As written.  The covariance form is `height_covariance_at_plasma_frequencies_m` |
 | I7 | `covariance_terms(profile, ionogram, platform=...)` | As written: `range`, `f0`, `field`, summing to I1 |

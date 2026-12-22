@@ -973,6 +973,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_late_start,
     wp6_low_start,
     wp6_mc,
+    wp6_p4_lateral,
     wp6_peak,
     wp6_scaled_f2,
     wp6_sigma_calibration,

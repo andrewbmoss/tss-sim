@@ -1107,3 +1107,176 @@ The current coverage is `wp6_default_coverage`: within one total sigma 0.84 / 0.
 0.59 / 0.45 (ISIS-1); beyond three sigma 1.1 % on the Chapman sets and 13 / 15 % on ISIS-1.  The field-model term moves
 no share of that table by more than 0.0006.  The sections above describe the earlier references and are left as the
 record of them.
+
+## WP6 Phase 4: the lateral ray deviation (2026-12-22)
+
+`Plans/WP6_plan.md` (Dissertation repository), P4.  In a magnetoplasma the ray of a vertical sounding is not along the
+vertical: it deviates in the magnetic meridian.  The retrieval is one-dimensional, so the point it calls "beneath the
+spacecraft" is not where the echo came from, and where the plasma has a horizontal gradient the height read at the
+wrong place is in error.  Review 5 listed this as outside the SCI-07 budget, and the Technical Volume (section 7.2,
+third limit) gave the offset as 10 to 50 km for the ordinary mode and 2 to 25 km for the extraordinary one from
+Budden's text.  This phase computes it, checks it against a ray trace, and bounds the height error it can cause.  It is
+report-only: nothing in the retrieval moves.
+
+### What was built
+
+* `tss.l1_propagation.magnetoionic.lateral_offset_m`, `lateral_offset_vector_m` and `lateral_offset_ne_m`: the offset
+  of the reflection point from the point beneath the spacecraft, from Budden (1961) eq. 13.44 integrated through the
+  profile, for the ordinary and the extraordinary mode.  `lateral_slope` is the integrand.  Tests:
+  `tests/unit/test_lateral_offset.py` (101 with the next item), written first (91 of 91 failed on the empty module).
+  A field of zero gives a zero offset exactly.
+* `tss.l4_retrieval.lateral_offset`: `reflection_offset` (the offset at every level of a retrieved profile, north and
+  east), `gradient_bias_m` (the height-error bound) and `reflection_offset_flag`.  Behind `uncertainty.lateral_offset`
+  (kwarg `lateral_offset`, off by default) the retrieval writes `flags["reflection_offset_m"]` and the bias budget gets
+  the unsigned term `lateral_gradient`.  Tests: `tests/unit/test_reflection_offset.py` (8), written first.
+* `scripts/matlab/wp6_p4_lateral_raytrace.m`: the PHaRLAP three-dimensional magnetoionic ray trace of the same cases.
+  The PHaRLAP tier of L1 (`raytrace.py`) is still a stub, so the check is a script run by hand under
+  `docs/matlab-python-bridge.md`; its CSV files are copied into the pinned folder.
+* Study `wp6_p4_lateral`, strict run `data/reference/wp6_p4_lateral` (975cdd4, 4 s).  Tests:
+  `tests/unit/test_wp6_p4_lateral.py` (7, three read the pin).
+
+### Where the equation comes from, and how it was checked
+
+Budden (1961), *The Propagation of Radio Waves*, section 13.13, pages 246 to 248, read in the scanned PDF in
+`..\Dissertation\References` (page images, not typed from memory).  The ray of a vertical sounding has, per unit
+height, `dx/dz = -/+ l n Y^2 (1 - mu^2) / sqrt(4 Y_L^2 (1 - X)^2 + Y_T^4)` (eq. 13.44, minus for the ordinary mode),
+with `x` toward magnetic north, `(l, n)` the direction cosines of the field and the integral over the path taken up
+to the reflection level (eq. 13.43).  Three independent checks, each in the tests:
+
+1. The slope is the normal to the Appleton-Hartree index surface, `dx/dz = -(1/mu) dmu/dpsi`, by finite differences, to
+   2e-5 relative over a grid of modes, dips and `X`, `Y`.
+2. At `X = 1` the ordinary ray runs perpendicular to the field, `dx/dz = -n/l`.
+3. The slope is zero at the magnetic equator, at the pole and without a field, and is even under reversing the field
+   line.
+
+### Choices made, and why
+
+1. **The sign is for a spacecraft.**  Budden writes for a ground sounder.  A topside sounder's ray is the same ray read
+   from the other end, so the ordinary reflection point lies on the equatorward side of the point beneath the
+   spacecraft and the extraordinary one on the poleward side.  PHaRLAP agrees (ordinary north offset negative at 15,
+   45 and 70 deg N, extraordinary positive).  The plan's "ordinary toward the pole" is the ground-sounder sense; the
+   Technical Volume text is changed to the spacecraft sense.
+2. **The offset is a distance on the ground.**  The first cut was a flat-Earth sum.  Against PHaRLAP in a uniform
+   ionosphere it came out 6 to 11 % too long.  The cause is geometric: a path at height `z` above a shell of radius
+   `R + z` covers a ground arc smaller by `R / (R + z)`.  Each step of the integral is now weighted by that factor
+   (`earth_radius_m`, default `tss.constants.R_EARTH_M`; `None` restores the flat sum).  This is a correction of the
+   definition, found by comparing with the ray trace, not a change of tolerance, and the flat ratios are kept in the
+   pinned table.  After it the two agree to 0.3 to 1.4 % (ordinary) and 1.3 to 3.9 % (extraordinary).
+3. **The starting point is the spacecraft, at its own plasma frequency**; the profile from there down to the reflection
+   level is integrated.  Reflection is taken at `f_N = f` for the ordinary mode and at the X cutoff for the other,
+   with the frequency nudged inside by 1e-9.
+4. **The tilt of the isodensity surfaces for the bound is 1 deg by default**, with 0.5, 1, 2 and 3 deg tabulated (the
+   plan's range; medium-scale travelling disturbances reach 3 to 5 deg by Reinisch et al. 2018).  The bound is
+   `delta_h = |offset| tan(tilt)` with the ordinary offset, the larger of the two.
+5. **The term is unsigned and off by default.**  A tilt of unknown sign cannot move the predicted bias, so it widens the
+   total sigma only.  It is not in `BIAS_COMMON_MODE`: two passes of one ground track see different tilts.  Off by
+   default for the reason of the field term (no default changes with a result pinned): `config/default.yaml` is
+   untouched.
+6. **Report-only.**  The retrieval does not move the points by the offset, and the flag says `applied: false`,
+   `corrects_profile: false`.  Applying it to the product is **Andrew's decision at G3 of WP6**; it is open.
+7. **The grid of the table is the field term's**: six Chapman classes of `wp4_campaign`, latitudes 0 to 80 deg in 10
+   deg steps on the prime meridian, the spacecraft at 500 km, epoch 2026-01-01, 12 levels (45 truths).
+
+### The offset by latitude
+
+Kilometres, positive toward magnetic north; median over the sounding levels (median over profiles / largest over
+profiles), and the deepest level (largest).
+
+| Latitude | Dip at 500 km | O median | O deepest | X median | X deepest |
+|---|---|---|---|---|---|
+| 0 | -26.6 deg | 14.5 / 23.0 | 34.8 | 9.6 / 14.0 | 21.6 |
+| 10 | -2.7 deg | 3.0 / 3.2 | 5.8 | 2.6 / 2.8 | 5.1 |
+| 20 | 21.0 deg | 13.8 / 19.9 | 30.8 | 9.7 / 13.5 | 21.1 |
+| 30 | 40.3 deg | 18.6 / 31.5 | 46.4 | 10.1 / 14.7 | 22.7 |
+| 40 | 54.5 deg | 19.3 / 35.4 | 51.8 | 8.4 / 12.3 | 18.9 |
+| 50 | 64.7 deg | 18.1 / 34.7 | 51.3 | 6.5 / 9.4 | 14.5 |
+| 60 | 72.3 deg | 15.8 / 31.3 | 47.0 | 4.8 / 6.9 | 10.7 |
+| 70 | 78.2 deg | 12.8 / 26.1 | 39.9 | 3.3 / 4.7 | 7.3 |
+| 80 | 83.4 deg | 8.9 / 18.6 | 29.3 | 1.9 / 2.7 | 4.2 |
+
+The largest ordinary offset is 52 km (40 deg N) and the largest extraordinary one 23 km (30 deg N), which agrees with
+the Technical Volume's 10 to 50 km and 2 to 25 km.  The offset is small near the magnetic equator (the 10 deg row, dip
+-2.7 deg) because `n` goes to zero where the field is horizontal; the very high latitudes fall again because `l` does.
+
+### The check against PHaRLAP
+
+`wp6_p4_lateral_raytrace.m`: the epoch 21 March 2026 12 UT, R12 = 105, longitude 0, IRI-2020 profile (`foF2` 12.29,
+10.41 and 7.52 MHz at 15, 45 and 70 deg N) and IGRF-2020 field, the spacecraft at 500 km, four frequencies per mode
+from just above the spacecraft's plasma frequency to 0.97 `foF2` (extraordinary: the cutoff of the same set).  Each ray
+is `raytrace_3d` started downward with the wave-normal length set to the Appleton-Hartree index of the mode (the
+toolkit assumes free space; started with unit length the ray is wrong), and the reflection point is the lowest point
+of the path.  Two variants:
+
+* **homogeneous**: the profile and field of the site over a flat grid of that profile, so only the Budden deviation
+  acts.  This is what the analytic formula describes.
+* **iri3d**: the full IRI-2020 three-dimensional grid, with its horizontal gradients.
+
+Offsets in kilometres, analytic over PHaRLAP, at the four frequencies (lowest to highest):
+
+| Case | Mode | Homogeneous | Ratio | iri3d |
+|---|---|---|---|---|
+| 15 deg N | O | 2.19/2.18, 4.62/4.58, 6.13/6.06, 7.54/7.43 | 1.003 to 1.014 | 2.19/2.25, 4.62/4.98, 6.13/7.01, 7.54/9.20 |
+| 15 deg N | X | 2.00/1.97, 3.95/3.87, 5.22/5.07, 6.45/6.21 | 1.017 to 1.039 | 2.00/0.20, 3.95/0.31, 5.22/1.99, 6.45/5.61 |
+| 45 deg N | O | 16.02/15.94, 17.83/17.68, 18.25/18.05, 20.70/20.42 | 1.005 to 1.014 | 16.02/14.82, 17.83/15.57, 18.25/14.97, 20.70/15.70 |
+| 45 deg N | X | 5.10/5.03, 7.23/7.10, 8.00/7.82, 9.02/8.78 | 1.013 to 1.027 | 5.10/5.87, 7.23/8.92, 8.00/10.55, 9.02/13.03 |
+| 70 deg N | O | 14.88/14.82, 15.69/15.57, 16.05/15.90, 18.65/18.44 | 1.004 to 1.011 | 14.88/13.48, 15.69/13.49, 16.05/13.07, 18.65/14.17 |
+| 70 deg N | X | 2.49/2.45, 3.78/3.70, 4.34/4.24, 4.97/4.82 | 1.015 to 1.029 | 2.49/3.01, 3.78/4.96, 4.34/6.19, 4.97/7.92 |
+
+**Exit criterion (analytic within 10 % of PHaRLAP at all three cases).**  Met for the uniform ionosphere: 6 of 6 case
+and mode rows, 24 of 24 rays, the largest difference 0.3 km.  **Not met for the full IRI three-dimensional ionosphere:
+0 of 6 rows**, the ratio between 0.63 and 1.32 and, at 15 deg N where the extraordinary offset is tiny, up to 12.9.
+The analytic code and the tolerance were not changed to make it so.
+
+The likely cause is not the Budden deviation but the horizontal density gradient of IRI itself, which refracts the ray
+as a gradient does in the tilted-layer bound of the next section.  The difference between the two PHaRLAP variants (iri3d
+minus homogeneous), which isolates it, is up to 1.8 km (ordinary) and 11.8 km (extraordinary) at 15 deg N, 4.9 and 4.3 km
+at 45 deg N and 6.4 and 3.5 km at 70 deg N, as large as the offset itself.  The ray also fails to return to the
+spacecraft's own position in the 3-D grid (return error 0.7 to 5 km at 15 deg N), as a non-reciprocal path in a gradient
+does, against 1 km or less in the uniform case.  So the reflection point of a real sounding in a real ionosphere moves
+by the gradient effect by as much as by the Budden effect; the formula describes the second and the bound below the
+consequence of the first.  The IRI grid is itself a model, so the size of the shift is not a measurement of the real
+ionosphere's gradients.
+
+### The height error under a tilted layer
+
+Metres, `|offset| tan(tilt)` with the ordinary offset (median over levels / deepest level, largest over profiles).
+
+| Latitude | Offset (median, km) | 0.5 deg | 1 deg | 2 deg | 3 deg |
+|---|---|---|---|---|---|
+| 0 | 14.5 | 126 / 304 | 253 / 608 | 506 / 1216 | 759 / 1824 |
+| 10 | 3.0 | 26 / 50 | 53 / 101 | 105 / 201 | 158 / 302 |
+| 20 | 13.8 | 121 / 269 | 241 / 538 | 483 / 1076 | 725 / 1614 |
+| 30 | 18.6 | 162 / 405 | 324 / 810 | 649 / 1620 | 974 / 2432 |
+| 40 | 19.3 | 169 / 452 | 337 / 905 | 675 / 1811 | 1013 / 2717 |
+| 50 | 18.1 | 158 / 448 | 315 / 895 | 631 / 1791 | 947 / 2688 |
+| 60 | 15.8 | 138 / 410 | 275 / 820 | 551 / 1641 | 826 / 2462 |
+| 70 | 12.8 | 112 / 349 | 224 / 697 | 447 / 1395 | 671 / 2093 |
+| 80 | 8.9 | 78 / 256 | 156 / 511 | 312 / 1023 | 468 / 1535 |
+
+At a tilt of 1 deg the term is 0.2 to 0.3 km (median over the levels) and 0.7 to 0.9 km at the deepest level at
+mid-latitudes (30 to 70 deg), the same order as the sigma_z of 490 to 552 m of route two; at 3 deg it is up to 1.0 km median and 2.7 km
+at the deepest level.  It is a bound for a layer that tilts at the full angle in the meridian over the whole offset, so it overstates
+a typical day.  It does not include the ray bending of the gradient itself (the iri3d shift above), which this
+first-order bound does not model.
+
+### Limits
+
+* A uniform ionosphere in the formula; the gradient effect is bounded, not computed.
+* One longitude, one epoch, one `R12`; three PHaRLAP cases at four frequencies each.
+* The offset is of the ray at the reflection level only; the extent of the echo (Fresnel zone, spread by roughness) is
+  not part of it.
+* No collisions or absorption in the index (as in the lamination).
+* The tilt has no source for a given orbit; 0.5 to 3 deg is the plan's range.
+
+### Technical Volume
+
+Section 7.2 (`tv_architecture.tex`), the third limit, is replaced by the numbers above and two short tables
+(`tab:lateraloffset`, `tab:lateralbound`).  No other Technical Volume number moves.
+
+### Decisions open for Andrew (G3 of WP6)
+
+1. Whether the offset is applied to the product (the profile's horizontal position moved by it) or only reported as an
+   uncertainty, as implemented.
+2. Whether the bound's tilt of 1 deg is the right default, and whether to switch `lateral_offset` on.
+3. Whether the iri3d disagreement is to be followed up (PHaRLAP with a measured gradient) or accepted as the bound's
+   job.
