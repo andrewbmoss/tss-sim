@@ -4,8 +4,9 @@ WP5, claim C3, requirement SCI-15.  Study `wp5_null_scan`, module
 `src/tss/studies/wp5_null_scan.py`; estimators `src/tss/l3_signal/novel/null_scan.py`; tests
 `tests/unit/test_null_scan.py`.  Status: **the fading-only block is run and pinned** (`data/reference/wp5_null_scan`, `--strict` at bde1ef1 from
 a clean tree, 18 December 2026; Andrew approved the run on a decision card the same day).  The oscillator block
-has not been run.  G3 item 4B (18 December 2026): the null-scan work stays in WP5 and needs a pinned study on
-the re-baselined chain before WP5 closes.
+has not been run.  **Home: WP11** (G3 item 4A, accepted 21 December 2026; Andrew's card of 18 December had been 4B, keep
+in WP5).  The study was written and pinned in WP5 because G3 asked for a pinned result on the re-baselined chain; it is now
+transferred to WP11 as its starting result.
 
 ## Why
 
