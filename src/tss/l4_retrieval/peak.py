@@ -91,7 +91,7 @@ FO_SOURCES = ("cusp", "ground")
 #: Settings the study reports; ``fo_step_factor`` and ``fo_floor_frac`` are set from the
 #: Chapman campaign (``docs/error-budget.md``, "To the peak").
 DEFAULTS: dict[str, Any] = {
-    "n_fit": 12,
+    "n_fit": 8,  # 12 until 22 December 2026 (Andrew); the pinned peak results were made with 12
     "min_points": 4,
     "cusp_rms_max_m": None,
     "fo_disagree_frac": 0.05,

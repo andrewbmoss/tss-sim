@@ -4,6 +4,22 @@ Each folder is a `--strict` run, checked in and pinned (CONTRIBUTING.md, rule 3)
 never regenerate or overwrite one; a rerun goes to a new folder.  The folder's
 `manifest.json` records the commit and the configuration.
 
+## The peak fit changed after these were pinned (22 December 2026)
+
+The completion to the peak now fits the lowest 8 retrieved points (`n_fit`); every folder here was made with 12.  Andrew
+asked for the new default and for the rerun to wait while other algorithm changes are worked through.  Until then the
+pins below, and the Technical Volume numbers taken from them, describe 12 points.  A rerun with the current code does not
+reproduce them; `--set wp6_peak.peak.n_fit=12` does for `wp6_peak`, and the other two studies need the pin's commit.
+
+| Pin | TV |
+|---|---|
+| `wp5_rebaseline_peak_chapman` | `tab:wp6peak`, `fig:wp6peak`, the text of `sec:wp6peak` |
+| `wp5_rebaseline_peak_isis1` | the ISIS-1 paragraph of `sec:wp6peak` |
+| `wp5_rebaseline_scaled_f2` (hmF2 and NmF2 columns) | `tab:wp6scaledf2`, the text of `sec:wp6scaledf2` |
+| `wp5_rebaseline_first_lamina` (the peak error columns; reads the two peak pins) | none quoted; rerun with them |
+
+`config/uncertainty/first_lamina.yaml` is built from level heights and is not affected.
+
 ## WP5 re-baseline, choosing the tracker (13 to 14 December 2026)
 
 | Folder | Study | What it is |

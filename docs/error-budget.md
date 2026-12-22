@@ -440,6 +440,11 @@ set**: the 30-run data (below) do not support one.  The setting is in place and 
 The gap is reported in metres and in scale heights (`gap_m`, `gap_scale_heights`); above one scale height
 `large_gap` is set.  The estimate is never withheld: the sigma grows with the gap and with the model spread.
 
+**`n_fit` is 8 from 22 December 2026** (12 before).  On data not used to choose it, the median absolute errors against the
+scene truth went from 12 to 8 points: Chapman, clutter on, hmF2 6.5 to 4.7 km and NmF2 2.0 to 1.1 %; 365 held-out ISIS-1
+runs, hmF2 58 to 54 km and NmF2 17 to 14 % (exploratory, not citable).  The results below, and every pinned peak result,
+were made with 12 (`data/reference/README.md`).
+
 ### Results (strict runs, 6 December 2026)
 
 `wp6_peak_chapman` (30 runs, 4b7f6d8) and `wp6_peak_isis1` (the same 30 and the 400-record ISIS-1 sample of
