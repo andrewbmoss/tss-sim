@@ -796,3 +796,61 @@ Earlier trackers by name:
 Every preset but `current` keeps the rise limit at 0.35 unless `rise_relaxed` is given.  Only the tracker's defaults
 changed.  The simulator preset, `ionogram_doppler`, the depletion screen and the uncertainty outputs are as they were.
 The installed sigma and bias tables were made with the earlier trace and are rebuilt when the chain is pinned again.
+
+## F4 diagnosis: the tracker on all 46 ISIS-2 ionograms (22 December 2026, exploratory)
+
+Stage B of the scaled-F2 test again, on every pass `wp6_scaled_f2` selects (46) instead of the 8 of 7 December.  Andrew's
+yes of 15 December covered the download: the 38 further OS2 ionograms were fetched from the PC with
+`scripts/fetch_topist_sample.py os2` (38 files, 8.5 MB; the raw files are in the git-ignored cache, only the small
+`.meta.json` sidecars are committed).  `scripts/wp6_f4_diagnose.py` runs the tracker through the adapter
+(`tss.l3_signal.isis_tracking`, settings of `wp6_scaled_f2`) and scores it against TOPIST's O trace with the adapter's
+15 km cell.  **The tracker is unchanged and the numbers are exploratory (`results/`, not pinned): they are not citable.**
+The 8 earlier passes stay inside the 7 December range (0 to 37 %); I did not diff the rows one by one.
+
+**The fraction of TOPIST's O samples found** (a tracked O sample within one cell at the same scan line): mean 11.8 %,
+median 11.5 %, quartiles 0 and 22.5 %, largest 36.7 %; 17 of 46 passes find none.  The 7 December range of 0 to 37 % holds
+on all 46.  Within three cells 15.5 % (mean); in either the O or the X column 14.3 %.  By class: high latitude median 0 %
+(6 passes), low 5 % (19), mid 16 % (21); day 15 %, night 4 %, twilight 0 %.
+
+The four blockers, with what the 46 say:
+
+1. **Start rule for resonance ringing.**  The tracker's f_N is 0.45 of TOPIST's (median; tenth to ninetieth percentile
+   0.34 to 0.77) and within 10 % in 1 pass of 46.  In 27 it is the first column given to the tracker (0.5 MHz; 23 of these by
+   `trace_floor`).  Methods: `trace_floor` 26, `resonance` 13, `trace_start` 6, `resonance_uh` 1.  Columns with more than a
+   quarter of their cells over 10 dB (ringing) are 5.5 % of all columns (1695 of 31099; 35 per pass, median), about
+   half of them below TOPIST's first O sample.  The tracker's first O sample is at 1.11 of TOPIST's first (median).
+2. **Stop without a ground echo.**  The tracker traces 4.9 times as many O samples as TOPIST (median; up to 28 times), 84 %
+   of them above TOPIST's highest O frequency, and its highest O sample is 5.3 times TOPIST's.  The cusp fit gives foF2 2.3
+   times TOPIST's (median ratio, 41 passes with a fit; tenth percentile 1.1, so it is almost always too high).  The ground-echo branch is off in this test
+   (`ground_min_frac_hsat` 9), and the loss rule needs one.
+3. **O and X order.**  Above 2.4 MHz the tracker's X is no farther than its O in 707 of 707 columns (24 passes with both
+   traces there), where the forward model puts X beyond O.  The X column matches TOPIST's O alone in only 2.5 % of its samples
+   (mean), so a swap of the labels would not rescue the path.
+4. **Amplitude scale.**  Detection is not the limit: 97 % of TOPIST's O samples are at least 10 dB over the adapter's
+   floor (99 % at 6 dB), with a median excess of 46 dB, and the scale (0.21 to 0.75 dB per count, median 0.54) is set from
+   the noise spread of each column, not measured.  But TOPIST's O sample is the brightest cell of its column in only 40 %
+   of them (median over passes 42 %), with 16 cells over threshold per column (median), so a score that rewards brightness
+   follows other ridges.
+
+**Probes through options the tracker already has** (same 46 passes; median found fraction, one cell): as built 11.5 %;
+`fn_prior: near_start` 12.4 %; `stop_at_loss` 0.6 %; TOPIST's own f_N handed in as the onboard prior 3.3 %
+(by wrapping `onboard_priors` in the script, not in the tracker); that plus `stop_at_loss` 0.0 %.  With the right f_N the
+start check is passed and the fraction does **not** rise (it falls, from 11.5 % to 3.3 % at the median), and stopping at the loss removes samples without finding more.
+So no blocker alone is the cause: the path leaves TOPIST's trace for a reason the four items only partly describe.
+
+**What I propose for F4 (Andrew has set no exit criterion; for his decision).**
+
+* *First step: a path-level diagnosis before any rule is built.*  Mark, on a handful of passes, where the tracked O leaves
+  TOPIST's trace and what ridge it follows instead (the brightest cells: ground echo, X, multiples, ringing).  The probes
+  say a start rule alone (blocker 1) will not lift the number, so building it first would test the wrong thing.
+* *Blocker to take first in code: the O and X order (3).*  It is the one item with a definite wrong answer, the data
+  contradict the rule in every column, any fix goes behind a preset (the frozen tracker stays as it is) and the other three
+  need it settled to be scored.  Then the start rule (1), the stop (2), the amplitude (4).
+* *Exit criterion:* on the 46 passes, at least 50 % of TOPIST's O samples found within one cell (median over passes), at
+  least 25 % at the lower quartile pass, at most 20 % of tracked O samples above TOPIST's highest, f_N within 10 % in at
+  least 60 % of passes, and the cusp foF2 within 15 % of TOPIST's (the NmF2 target of WP6 Phase 2) in at least 60 % of
+  those with a fit; with the new settings off, the FMCW chain bit for bit as now (M2 and the pinned `wp6_default_*` runs).
+  The exploratory 50 % is a guess at what makes the scaled-F2 test mean something; Andrew should set it.
+* *Not covered:* TOPIST's trace is itself an automatic scaling, not a measurement; the 46 are the passes that clear the
+  selection rule of `wp6_scaled_f2` and say nothing about those that do not; the scores use a one-cell tolerance on the 15 km
+  grid and no weighting by frequency.

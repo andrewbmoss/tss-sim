@@ -1,0 +1,11 @@
+{
+  "bytes": 253272,
+  "etag": "\"3dd58-37c0a22977380-gzip\"",
+  "filename": "1976354T204735_OTT_isis2_tops_avg.os2bin",
+  "last_modified": "Mon, 29 Jan 2001 22:38:22 GMT",
+  "retrieved_utc": "2026-12-22T01:23:41+00:00",
+  "sha256": "1b80a3fb1942cc24faf5cb0104d3051577a26f14caa4d7df8d4a89cd86700980",
+  "source": "spdf_topist",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/ionogram_os2bin/OTT_45N_284E/isis2/1976/1976354T204735_OTT_isis2_tops_avg.os2bin",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}
