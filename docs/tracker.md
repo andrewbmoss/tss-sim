@@ -796,3 +796,14 @@ Earlier trackers by name:
 Every preset but `current` keeps the rise limit at 0.35 unless `rise_relaxed` is given.  Only the tracker's defaults
 changed.  The simulator preset, `ionogram_doppler`, the depletion screen and the uncertainty outputs are as they were.
 The installed sigma and bias tables were made with the earlier trace and are rebuilt when the chain is pinned again.
+
+## `trace_end`: cutting the O trace before the cusp fit (off by default)
+
+The cusp fit reads foF2 from the top of the O trace, and it can only read above the highest sample.  A sample tracked past
+the O penetration frequency therefore lifts the estimate.  With `trace_end: true` the O trace ends at the first track-only
+sample at or above the fraction `trace_end_from` (0.5) of its frequency span, and the cut is made before the cusp fit and
+the inversion.  `stop_at_loss` differs in that it needs an unbroken tail and acts after the cusp fit.
+
+The rule was chosen on 182 ground-anchored ISIS-1 runs (odd-numbered passes), where it removed 85 % of the samples above
+penetration and lost 3 % of those below (exploratory, 22 December 2026).  The switch changes no result while off and is
+left out of the settings record.  Results with it on are exploratory until Andrew decides whether to adopt it.
