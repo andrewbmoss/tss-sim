@@ -53,7 +53,8 @@ RUNNING
 ``tss study wp6_campaign --out results/wp6_campaign --strict`` (about 15 minutes
 on 17 workers; ``wp6_campaign.workers``).  Options in the ``wp6_campaign``
 block: ``profiles``, ``seeds``, ``clutter`` (``["on", "off"]``),
-``isis_sample`` (400, ``0`` for none), ``isis_sample_seed``, ``isis_indices``,
+``isis_sample`` (400, ``0`` for none), ``isis_sample_seed``, ``isis_indices``, ``isis_ground_peaks`` (a JSON file of
+ground ionosonde peaks by record index: the scene's cap then takes the ground peak, see ``MeasuredTopside``),
 ``theta_deg``, ``workers``, ``uncertainty`` (the keyword arguments of
 ``with_uncertainty``), ``levels_hook`` (``"module:function"``, extra per-level
 columns from a run's own objects; ``wp6_coverage`` uses it).
@@ -91,6 +92,7 @@ DEFAULTS: dict[str, Any] = {
     "isis_sample": ISIS_SAMPLE, "isis_sample_seed": ISIS_SAMPLE_SEED, "isis_indices": None,
     "theta_deg": None, "workers": None, "configuration": "leo_500km_single",
     "uncertainty": {}, "levels_hook": None, "m2_reference": "wp5_rebaseline_m2", "peak": None,
+    "isis_ground_peaks": None,
 }
 
 _S: dict[str, Any] = {}
@@ -105,6 +107,31 @@ def isis_sample_indices(n_records: int, sample: int, seed: int) -> list[int]:
         return []
     g = np.random.default_rng(int(seed))
     return sorted(int(i) for i in g.choice(n_records, min(int(sample), n_records), replace=False))
+
+
+def load_ground_peaks(path: str) -> dict[int, dict[str, Any]]:
+    """The ground ionosonde peaks of ISIS-1 records: a JSON file ``{"<record index>": {"fof2_mhz": ..., "hmf2_km": ...,
+    "station": ..., "distance_km": ...}}``.  The index is that of ``select_records([4, 5, 6, 7, 8, 9])``."""
+    import json
+
+    with open(path, encoding="utf-8") as fh:
+        raw = json.load(fh)
+    return {int(k): dict(v) for k, v in raw.items()}
+
+
+def apply_ground_peaks(records: list[Any], peaks: dict[int, dict[str, Any]]) -> int:
+    """Put each ground peak on its record's ``extra`` (``fof2_ground_mhz``, ``hmf2_ground_km``, the station and the
+    distance), where :class:`~tss.studies.wp4_dispersion.MeasuredTopside` reads it.  Returns the number applied."""
+    n = 0
+    for i, g in peaks.items():
+        if 0 <= int(i) < len(records):
+            ex = records[int(i)].extra
+            ex["fof2_ground_mhz"] = float(g["fof2_mhz"])
+            ex["hmf2_ground_km"] = float(g["hmf2_km"])
+            ex["ground_station"] = g.get("station")
+            ex["ground_distance_km"] = g.get("distance_km")
+            n += 1
+    return n
 
 
 def job_list(opts: dict[str, Any], n_isis_records: int) -> list[tuple[Any, ...]]:
@@ -146,6 +173,8 @@ def _init(config: dict[str, Any], opts: dict[str, Any]) -> None:
     _S["clutter"] = {"on": w._clutter_for(config, "on"), "off": None}
     _S["conf"] = load_yaml(resolve_path(str(opts["configuration"]), subdir="configurations"))
     _S["records"] = iso.select_records([4, 5, 6, 7, 8, 9]) if opts["isis_sample"] or opts["isis_indices"] else []
+    if opts.get("isis_ground_peaks"):
+        apply_ground_peaks(_S["records"], load_ground_peaks(str(opts["isis_ground_peaks"])))
     _S["unc"] = {"enabled": True, **dict(opts.get("uncertainty") or {})}
 
 
@@ -277,6 +306,12 @@ def run_job(job: tuple[Any, ...]) -> dict[str, Any]:
             meta = {"set": "isis1", "case": f"isis_{int(key)}", "seed": int(seed), "clutter": clutter,
                     "lat_deg": float(prof.lat_deg), "lon_deg": float(prof.lon_deg), "epoch": epoch,
                     "index": int(key), "quality_index": int(prof.quality)}
+            if prof.extra.get("fof2_ground_mhz") is not None:
+                meta.update({"ground_fof2_mhz": float(prof.extra["fof2_ground_mhz"]),
+                             "ground_hmf2_km": float(prof.extra["hmf2_ground_km"]),
+                             "ground_station": str(prof.extra.get("ground_station")),
+                             "ground_distance_km": prof.extra.get("ground_distance_km"),
+                             "ground_anchored": bool(l0.ground_anchored)})
         tiers = {**_S["shared"], "l0": l0, "l2": build_instrument(config["tiers"]["l2"], config, conf)}
         kwargs: dict[str, Any] = {"seed": int(seed), "keep_intermediates": True, "uncertainty": _S["unc"]}
         if (_S["opts"].get("peak") or {}).get("enabled"):
