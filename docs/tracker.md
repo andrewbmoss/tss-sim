@@ -990,3 +990,42 @@ floor), which is a design question for Andrew, not a constant.  The f_N exit lin
 
 So the passes with none are not one failure: a late or wrong start (the prior), an O that takes the nearer ridge, and a trace that
 runs on where TOPIST's reference stops.
+
+### The f_N prior: `fn_prior="moving_trace"` (22 December 2026, same branch; Andrew chose "Keep going, new f_N prior")
+
+**Principle (stated before it was tested).**  The group delay of the O echo grows with frequency from the plasma frequency up to
+the cusp, so its virtual range *rises* from one scan line to the next.  A fixed-range spur does not rise, a ringing bar fills a
+column, and scattered cells seldom line up.  The start is the lowest column from which a chain of narrow hot cells rises step after
+step (`moving_start_index`).  Every constant is the tracker's own: a step rises by at least one cell and by at most the search's
+rise limit (`up_max_m`, `rise_frac`, `up_cap_m`); a hot cell is over `design_snr_db + 2` dB with a run of hot cells in its column of at
+most `start_max_m` (the width of a near-range start cell); the chain has `start_steps` (4) steps; ringing and gyroharmonic columns
+are skipped.  Nothing was fitted to the 46 passes.
+
+**Candidates, one at a time (offline, `results/wp6_f4_fn_prior/`, scripts `wp6_f4_fn_lines.py`, `wp6_f4_moving_start.py`).**
+
+* *The resonance lines read without the floor* (f_N, the upper hybrid sqrt(f_N^2 + f_H^2), the gyroharmonics).  Rejected: a pass has
+  a median 31 ringing lines (interference carriers, harmonics, smears); a line is at TOPIST's f_N in 31 of 46 and at the upper
+  hybrid in 34, which is what chance gives with so many lines.  With the trace start given by TOPIST (an oracle), the highest
+  line below it is within 10 % of f_N in 4 of 45 passes and the lowest pair obeying f_UH^2 = f_N^2 + f_H^2 in 7 (25 within 25 %).
+* *The trace start itself as f_N* (oracle, TOPIST's first O sample): within 10 % of f_N in 1 pass, within 25 % in 14, because the
+  first O sample is a median 1.33 f_N (quartiles 1.22 and 1.45).  **So an f_N within 10 % cannot be read from where the trace
+  starts, and the f_N exit line (60 % of passes) is out of reach of any start rule that does.**
+* *The moving-trace chain* (this section): the prior moves from 0.45 of TOPIST's f_N (floor) to 0.81 at four steps; with the oracle
+  start the same comparison for TOPIST's first O sample gives a median 0.60 (chains of 4 steps arise by chance in 26 passes), 1.15
+  at 8 steps (37 passes find one), so the chain length is a real knob and a chance-chain test would be needed to fix it.
+
+**On the 46 passes through the tracker (one worker; `xo_order` and `streak_bridge` on).**  Chain length 4 (`start_steps`, the pre-set
+choice): median found 36.2 %, lower quartile 1.9 %, mean 33.0 %, 11 passes with none, tracked O above TOPIST's top 75.0 %, f_N
+within 10 % in 8.7 % of passes (4 of 46; within 25 %: 35 %), foF2 within 15 % 7.3 %.  Sensitivity, not a choice: length 8 gives
+25.9 % (fewer passes find a chain: the floor stands in 7), length 12 gives 37.1 %; the median found share is not monotone in the
+chain length (36.2, 25.9, 37.1 %), so no setting is robust, and any of them picked from these 46 would be optimistic.  Without the
+two earlier switches the moving start alone gives 22.6 % (as built 21.5 %).  The prior the search used is replaced afterwards by the
+f0 check with the lowest O sample (34 of 46 passes), which is how the reported f_N ends up at 0.68 of TOPIST's (median).
+
+**Switch.**  `TrackerSettings.fn_prior="moving_trace"` (default `"trace_floor"`, unchanged; the floor is still computed and stands
+where no chain is found).  Tests first (`tests/unit/test_tracker_moving_start.py`, 4 failing, then 5 passing): a synthetic trace with
+two fixed-range spurs below it gives a floor under 0.6 MHz by default and 1.02 MHz with the switch; a trace that rises is found; an
+ionogram without echo keeps the floor prior; the default named gives the same traces.  **Bit for bit with the default:**
+`wp6_campaign` on the smoke, mid-day-maximum and high-night profiles, two seeds, clutter on and off, gives levels, samples and
+exponential files identical to master (only `run_s` and `wall_s` differ).  125 tracker and scaled-F2 tests pass.  Built in the tracker, the switch
+reproduces the exploratory run exactly.

@@ -88,6 +88,14 @@ VARIANTS: dict[str, dict[str, Any]] = {
     "xo_bridge_stop": {"xo_order": "predicted", "streak_bridge": True, "stop_at_loss": True},
     "xo_bridge_gap_12": {"xo_order": "predicted", "streak_bridge": True, "max_gap": 12},
     "xo_bridge_gap_6": {"xo_order": "predicted", "streak_bridge": True, "max_gap": 6},
+    # the f_N prior from a chain of rising narrow cells (F4, blocker 1): a sensitivity to the chain length, not a choice
+    "xo_bridge_move_4": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 4},
+    "xo_bridge_move_6": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 6},
+    "xo_bridge_move_8": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 8},
+    "xo_bridge_move_12": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 12},
+    # the switch as built in the tracker (``fn_prior="moving_trace"``, chain length ``start_steps``, the tracker's own 4)
+    "xo_bridge_moving": {"xo_order": "predicted", "streak_bridge": True, "fn_prior": "moving_trace"},
+    "moving": {"fn_prior": "moving_trace"},
     "xo_fmin_topist_oracle_fn": {"xo_order": "predicted", "_fmin_topist": True, "_oracle_fn": True},
 }
 """One-at-a-time probes through options the tracker already has, and one oracle (TOPIST's own f_N handed to the tracker as its
@@ -104,6 +112,31 @@ def _with_oracle(f_n_hz: float) -> Any:
         pri = dict(orig(freq_hz, img_db, streak, f_h_hz, grid_m, s))
         f_n = float(f_n_hz)
         pri.update(f_n_hz=f_n, f_x_hz=float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)), f_n_method="oracle_topist")
+        return pri
+
+    trk.onboard_priors = patched
+    return orig
+
+
+def _with_moving_start(steps: int) -> Any:
+    """The f_N prior from ``wp6_f4_moving_start.moving_start`` (a chain of ``steps`` rising steps through narrow cells) in place
+    of the trace floor, by wrapping ``onboard_priors`` here and not in the tracker.  Exploratory."""
+    from tss.l3_signal import tracker as trk
+    from wp6_f4_moving_start import moving_start
+
+    orig = trk.onboard_priors
+
+    def patched(freq_hz, img_db, streak, f_h_hz, grid_m, s):  # noqa: ANN001
+        pri = dict(orig(freq_hz, img_db, streak, f_h_hz, grid_m, s))
+        f = np.asarray(freq_hz, dtype=float)
+        half = trk.step_halfwidths(f)
+        gyro = np.zeros(f.size, dtype=bool)
+        for n in (1, 2, 3, 4):
+            gyro |= np.abs(f - n * f_h_hz) <= 2.0 * half + 1.0
+        i = moving_start(img_db, ~streak & ~gyro, s, steps=steps)
+        if i is not None:
+            f_n = float(f[i] - half[i])
+            pri.update(f_n_hz=f_n, f_x_hz=float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)), f_n_method="moving_trace")
         return pri
 
     trk.onboard_priors = patched
@@ -131,7 +164,8 @@ def diagnose(args: tuple[str, str, str]) -> dict[str, Any]:
         oracle = opts.pop("_oracle_fn", False)
         if opts.pop("_fmin_topist", False):
             opts["f_min_mhz"] = 0.97 * float(rec.o_trace_mhz_km[0].min())
-        orig = _with_oracle(rec.f_n_mhz * 1e6) if oracle else None
+        moving = opts.pop("_moving_steps", 0)
+        orig = _with_oracle(rec.f_n_mhz * 1e6) if oracle else (_with_moving_start(moving) if moving else None)
         try:
             res = track_ionogram(ion, ion.dipole_field, **{**sf.TRACKER_SETTINGS, **opts})
         finally:

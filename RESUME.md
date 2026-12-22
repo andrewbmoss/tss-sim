@@ -2254,3 +2254,10 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   A narrow-echo filter and a fixed-range-line filter on the trace floor did not move it; the switch written for it (`floor_narrow_m`) was
   identical to `xo_bridge` on every pass and was removed.  The ten passes with none all start the tracked O at the first column, lie
   on the nearer ridge and have short TOPIST traces; see `docs/tracker.md`.
+
+* F4, the f_N prior (22 December 2026, Andrew: "Keep going, new f_N prior"): `fn_prior="moving_trace"` (off by default; a chain of `start_steps`
+  rising steps through narrow cells replaces the trace floor where one is found; tests first, bit for bit with the default).  46 passes with
+  `xo_order` and `streak_bridge`: median found 36.2 % (29.2 % without), lower quartile 1.9 %, f_N within 10 % in 8.7 % (2.2 %), above-top 75.0 %,
+  foF2 7.3 %.  The median is not monotone in the chain length (4, 8, 12: 36.2, 25.9, 37.1 %).  An f_N within 10 % cannot be read from the
+  trace start (TOPIST's first O is 1.33 f_N) and the resonance lines are too dense to read (7 of 45 with an oracle start), so the f_N line is out
+  of reach of a start rule.  See `docs/tracker.md`.
