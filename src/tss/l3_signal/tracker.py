@@ -236,6 +236,9 @@ class TrackerSettings:
     # range, so P4's rule took f_x for f_N.  ``far_start_cost`` is the start
     # cost of a far-range start in the first columns above the prior.
     fn_prior: str = "trace_floor"
+    # ``moving_trace`` (F4, blocker 1, 22 December 2026): the prior is taken at the lowest column from which a chain of ``start_steps``
+    # rising steps through narrow hot cells can be followed (:func:`moving_start_index`), in place of the trace floor, where one is
+    # found; with none the floor prior stands.  Off unless chosen.
     far_start_cost: float = 2.0
     floor_persist: int = 2
     # ``stop_at_loss`` (off: it raised SCI-05 on ISIS-1 by 1.5-3.5 points but
@@ -327,8 +330,8 @@ class TrackerSettings:
             raise ValueError(f"unknown blend_policy {self.blend_policy!r}; expected reject, inflate or separate")
         if self.cusp_policy not in ("flag", "replace"):
             raise ValueError(f"unknown cusp_policy {self.cusp_policy!r}; expected flag or replace")
-        if self.fn_prior not in ("near_start", "trace_floor"):
-            raise ValueError(f"unknown fn_prior {self.fn_prior!r}; expected near_start or trace_floor")
+        if self.fn_prior not in ("near_start", "trace_floor", "moving_trace"):
+            raise ValueError(f"unknown fn_prior {self.fn_prior!r}; expected near_start, trace_floor or moving_trace")
         if self.edge_policy not in EDGE_POLICIES:
             raise ValueError(f"unknown edge_policy {self.edge_policy!r}; expected one of {', '.join(EDGE_POLICIES)}")
         if self.xo_order not in XO_ORDERS:
@@ -476,7 +479,7 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         # and the column centres differ by up to a step
         gyro_wide |= np.abs(f - n * f_h_hz) <= 2.0 * half + 1.0
     floor = float("nan")
-    if s.fn_prior == "trace_floor":
+    if s.fn_prior in ("trace_floor", "moving_trace"):     # the moving-trace start replaces the floor only where it finds a chain
         # The lowest column at which a persistent trace starts, at any range:
         # a strong cell, and strong cells in at least ``floor_persist`` of the
         # next three columns.  No echo returns below the local plasma
@@ -531,11 +534,56 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         reading = uh_reading(f, streak, gyro, f_h_hz, floor)
         if reading is not None:
             f_n, method = reading, "resonance_uh"
+    if s.fn_prior == "moving_trace":
+        i = moving_start_index(img_db, ~streak & ~gyro_wide, grid_m, s)
+        if i is not None:
+            f_n, method = float(f[i] - half[i]), "moving_trace"
     f_x = float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)) if np.isfinite(f_n) else float("nan")
     return {"f_n_hz": f_n, "f_h_hz": float(f_h_hz), "f_x_hz": f_x, "f_n_method": method,
             "f_n_near_rule_hz": near_rule, "trace_floor_hz": floor,
             "gyro_columns": [float(v) for v in f[gyro & streak]],
             "streak_columns": [float(v) for v in f[streak]]}
+
+
+def moving_start_index(img_db: np.ndarray, ok_col: np.ndarray, grid_m: float, s: TrackerSettings) -> int | None:
+    """The first column of the lowest chain of ``start_steps`` rising steps through narrow hot cells, or ``None``.
+
+    The group delay of the O echo grows with frequency from the plasma frequency up to the cusp, so its virtual range rises from
+    one scan line to the next; a fixed-range spur does not rise, a ringing bar fills a column, and scattered cells seldom line up.
+    A step runs from a hot cell to a hot cell of the next usable column (``ok_col``) that is at least one cell farther and no
+    farther than the search's own rise limit (``up_max_m``, ``rise_frac`` of the range, ``up_cap_m``).  A hot cell is one over
+    ``design_snr_db + 2`` dB whose run of hot cells in its column is no longer than ``start_max_m`` (the width of a near-range
+    start cell).  Every constant is the tracker's own; none is fitted.
+    """
+    n_c, n_r = img_db.shape
+    max_run = max(int(s.start_max_m / grid_m), 1)
+    hot = img_db > s.design_snr_db + 2.0
+    for i in np.flatnonzero(np.count_nonzero(hot, axis=1) > max_run):
+        d = np.diff(np.concatenate([[0], hot[i].astype(np.int8), [0]]))
+        for a, b in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=True):
+            if b - a > max_run:
+                hot[i, a:b] = False
+    up = np.minimum(np.maximum(s.up_max_m, s.rise_frac * np.arange(n_r) * grid_m), s.up_cap_m)
+    up_cells = np.round(up / grid_m).astype(int)
+    prev_len = np.zeros(n_r, dtype=int)
+    prev_start = np.full(n_r, -1)
+    prev_hot = np.zeros(n_r, dtype=bool)
+    for i in range(n_c):
+        if not ok_col[i]:
+            continue
+        cur_len = np.zeros(n_r, dtype=int)
+        cur_start = np.full(n_r, -1)
+        before = np.flatnonzero(prev_hot)
+        for r in np.flatnonzero(hot[i]):
+            best, start = 0, i
+            for rp in before:
+                if 1 <= r - rp <= up_cells[rp] and prev_len[rp] + 1 > best:
+                    best, start = prev_len[rp] + 1, prev_start[rp]
+            cur_len[r], cur_start[r] = best, (start if best else i)
+            if best >= s.start_steps:
+                return int(cur_start[r])
+        prev_len, prev_start, prev_hot = cur_len, cur_start, hot[i].copy()
+    return None
 
 
 def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz: float,
