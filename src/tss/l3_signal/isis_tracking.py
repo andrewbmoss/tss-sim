@@ -28,7 +28,9 @@ WHAT IS ADAPTED, AND WHAT IS SWITCHED OFF
 * The detector report is every cell more than ``detect_db`` (10 dB, the tracker's design SNR) over the floor.
 * Switched off: the dispersion and smear corrections (``dispersion_correction=False``; they model the lag of a
   swept echo, and a pulse has none) and the rate search (no ``rate_hz_per_s2``, so no over-span flag).  Left on:
-  the start check (``f0_check``).
+  the start check (``f0_check``).  Also off: ``trace_end``, the tracker's default cut of the O trace before the cusp
+  fit.  It was chosen on simulated FMCW scenes, and on the synthetic ionogram of the O and X order test it removes
+  correct O trace.
 * Retuned to the cell: ``grid_m`` is 15 km (the cell), ``max_range_m`` covers the image, and the settings that are
   distances of a few kilometres (the fall allowed per column, the O-over-X ordering margin, the X gate, the echo
   window) are one cell.  The rest of the tracker's settings are its defaults.  :data:`ISIS_SETTINGS` is the list.
@@ -65,6 +67,7 @@ ISIS_SETTINGS: dict[str, Any] = {
     "x_gate_m": CELL_M,
     "edge_window_m": CELL_M,
     "dispersion_correction": False,
+    "trace_end": False,
 }
 
 

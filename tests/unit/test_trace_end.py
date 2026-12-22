@@ -5,10 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from tss.l3_signal import isis_tracking as it
 from tss.l3_signal.tracker import (
     Q_REJECTED,
     Q_TRACK_ONLY,
     TrackerSettings,
+    settings_from,
     settings_record,
     trace_end,
 )
@@ -39,6 +41,11 @@ def test_earlier_trackers_keep_it_off_and_their_record_is_unchanged(preset):
 
 def test_it_can_be_switched_off():
     assert not {k for k in settings_record(TrackerSettings(trace_end=False)) if k.startswith("trace_end")}
+
+
+def test_the_isis2_adapter_keeps_it_off():
+    assert it.ISIS_SETTINGS["trace_end"] is False
+    assert settings_from(**it.ISIS_SETTINGS).trace_end is False
 
 
 def test_ends_at_the_first_track_only_sample_in_the_upper_part():

@@ -930,9 +930,11 @@ first.  Median absolute errors against the scene truth, peak fit on 8 points, of
 
 The SCI-05 and SCI-07 profile scores did not get worse in any cell (same records), with 1 to 3 % fewer retrieved levels.
 
-**ISIS-2.**  On the 46 TOPIST passes it changes little: tracked O above TOPIST's top 83.5 to 80.7 % (median pass), cusp
-foF2 over TOPIST's 2.33 to 2.07, the found share unchanged, and 3 fewer cusp fits.  The F4 numbers above were measured
-with `trace_end` off.
+**Off for ISIS-2.**  The ISIS-2 adapter (`ISIS_SETTINGS`) keeps `trace_end` off.  On the 46 TOPIST passes the cut changed
+little: tracked O above TOPIST's top 83.5 to 80.7 % (median pass), cusp foF2 over TOPIST's 2.33 to 2.07, the found share
+unchanged, and 3 fewer cusp fits.  On the synthetic ionogram of `tests/unit/test_tracker_xo_order.py`, where the true
+trace is known, it removes correct O trace: the share of O found above 2.4 MHz falls from 0.87 to 0.63, and from 0.93 to
+0.65 with `xo_order="predicted"`.  The F4 numbers above therefore still describe the adapter.
 
 **Pinned results are not rerun.**  Every result pinned before 22 December 2026 was made with the cut off, as were the
 installed range sigma and bias tables (`data/reference/README.md`).

@@ -2247,6 +2247,7 @@ is in `data/reference/README.md`.  Rerun them once the other retrieval changes a
 
 `TrackerSettings.trace_end` is on by default, with `trace_end_max_cut` 0.15 (Andrew, 22 December 2026).  It lowers the
 peak errors on ISIS-1 passes not used to choose it and leaves the SCI-05 and SCI-07 scores as they were (exploratory;
-`docs/tracker.md`, last section).  The pinned results, the installed calibration tables and the TV numbers were **not**
+`docs/tracker.md`, last section).  The ISIS-2 adapter keeps it off, because on a synthetic ionogram with a known trace it
+removes correct O trace.  The pinned results, the installed calibration tables and the TV numbers were **not**
 rerun: they describe the tracker without the cut.  The list is in `data/reference/README.md`, with the `n_fit` one.
 

@@ -10,6 +10,7 @@ The O trace is now cut before the cusp fit (`trace_end`, `trace_end_max_cut` 0.1
 was made without the cut.  As with the peak fit below, the rerun waits while other algorithm changes are worked through,
 so until then these pins, the installed `config/uncertainty/range_sigma.yaml` and `bias.yaml`, and the Technical Volume
 numbers taken from them describe the tracker of 15 December.  `tiers.l3.tracker.trace_end: false` gives that tracker.
+The ISIS-2 adapter keeps the cut off, so its numbers (`scaled_f2` tracker rows, the F4 numbers) do not change.
 
 To rerun (`scripts/pin_rebaseline.py` builds most of them):
 
@@ -18,12 +19,11 @@ To rerun (`scripts/pin_rebaseline.py` builds most of them):
 | `m2_chapman_on`, `_off`, `m2_isis1` | `sec:m2`, `sec:fieldinversion`, `sec:trackerchoice` |
 | `campaign`, `sigma_calibration`, `bias`, `coverage`, `coverage_terms_off`, `mc`, `f0` | `sec:trackerchoice`, `sec:wp6budget`, `sec:wp6routetwo` |
 | `first_lamina`, `first_lamina_budget`, `field_model_budget`, `field_inversion` | `sec:trackerchoice`, `sec:fieldinversion` |
-| `peak_chapman`, `peak_isis1`, `scaled_f2` (tracker rows) | `sec:wp6peak`, `sec:wp6scaledf2` |
+| `peak_chapman`, `peak_isis1` | `sec:wp6peak`, `sec:wp6scaledf2` |
 | `ins09`, `depletion_trace`, `depletion_reader` | `sec:c3ins09`, `sec:depletionresult` |
 | `route_two`, `walls`, `walls_exit` (through the calibration tables) | `sec:c3second`, `sec:c3twochain`, `sec:wp6routetwo`, `sec:p6walls` |
 | `tracker_choice_*` (the record of how the tracker was chosen; no rerun needed) | `sec:trackerchoice` |
 | `wp6_budget` | `sec:wp6budget` |
-| the F4 ISIS-2 numbers (`docs/tracker.md`; TV `tab:f4blockers`, owned by the F4 work) | the F4 subsection |
 
 ## The peak fit changed after these were pinned (22 December 2026)
 
