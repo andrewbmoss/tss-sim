@@ -219,6 +219,7 @@ def _figure(out_dir: Path, rows: list[dict[str, Any]]) -> Path | None:
 
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        import matplotlib.ticker
     except Exception:  # noqa: BLE001 - the figure is a convenience
         return None
     cases = [r for r in rows if r["basis"] == "case" and r["cell"] == "all" and r["clutter"] == "on"]
@@ -244,6 +245,7 @@ def _figure(out_dir: Path, rows: list[dict[str, Any]]) -> Path | None:
         a.set_xscale("log")
         a.set_xticks(list(ANTENNAS_M))
         a.set_xticklabels([str(v) for v in ANTENNAS_M])
+        a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         a.grid(alpha=0.3)
     fig.tight_layout()
     p = out_dir / "wp6_budget_sigma.png"
