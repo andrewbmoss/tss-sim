@@ -24,7 +24,9 @@ the ``flags["geometry"]`` tags are I8.  :func:`bias_budget_m` gives the terms (I
 common-mode list (I5).  The first-lamina term and flag (WP6 first-lamina plan, step 2) are in
 :mod:`tss.l4_retrieval.first_lamina`; the term enters the budget only with ``first_lamina=True``.  The
 field-model term and flag (WP6 Phase 3) are in :mod:`tss.l4_retrieval.field_model_error`; the term enters the
-budget only with ``field_model=True``.
+budget only with ``field_model=True``.  The reflection offset of each level and the height error a tilted layer
+could hide there (WP6 Phase 4) are in :mod:`tss.l4_retrieval.lateral_offset`; both are written, and the term enters
+the budget, only with ``lateral_offset=True``.
 
 What goes in, and what does not
 -------------------------------
@@ -131,14 +133,14 @@ sigma, conservative) or a step over root twelve (uniform over that bound)."""
 
 BIAS_TERMS: tuple[str, ...] = (
     "leading_edge", "dispersion_smear", "mislabelling", "trace_quality", "lamina_law", "starting_value",
-    "uncorrected_doppler", "first_lamina", "field_model",
+    "uncorrected_doppler", "first_lamina", "field_model", "lateral_gradient",
 )
 """The terms of the bias budget (:func:`bias_budget_m`), each a height shift of every profile point.
 
 ``first_lamina`` is last so that, while it is zero (its switch off, or ``f1 / f0`` at or below 1.1), every
-sum over the terms is the same number, bit for bit, as without it.  ``field_model`` (WP6 Phase 3) follows it for
-the same reason."""
-UNSIGNED_BIAS_TERMS: tuple[str, ...] = ("lamina_law", "field_model")
+sum over the terms is the same number, bit for bit, as without it.  ``field_model`` (WP6 Phase 3) and
+``lateral_gradient`` (WP6 Phase 4) follow it for the same reason."""
+UNSIGNED_BIAS_TERMS: tuple[str, ...] = ("lamina_law", "field_model", "lateral_gradient")
 """The terms that are magnitudes for the quadrature sum, with no sign: they never enter a predicted shift."""
 BIAS_COMMON_MODE: tuple[str, ...] = ("leading_edge", "dispersion_smear", "lamina_law", "field_model")
 """The terms WP6 expects to be the same on two passes of one ground track (interface item I5)."""
@@ -750,6 +752,8 @@ def bias_budget_m(
     first_lamina_table: Any = None,
     field_model: bool = False,
     field_model_table: Any = None,
+    lateral_offset: bool = False,
+    lateral_tilt_deg: float | None = None,
 ) -> dict[str, np.ndarray]:
     """The systematic part of the height error, term by term: retrieved less true, metres (I4).
 
@@ -788,6 +792,10 @@ def bias_budget_m(
       ``config/uncertainty/field_model.yaml``) at the angle between the field and the vertical at the spacecraft,
       at every point below the spacecraft.  Unsigned, like ``lamina_law``.  Zero with the switch off and for a
       field-free retrieval.
+    * ``lateral_gradient``: with ``lateral_offset=True``, the first-order height error of a reflection point beside
+      the spacecraft's vertical under isodensity surfaces tilted by ``lateral_tilt_deg`` (default 1 deg), the
+      ordinary wave's offset at each point times the tangent of the tilt
+      (:mod:`tss.l4_retrieval.lateral_offset`).  Unsigned.  Zero with the switch off.  Needs the platform.
 
     With no calibration the four range terms are zero (not evaluated); with no bias table
     the packaged one is used, else a leading-edge fraction of one half and no lamina law.
@@ -844,6 +852,14 @@ def bias_budget_m(
         term = float(field_model_of(lin, table=field_model_table, in_budget=True)["term_m"])
         if np.isfinite(term) and term != 0.0:
             out["field_model"] = term * lin.embed_vector(np.ones(n))
+    if lateral_offset:
+        from tss.l4_retrieval import lateral_offset as lat
+
+        if platform is None:
+            raise ValueError("the lateral-gradient term needs the platform, for the field at the spacecraft")
+        off = lat.reflection_offset(profile, platform, geomagnetic_model=str(getattr(l4, "geomagnetic_model", "auto")))
+        tilt = lat.DEFAULT_TILT_DEG if lateral_tilt_deg is None else float(lateral_tilt_deg)
+        out["lateral_gradient"] = lat.gradient_bias_m(off["along_m"], tilt)
     return out
 
 
@@ -870,6 +886,8 @@ def with_uncertainty(
     first_lamina_table: Any = None,
     field_model: bool = False,       # off by default (WP6 Phase 3): tss.l4_retrieval.field_model_error
     field_model_table: Any = None,
+    lateral_offset: bool = False,    # off by default (WP6 Phase 4): tss.l4_retrieval.lateral_offset
+    lateral_tilt_deg: float | None = None,
 ) -> DensityProfile:
     """The profile with ``alt_cov_m2``, ``alt_sigma_m`` and ``ne_sigma`` filled.
 
@@ -892,6 +910,13 @@ def with_uncertainty(
     at the spacecraft and the term of a one-sigma error in the reference field there.  The term enters
     ``bias_budget_m`` and ``alt_sigma_total_m`` only with ``field_model=True`` (the campaign's
     ``uncertainty.field_model``), off by default.
+
+    ``flags["reflection_offset_m"]`` (:func:`tss.l4_retrieval.lateral_offset.reflection_offset_flag`) is written only
+    with ``lateral_offset=True`` (the campaign's ``uncertainty.lateral_offset``), off by default: the north and east
+    offset of each level's ordinary reflection point from the point beneath the spacecraft (Budden 1961, section
+    13.13).  With ``bias=True`` the first-order height error of a tilted layer, the offset times the tangent of
+    ``lateral_tilt_deg`` (default 1 deg), joins ``bias_budget_m`` and ``alt_sigma_total_m`` as the unsigned term
+    ``lateral_gradient``.  The profile is never corrected: whether to apply the offset is open (WP6 gate G3).
 
     ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),
     ``"normal_quadrature"`` (a normal of that sigma, truncated at the first
@@ -966,11 +991,18 @@ def with_uncertainty(
         **(prior_record if isinstance(prior_record, dict) else {}),
         **field_model_of(lin, table=field_model_table, in_budget=bool(field_model and bias)),
     }
+    if lateral_offset:
+        from tss.l4_retrieval.lateral_offset import DEFAULT_TILT_DEG, reflection_offset_flag
+
+        flags["reflection_offset_m"] = reflection_offset_flag(
+            profile, platform, tilt_deg=DEFAULT_TILT_DEG if lateral_tilt_deg is None else float(lateral_tilt_deg),
+            in_budget=bool(bias), geomagnetic_model=str(getattr(l4, "geomagnetic_model", "auto")))
     if bias:
         terms_b = bias_budget_m(ionogram, profile, platform, l4=l4, calibration=cal, bias_table=bias_table,
                                 k_f_hz_per_s=k_f_hz_per_s, direction=direction, jacobian_method=jacobian_method,
                                 first_lamina=first_lamina, first_lamina_table=first_lamina_table,
-                                field_model=field_model, field_model_table=field_model_table)
+                                field_model=field_model, field_model_table=field_model_table,
+                                lateral_offset=lateral_offset, lateral_tilt_deg=lateral_tilt_deg)
         flags["bias_budget_m"] = {k: float(np.mean(v)) for k, v in terms_b.items()}
         flags["bias_budget_levels_m"] = {k: v.tolist() for k, v in terms_b.items()}
         flags["bias_common_mode"] = list(BIAS_COMMON_MODE)
