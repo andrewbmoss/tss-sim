@@ -18,13 +18,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 def main() -> None:
     import pandas as pd
-    from wp6_f4_diagnose import VARIANTS, _pass_list
 
     from tss.data import cache, isis_os2
     from tss.data import spdf_topist as tp
     from tss.l3_signal import tracker as trk
     from tss.l3_signal.isis_tracking import ISIS_SETTINGS, columns_from_ionogram, track_ionogram
     from tss.studies import wp6_scaled_f2 as sf
+    from wp6_f4_diagnose import VARIANTS, _pass_list
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--passes", required=True, help="the passes csv of wp6_f4_diagnose")
