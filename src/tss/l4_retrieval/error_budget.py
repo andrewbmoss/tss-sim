@@ -123,6 +123,7 @@ __all__ = [
     "first_lamina_of",
     "field_model_of",
     "with_uncertainty",
+    "budget_table",
     "BIAS_TERMS",
     "UNSIGNED_BIAS_TERMS",
 ]
@@ -1010,3 +1011,14 @@ def with_uncertainty(
         if cal is None:
             flags["uncertainty"]["range_bias"] = "not evaluated (no range calibration)"
     return replace(profile, ne_sigma=ne_sigma, alt_sigma_m=alt_sigma, alt_cov_m2=cov, flags=flags)
+
+
+def budget_table(config: Any, **kwargs: Any) -> Any:
+    """The two budget tables of one configuration for WP7, as a :class:`pandas.DataFrame`.
+
+    A thin entry point to :func:`tss.l4_retrieval.budget_tables.budget_table`, which reads the pinned
+    ``data/reference/wp6_budget`` (study ``wp6_budget``) and refuses a configuration it has not tabulated.
+    """
+    from tss.l4_retrieval.budget_tables import budget_table as _budget_table
+
+    return _budget_table(config, **kwargs)
