@@ -274,6 +274,20 @@ def coverage(z: Any) -> dict[str, float]:
     return {"n": int(a.size), "within_1sigma": float(np.mean(a <= 1.0)), "within_2sigma": float(np.mean(a <= 2.0))}
 
 
+def nearest_line(freq_hz: Any, f_query_hz: Any, *, rel_tol: float = 1e-3) -> np.ndarray:
+    """Index of the scan line nearest to each query frequency, or -1 where none is within ``rel_tol`` (relative).
+
+    TOPIST's frequencies sit a few parts in 10,000 either side of the ionogram's scan lines, so the nearest line is as
+    often the one below as the one above.  (The first version of :func:`trace_agreement` looked only at the line
+    above and counted about half of TOPIST's samples as off the grid.)  ``freq_hz`` is ascending."""
+    f = np.asarray(freq_hz, dtype=float)
+    q = np.asarray(f_query_hz, dtype=float)
+    hi = np.clip(np.searchsorted(f, q), 0, f.size - 1)
+    lo = np.clip(hi - 1, 0, f.size - 1)
+    near = np.where(np.abs(f[lo] - q) <= np.abs(f[hi] - q), lo, hi)
+    return np.where(np.abs(f[near] - q) <= rel_tol * q, near, -1)
+
+
 def trace_agreement(freq_hz: Any, tracked_m: Any, rec: Any, *, cell_m: float = 15.0e3) -> dict[str, Any]:
     """How a tracked pair of traces lies on TOPIST's O trace.
 
@@ -286,8 +300,7 @@ def trace_agreement(freq_hz: Any, tracked_m: Any, rec: Any, *, cell_m: float = 1
     freq = np.asarray(freq_hz, dtype=float)
     tr = np.asarray(tracked_m, dtype=float)
     f_t, r_t = rec.o_trace_mhz_km
-    i = np.clip(np.searchsorted(freq, f_t * 1e6), 0, freq.size - 1)
-    i = np.where(np.abs(freq[i] - f_t * 1e6) <= 1e-3 * f_t * 1e6, i, -1)
+    i = nearest_line(freq, f_t * 1e6)
     have = i >= 0
     n = int(f_t.size)
     d_o = np.where(have, tr[np.maximum(i, 0), 0] / 1e3 - r_t, np.nan)

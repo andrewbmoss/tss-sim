@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import dataclasses
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -254,3 +255,20 @@ def test_stage_b_takes_the_first_selected_pass_of_each_class_in_name_order(rec):
     recs = {"b.asc": mk(10.0, 30.0), "a.asc": mk(10.0, 40.0), "c.asc": mk(45.0, 120.0), "d.asc": mk(80.0, 30.0)}
     got = sf.first_of_each_class([Path(n) for n in recs], recs)
     assert [p.name for p in got] == ["a.asc", "c.asc", "d.asc"]
+
+
+def test_the_scan_line_lookup_takes_the_nearest_line_on_either_side(rec):
+    """TOPIST's frequencies sit a hundredth of a per cent either side of the scan lines, so the line below a sample is as
+    often the right one as the line above it (the first lookup only looked up, and counted about half as off the grid)."""
+    f_t, r_t = rec.o_trace_mhz_km
+    up = np.arange(f_t.size) % 2 == 0
+    freq = f_t * 1e6 * np.where(up, 1.0 - 2.0e-4, 1.0 + 2.0e-4)     # the line is below (above) the sample
+    order = np.argsort(freq)
+    freq, f_s, r_s = freq[order], f_t[order], r_t[order]
+    idx = sf.nearest_line(freq, f_s * 1e6)
+    assert np.array_equal(idx, np.arange(f_s.size))
+    assert list(sf.nearest_line(freq, [freq[0] * 0.98, freq[-1] * 1.02])) == [-1, -1]   # 2 % outside the sweep: no line
+    tr = np.full((freq.size, 2), np.nan)
+    tr[:, 0] = r_s * 1e3 + 3.0e3
+    a = sf.trace_agreement(freq, tr, SimpleNamespace(o_trace_mhz_km=(f_s, r_s)))
+    assert a["n_on_grid"] == f_s.size and a["o_within_cell"] == pytest.approx(1.0)
