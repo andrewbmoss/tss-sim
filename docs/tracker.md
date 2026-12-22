@@ -818,7 +818,7 @@ has `n_on_grid` of about half of `n_topist_o`).  Fixed in `wp6_scaled_f2.nearest
 both F4 scripts.  The pinned folder was not regenerated (rule 3 of CLAUDE.md); a rerun would go to a new folder.  On the
 8 passes of 7 December the found share changes from 0 to 36.7 % to 0 to 70.0 %.  The 7 December and the first 22 December
 numbers must not be quoted; the Technical Volume text (`tv_uncertainty.tex`, `tab:f4blockers` and the paragraphs around it) is
-corrected in the Dissertation repo on branch `claude/tv-wp6-f4-correction`.  The exit criterion of Andrew's card was set on the
+corrected in the Dissertation repo on branch `claude/tv-wp6-p6a-f4`.  The exit criterion of Andrew's card was set on the
 understated baseline (median 11.5 %, now 21.5 %).
 
 ### The fraction of TOPIST's O samples found (corrected)

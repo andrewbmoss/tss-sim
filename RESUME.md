@@ -2213,8 +2213,26 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * Branch `claude/wp6-f4-stage-b`; note in `docs/tracker.md`, last section; script `scripts/wp6_f4_diagnose.py`; output in
   `results/wp6_f4_stage_b/` (git-ignored, not citable).  Tracker unchanged.
 * 38 further ISIS-2 ionograms fetched with Andrew's yes of 15 December (8.5 MB; 46 on disk); the sidecars are committed.
-* The tracker finds 11.8 % of TOPIST's O samples within one cell (median 11.5 %, 17 of 46 passes none), as before.  The four
-  blockers with numbers are in the note; probing the start (TOPIST's own f_N) and the stop (`stop_at_loss`) one at a time
-  does not raise it.
+* **Corrected 22 December (later): the 11.8 % was wrong.**  `trace_agreement` looked at the scan line above each TOPIST sample
+  only, so half of the samples counted as off the grid.  Fixed (`wp6_scaled_f2.nearest_line`, test first).  Found within one
+  cell: mean 24.1 %, median 21.5 %, 16 of 46 passes none, largest 70.0 %.  The pinned `wp5_rebaseline_scaled_f2` tracker csv
+  has the old lookup and is not regenerated.  The first note's 707 of 707 count for the O and X order was circular and is withdrawn.
 * For Andrew: an exit criterion for F4 is proposed in the note (50 % found at the median pass among others) and the O and X
   order as the first blocker, after a path-level look at where the track leaves TOPIST's.
+
+## F4 blocker 3: the O and X order switch (22 December 2026, done; exit not met)
+
+* Branch `claude/wp6-f4-blocker3` (from master, after the F4 diagnosis).  Write-up: `docs/tracker.md`, last section.
+* Built: `TrackerSettings.xo_order` (`"o_beyond"` default = the frozen tracker, `"predicted"`; recorded only while on);
+  `tests/unit/test_tracker_xo_order.py` (written first, 4 failing); `wp6_scaled_f2.nearest_line` and its test;
+  exploratory `scripts/wp6_f4_path.py` and new variants in `scripts/wp6_f4_diagnose.py`.  With the switch off the chain is bit
+  for bit as before (`wp6_campaign`, three profiles, two seeds, clutter on and off, compared on master and the branch).
+* Reason: the X trace the tracker's own forward model implies from TOPIST's O profile is the farther one at 54 % of the samples
+  (81 % above 2.4 MHz); the tracker forces O beyond X.
+* Result on the 46 passes, against the exit lines: median found 15.3 % (needed 50 %; 21.5 % as built), lower quartile 0 %
+  (25 %), tracked O above TOPIST's top 86.6 % (at most 20 %), f_N within 10 % in 2.2 % of passes (60 %), cusp foF2 within 15 %
+  in 7.5 % (60 %).  None met.  29 % of TOPIST's samples lie below the tracker's first O sample: the late start is the largest
+  loss.  Nothing was tuned on the 46 passes.
+* For Andrew: the exit criterion was set on a wrong baseline (11.5 %, now 21.5 %); next in code, the start (blocker 1), then the
+  stop (2), each behind its own switch.
+* Not checked: the fast suite (run the tracker tests only: 83 passed); the switch is not used by the FMCW chain.
