@@ -10,9 +10,17 @@ The classical case is implemented and it is implemented properly: a smooth,
 monotonic topside profile inverted downward from the spacecraft, with the
 plasma frequency taken as linear in height inside each lamina, which gives a
 closed-form group-path integral and a lower-triangular system that solves by
-forward substitution.  This is the method Jackson used for the Alouette and
-ISIS topside ionograms and it is the standard against which anything else has
-to be measured.
+forward substitution.  This is the lamination construction that Jackson used for the
+Alouette and ISIS topside ionograms, with a simpler lamina law, and it is the baseline
+against which anything else has to be measured.
+
+Where it differs from Jackson (J. E. Jackson, NASA GSFC report X-615-67-452, 1967; Proc.
+IEEE 57, 960, 1969).  He takes height linear in ln N in the first lamina and parabolic in
+ln N, with continuous slope, in the others, and finds that about 10 times more accurate
+than linear in ln N.  This module takes the plasma frequency linear in height, which is
+a different law, and the first lamina carries the largest error from it (see
+:mod:`tss.l4_retrieval.first_lamina`).  He also inverts the extraordinary trace, and this
+module inverts the ordinary trace.
 
 Two forms are here.  The field-free form is the classical closed-form
 lamination.  The magnetoionic form uses the same laminae and the same forward
