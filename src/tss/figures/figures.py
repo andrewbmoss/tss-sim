@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -1898,3 +1899,134 @@ def _fig_wp6_f4_stage_b(out: Path, *, source: str | Path | None = None) -> list[
     b.set_title("(b) the five exit lines", loc="left", fontsize=10)
     style.grid(b)
     return style.savefig(fig, Path(out) / "wp6_f4_stage_b", formats=("pdf", "png"))
+
+
+_ISR_CENSUS = "data/reference/isr_echo_census/census.csv"
+_ISR_EXAMPLES = "data/reference/isr_echo_census/examples.npz"
+_ISR_CLASSES = (
+    ("reaches", "Echo reaches 0.85 of radar $f_oF_2$"),
+    ("ends_below", "Echo ends below that"),
+    ("no_echo", "No ionospheric echo seen"),
+    ("sweep_short", "Recorded sweep stops short"),
+    ("no_frequencies", "File has no frequency values"),
+)
+
+
+@register_figure(
+    "isr_echo_census",
+    description=(
+        "What the radar-coincident ISIS ionograms contain, and where the tracked echo ends against where the "
+        "visible echo ends."
+    ),
+    inputs=(_ISR_CENSUS,),
+    status="implemented",
+    produced_by="tss study isr_echo_census",
+)
+def _fig_isr_echo_census(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Ionograms by class and satellite.  (b) Highest tracked frequency against the hand-read end of the visible
+    echo, each over the radar's foF2; the band is 15 % about equality.  Source: ``census.csv``."""
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _ISR_CENSUS if source is None else source)
+    style.use()
+    fig, axes = style.figure(2, 1, figsize=(6.5, 7.8), gridspec_kw={"height_ratios": [1, 2.2]})
+    sats = (("isis1", "ISIS-1", 0, "o"), ("isis2", "ISIS-2", 1, "^"))
+    ax = axes[0]
+    y = np.arange(len(_ISR_CLASSES))[::-1]
+    left = np.zeros(len(_ISR_CLASSES))
+    for key, label, slot, _ in sats:
+        n = np.array([sum(r["data_class"] == c and r["satellite"] == key for r in rows) for c, _ in _ISR_CLASSES])
+        ax.barh(y, n, left=left, color=style.SERIES[slot],
+                label=f"{label} ({sum(r['satellite'] == key for r in rows)})")
+        left += n
+    for yy, n in zip(y, left, strict=True):
+        ax.text(n + 1, yy, f"{int(n)} ({100 * n / max(len(rows), 1):.0f} %)", va="center", fontsize=8)
+    ax.set_yticks(y, [label for _, label in _ISR_CLASSES])
+    ax.set_xlim(0, max(left.max(), 1) * 1.27)
+    ax.set_xlabel("number of ionograms")
+    ax.set_title(f"(a) What the {len(rows)} radar-coincident ionograms contain")
+    ax.legend(loc="lower right")
+    ax = axes[1]
+    x = np.array([0.0, 1.8])
+    ax.fill_between(x, 0.85 * x, 1.15 * x, color="0.85", zorder=0, label="within 15 %")
+    ax.plot(x, x, color=style.INK_2, linewidth=0.8, label="tracked end = echo end")
+    for key, label, slot, marker in sats:
+        sel = [r for r in rows if r["satellite"] == key and r["echo_end_mhz"] not in ("", "nan")
+               and r["tracked_end_mhz"] not in ("", "nan")]
+        fo = [float(r["radar_fof2_mhz"]) for r in sel]
+        ax.plot([float(r["echo_end_mhz"]) / f for r, f in zip(sel, fo, strict=True)],
+                [float(r["tracked_end_mhz"]) / f for r, f in zip(sel, fo, strict=True)],
+                linestyle="none", marker=marker, markersize=4.5, color=style.SERIES[slot], alpha=0.8,
+                label=f"{label} ({len(sel)})")
+    ax.axvline(0.85, color=style.INK_2, linestyle=":", linewidth=1.0)
+    ax.text(0.86, 1.74, "0.85 of radar $f_oF_2$", fontsize=8, va="top")
+    ax.set_xlim(0, 1.8)
+    ax.set_ylim(0, 1.8)
+    ax.set_aspect("equal")
+    ax.set_xlabel("highest frequency of visible echo / radar $f_oF_2$")
+    ax.set_ylabel("highest tracked frequency / radar $f_oF_2$")
+    ax.set_title("(b) Where the tracked echo ends against where the visible echo ends")
+    ax.legend(loc="upper left", fontsize=8)
+    fig.tight_layout(h_pad=1.5)
+    return style.savefig(fig, Path(out) / "isr_echo_census", formats=("pdf", "png"))
+
+
+@register_figure(
+    "isr_echo_examples",
+    description="Six recorded ISIS ionograms with the tracked samples, the tracker's foF2 and the radar's foF2.",
+    inputs=(_ISR_EXAMPLES, _ISR_CENSUS),
+    status="implemented",
+    produced_by="tss study isr_echo_census",
+)
+def _fig_isr_echo_examples(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Two tracked well, one the tracker leaves early, one whose echo ends below the radar's foF2, one with no echo
+    and one whose recorded sweep stops short.  ``source`` is the run directory.  Source: ``examples.npz`` and
+    ``census.csv``."""
+    import numpy as np
+    from matplotlib.lines import Line2D
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    run = repo_root() / Path(_ISR_CENSUS).parent if source is None else Path(source)
+    rows = read_table(run / "census.csv")
+    if not (run / "examples.npz").exists():
+        raise FileNotFoundError(str(run / "examples.npz"))
+    data = np.load(run / "examples.npz")
+    panels = (("a", "1978154T184401", "(a) Tracks well"), ("b", "1981267T072848", "(b) Tracks well"),
+              ("c", "1978134T194031", "(c) Tracker stops before the echo ends"),
+              ("d", "1981300T234723", "(d) Echo ends below radar $f_oF_2$"),
+              ("e", "1979083T165304", "(e) No echo, tracker still reports $f_oF_2$"),
+              ("f", "1981350T082943", "(f) Recorded sweep stops short"))
+    style.use()
+    fig, axes = style.figure(3, 2, figsize=(6.8, 8.6))
+    for ax, (key, stamp, title) in zip(axes.ravel(), panels, strict=True):
+        r = next(r for r in rows if r["file"].startswith(stamp))
+        fof2, fo = float(r["radar_fof2_mhz"]), float(r["tracker_fof2_mhz"])
+        ax.pcolormesh(data[f"{key}_freq_mhz"], data[f"{key}_range_km"], data[f"{key}_level_db"].T.astype(float),
+                      shading="nearest", cmap="Greys", vmin=6, vmax=30, rasterized=True)
+        ax.plot(data[f"{key}_path_mhz"], data[f"{key}_path_km"], linestyle="none", marker="o", markersize=1.3,
+                markeredgewidth=0, color="red", alpha=0.8)
+        ax.axvline(fof2, color="tab:blue", linestyle="--", linewidth=1.2)
+        if math.isfinite(fo):
+            ax.axvline(fo, color="red", linewidth=1.0)
+        ax.set_xlim(0, 1.25 * fof2)
+        ax.set_ylim(0, 3400)
+        name = "ISIS-" + r["satellite"][-1]
+        ax.set_title(f"{title}\n{name} {stamp}, {r['radar']} {r['distance_km']} km", fontsize=9)
+        said = f"tracker {fo:.1f} MHz" if math.isfinite(fo) else "no estimate"
+        ax.text(0.97, 0.95, f"radar {fof2:.1f} MHz\n{said}", transform=ax.transAxes, ha="right", va="top", fontsize=8,
+                bbox={"fc": "white", "ec": "0.6", "alpha": 0.9, "pad": 2})
+    for ax in axes[-1]:
+        ax.set_xlabel("frequency (MHz)")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("virtual range (km)")
+    handles = [Line2D([], [], marker="o", linestyle="none", color="red", markersize=4, label="tracked echo"),
+               Line2D([], [], color="red", label="tracker $f_oF_2$"),
+               Line2D([], [], color="tab:blue", linestyle="--", label="radar $f_oF_2$")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False)
+    fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=1.0)
+    return style.savefig(fig, Path(out) / "isr_echo_examples", formats=("pdf", "png"))

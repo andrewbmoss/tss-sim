@@ -61,17 +61,22 @@ __all__ = [
 ]
 
 
+LATER_PINS = ("data/reference/isr_echo_census/",)
+
+
 def pin_set(figure: Figure) -> str:
     """Which pins a figure reads: ``rebaselined``, ``earlier``, ``mixed`` or ``none``.
 
-    ``rebaselined`` means every pinned input is a ``data/reference/wp5_rebaseline_*`` folder.
+    ``rebaselined`` means every pinned input is a ``data/reference/wp5_rebaseline_*`` folder or one of
+    :data:`LATER_PINS`, made after the re-baseline under its own name.
     ``earlier`` means the pins were made before the WP5 re-baseline (the studies RESUME.md lists
     as not rerun), so figures of the two sets sit side by side only with this label (code review L-13).
     """
     pinned = [i for i in figure.inputs if "data/reference/" in i]
     if not pinned:
         return "none"
-    new = [i for i in pinned if "data/reference/wp5_rebaseline_" in i]
+    current = ("data/reference/wp5_rebaseline_", *LATER_PINS)
+    new = [i for i in pinned if any(prefix in i for prefix in current)]
     if len(new) == len(pinned):
         return "rebaselined"
     return "mixed" if new else "earlier"

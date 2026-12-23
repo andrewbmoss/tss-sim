@@ -928,6 +928,7 @@ from tss.studies import (  # noqa: E402,F401
     fmcw_acceptance,
     isis1_retrieval,
     isis_validation,
+    isr_echo_census,
     leakage_budget,
     leakage_receive_chain,
     leakage_residual,
