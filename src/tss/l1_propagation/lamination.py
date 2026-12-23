@@ -424,6 +424,7 @@ def lamination_jacobian(
     range_step_m: float = 50.0,
     f0_rel_step: float = 1.0e-6,
     field_rel_step: float = 1.0e-3,
+    law: str = "linear_f",
 ) -> dict[str, np.ndarray]:
     """Jacobian of the lamina thicknesses, for propagating errors (WP6 Phase 1a).
 
@@ -461,10 +462,22 @@ def lamination_jacobian(
         left out, which is of second order (the field varies about one per cent
         in 20 km).  A direct linear solve, much cheaper than ``"fd"``.
 
+    ``law`` is the lamina law of the inversion (:data:`LAMINA_LAWS`).  For ``"log"`` and ``"jackson"`` the
+    derivative is by central differences through :func:`lamina_thicknesses_magnetoionic_law_m` (``"auto"`` and
+    ``"fd"`` only; the other methods are written for the default law), with a field model.
+
     Raises ``ValueError`` where the solve does (a frequency at or below the
     starting plasma frequency), and for a method that needs a field model that
     was not given.
     """
+    if law not in LAMINA_LAWS:
+        raise ValueError(f"unknown lamina law {law!r}, expected one of {LAMINA_LAWS}")
+    if law != "linear_f":
+        if field is None or h_sat_m is None:
+            raise ValueError(f"the {law!r} lamina law is magnetoionic: a field model and h_sat_m are required")
+        if method not in ("auto", "fd"):
+            raise ValueError(f"method {method!r} is written for the default lamina law; use 'auto' or 'fd' with {law!r}")
+        method = "fd"
     known = {"range", "f0", "field"}
     wrt = tuple(wrt)
     if not wrt or not set(wrt) <= known:
@@ -512,6 +525,8 @@ def lamination_jacobian(
     assert field is not None
 
     def solve(rr: np.ndarray, f0v: float = f0, fld: FieldModel = field) -> np.ndarray:
+        if law != "linear_f":
+            return lamina_thicknesses_magnetoionic_law_m(rr, f, f0v, h_s, fld, law)[0]
         return lamina_thicknesses_magnetoionic_m(rr, f, f0v, h_s, fld)
 
     def scaled(scale: float) -> FieldModel:

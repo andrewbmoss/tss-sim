@@ -2311,3 +2311,10 @@ and holds the rms at 0.05 to 0.36 km at 5 % steps (default 0.6 to 7.9 km); `log`
 tracker, ISIS-1 and ISIS-2 scoring (data on the PC).  Details and limits in `docs/error-budget.md` (last section);
 `scripts/lamina_law_check.py exact | noise`.  Decision waiting on Andrew: whether to run ISIS-1 with `jackson` to a new folder
 and, if the scores hold, make it the default (which moves `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row).
+
+Later the same day: held-out ISIS-1 test passed (800 records, criteria fixed in advance, SCI-05 +1.00 point, SCI-07 +0.75 point, hmF2 not
+improved; PR 105 holds the study switches and scripts), and the propagated uncertainty now accepts `log` and `jackson` (Jacobian by
+finite differences through the law's solve, `config/uncertainty/bias_laws.yaml` for the law's bias magnitude, first-lamina term not
+evaluated for them; `docs/error-budget.md`, last section).  Still open for making `jackson` the default: the SCI-18 coverage with the law
+on, a decision on hmF2, and the pinned results it would move.
+

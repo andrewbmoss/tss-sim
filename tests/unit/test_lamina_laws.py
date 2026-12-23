@@ -134,19 +134,95 @@ def test_start_at_or_above_first_frequency_is_refused() -> None:
         )
 
 
-def test_retrieval_option_is_off_by_default_and_refuses_the_uncertainty() -> None:
-    from tss.interfaces import DensityProfile
-    from tss.l4_retrieval.error_budget import with_uncertainty
-    from tss.l4_retrieval.lamination import MagnetoionicLaminationRetrieval
+def test_retrieval_option_is_off_by_default_and_refuses_bad_settings() -> None:
+    from tss.l4_retrieval.lamination import LaminationRetrieval, MagnetoionicLaminationRetrieval
 
     assert MagnetoionicLaminationRetrieval().lamina_law == "linear_f"
     assert MagnetoionicLaminationRetrieval(lamina_law="jackson")._settings()["lamina_law_name"] == "jackson"
     with pytest.raises(ValueError, match="needs the magnetoionic"):
-        from tss.l4_retrieval.lamination import LaminationRetrieval
-
         LaminationRetrieval(lamina_law="log")
     with pytest.raises(ValueError, match="unknown lamina_law"):
         MagnetoionicLaminationRetrieval(lamina_law="parabolic")
-    prof = DensityProfile(alt_m=np.array([1.0, 2.0]), ne=np.array([1.0, 2.0]), flags={"lamina_law_name": "log"})
-    with pytest.raises(ValueError, match="default lamina law"):
-        with_uncertainty(prof, None, None)   # type: ignore[arg-type]
+
+
+def _case(label: str = "mid_day_min"):
+    from tss.studies import base_config
+    from tss.studies import wp6_uncertainty as wu
+
+    return wu.chapman_case(label, base_config([]), "leo_500km_single")
+
+
+@pytest.mark.parametrize("law", ["log", "jackson"])
+def test_jacobian_of_a_law_is_the_derivative_of_its_own_solve(law: str) -> None:
+    from tss.l1_propagation.lamination import lamination_jacobian
+
+    c = _case()
+    f, r, f0, hs, field = c["freq_hz"][:12], c["range_m"][:12], c["f0_hz"], c["h_s_m"], c["field"]
+    jac = lamination_jacobian(r, f, f0, hs, field, wrt=("range", "f0", "field"), law=law)
+    assert np.allclose(np.triu(jac["range"], 1), 0.0)           # a lamina does not depend on a deeper range
+    rng = np.random.default_rng(3)
+    dr = rng.normal(0.0, 200.0, r.size)
+    t0 = lamina_thicknesses_magnetoionic_law_m(r, f, f0, hs, field, law)[0]
+    t1 = lamina_thicknesses_magnetoionic_law_m(r + dr, f, f0, hs, field, law)[0]
+    assert np.allclose(t1 - t0, jac["range"] @ dr, rtol=0.02, atol=2.0)
+    assert np.all(np.isfinite(jac["f0"])) and np.all(np.isfinite(jac["field"]))
+    with pytest.raises(ValueError, match="written for the default lamina law"):
+        lamination_jacobian(r, f, f0, hs, field, method="frozen", law=law)
+    with pytest.raises(ValueError, match="field model"):
+        lamination_jacobian(r, f, f0, hs, None, law=law)
+
+
+def test_propagated_sigma_of_jackson_matches_a_monte_carlo_of_the_inversion() -> None:
+    from tss.l4_retrieval.error_budget import with_uncertainty
+    from tss.studies import wp6_uncertainty as wu
+
+    c = _case()
+    ion, tier, prof = wu.production_objects(c, 300.0, "jackson")
+    out = with_uncertainty(prof, ion, c["platform"], l4=tier, f0_method="linear", f0_sigma_hz=1.0e-3)
+    assert out.flags["uncertainty"]["lamina_law"] == "jackson" and out.flags["uncertainty"]["jacobian"] == "fd"
+    cov = np.asarray(out.alt_cov_m2)
+    assert np.allclose(cov, cov.T) and np.min(np.linalg.eigvalsh(0.5 * (cov + cov.T))) > -1e-6 * np.max(np.diag(cov))
+    rng = np.random.default_rng(11)
+    heights = []
+    for _ in range(300):
+        cc = dict(c)
+        cc["range_m"] = c["range_m"] + rng.normal(0.0, 300.0, c["range_m"].size)
+        heights.append(np.asarray(wu.production_objects(cc, 300.0, "jackson")[2].alt_m, dtype=float))
+    mc = np.std(np.asarray(heights), axis=0, ddof=1)
+    sig = np.asarray(out.alt_sigma_m)
+    sel = slice(3, None)                                         # the first levels carry the (tiny) starting-value term
+    assert np.allclose(sig[sel], mc[sel], rtol=0.15)
+
+
+def test_bias_budget_of_a_law_uses_its_own_magnitude_and_no_first_lamina_term() -> None:
+    from tss.l4_retrieval.bias_table import BiasTable, load_bias_table
+    from tss.l4_retrieval.error_budget import bias_budget_m, with_uncertainty
+    from tss.studies import wp6_uncertainty as wu
+
+    c = _case()
+    ion, tier, prof = wu.production_objects(c, 300.0, "jackson")
+    table = load_bias_table()
+    assert 100.0 < table.magnitude_for("jackson") < table.magnitude_for("linear_f")
+    terms = bias_budget_m(ion, prof, c["platform"], l4=tier, first_lamina=True)
+    lam = np.asarray(terms["lamina_law"])
+    assert np.allclose(lam[lam != 0.0], table.magnitude_for("jackson"))
+    assert not np.any(terms["first_lamina"])
+    out = with_uncertainty(prof, ion, c["platform"], l4=tier, bias=True, first_lamina=True)
+    assert out.flags["first_lamina"]["not_evaluated_for_law"] == "jackson" and out.flags["first_lamina"]["term_m"] == 0.0
+    with pytest.raises(ValueError, match="no lamina-law magnitude"):
+        BiasTable(lamina_law_magnitude_m=964.0).magnitude_for("jackson")
+    with pytest.raises(ValueError, match="no lamina-law magnitude"):
+        bias_budget_m(ion, prof, c["platform"], l4=tier, bias_table=BiasTable(lamina_law_magnitude_m=964.0))
+
+
+def test_default_law_uncertainty_is_unchanged_by_the_law_argument() -> None:
+    from tss.l4_retrieval.error_budget import with_uncertainty
+    from tss.studies import wp6_uncertainty as wu
+
+    c = _case()
+    ion, tier, prof = wu.production_objects(c, 300.0)
+    out = with_uncertainty(prof, ion, c["platform"], l4=tier)
+    assert out.flags["uncertainty"]["lamina_law"] == "linear_f"
+    ion2, tier2, prof2 = wu.production_objects(c, 300.0, "linear_f")
+    out2 = with_uncertainty(prof2, ion2, c["platform"], l4=tier2)
+    assert np.array_equal(out.alt_cov_m2, out2.alt_cov_m2)

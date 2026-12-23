@@ -1436,3 +1436,29 @@ foF2 = 8 MHz) or 1400 km (exponential, H = 500 km).  Reproduce with `scripts/lam
 Keep the option off.  Turning it on would move `tab:wp6peak`, `tab:wp6scaledf2` and the lamina-law bias row (964 m), so it is a
 decision for Andrew with the ISIS-1 scores from a run on the PC to a new folder (not over a pinned one).
 
+### Held-out result and the propagated uncertainty (2026-12-23, later)
+
+Held-out ISIS-1 test (800 records, none used by an earlier study, criteria fixed before the run, recorded profiles with
+simulated echoes, not strict): SCI-05 span share 93.7 to 94.7 % (+1.00 point, 95 % interval +0.50 to +1.56), SCI-07 95.2
+to 96.0 % (+0.75, +0.25 to +1.25), p90 error 12.8 to 10.9 km, 93 runs better and 22 worse by more than 5 km.  hmF2 is not
+improved (45.5 to 49.0 km against IRI's peak).  The note and the protocol are in the project files (PR 105 for the code).
+
+The propagated uncertainty now accepts `log` and `jackson` (off by default, like the laws):
+
+* `lamination_jacobian(..., law=...)` takes the Jacobian by central differences through the law's own solve (`"auto"` and
+  `"fd"` only; `"frozen"` and `"exact"` are written for the default law, and `with_uncertainty` falls back to `fd`,
+  recorded in `flags["uncertainty"]["jacobian"]`, with the law in `flags["uncertainty"]["lamina_law"]`).
+* The random sigma follows from the Jacobian of the law.  On the six Chapman cases the median random sigma at a tracker
+  sigma of 300 m is lower with `jackson` (62 to 2529 m against 75 to 2823 m).  A 300-draw Monte Carlo of the jackson inversion
+  agrees with the propagated sigma within 15 % (`tests/unit/test_lamina_laws.py`).
+* The bias budget's `lamina_law` term uses the law's own magnitude from `config/uncertainty/bias_laws.yaml`
+  (`scripts/make_lamina_law_bias_table.py`, the `wp6_bias` recipe: exact traces, true start, median over the six Chapman
+  profiles of the rms error): linear_f 964 m (control, equal to `bias.yaml`), log 1118 m, jackson 263 m.  A law with no entry
+  is refused.  The total sigma on the six cases is 283 to 2558 m with `jackson` against 966 to 2984 m with the default.
+* The `first_lamina` term is not evaluated for the other laws (the table measures the default law's linear first lamina):
+  the flag is written with `term_m` 0 and `not_evaluated_for_law`.  `field_model` and `lateral_gradient` are not tied to the
+  law and are unchanged.
+* Not done: `height_covariance_m2` and `propagate_covariance` (the standalone helpers) take the default law only, and the
+  SCI-18 coverage of the new sigma has not been measured (`wp6_coverage` with the law on).  Both are needed before the law
+  is made the default.
+
