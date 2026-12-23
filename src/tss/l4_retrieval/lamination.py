@@ -165,10 +165,12 @@ import numpy as np
 
 from tss.interfaces import DensityProfile, Ionogram, PlatformState
 from tss.l1_propagation.lamination import (  # the kernels moved to L1 (code review F4)
+    LAMINA_LAWS,
     FieldModel,
     constant_field,
     geomagnetic_field_model,
     lamina_thicknesses_m,
+    lamina_thicknesses_magnetoionic_law_m,
     lamina_thicknesses_magnetoionic_m,
     lamination_matrix,
     magnetoionic_lamination_row,
@@ -196,6 +198,13 @@ __all__ = [
     "lamina_thicknesses_magnetoionic_m",
     "virtual_range_from_laminae_magnetoionic_m",
 ]
+
+_LAW_TEXT = {
+    "linear_f": "plasma frequency linear in height",
+    "log": "height linear in ln f_N (Jackson's first-lamina law in every lamina)",
+    "jackson": "height linear in ln f_N in the first lamina, then parabolic in ln f_N with continuous slope (Jackson 1967)",
+}
+
 
 @register("l4", "lamination")
 class LaminationRetrieval(RetrievalBase):
@@ -230,6 +239,14 @@ class LaminationRetrieval(RetrievalBase):
         A field model to use instead, as a callable from altitude to
         gyrofrequency and angle.  For tests and for a field known some other
         way.
+    lamina_law
+        ``"linear_f"`` (the default and the law of every pinned result): the plasma frequency
+        linear in height inside a lamina.  ``"log"``: height linear in ln f_N, Jackson's law for
+        the first lamina and an exponential density throughout.  ``"jackson"``: his full law, log in
+        the first lamina and parabolic in ln f_N with continuous slope after it (J. E. Jackson, NASA
+        GSFC X-615-67-452, 1967).  Only the magnetoionic form takes the last two.  The propagated
+        uncertainty (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) is defined for the
+        default law only and refuses the others.  Off by default; see the study ``wp6_lamina_law``.
     start_policy
         ``"onboard"`` (the default since WP4 Phase 6) or ``"lowest_trace"``
         (the WP4 Phase 4 behaviour).  ``"onboard"``: when
@@ -248,8 +265,14 @@ class LaminationRetrieval(RetrievalBase):
         geomagnetic_model: str = "auto",
         field: FieldModel | None = None,
         start_policy: str = "onboard",
+        lamina_law: str = "linear_f",
     ) -> None:
         super().__init__(mode_index=mode_index, start_plasma_hz=start_plasma_hz)
+        if lamina_law not in LAMINA_LAWS:
+            raise ValueError(f"unknown lamina_law {lamina_law!r}, expected one of {LAMINA_LAWS}")
+        if lamina_law != "linear_f" and not magnetoionic:
+            raise ValueError(f"lamina_law {lamina_law!r} needs the magnetoionic form (magnetoionic=True)")
+        self.lamina_law = lamina_law
         if start_policy not in ("lowest_trace", "onboard"):
             raise ValueError(f"unknown start_policy {start_policy!r}, expected lowest_trace or onboard")
         self.start_policy = start_policy
@@ -271,7 +294,8 @@ class LaminationRetrieval(RetrievalBase):
             "magnetoionic": self.magnetoionic,
             "geomagnetic_model": self.geomagnetic_model if self.magnetoionic else None,
             "field_supplied": self.field is not None,
-            "lamina_law": "plasma frequency linear in height",
+            "lamina_law": _LAW_TEXT[self.lamina_law],
+            "lamina_law_name": self.lamina_law,
             "status": "implemented",
         }
 
@@ -369,9 +393,14 @@ class LaminationRetrieval(RetrievalBase):
                     h_s,
                     prefer=self.geomagnetic_model,
                 )
-            thickness_m = lamina_thicknesses_magnetoionic_m(
-                virtual_range_m, freq_hz, f0, h_s, field
-            )
+            if self.lamina_law == "linear_f":
+                thickness_m = lamina_thicknesses_magnetoionic_m(
+                    virtual_range_m, freq_hz, f0, h_s, field
+                )
+            else:
+                thickness_m, _a, _b = lamina_thicknesses_magnetoionic_law_m(
+                    virtual_range_m, freq_hz, f0, h_s, field, self.lamina_law
+                )
             f_h_top, theta_top = field(np.array([h_s]))
             field_record["gyrofrequency_at_spacecraft_hz"] = float(np.ravel(f_h_top)[0])
             field_record["field_angle_from_vertical_deg"] = float(
@@ -400,7 +429,8 @@ class LaminationRetrieval(RetrievalBase):
             "heights_monotonic": bool(n_nonpositive == 0),
             "dropped_below_start": dropped,
             "lowest_retrieved_alt_m": float(np.min(alt_m)),
-            "lamina_law": "plasma frequency linear in height",
+            "lamina_law": _LAW_TEXT[self.lamina_law],
+            "lamina_law_name": self.lamina_law,
             "magnetoionic": self.magnetoionic,
             "magnetoionic_note": (
                 "inverted with the magnetoionic ordinary-wave group index "

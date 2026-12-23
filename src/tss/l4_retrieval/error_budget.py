@@ -940,6 +940,12 @@ def with_uncertainty(
     """
     if (profile.flags or {}).get("no_trace"):
         return profile
+    law = (profile.flags or {}).get("lamina_law_name", "linear_f")
+    if law != "linear_f":
+        raise ValueError(
+            f"the propagated uncertainty is defined for the default lamina law (linear_f) only; "
+            f"this profile was inverted with {law!r}"
+        )
     terms, sigma0, lin, extras = _terms(
         profile, ionogram, platform, l4, range_scale=range_scale, f0_rule=f0_rule,
         f0_sigma_hz=f0_sigma_hz, f0_sigma_frac=f0_sigma_frac, field_sigma_frac=field_sigma_frac,
