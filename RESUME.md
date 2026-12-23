@@ -298,6 +298,33 @@ Plan: project note `claude/wp3-plan.md`.  Doc: `docs/reference-echo.md`.
 * `scripts/ins10_trace.py` (`echoes`, `cusp`) reproduces the trace.  The
   PHaRLAP outputs are in `data/reference/wp3_reference_echo/ins10_trace`.
 
+## Jackson's lamina laws as an option (2026-12-23)
+
+`LaminationRetrieval(magnetoionic=True, lamina_law="log" | "jackson")` solves the lamination with Jackson's (1967) height-in-ln-f_N
+laws instead of the plasma frequency linear in height.  Off by default (`"linear_f"`), nothing pinned moves, `with_uncertainty`
+refuses the new laws.  Exact traces with an inverse-cube field, 0.1 to 3 km of range noise, a start up to a step low and
+thinning to 20 to 30 points: `jackson` removes the first-lamina bias (+14 to +84 km to under 1 km at f1 / f0 of 1.6 to 2.0)
+and holds the rms at 0.05 to 0.36 km at 5 % steps (default 0.6 to 7.9 km); `log` fixes only the first level.  Not run: the
+tracker, ISIS-1 and ISIS-2 scoring (data on the PC).  Details and limits in `docs/error-budget.md` (last section);
+`scripts/lamina_law_check.py exact | noise`.  Decision waiting on Andrew: whether to run ISIS-1 with `jackson` to a new folder
+and, if the scores hold, make it the default (which moves `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row).
+
+### Jackson's lamina law on real data (2026-12-23, exploratory, not citable)
+
+ISIS-1 (400-record sample, clutter on and off, 800 runs, same seeds) and ISIS-2 against TOPIST (46 passes), default law against
+`jackson`, uncertainty off.  ISIS-1: SCI-05 span at threshold or better 91.1 to 93.4 %, SCI-07 93.0 to 94.4 %, median height error
+unchanged (4.0 and 4.1 km), p90 13.9 to 11.6 km; better on the late starts (21 of 34 runs with f1 / f0 of 1.15 or more, 4 worse);
+hmF2 and NmF2 unchanged.  TOPIST profile difference median 24 to 10 km.  Switches: `--set tiers.l4.lamina_law=jackson`
+(ISIS-1), `wp6_scaled_f2.lamina_law`, `isis1_retrieval.peak` (off by default).  Tables: `results\lamina_law_comparison.md`
+(not tracked); `scripts/lamina_law_compare.py`.  Default unchanged; the decision on making `jackson` the default stays open
+(a held-out sample first).
+
+Later the same day: held-out ISIS-1 test passed (800 records, criteria fixed in advance, SCI-05 +1.00 point, SCI-07 +0.75 point, hmF2 not
+improved; PR 105 holds the study switches and scripts), and the propagated uncertainty now accepts `log` and `jackson` (Jacobian by
+finite differences through the law's solve, `config/uncertainty/bias_laws.yaml` for the law's bias magnitude, first-lamina term not
+evaluated for them; `docs/error-budget.md`, last section).  Still open for making `jackson` the default: the SCI-18 coverage with the law
+on, a decision on hmF2, and the pinned results it would move.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
@@ -2300,21 +2327,3 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   predates A-H01 (keyed fading stream), which does not change the coverage in kind.
 * **Open:** a targeted run at the section 26 operating point is available if Andrew wants it (hours; his yes first).  No
   default, pin or cited number changed.
-
-## Jackson's lamina laws as an option (2026-12-23)
-
-`LaminationRetrieval(magnetoionic=True, lamina_law="log" | "jackson")` solves the lamination with Jackson's (1967) height-in-ln-f_N
-laws instead of the plasma frequency linear in height.  Off by default (`"linear_f"`), nothing pinned moves, `with_uncertainty`
-refuses the new laws.  Exact traces with an inverse-cube field, 0.1 to 3 km of range noise, a start up to a step low and
-thinning to 20 to 30 points: `jackson` removes the first-lamina bias (+14 to +84 km to under 1 km at f1 / f0 of 1.6 to 2.0)
-and holds the rms at 0.05 to 0.36 km at 5 % steps (default 0.6 to 7.9 km); `log` fixes only the first level.  Not run: the
-tracker, ISIS-1 and ISIS-2 scoring (data on the PC).  Details and limits in `docs/error-budget.md` (last section);
-`scripts/lamina_law_check.py exact | noise`.  Decision waiting on Andrew: whether to run ISIS-1 with `jackson` to a new folder
-and, if the scores hold, make it the default (which moves `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row).
-
-Later the same day: held-out ISIS-1 test passed (800 records, criteria fixed in advance, SCI-05 +1.00 point, SCI-07 +0.75 point, hmF2 not
-improved; PR 105 holds the study switches and scripts), and the propagated uncertainty now accepts `log` and `jackson` (Jacobian by
-finite differences through the law's solve, `config/uncertainty/bias_laws.yaml` for the law's bias magnitude, first-lamina term not
-evaluated for them; `docs/error-budget.md`, last section).  Still open for making `jackson` the default: the SCI-18 coverage with the law
-on, a decision on hmF2, and the pinned results it would move.
-

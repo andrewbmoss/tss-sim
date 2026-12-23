@@ -84,3 +84,11 @@ def test_m2_rule():
     assert out["pass"] is True
     assert out["full/SCI-05"]["pass"] is False
     assert ir.m2_rule([good] * 7 + [bad] * 3)["pass"] is False
+
+
+def test_first_trace_is_the_lowest_traced_frequency_above_the_start():
+    ion = SimpleNamespace(freq_hz=np.array([1e6, 1.5e6, 2e6, 3e6]),
+                          virtual_range_m=np.array([[np.nan], [6e5], [7e5], [8e5]]))
+    assert ir._first_trace_mhz(ion, 1.2e6) == 1.5
+    assert ir._first_trace_mhz(ion, 3.5e6) != ir._first_trace_mhz(ion, 3.5e6)   # nan: none above the start
+    assert np.isnan(ir._first_trace_mhz(SimpleNamespace(), 1e6))               # a diagnostic never raises

@@ -272,3 +272,11 @@ def test_the_scan_line_lookup_takes_the_nearest_line_on_either_side(rec):
     tr[:, 0] = r_s * 1e3 + 3.0e3
     a = sf.trace_agreement(freq, tr, SimpleNamespace(o_trace_mhz_km=(f_s, r_s)))
     assert a["n_on_grid"] == f_s.size and a["o_within_cell"] == pytest.approx(1.0)
+
+
+def test_the_lamina_law_key_is_off_by_default_and_changes_the_profile():
+    assert sf.DEFAULTS["lamina_law"] == "linear_f"
+    a = sf.run_pass(FIXTURE, variant="roundtrip", uncertainty=False)
+    b = sf.run_pass(FIXTURE, variant="roundtrip", uncertainty=False, lamina_law="jackson")
+    assert a["error"] == "" and b["error"] == ""
+    assert a["dh_rms_km"] != b["dh_rms_km"]
