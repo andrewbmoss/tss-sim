@@ -153,8 +153,8 @@ def shift_summary(base: Any, other: Any, truth: Any, *, f0_hz: float) -> dict[st
             "density_max_frac": float(np.max(dens))}
 
 
-def chapman_case(profile: str, lat_deg: float) -> list[dict[str, Any]]:
-    """One truth: the rows of every perturbation and of the dipole field."""
+def chapman_case(profile: str, lat_deg: float, lamina_law: str = "linear_f") -> list[dict[str, Any]]:
+    """One truth: the rows of every perturbation and of the dipole field (``lamina_law``: the retrieval's law, default ``linear_f``)."""
     from tss.interfaces import Ionogram, PlatformState
     from tss.l1_propagation.lamination import geomagnetic_field_model, perturbed_field
     from tss.l4_retrieval.lamination import MagnetoionicLaminationRetrieval
@@ -181,13 +181,13 @@ def chapman_case(profile: str, lat_deg: float) -> list[dict[str, Any]]:
             "f_surface_nt": f_surf, "f0_hz": f0, "n_echoes": int(ok.sum())}
     if ok.sum() < 3:
         return [{**head, "case": "none", "status": "too_few_echoes"}]
-    base = MagnetoionicLaminationRetrieval(start_plasma_hz=f0, field=field).invert(ion, platform)
+    base = MagnetoionicLaminationRetrieval(start_plasma_hz=f0, field=field, lamina_law=lamina_law).invert(ion, platform)
     rows = []
     cases: dict[str, Any] = {name: perturbed_field(field, **kw) for name, kw in perturbations(f_surf).items()}
     dip, _ = geomagnetic_field_model(lat_deg, LON_DEG, EPOCH, SAT_ALT_M + 1.0e4, prefer="dipole")
     cases["dipole"] = dip
     for name, model in cases.items():
-        prof = MagnetoionicLaminationRetrieval(start_plasma_hz=f0, field=model).invert(ion, platform)
+        prof = MagnetoionicLaminationRetrieval(start_plasma_hz=f0, field=model, lamina_law=lamina_law).invert(ion, platform)
         kw = perturbations(f_surf).get(name, {})
         rows.append({**head, "case": name, "status": "ok", "magnitude_frac": kw.get("magnitude_frac", math.nan),
                      "direction_deg": kw.get("direction_deg", math.nan) * (1.0 if kw.get("azimuth_deg", 0.0) == 0.0 else -1.0)
@@ -327,12 +327,13 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     opts = dict(config.get("wp6_field_error", {}) or {})
     lats = tuple(float(x) for x in as_list(opts.get("latitudes_deg")) or LATITUDES_DEG)
     profiles = [str(x) for x in as_list(opts.get("profiles"))] or list(w.PROFILES)
+    law = str(opts.get("lamina_law") or "linear_f")   # off by default: the law of the retrieval (the table of an optional law)
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "l1_echoes": L1_ECHO_SEED}
     _, prov = geomag.field_ned_t(40.0, 0.0, np.array([5.0e5]), EPOCH, prefer="igrf")
     rows: list[dict[str, Any]] = []
     for p in profiles:
         for lat in lats:
-            rows += chapman_case(p, lat)
+            rows += chapman_case(p, lat, law)
     expo = exponential_sensitivity()
     tables = {level: by_latitude(rows, level) for level in ("sd", "ci954")}
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -340,7 +341,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     _write_csv(out_dir / "wp6_field_error_exponential.csv", expo)
     _write_csv(out_dir / "wp6_field_error_by_latitude.csv", [{"level": k, **t} for k, v in tables.items() for t in v])
     (out_dir / "wp6_field_error.json").write_text(json.dumps(
-        {"source": SOURCE, "f_err_nt": F_ERR_NT, "i_err_deg": I_ERR_DEG, "epoch": EPOCH, "lon_deg": LON_DEG, "latitudes_deg": list(lats),
+        {"lamina_law": law, "source": SOURCE, "f_err_nt": F_ERR_NT, "i_err_deg": I_ERR_DEG, "epoch": EPOCH, "lon_deg": LON_DEG, "latitudes_deg": list(lats),
          "profiles": profiles, "sat_alt_m": SAT_ALT_M, "field_provenance": prov, "by_latitude": tables, "exponential": expo},
         indent=1, default=float) + "\n", encoding="utf-8")
     outputs = [out_dir / n for n in ("wp6_field_error_cases.csv", "wp6_field_error_exponential.csv", "wp6_field_error_by_latitude.csv",
