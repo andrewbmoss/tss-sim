@@ -31,8 +31,8 @@ import numpy as np
 CELL_KM = 15.0
 
 
-def analyse(args: tuple[str, str]) -> dict[str, Any]:
-    topist_path, os2_path = args
+def analyse(args: tuple[str, str, str]) -> dict[str, Any]:
+    topist_path, os2_path, variant = args
     from tss.data import isis_os2
     from tss.data import spdf_topist as tp
     from tss.l3_signal.isis_tracking import columns_from_ionogram, track_ionogram
@@ -42,7 +42,10 @@ def analyse(args: tuple[str, str]) -> dict[str, Any]:
     rec = tp.read_topist(topist_path)
     row: dict[str, Any] = {"file": Path(topist_path).name, "error": ""}
     ion = isis_os2.read_os2(os2_path)
-    res = track_ionogram(ion, ion.dipole_field, **sf.TRACKER_SETTINGS)
+    from wp6_f4_diagnose import VARIANTS
+
+    opts = {k: v for k, v in VARIANTS[variant].items() if not k.startswith("_")}
+    res = track_ionogram(ion, ion.dipole_field, **{**sf.TRACKER_SETTINGS, **opts})
     spectra, cfars, _ = columns_from_ionogram(ion)
     freq = np.asarray(res.freq_hz, dtype=float)
     tr = np.asarray(res.range_m, dtype=float)
@@ -139,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="results/wp6_f4_path")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--variant", default="as_built", help="a name of VARIANTS in wp6_f4_diagnose (options without the oracles)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from tss.data import cache
@@ -150,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=max(1, min(a.workers, len(jobs)))) as ex:
-        rows = list(ex.map(analyse, jobs, chunksize=1))
+        rows = list(ex.map(analyse, [(t, o, a.variant) for t, o in jobs], chunksize=1))
     cols = sorted({k for r in rows for k in r}, key=lambda k: (k != "file", k))
     with (out / "wp6_f4_path.csv").open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=cols)
