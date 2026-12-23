@@ -1250,6 +1250,8 @@ were read by eye by one reader):
 | default | test | 21 of 42 | 18 of 18 |
 | default | all | 46 of 106 | 42 of 45 |
 
+![Longest strong run with and without a visible echo](figures/no_echo_reject.png)
+
 * **Cost.**  With the F4 switches nothing with an echo is lost.  The catch is weaker on the test half than on the design
   half: many test ionograms without an echo have a longest run of exactly 5.
 * **On the default tracker the switch rejects the trace, not the ionogram.**  It drops 46 ionograms that do have an
