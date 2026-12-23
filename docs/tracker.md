@@ -1117,3 +1117,27 @@ trace is known, it removes correct O trace: the share of O found above 2.4 MHz f
 
 **Pinned results are not rerun.**  Every result pinned before 22 December 2026 was made with the cut off, as were the
 installed range sigma and bias tables (`data/reference/README.md`).
+
+## Peak stop: ending the O trace where the echo is lost (23 December 2026, prototype, off by default)
+
+The radar test (Dissertation, `Plans/retrieval_test_datasets_2026-12-21.md`) showed that with the three F4 switches on
+the O path often runs past foF2.  Above TOPIST's foF2 the path has no O echo to follow, and its detector SNR falls from
+tens of dB to near the noise.  `peak_stop` is a candidate switch that cuts the O trace there.
+
+**Design and test, written before any candidate was scored.**
+
+- Ionograms: the 46 ISIS-2 ionograms of `wp6_f4_stage_b`, split by date.  The sorted dates are taken alternately, which
+  gives 24 ionograms (19 dates) for design and 22 (18 dates) held out.  None is in the radar set.
+- Rule: walking up in frequency, once `peak_stop_warm` = 8 samples at or above T dB have been seen, the trace is cut at
+  the first run of k samples under T.
+- Candidates: T of 10, 12, 15 and 20 dB, and k of 1, 2, 3, 4 and 6.  The tracker runs with `fn_prior="moving_trace"`,
+  `streak_bridge=True`, `xo_order="predicted"` and `ground_min_frac_hsat=9.0`.
+- Choice on the design set: the most ionograms with a cusp foF2 within 15 % of TOPIST's.  Ties go to the most ionograms
+  whose highest kept frequency is at most 1.05 times TOPIST's foF2.  The median share of TOPIST O samples found may not
+  fall by more than 2 points against no stop.
+- Pass rule on the held-out set, against no stop: more ionograms end at or below 1.05 times foF2, no fewer have the cusp
+  foF2 within 15 %, and the median found share falls by no more than 2 points.
+- The radar ionograms are then scored once, under the rule committed for that test, whether or not the held-out rule is
+  met.
+
+TOPIST is a hand scaling and not truth.  The pattern that suggested the rule was seen on the design set only.
