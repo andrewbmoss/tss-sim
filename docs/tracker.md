@@ -905,3 +905,127 @@ the Viterbi start cost, the 60 % rise limit and the ringing columns are the cand
 * Not covered: TOPIST's trace is an automatic scaling, not a measurement; the 46 are the passes that clear the selection of
   `wp6_scaled_f2`; the scores use a one-cell tolerance on the 15 km grid and no weighting by frequency; the exit numbers were
   read on the same 46 passes the criterion is for, and any further gain made on them must be called optimistic.
+
+### Blocker 1, the late start: the cause and `streak_bridge` (22 December 2026, branch `claude/wp6-f4-start`)
+
+**Cause.**  Andrew chose to continue with the start.  The probes through the options the tracker already has change nothing
+(`late_start_cost` 0 or 2, `far_start_cost` 0, `start_max_m` 800 km, `up_frac_relaxed` 1.0: identical to the `xo_order` run on all
+46 passes), and a first column placed at TOPIST's first O sample makes it worse (median found 10.9 %).  The tracker's first O
+sample is 1.11 of TOPIST's first (median), and in pass 3 the columns from 0.55 MHz (TOPIST's first O, 847 km) to the tracker's first O
+at 1.12 MHz have a cell over 10 dB at TOPIST's range in 50 of 71 columns, and the rest are ringing columns.  Over all 46
+passes (`scripts/wp6_f4_start_cause.py`), of the 1584 columns between TOPIST's first O sample and the tracker's first, **657
+(41 %) are ringing columns** (`streak_columns`) that the search leaves out, and 927 are open to it.  The search is one path and
+may skip only `max_gap` (3) columns, so a run of ringing columns longer than that ends the path: the trace starts after the last
+long run and everything below it is lost.  `max_gap` 12 alone lifts the median found share from 21.5 % to 35.9 % (33.6 % with
+`xo_order`).  It is not taken: it lets a path cross any gap, ringing or not.
+
+**Switch.**  `TrackerSettings.streak_bridge` (default `False`, the frozen tracker; recorded in the settings only while on).  On,
+a ringing column costs no `gap_cost` and does not count against `max_gap` (it carries no evidence either way), `_trim` charges only
+the columns that were not ringing, and the rise limit counts each ringing column crossed as one sounding (a trace rises across
+them).  No range is reported in a ringing column.  Implemented in `viterbi_path` through `free_cols`, passed for the O, the X and
+the ledge searches (not the ground echo).  Tests first (`tests/unit/test_tracker_streak_bridge.py`: 5 failing, with the switch
+unknown); on a synthetic trace with 8 ringing columns after 30 trace columns the default (with `xo_order="predicted"`) loses the
+early part (found 0 %) and the switch finds it (100 %), the later part is kept, and a scene without ringing, and the default
+named, give identical traces.  One test scene had to be changed after the implementation (the first scene did not make the path
+choose the later part, because the default tracker's X path followed the O trace; the scene now uses `xo_order="predicted"` and
+a shorter lead): the switch was not adjusted to the test.  **Bit for bit with the switch off:** `wp6_campaign` on the smoke,
+mid-day-maximum and high-night profiles, two seeds, clutter on and off, `isis_sample` 0, gives levels, samples and exponential
+files identical to master (only `run_s` and `wall_s` differ).  120 tracker and scaled-F2 tests pass.
+
+**Against the exit criterion (46 passes, one cell, the first four lines of Andrew's card).**  Optimistic: the switch was chosen
+after looking at these 46 passes, and nothing was fitted to them (no constant was introduced), but any further gain made here
+must be called optimistic.
+
+| Line | Needed | As built | `xo_order` | `streak_bridge` | both |
+|---|---|---|---|---|---|
+| Found, median pass | at least 50 % | 21.5 % | 15.3 % | 26.6 % | 29.2 % |
+| Found, lower quartile pass | at least 25 % | 0 % | 0 % | 1.9 % | 1.9 % |
+| Tracked O above TOPIST's highest (median pass) | at most 20 % | 83.5 % | 86.6 % | 74.0 % | 70.6 % |
+| f_N within 10 % of TOPIST's | at least 60 % of passes | 2.2 % | 2.2 % | 2.2 % | 2.2 % |
+| Cusp foF2 within 15 % of TOPIST's | at least 60 % of passes with a fit | 7.3 % | 7.5 % | 7.3 % | 7.3 % |
+
+None is met.  Mean found share 24.1 %, 26.8 %, 29.6 %, 32.3 %; passes with none 16, 13, 10, 10; upper quartile 44.9 %, 50.5 %,
+53.3 %, 54.5 %.  With `near_start` as well the median is 33.6 %, and with TOPIST's own f_N given as the prior 34.6 %
+(f_N within 10 % in 78 % of passes by construction).  With `stop_at_loss` it falls to 4.1 %, as before.
+
+**What this says.**  The first line has gone from 21.5 % to 29.2 % (27 % of the way from 21.5 % to the 50 % line), and the late start is
+mostly this one cause, but it is not the whole of it: ten passes still find none.  The f_N line is the *prior* (`onboard_priors`:
+first column 0.5 MHz in 27 of 46 passes), which no switch of this work changes, and the two lines on the stop (tracked O above
+TOPIST's highest, foF2) belong to blocker 2, the SCI-01 thread's `trace_end` work.  The f_N prior is the next start item: the
+resonance rule finds f_N in 13 passes and the first column is it in 27.  Not looked at: the ten passes with none, and the
+rise limit across ringing columns on real data (the rise across a bridged run is not bounded).
+
+### The f_N prior and the ten passes with none (22 December 2026, same branch; no switch added)
+
+**The f_N prior is not fixed by a cheap rule, and no switch was kept.**  The prior is the trace floor (`fn_prior="trace_floor"`,
+the default): the lowest column with a cell over `design_snr_db + 2` dB (12 dB) that persists in at least 2 of the next 3
+columns, at any range.  It is the first 0.50 to 0.55 MHz column of the sweep in 40 of 46 passes (median 0.52 MHz against TOPIST's
+f_N of 1.15 MHz; ratio 0.45, within 10 % in 2 %, within 25 % in 15 %), because the ISIS-2 columns hold narrow, strong, persistent
+cells everywhere at low frequency (fixed-range spurs near 1700, 2700 to 2800 and 3300 km, the diffuse echo and the ringing
+bars below the trace) and the rule asks only that a cell persist, not that it move as a trace does.  Two principled changes were
+tried offline (inline analysis, not kept, not tuned): counting only cells whose run of cells over the threshold in their column is
+at most 90 km (a pulse and a little spread; a smear is longer), and leaving out range cells that are hot in more than 30 % of the
+columns (a fixed-range line; 14 of the 46 passes have one).  Neither moved it: median ratio to TOPIST's f_N 0.45 for both,
+within 10 % in 4 % of passes, within 25 % in 15 to 17 %.  A tracker switch for the narrow-echo filter (`floor_narrow_m`, tests
+first) was written, run on all 46 passes at 90, 150 and 300 km, found identical to `xo_bridge` on every pass, and removed.  The
+`resonance` prior (13 passes) is no better: it takes the highest ringing line not above the floor, so it inherits the floor (median
+ratio 0.47).  The prior needs a different principle (the start of a path that keeps moving, or the resonance lines read without the
+floor), which is a design question for Andrew, not a constant.  The f_N exit line therefore stays at 2 %.
+
+**The ten passes with none (`xo_order` and `streak_bridge` on; `scripts/wp6_f4_none_plots.py` for the images,
+`scripts/wp6_f4_path.py --variant xo_bridge` for the classes).**  What they have in common:
+
+* In all ten the tracked O begins at the first column of the sweep (0.50 to 0.55 MHz; prior `trace_floor` in eight, `trace_start`
+  in two, all within 0.55 MHz), and in seven the tracker has no O at TOPIST's first sample at all (first departure class "none").
+  TOPIST's first O sample is at 0.68 to 1.98 MHz.  Not one of their 451 O samples is matched (the others: 41 %).
+* Of TOPIST's samples on them: 35 % have a tracked O nearer by more than a cell, 22 % beyond, 29 % none, 14 % on the X trace that
+  TOPIST's O implies (the others: nearer 12 %, beyond 18 %, none 20 %, on X 9 %).  In the images the tracked O follows the visible
+  trace from its start up the ionogram, offset by tens of kilometres from TOPIST's, and where it lies nearer the tracked X often
+  lies on the farther ridge: it is the O and X labelling and offset again, not a path through noise, in most of them (the two
+  exceptions are 1975268T004359 and 1979114T153538, where the tracked O leaves the trace for the clutter above or the
+  ground echo and the X goes to the top of the range).
+* TOPIST's traces on them are short (median 49 samples against 78.5 on the others) and the tracker traces 11 times as many O
+  samples as TOPIST (4.9 times on the others): the tracker follows the visible trace beyond where TOPIST stopped, which the score
+  cannot reward.  Seven of ten are day passes, five at low and four at mid latitude, one at high; none at night.
+
+So the passes with none are not one failure: a late or wrong start (the prior), an O that takes the nearer ridge, and a trace that
+runs on where TOPIST's reference stops.
+
+### The f_N prior: `fn_prior="moving_trace"` (22 December 2026, same branch; Andrew chose "Keep going, new f_N prior")
+
+**Principle (stated before it was tested).**  The group delay of the O echo grows with frequency from the plasma frequency up to
+the cusp, so its virtual range *rises* from one scan line to the next.  A fixed-range spur does not rise, a ringing bar fills a
+column, and scattered cells seldom line up.  The start is the lowest column from which a chain of narrow hot cells rises step after
+step (`moving_start_index`).  Every constant is the tracker's own: a step rises by at least one cell and by at most the search's
+rise limit (`up_max_m`, `rise_frac`, `up_cap_m`); a hot cell is over `design_snr_db + 2` dB with a run of hot cells in its column of at
+most `start_max_m` (the width of a near-range start cell); the chain has `start_steps` (4) steps; ringing and gyroharmonic columns
+are skipped.  Nothing was fitted to the 46 passes.
+
+**Candidates, one at a time (offline, `results/wp6_f4_fn_prior/`, scripts `wp6_f4_fn_lines.py`, `wp6_f4_moving_start.py`).**
+
+* *The resonance lines read without the floor* (f_N, the upper hybrid sqrt(f_N^2 + f_H^2), the gyroharmonics).  Rejected: a pass has
+  a median 31 ringing lines (interference carriers, harmonics, smears); a line is at TOPIST's f_N in 31 of 46 and at the upper
+  hybrid in 34, which is what chance gives with so many lines.  With the trace start given by TOPIST (an oracle), the highest
+  line below it is within 10 % of f_N in 4 of 45 passes and the lowest pair obeying f_UH^2 = f_N^2 + f_H^2 in 7 (25 within 25 %).
+* *The trace start itself as f_N* (oracle, TOPIST's first O sample): within 10 % of f_N in 1 pass, within 25 % in 14, because the
+  first O sample is a median 1.33 f_N (quartiles 1.22 and 1.45).  **So an f_N within 10 % cannot be read from where the trace
+  starts, and the f_N exit line (60 % of passes) is out of reach of any start rule that does.**
+* *The moving-trace chain* (this section): the prior moves from 0.45 of TOPIST's f_N (floor) to 0.81 at four steps; with the oracle
+  start the same comparison for TOPIST's first O sample gives a median 0.60 (chains of 4 steps arise by chance in 26 passes), 1.15
+  at 8 steps (37 passes find one), so the chain length is a real knob and a chance-chain test would be needed to fix it.
+
+**On the 46 passes through the tracker (one worker; `xo_order` and `streak_bridge` on).**  Chain length 4 (`start_steps`, the pre-set
+choice): median found 36.2 %, lower quartile 1.9 %, mean 33.0 %, 11 passes with none, tracked O above TOPIST's top 75.0 %, f_N
+within 10 % in 8.7 % of passes (4 of 46; within 25 %: 35 %), foF2 within 15 % 7.3 %.  Sensitivity, not a choice: length 8 gives
+25.9 % (fewer passes find a chain: the floor stands in 7), length 12 gives 37.1 %; the median found share is not monotone in the
+chain length (36.2, 25.9, 37.1 %), so no setting is robust, and any of them picked from these 46 would be optimistic.  Without the
+two earlier switches the moving start alone gives 22.6 % (as built 21.5 %).  The prior the search used is replaced afterwards by the
+f0 check with the lowest O sample (34 of 46 passes), which is how the reported f_N ends up at 0.68 of TOPIST's (median).
+
+**Switch.**  `TrackerSettings.fn_prior="moving_trace"` (default `"trace_floor"`, unchanged; the floor is still computed and stands
+where no chain is found).  Tests first (`tests/unit/test_tracker_moving_start.py`, 4 failing, then 5 passing): a synthetic trace with
+two fixed-range spurs below it gives a floor under 0.6 MHz by default and 1.02 MHz with the switch; a trace that rises is found; an
+ionogram without echo keeps the floor prior; the default named gives the same traces.  **Bit for bit with the default:**
+`wp6_campaign` on the smoke, mid-day-maximum and high-night profiles, two seeds, clutter on and off, gives levels, samples and
+exponential files identical to master (only `run_s` and `wall_s` differ).  125 tracker and scaled-F2 tests pass.  Built in the tracker, the switch
+reproduces the exploratory run exactly.

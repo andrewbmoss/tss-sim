@@ -65,6 +65,38 @@ VARIANTS: dict[str, dict[str, Any]] = {
     "xo_predicted_near_start": {"xo_order": "predicted", "fn_prior": "near_start"},
     "xo_predicted_stop": {"xo_order": "predicted", "stop_at_loss": True},
     "xo_predicted_oracle_fn": {"xo_order": "predicted", "_oracle_fn": True},
+    # the late start (F4, blocker 1): one candidate at a time, with the O and X order switch on.  ``_fmin_topist``: the first
+    # column given to the tracker is 0.97 of TOPIST's first O frequency (an oracle for where the trace begins).
+    "xo_late_free": {"xo_order": "predicted", "late_start_cost": 0.0},
+    "xo_late_2": {"xo_order": "predicted", "late_start_cost": 2.0},
+    "xo_far_free": {"xo_order": "predicted", "far_start_cost": 0.0},
+    "xo_startmax_800": {"xo_order": "predicted", "start_max_m": 800.0e3},
+    "xo_fmin_topist": {"xo_order": "predicted", "_fmin_topist": True},
+    "xo_fmin_topist_startmax_800": {"xo_order": "predicted", "_fmin_topist": True, "start_max_m": 800.0e3},
+    "xo_fmin_topist_late_free": {"xo_order": "predicted", "_fmin_topist": True, "late_start_cost": 0.0},
+    "xo_rise_1": {"xo_order": "predicted", "up_frac_relaxed": 1.0},
+    # ringing columns (streak) are cut out of the search, and a path may skip only ``max_gap`` columns: a run of ringing columns
+    # longer than that ends the path, so the O trace starts after the last long run
+    "xo_gap_6": {"xo_order": "predicted", "max_gap": 6},
+    "xo_gap_12": {"xo_order": "predicted", "max_gap": 12},
+    "xo_gap_30": {"xo_order": "predicted", "max_gap": 30},
+    "gap_12": {"max_gap": 12},
+    "bridge": {"streak_bridge": True},
+    "xo_bridge": {"xo_order": "predicted", "streak_bridge": True},
+    "xo_bridge_near_start": {"xo_order": "predicted", "streak_bridge": True, "fn_prior": "near_start"},
+    "xo_bridge_oracle_fn": {"xo_order": "predicted", "streak_bridge": True, "_oracle_fn": True},
+    "xo_bridge_stop": {"xo_order": "predicted", "streak_bridge": True, "stop_at_loss": True},
+    "xo_bridge_gap_12": {"xo_order": "predicted", "streak_bridge": True, "max_gap": 12},
+    "xo_bridge_gap_6": {"xo_order": "predicted", "streak_bridge": True, "max_gap": 6},
+    # the f_N prior from a chain of rising narrow cells (F4, blocker 1): a sensitivity to the chain length, not a choice
+    "xo_bridge_move_4": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 4},
+    "xo_bridge_move_6": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 6},
+    "xo_bridge_move_8": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 8},
+    "xo_bridge_move_12": {"xo_order": "predicted", "streak_bridge": True, "_moving_steps": 12},
+    # the switch as built in the tracker (``fn_prior="moving_trace"``, chain length ``start_steps``, the tracker's own 4)
+    "xo_bridge_moving": {"xo_order": "predicted", "streak_bridge": True, "fn_prior": "moving_trace"},
+    "moving": {"fn_prior": "moving_trace"},
+    "xo_fmin_topist_oracle_fn": {"xo_order": "predicted", "_fmin_topist": True, "_oracle_fn": True},
 }
 """One-at-a-time probes through options the tracker already has, and one oracle (TOPIST's own f_N handed to the tracker as its
 onboard prior, by wrapping ``onboard_priors`` here and not in the tracker) to say how much of the miss the start accounts for.
@@ -80,6 +112,31 @@ def _with_oracle(f_n_hz: float) -> Any:
         pri = dict(orig(freq_hz, img_db, streak, f_h_hz, grid_m, s))
         f_n = float(f_n_hz)
         pri.update(f_n_hz=f_n, f_x_hz=float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)), f_n_method="oracle_topist")
+        return pri
+
+    trk.onboard_priors = patched
+    return orig
+
+
+def _with_moving_start(steps: int) -> Any:
+    """The f_N prior from ``wp6_f4_moving_start.moving_start`` (a chain of ``steps`` rising steps through narrow cells) in place
+    of the trace floor, by wrapping ``onboard_priors`` here and not in the tracker.  Exploratory."""
+    from tss.l3_signal import tracker as trk
+    from wp6_f4_moving_start import moving_start
+
+    orig = trk.onboard_priors
+
+    def patched(freq_hz, img_db, streak, f_h_hz, grid_m, s):  # noqa: ANN001
+        pri = dict(orig(freq_hz, img_db, streak, f_h_hz, grid_m, s))
+        f = np.asarray(freq_hz, dtype=float)
+        half = trk.step_halfwidths(f)
+        gyro = np.zeros(f.size, dtype=bool)
+        for n in (1, 2, 3, 4):
+            gyro |= np.abs(f - n * f_h_hz) <= 2.0 * half + 1.0
+        i = moving_start(img_db, ~streak & ~gyro, s, steps=steps)
+        if i is not None:
+            f_n = float(f[i] - half[i])
+            pri.update(f_n_hz=f_n, f_x_hz=float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)), f_n_method="moving_trace")
         return pri
 
     trk.onboard_priors = patched
@@ -105,7 +162,10 @@ def diagnose(args: tuple[str, str, str]) -> dict[str, Any]:
         ion = isis_os2.read_os2(os2_path)
         opts = dict(VARIANTS[variant])
         oracle = opts.pop("_oracle_fn", False)
-        orig = _with_oracle(rec.f_n_mhz * 1e6) if oracle else None
+        if opts.pop("_fmin_topist", False):
+            opts["f_min_mhz"] = 0.97 * float(rec.o_trace_mhz_km[0].min())
+        moving = opts.pop("_moving_steps", 0)
+        orig = _with_oracle(rec.f_n_mhz * 1e6) if oracle else (_with_moving_start(moving) if moving else None)
         try:
             res = track_ionogram(ion, ion.dipole_field, **{**sf.TRACKER_SETTINGS, **opts})
         finally:
@@ -113,7 +173,7 @@ def diagnose(args: tuple[str, str, str]) -> dict[str, Any]:
                 from tss.l3_signal import tracker as trk
 
                 trk.onboard_priors = orig
-        spectra, cfars, scale = columns_from_ionogram(ion)
+        spectra, cfars, scale = columns_from_ionogram(ion, **({"f_min_mhz": opts["f_min_mhz"]} if "f_min_mhz" in opts else {}))
     except Exception as exc:  # noqa: BLE001 - a pass the tracker cannot take is a result
         row["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
         return row
@@ -226,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="results/wp6_f4_stage_b")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0, help="only the first N passes (a trial)")
+    ap.add_argument("--variants", default="", help="comma-separated names of VARIANTS (default: all)")
     a = ap.parse_args(argv)
     from tss.data import cache
 
@@ -234,7 +295,8 @@ def main(argv: list[str] | None = None) -> int:
     passes = _pass_list(cache.source_dir("spdf_topist") / "os2")
     if a.limit:
         passes = passes[: a.limit]
-    jobs = [(t, o, v) for v in VARIANTS for t, o in passes]
+    names = [v for v in VARIANTS if not a.variants or v in a.variants.split(",")]
+    jobs = [(t, o, v) for v in names for t, o in passes]
     with ProcessPoolExecutor(max_workers=max(1, min(a.workers, len(jobs)))) as ex:
         rows = list(ex.map(diagnose, jobs, chunksize=1))
     cols = sorted({k for r in rows for k in r}, key=lambda k: (k != "file", k))

@@ -2237,6 +2237,31 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   stop (2), each behind its own switch.
 * Not checked: the fast suite (run the tracker tests only: 83 passed); the switch is not used by the FMCW chain.
 
+## F4 blocker 1: the late start and `streak_bridge` (22 December 2026, done; exit not met)
+
+* Branch `claude/wp6-f4-start` (from `claude/wp6-f4-blocker3`).  Write-up: `docs/tracker.md`, last section.
+* Cause: 41 % of the columns between TOPIST's first O sample and the tracker's first are ringing columns, which the search
+  leaves out; a path may skip only `max_gap` (3), so a longer run ends it.  Start costs, the start range and the rise limit change nothing.
+* Built: `TrackerSettings.streak_bridge` (off by default; ringing columns cost no gap, are not counted against `max_gap`, count as soundings
+  for the rise limit); `tests/unit/test_tracker_streak_bridge.py` (5 failing first); `scripts/wp6_f4_start_cause.py`; new
+  variants in `scripts/wp6_f4_diagnose.py`.  Bit for bit with it off (`wp6_campaign`, 3 profiles, 2 seeds, clutter on and off).
+* Result on the 46 passes (exploratory, optimistic): median found 29.2 % with `xo_order` and `streak_bridge` (26.6 % with the bridge alone; 21.5 %
+  as built; needed 50 %), lower quartile 1.9 % (25 %), tracked O above TOPIST's top 70.6 % (at most 20 %), f_N within 10 % 2.2 % (60 %),
+  foF2 within 15 % 7.3 % (60 %).  None met.  The f_N line is the onboard prior, untouched; the stop lines are blocker 2.
+* Next: the f_N prior (first column in 27 of 46 passes), the ten passes still with none; the stop is the SCI-01 thread's `trace_end`.
+
+* F4 blocker 1, the rest (22 December 2026): the f_N prior stays at 0.52 MHz in 40 of 46 passes (ratio 0.45 to TOPIST's f_N, within 10 % in 2 %).
+  A narrow-echo filter and a fixed-range-line filter on the trace floor did not move it; the switch written for it (`floor_narrow_m`) was
+  identical to `xo_bridge` on every pass and was removed.  The ten passes with none all start the tracked O at the first column, lie
+  on the nearer ridge and have short TOPIST traces; see `docs/tracker.md`.
+
+* F4, the f_N prior (22 December 2026, Andrew: "Keep going, new f_N prior"): `fn_prior="moving_trace"` (off by default; a chain of `start_steps`
+  rising steps through narrow cells replaces the trace floor where one is found; tests first, bit for bit with the default).  46 passes with
+  `xo_order` and `streak_bridge`: median found 36.2 % (29.2 % without), lower quartile 1.9 %, f_N within 10 % in 8.7 % (2.2 %), above-top 75.0 %,
+  foF2 7.3 %.  The median is not monotone in the chain length (4, 8, 12: 36.2, 25.9, 37.1 %).  An f_N within 10 % cannot be read from the
+  trace start (TOPIST's first O is 1.33 f_N) and the resonance lines are too dense to read (7 of 45 with an oracle start), so the f_N line is out
+  of reach of a start rule.  See `docs/tracker.md`.
+
 ## The peak fit uses 8 points (2026-12-22)
 
 `tss.l4_retrieval.peak` `n_fit` is 8, not 12 (Andrew, 22 December 2026).  The pinned peak results were **not** rerun: they
