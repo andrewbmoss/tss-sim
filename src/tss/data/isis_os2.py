@@ -4,7 +4,7 @@ Claims: C2
 Status: implemented
 Requirements: SCI-01
 
-Reader for the ISIS-2 standard-resolution ionogram files (``*.os2bin``) of the NASA SPDF.
+Reader for the ISIS-1 and ISIS-2 standard-resolution ionogram files (``*.os2bin``) of the NASA SPDF.
 
 The files are the GSFC digitisation of the ISIS-2 topside ionograms (R. F. Benson and colleagues; the
 archive's ``00readme.txt`` names the format only in outline).  The layout below was established from the
@@ -30,6 +30,11 @@ again.  In order:
 5. ``c`` records of a float64 scan-line time, a float64 frequency in MHz and ``r`` unsigned bytes of
    amplitude.
 
+ISIS-1 files differ in the header only: it is 152 bytes, the leading block is nine words, so the fields from the year to
+the sunlit flag are 4 bytes earlier, and the first swept scan line is at byte 148.  That reading was checked against the
+SPDF ASCII header files (time, latitude, longitude and height) and against the frequencies of the scan lines; there is
+no TOPIST product for ISIS-1 to check it against.
+
 The swept part of the ionogram starts at the scan line named in the header (number 150 in the files seen,
 which is row 149 of the array: the scan lines before it are the fixed-frequency lines); the frequency steps
 there are geometric.  TOPIST's frequency index ``k`` is scan line ``k``, row ``k - 1`` of the array.  The amplitude is an 8-bit count
@@ -47,6 +52,7 @@ import numpy as np
 __all__ = ["Os2Ionogram", "encode_os2", "read_os2"]
 
 HEADER_BYTES = 160
+HEADER_BYTES_ISIS1 = 152
 EARTH_RADIUS_KM = 6371.0
 N_MARKERS = 22
 
@@ -76,6 +82,7 @@ class Os2Ionogram:
     freq_mhz: np.ndarray
     amplitude: np.ndarray
     markers: np.ndarray = field(default_factory=lambda: np.empty((0, 2)))
+    satellite: int = 2
 
     @property
     def swept(self) -> slice:
@@ -90,7 +97,7 @@ class Os2Ionogram:
         return self.gyro_mhz * 1e6 * ratio**3, np.full(alt.shape, np.radians(90.0 - abs(self.dip_deg)))
 
     def full_year(self) -> int:
-        """The four-digit year of an ISIS-2 file (1971 to 1984)."""
+        """The four-digit year of the file (ISIS-1 from 1969, ISIS-2 from 1971)."""
         return 1900 + self.year if self.year >= 50 else 2000 + self.year
 
 
@@ -119,8 +126,8 @@ def parse_os2(data: bytes) -> Os2Ionogram:
     rec = _records(data)
     try:
         head = next(rec)
-        if len(head) != HEADER_BYTES:
-            raise ValueError(f"header of {len(head)} bytes, expected {HEADER_BYTES}")
+        if len(head) not in (HEADER_BYTES, HEADER_BYTES_ISIS1):
+            raise ValueError(f"header of {len(head)} bytes, expected {HEADER_BYTES} (ISIS-2) or {HEADER_BYTES_ISIS1} (ISIS-1)")
         markers = np.array([struct.unpack("<2d", _expect(next(rec), 16)) for _ in range(N_MARKERS)])
         c, r = struct.unpack("<2i", _expect(next(rec), 8))
         delay = np.frombuffer(_expect(next(rec), 8 * r), "<f8").copy()
@@ -136,17 +143,18 @@ def parse_os2(data: bytes) -> Os2Ionogram:
             raise ValueError("records after the last scan line")
     except StopIteration as exc:
         raise ValueError("file ends before the last scan line") from exc
-    yr, doy, hh, mm = struct.unpack_from("<4i", head, 40)
-    (sec,) = struct.unpack_from("<d", head, 56)
-    lh, lm = struct.unpack_from("<2i", head, 64)
-    lat, lon, alt = struct.unpack_from("<3f", head, 72)
-    (gyro,) = struct.unpack_from("<f", head, 100)
-    dip, sza, sun = struct.unpack_from("<3i", head, 108)
-    (first,) = struct.unpack_from("<i", head, 156)
+    satellite, shift, first_at = (2, 0, 156) if len(head) == HEADER_BYTES else (1, -4, 148)
+    yr, doy, hh, mm = struct.unpack_from("<4i", head, 40 + shift)
+    (sec,) = struct.unpack_from("<d", head, 56 + shift)
+    lh, lm = struct.unpack_from("<2i", head, 64 + shift)
+    lat, lon, alt = struct.unpack_from("<3f", head, 72 + shift)
+    (gyro,) = struct.unpack_from("<f", head, 100 + shift)
+    dip, sza, sun = struct.unpack_from("<3i", head, 108 + shift)
+    (first,) = struct.unpack_from("<i", head, first_at)
     return Os2Ionogram(year=yr, doy=doy, hour=hh, minute=mm, second=sec, lmt_hour=lh, lmt_minute=lm, lat_deg=lat,
                        lon_deg=lon, alt_km=alt, gyro_mhz=gyro, dip_deg=dip, zenith_deg=sza, sunlit=sun,
                        first_swept=first, delay_ms=delay, range_km=rng, scan_time=t, freq_mhz=f, amplitude=amp,
-                       markers=markers)
+                       markers=markers, satellite=satellite)
 
 
 def _expect(body: bytes, size: int) -> bytes:
@@ -162,14 +170,15 @@ def _frame(body: bytes) -> bytes:
 
 def encode_os2(ion: Os2Ionogram) -> bytes:
     """The bytes of a file for ``ion``: the inverse of :func:`parse_os2` (for tests and for synthetic ionograms)."""
-    head = bytearray(HEADER_BYTES)
-    struct.pack_into("<4i", head, 40, ion.year, ion.doy, ion.hour, ion.minute)
-    struct.pack_into("<d", head, 56, ion.second)
-    struct.pack_into("<2i", head, 64, ion.lmt_hour, ion.lmt_minute)
-    struct.pack_into("<3f", head, 72, ion.lat_deg, ion.lon_deg, ion.alt_km)
-    struct.pack_into("<f", head, 100, ion.gyro_mhz)
-    struct.pack_into("<3i", head, 108, ion.dip_deg, ion.zenith_deg, ion.sunlit)
-    struct.pack_into("<i", head, 156, ion.first_swept)
+    shift, first_at = (0, 156) if ion.satellite == 2 else (-4, 148)
+    head = bytearray(HEADER_BYTES if ion.satellite == 2 else HEADER_BYTES_ISIS1)
+    struct.pack_into("<4i", head, 40 + shift, ion.year, ion.doy, ion.hour, ion.minute)
+    struct.pack_into("<d", head, 56 + shift, ion.second)
+    struct.pack_into("<2i", head, 64 + shift, ion.lmt_hour, ion.lmt_minute)
+    struct.pack_into("<3f", head, 72 + shift, ion.lat_deg, ion.lon_deg, ion.alt_km)
+    struct.pack_into("<f", head, 100 + shift, ion.gyro_mhz)
+    struct.pack_into("<3i", head, 108 + shift, ion.dip_deg, ion.zenith_deg, ion.sunlit)
+    struct.pack_into("<i", head, first_at, ion.first_swept)
     c, r = ion.amplitude.shape
     out = [_frame(bytes(head))]
     mk = ion.markers if ion.markers.shape == (N_MARKERS, 2) else np.zeros((N_MARKERS, 2))
