@@ -121,3 +121,7 @@ and the harder parts of C2.  They are worth doing if the schedule allows.  The
 decision point is when WP7 closes: if the trade study shows the baseline
 configuration closes comfortably, there is room for them, and if it does not,
 the effort goes into WP5 and WP6 instead.
+
+## WP6: Jackson's lamina laws, an off-by-default option (2026-12-23)
+
+Jackson lamina laws (2026-12-23, `docs/error-budget.md`, last section; exploratory, off by default, nothing pinned moves): `LaminationRetrieval(lamina_law="log"|"jackson")`, `scripts/lamina_law_check.py`; with the field and 0.1 to 3 km of range noise the parabolic law (`jackson`) removes the first-lamina bias (+14 to +84 km to under 1 km at f1 / f0 of 1.6 to 2.0) and cuts the rms from 0.6 to 7.9 km to 0.05 to 0.36 km at 5 % steps, but ISIS-1 / ISIS-2 scoring was not run.

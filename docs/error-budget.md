@@ -1380,3 +1380,59 @@ the folder exists.
 
 Not changed in this phase: no cited number moves.  The tables are for the WP7 hand-over (due 12 March 2027); a TV table is a
 decision for Andrew.
+
+## Jackson's lamina laws as an option (2026-12-23)
+
+Exploratory, nothing pinned changes, no number cited in the Technical Volume moves.  Andrew asked on 2026-12-23 whether
+the gain of Jackson's layer law seen in a field-free check holds up, as an off-by-default option.
+
+### What was added
+
+`LaminationRetrieval(magnetoionic=True, lamina_law=...)` takes `"linear_f"` (the default and the law of every pinned
+result), `"log"` (height linear in ln f_N in every lamina, an exponential density) or `"jackson"` (log in the first lamina,
+parabolic in ln f_N after it, slope continuous across laminae; J. E. Jackson, NASA GSFC X-615-67-452, 1967).  The solver is
+`lamina_thicknesses_magnetoionic_law_m` in `l1_propagation/lamination.py`, with the same phi substitution, quadrature and
+field-at-mid-height iteration as the default law.  `with_uncertainty` refuses the new laws, since the Jacobian, the
+first-lamina term and the lamina-law bias row are written for the default.  The linear interpolation between levels in
+`height_at_plasma_frequency_m` is unchanged.  Tests: `tests/unit/test_lamina_laws.py` (round trip, an exponential topside
+reproduced to under 1 m by both laws while the default is more than 50 km off on it, ordering on a Chapman topside,
+refusals).
+
+### Results
+
+All cases are synthetic with the exact O group range, an inverse-cube field and the spacecraft at 900 km (Chapman, H = 80 km,
+foF2 = 8 MHz) or 1400 km (exponential, H = 500 km).  Reproduce with `scripts/lamina_law_check.py exact` and `noise`.
+
+* **First lamina, with the field.**  At f1 / f0 of 2.0 on the exponential topside the first level is +84 km (field 20 deg
+  from vertical) and +71 km (60 deg) with the default law, and -7.6 km and -0.9 km with the new laws.  On the Chapman case at
+  1.6 it is +14.3 km and +11.2 km against -0.6 km and -0.1 km.  This is the field-free result of the Jackson comparison, and
+  it holds with the field in (the remaining error is the field's variation inside a lamina).
+* **Whole profile, 5 % steps, Chapman cases at both field angles.**  Rms height error over the levels: default 0.6 to 7.9 km
+  (maximum 1.1 to 14.3 km, at the first level where it is large), `jackson` 0.05 to 0.36 km (maximum 0.3 to 1.2 km), `log` 0.5 to
+  1.4 km (maximum 2.3 to 6.5 km).  `log` fixes the first level but is no better than the default through the curved F-region at
+  5 % steps, so only `jackson` is a candidate to replace the default.
+* **Repo cases, exact traces, true start** (six Chapman profiles of `wp4_campaign`, rms over the levels): default
+  0.58 to 4.4 km (median 0.96 km, the same as the 964 m `lamina_law` row), `jackson` 0.03 to 1.8 km (median 0.26 km).
+* **Range noise and thinning** (0.6 % steps, noise 100 to 3000 m, start up to a step low, 30 draws): no blow-up of the parabolic
+  law is seen up to 3 km of noise, with no lamina refused in any run.  Thinning the trace to 20 to 30 points
+  (ratio 1.05) helps the new laws relative to the default (Chapman, H = 80 km, ratio 1.2: default 1.75 km, `jackson` 0.36 km at
+  100 m of noise; 1.79 km and 0.70 km at 3000 m).  Noise of 3 km raises all laws, `jackson` by the same amount as the default.
+* **Campaign grids** (steps 1.4 to 5 %, 100 draws): `jackson` is best or equal on most profiles.  Exceptions are the
+  equatorial-evening profile with the trace thinned to 1.02 or more (1.5 to 3.3 km against 1.1 to 2.6 km) and the mid-night
+  profile with 10 % thinning, where every law fails (10.5 km against 19.3 km).  Share of draws with a non-positive lamina is
+  0 to 0.16, largest on the mid-night profile with 3 km of noise, for the default law as well.
+
+### What it does not show
+
+* The ISIS-1 and ISIS-2 scoring (SCI-05, SCI-07) and the tracker were not run: the data and MATLAB are on the PC and the run was
+  made in the cloud.  Real failures at f1 / f0 of 1.2 or more come from late chain starts (the first echo is at 1.02 f0), which the
+  lamina law does not touch, so a gain there is expected only where the first level is wrong because of the law.
+* The start-value error dominates once the starting frequency is a step low (error 0.3 to 2.4 km for `jackson` on the
+  Chapman cases against 0.7 to 4.4 km for the default); the law cannot repair that.
+* No sensitivity to the field model was run beyond the fixed inverse-cube field.
+
+### Decision
+
+Keep the option off.  Turning it on would move `tab:wp6peak`, `tab:wp6scaledf2` and the lamina-law bias row (964 m), so it is a
+decision for Andrew with the ISIS-1 scores from a run on the PC to a new folder (not over a pinned one).
+

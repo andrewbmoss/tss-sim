@@ -298,6 +298,17 @@ Plan: project note `claude/wp3-plan.md`.  Doc: `docs/reference-echo.md`.
 * `scripts/ins10_trace.py` (`echoes`, `cusp`) reproduces the trace.  The
   PHaRLAP outputs are in `data/reference/wp3_reference_echo/ins10_trace`.
 
+## Jackson's lamina laws as an option (2026-12-23)
+
+`LaminationRetrieval(magnetoionic=True, lamina_law="log" | "jackson")` solves the lamination with Jackson's (1967) height-in-ln-f_N
+laws instead of the plasma frequency linear in height.  Off by default (`"linear_f"`), nothing pinned moves, `with_uncertainty`
+refuses the new laws.  Exact traces with an inverse-cube field, 0.1 to 3 km of range noise, a start up to a step low and
+thinning to 20 to 30 points: `jackson` removes the first-lamina bias (+14 to +84 km to under 1 km at f1 / f0 of 1.6 to 2.0)
+and holds the rms at 0.05 to 0.36 km at 5 % steps (default 0.6 to 7.9 km); `log` fixes only the first level.  Not run: the
+tracker, ISIS-1 and ISIS-2 scoring (data on the PC).  Details and limits in `docs/error-budget.md` (last section);
+`scripts/lamina_law_check.py exact | noise`.  Decision waiting on Andrew: whether to run ISIS-1 with `jackson` to a new folder
+and, if the scores hold, make it the default (which moves `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row).
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
