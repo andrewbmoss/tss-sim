@@ -1117,3 +1117,43 @@ trace is known, it removes correct O trace: the share of O found above 2.4 MHz f
 
 **Pinned results are not rerun.**  Every result pinned before 22 December 2026 was made with the cut off, as were the
 installed range sigma and bias tables (`data/reference/README.md`).
+
+## Peak stop: ending the O trace where the echo is lost (23 December 2026, prototype, off by default)
+
+The radar test (Dissertation, `Plans/retrieval_test_datasets_2026-12-21.md`) showed that with the three F4 switches on
+the O path often runs past foF2.  Above TOPIST's foF2 the path has no O echo to follow, and its detector SNR falls from
+tens of dB to near the noise.  `peak_stop` is a candidate switch that cuts the O trace there.
+
+**Design and test, written before any candidate was scored.**
+
+- Ionograms: the 46 ISIS-2 ionograms of `wp6_f4_stage_b`, split by date.  The sorted dates are taken alternately, which
+  gives 24 ionograms (19 dates) for design and 22 (18 dates) held out.  None is in the radar set.
+- Rule: walking up in frequency, once `peak_stop_warm` = 8 samples at or above T dB have been seen, the trace is cut at
+  the first run of k samples under T.
+- Candidates: T of 10, 12, 15 and 20 dB, and k of 1, 2, 3, 4 and 6.  The tracker runs with `fn_prior="moving_trace"`,
+  `streak_bridge=True`, `xo_order="predicted"` and `ground_min_frac_hsat=9.0`.
+- Choice on the design set: the most ionograms with a cusp foF2 within 15 % of TOPIST's.  Ties go to the most ionograms
+  whose highest kept frequency is at most 1.05 times TOPIST's foF2.  The median share of TOPIST O samples found may not
+  fall by more than 2 points against no stop.
+- Pass rule on the held-out set, against no stop: more ionograms end at or below 1.05 times foF2, no fewer have the cusp
+  foF2 within 15 %, and the median found share falls by no more than 2 points.
+- The radar ionograms are then scored once, under the rule committed for that test, whether or not the held-out rule is
+  met.
+
+TOPIST is a hand scaling and not truth.  The pattern that suggested the rule was seen on the design set only.
+
+**Result (exploratory, not to be cited).**  The first rule form, the first run of k samples under T, was tried on the design
+set and dropped: the path has weak stretches low in the trace, and the median share of TOPIST samples found fell to
+between 0 and 0.23.  It was replaced, before the held-out set was touched, by the best-run rule now in
+:func:`peak_stop`: +1 for a strong sample, minus `peak_stop_penalty` for any other, cut after the contiguous stretch with
+the largest total.  The candidates became T of 10, 12, 15, 20 and 25 dB and a penalty of 0.25, 0.5, 1, 2 and 4, under
+the same choice rule, which gave T = 10 dB and a penalty of 2.  Some settings that lose more trace scored better on
+foF2 (25 dB, penalty 2: 12 ionograms, median found 0.42).
+
+| Set | Ionograms | Cusp foF2 within 15 % | Ends at or below 1.05 foF2 | Median found |
+|---|---|---|---|---|
+| Design, no stop to stop | 24 | 1 to 9 | 0 to 12 | 0.500 to 0.497 |
+| Held out, no stop to stop | 22 | 2 to 7 | 1 to 8 | 0.124 to 0.124 |
+
+The held-out pass rule is met.  The radar scores are in the Dissertation note; the stop improves NmF2 and the number of
+estimates there, and does not bring the chain to 20 km in hmF2 or 15 % in NmF2.  The switch stays off.

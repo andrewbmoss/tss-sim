@@ -105,7 +105,7 @@ __all__ = [
     "TrackerSettings",
     "TrackResult",
     "Q_TRACK_ONLY", "Q_BLENDED", "Q_SPREAD", "Q_CUSP", "Q_OVER_SPAN", "Q_LOW_CONFIDENCE", "Q_REJECTED",
-    "Q_STOPPED", "stop_at_loss", "trace_end",
+    "Q_STOPPED", "stop_at_loss", "trace_end", "peak_stop",
     "track_traces",
     "predict_x_range_m",
     "viterbi_path",
@@ -140,7 +140,7 @@ Q_CUSP = 8            # far off the cusp model
 Q_OVER_SPAN = 16      # compressed at the edge of the rate-search span (N > span)
 Q_LOW_CONFIDENCE = 32  # labelling confidence under 0.5
 Q_REJECTED = 64       # removed by the G4 policy
-Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss, trace_end)
+Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss, trace_end, peak_stop)
 
 FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 
@@ -260,6 +260,15 @@ class TrackerSettings:
     trace_end_from: float = 0.5
     trace_end_run: int = 1
     trace_end_max_cut: float = 0.15
+    # ``peak_stop`` (prototype, 23 December 2026, off): end the O trace after the
+    # best run of strong samples, where the echo is lost (see :func:`peak_stop`).
+    # A sample is strong at ``peak_stop_snr_db`` or more and beyond
+    # ``peak_stop_near_m``; every other sample counts ``peak_stop_penalty``
+    # against it.  Not written to the settings record while off.
+    peak_stop: bool = False
+    peak_stop_snr_db: float = 10.0
+    peak_stop_penalty: float = 2.0
+    peak_stop_near_m: float = 200.0e3
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
     # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
@@ -377,6 +386,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off.add("streak_bridge")
     if not s.trace_end:
         off |= {"trace_end", "trace_end_from", "trace_end_run", "trace_end_max_cut"}
+    if not s.peak_stop:
+        off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -1437,6 +1448,36 @@ def trace_end(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, s: 
     return float("nan")
 
 
+def peak_stop(freq_hz: np.ndarray, range_m: np.ndarray, snr_db: np.ndarray, quality: np.ndarray,
+              s: TrackerSettings) -> float:
+    """The frequency from which the O echo is treated as lost; ``nan`` if nothing is cut.
+
+    Past the O penetration frequency the path has no echo to follow and its
+    detector SNR falls to near the noise.  In frequency order each sample
+    scores +1 if it is strong (SNR at least ``peak_stop_snr_db`` and range
+    beyond ``peak_stop_near_m``, which leaves out the resonances at near-zero
+    range) and ``-peak_stop_penalty`` if not.  The trace is cut after the end
+    of the contiguous stretch with the largest total, so a short weak gap
+    inside the trace, or a lone strong sample in the noise above it, does not
+    move the cut.  Everything below that stretch is kept.  With no strong
+    sample at all nothing is cut.
+    """
+    ok = np.isfinite(range_m) & ((quality & Q_REJECTED) == 0)
+    idx = np.flatnonzero(ok)
+    idx = idx[np.argsort(freq_hz[idx])]
+    with np.errstate(invalid="ignore"):
+        strong = (snr_db[idx] >= s.peak_stop_snr_db) & (range_m[idx] > s.peak_stop_near_m)
+    best = total = 0.0
+    end = None
+    for k, good in enumerate(strong):
+        total = max(total, 0.0) + (1.0 if good else -s.peak_stop_penalty)
+        if total > best:
+            best, end = total, k
+    if end is None or end + 1 >= idx.size:
+        return float("nan")
+    return float(freq_hz[idx[end + 1]])
+
+
 def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float, fld: FieldModel,
                  settings: TrackerSettings | None = None, span_rate_hz_per_s2: Sequence[float] | None = None,
                  sweep_direction: int = 1) -> TrackResult:
@@ -1729,6 +1770,11 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         f_end = trace_end(freq, rng_out[:, 0], qual[:, 0], s)
         if np.isfinite(f_end):
             beyond = np.isfinite(rng_out[:, 0]) & (freq >= f_end)
+            qual[beyond, 0] |= Q_STOPPED | Q_REJECTED
+    if s.peak_stop:
+        f_peak = peak_stop(freq, rng_out[:, 0], snr_out[:, 0], qual[:, 0], s)
+        if np.isfinite(f_peak):
+            beyond = np.isfinite(rng_out[:, 0]) & (freq >= f_peak)
             qual[beyond, 0] |= Q_STOPPED | Q_REJECTED
     ok_o = np.isfinite(rng_out[:, 0]) & ((qual[:, 0] & Q_REJECTED) == 0)
     if np.count_nonzero(ok_o) >= s.cusp_min_samples:
