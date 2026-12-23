@@ -68,7 +68,7 @@ UNCERTAINTY = {"calibration": "default", "bias": True, "jacobian_method": "froze
                "first_lamina": True, "field_model": True}
 """What the pipeline's uncertainty step is given in these runs."""
 
-DEFAULTS: dict[str, Any] = {"workers": None, "uncertainty": None}
+DEFAULTS: dict[str, Any] = {"workers": None, "uncertainty": None, "tracker_levels": False}
 
 
 # -- the levels hook (runs in the worker) ----------------------------------------------
@@ -94,6 +94,149 @@ def extra_levels(res: Any, tiers: dict[str, Any], platform: Any) -> dict[str, np
                                     jacobian_method="frozen", **kw)
         out[f"sigma_f0__{name}_m"] = np.sqrt(np.clip(np.diag(terms["f0"]), 0.0, None))
     return out
+
+
+TRACKER_COLUMNS = (
+    "trk_snr_db", "trk_conf", "trk_sigma_m", "trk_quality", "trk_step_ratio", "trk_jump", "trk_jump_dist",
+    "trk_ox_dist", "trk_end_dist", "true_end_dist", "trk_gap_x_o", "ox_switches", "ox_blended", "trk_n_o", "trk_n_x",
+    "trk_x_cons_n", "trk_x_cons_median_m", "trk_x_cons_rms_m", "trk_iterations", "trk_cusp_rms_m",
+)
+"""The per-level columns of :func:`extra_levels_tracker` (off by default; ``wp6_coverage.tracker_levels``)."""
+
+JUMP_FACTOR = 4.0
+"""A range step more than this many times the usual step, or any step back, is a range jump."""
+
+
+def jump_flags(range_m: np.ndarray) -> np.ndarray:
+    """The tracker's own range jumps: True at a sample whose step from the previous one went back or exceeded
+    ``JUMP_FACTOR`` times the usual (median positive) step of the trace.  The first sample has no step."""
+    r = np.asarray(range_m, dtype=float)
+    out = np.zeros(r.shape, dtype=bool)
+    if r.size < 2:
+        return out
+    d = np.diff(r)
+    pos = d[d > 0.0]
+    usual = float(np.median(pos)) if pos.size else 0.0
+    out[1:] = (d < 0.0) | ((d > JUMP_FACTOR * usual) if usual > 0.0 else False)
+    return out
+
+
+def distance_to_flag(flag: np.ndarray) -> np.ndarray:
+    """Samples from each position to the nearest True in ``flag`` (0 on it); ``size`` where there is none."""
+    f = np.asarray(flag, dtype=bool)
+    n = f.size
+    idx = np.flatnonzero(f)
+    if idx.size == 0:
+        return np.full(n, float(n))
+    pos = np.arange(n)
+    return np.min(np.abs(pos[:, None] - idx[None, :]), axis=1).astype(float)
+
+
+def switch_flags(state: np.ndarray) -> np.ndarray:
+    """True where a sample's O/X state (blended or low confidence against clean) differs from the previous sample's."""
+    s = np.asarray(state, dtype=bool)
+    out = np.zeros(s.shape, dtype=bool)
+    if s.size > 1:
+        out[1:] = s[1:] != s[:-1]
+    return out
+
+
+def extra_levels_tracker(res: Any, tiers: dict[str, Any], platform: Any) -> dict[str, np.ndarray]:
+    """:func:`extra_levels` and the tracker's own quantities of each level's ionogram sample.
+
+    Per retrieved point (NaN at the spacecraft point and where the run has no uncertainty): the SNR, label
+    confidence, range sigma and quality bits the tracker reported at the sample; the step to the previous sample
+    in units of the trace's usual step; whether that step is a range jump and the distance in traced samples to the
+    nearest jump; the distance to the nearest O/X state change and the count of changes in the ionogram; the
+    distance in frequency samples to the last traced sample and (a simulation quantity, not onboard) to the last
+    sample with a true O echo; the X-to-O range gap where both were found; the tracker's counts and X consistency.
+    """
+    from tss.l3_signal.tracker import Q_BLENDED, Q_LOW_CONFIDENCE
+    from tss.l4_retrieval import error_budget as eb
+    from tss.l5_assessment.scoring import truth_echo_cells
+
+    out = extra_levels(res, tiers, platform)
+    prof, ion = res.retrieved, res.ionogram
+    n = int(np.asarray(prof.alt_m).size)
+    nan = np.full(n, np.nan)
+    cols = {k: nan.copy() for k in TRACKER_COLUMNS}
+    try:
+        flags = dict(prof.flags or {})
+        if flags.get("no_trace") or "uncertainty" not in flags:
+            return {**out, **cols}
+        lin = eb._Linearisation(prof, ion, platform, tiers["l4"])
+        m = int(lin.mode_index)
+        fl = dict(ion.flags or {})
+        freq = np.asarray(ion.freq_hz, dtype=float)
+        vr = np.asarray(ion.virtual_range_m, dtype=float)
+        col = vr[:, m] if vr.ndim == 2 else vr
+        keep = np.isfinite(freq) & np.isfinite(col)
+        order = np.argsort(freq[keep])
+        samp = np.flatnonzero(keep)[order]           # ionogram index of each traced sample, by frequency
+        used = samp[lin.usable]                      # ... of each lamina
+
+        def per_sample(raw: Any) -> np.ndarray:
+            if raw is None:
+                return np.full(freq.shape, np.nan)
+            a = np.asarray(raw, dtype=float)
+            a = a[:, m] if a.ndim == 2 else a
+            return a if a.shape == freq.shape else np.full(freq.shape, np.nan)
+
+        snr, conf = per_sample(ion.snr_db), per_sample(fl.get("label_confidence"))
+        sig, qual = per_sample(fl.get("range_sigma_m")), per_sample(fl.get("sample_quality"))
+        r_trace = col[samp]
+        jump = jump_flags(r_trace)
+        d = np.diff(r_trace, prepend=np.nan)
+        pos = d[d > 0.0]
+        usual = float(np.median(pos)) if pos.size else float("nan")
+        qi = np.where(np.isfinite(qual), qual, 0).astype(int)
+        state = (qi & (Q_BLENDED | Q_LOW_CONFIDENCE)) > 0
+        sw = switch_flags(state[samp])
+        last_traced = float(samp.max())
+        # the last grid sample with a true O echo (what a perfect tracker could have followed)
+        cells = truth_echo_cells(res.echoes)
+        true_idx = [int(np.argmin(np.abs(freq - fc))) for fc, mc in zip(cells["freq_hz"], cells["mode"], strict=True)
+                    if str(mc) == "O" and np.min(np.abs(freq - fc)) <= 1.0]
+        true_end = float(max(true_idx)) if true_idx else float("nan")
+        x_col = vr[:, 1] if vr.ndim == 2 and vr.shape[1] > 1 else np.full(freq.shape, np.nan)
+        info = dict(fl.get("tracker") or {})
+
+        def lam(v: np.ndarray) -> np.ndarray:
+            """A per-lamina vector to the profile's order, NaN at the spacecraft point."""
+            e = lin.embed_vector(np.asarray(v, dtype=float) + 1.0) - 1.0
+            if lin.include_spacecraft_point:
+                e = np.where(lin.embed_vector(np.ones(lin.n)) == 0.0, np.nan, e)
+            return e
+
+        pos_in_trace = np.searchsorted(samp, used)
+        cols["trk_snr_db"] = lam(snr[used])
+        cols["trk_conf"] = lam(conf[used])
+        cols["trk_sigma_m"] = lam(sig[used])
+        cols["trk_quality"] = lam(qual[used])
+        cols["trk_step_ratio"] = lam((d[pos_in_trace] / usual) if np.isfinite(usual) and usual > 0.0 else np.full(lin.n, np.nan))
+        cols["trk_jump"] = lam(jump[pos_in_trace].astype(float))
+        cols["trk_jump_dist"] = lam(distance_to_flag(jump)[pos_in_trace])
+        cols["trk_ox_dist"] = lam(distance_to_flag(sw)[pos_in_trace])
+        cols["trk_end_dist"] = lam(last_traced - used)
+        cols["true_end_dist"] = lam(true_end - used) if np.isfinite(true_end) else cols["true_end_dist"]
+        cols["trk_gap_x_o"] = lam(np.where(np.isfinite(x_col[used]), (x_col[used] - col[used]) / np.maximum(col[used], 1.0), np.nan))
+        xc = dict(info.get("x_consistency") or {})
+        cusp = dict(info.get("cusp") or {})
+
+        def num(v: Any) -> float:
+            return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else float("nan")
+
+        for k, v in (("ox_switches", float(np.count_nonzero(sw))), ("ox_blended", float(np.count_nonzero(state[samp]))),
+                     ("trk_n_o", num(info.get("n_o"))), ("trk_n_x", num(info.get("n_x"))),
+                     ("trk_x_cons_n", num(xc.get("n"))), ("trk_x_cons_median_m", num(xc.get("median_abs_m"))),
+                     ("trk_x_cons_rms_m", num(xc.get("rms_m"))), ("trk_cusp_rms_m", num(cusp.get("rms_m"))),
+                     ("trk_iterations", float(len(info["iterations"])) if isinstance(info.get("iterations"), list) else float("nan"))):
+            cols[k] = np.full(n, v)
+    except Exception:  # noqa: BLE001  (a run without these columns is kept; its points are NaN)
+        if os.environ.get("TSS_COVERAGE_DEBUG"):
+            raise
+        cols = {k: nan.copy() for k in TRACKER_COLUMNS}
+    return {**out, **cols}
 
 
 # -- recombination and tabulation -------------------------------------------------------
@@ -202,7 +345,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     # table of another run (the tracker fixes of 2026-12-03 are scored with their own).
     unc = {**UNCERTAINTY, **dict(copts.get("uncertainty") or {})}
     opts = {**wc.DEFAULTS, **dict(config.get("wp6_campaign", {}) or {}), "uncertainty": unc,
-            "levels_hook": "tss.studies.wp6_coverage:extra_levels"}
+            "levels_hook": "tss.studies.wp6_coverage:" + ("extra_levels_tracker" if copts["tracker_levels"] else "extra_levels")}
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "chapman_noise": list(opts["seeds"]),
                       "isis_sample": int(opts["isis_sample_seed"]), "isis_noise_offset": wc.ISIS_NOISE_SEED_OFFSET}
     workers = int(copts["workers"] or max((os.cpu_count() or 2) - 2, 1))
