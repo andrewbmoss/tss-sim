@@ -1253,3 +1253,37 @@ once, after the method was fixed on the TOPIST pairs and the rule above, with no
 Reading: the run assumption looks right, and pooling extends the decision to 18 more ionograms, but nothing on this machine can show
 whether those decisions are correct, or that the found share improves.  Turning it on is not supported by evidence yet.  What would
 settle it is a second TOPIST sample with images and several consecutive ionograms from one pass, which the machine does not have.
+
+### Held-out test of `ox_pair` and the pass-level decision (23 December 2026, branch `claude/ox-pass-level`)
+
+A second TOPIST sample, fetched on Andrew's yes (23 December), for passes that neither method was designed on.  Chosen from the
+SPDF listing by position before any file was read (`scripts/fetch_topist_sample.py candidates2`): per station-year, 8 runs of 5
+consecutive listing entries (22 s apart at Ottawa), with the run starts half a step from the first sample and no file in common with
+it.  160 TOPIST files (1.4 MB) in `data/external/spdf_topist/files_b`, and 100 ionograms (20.7 MB, the runs with at least one usable
+pass) in `os2_b`; the first sample's folders were not touched.  49 files pass the quality filter of the first sample (`min_quality=2`)
+and have an ionogram; two more could not be read (a fixed-width field runs together in the file).  Scoring: `scripts/ox_heldout.py`,
+census tracker settings, no setting chosen on this sample; results in `runs/ox_heldout`.
+
+| held-out, 49 passes | found mean / median | on X mean / median |
+|---|---|---|
+| `ox_pair` off | 0.362 / 0.432 | 0.200 / 0.097 |
+| `ox_pair` on | 0.343 / 0.429 | 0.179 / 0.053 |
+| pooled over each run (`ox_pass`) | 0.346 / 0.429 | 0.176 / 0.049 |
+
+![Per-pass share found with ox_pair off and on, design set and held-out sample](figures/ox_pair_heldout.png)
+
+* **The gain does not hold.**  The found share falls by 0.019 on average (bootstrap 95 % interval -0.043 to +0.003): 2 passes
+  better by more than 0.02, 8 worse, 39 unchanged.  On the design set the same switch gave +0.064.  The design gain came from a few
+  passes where the tracker sat on the X trace for most of the pass (found 0.00 to 0.13, rising to 0.5 to 0.8); the new sample has
+  almost none of those, and the passes the test does decide are ones the tracker already did well on (found 0.48 before, 0.42 after).
+* **The O/X decision itself is right.**  When the one-profile test decides, it names the same nearer echo as TOPIST's own O trace in
+  10 of 11 held-out ionograms and 12 of 13 on the design set.  So the loss is not a wrong choice of O: it is what rebuilding the path
+  does to a path that was already right (the curve smoothing and the 250 km cut move samples off TOPIST's O by more than a cell).
+* **Pooling over a run adds nothing measurable.**  It decides 3 more passes (17 against 14) and changes the found share by +0.003 over
+  `ox_pair` alone, 0.000 to +0.008.  The runs here have 1 to 5 ionograms; 16 runs hold two or more scored passes.
+* **Verdict.**  `ox_pair` and `ox_pass` stay off.  The design-set gain of 0.33 to 0.39 was optimistic and is not to be cited; the
+  honest figure on passes outside the design is no gain (-0.02).  What survives is the diagnosis (the O path is on TOPIST's X trace
+  for 20 to 25 % of samples, and the one-profile test can name the O echo on about a quarter of ionograms, correctly about 90 %) and
+  the ambiguity flag.  A version that keeps the tracker's path and only swaps it for the X-side path when the test decides *and* the
+  tracked path is on the other echo would not lose the passes that were already right; it has not been tried and would be a design
+  change to test on this sample first, then on a third.
