@@ -1,0 +1,451 @@
+{
+  "options": {
+    "data_dir": null,
+    "os2_dir": null,
+    "min_quality": 2,
+    "max_passes": 60,
+    "rows": [
+      "as_built",
+      "xo_order",
+      "streak_bridge",
+      "moving_trace",
+      "xo_bridge",
+      "xo_bridge_moving",
+      "trace_end",
+      "xo_bridge_moving_trace_end"
+    ],
+    "workers": 0
+  },
+  "rows": {
+    "as_built": {},
+    "xo_order": {
+      "xo_order": "predicted"
+    },
+    "streak_bridge": {
+      "streak_bridge": true
+    },
+    "moving_trace": {
+      "fn_prior": "moving_trace"
+    },
+    "xo_bridge": {
+      "xo_order": "predicted",
+      "streak_bridge": true
+    },
+    "xo_bridge_moving": {
+      "xo_order": "predicted",
+      "streak_bridge": true,
+      "fn_prior": "moving_trace"
+    },
+    "trace_end": {
+      "trace_end": true,
+      "trace_end_max_cut": 0.15
+    },
+    "xo_bridge_moving_trace_end": {
+      "xo_order": "predicted",
+      "streak_bridge": true,
+      "fn_prior": "moving_trace",
+      "trace_end": true,
+      "trace_end_max_cut": 0.15
+    }
+  },
+  "tracker_settings": {
+    "ground_min_frac_hsat": 9.0
+  },
+  "lines": {
+    "found_median": {
+      "what": "median found share of TOPIST's O samples",
+      "direction": ">=",
+      "threshold": 0.5
+    },
+    "found_q25": {
+      "what": "lower-quartile found share",
+      "direction": ">=",
+      "threshold": 0.25
+    },
+    "above_top": {
+      "what": "median share of tracked O above TOPIST's top",
+      "direction": "<=",
+      "threshold": 0.2
+    },
+    "start": {
+      "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+      "direction": ">=",
+      "threshold": 0.6
+    },
+    "fof2": {
+      "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+      "direction": ">=",
+      "threshold": 0.6
+    }
+  },
+  "scores": {
+    "as_built": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 41,
+      "found_mean": 0.2407793495251134,
+      "n_found_none": 16,
+      "fn_old": 0.021739130434782608,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.2150560224089636,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.0,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.8353325336532054,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.30434782608695654,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.07317073170731707,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "xo_order": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 40,
+      "found_mean": 0.26792133310764393,
+      "n_found_none": 13,
+      "fn_old": 0.021739130434782608,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.1532494758909853,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.0,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.8664466999323857,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.2826086956521739,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.075,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "streak_bridge": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 41,
+      "found_mean": 0.29619490448833213,
+      "n_found_none": 10,
+      "fn_old": 0.021739130434782608,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.2656041388518024,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.01932503770739065,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.7404736690093385,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.043478260869565216,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.07317073170731707,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "moving_trace": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 40,
+      "found_mean": 0.2640773618383081,
+      "n_found_none": 17,
+      "fn_old": 0.043478260869565216,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.2263655462184874,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.0,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.835645229087852,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.32608695652173914,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.075,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "xo_bridge": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 41,
+      "found_mean": 0.3229623895991836,
+      "n_found_none": 10,
+      "fn_old": 0.021739130434782608,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.29238985313751664,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.01932503770739065,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.70644109865532,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.043478260869565216,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.07317073170731707,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "xo_bridge_moving": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 41,
+      "found_mean": 0.33020683377753274,
+      "n_found_none": 11,
+      "fn_old": 0.08695652173913043,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.3615819209039548,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.01932503770739065,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.7504047103503391,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.1956521739130435,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.07317073170731707,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "trace_end": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 38,
+      "found_mean": 0.2407793495251134,
+      "n_found_none": 16,
+      "fn_old": 0.021739130434782608,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.2150560224089636,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.0,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.8069747416762343,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.30434782608695654,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.07894736842105263,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    },
+    "xo_bridge_moving_trace_end": {
+      "n_passes": 46,
+      "n_failed": 0,
+      "n_with_fit": 39,
+      "found_mean": 0.3301002694126563,
+      "n_found_none": 11,
+      "fn_old": 0.08695652173913043,
+      "n_lines_met": 0,
+      "lines": {
+        "found_median": {
+          "what": "median found share of TOPIST's O samples",
+          "value": 0.3615819209039548,
+          "threshold": 0.5,
+          "direction": ">=",
+          "met": false
+        },
+        "found_q25": {
+          "what": "lower-quartile found share",
+          "value": 0.01932503770739065,
+          "threshold": 0.25,
+          "direction": ">=",
+          "met": false
+        },
+        "above_top": {
+          "what": "median share of tracked O above TOPIST's top",
+          "value": 0.7059013221541438,
+          "threshold": 0.2,
+          "direction": "<=",
+          "met": false
+        },
+        "start": {
+          "what": "passes with the tracker's first O within 10 % of TOPIST's first O",
+          "value": 0.1956521739130435,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        },
+        "fof2": {
+          "what": "passes with a fit whose cusp foF2 is within 15 % of TOPIST's",
+          "value": 0.10256410256410256,
+          "threshold": 0.6,
+          "direction": ">=",
+          "met": false
+        }
+      }
+    }
+  }
+}
