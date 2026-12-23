@@ -967,6 +967,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_depletion,
     wp6_f0,
     wp6_f0_threshold,
+    wp6_f4_stage_b,
     wp6_field_error,
     wp6_field_model_budget,
     wp6_first_lamina,

@@ -101,6 +101,12 @@ simulator, unseen seed 404, strict at a2d6eeb; 87.3 % at 2.9 %, the exit is not 
 |---|---|---|
 | `wp5_route_two_walls` | `wp5_route_two_walls` | 7,704 ionograms: 120 equatorial evening cases and 40 of each other profile, strict at 2cf64c5 (`docs/route-two.md`) |
 
+## F4, the tracker on ISIS-2 against TOPIST (23 December 2026)
+
+| Folder | Study | What it is |
+|---|---|---|
+| `wp6_f4_stage_b` | `wp6_f4_stage_b` | 46 ISIS-2 passes under eight settings of the F4 switches (as built, each switch alone, the three start and order switches, `trace_end`, everything on), scored on the five exit lines; strict at 6d66f1e (`docs/tracker.md`, "F4 closed").  No setting meets a line; F4 is a documented limit.  The ISIS-2 adapter keeps `trace_end` off, as before, so the `as built` row is the tracker of the other ISIS-2 pins |
+
 ## WP5 Phase 6a, route two at signal level (12 December 2026)
 
 | Folder | Study | What it is |

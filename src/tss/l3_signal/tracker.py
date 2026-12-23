@@ -373,10 +373,10 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off.add("rise_per_gap_most")
     if s.xo_order == "o_beyond":
         off.add("xo_order")
-    if not s.trace_end:
-        off |= {"trace_end", "trace_end_from", "trace_end_run", "trace_end_max_cut"}
     if not s.streak_bridge:
         off.add("streak_bridge")
+    if not s.trace_end:
+        off |= {"trace_end", "trace_end_from", "trace_end_run", "trace_end_max_cut"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
