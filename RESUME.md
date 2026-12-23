@@ -1909,7 +1909,7 @@ topside that is not monotonic in density.
   the field angle survive when uncertainty is on.
 * **B-M04:** `TranslatedTruth` scales `plasma_scale_height_km` by `thickness_factor`.
 * **B-M05:** not a code change.  `docs/drift-tier.md` section 26 states the under-coverage and says not to cite the per-echo
-  sigma until its coverage has been measured at 10 and 20 dB.
+  sigma until its coverage has been measured at 10 and 20 dB.  *Measured on 22 December 2026, see the last section.*
 
 ## Code review fixes, sixth batch: Lows (20 December 2026)
 
@@ -2287,3 +2287,16 @@ peak errors on ISIS-1 passes not used to choose it and leaves the SCI-05 and SCI
 removes correct O trace.  The pinned results, the installed calibration tables and the TV numbers were **not**
 rerun: they describe the tracker without the cut.  The list is in `data/reference/README.md`, with the `n_fit` one.
 
+## B-M05: the coverage of the fading fit's sigma, measured from the M3 pin (22 December 2026)
+
+* **Not a run.**  `scripts/wp5_sigma_coverage.py` reads `data/reference/wp5_route_one_follow` (nothing under `data/reference`
+  is written) and counts how many errors of the formed `joint_fading` echoes, with fading, fall within the echo's own stated
+  sigma.  Untilted facets, Monte Carlo block.  Table and limits: `docs/drift-tier.md` section 26, last subsection.
+* **Result:** within 1 sigma 0.60 +/- 0.02 at 10 dB (679 echoes) and 0.65 +/- 0.01 at 20 dB (1,249), against 0.68 for a
+  calibrated sigma; within 2 sigma 0.88 to 0.92 against 0.95.  The RMS error is about twice the median stated sigma.
+* **For citing `sigma_median_mps`:** cite the RMS error against truth.  If the median sigma is quoted, say what it is and give
+  the coverage beside it.
+* **Limits:** pooled over the M3 scenes, compact untilted facets, not the operating point of the code review's check; the pin
+  predates A-H01 (keyed fading stream), which does not change the coverage in kind.
+* **Open:** a targeted run at the section 26 operating point is available if Andrew wants it (hours; his yes first).  No
+  default, pin or cited number changed.
