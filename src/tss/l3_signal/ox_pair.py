@@ -26,10 +26,10 @@ It acts on the paths the search has found (:func:`pair_paths`), and replaces the
    magnetoionic lamination and the X trace it implies is compared with B (:func:`tss.l3_signal.ox_jumps.pair_residual_m`),
    and then B as O against A.  The reading that leaves a median residual within ``fit_abs_m``, and at most ``fit_ratio`` of the
    other reading's, wins.
-4. *When the profile cannot say*, the start and the end of each curve do.  O starts at ``f_N`` and X at ``f_x`` (the cut-offs
-   at the spacecraft: X starts higher), and O ends at foF2 and X at fxF2, higher by about half the gyrofrequency.  The curve that
-   starts lower and ends lower is O.  The two points are two votes; a tie, or a pair of curves too short to compare, leaves
-   the tracker's O where it was (the curve most of its O samples are on).
+4. *When the profile cannot say*, the tracker's paths stand and the ionogram is flagged (``info["decision"] ==
+   "kept_undecided"``).  An earlier rule that voted on the start and the end of each curve (O starts at ``f_N``, X higher; O ends
+   at foF2, X higher) was worse than no decision on the 46 TOPIST passes and was dropped.  A decision for a whole run of
+   ionograms (:mod:`tss.l3_signal.ox_pass`) can supply the answer through ``force_o_lower``.
 
 Where there is one echo and no second curve the paths are left as the search found them.
 
@@ -163,9 +163,13 @@ def smooth_curve(r_m: np.ndarray, *, width: int = SMOOTH_WIDTH, step: int = SMOO
 def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_o: np.ndarray, p_x: np.ndarray, *,
                h_sat_m: float, fld: Callable[..., Any], f_start_hz: float, grid_m: float, snr_db: float = 10.0,
                max_sep_m: float = MAX_SEP_M, fit_abs_m: float = FIT_ABS_M, fit_ratio: float = FIT_RATIO,
-               min_cols: int = MIN_COLS, near_m: float = NEAR_M) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+               min_cols: int = MIN_COLS, near_m: float = NEAR_M,
+               force_o_lower: bool | None = None) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Replace the O and X paths (range bins per column, -1 where none) by the two echoes of the ionogram, O and X in the right
-    order (module docstring).  Returns the new paths and a record of the decision."""
+    order (module docstring).  Returns the new paths and a record of the decision.
+
+    ``force_o_lower`` (True: the nearer echo is O, False: the farther one) takes the choice of the curve from outside, as the pooled
+    decision of a run of ionograms does (:mod:`tss.l3_signal.ox_pass`); the test of this ionogram is still recorded."""
     from tss.l3_signal.ox_jumps import coherent_mask, pair_residual_m
 
     n = len(freq_hz)
@@ -186,9 +190,14 @@ def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_
     both = np.flatnonzero(np.isfinite(r_a) & np.isfinite(r_b))
     res_a = pair_residual_m(f, smooth_curve(r_a), r_b, both, f_start_hz, h_sat_m, fld)[0]      # A as O
     res_b = pair_residual_m(f, smooth_curve(r_b), r_a, both, f_start_hz, h_sat_m, fld)[0]      # B as O
-    info.update(res_a_is_o_m=res_a, res_b_is_o_m=res_b, n_both=int(both.size))
+    a_lower = bool(both.size == 0 or np.nanmedian(r_a[both] - r_b[both]) < 0.0)
+    info.update(res_a_is_o_m=res_a, res_b_is_o_m=res_b, n_both=int(both.size), a_is_lower=a_lower,
+                res_lower_is_o_m=res_a if a_lower else res_b, res_upper_is_o_m=res_b if a_lower else res_a)
     o_is_a: bool | None = None
-    if math.isfinite(res_a) or math.isfinite(res_b):
+    if force_o_lower is not None:
+        o_is_a = bool(force_o_lower) == a_lower
+        info["decision"] = "forced"
+    elif math.isfinite(res_a) or math.isfinite(res_b):
         a_better = math.isfinite(res_a) and (not math.isfinite(res_b) or res_a <= res_b)
         win, lose = (res_a, res_b) if a_better else (res_b, res_a)
         if win <= fit_abs_m and (not math.isfinite(lose) or win <= fit_ratio * lose):
@@ -199,6 +208,7 @@ def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_
         return p_o, p_x, info
     o_cur, x_cur = (a, b) if o_is_a else (b, a)
     info["o_is"] = "A" if o_is_a else "B"
+    info["o_is_lower"] = bool(o_is_a == a_lower)
     # a column where the chosen curve has no echo keeps what the search found, unless that is the other curve's echo
     new_o = np.where(o_cur >= 0, o_cur, np.where((p_o >= 0) & (p_o != x_cur), p_o, -1))
     new_x = np.where(x_cur >= 0, x_cur, np.where((p_x >= 0) & (p_x != o_cur), p_x, -1))

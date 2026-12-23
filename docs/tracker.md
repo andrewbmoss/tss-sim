@@ -1222,3 +1222,34 @@ step 3 that is useful.
 
 What would help next: a pass-level decision from more than one ionogram, and a better test than one profile where TOPIST's own
 two traces disagree (the half that miss by 100 km or more).
+
+### Pass-level decision: one answer for a run of ionograms (23 December 2026, branch `claude/ox-pass-level`, off by default)
+
+`tss.l3_signal.ox_pass` pools the one-profile tests of the ionograms of a run (consecutive, no more than 60 s apart, same
+satellite) and uses the pooled answer for every member (`ox_pair_force`).  The rule is the single-ionogram rule applied to the
+weighted medians of the residuals, so it adds no threshold: the reading within 200 km and at most half the other's wins.  An
+ionogram that decided against the run, or did not decide, is tracked again with the run's answer; when the run does not decide,
+every ionogram keeps its own result.  A function (`track_runs`), not a tracker switch: the tracker sees one ionogram at a time.
+
+**What the 0.33 to 0.39 gain above rests on.**  It was measured on the same 46 ISIS-2 passes that the design used (the ratio of
+0.5, the 200 km, the smoothing and the 250 km cut were chosen on them), so it is an optimistic figure.  No other TOPIST-scaled
+pass can score it: only these 46 of the 160 TOPIST passes have an OS2 ionogram on this machine, and none was held out.  The radar
+set has no scaled O trace.  The radar measure of the share of the path on the other echo uses the same one-profile test that
+`ox_pair` uses to choose, so it is not independent of the choice; read it as a check that the stage moves the path, not as an accuracy.
+
+**Checks that can be made** (`scripts/ox_pass_runs.py`, run folder `ox_pass`; no `data/reference` touched; the radar run was made
+once, after the method was fixed on the TOPIST pairs and the rule above, with nothing tuned on it):
+
+* *The assumption holds where it can be seen.*  The 170 radar ionograms form 29 runs (sizes 1 to 13, mostly 14 to 22 s apart).  In
+  the 19 runs that have an ionogram that decides for itself, no two deciding ionograms disagree (nearer echo is O, or farther is O).
+* *Coverage.*  32 ionograms decide alone; the pooled test decides 6 of the 29 runs and settles 18 ionograms that could not decide
+  alone.  The 23 ionograms that decided alone in runs the pooled test does not decide keep their own result.
+* *Leave one out* is weak: the others of a run decide in only 3 cases (3 agree).
+* *Against truth.*  Five pairs of TOPIST ionograms are 4 to 8 minutes apart.  The pooled test decides one pair, and forcing the
+  second ionogram of it changes its found share from 0.00 to 0.00, so there is nothing to see.
+* *The radar measure* (share of the tracked path on the other echo, over the 22 ionograms where the test says which is O): median
+  0.23, mean 0.28, 12 over 20 %, against 0.25, 0.28 and 12 for `ox_pair` alone (21 identified) and 0.42, 0.37 and 13 with no pair stage.
+
+Reading: the run assumption looks right, and pooling extends the decision to 18 more ionograms, but nothing on this machine can show
+whether those decisions are correct, or that the found share improves.  Turning it on is not supported by evidence yet.  What would
+settle it is a second TOPIST sample with images and several consecutive ionograms from one pass, which the machine does not have.

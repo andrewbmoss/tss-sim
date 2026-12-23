@@ -2313,3 +2313,12 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 * **No default, pin or cited number changed.**  Nothing in `data/reference` was touched.
 * **Open:** whether to turn `ox_pair` on in the census tracker, and a better test than one profile for passes where the two traces
   do not fit it.
+
+## Pass-level O/X decision (2026-12-23, branch `claude/ox-pass-level`, off by default)
+
+* `tss.l3_signal.ox_pass.track_runs` pools the one-profile tests over a run of consecutive ISIS ionograms and forces the run's answer
+  (`ox_pair_force`) on members that disagree or did not decide.  Not a tracker switch; nothing changes by default.
+* **No evidence of gain yet.**  The 0.33 to 0.39 of `ox_pair` was measured on the 46 passes used for the design; no held-out TOPIST pass
+  with an image is on this machine.  On the 170 radar ionograms (29 runs) deciding ionograms never disagree within a run, and pooling
+  settles 18 more ionograms, but the radar share-on-other-echo measure does not move (median 0.25 to 0.23) and it is not independent of the choice.
+* **Open:** a held-out TOPIST sample with consecutive ionograms from one pass; whether to turn `ox_pair` or the pass-level decision on in the census tracker (Andrew's choice).
