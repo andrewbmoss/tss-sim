@@ -246,7 +246,7 @@ class LaminationRetrieval(RetrievalBase):
         the first lamina and parabolic in ln f_N with continuous slope after it (J. E. Jackson, NASA
         GSFC X-615-67-452, 1967).  Only the magnetoionic form takes the last two.  The propagated
         uncertainty (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) is defined for the
-        default law only and refuses the others.  Off by default; see the study ``wp6_lamina_law``.
+        default law only and refuses the others.  Off by default; the tests are in ``scripts/lamina_law_check.py`` and the last section of ``docs/error-budget.md``.
     start_policy
         ``"onboard"`` (the default since WP4 Phase 6) or ``"lowest_trace"``
         (the WP4 Phase 4 behaviour).  ``"onboard"``: when
