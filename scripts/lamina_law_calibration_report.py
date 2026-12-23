@@ -218,6 +218,9 @@ def diagnose(argv: list[str]) -> str:
                   f"| the default law's lamina-law magnitude (about 964 m) in place of jackson's | {int((err_j <= 3 * tot_lam).sum())} | {pct((err_j <= 3 * tot_lam).mean())} |",
                   f"| the default run's first-lamina term at the same point added | {int((err_j <= 3 * tot_first).sum())} | {pct((err_j <= 3 * tot_first).mean())} |",
                   f"| both | {int((err_j <= 3 * tot_both).sum())} | {pct((err_j <= 3 * tot_both).mean())} |"]
+        zd_new = np.abs(zd[new])
+        lines += ["", f"Of the {int(new.sum())} new misses, the default law already had {pct(np.mean(zd_new > 2.0))} beyond 2 sigma and {pct(np.mean(zd_new > 1.0))} beyond 1 sigma "
+                  f"(median |z| {np.median(zd_new):.2f}): they were near misses under the default."]
         err_s = j["height_error_m"][idx_j][both][new]
         err_d = d["height_error_m"][idx_d][both][new]
         lines += ["", f"Signs of the new misses: jackson error negative (levels too low) at {pct(np.mean(err_s < 0.0))}; default error at the same points "
@@ -225,16 +228,56 @@ def diagnose(argv: list[str]) -> str:
                   f"clutter on {pct(np.mean(j['clutter'][idx_j][both][new] == 'on'))}; ISIS-1 {pct(np.mean(j['set'][idx_j][both][new] == 'isis1'))}."]
         lines += ["", f"The new misses: median jackson sigma {np.median(tot_j):.0f} m, median error {np.median(err_j):.0f} m; "
                   f"median first-lamina term of the default run at the same points {np.median(sd_first):.0f} m."]
+    ok_pts = int(np.sum(np.isfinite(j["height_error_m"])))
+    lines += ["", f"Points with a sigma delivered: default {int(d['ok'].sum())} of {int(np.sum(np.isfinite(d['height_error_m'])))}, jackson {int(j['ok'].sum())} of {ok_pts}."]
     lines += ["", f"Signed error (m), jackson less default at the same point: median {np.median(j['height_error_m'][idx_j][both] - d['height_error_m'][idx_d][both]):.0f}; "
               f"jackson error closer to zero at {pct(np.mean(np.abs(j['height_error_m'][idx_j][both]) < np.abs(d['height_error_m'][idx_d][both])))} of the points."]
     return "\n".join(lines)
 
 
+def with_magnitude(x: dict[str, Any], magnitude_m: float) -> np.ndarray:
+    """The z-scores of a run's points with the lamina-law term replaced by ``magnitude_m`` (a what-if, nothing is written)."""
+    lam = x["terms"]["lamina_law"]
+    total = np.sqrt(np.clip(x["total"] ** 2 - lam**2 + magnitude_m**2, 0.0, None))
+    return x["height_error_m"] / total
+
+
+def whatif(argv: list[str]) -> str:
+    """What lamina-law magnitude would give jackson the default's share beyond three sigma on the calibration records,
+    and what that does on the check records.  The magnitude is found on the calibration set only; it is not adopted."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cal-default", type=Path, required=True)
+    ap.add_argument("--cal-jackson", type=Path, required=True)
+    ap.add_argument("--chk-default", type=Path, required=True)
+    ap.add_argument("--chk-jackson", type=Path, required=True)
+    a = ap.parse_args(argv)
+    cd, cj, kd, kj = load(a.cal_default), load(a.cal_jackson), load(a.chk_default), load(a.chk_jackson)
+    target = shares(cd["z"][cd["ok"]])[2]
+    lo, hi = 0.0, 20000.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        z = with_magnitude(cj, mid)[cj["ok"]]
+        if shares(z)[2] > target:
+            lo = mid
+        else:
+            hi = mid
+    m = 0.5 * (lo + hi)
+    lines = [f"Beyond-3-sigma share of the default law on the calibration records: {pct(target)}.  The lamina-law magnitude that gives jackson the same share "
+             f"on the same records is {m:.0f} m (jackson's table says {float(np.nanmax(cj['terms']['lamina_law'])):.0f} m, the default's 964 m).", "",
+             "| Records | Law | Within 1 sigma | Within 2 sigma | Beyond 3 sigma |", "|---|---|---|---|---|"]
+    for lab, dflt, jk in (("calibration (the magnitude was found here)", cd, cj), ("check (not used to find it)", kd, kj)):
+        lines.append(f"| {lab} | default | " + " | ".join(pct(v) for v in shares(dflt["z"][dflt["ok"]])) + " |")
+        lines.append(f"| {lab} | jackson, table magnitude | " + " | ".join(pct(v) for v in shares(jk["z"][jk["ok"]])) + " |")
+        z = with_magnitude(jk, m)[jk["ok"]]
+        lines.append(f"| {lab} | jackson, magnitude {m:.0f} m | " + " | ".join(pct(v) for v in shares(z)) + " |")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=("coverage", "diagnose"))
+    ap.add_argument("what", choices=("coverage", "diagnose", "whatif"))
     ns, rest = ap.parse_known_args(argv)
-    print({"coverage": coverage, "diagnose": diagnose}[ns.what](rest))
+    print({"coverage": coverage, "diagnose": diagnose, "whatif": whatif}[ns.what](rest))
     return 0
 
 

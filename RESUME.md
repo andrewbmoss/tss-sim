@@ -325,6 +325,15 @@ finite differences through the law's solve, `config/uncertainty/bias_laws.yaml` 
 evaluated for them; `docs/error-budget.md`, last section).  Still open for making `jackson` the default: the SCI-18 coverage with the law
 on, a decision on hmF2, and the pinned results it would move.
 
+### Jackson's lamina law: per-law budget tables and coverage (2026-12-23, exploratory, not citable)
+
+Branch `claude/lamina-law-calibration`: `wp6_first_lamina.lamina_law` and `wp6_field_error.lamina_law` (off by default), per-law tables
+`config/uncertainty/first_lamina_laws.yaml` and `field_model_laws.yaml` for jackson, read by the budget for the profile's law.  The
+range-sigma calibration does not depend on the law.  Pinned tables untouched.  SCI-18 coverage on 200 held-out records and Chapman
+seeds 1 to 5: jackson 57.8 / 76.5 / 14.4 % (within 1 sigma, within 2, beyond 3), default 54.0 / 79.5 / 11.5 %; the new tables move nothing
+across a sigma boundary.  Tails grow because the default's 964 m law term and late-start first-lamina term were covering non-law errors;
+a finding under G1.  Details: `docs/error-budget.md` (last section), `scripts/lamina_law_calibration_report.py`.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

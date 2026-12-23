@@ -1455,10 +1455,35 @@ The propagated uncertainty now accepts `log` and `jackson` (off by default, like
   (`scripts/make_lamina_law_bias_table.py`, the `wp6_bias` recipe: exact traces, true start, median over the six Chapman
   profiles of the rms error): linear_f 964 m (control, equal to `bias.yaml`), log 1118 m, jackson 263 m.  A law with no entry
   is refused.  The total sigma on the six cases is 283 to 2558 m with `jackson` against 966 to 2984 m with the default.
-* The `first_lamina` term is not evaluated for the other laws (the table measures the default law's linear first lamina):
-  the flag is written with `term_m` 0 and `not_evaluated_for_law`.  `field_model` and `lateral_gradient` are not tied to the
+* The `first_lamina` term is read from the table of the profile's law (`first_lamina.yaml` for the default,
+  `first_lamina_laws.yaml` for the others, see "Per-law tables" below); a law with no entry has no term (flag written with
+  `term_m` 0 and `not_evaluated_for_law`).  `field_model` and `lateral_gradient` are not tied to the
   law and are unchanged.
 * Not done: `height_covariance_m2` and `propagate_covariance` (the standalone helpers) take the default law only, and the
   SCI-18 coverage of the new sigma has not been measured (`wp6_coverage` with the law on).  Both are needed before the law
   is made the default.
 
+### Per-law tables and the SCI-18 coverage of `jackson` (2026-12-23, exploratory, not citable)
+
+Which budget inputs depend on the lamina law: the range-sigma calibration (`range_sigma.yaml`, tracker range against truth
+range, no retrieval) and the range-bias groups do not, and are not recalibrated; the starting-value term and the Jacobian are
+computed through the law's own solve; `lamina_law` has its per-law magnitude (`bias_laws.yaml`, 263 m for jackson); and two
+tables were measured per law: `first_lamina_laws.yaml` (`wp6_first_lamina` with `wp6_first_lamina.lamina_law=jackson`,
+`scripts/make_first_lamina_table.py --law jackson`) and `field_model_laws.yaml` (`wp6_field_error.lamina_law=jackson`,
+`scripts/make_field_model_table.py --law jackson`).  Both options are off by default and the default law is unchanged bit for bit;
+`first_lamina.yaml`, `field_model.yaml`, `bias.yaml`, `bias_laws.yaml` and `range_sigma.yaml` are untouched.
+
+* First lamina: jackson's first-lamina bias is small and negative, -0.1 to -1.2 km (H = 150 km) and -0.2 to -9.3 km (H = 500 km)
+  at f1 / f0 of 1.2 to 3, against +2 to +51 and +8 to +162 km for the default law (first level).  The default law's term, tens of
+  km at a late start, therefore had no counterpart for jackson.
+* Field model: jackson's shift is 0 to 13 m (up to 12 %) larger than the default's.
+* Coverage (`wp6_coverage`, `quad_half_step`; calibration records: the half of the 400-record development sample the earlier run
+  did not use and Chapman seeds 6 to 10; check records: 200 of the 800 held-out records and Chapman seeds 1 to 5, split in
+  `scripts/lamina_law_calibration_split.py`).  Check records, all points, within 1 / 2 sigma and beyond 3 sigma: default
+  54.0 / 79.5 / 11.5 %, jackson 57.8 / 76.5 / 14.4 % (calibration records 56.4 / 79.2 / 11.6 % and 56.5 / 74.5 / 15.7 %).  The two new
+  tables change no point across 1, 2 or 3 sigma (sigma moved by more than 10 m at 12 of 12219 points).  The tails grow because
+  the default's 964 m `lamina_law` floor and its first-lamina term at late starts had been covering errors that are not the
+  law's (tracker, clutter, mislabelled traces); jackson removes the offset (median error +1015 to -17 m) and leaves those errors.
+  A lamina-law magnitude of 1209 m, found on the calibration records, would restore the default's tails (10.7 % beyond 3 sigma on
+  the check records); it is a padding, not the law's bias, and was not adopted.  Under G1 (5 Dec 2026) SCI-18 is scored on a sigma
+  delivered at every point with its tails stated, so this is a finding, not a defect.
