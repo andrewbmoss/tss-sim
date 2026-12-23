@@ -131,8 +131,11 @@ def _job(job: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"set": job["set"], "case": job["case"], "error": "", "jumps": [], "pass": {}}
     try:
         ion = isis_os2.read_os2(job["os2"])
-        res = track_ionogram(ion, ion.dipole_field, **{**TRACKER, **job["tracker"]})
         spectra = columns_from_ionogram(ion)[0]
+        if not spectra:      # a file with no frequency values (the census class ``no_frequencies``): nothing to track
+            out["skipped"] = "no_frequencies"
+            return out
+        res = track_ionogram(ion, ion.dipole_field, **{**TRACKER, **job["tracker"]})
         f_img, r_img, img = oj.image_from_spectra(spectra)
         f, r = np.asarray(res.freq_hz, dtype=float), np.asarray(res.range_m[:, 0], dtype=float)
         f_start = float(res.info["priors"]["f_n_hz"])
@@ -309,11 +312,13 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         with ProcessPoolExecutor(max_workers=workers) as ex:
             results = list(ex.map(_job, jobs, chunksize=1))
     failed = [r for r in results if r["error"]]
-    good = [r for r in results if not r["error"]]
+    skipped = [r for r in results if r.get("skipped")]
+    good = [r for r in results if not r["error"] and not r.get("skipped")]
     jump_rows = [j for r in good for j in r["jumps"]]
     pass_rows = [r["pass"] for r in good]
     metrics = summarise(jump_rows, pass_rows)
     metrics["n_failed"] = len(failed)
+    metrics["n_no_frequencies"] = len(skipped)
     p_jumps, p_pass, p_json = out_dir / "jumps.csv", out_dir / "passes.csv", out_dir / "summary.json"
     _write_csv(p_jumps, jump_rows or [{"set": ""}])
     _write_csv(p_pass, pass_rows or [{"set": ""}])
@@ -321,5 +326,6 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                         "errors": [{"case": r["case"], "error": r["error"]} for r in failed]})
     flat = {f"{s}/{k}": v for s, b in metrics.items() if isinstance(b, dict) for k, v in b.items() if isinstance(v, (int, float))}
     flat["n_failed"] = len(failed)
+    flat["n_no_frequencies"] = len(skipped)
     return StudyResult(outputs=[p_jumps, p_pass, p_json], summary=_text({k: v for k, v in metrics.items() if isinstance(v, dict)}) + "\n",
                        metrics=flat)

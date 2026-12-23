@@ -69,7 +69,7 @@ def test_run_on_synthetic_files(tmp_path):
     out.mkdir()
     config = {"ox_jump_sort": {"sets": ["radar"], "cases": str(table), "radar_data_dir": str(data), "workers": 1}}
     result = sort.run(out, config=config, manifest=Manifest(study="ox_jump_sort", config=config, notes="", tiers={}, seed=0))
-    assert result.metrics["n_failed"] == 0
+    assert result.metrics["n_failed"] == 0 and result.metrics["n_no_frequencies"] == 0
     assert result.metrics["radar/n_passes"] == 2
     with (out / "passes.csv").open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
