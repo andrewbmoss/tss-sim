@@ -48,7 +48,7 @@ def load(folder: Path) -> dict[str, Any]:
     out["clutter"] = np.array([runs[r]["clutter"] for r in out["run_id"]])
     out["case"] = np.array([runs[r]["case"] for r in out["run_id"]])
     out["f0_hz"] = np.array([float(runs[r]["f0_hz"] or "nan") for r in out["run_id"]])
-    out["key"] = np.array([f"{r}|{int(l)}" for r, l in zip(out["run_id"], out["level"], strict=True)])
+    out["key"] = np.array([f"{r}|{int(lv)}" for r, lv in zip(out["run_id"], out["level"], strict=True)])
     # f1 / f0: the lowest plasma frequency above the starting value, of the run's levels
     ratio = np.full(n, math.nan)
     ids = out["run_id"]
