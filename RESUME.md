@@ -2262,6 +2262,17 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   trace start (TOPIST's first O is 1.33 f_N) and the resonance lines are too dense to read (7 of 45 with an oracle start), so the f_N line is out
   of reach of a start rule.  See `docs/tracker.md`.
 
+## F4 closed (23 December 2026): a documented limit, no exit line met
+
+Andrew chose "Redefine f_N line, then close" (23 December).  Branch `claude/wp6-f4-close` (from master, with `claude/trace-end-default`, PR 96, merged in because master has no `trace_end`).
+
+* The f_N line is now the tracker's lowest O frequency against TOPIST's **first O sample**, within 10 % in at least 60 % of passes (TOPIST's first O is a median 1.33 f_N, so an f_N line cannot be met from a trace start).  The other four lines stand.
+* New study `wp6_f4_stage_b` (`tests/unit/test_wp6_f4_stage_b.py`, figure `wp6_f4_stage_b`), pinned strict at 6d66f1e in `data/reference/wp6_f4_stage_b` (368 runs, 1.3 min).  Eight rows, 46 passes; the scoring lookup fix is in.
+* **Result: 0 of 5 lines met in all eight rows.**  Best median found share 36.2 % (50 %), lower quartile 1.9 % (25 %), tracked O above TOPIST's top 70.6 % (20 %), start within 10 % 32.6 % (60 %; the streak bridge starts at the first column in 44 of 46 passes, 4.3 %), cusp foF2 within 15 % 10.3 % (60 %).  `trace_end` trims the overshoot by 3 to 4 points and the foF2 ratio from 2.3 to 2.1 and changes nothing else.
+* All switches stay off by default; the adapter keeps `trace_end` off; no pinned result changed.  Optimistic numbers: designed on the same 46 passes.
+* Open, not part of this close: an ISR coincidence search (SCI-01 thread) may give a truth independent of TOPIST.
+* Technical Volume: `tab:f4blockers` and the exit-line sentences to the pinned numbers, in the Dissertation repo on `claude/tv-wp6-f4-close`.
+
 ## The peak fit uses 8 points (2026-12-22)
 
 `tss.l4_retrieval.peak` `n_fit` is 8, not 12 (Andrew, 22 December 2026).  The pinned peak results were **not** rerun: they

@@ -1029,6 +1029,62 @@ ionogram without echo keeps the floor prior; the default named gives the same tr
 `wp6_campaign` on the smoke, mid-day-maximum and high-night profiles, two seeds, clutter on and off, gives levels, samples and
 exponential files identical to master (only `run_s` and `wall_s` differ).  125 tracker and scaled-F2 tests pass.  Built in the tracker, the switch
 reproduces the exploratory run exactly.
+## F4 closed: the exit lines on the pinned study (23 December 2026)
+
+Andrew chose "Redefine f_N line, then close" on 23 December 2026: score the start against TOPIST's first O sample and not its
+f_N, keep the other lines, test `trace_end` for the stop lines, and close F4 with every switch off by default.
+
+**The f_N line, redefined (Andrew, 23 December 2026).**  The line was "f_N within 10 % of TOPIST's in at least 60 % of passes".
+It is now **the tracker's lowest O frequency (its start) within 10 % of TOPIST's first O sample, in at least 60 % of
+passes.**  The reason: TOPIST's first O sample is a median 1.33 times its f_N (quartiles 1.22 and 1.45), so no start taken
+from the trace can be within 10 % of f_N, and the resonance lines are too dense to read it from them (above).  The old line
+is still computed and reported (`fn_old`).  The other four lines stand as approved on 22 December: at least 50 % of TOPIST's O
+samples found within one 15 km cell at the median pass, at least 25 % at the lower quartile pass, at most 20 % of tracked O
+samples above TOPIST's top O frequency (median pass), and the cusp foF2 within 15 % of TOPIST's in at least 60 % of the
+passes that have a fit.
+
+**The study.**  `tss study wp6_f4_stage_b` (`src/tss/studies/wp6_f4_stage_b.py`) tracks the 46 passes of
+`wp6_scaled_f2` that have an OS2 ionogram under eight settings (rows) and scores each on the five lines.  Pinned in
+`data/reference/wp6_f4_stage_b` (strict, commit `6d66f1e`, clean tree; 368 runs, 1.3 min on 18 workers).  The scoring is that
+of `scripts/wp6_f4_diagnose.py`, including the lookup fix (`nearest_line`: the scan line nearest to TOPIST's frequency, not the
+one above).  The rows reproduce the exploratory numbers of the sections above to the digit.  `trace_end` is not in master at
+the time of writing; the branch was cut from master with `claude/trace-end-default` (PR 96) merged in, where `trace_end` is
+on by default and `ISIS_SETTINGS` keeps it off.  The `trace_end` rows set it on (`trace_end_max_cut` 0.15,
+`trace_end_run` 1, the SCI-01 thread's setting); every other row has it off, as in the adapter.
+
+| Row | found, median (50 %) | found, lower quartile (25 %) | O above top (20 %) | start within 10 % (60 %) | foF2 within 15 % (60 %) | none found | f_N, old line |
+|---|---|---|---|---|---|---|---|
+| as built | 21.5 % | 0.0 % | 83.5 % | 30.4 % | 7.3 % (3 of 41) | 16 of 46 | 2.2 % |
+| `xo_order` | 15.3 % | 0.0 % | 86.6 % | 28.3 % | 7.5 % | 13 | 2.2 % |
+| `streak_bridge` | 26.6 % | 1.9 % | 74.0 % | 4.3 % | 7.3 % | 10 | 2.2 % |
+| `moving_trace` | 22.6 % | 0.0 % | 83.6 % | 32.6 % | 7.5 % | 17 | 4.3 % |
+| `xo_order` + `streak_bridge` | 29.2 % | 1.9 % | 70.6 % | 4.3 % | 7.3 % | 10 | 2.2 % |
+| the three start and order switches | 36.2 % | 1.9 % | 75.0 % | 19.6 % | 7.3 % | 11 | 8.7 % |
+| `trace_end` alone | 21.5 % | 0.0 % | 80.7 % | 30.4 % | 7.9 % | 16 | 2.2 % |
+| the three switches and `trace_end` | 36.2 % | 1.9 % | 70.6 % | 19.6 % | 10.3 % (4 of 39) | 11 | 8.7 % |
+
+**Result: no row meets any of the five lines (0 of 5 in all eight rows).**  The best median found share is 36.2 % (50 % needed),
+the best lower quartile 1.9 % (25 %), the lowest tracked-O-above-top share 70.6 % (20 %), the best start 32.6 % (60 %), the
+best foF2 10.3 % (60 %).  These are optimistic: the switches were designed on these 46 passes and nothing was held out.
+
+**What the start line shows.**  As built the tracker's first O sample is a median 1.11 times TOPIST's first (quartiles 1.01
+and 1.27): it starts a little late, and 30.4 % of passes are within 10 %.  `streak_bridge` lets the path run through the
+ringing columns, and then it starts at the first column (0.50 to 0.56 MHz) in 44 of 46 passes, at 0.35 times TOPIST's first
+O (quartiles 0.29 and 0.40), so the start line falls to 4.3 % while the found share rises.  With the moving-trace prior
+the start is at the first column in 27 of 46 and the median ratio is 0.46.  The bridge and the late start trade one error
+for the other; neither reaches TOPIST's start.
+
+**`trace_end`.**  It lowers the above-top share by 3 to 4 points (83.5 to 80.7 %, 75.0 to 70.6 %) and the median cusp foF2
+ratio from about 2.3 to 2.1, removes the cusp fit from 2 or 3 passes, and leaves the found share and the start unchanged, as
+a stop rule should.  It does not bring either line near.
+
+**Status.**  F4 closes here as a **documented limit, not a pass**.  The tracker through the ISIS-2 adapter does not follow
+TOPIST's hand scaling to the exit lines on these passes, with or without the four switches.  Every switch stays off by
+default (`xo_order="o_beyond"`, `streak_bridge=False`, `fn_prior="trace_floor"`, `trace_end` off in `ISIS_SETTINGS`), so no
+pinned result changes.  The study is the record: rerun `tss study wp6_f4_stage_b` into a new folder to compare.  Open, and
+not part of this close: the incoherent-scatter-radar coincidence search of the SCI-01 thread may later give a truth
+independent of TOPIST to score the trace against.
+
 ## `trace_end`: cutting the O trace before the cusp fit (on by default, 22 December 2026)
 
 The cusp fit reads foF2 from the top of the O trace, and it can only read above the highest sample.  A sample tracked past
