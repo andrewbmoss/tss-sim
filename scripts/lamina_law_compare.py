@@ -116,11 +116,89 @@ def paired(keys: list[tuple[int, str]], A: dict, B: dict, key: str) -> tuple[int
     return better, worse, equal
 
 
+BOOT_DRAWS, BOOT_SEED = 2000, 1
+BIG_ERROR_M = 5.0e3
+
+
+def _hit(r: dict[str, str], key: str, thr: float) -> int:
+    """1 when the run is scored at threshold or better; a refused run or one with no score counts against."""
+    if r["error"]:
+        return 0
+    v = num(r, key)
+    return int(math.isfinite(v) and v <= thr)
+
+
+def heldout_criteria(A: dict, B: dict, keys: list[tuple[int, str]]) -> list[str]:
+    """The four criteria fixed before the held-out run (2026-12-23).  Do not change them.
+
+    1. SCI-05 and SCI-07 span shares at threshold or better each higher with jackson, the paired bootstrap 95 % interval
+       over records (both clutter runs of a record resampled together, pooled shares, 2000 draws, seed 1) excluding zero.
+    2. The 90th percentile of the span height error (SCI-07 span) is not larger with jackson.
+    3. Runs better by more than 5 km are at least as many as runs worse by more than 5 km (SCI-07 span height error).
+    4. No refused runs (either law) and the runs with a non-positive lamina are not more numerous with jackson.
+    """
+    recs = sorted({k[0] for k in keys})
+    by_rec = {i: [k for k in keys if k[0] == i] for i in recs}
+    rng = np.random.default_rng(BOOT_SEED)
+    out = ["### The four held-out criteria", ""]
+    res: dict[str, bool] = {}
+    rows = []
+    for rid, key, thr in (("SCI-05", "sci05_span", SCI05_THR), ("SCI-07", "sci07_span_m", SCI07_THR_M)):
+        da = np.array([sum(_hit(A[k], key, thr) for k in by_rec[i]) for i in recs], dtype=float)
+        db = np.array([sum(_hit(B[k], key, thr) for k in by_rec[i]) for i in recs], dtype=float)
+        n = np.array([len(by_rec[i]) for i in recs], dtype=float)
+        pa, pb = da.sum() / n.sum(), db.sum() / n.sum()
+        draws = rng.integers(0, len(recs), size=(BOOT_DRAWS, len(recs)))
+        diff = (db[draws].sum(axis=1) - da[draws].sum(axis=1)) / n[draws].sum(axis=1)
+        lo, hi = np.percentile(diff, [2.5, 97.5])
+        rows.append((rid, pa, pb, pb - pa, lo, hi))
+        res[f"1 {rid}"] = bool(pb > pa and lo > 0.0)
+    out += ["| Share at threshold or better (span, both clutter settings pooled) | default | jackson | difference | 95 % interval | higher, interval excludes 0 |",
+            "|---|---|---|---|---|---|"]
+    for rid, pa, pb, d, lo, hi in rows:
+        out.append(f"| {rid} | {pa * 100:.1f} % | {pb * 100:.1f} % | {d * 100:+.2f} points | {lo * 100:+.2f} to {hi * 100:+.2f} | "
+                   f"{'pass' if res['1 ' + rid] else 'fail'} |")
+    # per clutter, for information
+    for c in sorted({k[1] for k in keys}):
+        ks = [k for k in keys if k[1] == c]
+        d5 = (np.mean([_hit(B[k], "sci05_span", SCI05_THR) for k in ks]) - np.mean([_hit(A[k], "sci05_span", SCI05_THR) for k in ks])) * 100
+        d7 = (np.mean([_hit(B[k], "sci07_span_m", SCI07_THR_M) for k in ks]) - np.mean([_hit(A[k], "sci07_span_m", SCI07_THR_M) for k in ks])) * 100
+        out.append(f"| (clutter {c}, for information) | | | SCI-05 {d5:+.2f}, SCI-07 {d7:+.2f} points | | |")
+    ea = np.array([num(A[k], "sci07_span_m") for k in keys if not A[k]["error"]])
+    eb = np.array([num(B[k], "sci07_span_m") for k in keys if not B[k]["error"]])
+    p90a, p90b = np.nanpercentile(ea, 90), np.nanpercentile(eb, 90)
+    res["2"] = bool(p90b <= p90a)
+    better = worse = 0
+    for k in keys:
+        x, y = num(A[k], "sci07_span_m"), num(B[k], "sci07_span_m")
+        if math.isfinite(x) and math.isfinite(y):
+            better += int(y < x - BIG_ERROR_M)
+            worse += int(y > x + BIG_ERROR_M)
+    res["3"] = bool(better >= worse)
+    refa = sum(1 for k in keys if A[k]["error"])
+    refb = sum(1 for k in keys if B[k]["error"])
+    npa = sum(1 for k in keys if not A[k]["error"] and (num(A[k], "n_nonpositive_laminae") or 0) > 0)
+    npb = sum(1 for k in keys if not B[k]["error"] and (num(B[k], "n_nonpositive_laminae") or 0) > 0)
+    res["4"] = bool(refa == 0 and refb == 0 and npb <= npa)
+    out += ["", "| Criterion | default | jackson | pass |", "|---|---|---|---|",
+            f"| 2. p90 of the span height error not larger | {p90a / 1e3:.2f} km | {p90b / 1e3:.2f} km | {'pass' if res['2'] else 'fail'} |",
+            f"| 3. runs better by > 5 km at least as many as worse by > 5 km | better {better} | worse {worse} | {'pass' if res['3'] else 'fail'} |",
+            f"| 4. no refused runs; non-positive laminae not more numerous | refused {refa}, runs with one {npa} | refused {refb}, runs with one {npb} | {'pass' if res['4'] else 'fail'} |",
+            "", f"Sub-tests met: {sum(res.values())} of {len(res)} (criterion 1 is two sub-tests, SCI-05 and SCI-07): "
+            + ", ".join(f"{k} {'pass' if v else 'fail'}" for k, v in res.items()),
+            f"All four: {'yes' if all(res.values()) else 'no'}"]
+    sig_worse = [r for r in rows if r[5] < 0.0]
+    out.append(f"A share lower with jackson with the interval below zero: {'yes (' + ', '.join(r[0] for r in sig_worse) + ')' if sig_worse else 'no'}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("default", type=Path)
     ap.add_argument("other", type=Path)
     ap.add_argument("--pinned", type=Path, default=None)
+    ap.add_argument("--criteria", action="store_true",
+                    help="also score the four pre-registered held-out criteria (bootstrap over records, 2000 draws, seed 1)")
     ns = ap.parse_args(argv)
     A, B = load(ns.default), load(ns.other)
     keys = sorted(set(A) & set(B))
@@ -166,6 +244,8 @@ def main(argv: list[str] | None = None) -> int:
         lab = f"{lo:g} to {hi:g}" if hi < 99 else f">= {lo:g}"
         out.append(f"| {lab} | {len(ks)} | {f(a['sci07_span_med'], 2, 1e3)} | {f(b['sci07_span_med'], 2, 1e3)} | "
                    f"{f(a['sci07_span_share'] * 100, 1)} % | {f(b['sci07_span_share'] * 100, 1)} % | {bw[0]} / {bw[1]} / {bw[2]} |")
+    if ns.criteria:
+        out += [""] + heldout_criteria(A, B, keys)
     print("\n".join(out))
     return 0
 
