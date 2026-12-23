@@ -2336,3 +2336,16 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   predates A-H01 (keyed fading stream), which does not change the coverage in kind.
 * **Open:** a targeted run at the section 26 operating point is available if Andrew wants it (hours; his yes first).  No
   default, pin or cited number changed.
+
+## The O/X tracker work (2026-12-23, branch `claude/project-thread-5rlomw`; Andrew's three steps)
+
+* **Switches, all off by default** (`tss.l3_signal.tracker`): `ox_pair` (pair the O and X traces by one profile and the field,
+  `tss.l3_signal.ox_pair`), `ox_switch_cost` / `ox_switch_cells` (a cost on a hop of more than 3 cells with no gap behind it).  With
+  `ox_pair` on, `info["ox_ambiguous"]` flags an ionogram whose O and X cannot be told apart.
+* **Study `ox_jump_sort`** (`partial`, not pinned; runs in `C:\Users\Andrew\PhD\runs\ox_step1` and `ox_step2`): sorts the jumps of the
+  tracked O path into ox, multiple, two_echoes, other_echo, clutter.  The radar echo ends were read by eye by Claude, not Andrew.
+* **Result on the 46 ISIS-2 passes** (design set): `ox_pair` raises the found share from 0.33 to 0.39 (median 0.36 to 0.46) and
+  lowers the share on TOPIST's X trace from 0.25 to 0.16; the switching cost does not help.  Details: `docs/tracker.md`, last section.
+* **No default, pin or cited number changed.**  Nothing in `data/reference` was touched.
+* **Open:** whether to turn `ox_pair` on in the census tracker, and a better test than one profile for passes where the two traces
+  do not fit it.

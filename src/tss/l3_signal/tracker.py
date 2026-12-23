@@ -332,6 +332,19 @@ class TrackerSettings:
     # evidence either way, so a path may cross it.  No range is reported in such a column.  Off (the default) is the frozen
     # tracker; not written to the settings record while it is off.
     streak_bridge: bool = False
+    # ``ox_pair`` (23 December 2026, off): decide which of the two echoes of the ionogram is the O trace for the whole pass, by one
+    # density profile and the onboard field (:func:`tss.l3_signal.ox_pair.pair_paths`), and give the O and X paths the two echoes.
+    # The settings after it apply only while it is on.  Not written to the settings record while it is off.
+    ox_pair: bool = False
+    ox_pair_fit_abs_m: float = 200.0e3
+    ox_pair_fit_ratio: float = 0.5
+    ox_pair_max_sep_m: float = 400.0e3
+    ox_pair_min_cols: int = 5
+    # ``ox_switch_cost`` (23 December 2026, 0 = off): a rise of the path by more than ``ox_switch_cells`` cells in one step costs this
+    # much, unless the path skips a column there (a real gap in the echo, or a ringing column under ``streak_bridge``).  The search
+    # otherwise hops up between near ridges (O to X, or to a second echo) for nothing.  Not written to the record while it is off.
+    ox_switch_cost: float = 0.0
+    ox_switch_cells: int = 3
 
     @property
     def rise_frac(self) -> float:
@@ -386,6 +399,10 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off.add("streak_bridge")
     if not s.trace_end:
         off |= {"trace_end", "trace_end_from", "trace_end_run", "trace_end_max_cut"}
+    if not s.ox_pair:
+        off |= {"ox_pair", "ox_pair_fit_abs_m", "ox_pair_fit_ratio", "ox_pair_max_sep_m", "ox_pair_min_cols"}
+    if not s.ox_switch_cost:
+        off |= {"ox_switch_cost", "ox_switch_cells"}
     if not s.peak_stop:
         off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
@@ -733,6 +750,10 @@ def viterbi_path(score: np.ndarray, allowed: np.ndarray, start_cost: np.ndarray,
                         src = src - s.ledge_cost
                         if ledge_ok is not None:
                             src = np.where(ledge_ok[i], src, -np.inf)
+                if s.ox_switch_cost and k > s.ox_switch_cells:
+                    # a hop over several cells, with no skipped column behind it, is a change of echo and not a gap in one
+                    srcs = np.clip(src_r, 0, n_r - 1)
+                    src = src - np.where((carry_gap[srcs] == 0) & (carry_free[srcs] == 0), s.ox_switch_cost, 0.0)
                 limit = up_cells
                 if s.rise_per_gap or free_cols is not None:
                     # carry_gap is the number of columns without a point between the path's end and this one; a ringing
@@ -1692,6 +1713,21 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             below &= gate_mask(np.where(p_x >= 0, np.nan, x_pred), inside=False)
         p_o = extend_low(p_o, shadowed, below, s.grid_m, s)
 
+    pair_info = None
+    if s.ox_pair and np.any(p_o >= 0):
+        from tss.l3_signal.ox_pair import pair_paths
+
+        f_first = float(freq[np.flatnonzero(p_o >= 0)[0]])
+        p_o, p_x, pair_info = pair_paths(
+            img, r_grid, freq, p_o, p_x, h_sat_m=h_sat_m, fld=fld, f_start_hz=min(f_n, 0.999 * f_first), grid_m=s.grid_m,
+            snr_db=s.design_snr_db, max_sep_m=s.ox_pair_max_sep_m, fit_abs_m=s.ox_pair_fit_abs_m,
+            fit_ratio=s.ox_pair_fit_ratio, min_cols=s.ox_pair_min_cols)
+        cols_o = np.flatnonzero(p_o >= 0)
+        x_pred = np.full(n, np.nan)
+        if cols_o.size >= 2:
+            x_pred = predict_x_range_m(freq[cols_o], r_grid[p_o[cols_o]], min(f_n, float(freq[cols_o[0]]) * 0.999),
+                                       h_sat_m, fld, freq)
+
     # samples
     rng_out = np.full((n, 2), np.nan)
     snr_out = np.full((n, 2), np.nan)
@@ -1825,6 +1861,10 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         "n_x": int(np.count_nonzero(np.isfinite(out_rng[:, 1]))),
         "settings": settings_record(s),
     }
+    if pair_info is not None:
+        info["ox_pair"] = pair_info
+        # two echoes in the ionogram and no profile decides which is O: flag it, the O trace may be the X trace
+        info["ox_ambiguous"] = bool(pair_info["decision"] == "kept_undecided")
     info["sample_bin"] = bins.tolist()
     if s.dispersion_correction:
         info["dispersion_m"] = [[round(float(v), 1) for v in row] for row in disp]
