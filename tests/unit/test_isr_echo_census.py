@@ -25,13 +25,13 @@ def test_classify():
 def test_coherent_echo_keeps_a_trace_and_drops_noise_streaks_and_lines():
     rng_km = np.arange(0.0, 3000.0, 15.0)
     img = np.random.default_rng(1).normal(0.0, 1.0, (200, rng_km.size))
-    img[40:160, 80] += 30.0          # a trace across 120 frequencies, at 1200 km
+    img[40:100, 80] += 30.0          # a trace across 30 % of the frequencies, at 1200 km
     img[20, :] += 30.0               # interference: a whole column
     img[:, 150] += 30.0              # a calibration line: one range at every frequency
     img[190, 100] += 30.0            # a lone strong cell
     img[40:160, 5] += 30.0           # echo nearer than NEAR_KM
     mask = census.coherent_echo(img, rng_km)
-    assert mask[45:155, 80].all()
+    assert mask[45:95, 80].all()
     assert not mask[20].any()
     assert not mask[:, 150].any()
     assert not mask[190, 100]
