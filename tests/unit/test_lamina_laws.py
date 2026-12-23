@@ -194,7 +194,7 @@ def test_propagated_sigma_of_jackson_matches_a_monte_carlo_of_the_inversion() ->
     assert np.allclose(sig[sel], mc[sel], rtol=0.15)
 
 
-def test_bias_budget_of_a_law_uses_its_own_magnitude_and_no_first_lamina_term() -> None:
+def test_bias_budget_of_a_law_uses_its_own_magnitude_and_a_law_with_no_table_has_no_first_lamina_term() -> None:
     from tss.l4_retrieval.bias_table import BiasTable, load_bias_table
     from tss.l4_retrieval.error_budget import bias_budget_m, with_uncertainty
     from tss.studies import wp6_uncertainty as wu
@@ -203,12 +203,13 @@ def test_bias_budget_of_a_law_uses_its_own_magnitude_and_no_first_lamina_term() 
     ion, tier, prof = wu.production_objects(c, 300.0, "jackson")
     table = load_bias_table()
     assert 100.0 < table.magnitude_for("jackson") < table.magnitude_for("linear_f")
-    terms = bias_budget_m(ion, prof, c["platform"], l4=tier, first_lamina=True)
+    terms = bias_budget_m(ion, prof, c["platform"], l4=tier, first_lamina=True)   # f1 / f0 of this case is below 1.1
     lam = np.asarray(terms["lamina_law"])
     assert np.allclose(lam[lam != 0.0], table.magnitude_for("jackson"))
     assert not np.any(terms["first_lamina"])
     out = with_uncertainty(prof, ion, c["platform"], l4=tier, bias=True, first_lamina=True)
-    assert out.flags["first_lamina"]["not_evaluated_for_law"] == "jackson" and out.flags["first_lamina"]["term_m"] == 0.0
+    assert out.flags["first_lamina"]["lamina_law"] == "jackson" and "not_evaluated_for_law" not in out.flags["first_lamina"]
+    assert out.flags["first_lamina"]["term_m"] == 0.0     # at a ratio of 1.1 or less every law's term is zero
     with pytest.raises(ValueError, match="no lamina-law magnitude"):
         BiasTable(lamina_law_magnitude_m=964.0).magnitude_for("jackson")
     with pytest.raises(ValueError, match="no lamina-law magnitude"):
@@ -226,3 +227,38 @@ def test_default_law_uncertainty_is_unchanged_by_the_law_argument() -> None:
     ion2, tier2, prof2 = wu.production_objects(c, 300.0, "linear_f")
     out2 = with_uncertainty(prof2, ion2, c["platform"], l4=tier2)
     assert np.array_equal(out.alt_cov_m2, out2.alt_cov_m2)
+
+
+def test_first_lamina_term_is_the_tables_of_the_profiles_law() -> None:
+    from tss.constants import plasma_frequency
+    from tss.l4_retrieval.error_budget import first_lamina_of
+    from tss.l4_retrieval.first_lamina import first_lamina_table_for_law, resolve_first_lamina_table
+    from tss.studies import wp6_uncertainty as wu
+
+    c = _case()
+    _, _, prof = wu.production_objects(c, 300.0, "jackson")
+    f1 = float(np.min(plasma_frequency(np.asarray(prof.ne, dtype=float)[np.asarray(prof.ne) > 0])[1:]))
+    f0 = f1 / 2.0                                         # a wide first lamina, f1 / f0 = 2 (the term reads the profile's own f1)
+    assert first_lamina_table_for_law("linear_f") is resolve_first_lamina_table(None)
+    jt = first_lamina_table_for_law("jackson")
+    assert jt is not None and jt.provenance.get("lamina_law") == "jackson"
+    dflt = first_lamina_of(prof, f0)["term_m"]
+    jack = first_lamina_of(prof, f0, law="jackson")
+    assert jack["lamina_law"] == "jackson" and "not_evaluated_for_law" not in jack
+    assert jack["term_m"] != dflt and abs(jack["term_m"]) < abs(dflt)    # jackson's first lamina is far less exposed
+    if first_lamina_table_for_law("log") is None:
+        log = first_lamina_of(prof, f0, law="log")
+        assert log["term_m"] == 0.0 and log["not_evaluated_for_law"] == "log" and not log["in_budget"]
+
+
+def test_field_model_table_of_a_law_falls_back_to_the_default_laws_table() -> None:
+    from tss.l4_retrieval.field_model_error import (
+        field_model_table_for_law,
+        resolve_field_model_table,
+    )
+
+    assert field_model_table_for_law("linear_f") is resolve_field_model_table(None)
+    jt = field_model_table_for_law("jackson")
+    assert jt.provenance.get("lamina_law") == "jackson" and jt is not resolve_field_model_table(None)
+    assert max(abs(a - b) for a, b in zip(jt.total_m, resolve_field_model_table(None).total_m, strict=True)) < 0.2 * max(jt.total_m)
+    assert field_model_table_for_law("log") is resolve_field_model_table(None) or field_model_table_for_law("log").provenance.get("lamina_law") == "log"

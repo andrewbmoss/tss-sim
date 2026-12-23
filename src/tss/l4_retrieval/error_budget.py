@@ -734,9 +734,14 @@ def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None,
 def field_model_of(lin: _Linearisation, *, table: Any = None, in_budget: bool = False) -> dict[str, Any]:
     """The field-model flag of a profile (:func:`tss.l4_retrieval.field_model_error.field_model_flag`): the angle
     between the field and the vertical at the spacecraft, from the retrieval's own field, and the term there."""
-    from tss.l4_retrieval.field_model_error import field_model_flag, resolve_field_model_table
+    from tss.l4_retrieval.field_model_error import (
+        field_model_flag,
+        field_model_table_for_law,
+        resolve_field_model_table,
+    )
 
-    tab = resolve_field_model_table(table)
+    # no table given: the one measured for the profile's lamina law (the default law's where the law has none)
+    tab = field_model_table_for_law(lin.law) if table is None else resolve_field_model_table(table)
     if not lin.magnetoionic or lin.field is None:
         return field_model_flag(float("nan"), tab, in_budget=in_budget, magnetoionic=False)
     _, theta = lin.field(np.array([lin.h_s]))
