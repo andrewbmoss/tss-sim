@@ -1029,3 +1029,35 @@ ionogram without echo keeps the floor prior; the default named gives the same tr
 `wp6_campaign` on the smoke, mid-day-maximum and high-night profiles, two seeds, clutter on and off, gives levels, samples and
 exponential files identical to master (only `run_s` and `wall_s` differ).  125 tracker and scaled-F2 tests pass.  Built in the tracker, the switch
 reproduces the exploratory run exactly.
+## `trace_end`: cutting the O trace before the cusp fit (on by default, 22 December 2026)
+
+The cusp fit reads foF2 from the top of the O trace, and it can only read above the highest sample.  A sample tracked past
+the O penetration frequency therefore lifts the estimate.  With `trace_end` the O trace ends at the first track-only
+sample at or above the fraction `trace_end_from` (0.5) of its frequency span, and the cut is made before the cusp fit and
+the inversion.  A cut that would remove more than `trace_end_max_cut` (0.15) of the trace is not made.  `trace_end_run`
+(1) asks for that many track-only samples in a row.  `stop_at_loss` differs in that it needs an unbroken tail and acts
+after the cusp fit.  Andrew turned it on by default on 22 December 2026.  Every preset but `current` keeps it off, and
+`trace_end: false` gives the tracker of 15 December.
+
+**How it was chosen (exploratory, not citable).**  The first form, with no limit on the cut, was chosen on 182
+ground-anchored ISIS-1 runs.  It failed with the clutter off, where it raised the NmF2 error from 16 to 32 %.  The limit
+was then chosen on 200 records of passes used for nothing before, and judged on 400 further records under a rule written
+first.  Median absolute errors against the scene truth, peak fit on 8 points, off to on:
+
+| Set | Clutter | hmF2 (km) | NmF2 (%) |
+|---|---|---|---|
+| ISIS-1 test (392, 400 runs) | on | 63.1 to 54.5 | 19.2 to 16.7 |
+| ISIS-1 test | off | 37.1 to 32.7 | 11.9 to 11.9 |
+| Chapman (30 runs) | on | 4.7 to 4.7 | 1.1 to 1.1 |
+| Chapman | off | 4.3 to 3.5 | 2.4 to 2.0 |
+
+The SCI-05 and SCI-07 profile scores did not get worse in any cell (same records), with 1 to 3 % fewer retrieved levels.
+
+**Off for ISIS-2.**  The ISIS-2 adapter (`ISIS_SETTINGS`) keeps `trace_end` off.  On the 46 TOPIST passes the cut changed
+little: tracked O above TOPIST's top 83.5 to 80.7 % (median pass), cusp foF2 over TOPIST's 2.33 to 2.07, the found share
+unchanged, and 3 fewer cusp fits.  On the synthetic ionogram of `tests/unit/test_tracker_xo_order.py`, where the true
+trace is known, it removes correct O trace: the share of O found above 2.4 MHz falls from 0.87 to 0.63, and from 0.93 to
+0.65 with `xo_order="predicted"`.  The F4 numbers above therefore still describe the adapter.
+
+**Pinned results are not rerun.**  Every result pinned before 22 December 2026 was made with the cut off, as were the
+installed range sigma and bias tables (`data/reference/README.md`).
