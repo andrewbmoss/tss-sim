@@ -309,6 +309,16 @@ tracker, ISIS-1 and ISIS-2 scoring (data on the PC).  Details and limits in `doc
 `scripts/lamina_law_check.py exact | noise`.  Decision waiting on Andrew: whether to run ISIS-1 with `jackson` to a new folder
 and, if the scores hold, make it the default (which moves `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row).
 
+### Jackson's lamina law on real data (2026-12-23, exploratory, not citable)
+
+ISIS-1 (400-record sample, clutter on and off, 800 runs, same seeds) and ISIS-2 against TOPIST (46 passes), default law against
+`jackson`, uncertainty off.  ISIS-1: SCI-05 span at threshold or better 91.1 to 93.4 %, SCI-07 93.0 to 94.4 %, median height error
+unchanged (4.0 and 4.1 km), p90 13.9 to 11.6 km; better on the late starts (21 of 34 runs with f1 / f0 of 1.15 or more, 4 worse);
+hmF2 and NmF2 unchanged.  TOPIST profile difference median 24 to 10 km.  Switches: `--set tiers.l4.lamina_law=jackson`
+(ISIS-1), `wp6_scaled_f2.lamina_law`, `isis1_retrieval.peak` (off by default).  Tables: `results\lamina_law_comparison.md`
+(not tracked); `scripts/lamina_law_compare.py`.  Default unchanged; the decision on making `jackson` the default stays open
+(a held-out sample first).
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
