@@ -263,11 +263,14 @@ def _truth_peak(truth: Any) -> tuple[float, float]:
 
 
 def synthetic_case(profile: str, *, ratios: tuple[float, ...] = TARGET_RATIOS, step_fraction: float = STEP_FRACTION,
-                   step_cap_hz: float = STEP_CAP_HZ, grid: str = "campaign") -> list[dict[str, Any]]:
+                   step_cap_hz: float = STEP_CAP_HZ, grid: str = "campaign",
+                   lamina_law: str = "linear_f") -> list[dict[str, Any]]:
     """The bias of the present magnetoionic lamination against ``f1 / f0`` on one exact profile; see the module docstring.
 
     One row per target ratio, labelled with ``grid`` (the name of the sounding grid used).  A ratio the profile cannot reach (the lowest remaining echo would be above foF2) gives a row
-    with ``status`` ``"too_few_echoes"`` and no bias.
+    with ``status`` ``"too_few_echoes"`` and no bias.  ``lamina_law`` is the retrieval's law (``linear_f``, the default
+    and the law of every pinned table; ``log`` or ``jackson`` to measure the first lamina of an optional law, for
+    ``config/uncertainty/first_lamina_laws.yaml``).
     """
     from tss.constants import plasma_frequency
     from tss.interfaces import Ionogram
@@ -287,7 +290,7 @@ def synthetic_case(profile: str, *, ratios: tuple[float, ...] = TARGET_RATIOS, s
     r_all = 0.5 * c * np.asarray(echoes.group_delay_s, dtype=float)[o]
     hm_true, nm_true = _truth_peak(truth)
     fo_true = float(plasma_frequency(nm_true))
-    retr = MagnetoionicLaminationRetrieval(start_plasma_hz=f0)
+    retr = MagnetoionicLaminationRetrieval(start_plasma_hz=f0, lamina_law=lamina_law)
     rows: list[dict[str, Any]] = []
     for target in ratios:
         keep = np.isin(f_all, lowest_echoes_removed(f_all, f0, float(target))) & np.isfinite(r_all)
@@ -551,6 +554,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "l1_echoes": L1_ECHO_SEED}
     root = Path(opts.get("reference_root") or (repo_root() / "data" / "reference"))
     ratios = tuple(float(x) for x in (opts.get("ratios") or TARGET_RATIOS))
+    law = str(opts.get("lamina_law") or "linear_f")   # off by default: the law of the retrieval in the synthetic sweep
     from tss.studies import wp4_campaign as w
 
     profiles = list(opts.get("profiles") or [*w.PROFILES, *EXPONENTIALS])
@@ -559,16 +563,17 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     expo = exposure_tables(pinned)
     synth: list[dict[str, Any]] = []
     for p in profiles:
-        synth += synthetic_case(p, ratios=ratios)
+        synth += synthetic_case(p, ratios=ratios, lamina_law=law)
     for p in profiles:
         if p in EXPONENTIALS:       # the same topsides on a TOPIST-like grid (0.6 % steps), for the comparison with its offsets
-            synth += synthetic_case(p, ratios=ratios, step_fraction=TOPIST_STEP_FRACTION, step_cap_hz=1.0e12, grid="topist")
+            synth += synthetic_case(p, ratios=ratios, step_fraction=TOPIST_STEP_FRACTION, step_cap_hz=1.0e12, grid="topist",
+                                    lamina_law=law)
     topist = topist_comparison(root, synth)
     out_dir.mkdir(parents=True, exist_ok=True)
     _write_csv(out_dir / "wp6_first_lamina_pinned.csv", pinned)
     _write_csv(out_dir / "wp6_first_lamina_synthetic.csv", synth)
     (out_dir / "wp6_first_lamina.json").write_text(
-        json.dumps({"options": {"ratios": list(ratios), "profiles": profiles, "edges": list(EDGES), "reference_root": str(root)},
+        json.dumps({"options": {"lamina_law": law, "ratios": list(ratios), "profiles": profiles, "edges": list(EDGES), "reference_root": str(root)},
                     "exposure": expo, "synthetic": synth, "topist": topist}, indent=1, default=float) + "\n", encoding="utf-8")
     text = _summary(expo, synth, topist, len(pinned), names)
     outputs = [out_dir / n for n in ("wp6_first_lamina_pinned.csv", "wp6_first_lamina_synthetic.csv", "wp6_first_lamina.json")]

@@ -703,18 +703,31 @@ def resolve_bias_table(table: Any) -> BiasTable:
     return load_bias_table(table)
 
 
-def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None, in_budget: bool = False) -> dict[str, Any]:
+def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None, in_budget: bool = False,
+                    law: str = "linear_f") -> dict[str, Any]:
     """The first-lamina flag of a profile (:func:`tss.l4_retrieval.first_lamina.first_lamina_flag`).
 
-    ``f1`` is the lowest plasma frequency of the profile's levels below the spacecraft point.
+    ``f1`` is the lowest plasma frequency of the profile's levels below the spacecraft point.  ``table`` of ``None`` is
+    the table of the profile's lamina ``law`` (``first_lamina.yaml`` for the default law, the entry of
+    ``first_lamina_laws.yaml`` for another); a law with no entry has no term here (``term_m`` 0 and
+    ``not_evaluated_for_law`` set, ``in_budget`` false).  A table given explicitly is used as it is, for any law.
     """
     from tss.l4_retrieval.first_lamina import (
         first_lamina_flag,
+        first_lamina_table_for_law,
         first_level_plasma_hz,
         resolve_first_lamina_table,
     )
 
     f1 = first_level_plasma_hz(plasma_frequency(np.asarray(profile.ne, dtype=float)), float(f0_hz))
+    if table is None and law != "linear_f":
+        tab = first_lamina_table_for_law(law)
+        if tab is None:
+            # no table measured for this law: the default law's linear first lamina is not this law's, so there is no term
+            flag = first_lamina_flag(float(f0_hz), f1, resolve_first_lamina_table(None), in_budget=False)
+            return {**flag, "term_m": 0.0, "in_budget": False, "not_evaluated_for_law": law}
+        flag = first_lamina_flag(float(f0_hz), f1, tab, in_budget=in_budget)
+        return {**flag, "lamina_law": law}
     return first_lamina_flag(float(f0_hz), f1, resolve_first_lamina_table(table), in_budget=in_budget)
 
 
@@ -854,8 +867,8 @@ def bias_budget_m(
         v = closing_velocity_mps(np.asarray(platform.velocity_ned_mps, dtype=float), vertical_line_of_sight())
         out["uncorrected_doppler"] = to_profile(np.asarray(
             apparent_range_bias_m(v, lin.f, float(k_f_hz_per_s), direction=int(direction)), dtype=float))
-    if first_lamina and lin.law == "linear_f":   # the table is the default law's linear first lamina
-        term = float(first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=True)["term_m"])
+    if first_lamina:   # the table of the profile's law; a law with none has no term (first_lamina_of)
+        term = float(first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=True, law=lin.law)["term_m"])
         if np.isfinite(term) and term != 0.0:
             out["first_lamina"] = term * lin.embed_vector(np.ones(n))
     if field_model:
@@ -994,11 +1007,10 @@ def with_uncertainty(
         "spacecraft_alt_m": float(platform.alt_m),
         "height_reference": "the sphere L0's alt_m is measured from",
     }
+    flag0 = first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=False, law=lin.law)
     flags["first_lamina"] = first_lamina_of(profile, lin.f0, table=first_lamina_table,
-                                            in_budget=bool(first_lamina and bias and lin.law == "linear_f"))
-    if lin.law != "linear_f":
-        # the table measures the default law's linear first lamina; the log first lamina has no such bias to discount
-        flags["first_lamina"] = {**flags["first_lamina"], "term_m": 0.0, "in_budget": False, "not_evaluated_for_law": lin.law}
+                                            in_budget=bool(first_lamina and bias and "not_evaluated_for_law" not in flag0),
+                                            law=lin.law)
     # Merged into the inversion's own record (model, gyrofrequency, field angle from the vertical), not written
     # over it, so a profile with uncertainty on still says which field was used (code review B-M03).
     prior_record = flags.get("field_model")
