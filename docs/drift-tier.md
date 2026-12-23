@@ -1620,7 +1620,46 @@ one outlier at -42 m/s removed).  The median stated sigma is 5.7 m/s and the Cra
 errors fall within 1 sigma, against 0.68 expected.**  The sample is 40 trials at one point, so the size of the shortfall is a
 rough estimate, but the direction agrees with the heavy tail of the error.
 
-Until the coverage of `drift_sigma_mps` has been measured at 10 and 20 dB in a study (not run yet, since it needs a run of
-some hours that Andrew has to approve), **do not cite `sigma_median_mps`, or any per-echo `drift_sigma_mps` of
+Until the coverage of `drift_sigma_mps` has been measured at 10 and 20 dB (measured from the M3 pin on 22 December 2026,
+below; a study at this operating point has not been run, since it needs a run of some hours that Andrew has to approve),
+**do not cite `sigma_median_mps`, or any per-echo `drift_sigma_mps` of
 `joint_fading`, as an uncertainty.**  The RMS of the error against the truth is the number to cite.  The `pinned` estimator
 forms no sigma.
+
+### Coverage measured from the M3 pin (22 December 2026)
+
+The coverage at 10 and 20 dB is now measured, from the pinned M3 study and not from a new run.  The pin
+`data/reference/wp5_route_one_follow` (study `wp5_route_one`, commit 16d2572) holds, for every echo, the error against the
+truth and the stated sigma.  `scripts/wp5_sigma_coverage.py` reads it and counts the errors of the formed `joint_fading`
+echoes, with fading on, in the Monte Carlo block, that fall within 1 and 2 stated sigma.  Only untilted facets are read,
+because a tilt adds a bias that the sigma does not claim to cover.  Nothing in `data/reference` was written.
+
+| SNR per sweep | Scenes | n | Within 1 sigma | Within 2 sigma | Median stated sigma | RMS error |
+|---|---|---|---|---|---|---|
+| 10 dB | `A_untilted` | 679 | 0.60 +/- 0.02 | 0.90 +/- 0.01 | 6.9 m/s | 13.0 m/s |
+| 10 dB | `E_budget` | 162 | 0.59 +/- 0.04 | 0.88 +/- 0.03 | 5.7 m/s | 12.7 m/s |
+| 20 dB | `A_untilted` | 1,249 | 0.65 +/- 0.01 | 0.92 +/- 0.01 | 4.5 m/s | 10.3 m/s |
+| 20 dB | `E_budget` | 321 | 0.59 +/- 0.03 | 0.92 +/- 0.02 | 3.8 m/s | 6.7 m/s |
+
+A calibrated sigma gives 0.68 within 1 sigma and 0.95 within 2.  The share within 1 sigma is 0.59 to 0.65, and within 2
+sigma 0.88 to 0.92.  The shortfall is real and moderate: a coverage near 0.6 corresponds to an error about 1.2 times the
+stated sigma.  The RMS error is about twice the median sigma, because the tail is heavy.  The finding of the code review
+(0.48 at one point, 40 trials) points the same way and is the larger shortfall.  The values after +/- are binomial standard
+errors, `sqrt(p (1 - p) / n)`.  They are a lower bound on the scatter, because the echoes of one scene group are not all
+independent.
+
+**What this means for citing `sigma_median_mps`.**  Cite the RMS error against the truth.  If `sigma_median_mps` is quoted,
+call it the median of the estimator's own sigma and put the coverage beside it (0.60 within 1 sigma at 10 dB, 0.65 at
+20 dB).  Do not present it as a one-sigma uncertainty of the drift.
+
+**Limits of this measurement.**
+* The result is pooled over the M3 scenes of the study and covers compact, untilted facets.  It is not the single operating
+  point of the review's check (5 MHz, 300 km, `mu_sat` 0.9, 40 m/s, 20 dB), and it says nothing about tilted facets, sheets
+  or extended layers.
+* The pin predates code review A-H01, which now draws the sequence fading from a keyed stream.  A rerun draws different
+  fading values at the same seed.  The estimator did not change, so the coverage is expected to differ only by sampling
+  noise, but that was not tested.
+* The M3 pin has not been rerun on the re-baselined chain.  The reduced re-check of 18 December (`wp5_g3_check_m3`)
+  reproduced it for one scene.
+* A targeted study at the operating point of the review is available, at a cost of a run of some hours that Andrew has to
+  approve.  It was not run.
