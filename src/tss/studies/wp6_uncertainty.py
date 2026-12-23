@@ -221,7 +221,7 @@ def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, 
     return np.std(np.array(zs), axis=0, ddof=1), len(zs), rejected
 
 
-def production_objects(case: dict[str, Any], range_sigma_m: float) -> tuple[Any, Any, Any]:
+def production_objects(case: dict[str, Any], range_sigma_m: float, lamina_law: str = "linear_f") -> tuple[Any, Any, Any]:
     """The ionogram, L4 tier and profile of a noise-free case, as the chain would hand them to ``with_uncertainty``.
 
     The tracker's sigma is ``range_sigma_m`` at every traced sounding and its starting value is the
@@ -239,7 +239,7 @@ def production_objects(case: dict[str, Any], range_sigma_m: float) -> tuple[Any,
     ion = Ionogram(freq_hz=grid, virtual_range_m=vr[:, None], snr_db=np.full((grid.size, 1), 25.0), modes=("O",),
                    flags={"range_sigma_m": sig_grid[:, None].tolist(),
                           "tracker": {"priors": {"f_n_hz": f0, "f_n_method": "trace_floor"}}})
-    tier = LaminationRetrieval(magnetoionic=True, field=case["field"])
+    tier = LaminationRetrieval(magnetoionic=True, field=case["field"], lamina_law=lamina_law)
     return ion, tier, tier.invert(ion, case["platform"])
 
 

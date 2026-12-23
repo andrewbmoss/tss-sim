@@ -319,6 +319,12 @@ hmF2 and NmF2 unchanged.  TOPIST profile difference median 24 to 10 km.  Switche
 (not tracked); `scripts/lamina_law_compare.py`.  Default unchanged; the decision on making `jackson` the default stays open
 (a held-out sample first).
 
+Later the same day: held-out ISIS-1 test passed (800 records, criteria fixed in advance, SCI-05 +1.00 point, SCI-07 +0.75 point, hmF2 not
+improved; PR 105 holds the study switches and scripts), and the propagated uncertainty now accepts `log` and `jackson` (Jacobian by
+finite differences through the law's solve, `config/uncertainty/bias_laws.yaml` for the law's bias magnitude, first-lamina term not
+evaluated for them; `docs/error-budget.md`, last section).  Still open for making `jackson` the default: the SCI-18 coverage with the law
+on, a decision on hmF2, and the pinned results it would move.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
