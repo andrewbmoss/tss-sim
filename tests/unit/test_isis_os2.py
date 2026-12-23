@@ -8,6 +8,7 @@ the network; the cache check is skipped on a machine without the downloads.
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +38,17 @@ def test_a_file_written_as_the_archive_frames_records_reads_back_exactly():
     assert b.gyro_mhz == pytest.approx(0.75) and (b.dip_deg, b.zenith_deg, b.sunlit) == (-51, 37, 1)
     assert np.array_equal(b.amplitude, a.amplitude) and b.amplitude.dtype == np.uint8
     assert np.allclose(b.freq_mhz, a.freq_mhz) and np.allclose(b.range_km, a.range_km) and np.allclose(b.markers, a.markers)
+
+
+def test_an_isis1_file_with_its_shorter_header_reads_back():
+    a = dataclasses.replace(_synthetic(), satellite=1, year=69)
+    raw = os2.encode_os2(a)
+    assert int.from_bytes(raw[:4], "little") == os2.HEADER_BYTES_ISIS1
+    b = os2.parse_os2(raw)
+    assert b.satellite == 1 and b.full_year() == 1969 and b.first_swept == a.first_swept
+    assert b.lat_deg == pytest.approx(a.lat_deg) and b.alt_km == pytest.approx(a.alt_km) and b.gyro_mhz == pytest.approx(a.gyro_mhz)
+    assert (b.dip_deg, b.zenith_deg, b.sunlit) == (a.dip_deg, a.zenith_deg, a.sunlit)
+    assert np.array_equal(b.amplitude, a.amplitude)
 
 
 def test_the_swept_part_starts_at_the_named_scan_line():
