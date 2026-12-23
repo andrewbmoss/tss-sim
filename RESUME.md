@@ -2349,3 +2349,12 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 * **No default, pin or cited number changed.**  Nothing in `data/reference` was touched.
 * **Open:** whether to turn `ox_pair` on in the census tracker, and a better test than one profile for passes where the two traces
   do not fit it.
+
+## No trace where there is no echo (2026-12-23, branch `claude/no-echo-reject`)
+
+* **Switch `no_echo_reject`, off by default** (`tss.l3_signal.tracker`): no trace and no foF2 where the O path has no run
+  of 5 samples at 20 dB beyond 200 km.  Study `isr_no_echo` (`partial`, pinned, strict at 74a3168).
+* **Result:** with the F4 switches and peak stop it rejects 0 of 106 radar-set ionograms with an echo and 34 of 45 without
+  (10 of 18 on the test half).  On the default tracker it also rejects 46 with an echo, where the path mostly missed it.
+  Details: `docs/tracker.md`, last section.  No default or cited number changed.
+
