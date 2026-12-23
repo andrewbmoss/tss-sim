@@ -64,7 +64,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["Jump", "LABELS", "classify_jumps", "coherent_mask", "find_jumps", "image_from_spectra", "other_ridge", "pair_summary", "runs_between"]
+__all__ = ["Jump", "LABELS", "classify_jumps", "coherent_mask", "find_jumps", "image_from_spectra", "other_ridge", "pair_residual_m", "pair_summary", "runs_between"]
 
 LABELS: tuple[str, ...] = ("ox", "multiple", "two_echoes", "other_echo", "clutter", "untested")
 
@@ -201,7 +201,7 @@ def other_ridge(power_db: np.ndarray, image_freq_hz: np.ndarray, image_range_m: 
     return out
 
 
-def _pair_residual_m(freq_hz: np.ndarray, o_m: np.ndarray, x_m: np.ndarray, window: np.ndarray, f_start_hz: float,
+def pair_residual_m(freq_hz: np.ndarray, o_m: np.ndarray, x_m: np.ndarray, window: np.ndarray, f_start_hz: float,
                      h_sat_m: float, fld: Callable[..., Any]) -> tuple[float, int]:
     """Median absolute residual, over the ``window`` columns where ``x_m`` has a sample, of ``x_m`` against the X trace
     implied by the samples ``o_m`` read as O, inverted up to the top of the window.  ``(nan, 0)`` where it cannot be made."""
@@ -241,8 +241,8 @@ def pair_summary(freq_hz: np.ndarray, range_m: np.ndarray, *, power_db: np.ndarr
     upper = np.where(both, np.maximum(r, other), np.nan)
     lower = np.where(both, np.minimum(r, other), np.nan)
     cols = np.flatnonzero(both)
-    res_lo = _pair_residual_m(f, lower, upper, cols, f_start_hz, h_sat_m, fld)[0]
-    res_up = _pair_residual_m(f, upper, lower, cols, f_start_hz, h_sat_m, fld)[0]
+    res_lo = pair_residual_m(f, lower, upper, cols, f_start_hz, h_sat_m, fld)[0]
+    res_up = pair_residual_m(f, upper, lower, cols, f_start_hz, h_sat_m, fld)[0]
     o_is, on_x = 0.0, float("nan")
     if math.isfinite(res_lo) or math.isfinite(res_up):
         lo_better = math.isfinite(res_lo) and (not math.isfinite(res_up) or res_lo <= res_up)
@@ -314,13 +314,13 @@ def classify_jumps(freq_hz: np.ndarray, range_m: np.ndarray, *, power_db: np.nda
                        ((other[a], r[b]), (other[b], r[a])))
         ev["lands_on_second_echo"] = float(land)
         win = np.flatnonzero(both & (np.arange(f.size) >= a - window_cols) & (np.arange(f.size) <= b + window_cols))
-        res_lo_o, n1 = _pair_residual_m(f, lower, upper, win, f_start_hz, h_sat_m, fld)      # lower ridge as O
-        res_up_o, n2 = _pair_residual_m(f, upper, lower, win, f_start_hz, h_sat_m, fld)      # upper ridge as O
+        res_lo_o, n1 = pair_residual_m(f, lower, upper, win, f_start_hz, h_sat_m, fld)      # lower ridge as O
+        res_up_o, n2 = pair_residual_m(f, upper, lower, win, f_start_hz, h_sat_m, fld)      # upper ridge as O
         ev.update(res_lower_is_o_m=res_lo_o, res_upper_is_o_m=res_up_o, n_window=float(win.size))
         if glob is None:
             allc = np.flatnonzero(both)
-            glob = (_pair_residual_m(f, lower, upper, allc, f_start_hz, h_sat_m, fld)[0],
-                    _pair_residual_m(f, upper, lower, allc, f_start_hz, h_sat_m, fld)[0])
+            glob = (pair_residual_m(f, lower, upper, allc, f_start_hz, h_sat_m, fld)[0],
+                    pair_residual_m(f, upper, lower, allc, f_start_hz, h_sat_m, fld)[0])
         ev.update(res_lower_is_o_all_m=glob[0], res_upper_is_o_all_m=glob[1])
         # the local window, or the whole trace where both ridges were found: the better reading of which ridge is O must
         # leave a residual within ``fit_abs_m`` and be ``fit_ratio`` or better of the other reading
