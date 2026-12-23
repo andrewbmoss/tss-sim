@@ -1173,3 +1173,52 @@ switches and the peak stop on) follows the echo in them.  The end of each visibl
 
 Neither measure says which branch was followed or how much echo was missed.  Against NASA's scaled O samples the found
 share is far lower (see "Peak stop" above).  `tss figure isr_echo_census` and `tss figure isr_echo_examples` draw it.
+
+## O and X: sorting the jumps, the pair switch and a switching cost (23 December 2026, branch `claude/project-thread-5rlomw`)
+
+Many tracked O paths jump between reflection traces.  Andrew asked for three steps, tested one at a time: sort the jumps, track
+the O and X traces as a pair, make switching costly.  Every switch is off by default, so no cited number changes.  Design on the 46
+ISIS-2 passes with a TOPIST profile (TOPIST scaled an O and an X trace by hand; it is a reading, not truth); the 170 radar-coincident
+ionograms were scored once per step and not tuned on.  The radar echo ends were read by eye by the Claude in the thread "Find
+recorded datasets to test retrieval", not by Andrew.
+
+**Step 1, the sort** (`tss.l3_signal.ox_jumps`, study `ox_jump_sort`, `partial`).  A jump is a step of the O path of more than 45 km
+and more than three times the local median step.  Each is labelled `ox` (the jump lands on a second echo and the two traces fit one
+density profile and the onboard field), `multiple` (range ratio about 2 or 0.5), `two_echoes` (lands on a second echo, the test does
+not decide), `other_echo` (a coherent run that is neither O/X nor a multiple, such as an oblique or ducted path), `clutter`, or
+`untested`.  On the 46 passes there are 402 jumps inside the echo: ox 79, multiple 8, two_echoes 71, other_echo 68, clutter 176.
+Against TOPIST, 37 jumps go from one of its traces to the other; the sort calls 16 of them `ox`, 18 `two_echoes`, 3 `other_echo`.
+The tracked O path lies on TOPIST's X trace for 25 % of TOPIST's O samples (22 of 46 passes over 20 %), and the found share is 0.33
+(median 0.36), so an O/X fix has up to about 25 points to gain.  On the radar set the O echo can be identified on only 20 of 151
+ionograms (19 more files have no frequency values); there the path is on the other echo for 37 % of the columns (13 over 20 %).
+The one-profile test is not always decisive: TOPIST's own O trace predicts its X trace to 5 to 30 km on about half the passes and
+misses by 100 to 470 km on the rest.
+
+**Step 2, the pair** (`ox_pair`, `tss.l3_signal.ox_pair`).  One density profile fixes both traces, so each O path predicts where
+X must be.  The echoes of the ionogram are joined into two curves by continuity; the nearer 250 km is dropped, the candidate O
+curve is smoothed (running median of 25 columns), the other curve is predicted from it, and the reading with the smaller residual
+wins when it is within 200 km and at most half the other's.  Otherwise the tracker's paths stand and the ionogram is flagged
+`info["ox_ambiguous"]` (O and X cannot be told apart).  Start and end frequencies were tried as a vote for the single-trace case
+and were worse than no decision, so they are not used.
+
+| 46 ISIS-2 passes | base | `ox_pair` |
+|---|---|---|
+| found share, mean / median / lower quartile | 0.330 / 0.362 / 0.019 | 0.394 / 0.464 / 0.074 |
+| tracked O on TOPIST's X, mean | 0.253 | 0.159 |
+| passes decided / left undecided | | 14 / 32 |
+
+On the 14 decided passes the gains are large (pass 19 from 0 to 0.65, pass 20 from 0.13 to 0.81, pass 26 from 0.04 to 0.49); four
+lose a little (passes 7, 24, 27, 32).  The median 0.464 is still under the F4 exit line of 0.50.  The figure
+`docs/figures/ox_pair_before_after.png` shows four passes before and after.  On the radar set (`ox_step2/both`) the
+estimated share of the tracked path on the other echo, over the 21 ionograms where the test decides, goes from a median 0.42
+(mean 0.37) to 0.25 (0.28); there is no radar truth of the O trace, so this is the only radar measure.
+
+**Step 3, a switching cost** (`ox_switch_cost`, `ox_switch_cells`).  A rise of more than `ox_switch_cells` cells (3 = 45 km) costs
+`ox_switch_cost`, unless the path skips a column there (a real gap in the echo, or a ringing column under `streak_bridge`).
+It did not help: costs of 10 to 100 on the 46 passes lowered the found share from 0.330 to 0.325 to 0.318, with `ox_pair` from
+0.394 to 0.364; hops of 6 and 10 cells changed nothing.  The O path stays on the X trace through steps of under 45 km, so the
+mistake is not a hop the search makes but a ridge it follows for a stretch.  The switch stays off; the flag above is the part of
+step 3 that is useful.
+
+What would help next: a pass-level decision from more than one ionogram, and a better test than one profile where TOPIST's own
+two traces disagree (the half that miss by 100 km or more).
