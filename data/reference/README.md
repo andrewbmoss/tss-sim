@@ -106,6 +106,7 @@ simulator, unseen seed 404, strict at a2d6eeb; 87.3 % at 2.9 %, the exit is not 
 | Folder | Study | What it is |
 |---|---|---|
 | `wp6_f4_stage_b` | `wp6_f4_stage_b` | 46 ISIS-2 passes under eight settings of the F4 switches (as built, each switch alone, the three start and order switches, `trace_end`, everything on), scored on the five exit lines; strict at 6d66f1e (`docs/tracker.md`, "F4 closed").  No setting meets a line; F4 is a documented limit.  The ISIS-2 adapter keeps `trace_end` off, as before, so the `as built` row is the tracker of the other ISIS-2 pins |
+| `isr_echo_census` | `isr_echo_census` | 170 radar-coincident ISIS ionograms: what each holds (echo to 0.85 of the radar foF2 on 63) and how far the tracker, F4 switches and peak stop on, follows the echo (tracked end within 15 % of the visible end on 76 of 106).  The echo ends are hand-read, so the study is `partial`; strict at 41a96b3 |
 
 ## WP5 Phase 6a, route two at signal level (12 December 2026)
 
