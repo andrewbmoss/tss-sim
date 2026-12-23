@@ -83,7 +83,7 @@ _NO_RANDOMNESS = {
     "antenna_scale", "data_volume", "isis_validation", "link_budget", "reference_echo",
     "route_one_multifreq", "route_two_network", "sky_noise", "trade_space", "transcription",
     "wp5_wideband", "wp6_field_model_budget", "wp6_first_lamina_budget", "wp6_sigma_calibration",
-    "wp6_start_fix", "wp6_f0_threshold", "wp6_p4_lateral", "isr_echo_census",
+    "wp6_start_fix", "wp6_f0_threshold", "wp6_p4_lateral", "isr_echo_census", "ox_jump_sort",
 }
 
 
