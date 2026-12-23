@@ -1836,3 +1836,65 @@ def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path
     axes[1].set_title("(b) where the budget is defined", loc="left", fontsize=10)
     axes[0].legend(frameon=False, fontsize=8)
     return style.savefig(fig, Path(out) / "wp6_budget", formats=("pdf", "png"))
+
+
+_F4_PASSES = "data/reference/wp6_f4_stage_b/wp6_f4_passes.csv"
+_F4_JSON = "data/reference/wp6_f4_stage_b/wp6_f4_stage_b.json"
+F4_FIGURE_ROWS = (("as_built", "as built"), ("xo_bridge_moving", "order, bridge, moving start"),
+                  ("xo_bridge_moving_trace_end", "the same and trace_end (same found share)"))
+F4_LINE_LABELS = (("found_median", "found, median pass"), ("found_q25", "found, lower quartile"), ("above_top", "O above TOPIST's top"),
+                  ("start", "first O within 10 %"), ("fof2", "cusp foF2 within 15 %"))
+
+
+def f4_found_by_pass(rows: list[dict[str, str]], row: str) -> list[float]:
+    """The found share of each pass of one row of ``wp6_f4_passes.csv``, sorted from the largest, as percent."""
+    return sorted((100.0 * float(r["found_o"]) for r in rows if r["row"] == row and not r["error"]), reverse=True)
+
+
+@register_figure(
+    "wp6_f4_stage_b",
+    description="F4 close: how much of TOPIST's O trace the tracker finds, per pass, and the five exit lines for three settings.",
+    inputs=(_F4_PASSES, _F4_JSON),
+    status="implemented",
+    produced_by="tss study wp6_f4_stage_b (reference wp6_f4_stage_b)",
+)
+def _fig_wp6_f4_stage_b(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) The share of TOPIST's O samples with a tracked O sample within one 15 km cell, pass by pass (sorted), for the tracker
+    as built, with the order, bridge and moving-start switches, and with trace_end as well; the 50 % line is the median-pass
+    exit line.  (b) The five exit lines for the same three settings: the value (dots) and the line (bar).  Source: the pinned
+    ``wp6_f4_stage_b`` folder (``source`` is its directory)."""
+    import json
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    base = repo_root() / "data/reference/wp6_f4_stage_b" if source is None else Path(source)
+    rows = read_table(base / "wp6_f4_passes.csv")
+    scores = json.loads((base / "wp6_f4_stage_b.json").read_text(encoding="utf-8"))["scores"]
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(10.0, 3.6), gridspec_kw={"wspace": 0.75, "width_ratios": [1.0, 1.0]})
+    a, b = axes
+    for color, (name, label) in zip(style.SERIES, F4_FIGURE_ROWS, strict=False):
+        y = f4_found_by_pass(rows, name)
+        a.plot(range(1, len(y) + 1), y, "--" if name.endswith("trace_end") else "-", color=color, label=label, zorder=3)
+    a.axhline(50.0, color=style.INK_MUTED, linestyle=":", linewidth=1.2, zorder=2)
+    a.text(1.0, 51.5, "50 % (median pass)", fontsize=8, color=style.INK_MUTED)
+    a.set_xlabel("pass, sorted by found share")
+    a.set_ylabel("TOPIST O samples found (%)")
+    a.set_ylim(0.0, 100.0)
+    a.set_title("(a) found share, pass by pass", loc="left", fontsize=10)
+    a.legend(frameon=False, fontsize=7.5, loc="upper right")
+    style.grid(a)
+    ys = list(range(len(F4_LINE_LABELS)))[::-1]
+    for k, (key, _label) in zip(ys, F4_LINE_LABELS, strict=True):
+        thr = 100.0 * scores["as_built"]["lines"][key]["threshold"]
+        b.plot([thr, thr], [k - 0.32, k + 0.32], color=style.INK_MUTED, linewidth=2.2, zorder=2)
+        for j, (color, (name, _)) in enumerate(zip(style.SERIES, F4_FIGURE_ROWS, strict=False)):
+            b.plot([100.0 * scores[name]["lines"][key]["value"]], [k + (1 - j) * 0.2], "o", color=color, zorder=3)
+    b.set_yticks(ys, [label for _, label in F4_LINE_LABELS])
+    b.set_xlim(0.0, 100.0)
+    b.set_xlabel("per cent (bar: the line; meet it at or above, except O above top: at or below)")
+    b.xaxis.label.set_fontsize(7.5)
+    b.set_title("(b) the five exit lines", loc="left", fontsize=10)
+    style.grid(b)
+    return style.savefig(fig, Path(out) / "wp6_f4_stage_b", formats=("pdf", "png"))

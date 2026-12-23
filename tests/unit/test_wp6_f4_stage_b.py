@@ -103,3 +103,40 @@ def test_the_study_is_registered():
     from tss.studies import STUDIES
 
     assert STUDIES["wp6_f4_stage_b"].status == "implemented"
+
+
+def test_the_figure_is_registered_against_the_pin_and_found_shares_sort_down():
+    from tss.figures import figures
+
+    record = figures.FIGURES["wp6_f4_stage_b"]
+    assert record.status == "implemented"
+    assert record.inputs == (figures._F4_PASSES, figures._F4_JSON)
+    rows = [{"row": "a", "error": "", "found_o": v} for v in ("0.2", "0.9", "0.5")] + [{"row": "b", "error": "", "found_o": "1.0"},
+                                                                                       {"row": "a", "error": "x", "found_o": "0.99"}]
+    assert figures.f4_found_by_pass(rows, "a") == [90.0, 50.0, 20.0]
+
+
+def test_the_pinned_passes_give_the_pinned_scores_and_no_row_meets_a_line():
+    import csv
+    import json
+
+    import pytest
+
+    from tss.config import repo_root
+
+    pin = repo_root() / "data" / "reference" / "wp6_f4_stage_b"
+    if not (pin / "wp6_f4_passes.csv").exists():
+        pytest.skip("data/reference/wp6_f4_stage_b is not pinned")
+    with (pin / "wp6_f4_passes.csv").open(newline="", encoding="utf-8") as fh:
+        raw = list(csv.DictReader(fh))
+    scores = json.loads((pin / "wp6_f4_stage_b.json").read_text(encoding="utf-8"))["scores"]
+    assert set(scores) == set(st.ROWS)
+    for name, rec in scores.items():
+        rows = [{"error": r["error"], "found_o": float(r["found_o"] or "nan"), "found_none": r["found_none"] == "True",
+                 "above_top": float(r["above_top"] or "nan"), "first_o_within_10pct": r["first_o_within_10pct"] == "True",
+                 "fof2_cusp_ratio": float(r["fof2_cusp_ratio"] or "nan"), "f_n_within_10pct": r["f_n_within_10pct"] == "True"}
+                for r in raw if r["row"] == name]
+        again = st.exit_lines(rows)
+        for k, line in rec["lines"].items():
+            assert abs(again["lines"][k]["value"] - line["value"]) < 1e-12, (name, k)
+        assert rec["n_lines_met"] == 0            # F4 closes as a documented limit; a rerun that meets a line is news
