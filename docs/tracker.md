@@ -1157,3 +1157,19 @@ foF2 (25 dB, penalty 2: 12 ionograms, median found 0.42).
 
 The held-out pass rule is met.  The radar scores are in the Dissertation note; the stop improves NmF2 and the number of
 estimates there, and does not bring the chain to 20 km in hmF2 or 15 % in NmF2.  The switch stays off.
+
+## The radar echo census (23 December 2026)
+
+`tss study isr_echo_census` asks what the 170 radar-coincident ISIS ionograms can test and how far the tracker (the F4
+switches and the peak stop on) follows the echo in them.  The end of each visible echo was read by eye by one reader
+(`config/studies/isr_echo_census_cases.csv`), so the study is `partial`.  Pinned in `data/reference/isr_echo_census`
+(strict at 41a96b3):
+
+* The echo reaches 0.85 of the radar's foF2 on 63; it ends lower on 35, none is visible on 38, the recorded sweep stops
+  short on 15 and 19 files have no frequency values.
+* On the 106 with an echo, the tracked end is within 15 % of the visible end on 76, and the median share of tracked
+  samples on coherent echo is 0.89.
+* A foF2 is given on 41 of the 45 ionograms that have data and no visible echo.  The tracker has no "no trace" test.
+
+Neither measure says which branch was followed or how much echo was missed.  Against NASA's scaled O samples the found
+share is far lower (see "Peak stop" above).  `tss figure isr_echo_census` and `tss figure isr_echo_examples` draw it.

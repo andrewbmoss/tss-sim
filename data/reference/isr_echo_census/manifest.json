@@ -1,0 +1,1169 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "fdd6970dea76c31b9266186821be7aae2ab1f6f61e22930008dcc280f0a10ff2",
+  "configuration": "",
+  "created_utc": "2026-12-23T14:09:28+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/isr-echo-census",
+    "commit": "41a96b37ecb705b6023633eead0e8e0888b8b79f",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "43125",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\config\\studies\\isr_echo_census_cases.csv",
+      "role": "case list and hand-read echo ends",
+      "sha256": "eaf09b687c7c33649a56ea7ca3e0b83538bc39a2e551078889b624539fa5e192"
+    },
+    {
+      "bytes": "329180",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T023735_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "080542772b22e333f9159527d69c794d7e8b029c96c0f25c37899ed595690d16"
+    },
+    {
+      "bytes": "273894",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T023805_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f77c894f36323233e72855109947756084c1313048ba769cd9650bbfe27372a8"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142322_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "248ecf8c3d791f9c109044f90423a38f4a8f1a6877e7fe12068b45d72b79c829"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142352_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "3492c3546870fc627b9d938b09d13c516dd1e363592213dce8fadd3ca702679b"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142421_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "3e5410b60d6cc4fd47bf07750e0d303d1e7a982f0fe8db83fcb6f6c8e61507a0"
+    },
+    {
+      "bytes": "322359",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142450_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5940a309986e749f36573f96fe0461993a43dd8f992d6e83934d2bfba0e5efa7"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142520_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8ca9bef0f439d1a87859072800bba3f0bf4458548645ee170190cc0db4a26398"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142549_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "a365da9f7c107dc65229edb97a1c78b42cb5e10a71b99e4a2aafcde0f3717555"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142618_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "10835ee75e62f7c7a997be3083b199445b9e6774c32d662e98ca0d6ad639ae2a"
+    },
+    {
+      "bytes": "322000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969049T142648_qui_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8b1d6fe0f6926a841745a1f196f8d4b5fdb0784267b63a96d1b8ce6d63f14b0a"
+    },
+    {
+      "bytes": "336001",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1969252T181418_tro_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "3651344419c68d8b35cbb2b137151ec53213c6fcdf5cb7b4536605fa2884c298"
+    },
+    {
+      "bytes": "315179",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1972267T144758_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "44bb2db767dfedfa37984e9b08528e67e966fb8ca7418b877cb2a3bf82768e76"
+    },
+    {
+      "bytes": "315179",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1972267T144827_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ee579403ae0c4e98d5b210aea9074e36ff6d1279d851056ba052feabb5aabda8"
+    },
+    {
+      "bytes": "305845",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081307_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5ced65eae0851eba30fea10d00dc750416e4cd13c75e539101b56d02735495e6"
+    },
+    {
+      "bytes": "305127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081334_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f6af6f94b1a2001b46d95458cfbb992d16c2964bc1684e6d72bcc0a082a9b7a9"
+    },
+    {
+      "bytes": "305845",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081402_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "be75f65c0f11aeaa13d8219ac8963be6ab01b10d03b0f84348eaae87baa57b99"
+    },
+    {
+      "bytes": "305845",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081430_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "9a2aa1e82d458457388f73da723718fb43a769c9bc8a5e6df2b73feea6dec924"
+    },
+    {
+      "bytes": "305127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081458_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "7bab4262a708a4a47478dc1014b251fb02bd59719d1e49df03bdde0bab2d8780"
+    },
+    {
+      "bytes": "305486",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081525_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "90a3c158fa8ecfd51b6ec35aafc03172e3904f7ebb32fa59e71a885357ce589b"
+    },
+    {
+      "bytes": "305486",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081553_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "7ac69530e61200b52cf38973d2461aa7c564a2b659f15a8143a11f8ef1ede6d8"
+    },
+    {
+      "bytes": "305486",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081621_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "7c3d1024a1fa4f3b24458ab86b5da0237854ca6a2861e55d2c3f4a4e24077bbb"
+    },
+    {
+      "bytes": "305127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T081649_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b30390d51889bb79dd2ccc93782ac0a3c291bf61012f1582af2434164e4349b2"
+    },
+    {
+      "bytes": "213582",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194012_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "24c55b3c376acc8fc487b7b33bbece72603183022e79c2946292735931432c89"
+    },
+    {
+      "bytes": "305127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194031_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "36c1a908bb13f31ef6c2fdae471d8747e015468c5713ff770bd6ed971eed16ae"
+    },
+    {
+      "bytes": "305486",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194059_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b940db2e805edb78edf79e37dc11b98d5fc080b5a471f8f9d5e6705b1f953047"
+    },
+    {
+      "bytes": "305845",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194126_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "7e5d3389006b2bf1426827a48a94a92a5621768b513a30678d4e4ac7e3be46eb"
+    },
+    {
+      "bytes": "305127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194154_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "28abe5d9f4bab64ccf157a8e9c12c4721b9ccfcb018db96d7621b095e78ca97c"
+    },
+    {
+      "bytes": "305486",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194222_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "914397ed7dbcb1152920c429f175bf759641641318491da1cff354a613c77adb"
+    },
+    {
+      "bytes": "305127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978134T194250_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "4ec933a33af8e2e78c25ec01b9aabf7ddba7253c16301894fc3546404486d379"
+    },
+    {
+      "bytes": "324872",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978154T184401_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5e9f02a2258b3464bb70e36a3d29444a088b53a3328fec53bfe0f79c38734e0a"
+    },
+    {
+      "bytes": "324872",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978154T184500_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "9774cc39005f8445102527f7e6f47f87874415e3d31682940ffce2fb0b0d6c44"
+    },
+    {
+      "bytes": "324513",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978193T035237_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ef33cbd2b30b6fa1dc4b6642419944f68c4c7f0d107468506e1f06a2ef220b7b"
+    },
+    {
+      "bytes": "324513",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978193T035336_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "6dc1f4b454244ecc6ed2a5c0d904bf53b7d2cc6822619b940d40a4683749306c"
+    },
+    {
+      "bytes": "324154",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978193T035435_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "44bb0e78e4dfd5fb692708e8c950c7e5a44800f403611249d6ef19064e0cf3d6"
+    },
+    {
+      "bytes": "302973",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981300T234601_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "6d6ada7575bc2f79c626a3be2b88e117f21070f8bdfb0bb789c9f5b78e692501"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981300T234628_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "54514b586170162e27ab9a9a0f5d33df9dd1ff75a231bd898ea810374acdaa08"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981300T234655_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c28e1a15e1ad564d4ca1ea59687c4eb3ebbe6a32c384caa1dff370900cff3fb9"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981300T234723_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "07572719565c3d9f348b310365ca1d85eab976ed416ea90885bdbdeb863e0f74"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981300T234750_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "70523414ab95a801f2258d8062e3f7c42751737ee877ed323fbdd0de2d1d385f"
+    },
+    {
+      "bytes": "212505",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981300T234817_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c52173d1cce3102a185cfa7c7209a2ae486eb2bfac9b2a48a770582451264dbc"
+    },
+    {
+      "bytes": "330257",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T113956_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d0d3af6f6e8c55a6b3837ab6cc343c26fb27891dfbc3b73ee9c8067ec00c8b8c"
+    },
+    {
+      "bytes": "304409",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T114026_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2dad9bb3821045df6c4b2948053e25317f51abf5244d05351e8776ab37b9dab2"
+    },
+    {
+      "bytes": "303691",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T114054_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "94b1fe7265e9ca728fcff0ad97622bce5b9cdaf2271293d143bc9591982983f2"
+    },
+    {
+      "bytes": "225429",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T114122_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b5688f2244936af091f6271e57ca835fb9c391909d91942d9c7968ef4bf9538e"
+    },
+    {
+      "bytes": "173733",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T114142_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "0359fba69f28fdb2a32b7f4ee787ae53ae218a195f5060b970c61fa2ac62e2fc"
+    },
+    {
+      "bytes": "199222",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T114158_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c6167fb7211802282a34983296dd7f2ca53767275b64d8895fb76288e7eeea0d"
+    },
+    {
+      "bytes": "280356",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T114216_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "320e1a448f4e471c36c4d70f1b5cef49e181c4fdcd9c665800db5b44cdcc5f27"
+    },
+    {
+      "bytes": "180913",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115009_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2e2d925b04edbeb6e40bb91e6d5142ead1f5feda2040fa723c56c4995abb8673"
+    },
+    {
+      "bytes": "180554",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115025_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2b81765c84d8bda6c854994d85d19df4a84112cf00fc70eddd936d5eba4c9a90"
+    },
+    {
+      "bytes": "313025",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115100_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5fc02fa90f0138e635cba85a852af69a29deb97f2c13cb3e2265f34077e16ec2"
+    },
+    {
+      "bytes": "302973",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115128_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "89cd655bce8f276fe71e22fb2f74c24d3a8001d1dc50bf6bed2f7b6462a86444"
+    },
+    {
+      "bytes": "302973",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115155_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "35b05d79190c2939ed8a6015edad51f877bb1a827ec07315031528e136f25b6a"
+    },
+    {
+      "bytes": "302973",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115222_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ce7341f28ac6f5409c792818c0d6083630c73b80cb0e4b5acfebc3b236d7a4af"
+    },
+    {
+      "bytes": "302973",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115249_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "eb4a7cd03916da99acff78da9d1d670622478312eda837b33d12643f2c418672"
+    },
+    {
+      "bytes": "193119",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981301T115316_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "a4bf86e42161dd381448f935887d6bc75db68bc67706c79eb869721a2e22f5b4"
+    },
+    {
+      "bytes": "345335",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981314T230536_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f9457f5359f8fe3e0626e20621bc6a078f309e3743743524da2cd9f9bd2f8404"
+    },
+    {
+      "bytes": "347489",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981314T230606_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ce6049f35809499c4a1befd6dad57b7708f80d0a851627c536e8665da8b61e33"
+    },
+    {
+      "bytes": "344258",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981314T230637_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ad2fc271ea097a5afd63298ab0dc14a5ff4c0c30f1b60b6fc4702b5d79191622"
+    },
+    {
+      "bytes": "337796",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981314T230707_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "9195f024ad4d0be7d182cd4691492b348c19ad81e995dd88d8881d540c1f589e"
+    },
+    {
+      "bytes": "303691",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T090933_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b7e7a030636fddacb61e26802a1e1e2d2cee520ad11127bcf3d3fb4d2c63775a"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T091001_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b7e88ef0a6418515f2e68dedf254307b1bb79a0a401fb6b3e89c9c5100b02dcd"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T091028_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "19a30fa4ff040c2fd26af22cb4b009abd9d022c346463aca7e5dfa934f8ad2c6"
+    },
+    {
+      "bytes": "303332",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T091056_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f841553c5defe6839da86efbbc44567e13aa4fbe874c91c7d615260c053a9eea"
+    },
+    {
+      "bytes": "303691",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T091124_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "95376d0b8b258613d6bb1d9759cc7abd225b104f9ece75cb9acfb8a5628421dc"
+    },
+    {
+      "bytes": "303691",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T091151_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "169fc5862d813626a282379aa9108f4928a98f98b2c482e5d2cfe335cd97d68e"
+    },
+    {
+      "bytes": "303691",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981336T091219_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2a5b74888f92f5e7bcffbc1f9a00a8672cf56f969d67d580cb2d8dffc6d78d63"
+    },
+    {
+      "bytes": "188093",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082711_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8b1a4289ca1b955dd7094abfb450d412cc6ba2c991e564ad0b5ac5568dc75e8b"
+    },
+    {
+      "bytes": "188093",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082728_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "86ecb965cc6799b9563bd4ee14f0015e3c454b53365fbb269a75cfe63bb27a4a"
+    },
+    {
+      "bytes": "188093",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082745_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "38fb4ccdf99707588c167daa82fb04dc87a2110095f74b4a0dd488dea715558d"
+    },
+    {
+      "bytes": "187375",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082802_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "3603e3cc0e659f6e544627b6198b2c6388216be4052a17c39f64654ee24657eb"
+    },
+    {
+      "bytes": "187734",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082818_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "444abd47335a7727c602c4cf725008e119fcd823833d804bae1b6d309962e1cb"
+    },
+    {
+      "bytes": "187375",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082835_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "dc6ce6213578db90e7d847f665696a97c7ef1900ed928bb262bd3e875a4c9a92"
+    },
+    {
+      "bytes": "187375",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082852_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "4554f355584e83e6dd4e4d54be6c9d4fe5d3e2a58261004a3666d0b91cf9d4c7"
+    },
+    {
+      "bytes": "187375",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082909_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "37cce48504d31abe6e74a72365aac3f42d6bbcb0b7f7e36a40819153a4d33097"
+    },
+    {
+      "bytes": "187375",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082926_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c41053c51a2cc536b05339ee666a473543c2a21c9a22e739030e14fa7d3ad821"
+    },
+    {
+      "bytes": "187734",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981350T082943_ott_isis1_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "921348c007ef158917b496bb24373f9da2b7c30933d3316753cf0577952fac26"
+    },
+    {
+      "bytes": "253766",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973173T212603_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "fb100523db698ed9e4dfb9fced329fc9f05652cc3206d2952368bb0dab0f97f0"
+    },
+    {
+      "bytes": "253766",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973173T212625_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "78421f8fa112eb60a0e89d73967cfd61394145b62c3cd691eb856629e45b3ca9"
+    },
+    {
+      "bytes": "253766",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973173T212648_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ab07b2069eb5e398c38acd1cafe6ad6b98d5b62a9f9171b54a7b563c100d3350"
+    },
+    {
+      "bytes": "253766",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973173T212710_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f43fb07050d202a00e4c0dc9121e638748998e5b555d670b2b7b76da0203ec2e"
+    },
+    {
+      "bytes": "257224",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973173T212733_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "6f7d828ead3e081af683c6338b5b91fc8d11828b376e3da9b113623b25c6f525"
+    },
+    {
+      "bytes": "283653",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973353T193516_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "64b1cbb1fbb861bd7d49f828253154a173559f2f8a36551b2080bdf76921fdd8"
+    },
+    {
+      "bytes": "298967",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973353T193601_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2c75bc620017ddcbd3e5cf87a75ab38c0c16a572dcbc58270a102b9ce27f2728"
+    },
+    {
+      "bytes": "282171",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1973353T193646_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f535ee3ffaaa0c3f1c3348e571b1190de0ec42b3f99cecfa38d4c2cddbfcd6f7"
+    },
+    {
+      "bytes": "253519",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1974261T104840_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5674db8c43298c3387b6af8ce45b91e811f1f8645c129f96016f5aa3348107a8"
+    },
+    {
+      "bytes": "253519",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1974261T104903_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "279771c71e874de85f894a1b7ab79a5a5e5e00d2742f803b800a4b3ee541b4a8"
+    },
+    {
+      "bytes": "253519",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1974261T104925_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "a2b7874ea36af47b5e16b5bc37bfe90e5165d4eca038268e6bd3a5967a23ef92"
+    },
+    {
+      "bytes": "139652",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T014937_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d8cfde5cb695f477f1f417a916c599e903416bc7e7462c488a9c33d218980dce"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T014948_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8be16d22817ab06a5f2dc7d531ea5d7cc2faccbcad2047de30b94487387327b5"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T015003_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c9fa9eb644cc0f5bff07656f95c5886531a9a4847702fa5172020c6e05bd4bd0"
+    },
+    {
+      "bytes": "162623",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T015017_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8dafd6be4f7801c2b0eb5ecf4ad0a6876cffe5dbdff738771de99072eb5772ea"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T015031_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f45f3a52435f1a8ce866df04a8db63e01ef4dced4f4a14ee11be8fba1017f22e"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T015045_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "623885c44865f23a6bd916f1f41de4497b7353d3c060f44e854f4027716a05f7"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T015059_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2d2bf5ab0b7806aaa92502957aa43892a817c2da1cd6f48c50af73a72cc6794c"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1976357T015114_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "88e6b396da7f4d646cbe5ab6056e96a9303d1464283fc3382cbf6dadb418d91a"
+    },
+    {
+      "bytes": "253519",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978173T024217_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "fe87b4b954c31eeeaeb8942d693884e38f1488ca9fcb5b00e9d7d9c4d70d73b2"
+    },
+    {
+      "bytes": "253519",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978173T024302_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8b08b07e88d4a45deb02d2648e0731cc34ff39190f6a11e81b785a4f005540a6"
+    },
+    {
+      "bytes": "292545",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978180T131623_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2cd8dd314b6fab096031399bd60a87fa97df15f1c742293d2416e18d727e1239"
+    },
+    {
+      "bytes": "298967",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978180T131646_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "58f07f9611873134d14b89ade125cdd49923e5643e20163072ecf085f68987d8"
+    },
+    {
+      "bytes": "308106",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978180T131708_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "0eae870b4e195745394d4d6efb4b9aabccb8bd12ed79bda35d539740a22a13f9"
+    },
+    {
+      "bytes": "302672",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1978180T131730_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d70530eb40f1c1eb1ac6bd8e006b45adf98d4c78e6525cfe3d332e137882ddee"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T053907_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "79fbb02b708411753d0a364384fd7c97a66555b5d1837c8f9e1195dc709abb2e"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T053921_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "0308d517d02e8fab07ca4ff4f62b0fa8080d854d891252b04171121a4c08d688"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T053935_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "eafb0ea3ff235a9e50b23c3a633e621c15159c670070aef9a8bd0ff795d448fd"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T053949_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "875396c229af26e8e77c8a778847b38d56b39619e48373b336a43c3fb38411f6"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054004_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2c17931004b0143424777b65b1af9f2fef96461f6237107397dce664c2ac5046"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054018_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "807a392256068d43051448202f8e49a182a7677379f4e72cdfd5e659238aba34"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054032_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d145aa3aacf26adf9aed1a6fbd5f95039606da851e20470699f8337d6f2ca986"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054046_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "6f822777a3423608fd7f09eb0ec7b3299fb70344dc119e870a37ab72e8a5f30f"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054100_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "6b9f95d67bf33282c7fc1942e1be679e6f1cf44bd6d86496ac9e538bca00fb0f"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054115_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "78e12bb0366259af92f47824fca6fefc267a1c3a0df12e7ae7d06d7a465da3f1"
+    },
+    {
+      "bytes": "162376",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T054129_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5a73875f9a7c380ac2720dd66364dcbef4cf7d67f9482c478882b4276db2cfe1"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173105_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "1ea1b143b8b71a28afcfd2c4634a863f65386013fbbeb3b385109178d01e0fa6"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173119_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "a39f9d96508050b6d4ce48744cbd3d0f49e2748473dea01e57222485093b1e39"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173134_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b5c8dd99b03eed8b78f8fafa604f1429fe6b05ec994de8c068eec7075a874f84"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173148_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "954ddb3a03053d7f04a5fd300cf165922803811a2ab275fafb56cc8cad65446d"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173202_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "2f1acf6dd6a5d7c06ab04f6c1efc7fd1d35eaf07abcbe050cc29b3807412e3d5"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173216_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "73753539025b67c4668cbe5cadac50f91564eaa4aec595fc9cd94db6533cb765"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173230_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "beb069cc9543afdacd10622d2e57be300367b6666dacd2a5c586ef14aaa38b94"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173245_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "5f01d10da256b8d1465e2c204cf814e781a0332934d7399a544b8f319886b7fd"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979081T173259_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c8c9e86ecb7a74e72024a6c83fe89d70cd5c4588259fa7484a22c803999cee1e"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165250_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b4223821188dba0368b840108c375ef76fa8018380e98a28f49e4272d618aa0c"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165304_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "efa560862b73b5d05976bd0dfb2b97dc078fc2dce1fbf335c15bc7c556ff8ecf"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165318_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "148407b980f8ff964ebe24bac882bc70aec943c750f467ef7729af3d17578bbc"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165333_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "ee8b07dd48485e7048858fc1188876b606409ca4815a6d820ad03ffd1d082916"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165347_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "7409f43eb13a99d7b2bcd6c731c7a6b1f332d312d7ddfba62f4c070b266f9d74"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165401_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f8d226de77aa0f2e9a164a7d145ca9cd2dfab55ac9192bcbe22d649092481ef3"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165415_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "508f0c2771459e35a55c86df7651986c11fb357cb21c525169c2015d145ed7f0"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165429_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f305a2972f20eb67741580a7ce6298228c4287b5c9335cd223531dcf1320b904"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979083T165444_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "dad3f66219123faaafd2401986e0618a57a1885f813f4f62640716c657a37cd8"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979126T014356_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "1afed0e2d7f0ae628bf968252fb1e165ac792c7124418994496e82cffea2db33"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979126T014410_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "44e639b3a881a2df2afb331eb714ce1d137c34133feaba4413e81dcb76ceb1ff"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979126T014424_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "607082d9f08a6efa1c7329eb343954ed9a682ec722419a8ec93920a7a761d88d"
+    },
+    {
+      "bytes": "162129",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979126T014439_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "eeadd780398e6d6a9dbd469287d34d660a567cab3f916cf1afd456457c6046c1"
+    },
+    {
+      "bytes": "69010",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022113_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d7acb9a88736fdda8785ff972887d5052f0c53db7160c6d54f314231383a2411"
+    },
+    {
+      "bytes": "165587",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022119_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "657191b0b3d489b2b3b692d57e09ee68f9f7d421723a012be10e7a3776317e91"
+    },
+    {
+      "bytes": "167316",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022133_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "381ea6e028c1ff8acf4b0266c6d0e34cdb14758bca1c0ed9f31fccb200b64162"
+    },
+    {
+      "bytes": "166822",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022148_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "7e82795ea873012d1f3d4d8932d6b5f17b7eceffaf4452404b2c3f22cd39312e"
+    },
+    {
+      "bytes": "165587",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022202_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "bd64cfb79f07bce5cfcbcf687248c47939762f2cc2945ead8d9a4aaaa914b015"
+    },
+    {
+      "bytes": "167316",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022216_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f482da2c9a7181f4f52ee4e3cf6e168d16b871385b8feb959cc6e37dc684068e"
+    },
+    {
+      "bytes": "169292",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979127T022230_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "4710cd34c2becb0f2e0b75d1a34d2418c45cacd3b91f1654ced65593f0ab7be4"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151247_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "9edf69af60ab62433efb3c86c1bd785fe23ef0ba243b798f6f3f4e22b78a10b3"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151301_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "1df0ca866de3e91e3513ac347613854c39021c4ce16770c5077c6dc845af26e3"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151315_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "1315f574ec9da5d4e9586a01eeb3d503b0275e9cb7e595d8d49fa6965d72a643"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151329_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "90dbac6f67cf202cd82093c2b90c39957e34bf10a82ff5342462f1df08ef2434"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151343_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "0fc4925aa4bf1e82469db5dd5a52832ae82c6d791aacbe9c80ebddf29e0e333d"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151357_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b1043f34469367c14ce7429168643092a0aae31fe54c3ddc6f2b2ac321a409b8"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151412_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "cb873b85afa387b721b35ca26cc5b720a7abb7ab5e1facc6e6d5f65d669254c7"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151426_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d30982a336e26e5a9a682f59b3e88370328ee49a7101b21118fe7006bdcb0b4b"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151440_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "4f2b838e84f141249440fef7f35d5ace5fdfdfb6374adf8fab501b292257fb40"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151454_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "b03b9c58a7eff02af37690927588b9b3167372bb9f588ee7b681d3f8fb205799"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151508_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f3fa7f1f7dfac2585863c84bb5acb81e630a21c78b343bce81ffbf740e120609"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151522_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "1c8e906dd3100d1dcc971989b226ef4f7bb83706d1c54e0502f8fc5979a476dd"
+    },
+    {
+      "bytes": "161635",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1979171T151536_RES_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "c20abc0282e975c3dfd1d7baa109b4af5726192391358452396862143206704a"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981079T220547_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "79934cbf973b4beaf264f999bf6d2029d9c3175fe7f69cc5b9960a47a1c3a0e2"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981079T220609_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "bb010d6e0d6b9a75c49dde1a7b7c0ff38de83dedeeb6787719b1bea6f7888c24"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981079T220632_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "06f1b157c898578990ed346447b3a2ede99b08f5471f2f00c1ee660eb8262dc4"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981079T220654_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "cecdfd85a45039cb78374dac4fe950b006bb97a7ef34203c888c567677061650"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981079T220716_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "35c6ce2e0ac00b8686631edb78d41087cf862d50200a835f7b3dd74f6df06eef"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T072848_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "0c2fe1e17e6789fc29046d32114853869641467276f6bfbba9128c1e8f90be07"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T072911_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "357fa50540bbac567895876f15dd12812bd900a57bf54b9311c4caeb19844a80"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T072933_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "fa3074e01fa2e08294ef966fef28b26057c884102dde86c3a06c83fa52f45eb7"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T072955_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "4c65fc5990f82c102d82d9b95e5a28cb6dc3f76ecf01620e762919fb01b24666"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T073018_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "6ee65f9fb791621425526f6a9fcaed7b123456a94fc7c349211f5d194c6ac0a0"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T073040_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "f4f06822528cffb13c0f55bda3582328e5f466bd29b7115b0067ca13951ba513"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T073103_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "8e3669c04bbb55676644e7e03a6f6e2b6a1f34b6da71e2be3d4bb07b32ea6520"
+    },
+    {
+      "bytes": "253272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981267T073125_OTT_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "702fb7edcb5aacdd65c5cd8b3b655f7d55f817ecb3400aab4fa5be41964c41b2"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981351T012932_ott_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "a760132281dbd3c563e1d2d9d1c974be54f8fe3226dd2ab8f78c695afbc2a7f7"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981351T012955_ott_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "d4fe9eac3bfbd3811da0738f59dfc66e75c28f11fd2e5c7197f12882a955d5ad"
+    },
+    {
+      "bytes": "252778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-te\\data\\external\\spdf_isis_os2\\files\\1981351T013017_ott_isis2_tops_avg.os2bin",
+      "role": "ISIS OS2 ionogram (SPDF)",
+      "sha256": "64be133363994ae68abda1d6c4f33ef321c5b0610111b483e756ceaf6736edbc"
+    }
+  ],
+  "notes": "WP6: what the radar-coincident ISIS ionograms can test, and how far the tracker follows their echo",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-te\\results\\isr_echo_census\\strict\\census.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-te\\results\\isr_echo_census\\strict\\summary.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-te\\results\\isr_echo_census\\strict\\examples.npz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-te\\results\\isr_echo_census\\strict\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "isr_echo_census",
+  "tiers": {
+    "claims": [
+      "C2"
+    ],
+    "status": "partial",
+    "work_packages": [
+      "WP6"
+    ]
+  }
+}
