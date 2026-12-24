@@ -180,7 +180,9 @@ def _boot(vals: list[tuple[int, float]], n: int = 2000, seed: int = 1) -> tuple[
 
 
 def cmd_report(a: argparse.Namespace) -> None:
-    rows = [r for r in json.load(open(a.out / "fof2_ceiling.json")) if not r["error"]]
+    allrows = [r for r in json.load(open(a.out / "fof2_ceiling.json")) if not r["error"]]
+    # as in wif_radar_tracker.py: the ionograms where the O-only chain with the tracker's own foF2 gives a peak estimate
+    rows = [r for r in allrows if np.isfinite(r.get("O_cusp_hm_km", np.nan)) and np.isfinite(r.get("O_cusp_nm", np.nan))]
     cls = {}
     if a.census and Path(a.census).exists():
         cls = {x["file"]: x["data_class"] for x in csv.DictReader(open(a.census))}
@@ -194,7 +196,8 @@ def cmd_report(a: argparse.Namespace) -> None:
     for r in rows:
         others = [v for p, v in pass_med.items() if p != r["pass"]]
         r["const_hm_km"] = float(np.median(others))
-    lines = [f"{len(rows)} ionograms, {len(by_pass)} passes; groups: reaches {sum(r['group'] == 'reaches' for r in rows)}, rest {sum(r['group'] == 'rest' for r in rows)}"]
+    lines = [f"{len(allrows)} ionograms run, {len(rows)} with a peak estimate from the O-only chain and the tracker's foF2 (scored here)",
+             f"{len(rows)} ionograms, {len(by_pass)} passes; groups: reaches {sum(r['group'] == 'reaches' for r in rows)}, rest {sum(r['group'] == 'rest' for r in rows)}"]
     lines.append("Scores: median over each pass, then over passes; [5th, 95th] percentile of the pass-resampled median.  'fail' counts hmF2 at or below the 101 km floor.")
     for gname in ("all", "reaches", "rest"):
         g = [r for r in rows if gname == "all" or r["group"] == gname]
