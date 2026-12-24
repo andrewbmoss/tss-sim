@@ -145,7 +145,8 @@ def test_the_tracker_defaults_and_the_legacy_preset_reproduce_their_references(t
     from tss.studies import base_config
 
     config = base_config([])
-    config["tiers"] = {**config["tiers"], "l3": {"name": "baseline", "tracker": tracker}}
+    # the references are the linear law's; Jackson's is the default since 25 December 2026
+    config["tiers"] = {**config["tiers"], "l3": {"name": "baseline", "tracker": tracker}, "l4": {"name": "lamination_magnetoionic", "lamina_law": "linear_f"}}
     wc._init(config, {**wc.DEFAULTS})
     run = wc.run_job(("chapman", "high_night", 4, "off"))["run"]
     ref = _row(folder, "chapman:high_night:4:off")

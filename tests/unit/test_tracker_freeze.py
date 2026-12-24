@@ -45,6 +45,7 @@ def test_the_defaults_reproduce_the_scored_runs_of_the_chosen_candidate(profile,
     spec.loader.exec_module(script)
     config = script.candidate_config(f"wp6_default_m2_chapman_{clutter}", "relaxed060_low")
     config["tiers"]["l3"]["tracker"] = {"trace_end": False}   # the defaults, less the cut added after this pin
+    config["tiers"]["l4"] = {"name": "lamination_magnetoionic", "lamina_law": "linear_f"}   # and the linear law, Jackson's being the default since 25 December 2026
     pinned = REPO / "data" / "reference" / "wp5_rebaseline_tracker_choice_slice_relaxed060_low" / "relaxed060_low.jsonl.gz"
     with gzip.open(pinned, "rt", encoding="utf-8") as fh:
         want = next(rec["row"] for rec in map(json.loads, fh)

@@ -366,6 +366,13 @@ for the `current` preset, and the `n_fit` 6 retune is not made.  The tables of t
 explicitly (`wp6_bias`'s lamina-law magnitude, the `wp6_first_lamina` and `wp6_field_error` sweeps run without `lamina_law`); `wp6_scaled_f2` and
 `production_objects` follow the retrieval's default.  Which TV numbers move is listed with the old-against-new comparison after the run.
 
+**Found on the way (24 December, not fixed):** the study `wp6_uncertainty` now follows the chain's law (`lamina_law` option, default Jackson), and
+on its exponential case with a half-step starting value the propagated starting-value sigma (normal quadrature) is 0.02 to 1.2 (median 0.5)
+above the Monte Carlo through Jackson's law at the levels, where the linear law agrees to 6 %.  The log law near the first sounding has a
+heavy tail that the Gauss-Legendre nodes do not follow.  `test_wp6_uncertainty_study.py` runs the linear-law arithmetic tests with
+`lamina_law: linear_f` and has one test that the production path equals the direct sum for Jackson; the gap itself is a finding to read
+with the SCI-18 coverage of the rerun (`wp6_coverage`, `wp6_f0`, `wp6_mc`), not a change made tonight.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
