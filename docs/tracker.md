@@ -1222,3 +1222,43 @@ step 3 that is useful.
 
 What would help next: a pass-level decision from more than one ionogram, and a better test than one profile where TOPIST's own
 two traces disagree (the half that miss by 100 km or more).
+
+## No trace where there is no echo: `no_echo_reject` (23 December 2026, off by default)
+
+The radar census found a foF2 on 41 of 45 ionograms that show no echo (peak stop and the F4 switches on).  The search
+returns a path through any image, so the tracker needs a test of whether there is an echo under it.
+
+**Rule.**  Walking up the O path in frequency, count the samples in a row with an SNR of at least 20 dB at a range
+beyond 200 km.  If no run reaches 5, report no trace: both traces are rejected, no foF2 is fitted, and
+`info["no_echo"]` is set.  `tss.l3_signal.tracker.longest_echo_run` reads the run, on the path as the search made it,
+before any other cut.
+
+**How it was chosen.**  The radar passes were split alternately into a design and a test half.  On the design half,
+several statistics of the tracked path and of the image were compared, and the one that dropped the most ionograms
+without an echo while dropping none with one was taken.  The test-half numbers of the leading candidates were on screen
+before the switch was written, so the test half is not blind in the strict sense.  The thresholds were not moved.
+
+`tss study isr_no_echo` (pinned in `data/reference/isr_no_echo`, strict at 74a3168; `partial`, since the echo labels
+were read by eye by one reader):
+
+| Tracker | Half | With an echo, rejected | Without an echo, rejected |
+|---|---|---|---|
+| F4 switches and peak stop | design | 0 of 64 | 24 of 27 |
+| F4 switches and peak stop | test | 0 of 42 | 10 of 18 |
+| F4 switches and peak stop | all | 0 of 106 | 34 of 45 |
+| default | design | 25 of 64 | 24 of 27 |
+| default | test | 21 of 42 | 18 of 18 |
+| default | all | 46 of 106 | 42 of 45 |
+
+![Longest strong run with and without a visible echo](figures/no_echo_reject.png)
+
+* **Cost.**  With the F4 switches nothing with an echo is lost.  The catch is weaker on the test half than on the design
+  half: many test ionograms without an echo have a longest run of exactly 5.
+* **On the default tracker the switch rejects the trace, not the ionogram.**  It drops 46 ionograms that do have an
+  echo, but the default path was at least half on that echo in only 5 of them (median share 0.11).  It should be read
+  there as "this trace does not follow an echo".
+* **Check on passes with a known echo** (exploratory, not pinned).  TOPIST scaled an O trace on 129 of 146 cached
+  ISIS-2 passes, 83 of them not used by any earlier tracker design.  With the F4 switches the rule rejects none of the 129.
+  On the default tracker it rejects 2, one with 70 % of TOPIST's O samples found and one with none.
+* It has not been tried on FMCW scenes, whose SNR scale is not that of the film-digitised ionograms.
+
