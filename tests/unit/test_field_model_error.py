@@ -86,7 +86,7 @@ def _pieces(theta_deg: float = 40.0, *, magnetoionic: bool = True):
                           "tracker": {"priors": {"f_n_hz": F0 * 0.99, "f_n_method": "trace_floor"}}})
     pl = PlatformState(alt_m=ALT_S, lat_deg=0.0, lon_deg=0.0, velocity_ned_mps=np.array([7600.0, 0.0, 0.0]),
                        epoch="2026-01-01T00:00:00Z")
-    tier = LaminationRetrieval(magnetoionic=magnetoionic, field=field if magnetoionic else None)
+    tier = LaminationRetrieval(magnetoionic=magnetoionic, field=field if magnetoionic else None, lamina_law="linear_f")   # the linear law's tables
     return tier.invert(ion, pl), ion, pl, tier
 
 

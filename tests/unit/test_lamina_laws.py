@@ -135,7 +135,11 @@ def test_start_at_or_above_first_frequency_is_refused() -> None:
 
 
 def test_jackson_is_the_default_of_the_magnetoionic_form_only_and_bad_settings_are_refused() -> None:
-    from tss.l4_retrieval.lamination import DEFAULT_LAMINA_LAW, LaminationRetrieval, MagnetoionicLaminationRetrieval
+    from tss.l4_retrieval.lamination import (
+        DEFAULT_LAMINA_LAW,
+        LaminationRetrieval,
+        MagnetoionicLaminationRetrieval,
+    )
 
     assert DEFAULT_LAMINA_LAW == "jackson"
     assert MagnetoionicLaminationRetrieval().lamina_law == "jackson"              # Andrew, 24 December 2026

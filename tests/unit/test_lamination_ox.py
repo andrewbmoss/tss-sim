@@ -224,7 +224,7 @@ def test_use_x_without_an_x_column_inverts_from_o_and_says_so(case) -> None:
     s, plat, fld = case
     kw = {"magnetoionic": True, "field": fld, "start_plasma_hz": s["f0_hz"]}
     j = LaminationRetrieval(use_x=True, **kw).invert(_ionogram_from(s, modes=("O",)), plat)
-    o = LaminationRetrieval(**kw).invert(_ionogram_from(s, modes=("O",)), plat)
+    o = LaminationRetrieval(lamina_law="linear_f", **kw).invert(_ionogram_from(s, modes=("O",)), plat)   # use_x is the linear law's
     np.testing.assert_array_equal(j.alt_m, o.alt_m)
     assert "no column labelled X" in j.flags["x_trace_note"]
 

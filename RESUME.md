@@ -351,6 +351,21 @@ with it.  It would move `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_l
 `config/uncertainty/bias_laws.yaml`, `first_lamina_laws.yaml` and `field_model_laws.yaml` would be installed with it.  Open with it:
 the `n_fit` 6 retune (a separate choice for both laws), and more anchored records (the ISR-coincident passes) to settle the peak-height cost.
 
+### Jackson's lamina law is on, and the pins are rerun (2026-12-24, Andrew's decision)
+
+**Decision (Andrew, 24 December 2026, 1:25 PM MT, supersedes "leave it off for now" above):** "Turn Jackson's law on, I think up sides outweigh the
+negatives AND it will have our algorithm running the same law as previous work for a more even comparison of our work."  With it, "begin reruns
+to pin results at 10:00 PM tonight."  `LaminationRetrieval(lamina_law=None)` is `jackson` for the magnetoionic form, `linear_f` for the
+field-free form and `use_x`; `tiers.l4.lamina_law=linear_f` gives the old law.  The peak fit keeps its 8 levels (`n_fit`), `trace_end` stays on
+for the `current` preset, and the `n_fit` 6 retune is not made.  The tables of the law (`bias_laws.yaml` 263 m, `first_lamina_laws.yaml`,
+`field_model_laws.yaml`) were read by the budget already; the rerun remakes them from strict runs first.
+
+`scripts/pin_p6b.py` runs and pins the chain to `data/reference/wp6_p6b_<step>` (`--list`, `--rehearse`, `--only`), on the model of
+`scripts/pin_rebaseline.py`.  It leaves out what forms no ionogram with the chain (the C3 drift studies, the sheet, the tilt-orbit map, the
+`lam_*` slices; `wp5_route_one_follow` and the full tracker choice are not in it) and adds `wp6_budget`.  Control studies keep `linear_f`
+explicitly (`wp6_bias`'s lamina-law magnitude, the `wp6_first_lamina` and `wp6_field_error` sweeps run without `lamina_law`); `wp6_scaled_f2` and
+`production_objects` follow the retrieval's default.  Which TV numbers move is listed with the old-against-new comparison after the run.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
