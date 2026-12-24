@@ -260,8 +260,8 @@ class LaminationRetrieval(RetrievalBase):
         ``None`` (the default) takes ``"jackson"`` for the magnetoionic form and ``"linear_f"`` for the field-free
         form and for ``use_x``, which is written for the linear law only (:data:`DEFAULT_LAMINA_LAW`; Andrew,
         24 December 2026, "Turn Jackson's law on").  ``"linear_f"``: the plasma frequency linear in height
-        inside a lamina, the law of every result pinned before 25 December 2026 (``tiers.l4.lamina_law:
-        linear_f`` gives it back).  ``"log"``: height linear in ln f_N, Jackson's law for the first lamina
+        inside a lamina, the law of every result pinned before 25 December 2026 (``tiers.l4: {name: lamination_magnetoionic,
+        lamina_law: linear_f}`` gives it back).  ``"log"``: height linear in ln f_N, Jackson's law for the first lamina
         and an exponential density throughout.  ``"jackson"``: his full law, log in the first lamina and
         parabolic in ln f_N with continuous slope after it (J. E. Jackson, NASA GSFC X-615-67-452, 1967).
         Only the magnetoionic form takes the last two.  The propagated uncertainty

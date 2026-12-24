@@ -356,7 +356,7 @@ the `n_fit` 6 retune (a separate choice for both laws), and more anchored record
 **Decision (Andrew, 24 December 2026, 1:25 PM MT, supersedes "leave it off for now" above):** "Turn Jackson's law on, I think up sides outweigh the
 negatives AND it will have our algorithm running the same law as previous work for a more even comparison of our work."  With it, "begin reruns
 to pin results at 10:00 PM tonight."  `LaminationRetrieval(lamina_law=None)` is `jackson` for the magnetoionic form, `linear_f` for the
-field-free form and `use_x`; `tiers.l4.lamina_law=linear_f` gives the old law.  The peak fit keeps its 8 levels (`n_fit`), `trace_end` stays on
+field-free form and `use_x`; `tiers.l4: {name: lamination_magnetoionic, lamina_law: linear_f}` gives the old law.  The peak fit keeps its 8 levels (`n_fit`), `trace_end` stays on
 for the `current` preset, and the `n_fit` 6 retune is not made.  The tables of the law (`bias_laws.yaml` 263 m, `first_lamina_laws.yaml`,
 `field_model_laws.yaml`) were read by the budget already; the rerun remakes them from strict runs first.
 

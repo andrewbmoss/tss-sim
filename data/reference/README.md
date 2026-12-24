@@ -14,7 +14,7 @@ The ISIS-2 adapter keeps the cut off, so its numbers (`scaled_f2` tracker rows, 
 
 **Jackson's lamina law is the default from 25 December 2026** (Andrew, 24 December: "Turn Jackson's law on, I think up sides outweigh the
 negatives AND it will have our algorithm running the same law as previous work for a more even comparison of our work").  Every folder
-named in the tables below was made with the plasma-frequency-linear law (`lamina_law: linear_f`); `tiers.l4.lamina_law=linear_f` gives
+named in the tables below was made with the plasma-frequency-linear law (`lamina_law: linear_f`); `--set 'tiers.l4={"name":"lamination_magnetoionic","lamina_law":"linear_f"}'` gives
 it back.  The rerun is `scripts/pin_p6b.py`, which pins to `wp6_p6b_<step>` beside them and moves the three changes at once (the 8-level peak
 fit, `trace_end`, Jackson's law).  Nothing under `wp5_rebaseline_*` is replaced.  The per-law tables of `config/uncertainty/`
 (`bias_laws.yaml`, `first_lamina_laws.yaml`, `field_model_laws.yaml`) are remade by its first steps (`law_*`) from strict runs.

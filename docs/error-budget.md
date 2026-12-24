@@ -1440,7 +1440,7 @@ decision for Andrew with the ISIS-1 scores from a run on the PC to a new folder 
 
 Andrew, 24 December 2026: "Turn Jackson's law on, I think up sides outweigh the negatives AND it will have our algorithm running the same
 law as previous work for a more even comparison of our work."  `LaminationRetrieval(lamina_law=None)` is now `jackson` for the magnetoionic
-form (`DEFAULT_LAMINA_LAW`); the field-free form and `use_x` stay `linear_f`, and `tiers.l4.lamina_law: linear_f` gives the old inversion.
+form (`DEFAULT_LAMINA_LAW`); the field-free form and `use_x` stay `linear_f`, and `tiers.l4: {name: lamination_magnetoionic, lamina_law: linear_f}` gives the old inversion (on the command line `--set 'tiers.l4={"name":"lamination_magnetoionic","lamina_law":"linear_f"}'`; `tiers.l4.lamina_law=...` does not work because `tiers.l4` is a plain string).
 The costs the earlier sections found stand and are the price of the choice: hmF2 on the ISIS-1 sample 3.5 km worse (45.5 to 49.0 km against
 IRI's peak), 1.25 km worse against the ground peaks, and a share beyond 3 sigma of 14.4 % against 11.5 % on the check records; what it
 gains is a first-lamina offset of under 1 km where the default had 14 to 84 km and a median profile difference to TOPIST of 24 to 10 km.
