@@ -1,11 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 21 December 2026, pending the SCI-01 effort; see the section "WP5 close-out" at the end); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP6 is on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -2118,23 +2118,29 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * **ISIS-1 file for runs on a clean branch:** since M-08 `local_ne_path` does not search `Dissertation\ISISValidation`; set `TSS_ISIS_NE`
   to `C:\Users\Andrew\PhD\Dissertation\ISISValidation\isis1_ne.asc` (its SHA-256 equals the one in the old tracker-choice manifest).
 
-## WP5 close-out: gates G3 and G4 closed (21 December 2026)
+## WP5 close-out: gates G3 and G4 closed (24 December 2026)
 
-**WP5 is complete.  Gates G3 and G4 are closed.**
+**WP5 is complete.  Gates G3 and G4 are closed, with SCI-01 not verified on ISIS data and carried as an open risk.**
 
-* **Andrew, 21 December 2026, 23:55 UTC:** "G3 and G4 can be closed with all recommendations accepted, pending the effort
-  running now to test SCI-01 against empirical data."  Condition: the SCI-01 effort.  It is handled in the project thread
-  "Find recorded datasets to test retrieval"; nothing for it is scoped, built or run here.
+* **Andrew, 24 December 2026, 20:25 UTC:** "Close G3 and G4, I would like better confirmation that our algorithms are accurate,
+  but it appears we've gone as far a practical with available data."  This replaces the condition of 21 December.
+* **Andrew, 21 December 2026, 23:55 UTC (superseded as to the condition):** "G3 and G4 can be closed with all
+  recommendations accepted, pending the effort running now to test SCI-01 against empirical data."  The recommendations were
+  accepted that day; the condition, the SCI-01 test against radar, has since been run in another thread.
+* **SCI-01 is not verified on ISIS data.**  Against incoherent-scatter radar the peak height error stayed well above the
+  20 km target.  It is a limit of the archived ISIS records and not a statement about the instrument of this work.  Carried as
+  an open risk.  Evidence: Technical Volume subsection "Radar Test on ISIS Ionograms and the Limit of the Archive"
+  (`sec:wp6isrlimit`, Dissertation PR 85).
 * **The item-level cards of 18 December 2026** (G3 items 1A, 2B, 3A, 4B; G4 items on the SCI-23 verdict, the MIS-10 bound,
-  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closure of
-  21 December is what settles them.  The dates below are the dates of the cards.
+  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closures of
+  21 and 24 December settle them.  The dates below are the dates of the cards.
 * **G3 item 4 changed.**  Andrew tapped 4B (null scan stays in WP5) on 18 December.  The recommendation was 4A (WP11).  He
   accepted the recommendations on 21 December and, asked which home stands, chose **4A: WP11** (card, 21 December 23:57 UTC).
   The study and its pin move to WP11 as its starting result.
 * Decision notes: Dissertation `Plans/project-notes/WP5/` (G3 items 1 to 4, G4 items 1 to 4); the questions asked are in
   `Plans/G3_G4_decision_pack.md` and `Plans/G3_decision_sheet.md` (a record, left as written).
 
-### Decisions (closed 21 December 2026)
+### Decisions (closed 24 December 2026)
 
 * **G4: SCI-23 verdict "met on the main profile, conditional".**  Route two on depletion walls, with the mean of both edges
   and the tracker's trace as the verdict estimator, meets the SCI-23 threshold (50 m/s) on the equatorial evening at the
@@ -2174,8 +2180,9 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 
 ### What later work packages inherit
 
-0. **SCI-01 against empirical data** (the condition of the closure of G3 and G4, 21 December).  Handled in the project
-   thread "Find recorded datasets to test retrieval"; not scoped or run here.
+0. **SCI-01: not verified on ISIS data; an open risk.**  The radar test (24 December) left the peak height error well above
+   the 20 km target.  Evidence and its limits: Technical Volume subsection "Radar Test on ISIS Ionograms and the Limit of the
+   Archive" (`sec:wp6isrlimit`).  WP6 owns any further test; nothing is scoped here.
 1. **A depletion detector for measured profiles.**  Not built.  The screen fails on ISIS-1 (77.4 % false alarms against the
    plan's 5 %), and an exploratory check says the premise, not the reading, is at fault.  SCI-23 stays "not demonstrated
    on measured profiles" until one exists (plan section 9).
