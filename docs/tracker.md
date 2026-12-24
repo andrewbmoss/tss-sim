@@ -1319,3 +1319,18 @@ was fetched.  Same scorer as above (`scripts/ox_heldout.py --sample a|b`), censu
   independent, so count runs: take one scored pass per run.  About 60 usable runs is 80 runs of 3 consecutive files (240 TOPIST files,
   about 2 MB, and about 150 ionograms, 30 MB, about 400 requests 2 s apart, 14 minutes).
 * Verdict: the form stays off.  It is the better of the two on the evidence, but no gain has been shown on a pass it was not designed on.
+
+**Where the lost samples go** (23 December 2026; counts of TOPIST O samples that the tracker had found with `ox_pair` off and no longer
+found with it on, over the passes that lost more than 0.02: 8 of the second sample, 4 of the first; cell = 15 km).  An earlier
+reading of the figure said that replacement moves the O onto TOPIST's X trace; the counts do not support that.
+
+| lost samples | no tracked point | stray, more than 3 cells from TOPIST O and not on X | on TOPIST's X | 1 to 3 cells off |
+|---|---|---|---|---|
+| replace, 260 samples in 12 passes | 108 (42 %) | 64 (25 %) | 78 (30 %) | 10 (4 %) |
+| swap, 148 samples in 9 passes | 13 (9 %) | 62 (42 %) | 64 (43 %) | 9 (6 %) |
+
+The gaps come from the rule of the replacement that blanks a column where the chosen curve has no echo and the tracker's sample was on
+the other curve; the swap does not blank, which is why its gaps nearly vanish.  The strays are the O path put on a nearer coherent echo:
+in pass 1976270T154415 (found 0.92 off, 0.61 replace, 0.73 swap) 34 samples between 1.5 and 4.6 MHz lie a median 72 km (up to 400 km)
+nearer than TOPIST's O and not on its X.  So, with the decision right in 10 of 11 ionograms, the loss is mostly the rebuild
+(gaps and a wrong near echo), and about a third of it is the O still on X where the traces cross.
