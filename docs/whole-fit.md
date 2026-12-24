@@ -215,7 +215,7 @@ instrument range offset that differs between O and X.  Exploratory and not citab
   median |residual| 24 km, observed over predicted 1.00.  The O residual is -22 km median, |residual| 45 km, ratio 0.98, and depends on the field: median -13 km where f_H/f at the reflection is
   0.2 to 0.4, -47 km at 0.4 to 0.7 and -171 km above 0.7 (the O ratio 0.99, 0.96 and 0.86).  The X residual changes little with it (-4, +4 and +20 km).  A field-free lamination
   of the scaled O trace lies on TOPIST's profile (median 3.6 km at the middle measured level), and our magnetoionic one lies 66 km above it (median).  So TOPIST's profile behaves as if its
-  O trace were inverted without the field, or with a weaker one, and that is the difference in treatment of the O mode (a forward model difference, not a scaling one).  This is read from the
+  O trace were inverted without the field, or with a weaker one, and that is a similarity, not a cause: PHaRLAP (below) shows our field-aware inversion is right, and a field-free inversion is 53 km low in a case of this kind, so either TOPIST's inversion leaves the field out of the O mode or its scaled O trace is short.  This is read from the
   residuals, not from TOPIST's code.
 * **The X trace supports TOPIST's profile, not an O-only one.**  On the X samples that reflect inside the measured part of our profile (26 ionograms), the median X residual is 36 km for TOPIST's
   profile, 81 km for the magnetoionic lamination of the scaled O trace, 81 km for the field-free lamination, 68 km for a smooth O-only fit with the field and 67 km for one without.  TOPIST's is the best
@@ -230,10 +230,42 @@ instrument range offset that differs between O and X.  Exploratory and not citab
 * **Patterns by site.**  Per-ionogram median residuals correlate with foF2 (O +0.73, X -0.61) and weakly with latitude (X +0.35), not with quality (-0.08).  The foF2 pattern is the field effect
   above (low foF2 means large f_H/f), as a systematic difference and not as random scaling noise.
 
-The reading is that the cross-mode failure on TOPIST's traces is mostly a difference between the O-only inversion (ours with the field, TOPIST's apparently without it) and what the
-X trace needs, and that the X forward model is not the cause.  The X inversion of PR 110 assumes one profile for both traces, so it faces the same difference: on these traces the O and X scalings
-fit one profile only to about 35 km.  What would settle it: TOPIST's inversion code or its stated O treatment, an IGRF field, a PHaRLAP run for one case, and the instrument range offset
-between O and X from the sounder's documentation.
+**PHaRLAP check (24 December 2026, `scripts/matlab/wif_pharlap_ox.m`, `scripts/wif_pharlap_check.py`, exploratory).**  The coordinator asked whether a fault in our own
+O inversion with the field could explain this.  PHaRLAP `raytrace_3d` (Haselgrove equations, IGRF-2020) was run from 1,400 km (ISIS-2 apogee) at 45 deg N through a known
+alpha-Chapman layer (foF2 3.5 MHz, hmF2 300 km), the same everywhere, O and X, 40 frequencies each, with the toolkit's downward ray and the wave normal set to the
+Appleton-Hartree index at the spacecraft (as in `wp6_p4_lateral_raytrace.m`).  The group range is the round-trip value at the moment the ray climbs back through 1,400 km;
+half of it is the virtual range of a sounder there.  One case of each kind, so this is a check and not a survey.
+
+* **Forward model.**  Ours (`forward_range_profile_m`, the field of the profile file) matches PHaRLAP within 1.6 km (0.14 %) for O and within 0.6 km (0.04 %) for X with scale height 70 km at f_H/f from 0.3 to 0.75,
+  and for O to beyond f_H/f = 1 (7 samples in 0.7 to 1.0, 3 above 1.0, differences under 1.2 km).  With a scale height of 200 km (f_N 1.14 MHz at the spacecraft, f_H 0.72 MHz) the largest
+  differences are 4.6 km (O, f_H/f 0.3 to 0.4) and 2.7 km (X, below 0.3), 0.25 % or less.  X above f_H/f = 0.7 was not reached.  This tests the integration, the reflection point and the field geometry, not only the group index.
+* **Inversion.**  The PHaRLAP O trace (no noise, the true f_N at the spacecraft, 41 frequencies from 1.02 f_N,sat to 0.95 foF2) through `MagnetoionicLaminationRetrieval` with the profile file's field
+  returns the layer to a median 2.0 km (maximum 3.4 km) in height, high.  The same trace through the field-free `LaminationRetrieval` is 53 km low (median).  The X trace predicted
+  from the field-aware O profile differs from the PHaRLAP X trace by 0.7 km (median), so the cross-mode check says `consistent`.  With a 70 km scale height (f_N 0.09 MHz at the
+  spacecraft, so the first lamina spans f_1/f_N,sat = 14) the same inversion is 49 to 93 km off, which is the known first-lamina bias and is not the situation of ISIS-2 (f_1/f_N,sat 1.0 to 2.1).
+* **So a fault in our O inversion with the field is not found.**  Two limits: one latitude, height and profile, with exact traces and the exact starting density; and the lateral
+  deviation of the ray is in PHaRLAP's group range but is small for a layer that is the same everywhere.
+
+**The O trace at low frequency (check 2).**  For the 29 ionograms the first scaled O frequency is 1.02 to 2.08 times f_N at the satellite (median 1.19), never below it, and the first X frequency is 1.01 to 1.2 times
+the X cut-off f_X (median 1.06), so the traces start where O and X should.  The Z cut-off, f_Z = sqrt(f_N^2 + f_H^2/4) - f_H/2, is 0.65 to 0.9 of f_N at the satellite, below every scaled O sample.  The O samples between f_N and the
+upper hybrid frequency sqrt(f_N^2 + f_H^2) (153 of 1,842, 8 %) have a median residual of -87 km against -21 km above it, and the residual falls with f/f_N (-86 km in 1.0 to 1.1, -49 km in 1.1 to 1.25, -0 to -27 km above 1.25).  A Z
+echo has a longer group range than an O echo near the resonance, so a Z echo labelled O would give a positive residual, and the residual is negative.  That argues against the Z mislabel but does not exclude it: no Z forward
+model was run.
+
+**How TOPIST treats the field (check 3).**  [Huang et al.](https://iono-syowa.nict.go.jp/_pdf/data/125_130Huang.pdf) and the [SPDF description](https://spdf.gsfc.nasa.gov/isis/documents/papers/annali_geofisica.html) say that the inversion works with the O trace, the X trace or
+both (possibly with Z), uses a Chebyshev polynomial in a reduced frequency variable (a modified Huang and Reinisch 1982 technique), is based on the Jackson (1969) inversion program, and finds f_N and f_H from resonances.  Neither page gives
+the field model, the refractive index or how the field enters the O inversion; Huang and Reinisch (1982) was not read.  Jackson (1967, as read in this project's comparison note) takes the real field at every height and inverts the X trace.  So the statement
+above that TOPIST's profile "behaves as if" its O trace were inverted without the field is a reading of residuals and is not a documented fact.  A TOPIST profile that was fitted mainly to the X trace, as in Jackson's method, would also explain
+X well and O poorly.
+
+**IGRF in place of TOPIST's field.**  With IGRF (ppigrf 2.1.0, at the satellite's latitude, longitude and the pass time) in place of TOPIST's cubic law and constant angle, f_H differs by 0.6 % (median; IGRF/TOPIST ratio 0.99 to 1.00
+at the 10th and 90th percentiles) at the satellite and by up to 3 % at 200 km, the angle by 0.1 deg (-0.4 to +0.5), and the median residuals do not change: O -22.1 km (TOPIST's field -22.2 km), X +4.7 km (+3.8 km).  The field model is not the cause.
+
+**Reading (exploratory).**  Our X forward model, the O inversion with the field, and the field model are cleared by the PHaRLAP and IGRF checks above.  What is left is
+that the scaled O and X traces of these 29 ionograms do not fit one profile better than about 35 km, with the O trace short against what the X trace needs by a median 22 km, and by 49 to 86 km within 25 % of f_N at the satellite.
+A scaling difference (what point of the echo is read, or an O trace that TOPIST scaled from a different echo) and an O/X difference in the instrument's range reading both fit this, and the checks here cannot separate them.  Tilt does not fit (the ratios are not above 1 in both modes).
+The X inversion of PR 110 assumes one profile for both traces, so on scaled traces like these it will carry the same 35 km, and where the two disagree it will follow whichever the fit weights more.  What would settle it: Huang and Reinisch (1982) and the TOPIST code on how the field and the O trace enter, the instrument's range reading
+for O and X from the ISIS documentation, and a Z forward model for the near-cutoff samples.
 
 ## What the checker does not tell, and the cautions
 
