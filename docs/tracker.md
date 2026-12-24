@@ -1334,3 +1334,53 @@ the other curve; the swap does not blank, which is why its gaps nearly vanish.  
 in pass 1976270T154415 (found 0.92 off, 0.61 replace, 0.73 swap) 34 samples between 1.5 and 4.6 MHz lie a median 72 km (up to 400 km)
 nearer than TOPIST's O and not on its X.  So, with the decision right in 10 of 11 ionograms, the loss is mostly the rebuild
 (gaps and a wrong near echo), and about a third of it is the O still on X where the traces cross.
+
+**The repair of the rebuild, and the X path** (24 December 2026, branch `claude/ox-pair-repair`, **not held out**: both TOPIST samples were
+looked at while the pairing was built; 95 scored passes, 46 + 49, 8123 O and 17153 X samples of TOPIST; `scripts/ox_xo_score.py`,
+`scripts/ox_xo_figure.py`, figure `docs/figures/ox_xo_score.png`).  Two more switches, both off and both written to the record only with
+`ox_pair`: `ox_pair_keep` (a column the chosen curve does not reach keeps the search's sample instead of being blanked) and
+`ox_pair_tracked` (the curves are built from the tracked O and X samples only, no coherent echo the search did not pick).
+
+*Scores.*  Every TOPIST sample of a trace is put in one class by the tracked path of that trace: on the trace (within one 15 km cell), on
+TOPIST's other trace, within three cells, stray, or no tracked sample at that frequency.  The X samples are split at the highest
+frequency of TOPIST's O trace (the X trace continues above the O peak, and 60 % of TOPIST's X samples are there).  Shares are pooled over
+all samples; the mean over passes of the found share is given for the paired comparison (difference from `ox_pair` off, bootstrap
+interval over passes, passes counted better or worse at 0.02).
+
+| path, TOPIST samples | off | replace | replace, `ox_pair_keep` | swap | `keep` + `ox_pair_tracked` |
+|---|---|---|---|---|---|
+| **O** found (pooled) | 0.400 | 0.419 | 0.430 | 0.434 | 0.393 |
+| O: on TOPIST's X / no tracked sample / stray | 0.23 / 0.21 / 0.11 | 0.16 / 0.27 / 0.11 | 0.17 / 0.24 / 0.11 | 0.17 / 0.23 / 0.12 | 0.24 / 0.21 / 0.12 |
+| O, paired change in found (95 passes) | | +0.021 (-0.006, +0.053; 11 better, 12 worse) | +0.028 (+0.001, +0.058; 12, 11) | +0.030 (+0.003, +0.060; 12, 9) | -0.005 (-0.012, +0.001; 2, 6) |
+| **X** found, up to the O peak (pooled) | 0.178 | 0.333 | 0.324 | 0.234 | 0.173 |
+| X: on TOPIST's O / no tracked sample / stray | 0.05 / 0.50 / 0.26 | 0.08 / 0.36 / 0.20 | 0.07 / 0.37 / 0.21 | 0.06 / 0.43 / 0.26 | 0.06 / 0.50 / 0.25 |
+| X, paired change in found | | +0.122 (+0.071, +0.177; 24 better, 0 worse) | +0.115 (+0.067, +0.169; 24, 0) | +0.044 (+0.021, +0.072; 19, 2) | -0.004 (-0.012, +0.001; 2, 4) |
+| **X** found, above the O peak (pooled) | 0.244 | 0.330 | 0.260 | 0.258 | 0.225 |
+| tracked X on TOPIST's X, of those with a TOPIST X sample there | 0.326 | 0.479 | 0.474 | 0.377 | 0.319 |
+
+By sample (paired change in the found share): O with `keep` is +0.066 (0.017, 0.123) on the first sample and -0.009 (-0.028, +0.011) on
+the second; X with `keep` is +0.160 on the first and +0.071 (0.027, 0.123; 11 better, 0 worse) on the second.
+
+* **`ox_pair_keep` is the part of the repair that works.**  Not blanking a column recovers some of what the replacement loses on the O
+  path (no tracked sample 0.267 to 0.244; the pooled found share 0.419 to 0.430) and costs nothing on X.  On the second sample the O path
+  is still not better than off (-0.009, interval including 0), as the swap is (-0.006).
+* **`ox_pair_tracked` does not work.**  With the curves built from the tracked samples alone the pairing has almost nothing to move:
+  the tracked X path is rarely on the echo that the tracked O path left (O on X is 0.235 of TOPIST's O samples, the same as with
+  the pairing off at 0.232), so the O path stays on X.  The gain of the replacement comes from the coherent echoes the search did not
+  pick, and so do its strays; the two cannot be separated this way.  Kept as a switch for the record, off.
+* **The X path gains far more than the O path.**  The tracker's X found only 0.178 of TOPIST's X samples up to the O peak (0.115 on
+  the first sample, 0.228 on the second), and 0.50 had no tracked sample; with `ox_pair` on it finds 0.33 and the passes
+  that get worse are none of 91 (24 better, 67 within 0.02).  This holds on both samples.  Of the tracked X samples at a frequency
+  where TOPIST has an X sample, 0.326 lie on it (0.479 with `ox_pair` on, 0.474 with `keep`), 0.075 on TOPIST's O, 0.38 stray.
+* **Where the rest of the X path goes** (pairing off, shares of TOPIST's X samples): up to the O peak 0.178 found, 0.049 on TOPIST's O,
+  0.017 within three cells, 0.255 stray and 0.501 with no tracked X sample.  Above the O peak the figures are 0.244, 0.0, 0.057, 0.208 and
+  0.491.  With `keep` they are 0.324 / 0.075 / 0.022 / 0.208 / 0.371 and 0.260 / 0 / 0.067 / 0.225 / 0.447.
+* **The tracked paths are far longer than TOPIST's** (pairing off, 95 passes): 25143 tracked O samples against 8123 TOPIST O samples,
+  and 70 % of them have no TOPIST O sample at their frequency: 13037 above the top of TOPIST's O trace (5646 of them on TOPIST's X trace,
+  7391 elsewhere) and 4503 below its first sample.  Of the 15428 tracked X samples above the O peak, 59 % are at a frequency where
+  TOPIST has no X sample (9100 above the top of TOPIST's X trace, 1538 below its first sample).  The pairing does not change this
+  (`keep`: 6910 + 5496 above for O, 10504 above for X).  Cutting the paths at the penetration edge is a separate switch (`trace_end`).
+* **Verdict.**  The O path: no gain that holds on the second sample; both repairs stay off.  The X path: `ox_pair` with `ox_pair_keep`
+  roughly doubles the share of TOPIST's X samples found and the share of tracked X samples on TOPIST's X goes from about 0.33 to 0.47, on
+  both samples and on no pass worse.  That is the setting to try for a retrieval that uses X: `ox_pair=True, ox_pair_keep=True` on the
+  census tracker.  About two thirds of TOPIST's X samples are still missed (0.37 no tracked sample, 0.21 stray, 0.07 on TOPIST's O).

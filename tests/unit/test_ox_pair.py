@@ -155,3 +155,32 @@ def test_swap_leaves_a_correct_path_alone_and_moves_only_the_columns_on_the_othe
     n_o, n_x, inf = op.pair_paths(img, r_grid, f_img, p_o_hop, p_x_hop, swap=True, **kw)
     if inf["decision"] != "profile":
         assert np.array_equal(n_o, p_o_hop) and np.array_equal(n_x, p_x_hop)
+
+
+def test_tracked_and_keep_are_off_by_default_and_in_the_record_only_when_set():
+    assert trk.TrackerSettings().ox_pair_keep is False
+    assert "ox_pair_keep" not in trk.settings_record(trk.TrackerSettings(ox_pair_keep=True))      # needs ox_pair
+    assert trk.settings_record(trk.TrackerSettings(ox_pair=True, ox_pair_keep=True))["ox_pair_keep"] is True
+    assert trk.TrackerSettings().ox_pair_tracked is False
+    assert "ox_pair_tracked" not in trk.settings_record(trk.TrackerSettings(ox_pair=True))
+    assert "ox_pair_tracked" not in trk.settings_record(trk.TrackerSettings(ox_pair_tracked=True))      # needs ox_pair
+    assert trk.settings_record(trk.TrackerSettings(ox_pair=True, ox_pair_tracked=True))["ox_pair_tracked"] is True
+
+
+def test_tracked_only_blanks_no_column_and_takes_no_echo_the_search_did_not_pick():
+    img, r_grid, f_img, p_o, p_x, hop, truth, kw = _hopped_paths()
+    p_o_hop, p_x_hop = np.where(hop, p_x, p_o), np.where(hop, p_o, p_x)
+    # the replacement (coherent echoes allowed) may blank a column; the repair never does
+    rep_o, rep_x, _ = op.pair_paths(img, r_grid, f_img, p_o_hop, p_x_hop, force_o_lower=True, tracked_only=True, keep_unreached=True, **kw)
+    assert np.all(rep_o[p_o_hop >= 0] >= 0)
+    gone = (p_x_hop >= 0) & (rep_x < 0)      # the X path gives way only where the two traces meet
+    assert np.all(np.abs(rep_o[gone] - p_x_hop[gone]) <= 1)
+    # every bin of the new paths is a bin the search had put on one of its two paths
+    for i in np.flatnonzero(rep_o >= 0):
+        assert rep_o[i] in (p_o_hop[i], p_x_hop[i])
+    # and the hop is still put right
+    on = hop & (truth >= 0)
+    assert np.mean(np.abs(rep_o[on] - truth[on]) <= 1) >= 0.9 > np.mean(np.abs(p_o_hop[on] - truth[on]) <= 1)
+    # a path that is right stays as it was
+    n_o, n_x, _ = op.pair_paths(img, r_grid, f_img, p_o, p_x, force_o_lower=True, tracked_only=True, keep_unreached=True, **kw)
+    assert np.mean(n_o == p_o) >= 0.9
