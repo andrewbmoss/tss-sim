@@ -191,7 +191,7 @@ Results (exploratory, not citable):
 | O/X swap in the O trace | 6 | 10 | 0 | 5.6 |
 
 * On simulated traces the check passes real structure (59 of 64 runs; the five misses are depletions, one small and four large, probably where the steepened profile is sampled too coarsely by the
-  levels to predict the X range to 15 km; not tested), and tilt (it cannot see it).  It finds every oblique echo and 10 of 16 O/X swaps.  The swap that is missed has an X range close to the O range at that frequency.
+  levels to predict the X range to 15 km; not tested), and tilt (it cannot see it).  It finds every oblique echo and 10 of 16 O/X swaps.  The six swaps that are missed probably have an X range close to the O range at that frequency (not checked).
 * **On TOPIST's scaled traces it does not separate anything.**  Of 29 ionograms with both scaled traces, 22 are `inconsistent` at 15 km, 19 at 50 km and 16 at 100 km, 6 are `cannot_check`.
   TOPIST's own profile reproduces its own X trace only to 9 to 60 km (median per ionogram) and its O trace to 6 to 103 km, and at the top of the X trace the difference reaches 340 km on
   the case looked at in detail (1978173T024302).  The scaled O and X traces are inconsistent with one profile by tens to hundreds of kilometres, so a limit set on simulated traces is
@@ -215,8 +215,8 @@ Results (exploratory, not citable):
 
 1. Clean the traces the checker reads (samples above penetration, one-mode strays, O/X pairing) and rerun the 126 radar cases.  Until then the
    checker returns `fit_poor` on tracker output, and its peak must not be used as a second opinion.
-2. Use the cross-mode check as the first test of a tracker fault: it separates a stray echo or an O/X swap from real structure in the scenes, and needs no smooth fit.  It needs an X trace
-   that is on the X echo, which the tracker does not yet give (the X thread).
+2. Set the limit of the cross-mode test from traces known to be right.  There are none for ISIS-2, so the first step is to find out why the scaled O and X traces disagree
+   by tens to hundreds of kilometres (a scaling difference, or physics that the X forward model leaves out).  Until then it reports a disagreement, not a fault.
 3. Hold out radar cases before choosing between profile forms.  The ISIS-1 radar set has no scaled traces.
 4. Set the `fit_poor` threshold.  On scenes 38 per cent of smooth cases exceed chi2 8, so the model error of the Chebyshev form (about 12 km) needs to be in the sigma
    before the threshold means structure.
