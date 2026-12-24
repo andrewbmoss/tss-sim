@@ -74,8 +74,8 @@ from tss.constants import density_from_plasma_frequency, plasma_frequency
 from tss.interfaces import DensityProfile, Ionogram, PlatformState
 from tss.l4_retrieval.peak import _z_topside
 
-__all__ = ["DEFAULTS", "WholeFit", "compare_with_layered", "fit_whole_ionogram", "forward_range_m", "profile_height_m",
-           "profile_density"]
+__all__ = ["DEFAULTS", "WholeFit", "compare_with_layered", "fit_whole_ionogram", "forward_range_m", "forward_range_profile_m",
+           "profile_height_m", "profile_density"]
 
 _KM = 1.0e3
 _C_FP2 = float(plasma_frequency(1.0)) ** 2        # f_N^2 = _C_FP2 * Ne
@@ -130,56 +130,55 @@ def profile_height_m(ne: np.ndarray, nm: float, hm_m: float, h0_m: float, a: flo
 # -- the forward model --------------------------------------------------------------------------------------------------------
 
 
-def _reflection_height_m(f_hz: np.ndarray, mode: str, nm: float, hm_m: float, h0_m: float, a: float, h_sat_m: float,
-                         fld: Callable[..., Any]) -> np.ndarray:
-    """Height at which each wave of frequency ``f_hz`` reflects; NaN where it does not (above the model's cut-off)."""
-    f = np.asarray(f_hz, dtype=float)
-    if mode.upper() == "O":
-        h = profile_height_m(density_from_plasma_frequency(f), nm, hm_m, h0_m, a)
-        return np.where(h <= h_sat_m, h, np.nan)
+def forward_range_profile_m(f_hz: np.ndarray, mode: str, ne_of_h: Callable[[np.ndarray], np.ndarray], h_peak_m: float, h_sat_m: float,
+                            fld: Callable[..., Any], *, n_quad: int = 48) -> np.ndarray:
+    """Virtual range (m) of each frequency in ``mode`` for any profile ``ne_of_h`` that falls from ``h_peak_m`` up to ``h_sat_m``.
+
+    The reflection is found by bisection on ``f_N^2 - f^2`` (O) or ``f_N^2 - f (f - f_H)`` (X) between the peak and the spacecraft.  NaN
+    where the wave does not reflect (its frequency is above the cut-off of the peak, or at or below the plasma frequency at the spacecraft).
+    """
+    from tss.l1_propagation.magnetoionic import group_index
+
+    f = np.atleast_1d(np.asarray(f_hz, dtype=float))
+    ox = mode.upper() == "O"
 
     def g(h: np.ndarray) -> np.ndarray:
-        fh = np.asarray(fld(np.atleast_1d(h))[0], dtype=float)
-        return _C_FP2 * profile_density(h, nm, hm_m, h0_m, a) - f * (f - fh)
+        fh = 0.0 if ox else np.asarray(fld(np.atleast_1d(h).ravel())[0], dtype=float).reshape(h.shape)
+        return _C_FP2 * ne_of_h(h) - f * (f - fh)
 
-    lo = np.full(f.shape, hm_m)
-    hi = np.full(f.shape, h_sat_m)
+    lo = np.full(f.shape, float(h_peak_m))
+    hi = np.full(f.shape, float(h_sat_m))
     ok = (g(lo) >= 0.0) & (g(hi) < 0.0)
     for _ in range(48):
         mid = 0.5 * (lo + hi)
         up = g(mid) >= 0.0
         lo = np.where(up, mid, lo)
         hi = np.where(up, hi, mid)
-    return np.where(ok, 0.5 * (lo + hi), np.nan)
+    h_r = np.where(ok, 0.5 * (lo + hi), np.nan)
+    out = np.full(f.shape, np.nan)
+    if not ok.any():
+        return out
+    xg, wg = np.polynomial.legendre.leggauss(int(n_quad))
+    hr = h_r[ok]
+    smax = np.sqrt(np.maximum(h_sat_m - hr, 0.0))
+    sv = 0.5 * smax[:, None] * (xg[None, :] + 1.0)
+    hv = hr[:, None] + sv**2
+    fp2 = _C_FP2 * ne_of_h(hv)
+    fh, th = fld(hv.ravel())
+    fh = np.broadcast_to(np.asarray(fh, dtype=float).reshape(-1), (hv.size,)).reshape(hv.shape)
+    th = np.broadcast_to(np.asarray(th, dtype=float).reshape(-1), (hv.size,)).reshape(hv.shape)
+    fg = f[ok][:, None]
+    mu = group_index(fp2 / fg**2, fh / fg, th, mode=mode.upper())
+    val = np.where(np.isfinite(mu), mu, 0.0) * 2.0 * sv
+    out[ok] = 0.5 * smax * np.sum(wg[None, :] * val, axis=1)
+    return out
 
 
 def forward_range_m(f_hz: np.ndarray, mode: str, nm: float, hm_m: float, h_sat_m: float, a: float, ne_sat: float,
                     fld: Callable[..., Any], *, n_quad: int = 48) -> np.ndarray:
     """Virtual range (m) of each sounding frequency in ``mode`` for the layer; NaN where the wave does not reflect."""
-    from tss.l1_propagation.magnetoionic import group_index
-
     h0 = _h0_m(ne_sat, nm, hm_m, a, h_sat_m)
-    f = np.atleast_1d(np.asarray(f_hz, dtype=float))
-    h_r = _reflection_height_m(f, mode, nm, hm_m, h0, a, h_sat_m, fld)
-    out = np.full(f.shape, np.nan)
-    good = np.isfinite(h_r)
-    if not good.any():
-        return out
-    xg, wg = np.polynomial.legendre.leggauss(int(n_quad))
-    hr = h_r[good]
-    smax = np.sqrt(np.maximum(h_sat_m - hr, 0.0))
-    sv = 0.5 * smax[:, None] * (xg[None, :] + 1.0)
-    hv = hr[:, None] + sv**2
-    ne = profile_density(hv, nm, hm_m, h0, a)
-    fp2 = _C_FP2 * ne
-    fh, th = fld(hv.ravel())
-    fh = np.broadcast_to(np.asarray(fh, dtype=float).reshape(-1), (hv.size,)).reshape(hv.shape)
-    th = np.broadcast_to(np.asarray(th, dtype=float).reshape(-1), (hv.size,)).reshape(hv.shape)
-    fg = f[good][:, None]
-    mu = group_index(fp2 / fg**2, fh / fg, th, mode=mode.upper())
-    val = np.where(np.isfinite(mu), mu, 0.0) * 2.0 * sv
-    out[good] = 0.5 * smax * np.sum(wg[None, :] * val, axis=1)
-    return out
+    return forward_range_profile_m(f_hz, mode, lambda h: profile_density(h, nm, hm_m, h0, a), hm_m, h_sat_m, fld, n_quad=n_quad)
 
 
 def _x_cutoff_hz(nm: float, hm_m: float, fld: Callable[..., Any]) -> float:
