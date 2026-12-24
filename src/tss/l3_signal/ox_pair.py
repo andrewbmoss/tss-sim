@@ -36,6 +36,14 @@ Where there is one echo and no second curve the paths are left as the search fou
 The decision is for the whole pass, not for each jump: an O trace that hops is one trace, and the pair has one assignment.  The
 output paths are the bins of the chosen curves; the samples are then refined from the spectra as for any path point.
 
+THE NARROWER FORM (``swap``)
+---------------------------
+On 49 TOPIST passes that the design had not seen, the replacement above lowered the share of TOPIST's O found (0.362 to 0.343) although
+the decision named the right echo in 10 of 11 ionograms: it rebuilds a path that was already right.  With ``swap`` the tracker's paths
+are kept everywhere except where the tracked O sample sits on the echo of the other curve (within ``MIN_SEP_CELLS`` cells) and the
+chosen O curve has an echo in that column; there it moves to the O curve, and the X path takes the echo the O path left.  A pass the
+tracker had right is not touched.
+
 NOT DONE
 --------
 The search itself is not changed (that is ``ox_switch_cost``), the pair does not use the X trace to *find* the O echo where O is
@@ -164,12 +172,14 @@ def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_
                h_sat_m: float, fld: Callable[..., Any], f_start_hz: float, grid_m: float, snr_db: float = 10.0,
                max_sep_m: float = MAX_SEP_M, fit_abs_m: float = FIT_ABS_M, fit_ratio: float = FIT_RATIO,
                min_cols: int = MIN_COLS, near_m: float = NEAR_M,
-               force_o_lower: bool | None = None) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+               force_o_lower: bool | None = None, swap: bool = False) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Replace the O and X paths (range bins per column, -1 where none) by the two echoes of the ionogram, O and X in the right
     order (module docstring).  Returns the new paths and a record of the decision.
 
     ``force_o_lower`` (True: the nearer echo is O, False: the farther one) takes the choice of the curve from outside, as the pooled
-    decision of a run of ionograms does (:mod:`tss.l3_signal.ox_pass`); the test of this ionogram is still recorded."""
+    decision of a run of ionograms does (:mod:`tss.l3_signal.ox_pass`); the test of this ionogram is still recorded.
+
+    ``swap`` keeps the tracker's paths except where the tracked O sample is on the other curve (module docstring)."""
     from tss.l3_signal.ox_jumps import coherent_mask, pair_residual_m
 
     n = len(freq_hz)
@@ -209,6 +219,15 @@ def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_
     o_cur, x_cur = (a, b) if o_is_a else (b, a)
     info["o_is"] = "A" if o_is_a else "B"
     info["o_is_lower"] = bool(o_is_a == a_lower)
+    if swap:
+        tol = MIN_SEP_CELLS
+        on_x = (p_o >= 0) & (o_cur >= 0) & (x_cur >= 0) & (np.abs(p_o - x_cur) < tol) & (np.abs(p_o - o_cur) >= tol)
+        x_on_o = (p_x >= 0) & (o_cur >= 0) & (x_cur >= 0) & (np.abs(p_x - o_cur) < tol)
+        new_o = np.where(on_x, o_cur, p_o)
+        new_x = np.where(on_x & (x_on_o | (p_x < 0)), p_o, np.where(x_on_o, x_cur, p_x))
+        info["changed_o"] = int(np.sum(new_o != p_o))
+        info["swapped_o"] = int(np.sum(on_x))
+        return new_o.astype(int), new_x.astype(int), info
     # a column where the chosen curve has no echo keeps what the search found, unless that is the other curve's echo
     new_o = np.where(o_cur >= 0, o_cur, np.where((p_o >= 0) & (p_o != x_cur), p_o, -1))
     new_x = np.where(x_cur >= 0, x_cur, np.where((p_x >= 0) & (p_x != o_cur), p_x, -1))

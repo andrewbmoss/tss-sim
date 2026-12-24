@@ -343,6 +343,9 @@ class TrackerSettings:
     # ``ox_pair_force``: "lower" or "upper" takes the choice of which echo is O from outside (:mod:`tss.l3_signal.ox_pass`); "" lets the
     # ionogram's own test decide.  Written to the record only when set.
     ox_pair_force: str = ""
+    # ``ox_pair_swap`` (23 December 2026, off): keep the tracker's paths except where the tracked O is on the other echo; there
+    # move it to the chosen O echo (:func:`tss.l3_signal.ox_pair.pair_paths`, ``swap``).  Written to the record only when set.
+    ox_pair_swap: bool = False
     # ``ox_switch_cost`` (23 December 2026, 0 = off): a rise of the path by more than ``ox_switch_cells`` cells in one step costs this
     # much, unless the path skips a column there (a real gap in the echo, or a ringing column under ``streak_bridge``).  The search
     # otherwise hops up between near ridges (O to X, or to a second echo) for nothing.  Not written to the record while it is off.
@@ -403,9 +406,11 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
     if not s.trace_end:
         off |= {"trace_end", "trace_end_from", "trace_end_run", "trace_end_max_cut"}
     if not s.ox_pair:
-        off |= {"ox_pair", "ox_pair_fit_abs_m", "ox_pair_fit_ratio", "ox_pair_max_sep_m", "ox_pair_min_cols", "ox_pair_force"}
+        off |= {"ox_pair", "ox_pair_fit_abs_m", "ox_pair_fit_ratio", "ox_pair_max_sep_m", "ox_pair_min_cols", "ox_pair_force", "ox_pair_swap"}
     if not s.ox_pair_force:
         off.add("ox_pair_force")
+    if not (s.ox_pair and s.ox_pair_swap):
+        off.add("ox_pair_swap")
     if not s.ox_switch_cost:
         off |= {"ox_switch_cost", "ox_switch_cells"}
     if not s.peak_stop:
@@ -1727,7 +1732,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             img, r_grid, freq, p_o, p_x, h_sat_m=h_sat_m, fld=fld, f_start_hz=min(f_n, 0.999 * f_first), grid_m=s.grid_m,
             snr_db=s.design_snr_db, max_sep_m=s.ox_pair_max_sep_m, fit_abs_m=s.ox_pair_fit_abs_m,
             fit_ratio=s.ox_pair_fit_ratio, min_cols=s.ox_pair_min_cols,
-            force_o_lower={"lower": True, "upper": False}.get(s.ox_pair_force))
+            force_o_lower={"lower": True, "upper": False}.get(s.ox_pair_force), swap=s.ox_pair_swap)
         cols_o = np.flatnonzero(p_o >= 0)
         x_pred = np.full(n, np.nan)
         if cols_o.size >= 2:

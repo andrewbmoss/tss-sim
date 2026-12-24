@@ -1287,3 +1287,35 @@ census tracker settings, no setting chosen on this sample; results in `runs/ox_h
   the ambiguity flag.  A version that keeps the tracker's path and only swaps it for the X-side path when the test decides *and* the
   tracked path is on the other echo would not lose the passes that were already right; it has not been tried and would be a design
   change to test on this sample first, then on a third.
+
+### The narrower form of `ox_pair` (`ox_pair_swap`, 23 December 2026, branch `claude/ox-pair-swap`, off by default)
+
+Built after the held-out result above.  With `ox_pair_swap` the tracker's paths are kept except in the columns where the tracked O
+sample is on the echo of the curve that the decision calls X (within 2 cells) and the O curve has an echo in that column; there the
+O path moves to the O curve and the X path takes the echo that the O path left.  A pass the tracker had right is not rebuilt.
+
+**Not held out.**  The idea came from looking at the 49 passes of the second sample, so scores on them are design scores for this
+form; the 46 of the first sample are design scores too.  No pass has been scored that this form was not designed on, and no third sample
+was fetched.  Same scorer as above (`scripts/ox_heldout.py --sample a|b`), census tracker settings, nothing tuned.
+
+| found share, mean / median | 46 passes (sample a) | 49 passes (sample b) |
+|---|---|---|
+| `ox_pair` off | 0.330 / 0.362 | 0.362 / 0.432 |
+| `ox_pair` (replace) | 0.394 / 0.464 | 0.343 / 0.429 |
+| `ox_pair` + `ox_pair_swap` | 0.398 / 0.464 | 0.355 / 0.487 |
+| swap, pooled over each run | 0.398 / 0.464 | 0.360 / 0.487 |
+| swap only where the tracked X is on the O curve too | 0.332 / 0.362 | 0.357 / 0.432 |
+
+* Against `ox_pair` off the paired difference of the swap is +0.068 (interval 0.019 to 0.124; 9 passes better, 3 worse) on sample a and
+  -0.006 (-0.024 to +0.012; 3 better, 6 worse) on sample b.  It loses less than the replacement (-0.019 on b) and keeps the sample-a
+  gain, but on sample b it is no gain.  Pooling over a run adds +0.004 at most.
+* Why it still loses on b: the share of TOPIST's O that sits on X falls (0.121 to 0.068 on the 14 passes it changes) but the share found
+  does not rise, because on the passes the tracker had right (pass 1976270T154415: found 0.92) the curves from continuity put the
+  tracker's right path on the "X curve" over 85 columns.  The decision is per pass; the curves are not right in every column where the two
+  traces cross or fade.  The stricter form, which swaps only where the tracked X is on the O curve as well, fires on few columns (the
+  tracker's X path is rarely the exchanged O) and changes nothing (+0.001 and -0.005).
+* **Sample size to show a gain** (paired differences, 80 % power, 5 % level; spread of the per-pass difference 0.06 to 0.18, about 0.13
+  pooled): a gain of 0.05 needs about 55 independent passes, a gain of 0.03 about 140.  Passes of one run (22 s apart) are not
+  independent, so count runs: take one scored pass per run.  About 60 usable runs is 80 runs of 3 consecutive files (240 TOPIST files,
+  about 2 MB, and about 150 ionograms, 30 MB, about 400 requests 2 s apart, 14 minutes).
+* Verdict: the form stays off.  It is the better of the two on the evidence, but no gain has been shown on a pass it was not designed on.
