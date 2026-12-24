@@ -1,0 +1,296 @@
+"""Layer: studies
+WP: WP2
+Claims: C1, C2
+Status: implemented
+Requirements: INS-01a, INS-01b
+
+WP2 P1, the V2 case for L1: the analytic tier against PHaRLAP at vertical incidence.
+
+THE QUESTION
+------------
+At vertical incidence in a horizontally uniform ionosphere the analytic tier
+(:mod:`tss.l1_propagation.analytic`) and the ray-traced tier
+(:mod:`tss.l1_propagation.raytrace`, PHaRLAP ``raytrace_3d``) must give the same
+group path.  How far apart are they, for the ionospheres and the orbits the
+trade study will use, in the ordinary and the extraordinary mode?  If they agree
+to within a range cell, the analytic tier is usable for the sweeps the ray
+tracer is too slow for (``docs/verification.md``, V2).
+
+THE CASES
+---------
+The six Chapman classes of ``wp4_campaign`` (the ionospheres the pipeline's
+acceptance studies use), the field of IGRF at the case's latitude, and the
+platform at 500 km at latitudes 0, 45 and 70 deg, then at 900 and 1400 km at 45
+deg.  The truth is the L0 ``chapman`` tier on a 5 km altitude grid to 2000 km, and
+the same ``IonosphereState`` goes to both tiers, so the field, the density and
+the collision frequency are identical on the two sides and what differs is the
+propagation.  ``n_freq`` sounding frequencies (48) run from 0.9 of the plasma frequency at
+the spacecraft to 1.06 of the extraordinary cutoff of the peak, so every case has
+rows that are evanescent, reflected and penetrating, and rows within a percent
+of a cutoff, where the group path diverges and the two tiers are most likely to
+differ.
+
+THE CRITERION
+-------------
+Stated before the first run (project note, WP2 P1, 24 December 2026): the
+virtual ranges agree when they differ by at most one range cell, taken as 1.0 km,
+the finest cell of the baseline sweep (``docs/ins09.md``).  The statement for the
+V2 case is the largest difference, its 95th percentile, the share of reflected
+rows within the cell, and the rows where the two tiers disagree on whether there
+is an echo at all.  Reflection height, absorption and amplitude are compared as
+well and carry no criterion.
+
+RUNNING
+-------
+The ray files come from PHaRLAP, on the machine that has it.  First write the
+requests and trace them::
+
+    tss study wp2_raytrace_v2 --set wp2_raytrace_v2.generate=true --out results/wp2_raytrace_v2
+
+``generate=true`` writes one request for each case under ``data/bridge/python/``
+and runs ``matlab -batch`` once over all of them.  Without it, or when a ray file
+is missing, the study writes the requests and stops with exit status 3 naming the
+MATLAB command.  Options under ``wp2_raytrace_v2``: ``profiles``,
+``latitudes_deg``, ``altitudes_km``, ``n_freq``, ``bridge_dir``, ``generate``.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import shutil
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from tss.constants import C_LIGHT, gyrofrequency, plasma_frequency, x_mode_cutoff
+from tss.studies import StudyInputMissing, StudyResult, register_study
+
+EPOCH = "2026-03-21T12:00:00Z"
+LON_DEG = 0.0
+RANGE_CELL_KM = 1.0
+N_FREQ = 48
+ALT_GRID_M = np.arange(9.0e4, 2.0e6 + 1.0, 5.0e3)
+#: (latitude, altitude km): the baseline orbit at three latitudes, then the other orbits at 45 deg
+DEFAULT_GEOMETRIES = ((0.0, 500.0), (45.0, 500.0), (70.0, 500.0), (45.0, 900.0), (45.0, 1400.0))
+
+
+def as_list(value: Any) -> list[Any]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [v.strip() for v in value.strip().strip("[]").split(",") if v.strip()]
+    return list(value)
+
+
+def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    keys: list[str] = []
+    for r in rows:
+        keys += [k for k in r if k not in keys]
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        wr = csv.DictWriter(fh, fieldnames=keys)
+        wr.writeheader()
+        wr.writerows(rows)
+
+
+def case_list(profiles: list[str], geometries: list[tuple[float, float]]) -> list[dict[str, Any]]:
+    return [{"case": f"{p}:{lat:g}:{alt:g}", "profile": p, "lat_deg": lat, "platform_alt_km": alt}
+            for p in profiles for lat, alt in geometries]
+
+
+def case_inputs(case: dict[str, Any], n_freq: int):
+    """The truth state, the platform and the sounding frequencies of one case."""
+    from tss.interfaces import PlatformState
+    from tss.studies import wp4_campaign as w
+
+    state = w._l0_for(case["profile"]).state_at(case["lat_deg"], LON_DEG, EPOCH, ALT_GRID_M)
+    sat_m = case["platform_alt_km"] * 1e3
+    platform = PlatformState(alt_m=sat_m, lat_deg=case["lat_deg"], lon_deg=LON_DEG, epoch=EPOCH)
+    alt = np.asarray(state.alt_m, dtype=float)
+    ne = np.asarray(state.ne, dtype=float)
+    f_n = plasma_frequency(ne)
+    i_pk = int(np.argmax(ne))
+    b = np.asarray(state.b_field_t, dtype=float)
+    f_ce_pk = float(gyrofrequency(np.sqrt(np.sum(b[:, i_pk] ** 2))))
+    f_sat = float(np.interp(sat_m, alt, f_n))
+    f_hi = 1.06 * float(x_mode_cutoff(float(f_n[i_pk]), f_ce_pk))
+    return state, platform, np.linspace(0.9 * f_sat, f_hi, int(n_freq))
+
+
+def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analytic) -> list[dict[str, Any]]:
+    """One row per mode and frequency: the two tiers' answers side by side."""
+    rng = np.random.default_rng(0)
+    ea = analytic.echoes(state, platform, freqs, rng)
+    ep = ray_tier.echoes(state, platform, freqs, rng)
+    rows = []
+    for k in range(len(ea.freq_hz)):
+        fa, fp = str(ea.flags[k] or ""), str(ep.flags[k] or "")
+        da, dp = float(ea.group_delay_s[k]), float(ep.group_delay_s[k])
+        both = math.isfinite(da) and math.isfinite(dp)
+        ra = 0.5 * C_LIGHT * da / 1e3 if math.isfinite(da) else math.nan
+        rp = 0.5 * C_LIGHT * dp / 1e3 if math.isfinite(dp) else math.nan
+        rows.append({
+            **{key: case[key] for key in ("case", "profile", "lat_deg", "platform_alt_km")},
+            "mode": str(ea.mode[k]), "freq_mhz": float(ea.freq_hz[k]) / 1e6,
+            "analytic_flag": fa or "echo", "pharlap_flag": fp or "echo",
+            "analytic_range_km": ra, "pharlap_range_km": rp,
+            "range_diff_km": rp - ra if both else math.nan,
+            "range_diff_relative": (rp - ra) / ra if both and ra > 0 else math.nan,
+            "analytic_refl_km": float(ea.reflection_alt_m[k]) / 1e3, "pharlap_refl_km": float(ep.reflection_alt_m[k]) / 1e3,
+            "refl_diff_km": (float(ep.reflection_alt_m[k]) - float(ea.reflection_alt_m[k])) / 1e3 if both else math.nan,
+            "analytic_absorption_db": float(ea.absorption_db[k]), "pharlap_absorption_db": float(ep.absorption_db[k]),
+            "absorption_diff_db": float(ep.absorption_db[k]) - float(ea.absorption_db[k]) if both else math.nan,
+            "amplitude_diff_db": float(ep.amplitude_db[k]) - float(ea.amplitude_db[k]) if both else math.nan,
+            "lateral_offset_km": math.hypot(float(ray_tier.last_rays["north_refl_m"][k]),
+                                            float(ray_tier.last_rays["east_refl_m"][k])) / 1e3
+            if fp == "" else math.nan,
+        })
+    return rows
+
+
+def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Per case and mode, then per mode over all cases."""
+    out = []
+    keys = sorted({(r["case"], r["mode"]) for r in rows}) + [("all", "O"), ("all", "X")]
+    for case, mode in keys:
+        sel = [r for r in rows if r["mode"] == mode and (case == "all" or r["case"] == case)]
+        both = [r for r in sel if math.isfinite(r["range_diff_km"])]
+        d = np.array([abs(r["range_diff_km"]) for r in both])
+        rel = np.array([abs(r["range_diff_relative"]) for r in both])
+        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"]]
+        out.append({
+            "case": case, "mode": mode, "n_rows": len(sel), "n_both_echo": len(both),
+            "max_abs_range_diff_km": float(d.max()) if d.size else math.nan,
+            "p95_abs_range_diff_km": float(np.percentile(d, 95)) if d.size else math.nan,
+            "median_abs_range_diff_km": float(np.median(d)) if d.size else math.nan,
+            "max_abs_range_diff_relative": float(rel.max()) if rel.size else math.nan,
+            "share_within_cell": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
+            "n_flag_disagreements": len(disagree),
+            "max_abs_refl_diff_km": float(max((abs(r["refl_diff_km"]) for r in both), default=math.nan)),
+            "max_abs_absorption_diff_db": float(np.nanmax([abs(r["absorption_diff_db"]) for r in both])) if both else math.nan,
+            "max_abs_amplitude_diff_db": float(np.nanmax([abs(r["amplitude_diff_db"]) for r in both])) if both else math.nan,
+            "max_lateral_offset_km": float(np.nanmax([r["lateral_offset_km"] for r in both])) if both else math.nan,
+        })
+    return out
+
+
+def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cases: int, prov: dict[str, Any]) -> str:
+    total = {s["mode"]: s for s in summary if s["case"] == "all"}
+    lines = [
+        f"PHaRLAP raytrace_3d against the analytic tier, vertical incidence, {n_cases} cases (six Chapman classes, "
+        "IGRF field, horizontally uniform), 48 frequencies each, O and X.  Virtual range is half the round-trip "
+        f"group range.  Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).", "",
+        "| Mode | Rows with an echo in both | Largest difference (km) | 95th percentile (km) | Median (km) | Largest relative | "
+        "Within one cell | Rows where the two disagree on echo or not |", "|---|---|---|---|---|---|---|---|"]
+    for m in ("O", "X"):
+        s = total[m]
+        lines.append(f"| {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
+                     f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | "
+                     f"{100 * s['max_abs_range_diff_relative']:.2f} % | {100 * s['share_within_cell']:.1f} % | "
+                     f"{s['n_flag_disagreements']} |")
+    lines += ["", f"Reflection height: largest difference O {total['O']['max_abs_refl_diff_km']:.2f} km, X "
+                  f"{total['X']['max_abs_refl_diff_km']:.2f} km.  Absorption (two-way, PHaRLAP's integral against the "
+                  f"analytic one): largest difference O {total['O']['max_abs_absorption_diff_db']:.2f} dB, X "
+                  f"{total['X']['max_abs_absorption_diff_db']:.2f} dB.  Lateral offset of the reflection point, "
+                  f"largest: O {total['O']['max_lateral_offset_km']:.1f} km, X {total['X']['max_lateral_offset_km']:.1f} km.", ""]
+    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"]]
+    if dis:
+        lines += ["Rows where the tiers disagree on whether there is an echo (first 12):", "",
+                  "| Case | Mode | Frequency (MHz) | Analytic | PHaRLAP |", "|---|---|---|---|---|"]
+        lines += [f"| {r['case']} | {r['mode']} | {r['freq_mhz']:.4f} | {r['analytic_flag']} | {r['pharlap_flag']} |"
+                  for r in dis[:12]]
+        lines.append("")
+    lines.append("Worst cases by largest range difference:")
+    lines += ["", "| Case | Mode | Largest (km) | 95th percentile (km) | Within one cell |", "|---|---|---|---|---|"]
+    per = sorted((s for s in summary if s["case"] != "all" and math.isfinite(s["max_abs_range_diff_km"])),
+                 key=lambda s: -s["max_abs_range_diff_km"])
+    lines += [f"| {s['case']} | {s['mode']} | {s['max_abs_range_diff_km']:.2f} | {s['p95_abs_range_diff_km']:.2f} | "
+              f"{100 * s['share_within_cell']:.0f} % |" for s in per[:8]]
+    lines += ["", f"PHaRLAP {prov.get('pharlap_version', 'unknown')}; tolerance {prov.get('tolerance')}; grid step "
+                  f"{prov.get('grid_step_km')} km.  The analytic tier reads the profile linearly between its 5 km nodes and "
+                  "integrates a plane-stratified path; PHaRLAP interpolates its grid smoothly and traces a spherical, "
+                  "WGS84 path.  Both go through the same state, field and collision frequency, so none of the difference "
+                  "is in the inputs."]
+    return "\n".join(lines) + "\n"
+
+
+@register_study(
+    "wp2_raytrace_v2",
+    description="WP2 P1, V2 for L1: the analytic tier against PHaRLAP ray tracing at vertical incidence",
+    work_packages=["WP2", "WP8"],
+    claims=["C1", "C2"],
+    status="implemented",
+    requirements=["INS-01a", "INS-01b"],
+)
+def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
+    from tss.config import repo_root
+    from tss.l1_propagation.analytic import AnalyticPropagation
+    from tss.l1_propagation.raytrace import RaytracePropagation
+    from tss.studies import wp4_campaign as w
+
+    opts = dict(config.get("wp2_raytrace_v2", {}) or {})
+    profiles = [str(x) for x in as_list(opts.get("profiles"))] or list(w.PROFILES)
+    lats = [float(x) for x in as_list(opts.get("latitudes_deg"))]
+    alts = [float(x) for x in as_list(opts.get("altitudes_km"))]
+    geoms = [(la, al) for la in lats for al in alts] if lats and alts else list(DEFAULT_GEOMETRIES)
+    n_freq = int(opts.get("n_freq", N_FREQ))
+    bridge = Path(opts.get("bridge_dir") or repo_root() / "data" / "bridge")
+    generate = str(opts.get("generate", False)).lower() in ("1", "true", "yes")
+
+    cases = case_list(profiles, geoms)
+    ray_tier = RaytracePropagation(bridge_dir=bridge)
+    analytic = AnalyticPropagation()
+    inputs = {c["case"]: case_inputs(c, n_freq) for c in cases}
+    reqs = {c["case"]: ray_tier.build_request(inputs[c["case"]][0], inputs[c["case"]][1], inputs[c["case"]][2]) for c in cases}
+    missing = [c for c in cases if not ray_tier.rays_path(reqs[c["case"]]).is_file()]
+    if missing and generate:
+        for c in missing:
+            ray_tier.write_request(reqs[c["case"]])
+        ray_tier.run_matlab([reqs[c["case"]] for c in missing])
+        missing = [c for c in cases if not ray_tier.rays_path(reqs[c["case"]]).is_file()]
+    if missing:
+        for c in missing:
+            ray_tier.write_request(reqs[c["case"]])
+        first = reqs[missing[0]["case"]]
+        raise StudyInputMissing(
+            f"{len(missing)} of {len(cases)} PHaRLAP ray files are not in {bridge / 'matlab'}.  The requests were written to "
+            f"{bridge / 'python'}.  Trace them on the machine with MATLAB and PHaRLAP, for example the first:\n"
+            f"    matlab -batch \"{ray_tier.matlab_command(first)}\"\n"
+            "or run this study again with --set wp2_raytrace_v2.generate=true, which traces all of them in one MATLAB session."
+        )
+
+    rows: list[dict[str, Any]] = []
+    prov: dict[str, Any] = {}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    outputs: list[Path] = []
+    for c in cases:
+        state, platform, freqs = inputs[c["case"]]
+        rows += compare_case(c, state, platform, freqs, ray_tier, analytic)
+        prov = ray_tier.last_provenance or prov
+        req = reqs[c["case"]]
+        for p in (bridge / "python" / req.request_name, bridge / "python" / req.profile_name, ray_tier.rays_path(req),
+                  ray_tier.rays_path(req).with_suffix(".json")):
+            if p.is_file():
+                manifest.add_input(p, role="PHaRLAP V2 case " + c["case"])
+                if p.parent.resolve() != out_dir.resolve():
+                    shutil.copy2(p, out_dir / p.name)
+                    outputs.append(out_dir / p.name)
+    summary = summarise(rows)
+    _write_csv(out_dir / "wp2_raytrace_v2_rows.csv", rows)
+    _write_csv(out_dir / "wp2_raytrace_v2_summary.csv", summary)
+    (out_dir / "wp2_raytrace_v2.json").write_text(json.dumps(
+        {"epoch": EPOCH, "range_cell_km": RANGE_CELL_KM, "n_freq": n_freq, "cases": cases, "summary": summary, "provenance": prov},
+        indent=1, default=float) + "\n", encoding="utf-8")
+    outputs += [out_dir / "wp2_raytrace_v2_rows.csv", out_dir / "wp2_raytrace_v2_summary.csv", out_dir / "wp2_raytrace_v2.json"]
+    total = {s["mode"]: s for s in summary if s["case"] == "all"}
+    metrics = {
+        "n_cases": len(cases),
+        "o_max_abs_range_diff_km": total["O"]["max_abs_range_diff_km"], "x_max_abs_range_diff_km": total["X"]["max_abs_range_diff_km"],
+        "o_p95_abs_range_diff_km": total["O"]["p95_abs_range_diff_km"], "x_p95_abs_range_diff_km": total["X"]["p95_abs_range_diff_km"],
+        "o_share_within_cell": total["O"]["share_within_cell"], "x_share_within_cell": total["X"]["share_within_cell"],
+        "n_flag_disagreements": total["O"]["n_flag_disagreements"] + total["X"]["n_flag_disagreements"],
+        "range_cell_km": RANGE_CELL_KM,
+    }
+    return StudyResult(outputs=outputs, summary=_md_summary(summary, rows, len(cases), prov), metrics=metrics)

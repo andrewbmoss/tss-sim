@@ -339,21 +339,43 @@ class RaytracePropagation(PropagationBase):
     ) -> Path:
         """Write the request and trace it with ``matlab -batch``.  Returns the ray file's path.
 
-        Needs MATLAB and PHaRLAP on the machine.  ``matlab`` defaults to the
-        executable of :func:`tss.data.local_models.matlab_executable`.
+        Needs MATLAB and PHaRLAP on the machine.  See :meth:`run_matlab`.
+        """
+        req = self.build_request(state, platform, freq_hz)
+        self.write_request(req)
+        self.run_matlab([req], matlab=matlab, repo_root=repo_root)
+        return self.rays_path(req)
+
+    def run_matlab(
+        self,
+        reqs: Sequence[RayRequest],
+        *,
+        matlab: str | None = None,
+        repo_root: str | Path | None = None,
+    ) -> list[Path]:
+        """Trace written requests in one ``matlab -batch`` session.  Returns the ray files' paths.
+
+        ``matlab`` defaults to the executable of
+        :func:`tss.data.local_models.matlab_executable`.  The requests must have
+        been written with :meth:`write_request`.
         """
         from tss.data.local_models import matlab_executable
 
         exe = matlab or matlab_executable()
         if exe is None:
             raise RuntimeError(
-                "no MATLAB found: put 'matlab' on PATH or set TSS_MATLAB.  The request can be written "
+                "no MATLAB found: put 'matlab' on PATH or set TSS_MATLAB.  The requests can be written "
                 "with write_request and traced on another machine."
             )
-        req = self.build_request(state, platform, freq_hz)
-        self.write_request(req)
         root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[3]
-        cmd = f"addpath('{_matlab_quote(str(root / 'matlab'))}'); " + self.matlab_command(req)
+        out_dir = (self.bridge_dir / "matlab").resolve()
+        parts = [f"addpath('{_matlab_quote(str(root / 'matlab'))}'); startup_tss;"]
+        for req in reqs:
+            request_path = (self.bridge_dir / "python" / req.request_name).resolve()
+            parts.append(
+                f"tss_raytrace_vertical('{_matlab_quote(str(request_path))}', '{_matlab_quote(str(out_dir))}');"
+            )
+        cmd = " ".join(parts)
         proc = subprocess.run(
             [exe, "-batch", cmd],
             capture_output=True,
@@ -368,10 +390,11 @@ class RaytracePropagation(PropagationBase):
                 f"--- command ---\n{cmd}\n--- stdout ---\n{(proc.stdout or '').strip()}\n"
                 f"--- stderr ---\n{(proc.stderr or '').strip()}"
             )
-        path = self.rays_path(req)
-        if not path.is_file():
-            raise RuntimeError(f"MATLAB ran but {path} was not written")
-        return path
+        paths = [self.rays_path(req) for req in reqs]
+        for path in paths:
+            if not path.is_file():
+                raise RuntimeError(f"MATLAB ran but {path} was not written")
+        return paths
 
     # -- the protocol -------------------------------------------------------
 
