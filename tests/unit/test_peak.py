@@ -363,7 +363,7 @@ def test_degrees_of_freedom_count_the_prior_residual_and_the_three_parameters():
 
 def test_nmf2_is_bounded_above_by_the_window_level_and_the_bound_can_be_lifted():
     """A profile that ends far below the peak cannot take a foF2 above twice its highest level, unless ``nm_max_factor`` is raised."""
-    prof = _profile(gap_m=150.0e3, hp=60.0e3, top_m=380.0e3, n=30)
+    prof = _profile(gap_m=120.0e3, hp=40.0e3, top_m=455.0e3, n=30)
     ig = _ionogram(cusp=_cusp(_fo()))
     top_level = float(np.max(prof.ne))
     assert NM > 4.0 * top_level
