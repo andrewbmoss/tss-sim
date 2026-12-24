@@ -468,6 +468,7 @@ def fit_whole_ionogram(ionogram: Ionogram, platform: PlatformState, field_model:
         sig_ln_nm = sig_ln0 if first == "chapman" else 2.0 * sig_ln0
     except (np.linalg.LinAlgError, ValueError):
         sig_hm_km = sig_ln_nm = float("nan")
+    sigma_failed = not (math.isfinite(sig_hm_km) and math.isfinite(sig_ln_nm))     # the sigmas are then NaN, and say so
     spread_hm = 0.0
     spread_nm = 0.0
     for f in (f for f in results if f != first):
@@ -482,7 +483,7 @@ def fit_whole_ionogram(ionogram: Ionogram, platform: PlatformState, field_model:
         "family": first, "n_samples": n_samples, "per_mode": per_mode, "chi2": chi2, "chi2_per_dof": chi2_red, "dof": dof,
         "cost": float(best.cost), "at_bound": at_bound, "converged": bool(best.success), "fo_prior": prior is not None,
         "fo_hz_used": fo_hz, "f_start_hz": float(f_start_hz), "f_max_hz": f_max, "ambiguous": ambiguous,
-        "fit_sigma_hmf2_m": sig_hm_km * _KM, "model_spread_hmf2_m": spread_hm, "model_spread_nmf2": spread_nm,
+        "fit_sigma_hmf2_m": sig_hm_km * _KM, "fit_sigma_failed": sigma_failed, "model_spread_hmf2_m": spread_hm, "model_spread_nmf2": spread_nm,
         "x_cutoff_hz": _x_cutoff_hz(fm_hz, hm, field_model), "families": est, "detail": dict(lay.detail),
         "settings": {k: (list(v) if isinstance(v, tuple) else v) for k, v in cfg.items()},
     }
