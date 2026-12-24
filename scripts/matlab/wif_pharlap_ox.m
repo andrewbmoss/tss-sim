@@ -97,7 +97,7 @@ cos_th = bned(i_sat, 3) / norm(bned(i_sat, :));
 % reached on the topside only, from the peak up), O at f = f_N, X at the f where f_N^2 = f (f - f_H) at the height of that level
 ipk = find(heights >= o.HmKm, 1);
 top = ipk:i_sat;
-f_p = linspace(max(pf_sat * 1.5, o.FMin), 0.95 * o.FoF2, o.N);
+f_p = linspace(max(pf_sat * 1.02, o.FMin), 0.95 * o.FoF2, o.N);
 f_o = f_p;
 f_x = zeros(size(f_p));
 for k = 1:numel(f_p)
