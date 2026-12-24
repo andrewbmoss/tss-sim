@@ -202,7 +202,10 @@ def _law(opts: dict[str, Any] | None = None) -> str:
 
 def _solve(case: dict[str, Any], r: np.ndarray, f0: float, law: str = "linear_f") -> np.ndarray:
     """Heights of the levels of one inversion, by the law's own solver (the Monte Carlo and the direct sum use the one the chain uses)."""
-    from tss.l1_propagation.lamination import lamina_thicknesses_magnetoionic_law_m, lamina_thicknesses_magnetoionic_m
+    from tss.l1_propagation.lamination import (
+        lamina_thicknesses_magnetoionic_law_m,
+        lamina_thicknesses_magnetoionic_m,
+    )
 
     if law == "linear_f":
         return case["h_s_m"] - np.cumsum(

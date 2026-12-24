@@ -242,6 +242,8 @@ def _figure(out_dir: Path, rows: list[dict[str, Any]]) -> Path | None:
     ax2.set_title("Where the budget is defined", fontsize=9)
     ax.legend(fontsize=8)
     for a in (ax, ax2):
+        if not any(r["configuration"] != CONTROL for r in cases):   # a reduced run with only the control has no antenna axis to put on a log scale
+            continue
         a.set_xscale("log")
         a.set_xticks(list(ANTENNAS_M))
         a.set_xticklabels([str(v) for v in ANTENNAS_M])
