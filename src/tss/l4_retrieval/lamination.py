@@ -239,6 +239,15 @@ class LaminationRetrieval(RetrievalBase):
         A field model to use instead, as a callable from altitude to
         gyrofrequency and angle.  For tests and for a field known some other
         way.
+    use_x
+        Off by default.  True inverts the ordinary and the extraordinary trace together
+        (:mod:`tss.l1_propagation.lamination_ox`): each sample of either mode is one reflection level, the
+        ordinary at ``f`` and the extraordinary at ``sqrt(f (f - f_H))``, and the levels, sorted, cut the
+        profile into laminae.  The X column is the one labelled ``"X"``; an ionogram without one is inverted
+        from O alone and says so in ``flags["x_trace_note"]``.  The traces are taken as correctly labelled.
+        Needs the magnetoionic form and the default lamina law, and the propagated uncertainty
+        (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) refuses the profile.  Tests:
+        ``tests/unit/test_lamination_ox.py`` and ``scripts/x_trace_check.py``.
     lamina_law
         ``"linear_f"`` (the default and the law of every pinned result): the plasma frequency
         linear in height inside a lamina.  ``"log"``: height linear in ln f_N, Jackson's law for
@@ -266,8 +275,14 @@ class LaminationRetrieval(RetrievalBase):
         field: FieldModel | None = None,
         start_policy: str = "onboard",
         lamina_law: str = "linear_f",
+        use_x: bool = False,
     ) -> None:
         super().__init__(mode_index=mode_index, start_plasma_hz=start_plasma_hz)
+        if use_x and not magnetoionic:
+            raise ValueError("use_x needs the magnetoionic form (magnetoionic=True)")
+        if use_x and lamina_law != "linear_f":
+            raise ValueError(f"use_x takes the default lamina law only; got lamina_law {lamina_law!r}")
+        self.use_x = bool(use_x)
         if lamina_law not in LAMINA_LAWS:
             raise ValueError(f"unknown lamina_law {lamina_law!r}, expected one of {LAMINA_LAWS}")
         if lamina_law != "linear_f" and not magnetoionic:
@@ -285,6 +300,13 @@ class LaminationRetrieval(RetrievalBase):
         self.geomagnetic_model = geomagnetic_model
         self.field = field
 
+    @staticmethod
+    def _x_column(ionogram: Ionogram) -> int | None:
+        for i, m in enumerate(tuple(ionogram.modes)):
+            if str(m).upper() == "X":
+                return i
+        return None
+
     def _settings(self) -> dict[str, Any]:
         return {
             "mode_index": self.mode_index,
@@ -296,6 +318,7 @@ class LaminationRetrieval(RetrievalBase):
             "field_supplied": self.field is not None,
             "lamina_law": _LAW_TEXT[self.lamina_law],
             "lamina_law_name": self.lamina_law,
+            "use_x": self.use_x,
             "status": "implemented",
         }
 
@@ -381,6 +404,8 @@ class LaminationRetrieval(RetrievalBase):
             )
 
         field_record: dict[str, Any] = {}
+        x_info: dict[str, Any] = {}
+        level_hz = freq_hz
         if self.magnetoionic:
             if self.field is not None:
                 field = self.field
@@ -393,7 +418,28 @@ class LaminationRetrieval(RetrievalBase):
                     h_s,
                     prefer=self.geomagnetic_model,
                 )
-            if self.lamina_law == "linear_f":
+            x_idx = self._x_column(ionogram) if self.use_x else None
+            if self.use_x and x_idx is None:
+                x_info["x_trace_note"] = "use_x is on but the ionogram has no column labelled X; inverted from O alone"
+            if x_idx is not None:
+                from tss.l1_propagation.lamination_ox import lamina_thicknesses_ox_m
+
+                f_x, r_x, _ = trace_points(ionogram, mode_index=x_idx)
+                lam = lamina_thicknesses_ox_m(
+                    np.concatenate((freq_hz, f_x)), np.concatenate((virtual_range_m, r_x)),
+                    np.concatenate((np.zeros(freq_hz.size, dtype=bool), np.ones(f_x.size, dtype=bool))),
+                    f0, h_s, field,
+                )
+                thickness_m, level_hz = lam.thickness_m, lam.level_hz
+                x_info = {
+                    "x_trace_used": True,
+                    "x_samples_available": int(f_x.size),
+                    "x_laminae": int(np.count_nonzero(lam.is_x)),
+                    "o_laminae": int(np.count_nonzero(~lam.is_x)),
+                    "x_trace_skipped": {k: len(v) for k, v in lam.skipped.items()},
+                    "top_plasma_frequency_hz": float(level_hz[-1]) if level_hz.size else float("nan"),
+                }
+            elif self.lamina_law == "linear_f":
                 thickness_m = lamina_thicknesses_magnetoionic_m(
                     virtual_range_m, freq_hz, f0, h_s, field
                 )
@@ -410,7 +456,7 @@ class LaminationRetrieval(RetrievalBase):
             thickness_m = lamina_thicknesses_m(virtual_range_m, freq_hz, f0)
         depth_m = np.cumsum(thickness_m)
         alt_m = h_s - depth_m
-        ne = density_from_trace(freq_hz)
+        ne = density_from_trace(level_hz)
 
         if self.include_spacecraft_point:
             alt_m = np.concatenate(([h_s], alt_m))
@@ -444,6 +490,7 @@ class LaminationRetrieval(RetrievalBase):
         }
         if self.magnetoionic:
             flags["field_model"] = field_record
+        flags.update(x_info)
         if n_nonpositive:
             flags["monotonicity_warning"] = (
                 f"{n_nonpositive} lamina thickness(es) came out non-positive, so the "
