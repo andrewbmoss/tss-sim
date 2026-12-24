@@ -102,6 +102,7 @@ def one(job: tuple[int, int, str, float]) -> dict[str, Any]:
     from tss.interfaces import Ionogram, PlatformState
     from tss.l4_retrieval import MagnetoionicLaminationRetrieval, complete_to_peak
     from tss.l4_retrieval import whole_fit as wf
+    from tss.l4_retrieval.cross_mode import cross_mode_check
     from tss.studies import wp4_dispersion as wd
 
     p = wd.isis_scenes(n_scenes, seed=3)[idx]
@@ -168,6 +169,9 @@ def one(job: tuple[int, int, str, float]) -> dict[str, Any]:
             xp = wf.forward_range_profile_m(f, "X", lambda a: np.interp(a, a_s, n_mono), max(est.hmf2_m, a_s[0]), min(h_sat, a_s[-1]), fld)
             m = np.isfinite(xp) & np.isfinite(vr[:, 1])
             dx = np.abs(xp[m] - vr[m, 1]) / 1e3
+            cm = cross_mode_check(ion, prof, plat, fld)
+            out.update(cm_verdict=cm.verdict, cm_reason=cm.reason, cm_n=cm.n_compared, cm_median_km=cm.median_abs_km, cm_p90_km=cm.p90_abs_km,
+                       cm_bands=len(cm.bands))
             out["x_resid_km"] = float(np.median(dx)) if m.sum() >= 5 else float("nan")
             out["x_resid_p90_km"] = float(np.percentile(dx, 90)) if m.sum() >= 5 else float("nan")
             out["x_resid_n"] = int(m.sum())
@@ -215,6 +219,15 @@ def report(res: list[dict[str, Any]]) -> list[str]:
                 f"{_med([abs(r[f'{lab}_hm_km'] - r['hm_true_km']) for r in rr if f'{lab}_hm_km' in r]):14.1f} "
                 f"{_med([r.get(f'{lab}_chi2') for r in rr]):6.2f} {_med([r.get('x_resid_km') for r in rr]):10.1f}  {cnt:>12s}"
                 f"   {np.mean(fl) * 100 if fl else float('nan'):4.0f} %")
+    lines.append("Cross-mode test (tss.l4_retrieval.cross_mode): the X trace the O-only layered profile predicts against the observed one.")
+    lines.append(f"  {'case':12s} {'n':>3s} {'consistent':>10s} {'inconsistent':>12s} {'cannot_check':>12s}  median diff km  p90 diff km")
+    for c in CASES:
+        rr = [r for r in res if r["case"] == c and "cm_verdict" in r]
+        if not rr:
+            continue
+        v = [r["cm_verdict"] for r in rr]
+        lines.append(f"  {c:12s} {len(rr):3d} {v.count('consistent'):10d} {v.count('inconsistent'):12d} {v.count('cannot_check'):12d}  "
+                     f"{_med([r['cm_median_km'] for r in rr]):14.1f}  {_med([r['cm_p90_km'] for r in rr]):11.1f}")
     lines.append("Signals per case (share of runs).  chi2: the checker's own fit is poor (chi2 per dof over 8).  X: the X trace is not predicted by the layered")
     lines.append("profile (90th percentile of the difference over 15 km).  Real structure should show chi2 but not X; a tracker fault should show X.")
     for lab in ("whole", "whole_free"):

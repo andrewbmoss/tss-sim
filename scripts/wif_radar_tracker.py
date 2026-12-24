@@ -111,8 +111,8 @@ def level_error(alt_m: np.ndarray, ne: np.ndarray, rp: dict[str, Any]) -> tuple[
     return float(np.median(np.abs(d))), int(ok.sum())
 
 
-def one(job: tuple[str, str, str, dict[str, Any] | None]) -> dict[str, Any]:
-    path, arm, key, rp = job
+def one(job: tuple[str, str, str, dict[str, Any] | None, bool]) -> dict[str, Any]:
+    path, arm, key, rp, skip_whole = job
     warnings.filterwarnings("ignore")
     t0 = time.time()
     out: dict[str, Any] = {"path": path, "arm": arm, "key": key, "error": ""}
@@ -127,6 +127,7 @@ def one(job: tuple[str, str, str, dict[str, Any] | None]) -> dict[str, Any]:
             with_uncertainty,
         )
         from tss.l4_retrieval import whole_fit as wf
+        from tss.l4_retrieval.cross_mode import cross_mode_check
 
         ion = isis_os2.read_os2(path)
         res = track_ionogram(ion, ion.dipole_field, **ARMS[arm])
@@ -153,7 +154,10 @@ def one(job: tuple[str, str, str, dict[str, Any] | None]) -> dict[str, Any]:
         alt, ne = np.asarray(prof.alt_m, float), np.asarray(prof.ne, float)
         if rp:
             out["layered_level_err"], out["levels_n"] = level_error(alt, ne, rp)
-        for lab, kw in (("whole", {}), ("whole_free", {"fo_prior": False})):
+        cm = cross_mode_check(g, prof, plat, ion.dipole_field)
+        out.update(cm_verdict=cm.verdict, cm_reason=cm.reason, cm_n=cm.n_compared, cm_median_km=cm.median_abs_km, cm_p90_km=cm.p90_abs_km,
+                   cm_scatter=cm.scatter_frac, cm_bands=len(cm.bands))
+        for lab, kw in ((("whole", {}), ("whole_free", {"fo_prior": False})) if not skip_whole else ()):
             try:
                 r = wf.fit_whole_ionogram(g, plat, ion.dipole_field, **kw)
                 out.update({f"{lab}_status": r.status, f"{lab}_hm_km": r.hmf2_m / 1e3, f"{lab}_nm": r.nmf2, f"{lab}_chi2": r.flags.get("chi2_per_dof"),
@@ -217,6 +221,16 @@ def report(rows: list[dict[str, Any]], bad_km: float, maxdist: float) -> list[st
             lines.append(f"    share of levels flagged: median {np.median(fl) * 100 if fl else float('nan'):.0f} %, mean {np.mean(fl) * 100 if fl else float('nan'):.0f} %")
             pk = [abs(r[f"{lab}_peak_dh_km"]) for r in rr if np.isfinite(r.get(f"{lab}_peak_dh_km", np.nan))]
             lines.append(f"    |whole - layered| hmF2: median {np.median(pk) if pk else float('nan'):.0f} km")
+        cmv = [r for r in rr if r.get("cm_verdict")]
+        if cmv:
+            lines.append("  cross-mode test (the X path against the X path the O-only layered profile predicts), with the layered peak error vs radar:")
+            for v in ("consistent", "inconsistent", "cannot_check"):
+                s = [r for r in cmv if r["cm_verdict"] == v]
+                if s:
+                    he = [abs(r["layered_hm_km"] - r["radar"]["hmf2_km"]) for r in s]
+                    lines.append(f"    {v:13s} {len(s):3d}  layered hmF2 error median {np.median(he):5.0f} km, over {bad_km:.0f} km on {sum(h > bad_km for h in he):3d}")
+            reasons = collections.Counter(r["cm_reason"][:48] for r in cmv if r["cm_verdict"] == "cannot_check")
+            lines += [f"      cannot_check: {k} ({v})" for k, v in reasons.most_common(4)]
         if rr:
             lines.append(f"  X samples tracked: median {med(r.get('n_x') for r in rr):.0f}, O samples: median {med(r.get('n_o') for r in rr):.0f}")
     return lines
@@ -230,6 +244,7 @@ def main() -> None:
     ap.add_argument("--sat", nargs="+", default=["isis1", "isis2"])
     ap.add_argument("--max-km", type=float, default=500.0, help="largest radar distance (km)")
     ap.add_argument("--bad-km", type=float, default=60.0)
+    ap.add_argument("--skip-whole", action="store_true", help="only the layered chain and the cross-mode test")
     ap.add_argument("--keys", type=Path, help="text file of OS2 file names to run, one per line")
     ap.add_argument("--limit", type=int, default=0, help="only the first N ionograms (smoke)")
     ap.add_argument("--workers", type=int, default=4)
@@ -261,7 +276,7 @@ def main() -> None:
         path = str(a.storage / f"{sat}_os2" / c["os2"])
         meta[path] = {"sat": sat, "file": c["os2"], "radar": c["radar"], "distance_km": float(c["distance_km"]), "pass": pid[t],
                       "radar_peak": None if rp is None else {k: rp[k] for k in ("hmf2_km", "nmf2")}}
-        jobs += [(path, arm, c["os2"], rp) for arm in a.arm]
+        jobs += [(path, arm, c["os2"], rp, a.skip_whole) for arm in a.arm]
     print(f"{len(jobs)} runs on {a.workers} workers", flush=True)
     rows = []
     with Pool(a.workers) as pool:
