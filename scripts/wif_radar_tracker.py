@@ -45,7 +45,8 @@ import numpy as np
 
 NAMES = "YEAR MONTH DAY HOUR MIN SEC GDALT GDLAT GLON NE NEL DNE EL1 AZ1".split()
 F4 = {"fn_prior": "moving_trace", "streak_bridge": True, "xo_order": "predicted", "ground_min_frac_hsat": 9.0, "peak_stop": True}
-ARMS: dict[str, dict[str, Any]] = {"default": {}, "f4": F4}
+# ``f4_pair``: the census settings (F4) plus the O/X pairing with the unreached columns kept (branch claude/ox-pair-repair, d947865)
+ARMS: dict[str, dict[str, Any]] = {"default": {}, "f4": F4, "f4_pair": {**F4, "ox_pair": True, "ox_pair_keep": True}}
 
 
 def _num(x: str) -> float | None:

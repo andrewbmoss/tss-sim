@@ -26,15 +26,32 @@ It acts on the paths the search has found (:func:`pair_paths`), and replaces the
    magnetoionic lamination and the X trace it implies is compared with B (:func:`tss.l3_signal.ox_jumps.pair_residual_m`),
    and then B as O against A.  The reading that leaves a median residual within ``fit_abs_m``, and at most ``fit_ratio`` of the
    other reading's, wins.
-4. *When the profile cannot say*, the start and the end of each curve do.  O starts at ``f_N`` and X at ``f_x`` (the cut-offs
-   at the spacecraft: X starts higher), and O ends at foF2 and X at fxF2, higher by about half the gyrofrequency.  The curve that
-   starts lower and ends lower is O.  The two points are two votes; a tie, or a pair of curves too short to compare, leaves
-   the tracker's O where it was (the curve most of its O samples are on).
+4. *When the profile cannot say*, the tracker's paths stand and the ionogram is flagged (``info["decision"] ==
+   "kept_undecided"``).  An earlier rule that voted on the start and the end of each curve (O starts at ``f_N``, X higher; O ends
+   at foF2, X higher) was worse than no decision on the 46 TOPIST passes and was dropped.  A decision for a whole run of
+   ionograms (:mod:`tss.l3_signal.ox_pass`) can supply the answer through ``force_o_lower``.
 
 Where there is one echo and no second curve the paths are left as the search found them.
 
 The decision is for the whole pass, not for each jump: an O trace that hops is one trace, and the pair has one assignment.  The
 output paths are the bins of the chosen curves; the samples are then refined from the spectra as for any path point.
+
+THE NARROWER FORM (``swap``)
+---------------------------
+On 49 TOPIST passes that the design had not seen, the replacement above lowered the share of TOPIST's O found (0.362 to 0.343) although
+the decision named the right echo in 10 of 11 ionograms: it rebuilds a path that was already right.  With ``swap`` the tracker's paths
+are kept everywhere except where the tracked O sample sits on the echo of the other curve (within ``MIN_SEP_CELLS`` cells) and the
+chosen O curve has an echo in that column; there it moves to the O curve, and the X path takes the echo the O path left.  A pass the
+tracker had right is not touched.
+
+THE REPAIR (``tracked_only``, ``keep_unreached``)
+------------------------------------------------
+Of the O samples that the replacement lost on the passes where it lost (260 samples in 12 passes, ``docs/tracker.md``), 42 % had no
+tracked point (a column where the chosen curve had no echo and the search's sample was on the other curve was blanked), 25 % were
+strays (the O path put on a nearer coherent echo that is not TOPIST's O) and 30 % were on TOPIST's X.  ``keep_unreached`` removes the
+first cause (a column the chosen curve does not reach keeps what the search found, and the X path gives way only where it would land on
+the O path's bin) and ``tracked_only`` the second (the curves are built from the tracked O and X samples alone, so no coherent echo the
+search did not pick can become the O path).  Both combine with ``swap``.  Scored on 95 TOPIST passes (``docs/tracker.md``).
 
 NOT DONE
 --------
@@ -76,8 +93,9 @@ def _clusters(col: np.ndarray) -> list[int]:
 
 
 def _echoes(i: int, p_o: np.ndarray, p_x: np.ndarray, mask: np.ndarray, img_db: np.ndarray, snr_db: float,
-            max_sep_cells: int) -> list[int]:
-    """The (at most two) echoes of column ``i`` as range bins, nearest the tracked O sample first."""
+            max_sep_cells: int, tracked_only: bool = False) -> list[int]:
+    """The (at most two) echoes of column ``i`` as range bins, nearest the tracked O sample first.  With ``tracked_only`` the
+    second echo can only be the tracked X sample (never a coherent echo the search did not pick)."""
     lo, hi = max(i - 1, 0), i + 2
     cl = _clusters(mask[lo:hi].any(axis=0))
 
@@ -94,7 +112,7 @@ def _echoes(i: int, p_o: np.ndarray, p_x: np.ndarray, mask: np.ndarray, img_db: 
             return []
         first, rest = sup[0], []
     out = [first]
-    seconds = rest + cl
+    seconds = rest if tracked_only else rest + cl
     seconds = [b for b in seconds if abs(b - first) >= MIN_SEP_CELLS and abs(b - first) <= max_sep_cells]
     if seconds:
         out.append(min(seconds, key=lambda b: abs(b - first)))
@@ -163,16 +181,27 @@ def smooth_curve(r_m: np.ndarray, *, width: int = SMOOTH_WIDTH, step: int = SMOO
 def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_o: np.ndarray, p_x: np.ndarray, *,
                h_sat_m: float, fld: Callable[..., Any], f_start_hz: float, grid_m: float, snr_db: float = 10.0,
                max_sep_m: float = MAX_SEP_M, fit_abs_m: float = FIT_ABS_M, fit_ratio: float = FIT_RATIO,
-               min_cols: int = MIN_COLS, near_m: float = NEAR_M) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+               min_cols: int = MIN_COLS, near_m: float = NEAR_M,
+               force_o_lower: bool | None = None, swap: bool = False,
+               tracked_only: bool = False, keep_unreached: bool = False) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Replace the O and X paths (range bins per column, -1 where none) by the two echoes of the ionogram, O and X in the right
-    order (module docstring).  Returns the new paths and a record of the decision."""
+    order (module docstring).  Returns the new paths and a record of the decision.
+
+    ``force_o_lower`` (True: the nearer echo is O, False: the farther one) takes the choice of the curve from outside, as the pooled
+    decision of a run of ionograms does (:mod:`tss.l3_signal.ox_pass`); the test of this ionogram is still recorded.
+
+    ``swap`` keeps the tracker's paths except where the tracked O sample is on the other curve (module docstring).
+
+    ``tracked_only`` builds the two curves from the tracked O and X samples alone (no coherent echo the search did not pick).
+    ``keep_unreached`` leaves a column the chosen curve does not reach as the tracker had it, where the replacement would blank it
+    (module docstring, "THE REPAIR")."""
     from tss.l3_signal.ox_jumps import coherent_mask, pair_residual_m
 
     n = len(freq_hz)
     f = np.asarray(freq_hz, dtype=float)
     mask = coherent_mask(img_db, r_grid_m)
     max_sep_cells = int(round(max_sep_m / grid_m))
-    echoes = [_echoes(i, p_o, p_x, mask, img_db, snr_db, max_sep_cells) if (p_o[i] >= 0 or p_x[i] >= 0) else []
+    echoes = [_echoes(i, p_o, p_x, mask, img_db, snr_db, max_sep_cells, tracked_only) if (p_o[i] >= 0 or p_x[i] >= 0) else []
               for i in range(n)]
     a, b = _curves(echoes)
     info: dict[str, Any] = {"decision": "kept", "n_a": int(np.count_nonzero(a >= 0)), "n_b": int(np.count_nonzero(b >= 0))}
@@ -186,9 +215,14 @@ def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_
     both = np.flatnonzero(np.isfinite(r_a) & np.isfinite(r_b))
     res_a = pair_residual_m(f, smooth_curve(r_a), r_b, both, f_start_hz, h_sat_m, fld)[0]      # A as O
     res_b = pair_residual_m(f, smooth_curve(r_b), r_a, both, f_start_hz, h_sat_m, fld)[0]      # B as O
-    info.update(res_a_is_o_m=res_a, res_b_is_o_m=res_b, n_both=int(both.size))
+    a_lower = bool(both.size == 0 or np.nanmedian(r_a[both] - r_b[both]) < 0.0)
+    info.update(res_a_is_o_m=res_a, res_b_is_o_m=res_b, n_both=int(both.size), a_is_lower=a_lower,
+                res_lower_is_o_m=res_a if a_lower else res_b, res_upper_is_o_m=res_b if a_lower else res_a)
     o_is_a: bool | None = None
-    if math.isfinite(res_a) or math.isfinite(res_b):
+    if force_o_lower is not None:
+        o_is_a = bool(force_o_lower) == a_lower
+        info["decision"] = "forced"
+    elif math.isfinite(res_a) or math.isfinite(res_b):
         a_better = math.isfinite(res_a) and (not math.isfinite(res_b) or res_a <= res_b)
         win, lose = (res_a, res_b) if a_better else (res_b, res_a)
         if win <= fit_abs_m and (not math.isfinite(lose) or win <= fit_ratio * lose):
@@ -199,6 +233,24 @@ def pair_paths(img_db: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, p_
         return p_o, p_x, info
     o_cur, x_cur = (a, b) if o_is_a else (b, a)
     info["o_is"] = "A" if o_is_a else "B"
+    info["o_is_lower"] = bool(o_is_a == a_lower)
+    if swap:
+        tol = MIN_SEP_CELLS
+        on_x = (p_o >= 0) & (o_cur >= 0) & (x_cur >= 0) & (np.abs(p_o - x_cur) < tol) & (np.abs(p_o - o_cur) >= tol)
+        x_on_o = (p_x >= 0) & (o_cur >= 0) & (x_cur >= 0) & (np.abs(p_x - o_cur) < tol)
+        new_o = np.where(on_x, o_cur, p_o)
+        new_x = np.where(on_x & (x_on_o | (p_x < 0)), p_o, np.where(x_on_o, x_cur, p_x))
+        info["changed_o"] = int(np.sum(new_o != p_o))
+        info["swapped_o"] = int(np.sum(on_x))
+        return new_o.astype(int), new_x.astype(int), info
+    if keep_unreached:
+        # nothing is blanked: a column the chosen curve does not reach keeps what the search found; the X path gives way only where
+        # it would land on the O path's bin
+        new_o = np.where(o_cur >= 0, o_cur, p_o)
+        new_x = np.where((x_cur >= 0) & (x_cur != new_o), x_cur, p_x)
+        new_x = np.where((new_x == new_o) & (new_o >= 0), -1, new_x)
+        info["changed_o"] = int(np.sum(new_o != p_o))
+        return new_o.astype(int), new_x.astype(int), info
     # a column where the chosen curve has no echo keeps what the search found, unless that is the other curve's echo
     new_o = np.where(o_cur >= 0, o_cur, np.where((p_o >= 0) & (p_o != x_cur), p_o, -1))
     new_x = np.where(x_cur >= 0, x_cur, np.where((p_x >= 0) & (p_x != o_cur), p_x, -1))
