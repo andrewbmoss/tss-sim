@@ -334,6 +334,23 @@ seeds 1 to 5: jackson 57.8 / 76.5 / 14.4 % (within 1 sigma, within 2, beyond 3),
 across a sigma boundary.  Tails grow because the default's 964 m law term and late-start first-lamina term were covering non-law errors;
 a finding under G1.  Details: `docs/error-budget.md` (last section), `scripts/lamina_law_calibration_report.py`.
 
+### Jackson's lamina law: peak-step retune and Andrew's decision (2026-12-24, exploratory, not citable)
+
+Peak step retuned for both laws on half the ground-peak passes (36 settings, protocol fixed first) and judged on the other half
+(branch `claude/lamina-law-peak-retune`, no PR, nothing in `src` changed).  Both laws chose the same setting (chapman, `n_fit` 6,
+`fo_step_factor` 0.5).  Jackson less default, both tuned: all of J +0.39 km [+0.00, +1.00] in hmF2 and +0.49 point in NmF2 (marks met),
+anchored J +0.94 km [-0.02, +2.16] (misses the +2 km mark by 0.16 km, 18 passes) and jackson's own retune fails the no-overfit mark there
+(+1.63 km as a difference of medians).  So the law does not pass the pre-set rule with a retuned peak step, though the gap on all runs is
+now small (before the retune, +0.99 km and 1.15 point).  On exact Chapman profiles `n_fit` 6 helps the default and hurts jackson.
+Note: `jackson1967/peak_retune_result_2026-12-24.md` in the project files.
+
+**Decision (Andrew, 24 December 2026):** "Leave Jackson's law off for now, but revisit before we do another full re-run, I will
+probably choose to turn it on then."  `lamina_law` stays `linear_f` by default.  **Open decision, to raise with Andrew before the next
+full rerun of the pinned results (`data/reference/README.md`):** whether `jackson` becomes the default, so that the rerun is made once
+with it.  It would move `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row, and the per-law tables of
+`config/uncertainty/bias_laws.yaml`, `first_lamina_laws.yaml` and `field_model_laws.yaml` would be installed with it.  Open with it:
+the `n_fit` 6 retune (a separate choice for both laws), and more anchored records (the ISR-coincident passes) to settle the peak-height cost.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

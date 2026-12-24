@@ -12,6 +12,11 @@ so until then these pins, the installed `config/uncertainty/range_sigma.yaml` an
 numbers taken from them describe the tracker of 15 December.  `tiers.l3.tracker.trace_end: false` gives that tracker.
 The ISIS-2 adapter keeps the cut off, so its numbers (`scaled_f2` tracker rows, the F4 numbers) do not change.
 
+**Before the full rerun, ask Andrew about `jackson`** (24 December 2026).  Jackson's lamina law (`lamina_law`) is off by default.  Andrew:
+"Leave Jackson's law off for now, but revisit before we do another full re-run, I will probably choose to turn it on then."  The
+rerun should be made once, with his answer, because turning it on moves the `peak_*` pins (`sec:wp6peak`, `sec:wp6scaledf2`), the
+964 m `lamina_law` row of the bias table and the first-lamina and field-model rows.  Evidence: `RESUME.md`, "Jackson's lamina law".
+
 To rerun (`scripts/pin_rebaseline.py` builds most of them):
 
 | Pins (`wp5_rebaseline_*` unless named) | TV sections |
