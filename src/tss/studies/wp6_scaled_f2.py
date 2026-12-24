@@ -73,7 +73,12 @@ one a meaning (see the output), and that is a result.
 RUNNING
 -------
 ``tss study wp6_scaled_f2 --out results/wp6_scaled_f2 --strict``; the settings are ``wp6_scaled_f2.data_dir``
-(default the cache of ``spdf_topist``), ``min_quality``, ``variants``, ``uncertainty`` and ``workers``.
+(default the cache of ``spdf_topist``), ``min_quality``, ``variants``, ``uncertainty``, ``lamina_law`` and ``workers``.
+
+``wp6_scaled_f2.lamina_law`` (default ``"linear_f"``, the law of every pinned result) selects the lamina law of the
+inversion (``"log"`` or ``"jackson"``, :class:`tss.l4_retrieval.lamination.LaminationRetrieval`).  The propagated uncertainty is
+defined for the default law only, so with another law the uncertainty switch is forced off; compare a run with it off against
+one with ``uncertainty: false`` and the default law, not against the pinned run.
 """
 
 from __future__ import annotations
@@ -106,6 +111,7 @@ DEFAULTS: dict[str, Any] = {
     "min_quality": 2,
     "variants": list(VARIANTS),
     "uncertainty": True,
+    "lamina_law": "linear_f",
     "workers": 0,
     "max_passes": MAX_PASSES,
     "tracker": True,
@@ -355,7 +361,8 @@ def _nan() -> float:
     return float("nan")
 
 
-def run_pass(path: str | Path, *, variant: str = "as_scaled", uncertainty: bool = True) -> dict[str, Any]:
+def run_pass(path: str | Path, *, variant: str = "as_scaled", uncertainty: bool = True,
+             lamina_law: str = "linear_f") -> dict[str, Any]:
     """One TOPIST pass through the inversion and the peak step, as one row of numbers.  A failure is a row with ``error``."""
     import dataclasses
 
@@ -390,7 +397,7 @@ def run_pass(path: str | Path, *, variant: str = "as_scaled", uncertainty: bool 
         ion = build_ionogram(rec, fo_prior=variant != "free_fo", keep=keep, o_range_km=replaced)
         row["n_used_points"] = int(np.isfinite(ion.virtual_range_m[:, 0]).sum())
         plat = platform_for(rec)
-        l4 = MagnetoionicLaminationRetrieval(field=rec.dipole_field)
+        l4 = MagnetoionicLaminationRetrieval(field=rec.dipole_field, lamina_law=lamina_law)
         prof = l4.invert(ion, plat)
         if uncertainty:
             prof = with_uncertainty(prof, ion, plat, l4=l4)
@@ -419,9 +426,9 @@ def run_pass(path: str | Path, *, variant: str = "as_scaled", uncertainty: bool 
     return row
 
 
-def _job(args: tuple[str, str, bool]) -> dict[str, Any]:
-    path, variant, uncertainty = args
-    return run_pass(path, variant=variant, uncertainty=uncertainty)
+def _job(args: tuple[str, str, bool, str]) -> dict[str, Any]:
+    path, variant, uncertainty, lamina_law = args
+    return run_pass(path, variant=variant, uncertainty=uncertainty, lamina_law=lamina_law)
 
 
 # -- the summary tables ------------------------------------------------------------------------------------------------------
@@ -550,7 +557,9 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     manifest.seeds = dict(getattr(manifest, "seeds", {}) or {})
 
     variants = [v for v in opts["variants"] if v in VARIANTS]
-    jobs = [(str(p), v, bool(opts["uncertainty"])) for v in variants for p in chosen]
+    if opts["lamina_law"] != "linear_f":    # the propagated uncertainty is defined for the default law only
+        opts["uncertainty"] = False
+    jobs = [(str(p), v, bool(opts["uncertainty"]), str(opts["lamina_law"])) for v in variants for p in chosen]
     workers = int(opts["workers"] or max((os.cpu_count() or 2) - 2, 1))
     workers = max(1, min(workers, len(jobs)))
     if workers == 1:
@@ -590,7 +599,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     lines = [
         f"{len(files)} TOPIST files read, {len(chosen)} selected ({', '.join(f'{k}: {v}' for k, v in sorted(refused.items()))}); "
         f"{len(jobs)} inversions on {workers} workers in {(time.perf_counter() - t0) / 60:.1f} min.  "
-        f"The uncertainty switch is {'on' if opts['uncertainty'] else 'off'} (uncalibrated; sigma per sample = "
+        f"Lamina law: {opts['lamina_law']}.  The uncertainty switch is {'on' if opts['uncertainty'] else 'off'} (uncalibrated; sigma per sample = "
         "sqrt((15 km)^2/12 + TOPIST's spread^2)).  Differences are ours less TOPIST's.", "",
         "**What this measures.**  TOPIST's hmF2 and foF2 are the peak of a function fitted to the scaled trace, scaled from the cusp as "
         "the trace reaches it; they are not measurements of the layer under the trace.  Ours is also a fit through the lowest retrieved points.  "

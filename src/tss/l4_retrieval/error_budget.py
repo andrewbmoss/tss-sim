@@ -104,6 +104,7 @@ from tss.l1_propagation.lamination import (
     FieldModel,
     geomagnetic_field_model,
     lamina_thicknesses_m,
+    lamina_thicknesses_magnetoionic_law_m,
     lamina_thicknesses_magnetoionic_m,
     lamination_jacobian,
 )
@@ -396,6 +397,11 @@ class _Linearisation:
         self.h_s = float(flags["spacecraft_alt_m"])
         self.source = str(flags.get("starting_value", ""))
         self.magnetoionic = bool(flags.get("magnetoionic", False))
+        self.law = str(flags.get("lamina_law_name", "linear_f"))
+        if flags.get("x_trace_used"):
+            raise ValueError("the propagated uncertainty is defined for the O trace only; this profile was inverted with the X trace (use_x)")
+        if self.law != "linear_f" and not self.magnetoionic:
+            raise ValueError(f"the lamina law {self.law!r} is magnetoionic; this profile is not")
         self.usable = f_all > self.f0
         self.f, self.r = f_all[self.usable], r_all[self.usable]
         self.n = self.f.size
@@ -419,10 +425,7 @@ class _Linearisation:
                     platform.lat_deg, platform.lon_deg, platform.epoch, self.h_s,
                     prefer=str(getattr(l4, "geomagnetic_model", "auto")),
                 )
-        if self.magnetoionic:
-            self.t = lamina_thicknesses_magnetoionic_m(self.r, self.f, self.f0, self.h_s, self.field)
-        else:
-            self.t = lamina_thicknesses_m(self.r, self.f, self.f0)
+        self.t = self._thicknesses(self.f0)
         alt = self.h_s - np.cumsum(self.t)
         if self.include_spacecraft_point:
             alt = np.concatenate(([self.h_s], alt))
@@ -430,6 +433,18 @@ class _Linearisation:
         self.order = np.argsort(alt)
         if not np.allclose(alt[self.order], np.asarray(profile.alt_m, dtype=float), rtol=0.0, atol=1.0e-3):
             raise ValueError("the profile does not match the inversion of this ionogram and starting value")
+
+    def _thicknesses(self, f0_hz: float) -> np.ndarray:
+        if self.law != "linear_f":
+            return lamina_thicknesses_magnetoionic_law_m(self.r, self.f, f0_hz, self.h_s, self.field, self.law)[0]
+        if self.magnetoionic:
+            return lamina_thicknesses_magnetoionic_m(self.r, self.f, f0_hz, self.h_s, self.field)
+        return lamina_thicknesses_m(self.r, self.f, f0_hz)
+
+    def jacobian_method(self, requested: str) -> str:
+        """The method the Jacobian is taken by: as requested for the default law, finite differences otherwise
+        (the exact and frozen forms are written for the default law)."""
+        return requested if self.law == "linear_f" else "fd"
 
     def embed(self, c_z: np.ndarray) -> np.ndarray:
         """Covariance of the laminae's heights to the profile: spacecraft point added, ascending."""
@@ -447,11 +462,7 @@ class _Linearisation:
 
     def heights(self, f0_hz: float) -> np.ndarray:
         """The heights of the laminae's reflection levels for a starting plasma frequency, metres."""
-        if self.magnetoionic:
-            t = lamina_thicknesses_magnetoionic_m(self.r, self.f, f0_hz, self.h_s, self.field)
-        else:
-            t = lamina_thicknesses_m(self.r, self.f, f0_hz)
-        return self.h_s - np.cumsum(t)
+        return self.h_s - np.cumsum(self._thicknesses(f0_hz))
 
 
 F0_METHODS: tuple[str, ...] = ("linear", "uniform_quadrature", "normal_quadrature")
@@ -519,7 +530,7 @@ def _terms(
     sigma0 = starting_value_sigma_hz(ionogram, lin.f0, lin.source, rule=f0_rule,
                                      f_sigma_hz=f0_sigma_hz, f_sigma_frac=f0_sigma_frac)
     jac = lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field,
-                              wrt=("range", "f0", "field"), method=jacobian_method)
+                              wrt=("range", "f0", "field"), method=lin.jacobian_method(jacobian_method), law=lin.law)
     s = np.tril(np.ones((lin.n, lin.n)))
     d_r, d_0, d_e = s @ jac["range"], s @ jac["f0"], s @ jac["field"]
     raw = {
@@ -694,27 +705,45 @@ def resolve_bias_table(table: Any) -> BiasTable:
     return load_bias_table(table)
 
 
-def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None, in_budget: bool = False) -> dict[str, Any]:
+def first_lamina_of(profile: DensityProfile, f0_hz: float, *, table: Any = None, in_budget: bool = False,
+                    law: str = "linear_f") -> dict[str, Any]:
     """The first-lamina flag of a profile (:func:`tss.l4_retrieval.first_lamina.first_lamina_flag`).
 
-    ``f1`` is the lowest plasma frequency of the profile's levels below the spacecraft point.
+    ``f1`` is the lowest plasma frequency of the profile's levels below the spacecraft point.  ``table`` of ``None`` is
+    the table of the profile's lamina ``law`` (``first_lamina.yaml`` for the default law, the entry of
+    ``first_lamina_laws.yaml`` for another); a law with no entry has no term here (``term_m`` 0 and
+    ``not_evaluated_for_law`` set, ``in_budget`` false).  A table given explicitly is used as it is, for any law.
     """
     from tss.l4_retrieval.first_lamina import (
         first_lamina_flag,
+        first_lamina_table_for_law,
         first_level_plasma_hz,
         resolve_first_lamina_table,
     )
 
     f1 = first_level_plasma_hz(plasma_frequency(np.asarray(profile.ne, dtype=float)), float(f0_hz))
+    if table is None and law != "linear_f":
+        tab = first_lamina_table_for_law(law)
+        if tab is None:
+            # no table measured for this law: the default law's linear first lamina is not this law's, so there is no term
+            flag = first_lamina_flag(float(f0_hz), f1, resolve_first_lamina_table(None), in_budget=False)
+            return {**flag, "term_m": 0.0, "in_budget": False, "not_evaluated_for_law": law}
+        flag = first_lamina_flag(float(f0_hz), f1, tab, in_budget=in_budget)
+        return {**flag, "lamina_law": law}
     return first_lamina_flag(float(f0_hz), f1, resolve_first_lamina_table(table), in_budget=in_budget)
 
 
 def field_model_of(lin: _Linearisation, *, table: Any = None, in_budget: bool = False) -> dict[str, Any]:
     """The field-model flag of a profile (:func:`tss.l4_retrieval.field_model_error.field_model_flag`): the angle
     between the field and the vertical at the spacecraft, from the retrieval's own field, and the term there."""
-    from tss.l4_retrieval.field_model_error import field_model_flag, resolve_field_model_table
+    from tss.l4_retrieval.field_model_error import (
+        field_model_flag,
+        field_model_table_for_law,
+        resolve_field_model_table,
+    )
 
-    tab = resolve_field_model_table(table)
+    # no table given: the one measured for the profile's lamina law (the default law's where the law has none)
+    tab = field_model_table_for_law(lin.law) if table is None else resolve_field_model_table(table)
     if not lin.magnetoionic or lin.field is None:
         return field_model_flag(float("nan"), tab, in_budget=in_budget, magnetoionic=False)
     _, theta = lin.field(np.array([lin.h_s]))
@@ -807,7 +836,7 @@ def bias_budget_m(
     n = lin.n
     s_mat = np.tril(np.ones((n, n)))
     jac_r = s_mat @ lamination_jacobian(lin.r, lin.f, lin.f0, lin.h_s, lin.field, wrt=("range",),
-                                        method=jacobian_method)["range"]
+                                        method=lin.jacobian_method(jacobian_method), law=lin.law)["range"]
 
     def to_profile(range_bias: np.ndarray) -> np.ndarray:
         # a height is the spacecraft's less the depth, so a range that reads long lowers the levels
@@ -827,7 +856,7 @@ def bias_budget_m(
         out["dispersion_smear"] = to_profile(np.full(n, (1.0 - phi) * b_clean))
         out["mislabelling"] = to_profile(np.where(mislabel, delta, 0.0))
         out["trace_quality"] = to_profile(np.where(mislabel, 0.0, delta))
-    out["lamina_law"] = float(table.lamina_law_magnitude_m) * lin.embed_vector(np.ones(n))
+    out["lamina_law"] = float(table.magnitude_for(lin.law)) * lin.embed_vector(np.ones(n))
     centre, half = _start_interval(lin, ionogram, lin.source)
     if half > 0.0:
         _, _, shift, _ = _f0_quadrature(lin, half, center_hz=centre)
@@ -845,8 +874,8 @@ def bias_budget_m(
         v = closing_velocity_mps(np.asarray(platform.velocity_ned_mps, dtype=float), vertical_line_of_sight())
         out["uncorrected_doppler"] = to_profile(np.asarray(
             apparent_range_bias_m(v, lin.f, float(k_f_hz_per_s), direction=int(direction)), dtype=float))
-    if first_lamina:
-        term = float(first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=True)["term_m"])
+    if first_lamina:   # the table of the profile's law; a law with none has no term (first_lamina_of)
+        term = float(first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=True, law=lin.law)["term_m"])
         if np.isfinite(term) and term != 0.0:
             out["first_lamina"] = term * lin.embed_vector(np.ones(n))
     if field_model:
@@ -957,7 +986,7 @@ def with_uncertainty(
         top = int(np.flatnonzero(lin.order == 0)[0])
         ne_sigma[top] = 2.0 * ne[top] * sigma0 / lin.f0 if lin.f0 > 0.0 else 0.0
     flags = dict(profile.flags or {})
-    method = jacobian_method if jacobian_method != "auto" else ("fd" if lin.magnetoionic else "exact")
+    method = lin.jacobian_method(jacobian_method) if jacobian_method != "auto" else ("fd" if lin.magnetoionic else "exact")
     flags["uncertainty"] = {
         "model": "first-order propagation of the tracker's range sigma and the starting value",
         "random_only": True,
@@ -970,6 +999,7 @@ def with_uncertainty(
         "starting_value": lin.source,
         "field_sigma_frac": float(field_sigma_frac),
         "jacobian": method,
+        "lamina_law": lin.law,
         "monotonic": bool(np.all(lin.t > 0.0)),
         "ne_sigma": "abs(dNe/dh) alt_sigma_m; at the spacecraft point 2 Ne sigma_f0 / f0",
         # the sigma of each term, in the profile's order, so that the budget can be
@@ -984,7 +1014,10 @@ def with_uncertainty(
         "spacecraft_alt_m": float(platform.alt_m),
         "height_reference": "the sphere L0's alt_m is measured from",
     }
-    flags["first_lamina"] = first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=bool(first_lamina and bias))
+    flag0 = first_lamina_of(profile, lin.f0, table=first_lamina_table, in_budget=False, law=lin.law)
+    flags["first_lamina"] = first_lamina_of(profile, lin.f0, table=first_lamina_table,
+                                            in_budget=bool(first_lamina and bias and "not_evaluated_for_law" not in flag0),
+                                            law=lin.law)
     # Merged into the inversion's own record (model, gyrofrequency, field angle from the vertical), not written
     # over it, so a profile with uncertainty on still says which field was used (code review B-M03).
     prior_record = flags.get("field_model")

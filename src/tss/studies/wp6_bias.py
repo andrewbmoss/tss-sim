@@ -114,7 +114,8 @@ def leading_edge_fraction(*, median_on: float, median_off: float) -> float:
     return float(min(max(median_off / median_on, 0.0), 1.0))
 
 
-def exact_trace_errors(case: dict[str, Any], *, start: str = "in_situ") -> tuple[np.ndarray, np.ndarray]:
+def exact_trace_errors(case: dict[str, Any], *, start: str = "in_situ",
+                       lamina_law: str = "linear_f") -> tuple[np.ndarray, np.ndarray]:
     """Depth and height error (retrieved less true, at matched density) of the levels of an exact trace.
 
     ``start="in_situ"`` inverts with the true plasma frequency at the spacecraft, so the error is the
@@ -126,7 +127,7 @@ def exact_trace_errors(case: dict[str, Any], *, start: str = "in_situ") -> tuple
     c = dict(case)
     if start == "in_situ":
         c["f0_hz"] = c["f0_true_hz"]
-    _, _, prof = wu.production_objects(c, 300.0)
+    _, _, prof = wu.production_objects(c, 300.0, lamina_law)
     alt = np.asarray(prof.alt_m, dtype=float)[:-1]          # the sounding levels; the last point is the spacecraft
     ne = np.asarray(prof.ne, dtype=float)[:-1]
     from tss.interfaces import DensityProfile

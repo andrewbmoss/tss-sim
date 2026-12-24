@@ -26,6 +26,12 @@ cannot read off an ionogram.
     the exact-trace cases (no slope in depth fits them: the study reports how little of the
     variance one explains).
 
+``lamina_law_magnitude_by_law_m``
+    The same magnitude for the optional lamina laws (``log``, ``jackson``), from
+    ``config/uncertainty/bias_laws.yaml``, written by ``scripts/make_lamina_law_bias_table.py`` with the
+    study's recipe (exact traces, true starting value).  Read by :meth:`BiasTable.magnitude_for`, which
+    refuses a law that has no entry.
+
 The study ``wp6_bias`` writes the table; never edit it by hand.
 """
 
@@ -37,7 +43,7 @@ from typing import Any
 
 import yaml
 
-__all__ = ["BiasTable", "default_bias_table_path", "load_bias_table", "write_bias_table"]
+__all__ = ["BiasTable", "default_bias_laws_path", "default_bias_table_path", "load_bias_table", "write_bias_table"]
 
 
 @dataclass(frozen=True)
@@ -45,6 +51,22 @@ class BiasTable:
     leading_edge_fraction: float = 0.5
     lamina_law_magnitude_m: float = 0.0
     provenance: dict[str, Any] = field(default_factory=dict)
+    lamina_law_magnitude_by_law_m: dict[str, float] = field(default_factory=dict)
+
+    def magnitude_for(self, law: str = "linear_f") -> float:
+        """The lamina-law magnitude of the law (metres); ``ValueError`` where the table has none for it."""
+        if law == "linear_f":
+            return float(self.lamina_law_magnitude_m)
+        if law not in self.lamina_law_magnitude_by_law_m:
+            raise ValueError(f"the bias table has no lamina-law magnitude for {law!r} "
+                             f"(have {sorted(self.lamina_law_magnitude_by_law_m)}); run scripts/make_lamina_law_bias_table.py")
+        return float(self.lamina_law_magnitude_by_law_m[law])
+
+
+def default_bias_laws_path() -> Path:
+    from tss.config import config_dir
+
+    return config_dir() / "uncertainty" / "bias_laws.yaml"
 
 
 def default_bias_table_path() -> Path:
@@ -57,9 +79,14 @@ def load_bias_table(path: str | Path | None = None) -> BiasTable:
     p = Path(path) if path is not None else default_bias_table_path()
     with p.open(encoding="utf-8") as fh:
         d = yaml.safe_load(fh) or {}
+    by_law: dict[str, float] = {k: float(v) for k, v in (d.get("lamina_law_magnitude_by_law_m") or {}).items()}
+    laws_path = p.with_name("bias_laws.yaml")
+    if not by_law and laws_path.exists():
+        with laws_path.open(encoding="utf-8") as fh:
+            by_law = {k: float(v) for k, v in ((yaml.safe_load(fh) or {}).get("lamina_law_magnitude_m") or {}).items()}
     return BiasTable(leading_edge_fraction=float(d.get("leading_edge_fraction", 0.5)),
                      lamina_law_magnitude_m=float(d.get("lamina_law_magnitude_m", 0.0)),
-                     provenance=dict(d.get("provenance") or {}))
+                     provenance=dict(d.get("provenance") or {}), lamina_law_magnitude_by_law_m=by_law)
 
 
 def write_bias_table(table: BiasTable, path: str | Path, *, header: str = "") -> None:

@@ -105,7 +105,7 @@ __all__ = [
     "TrackerSettings",
     "TrackResult",
     "Q_TRACK_ONLY", "Q_BLENDED", "Q_SPREAD", "Q_CUSP", "Q_OVER_SPAN", "Q_LOW_CONFIDENCE", "Q_REJECTED",
-    "Q_STOPPED", "stop_at_loss", "trace_end", "peak_stop",
+    "Q_STOPPED", "stop_at_loss", "trace_end", "peak_stop", "longest_echo_run",
     "track_traces",
     "predict_x_range_m",
     "viterbi_path",
@@ -140,7 +140,7 @@ Q_CUSP = 8            # far off the cusp model
 Q_OVER_SPAN = 16      # compressed at the edge of the rate-search span (N > span)
 Q_LOW_CONFIDENCE = 32  # labelling confidence under 0.5
 Q_REJECTED = 64       # removed by the G4 policy
-Q_STOPPED = 128       # beyond the point where the O trace was lost (stop_at_loss, trace_end, peak_stop)
+Q_STOPPED = 128       # beyond where the O trace was lost (stop_at_loss, trace_end, peak_stop), or no_echo_reject
 
 FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 
@@ -269,6 +269,16 @@ class TrackerSettings:
     peak_stop_snr_db: float = 10.0
     peak_stop_penalty: float = 2.0
     peak_stop_near_m: float = 200.0e3
+    # ``no_echo_reject`` (23 December 2026, off): report no trace where the O path
+    # does not run along an echo (see :func:`longest_echo_run`).  The path is
+    # rejected unless ``no_echo_run`` samples in a row, in frequency order, have an
+    # SNR of at least ``no_echo_snr_db`` at a range beyond ``no_echo_near_m``.
+    # Chosen on digitised ISIS ionograms, and not tested on FMCW scenes.  Not
+    # written to the settings record while off.
+    no_echo_reject: bool = False
+    no_echo_run: int = 5
+    no_echo_snr_db: float = 20.0
+    no_echo_near_m: float = 200.0e3
     cusp_up_cap_m: float = 150.0e3
     cusp_band: float = 0.25
     # The two fixes of 2026-12-03 (WP6 P1b found the clean samples read 3.6 km
@@ -425,6 +435,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off |= {"ox_switch_cost", "ox_switch_cells"}
     if not s.peak_stop:
         off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
+    if not s.no_echo_reject:
+        off |= {"no_echo_reject", "no_echo_run", "no_echo_snr_db", "no_echo_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
             if k not in off and (on or k not in LOW_START_TRACKER) and (s.uh_start or k not in START_FIX_TRACKER)}
 
@@ -1519,6 +1531,27 @@ def peak_stop(freq_hz: np.ndarray, range_m: np.ndarray, snr_db: np.ndarray, qual
     return float(freq_hz[idx[end + 1]])
 
 
+def longest_echo_run(freq_hz: np.ndarray, range_m: np.ndarray, snr_db: np.ndarray, quality: np.ndarray,
+                     s: TrackerSettings) -> int:
+    """The most O samples in a row, in frequency order, that lie on a strong echo.
+
+    A sample counts where its SNR is at least ``no_echo_snr_db`` and its range is beyond ``no_echo_near_m``, which
+    leaves out the resonances at near-zero range.  Columns without a sample are passed over, so they do not end a
+    run, and a weak or near sample does.  The search returns a path through any image, echo or not; on noise the
+    path picks up strong cells only singly, so a short longest run means that there is no echo under it.
+    """
+    ok = np.isfinite(range_m) & ((quality & Q_REJECTED) == 0)
+    idx = np.flatnonzero(ok)
+    idx = idx[np.argsort(freq_hz[idx])]
+    with np.errstate(invalid="ignore"):
+        strong = (snr_db[idx] >= s.no_echo_snr_db) & (range_m[idx] > s.no_echo_near_m)
+    longest = run = 0
+    for good in strong:
+        run = run + 1 if good else 0
+        longest = max(longest, run)
+    return longest
+
+
 def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float, fld: FieldModel,
                  settings: TrackerSettings | None = None, span_rate_hz_per_s2: Sequence[float] | None = None,
                  sweep_direction: int = 1) -> TrackResult:
@@ -1824,6 +1857,13 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
 
     # cusp model on the O trace
     cusp = None
+    echo_run = None
+    if s.no_echo_reject:
+        # judged on the path as the search made it, before any cut
+        echo_run = longest_echo_run(freq, rng_out[:, 0], snr_out[:, 0], qual[:, 0], s)
+        if echo_run < s.no_echo_run:
+            # no echo under the O path: neither trace is reported, so nothing is fitted
+            qual[np.isfinite(rng_out)] |= Q_STOPPED | Q_REJECTED
     if s.trace_end:
         f_end = trace_end(freq, rng_out[:, 0], qual[:, 0], s)
         if np.isfinite(f_end):
@@ -1883,6 +1923,9 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         "n_x": int(np.count_nonzero(np.isfinite(out_rng[:, 1]))),
         "settings": settings_record(s),
     }
+    if echo_run is not None:
+        info["echo_run"] = echo_run
+        info["no_echo"] = bool(echo_run < s.no_echo_run)
     if pair_info is not None:
         info["ox_pair"] = pair_info
         # two echoes in the ionogram and no profile decides which is O: flag it, the O trace may be the X trace

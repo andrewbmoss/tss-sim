@@ -1380,3 +1380,178 @@ the folder exists.
 
 Not changed in this phase: no cited number moves.  The tables are for the WP7 hand-over (due 12 March 2027); a TV table is a
 decision for Andrew.
+
+## Jackson's lamina laws as an option (2026-12-23)
+
+Exploratory, nothing pinned changes, no number cited in the Technical Volume moves.  Andrew asked on 2026-12-23 whether
+the gain of Jackson's layer law seen in a field-free check holds up, as an off-by-default option.
+
+### What was added
+
+`LaminationRetrieval(magnetoionic=True, lamina_law=...)` takes `"linear_f"` (the default and the law of every pinned
+result), `"log"` (height linear in ln f_N in every lamina, an exponential density) or `"jackson"` (log in the first lamina,
+parabolic in ln f_N after it, slope continuous across laminae; J. E. Jackson, NASA GSFC X-615-67-452, 1967).  The solver is
+`lamina_thicknesses_magnetoionic_law_m` in `l1_propagation/lamination.py`, with the same phi substitution, quadrature and
+field-at-mid-height iteration as the default law.  `with_uncertainty` refuses the new laws, since the Jacobian, the
+first-lamina term and the lamina-law bias row are written for the default.  The linear interpolation between levels in
+`height_at_plasma_frequency_m` is unchanged.  Tests: `tests/unit/test_lamina_laws.py` (round trip, an exponential topside
+reproduced to under 1 m by both laws while the default is more than 50 km off on it, ordering on a Chapman topside,
+refusals).
+
+### Results
+
+All cases are synthetic with the exact O group range, an inverse-cube field and the spacecraft at 900 km (Chapman, H = 80 km,
+foF2 = 8 MHz) or 1400 km (exponential, H = 500 km).  Reproduce with `scripts/lamina_law_check.py exact` and `noise`.
+
+* **First lamina, with the field.**  At f1 / f0 of 2.0 on the exponential topside the first level is +84 km (field 20 deg
+  from vertical) and +71 km (60 deg) with the default law, and -7.6 km and -0.9 km with the new laws.  On the Chapman case at
+  1.6 it is +14.3 km and +11.2 km against -0.6 km and -0.1 km.  This is the field-free result of the Jackson comparison, and
+  it holds with the field in (the remaining error is the field's variation inside a lamina).
+* **Whole profile, 5 % steps, Chapman cases at both field angles.**  Rms height error over the levels: default 0.6 to 7.9 km
+  (maximum 1.1 to 14.3 km, at the first level where it is large), `jackson` 0.05 to 0.36 km (maximum 0.3 to 1.2 km), `log` 0.5 to
+  1.4 km (maximum 2.3 to 6.5 km).  `log` fixes the first level but is no better than the default through the curved F-region at
+  5 % steps, so only `jackson` is a candidate to replace the default.
+* **Repo cases, exact traces, true start** (six Chapman profiles of `wp4_campaign`, rms over the levels): default
+  0.58 to 4.4 km (median 0.96 km, the same as the 964 m `lamina_law` row), `jackson` 0.03 to 1.8 km (median 0.26 km).
+* **Range noise and thinning** (0.6 % steps, noise 100 to 3000 m, start up to a step low, 30 draws): no blow-up of the parabolic
+  law is seen up to 3 km of noise, with no lamina refused in any run.  Thinning the trace to 20 to 30 points
+  (ratio 1.05) helps the new laws relative to the default (Chapman, H = 80 km, ratio 1.2: default 1.75 km, `jackson` 0.36 km at
+  100 m of noise; 1.79 km and 0.70 km at 3000 m).  Noise of 3 km raises all laws, `jackson` by the same amount as the default.
+* **Campaign grids** (steps 1.4 to 5 %, 100 draws): `jackson` is best or equal on most profiles.  Exceptions are the
+  equatorial-evening profile with the trace thinned to 1.02 or more (1.5 to 3.3 km against 1.1 to 2.6 km) and the mid-night
+  profile with 10 % thinning, where every law fails (10.5 km against 19.3 km).  Share of draws with a non-positive lamina is
+  0 to 0.16, largest on the mid-night profile with 3 km of noise, for the default law as well.
+
+### What it does not show
+
+* The ISIS-1 and ISIS-2 scoring (SCI-05, SCI-07) and the tracker were not run: the data and MATLAB are on the PC and the run was
+  made in the cloud.  Real failures at f1 / f0 of 1.2 or more come from late chain starts (the first echo is at 1.02 f0), which the
+  lamina law does not touch, so a gain there is expected only where the first level is wrong because of the law.
+* The start-value error dominates once the starting frequency is a step low (error 0.3 to 2.4 km for `jackson` on the
+  Chapman cases against 0.7 to 4.4 km for the default); the law cannot repair that.
+* No sensitivity to the field model was run beyond the fixed inverse-cube field.
+
+### Decision
+
+Keep the option off.  Turning it on would move `tab:wp6peak`, `tab:wp6scaledf2` and the lamina-law bias row (964 m), so it is a
+decision for Andrew with the ISIS-1 scores from a run on the PC to a new folder (not over a pinned one).
+
+### Held-out result and the propagated uncertainty (2026-12-23, later)
+
+Held-out ISIS-1 test (800 records, none used by an earlier study, criteria fixed before the run, recorded profiles with
+simulated echoes, not strict): SCI-05 span share 93.7 to 94.7 % (+1.00 point, 95 % interval +0.50 to +1.56), SCI-07 95.2
+to 96.0 % (+0.75, +0.25 to +1.25), p90 error 12.8 to 10.9 km, 93 runs better and 22 worse by more than 5 km.  hmF2 is not
+improved (45.5 to 49.0 km against IRI's peak).  The note and the protocol are in the project files (PR 105 for the code).
+
+The propagated uncertainty now accepts `log` and `jackson` (off by default, like the laws):
+
+* `lamination_jacobian(..., law=...)` takes the Jacobian by central differences through the law's own solve (`"auto"` and
+  `"fd"` only; `"frozen"` and `"exact"` are written for the default law, and `with_uncertainty` falls back to `fd`,
+  recorded in `flags["uncertainty"]["jacobian"]`, with the law in `flags["uncertainty"]["lamina_law"]`).
+* The random sigma follows from the Jacobian of the law.  On the six Chapman cases the median random sigma at a tracker
+  sigma of 300 m is lower with `jackson` (62 to 2529 m against 75 to 2823 m).  A 300-draw Monte Carlo of the jackson inversion
+  agrees with the propagated sigma within 15 % (`tests/unit/test_lamina_laws.py`).
+* The bias budget's `lamina_law` term uses the law's own magnitude from `config/uncertainty/bias_laws.yaml`
+  (`scripts/make_lamina_law_bias_table.py`, the `wp6_bias` recipe: exact traces, true start, median over the six Chapman
+  profiles of the rms error): linear_f 964 m (control, equal to `bias.yaml`), log 1118 m, jackson 263 m.  A law with no entry
+  is refused.  The total sigma on the six cases is 283 to 2558 m with `jackson` against 966 to 2984 m with the default.
+* The `first_lamina` term is read from the table of the profile's law (`first_lamina.yaml` for the default,
+  `first_lamina_laws.yaml` for the others, see "Per-law tables" below); a law with no entry has no term (flag written with
+  `term_m` 0 and `not_evaluated_for_law`).  `field_model` and `lateral_gradient` are not tied to the
+  law and are unchanged.
+* Not done: `height_covariance_m2` and `propagate_covariance` (the standalone helpers) take the default law only, and the
+  SCI-18 coverage of the new sigma has not been measured (`wp6_coverage` with the law on).  Both are needed before the law
+  is made the default.
+
+### Per-law tables and the SCI-18 coverage of `jackson` (2026-12-23, exploratory, not citable)
+
+Which budget inputs depend on the lamina law: the range-sigma calibration (`range_sigma.yaml`, tracker range against truth
+range, no retrieval) and the range-bias groups do not, and are not recalibrated; the starting-value term and the Jacobian are
+computed through the law's own solve; `lamina_law` has its per-law magnitude (`bias_laws.yaml`, 263 m for jackson); and two
+tables were measured per law: `first_lamina_laws.yaml` (`wp6_first_lamina` with `wp6_first_lamina.lamina_law=jackson`,
+`scripts/make_first_lamina_table.py --law jackson`) and `field_model_laws.yaml` (`wp6_field_error.lamina_law=jackson`,
+`scripts/make_field_model_table.py --law jackson`).  Both options are off by default and the default law is unchanged bit for bit;
+`first_lamina.yaml`, `field_model.yaml`, `bias.yaml`, `bias_laws.yaml` and `range_sigma.yaml` are untouched.
+
+* First lamina: jackson's first-lamina bias is small and negative, -0.1 to -1.2 km (H = 150 km) and -0.2 to -9.3 km (H = 500 km)
+  at f1 / f0 of 1.2 to 3, against +2 to +51 and +8 to +162 km for the default law (first level).  The default law's term, tens of
+  km at a late start, therefore had no counterpart for jackson.
+* Field model: jackson's shift is 0 to 13 m (up to 12 %) larger than the default's.
+* Coverage (`wp6_coverage`, `quad_half_step`; calibration records: the half of the 400-record development sample the earlier run
+  did not use and Chapman seeds 6 to 10; check records: 200 of the 800 held-out records and Chapman seeds 1 to 5, split in
+  `scripts/lamina_law_calibration_split.py`).  Check records, all points, within 1 / 2 sigma and beyond 3 sigma: default
+  54.0 / 79.5 / 11.5 %, jackson 57.8 / 76.5 / 14.4 % (calibration records 56.4 / 79.2 / 11.6 % and 56.5 / 74.5 / 15.7 %).  The two new
+  tables change no point across 1, 2 or 3 sigma (sigma moved by more than 10 m at 12 of 12219 points).  The tails grow because
+  the default's 964 m `lamina_law` floor and its first-lamina term at late starts had been covering errors that are not the
+  law's (tracker, clutter, mislabelled traces); jackson removes the offset (median error +1015 to -17 m) and leaves those errors.
+  A lamina-law magnitude of 1209 m, found on the calibration records, would restore the default's tails (10.7 % beyond 3 sigma on
+  the check records); it is a padding, not the law's bias, and was not adopted.  Under G1 (5 Dec 2026) SCI-18 is scored on a sigma
+  delivered at every point with its tails stated, so this is a finding, not a defect.
+
+
+### The X trace in the layered inversion (2026-12-24, exploratory, not citable)
+
+`LaminationRetrieval(use_x=True)` (off by default; `tss.l1_propagation.lamination_ox`) inverts the O and the X trace together.
+Every sample of either mode is one reflection level, the O at `f` and the X at `sqrt(f (f - f_H))` with `f_H` at the reflection
+height, and the sorted levels cut the profile into laminae (plasma frequency linear in height, the default law only) that are
+solved by the same forward substitution.  The reason is the reach: on TOPIST's traces for the 28 radar-coincident ISIS-2
+ionograms the O trace stops at a median 0.53 of foF2 and the X trace, converted to plasma frequency, at 0.94.  The default,
+the O-only inversion, every pinned result and the propagated uncertainty (which refuses a profile made with `use_x`) are
+unchanged.
+
+* **The X row needs `f_H` linear across each lamina, not constant.**  `f_H` rises by about 0.4 Hz per metre downward at
+  ISIS-2 altitudes, a fifth of the slope of `f_N^2` near the start of the trace, and the X reflection depends on it.  With `f_H`
+  held at the mid height of the lamina, as the O rows do, an X-only inversion of a synthetic ISIS-2 profile was 5 to 14 km
+  wrong.  With it linear in `f_N` between the top and the bottom of each lamina (and the level taken at the bottom) the error
+  is that of the O inversion (0.8 and 0.9 km rms at a 2 % step; `tests/unit/test_lamination_ox.py`, the X-only regression).
+* **Known truth** (`scripts/x_trace_check.py scenes`, 144 synthetic scenes: 18 alpha-Chapman profiles with a scale height that
+  grows with height, foF2 4 to 10 MHz, hmF2 250 to 400 km, 8 draws of 0.5 km range noise, 3 % frequency step, exact group ranges
+  integrated independently of the lamination, the true foF2 as the prior of the peak fit).  Medians:
+
+  | traces | levels | highest level / foF2 | rms height error below 0.5 foF2 | hmF2 error, peak fit |
+  |---|---|---|---|---|
+  | O stops at 0.53 foF2 | 56 | 0.52 | 1.67 km | -84.0 km |
+  | O reaches 0.94 | 76 | 0.93 | 1.67 km | -28.7 km |
+  | O to 0.53 and X to 0.94 | 112 | 0.93 | 0.93 km | -34.5 km |
+  | the same, 20 % of the columns swapped | 111 | 0.93 | 4.80 km | -34.0 km |
+  | the same, the whole pass swapped | 94 | 1.01 | 25.6 km | -53.6 km |
+  | O only, 20 % of the columns swapped | 56 | 0.52 | 7.76 km | -94.3 km |
+
+  The X trace takes the reach from 0.52 to 0.93, so the peak fit's hmF2 error falls from -84 to -34 km, which equals the case
+  where O reaches 0.94.  The remaining -29 to -34 km is the layer model (an alpha-Chapman fit to a topside whose scale height
+  grows), not the inversion.  Swapped labels at 5 and 20 % of the columns cost 0.5 and 3.9 km rms and leave hmF2 alone; a whole
+  pass with the two traces exchanged is wrong at every level (25.6 km rms, 5 non-positive laminae, 20 samples dropped).
+* **TOPIST's own traces, correctly labelled** (`scripts/x_trace_radar.py topist`; 28 ionograms on 7 passes against the radar
+  hmF2 and NmF2; the peak fit's foF2 prior is TOPIST's own foF2, which is 0.95 of the radar's at the median (0.73 to 1.19)).
+
+  | | O only | O and X |
+  |---|---|---|
+  | highest level / TOPIST foF2 (median) | 0.53 | 0.93 |
+  | hmF2 less radar, signed median | -110.2 km | -17.9 km |
+  | hmF2 less radar, absolute median (pass-bootstrap 90 % interval) | 110.2 km (92.6 to 149.3) | 30.6 km (25.3 to 43.7) |
+  | NmF2 less radar, signed median / absolute median | -18.2 % / 24.7 % (25 fits) | -10.1 % / 12.2 % (28 fits) |
+  | rms against TOPIST's own profile at the same plasma frequency | 67.2 km | 11.0 km |
+
+  O and X is closer to the radar than O alone on 21 of the 25 ionograms that both fitted; the change in the absolute error is
+  -120 to -56 km (90 % interval over the 7 passes).  By pass (n, signed / absolute median): 1973353 (1) -88 / 88 against -6 / 6;
+  1978173 (1) +87 / 87 against -50 / 50; 1978180 (2) -153 against -32; 1979171 (11) -106 / 106 against -4 / 44; 1981079 (4)
+  -131 against -16 / 27; 1981267 (7) -65 / 93 against -26 / 30; 1981351 (2) -207 against +32 / 45.  **Limits.**  The 28 are on 7
+  passes and one pass has 11 of them.  The radar hmF2 runs only 275 to 391 km (standard deviation 28 km), so a constant guess of
+  355 km misses by a median 19 km: the O and X result is far better than O alone but **is not better than that guess**.  The
+  radar is 56 to 495 km from the satellite.  TOPIST is an automatic scaler and not truth, and the foF2 prior comes from it, so
+  the NmF2 is largely the prior's.  Without the foF2 prior the peak fit fails for both (O only -151 km, O and X -219 km and
+  NmF2 +110 %), a limit of the peak fit, not of the inversion (earlier script, same selection).
+* **Through our tracker** (`scripts/x_trace_radar.py tracker`: the `isr_echo_census` tracker settings, `ox_pair` off and on,
+  the tracker's own cusp foF2): **no gain yet.**  Of the tracker's O column, a median 0.53 (0.52 with `ox_pair`) lies within 45
+  km of TOPIST's O trace and 0.71 (0.58) within 45 km of TOPIST's X trace; of its X column 0.54 (0.66) lies on TOPIST's X trace
+  and 0.09 (0.19) on TOPIST's O.  Fits that worked on both (19 with `ox_pair` off, 18 on): hmF2 absolute median 38.9 km for
+  O only and 61.1 km for O and X (38.5 and 57.9 with `ox_pair`); O and X is closer to the radar on 7 of 19 (6 of 18).  The X
+  path runs on past the peak (without the stop, `x_stop_frac=None`, 25 of 28 fits fail), so `use_x` drops an X sample whose level
+  is above `x_stop_frac` (0.97) of the cusp foF2 and one whose lamina would be non-positive.  Stopping at the radar's foF2
+  (oracle) is no better, and keeping only the X samples with tracker confidence 0.5 or 0.8 lowers the share on TOPIST's X
+  trace (0.54 to 0.49 and 0.47; with `ox_pair` 0.66 to 0.58 and 0.50), moves the absolute hmF2 median by at most 11 km and leaves
+  O and X closer than O only on 5 to 7 of 18 or 19 passes.  So the loss here is the quality of the tracker's X column, not the
+  stop.
+* **Not done.**  The peak fit is the default `complete_to_peak`; no use of the X trace in the peak fit itself.  No pinned
+  result, TV table or default changed (`use_x` off), so nothing is to be rerun.  Whether to turn the option on, and what would
+  make the X column good enough (a stricter test of which echo is X, or the whole-ionogram fit as a checker), is open.

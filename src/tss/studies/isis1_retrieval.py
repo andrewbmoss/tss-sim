@@ -54,7 +54,8 @@ from tss.studies.jobs import record_seeds
 
 DEFAULTS: dict[str, Any] = {"qualities": [4, 5, 6, 7, 8, 9], "clutter": ["on", "off"], "limit": None,
                             "workers": None, "configuration": "leo_500km_single",
-                            "checkpoint": None, "sample": None, "sample_seed": 20261105, "indices": None}
+                            "checkpoint": None, "sample": None, "sample_seed": 20261105, "indices": None,
+                            "peak": False}
 _STATE: dict[str, Any] = {}
 
 
@@ -176,6 +177,7 @@ def _init(config: dict[str, Any], qualities: list[int], limit: int | None) -> No
     _STATE["clutter"] = {"on": w._clutter_for(config, "on"), "off": None}
     opts = {**DEFAULTS, **dict(config.get("isis1_retrieval", {}) or {})}
     _STATE["configuration"] = str(opts["configuration"])
+    _STATE["peak"] = bool(opts.get("peak"))
     _STATE["conf"] = load_yaml(resolve_path(_STATE["configuration"], subdir="configurations"))
 
 
@@ -208,6 +210,8 @@ def run_record(index: int, clutter: str) -> dict[str, Any]:
         kwargs: dict[str, Any] = {"seed": int(index) + 1, "keep_intermediates": True}
         if _STATE["clutter"][clutter] is not None:
             kwargs["clutter"] = _STATE["clutter"][clutter]
+        if _STATE.get("peak"):   # off by default: attaches the F2 peak estimate and scores it (hmF2, NmF2 against the truth's peak)
+            kwargs["peak"] = {"enabled": True}
         res = Pipeline(tiers, **kwargs).run_configuration(_STATE["configuration"], platform=pl, sweep=sweep,
                                                           freq_hz=freq_hz, alt_m=alt_m, epoch=ep)
         req = res.assessment.requirements if res.assessment is not None else {}
@@ -237,10 +241,35 @@ def run_record(index: int, clutter: str) -> dict[str, Any]:
             "n_o": tm.get("n_o", 0), "n_x": tm.get("n_x", 0), "n_false": tm.get("n_false", 0),
             "error": "",
         })
+        # what the inversion did (the lamina law, whether the laminae came out positive), for comparing laws
+        fl = dict(getattr(res.retrieved, "flags", None) or {})
+        row.update({"lamina_law": str(fl.get("lamina_law_name", "linear_f")),
+                    "heights_monotonic": fl.get("heights_monotonic"),
+                    "n_nonpositive_laminae": fl.get("n_nonpositive_laminae"), "n_laminae": fl.get("n_laminae"),
+                    "n_retrieved": int(np.asarray(res.retrieved.alt_m).size) if res.retrieved is not None else 0,
+                    "start_plasma_mhz": float(fl.get("start_plasma_hz", float("nan"))) / 1e6,
+                    "first_trace_mhz": _first_trace_mhz(res.ionogram, float(fl.get("start_plasma_hz", float("nan"))))})
+        if _STATE.get("peak"):
+            from tss.l5_assessment.scoring import peak_metrics
+
+            pm = peak_metrics(res.retrieved, res.truth) if res.retrieved is not None and res.truth is not None else {}
+            row.update({"hmf2_error_m": pm.get("hmf2_error_m"), "nmf2_error_frac": pm.get("nmf2_error_fractional"),
+                        "peak_delivered": pm.get("peak_estimate_delivered")})
     except Exception as exc:  # noqa: BLE001  (a record that fails is reported, not dropped)
         row["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
     row["run_s"] = time.perf_counter() - t0
     return row
+
+
+def _first_trace_mhz(ionogram: Any, f0_hz: float) -> float:
+    """The lowest sounding frequency above the starting value that has an O range (the end of the first lamina)."""
+    try:
+        r = np.asarray(ionogram.virtual_range_m, dtype=float)[:, 0]
+        f = np.asarray(ionogram.freq_hz, dtype=float)
+        ok = np.isfinite(r) & (f > f0_hz)
+        return float(f[ok].min()) / 1e6 if np.any(ok) else float("nan")
+    except Exception:  # noqa: BLE001  (a diagnostic column, never a reason to fail a record)
+        return float("nan")
 
 
 def _nan(f: Any, v: list[float]) -> float:

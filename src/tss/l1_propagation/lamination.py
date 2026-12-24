@@ -38,6 +38,10 @@ __all__ = [
     "lamina_thicknesses_magnetoionic_m",
     "virtual_range_from_laminae_magnetoionic_m",
     "lamination_jacobian",
+    "LAMINA_LAWS",
+    "magnetoionic_log_rows",
+    "lamina_thicknesses_magnetoionic_law_m",
+    "virtual_range_from_laminae_law_m",
 ]
 
 #: Gyrofrequency in Hz and the angle between the field and the vertical in
@@ -420,6 +424,7 @@ def lamination_jacobian(
     range_step_m: float = 50.0,
     f0_rel_step: float = 1.0e-6,
     field_rel_step: float = 1.0e-3,
+    law: str = "linear_f",
 ) -> dict[str, np.ndarray]:
     """Jacobian of the lamina thicknesses, for propagating errors (WP6 Phase 1a).
 
@@ -457,10 +462,22 @@ def lamination_jacobian(
         left out, which is of second order (the field varies about one per cent
         in 20 km).  A direct linear solve, much cheaper than ``"fd"``.
 
+    ``law`` is the lamina law of the inversion (:data:`LAMINA_LAWS`).  For ``"log"`` and ``"jackson"`` the
+    derivative is by central differences through :func:`lamina_thicknesses_magnetoionic_law_m` (``"auto"`` and
+    ``"fd"`` only; the other methods are written for the default law), with a field model.
+
     Raises ``ValueError`` where the solve does (a frequency at or below the
     starting plasma frequency), and for a method that needs a field model that
     was not given.
     """
+    if law not in LAMINA_LAWS:
+        raise ValueError(f"unknown lamina law {law!r}, expected one of {LAMINA_LAWS}")
+    if law != "linear_f":
+        if field is None or h_sat_m is None:
+            raise ValueError(f"the {law!r} lamina law is magnetoionic: a field model and h_sat_m are required")
+        if method not in ("auto", "fd"):
+            raise ValueError(f"method {method!r} is written for the default lamina law; use 'auto' or 'fd' with {law!r}")
+        method = "fd"
     known = {"range", "f0", "field"}
     wrt = tuple(wrt)
     if not wrt or not set(wrt) <= known:
@@ -508,6 +525,8 @@ def lamination_jacobian(
     assert field is not None
 
     def solve(rr: np.ndarray, f0v: float = f0, fld: FieldModel = field) -> np.ndarray:
+        if law != "linear_f":
+            return lamina_thicknesses_magnetoionic_law_m(rr, f, f0v, h_s, fld, law)[0]
         return lamina_thicknesses_magnetoionic_m(rr, f, f0v, h_s, fld)
 
     def scaled(scale: float) -> FieldModel:
@@ -555,4 +574,154 @@ def lamination_jacobian(
         gp = _frozen_matrix(f, edges, f_h * (1.0 + e), theta)
         gm = _frozen_matrix(f, edges, f_h * (1.0 - e), theta)
         out["field"] = -g_inv @ (((gp - gm) / (2.0 * e)) @ t0)
+    return out
+
+
+# -- Jackson's lamina laws (optional; the default stays plasma frequency linear in height) ------------
+
+#: ``"linear_f"``: the plasma frequency linear in height inside a lamina (the default and the
+#: law of everything above).  ``"log"``: height linear in ``ln f_N`` in every lamina, which is
+#: an exponential density.  ``"jackson"``: Jackson's law (J. E. Jackson, NASA GSFC X-615-67-452,
+#: 1967, Section III and Appendix D): ``"log"`` in the first lamina, then height parabolic in
+#: ``ln f_N`` with continuous slope at each boundary.
+LAMINA_LAWS: tuple[str, ...] = ("linear_f", "log", "jackson")
+
+
+def magnetoionic_log_rows(
+    f_k_hz: float,
+    lower_hz: np.ndarray,
+    upper_hz: np.ndarray,
+    f_h_hz: np.ndarray,
+    theta_rad: np.ndarray,
+    *,
+    n_nodes: int = 24,
+    n_nodes_reflection: int = 64,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Group-path coefficients of the laminae for the log and Jackson laws, ``(I1, I2)``.
+
+    Inside lamina ``j`` the height below its top is ``s = a_j L + b_j L^2`` with
+    ``L = ln(f_N / f_{j-1})``, so ``dh = (a_j + 2 b_j L) d f_N / f_N`` and the ordinary-wave group
+    path a sounding at ``f_k`` gets from the lamina is ``a_j I1 + b_j I2`` with
+
+        ``I1 = integral of mu' d f_N / f_N``,  ``I2 = integral of 2 L mu' d f_N / f_N``
+
+    over the lamina.  The substitution ``f_N = f_k sin(phi)`` removes the singularity at the
+    reflection level exactly as in :func:`magnetoionic_lamination_row` (``mu' cos(phi)`` is
+    finite), and the integrals are Gauss-Legendre in ``phi``.  Arguments as in that function.
+    """
+    from tss.l1_propagation.magnetoionic import group_index
+
+    f_k = float(f_k_hz)
+    lower = np.asarray(lower_hz, dtype=float)
+    upper = np.asarray(upper_hz, dtype=float)
+    f_h = np.asarray(f_h_hz, dtype=float)
+    theta = np.asarray(theta_rad, dtype=float)
+    i1 = np.empty(lower.size, dtype=float)
+    i2 = np.empty(lower.size, dtype=float)
+
+    def integrate(sel: slice, n: int) -> None:
+        lo, hi = lower[sel], upper[sel]
+        if lo.size == 0:
+            return
+        phi_lo = np.arcsin(np.clip(lo / f_k, -1.0, 1.0))
+        phi_hi = np.arcsin(np.clip(hi / f_k, -1.0, 1.0))
+        nodes, weights = _gauss_legendre(n)
+        half = 0.5 * (phi_hi - phi_lo)[:, None]
+        phi = 0.5 * (phi_hi + phi_lo)[:, None] + half * nodes[None, :]
+        mu_g = group_index(np.sin(phi) ** 2, (f_h[sel] / f_k)[:, None], theta[sel][:, None], "O")
+        base = mu_g * np.cos(phi) / np.sin(phi)
+        big_l = np.log(f_k * np.sin(phi) / lo[:, None])
+        i1[sel] = np.sum(base * weights[None, :], axis=1) * half[:, 0]
+        i2[sel] = np.sum(2.0 * big_l * base * weights[None, :], axis=1) * half[:, 0]
+
+    integrate(slice(0, lower.size - 1), int(n_nodes))
+    integrate(slice(lower.size - 1, lower.size), int(n_nodes_reflection))
+    return i1, i2
+
+
+def lamina_thicknesses_magnetoionic_law_m(
+    virtual_range_m: np.ndarray,
+    freq_hz: np.ndarray,
+    f_start_hz: float,
+    h_sat_m: float,
+    field: FieldModel,
+    law: str = "jackson",
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Lamina thicknesses from an ordinary-mode trace under the ``"log"`` or ``"jackson"`` law.
+
+    Returns ``(t, a, b)``: the thickness of each lamina in metres and its coefficients, so that
+    ``t_j = a_j L_j + b_j L_j^2`` with ``L_j = ln(f_j / f_{j-1})`` (``b = 0`` for ``"log"`` and in
+    the first lamina).  Forward substitution as in :func:`lamina_thicknesses_magnetoionic_m`, with
+    the same field of each lamina at its mid height, iterated to the same tolerance.  For
+    ``"jackson"`` the slope at the top of lamina ``k`` is fixed by lamina ``k - 1``,
+    ``a_k = a_{k-1} + 2 b_{k-1} L_{k-1}``, and the one new unknown, ``b_k``, comes from the
+    measurement at ``f_k``.  No clamping: a lamina whose thickness or slope comes out non-positive
+    is the symptom of a profile that is not monotonic (Jackson, Appendix D, section 4), and the
+    caller counts it.
+    """
+    if law not in ("log", "jackson"):
+        raise ValueError(f"law must be 'log' or 'jackson'; got {law!r} (the default law has its own solver)")
+    r = np.asarray(virtual_range_m, dtype=float)
+    f, edges = _checked_grid(freq_hz, f_start_hz)
+    n = f.size
+    if r.shape != (n,):
+        raise ValueError(f"virtual_range_m must have {n} entries; got {r.shape}")
+    lower, upper = edges[:-1], edges[1:]
+    span = np.log(upper / lower)
+    t = np.zeros(n, dtype=float)
+    a = np.zeros(n, dtype=float)
+    b = np.zeros(n, dtype=float)
+    f_h = np.zeros(n, dtype=float)
+    theta = np.zeros(n, dtype=float)
+    top = float(h_sat_m)
+    for k in range(n):
+        f_h[k], theta[k] = (float(np.ravel(v)[0]) for v in field(np.array([top])))
+        for _iteration in range(_FIELD_ITERATIONS):
+            i1, i2 = magnetoionic_log_rows(f[k], lower[: k + 1], upper[: k + 1], f_h[: k + 1], theta[: k + 1])
+            if not (np.isfinite(i1[k]) and i1[k] > 0.0 and np.isfinite(i2[k]) and i2[k] > 0.0):
+                raise ValueError(f"lamina {k} has a non-positive or undefined diagonal coefficient")
+            known = float(i1[:k] @ a[:k] + i2[:k] @ b[:k]) if k else 0.0
+            if law == "log" or k == 0:
+                a[k] = (float(r[k]) - known) / i1[k]
+                b[k] = 0.0
+            else:
+                a[k] = a[k - 1] + 2.0 * b[k - 1] * span[k - 1]
+                b[k] = (float(r[k]) - known - a[k] * i1[k]) / i2[k]
+            t_new = a[k] * span[k] + b[k] * span[k] ** 2
+            moved = abs(t_new - t[k])
+            t[k] = t_new
+            f_h[k], theta[k] = (float(np.ravel(v)[0]) for v in field(np.array([top - 0.5 * t[k]])))
+            if moved <= _FIELD_TOLERANCE * max(abs(t_new), 1.0):
+                break
+        top -= t[k]
+    return t, a, b
+
+
+def virtual_range_from_laminae_law_m(
+    a: np.ndarray,
+    b: np.ndarray,
+    freq_hz: np.ndarray,
+    f_start_hz: float,
+    h_sat_m: float,
+    field: FieldModel,
+) -> np.ndarray:
+    """Forward operator of the log and Jackson laws: the group range of a laminated profile.
+
+    ``a`` and ``b`` are the lamina coefficients of
+    :func:`lamina_thicknesses_magnetoionic_law_m`.  The field of each lamina is taken at its mid
+    height.  A round trip through this and the solver returns ``a`` and ``b``.
+    """
+    a_arr, b_arr = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    f, edges = _checked_grid(freq_hz, f_start_hz)
+    if a_arr.shape != (f.size,) or b_arr.shape != (f.size,):
+        raise ValueError(f"a and b must have {f.size} entries")
+    lower, upper = edges[:-1], edges[1:]
+    span = np.log(upper / lower)
+    t = a_arr * span + b_arr * span**2
+    mid = float(h_sat_m) - (np.cumsum(t) - 0.5 * t)
+    f_h, theta = field(mid)
+    out = np.empty(f.size, dtype=float)
+    for k in range(f.size):
+        i1, i2 = magnetoionic_log_rows(f[k], lower[: k + 1], upper[: k + 1], f_h[: k + 1], theta[: k + 1])
+        out[k] = float(i1 @ a_arr[: k + 1] + i2 @ b_arr[: k + 1])
     return out

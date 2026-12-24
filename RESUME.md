@@ -298,6 +298,42 @@ Plan: project note `claude/wp3-plan.md`.  Doc: `docs/reference-echo.md`.
 * `scripts/ins10_trace.py` (`echoes`, `cusp`) reproduces the trace.  The
   PHaRLAP outputs are in `data/reference/wp3_reference_echo/ins10_trace`.
 
+## Jackson's lamina laws as an option (2026-12-23)
+
+`LaminationRetrieval(magnetoionic=True, lamina_law="log" | "jackson")` solves the lamination with Jackson's (1967) height-in-ln-f_N
+laws instead of the plasma frequency linear in height.  Off by default (`"linear_f"`), nothing pinned moves, `with_uncertainty`
+refuses the new laws.  Exact traces with an inverse-cube field, 0.1 to 3 km of range noise, a start up to a step low and
+thinning to 20 to 30 points: `jackson` removes the first-lamina bias (+14 to +84 km to under 1 km at f1 / f0 of 1.6 to 2.0)
+and holds the rms at 0.05 to 0.36 km at 5 % steps (default 0.6 to 7.9 km); `log` fixes only the first level.  Not run: the
+tracker, ISIS-1 and ISIS-2 scoring (data on the PC).  Details and limits in `docs/error-budget.md` (last section);
+`scripts/lamina_law_check.py exact | noise`.  Decision waiting on Andrew: whether to run ISIS-1 with `jackson` to a new folder
+and, if the scores hold, make it the default (which moves `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_law` row).
+
+### Jackson's lamina law on real data (2026-12-23, exploratory, not citable)
+
+ISIS-1 (400-record sample, clutter on and off, 800 runs, same seeds) and ISIS-2 against TOPIST (46 passes), default law against
+`jackson`, uncertainty off.  ISIS-1: SCI-05 span at threshold or better 91.1 to 93.4 %, SCI-07 93.0 to 94.4 %, median height error
+unchanged (4.0 and 4.1 km), p90 13.9 to 11.6 km; better on the late starts (21 of 34 runs with f1 / f0 of 1.15 or more, 4 worse);
+hmF2 and NmF2 unchanged.  TOPIST profile difference median 24 to 10 km.  Switches: `--set tiers.l4.lamina_law=jackson`
+(ISIS-1), `wp6_scaled_f2.lamina_law`, `isis1_retrieval.peak` (off by default).  Tables: `results\lamina_law_comparison.md`
+(not tracked); `scripts/lamina_law_compare.py`.  Default unchanged; the decision on making `jackson` the default stays open
+(a held-out sample first).
+
+Later the same day: held-out ISIS-1 test passed (800 records, criteria fixed in advance, SCI-05 +1.00 point, SCI-07 +0.75 point, hmF2 not
+improved; PR 105 holds the study switches and scripts), and the propagated uncertainty now accepts `log` and `jackson` (Jacobian by
+finite differences through the law's solve, `config/uncertainty/bias_laws.yaml` for the law's bias magnitude, first-lamina term not
+evaluated for them; `docs/error-budget.md`, last section).  Still open for making `jackson` the default: the SCI-18 coverage with the law
+on, a decision on hmF2, and the pinned results it would move.
+
+### Jackson's lamina law: per-law budget tables and coverage (2026-12-23, exploratory, not citable)
+
+Branch `claude/lamina-law-calibration`: `wp6_first_lamina.lamina_law` and `wp6_field_error.lamina_law` (off by default), per-law tables
+`config/uncertainty/first_lamina_laws.yaml` and `field_model_laws.yaml` for jackson, read by the budget for the profile's law.  The
+range-sigma calibration does not depend on the law.  Pinned tables untouched.  SCI-18 coverage on 200 held-out records and Chapman
+seeds 1 to 5: jackson 57.8 / 76.5 / 14.4 % (within 1 sigma, within 2, beyond 3), default 54.0 / 79.5 / 11.5 %; the new tables move nothing
+across a sigma boundary.  Tails grow because the default's 964 m law term and late-start first-lamina term were covering non-law errors;
+a finding under G1.  Details: `docs/error-budget.md` (last section), `scripts/lamina_law_calibration_report.py`.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
@@ -2326,3 +2362,52 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 * **Repair of the rebuild and the X path (24 Dec, branch `claude/ox-pair-repair`, stacked on `claude/ox-pair-swap`; off; not held out):** two switches, `ox_pair_keep` (blank nothing) and `ox_pair_tracked` (curves from the tracked samples only).  `keep` recovers part of the O loss but gives no O gain on the second sample (-0.009); `tracked` removes the gain with the damage (-0.005).  The X path gains on both samples: with `ox_pair=True, ox_pair_keep=True` the share of TOPIST's X samples found goes 0.178 to 0.324 up to the O peak (24 passes better, none worse) and the tracked X samples on TOPIST's X 0.33 to 0.47; 0.37 of TOPIST's X samples still have no tracked X.  The tracked paths hold 3 times as many O samples as TOPIST's O trace, 70 % beyond its two ends.  `scripts/ox_xo_score.py`, `scripts/ox_xo_figure.py`, `docs/tracker.md`, `docs/figures/ox_xo_score.png`.
 * **Hand-over of X above the end of O (24 Dec, branch `claude/ox-handoff`; not held out; nothing added to the tracker):** if the end of O were known, giving the tracked O samples above it to X would lift the X found above TOPIST's O top from 0.26 to 0.68 (the echo is tracked, under the wrong name).  Two in-flight rules for the end: the last column of the chosen O curve (no effect, the curve runs as long as the tracked path) and a scan by profile (cut within 0.5 MHz of TOPIST's top in 15 of 67 passes; X above the top 0.260 to 0.309 but O found 0.430 to 0.366 and 22.7 % of the true O samples found before are lost).  Does not work; `scripts/ox_handoff_study.py`, `docs/tracker.md`.
 * **Open:** whether a third sample is worth fetching for the swap form (Andrew's call); whether `ox_pair` stays as an optional switch (recommendation: keep it, off).
+
+## No trace where there is no echo (2026-12-23, branch `claude/no-echo-reject`)
+
+* **Switch `no_echo_reject`, off by default** (`tss.l3_signal.tracker`): no trace and no foF2 where the O path has no run
+  of 5 samples at 20 dB beyond 200 km.  Study `isr_no_echo` (`partial`, pinned, strict at 74a3168).
+* **Result:** with the F4 switches and peak stop it rejects 0 of 106 radar-set ionograms with an echo and 34 of 45 without
+  (10 of 18 on the test half).  On the default tracker it also rejects 46 with an echo, where the path mostly missed it.
+  Details: `docs/tracker.md`, last section.  No default or cited number changed.
+
+
+## The whole-ionogram fit, a checker (2026-12-24, branch `claude/project-thread-plz5nw`; Andrew's decision)
+
+* **Decision (Andrew, 24 December 2026):** the layered tracker and layer-by-layer retrieval stay the default, because the instrument is aimed
+  at fine structure and at oblique echoes in a constellation.  The whole-ionogram fit is a second checker that helps show where the layered
+  result may be wrong.  It does not replace or silently correct it.
+* **Built (off by default, not in the pipeline):** `tss.l4_retrieval.whole_fit` (`fit_whole_ionogram`, `compare_with_layered`), tests
+  `tests/unit/test_whole_fit.py` (11), scripts `scripts/wif_topist_radar.py` and `scripts/wif_scenes.py`, `docs/whole-fit.md`.
+* **Where the layered retrieval loses accuracy on TOPIST's traces (exploratory, not citable):** the X trace is unused.  The scaled O trace
+  reaches a median 0.53 of foF2 and the X trace 0.94.  The peak step on TOPIST's exact profile cut at the X reach gives hmF2 31 km (24 km
+  low) against radar, cut at the O reach 65 km low.  TOPIST's own hmF2 (54 km) is no better than a constant guess from the other passes
+  (54 km).
+* **Whole fit:** 31 km (pass median, O and X, foF2 prior) against 106 km for the layered retrieval of the same traces; 36 against 49 km
+  on 60 scenes with a known peak.  As a detector of a wrong layered peak it is weak (49 % sensitivity at 28 % false alarm for a 70 km tolerance).
+* **Structure scenes (24 Dec, exploratory, `scripts/wif_structure.py`, 16 scenes each):** with a ledge or a depletion the layered levels are within 1 km and the
+  checker never says `differ` (0 of 64), but its own peak is worse (62 to 73 km on three of four cases).  A cross-mode test (the X trace the layered profile predicts against the observed X trace)
+  is clean on real structure and fails on an oblique echo (100 %) and an O/X swap (62 %).  A tilt is seen by neither.
+* **Tracker output on the radar cases (24 Dec, exploratory, `scripts/wif_radar_tracker.py`, F4 tracker, 126 ionograms, 25 passes):** `fit_poor` on all 126 (median chi2 per dof 1,200),
+  with the tracker's cusp foF2 as the prior and without.  Peak hmF2 138 km (layered) and 162 km (checker); levels 0.57 and 0.47 in ln n_e.  The tracker paths are not one smooth profile, so the checker cannot check them yet.
+* **Cross-mode test (24 Dec, exploratory, `tss.l4_retrieval.cross_mode`, off by default, `docs/whole-fit.md`):** the X trace that the O-only layered profile predicts against the observed X trace.  Says `cannot_check` when the profile used X (`use_x`), when fewer than 12 X samples reflect inside the measured levels, or when the X trace is scattered.  Scenes (16 each): consistent on 59 of 64 real-structure runs and all 16 tilt runs, inconsistent on all 16 oblique and 10 of 16 O/X-swap runs.  TOPIST's scaled traces: 22 of 29 inconsistent at 15 km, 16 at 100 km, 6 cannot check, because the scaled O and X traces are inconsistent with one profile by tens to hundreds of km (TOPIST's own profile reproduces its X trace to 9 to 60 km).  A limit set on simulated traces is too tight for real ones.  Tracker output (126 radar-coincident ionograms, F4 tracker): 62 `cannot_check` (scattered X path), 0 consistent, 64 inconsistent at 15 km (median X difference 57 km, 55 % over 50 km, 29 % over 100 km); it does not predict the layered peak error against radar (correlation -0.15).
+* **Why TOPIST's scaled O and X disagree (24 Dec, exploratory, `scripts/ox_disagree.py`, `ox_profiles.py`, 29 ISIS-2 ionograms):** our X group index matches d(f mu)/df of Appleton-Hartree to 1e-6; against TOPIST's own profile X is explained (+4 km, |res| 24 km) and O is not (-22 km, field-dependent: -47 km at f_H/f 0.4 to 0.7); a field-free lamination of the scaled O trace lies on TOPIST's profile, ours with the field 66 km above it; the X trace supports TOPIST's profile (36 km) over any O-only profile (67 to 81 km, X longer by 73 km); no tilt (obs/pred 0.98, 1.00); offsets untested.  The X forward model is not the cause.  See `docs/whole-fit.md`.  **Update, PHaRLAP and IGRF checks (24 Dec):** a PHaRLAP `raytrace_3d` case at 1,400 km (45 deg N, Chapman foF2 3.5 MHz, hmF2 300 km, `scripts/matlab/wif_pharlap_ox.m`, `scripts/wif_pharlap_check.py`) matches our O and X group ranges within 1.6 km for O (0.14 %) and 0.6 km for X (0.04 %), f_H/f 0.3 to 0.75 (O to beyond 1), and 4.6 km at most for a 200 km scale height; our field-aware O lamination returns the PHaRLAP layer to a median 2.0 km (field-free: 53 km low) and the X trace predicted from it agrees to 0.7 km.  IGRF in place of TOPIST's field changes nothing (f_H 0.6 %, angle 0.1 deg).  So the fault is not in our X model, our O inversion or the field model; the scaled O and X do not fit one profile better than about 35 km, and TOPIST's treatment of the field for O is not documented in the pages read (Jackson's method uses the real field and inverts X).  No first-sample sign of a Z mislabel (O never starts below f_N), but no Z model was run.
+* **Open:** clean the traces (above penetration, one-mode strays, O/X pairing) and rerun the radar cases; set the `fit_poor` threshold with the model error in the sigma; hold out radar cases before choosing between forms.  Once the layered
+  retrieval uses X (thread "Add X trace to layered retrieval") the two share inputs and agreement is weaker evidence.
+* **No default, pin or cited number changed.**
+
+## The X trace in the layered retrieval (2026-12-24, branch `claude/project-thread-d4f6pq`; Andrew: "Yes, add X")
+
+* **Switch `use_x` on `LaminationRetrieval`, off by default** (with `x_stop_frac` 0.97 of the tracker's cusp foF2): O and X samples
+  inverted together, each sample a reflection level (O at `f`, X at `sqrt(f (f - f_H))`), `tss.l1_propagation.lamination_ox`.  The
+  propagated uncertainty refuses such a profile.  Tests: `tests/unit/test_lamination_ox.py` (17).  The whole-ionogram checker
+  (`whole_fit.py`, another thread) keeps its own forward model.
+* **Found by the known-truth test:** the X row needs the gyrofrequency linear across each lamina; held constant it left 5 to 14 km.
+* **Results** (exploratory, `docs/error-budget.md` last section; `scripts/x_trace_check.py`, `scripts/x_trace_radar.py`): synthetic
+  scenes, the X trace takes the highest level from 0.52 to 0.93 of foF2 and the peak fit's hmF2 error from -84 to -34 km; on TOPIST's
+  correctly labelled traces (28 ionograms, 7 passes) hmF2 less radar goes from -110 km (absolute 110, interval 93 to 149) to -18 km
+  (absolute 31, interval 25 to 44), which is not better than a constant guess (19 km) because the radar hmF2 varies little; through
+  our tracker's O and X columns there is **no gain** (O only 39, O and X 61 km absolute median, 19 passes), because only 54 to 66 %
+  of the X column lies on TOPIST's X trace.
+* **No default, pin or cited number changed.**  Open: whether to turn it on (not before the X column is better), what would make
+  the X column good enough.
