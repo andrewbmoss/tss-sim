@@ -943,6 +943,7 @@ from tss.studies import (  # noqa: E402,F401
     route_two,
     route_two_network,
     sky_noise,
+    sky_noise_bracket,
     trade_space,
     transcription,
     wp4_campaign,
