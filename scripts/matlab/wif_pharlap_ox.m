@@ -176,3 +176,10 @@ m2 = 1 - x / (1 - yt2/(2*(1-x)) + mode*root);
 if m2 <= 0, error('wif_pharlap_ox:evanescent', 'the wave is evanescent at the spacecraft (mu^2 = %g)', m2); end
 mu = sqrt(m2);
 end
+
+function write_csv(path, header, M)
+fid = fopen(path, 'w');
+fprintf(fid, '%s\n', strjoin(header, ','));
+fclose(fid);
+writematrix(M, path, 'WriteMode', 'append');
+end
