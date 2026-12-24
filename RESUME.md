@@ -2359,6 +2359,24 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   Details: `docs/tracker.md`, last section.  No default or cited number changed.
 
 
+## The whole-ionogram fit, a checker (2026-12-24, branch `claude/project-thread-plz5nw`; Andrew's decision)
+
+* **Decision (Andrew, 24 December 2026):** the layered tracker and layer-by-layer retrieval stay the default, because the instrument is aimed
+  at fine structure and at oblique echoes in a constellation.  The whole-ionogram fit is a second checker that helps show where the layered
+  result may be wrong.  It does not replace or silently correct it.
+* **Built (off by default, not in the pipeline):** `tss.l4_retrieval.whole_fit` (`fit_whole_ionogram`, `compare_with_layered`), tests
+  `tests/unit/test_whole_fit.py` (11), scripts `scripts/wif_topist_radar.py` and `scripts/wif_scenes.py`, `docs/whole-fit.md`.
+* **Where the layered retrieval loses accuracy on TOPIST's traces (exploratory, not citable):** the X trace is unused.  The scaled O trace
+  reaches a median 0.53 of foF2 and the X trace 0.94.  The peak step on TOPIST's exact profile cut at the X reach gives hmF2 31 km (24 km
+  low) against radar, cut at the O reach 65 km low.  TOPIST's own hmF2 (54 km) is no better than a constant guess from the other passes
+  (54 km).
+* **Whole fit:** 31 km (pass median, O and X, foF2 prior) against 106 km for the layered retrieval of the same traces; 36 against 49 km
+  on 60 scenes with a known peak.  As a detector of a wrong layered peak it is weak (49 % sensitivity at 28 % false alarm for a 70 km tolerance).
+* **Open:** run it on tracker output for the 170 radar-coincident ionograms; test the level-by-level comparison on scenes with a ledge or
+  a depletion; set the `fit_poor` threshold on tracker traces; hold out radar cases before choosing between forms.  Once the layered
+  retrieval uses X (thread "Add X trace to layered retrieval") the two share inputs and agreement is weaker evidence.
+* **No default, pin or cited number changed.**
+
 ## The X trace in the layered retrieval (2026-12-24, branch `claude/project-thread-d4f6pq`; Andrew: "Yes, add X")
 
 * **Switch `use_x` on `LaminationRetrieval`, off by default** (with `x_stop_frac` 0.97 of the tracker's cusp foF2): O and X samples
