@@ -1487,3 +1487,71 @@ tables were measured per law: `first_lamina_laws.yaml` (`wp6_first_lamina` with 
   A lamina-law magnitude of 1209 m, found on the calibration records, would restore the default's tails (10.7 % beyond 3 sigma on
   the check records); it is a padding, not the law's bias, and was not adopted.  Under G1 (5 Dec 2026) SCI-18 is scored on a sigma
   delivered at every point with its tails stated, so this is a finding, not a defect.
+
+
+### The X trace in the layered inversion (2026-12-24, exploratory, not citable)
+
+`LaminationRetrieval(use_x=True)` (off by default; `tss.l1_propagation.lamination_ox`) inverts the O and the X trace together.
+Every sample of either mode is one reflection level, the O at `f` and the X at `sqrt(f (f - f_H))` with `f_H` at the reflection
+height, and the sorted levels cut the profile into laminae (plasma frequency linear in height, the default law only) that are
+solved by the same forward substitution.  The reason is the reach: on TOPIST's traces for the 28 radar-coincident ISIS-2
+ionograms the O trace stops at a median 0.53 of foF2 and the X trace, converted to plasma frequency, at 0.94.  The default,
+the O-only inversion, every pinned result and the propagated uncertainty (which refuses a profile made with `use_x`) are
+unchanged.
+
+* **The X row needs `f_H` linear across each lamina, not constant.**  `f_H` rises by about 0.4 Hz per metre downward at
+  ISIS-2 altitudes, a fifth of the slope of `f_N^2` near the start of the trace, and the X reflection depends on it.  With `f_H`
+  held at the mid height of the lamina, as the O rows do, an X-only inversion of a synthetic ISIS-2 profile was 5 to 14 km
+  wrong.  With it linear in `f_N` between the top and the bottom of each lamina (and the level taken at the bottom) the error
+  is that of the O inversion (0.8 and 0.9 km rms at a 2 % step; `tests/unit/test_lamination_ox.py`, the X-only regression).
+* **Known truth** (`scripts/x_trace_check.py scenes`, 144 synthetic scenes: 18 alpha-Chapman profiles with a scale height that
+  grows with height, foF2 4 to 10 MHz, hmF2 250 to 400 km, 8 draws of 0.5 km range noise, 3 % frequency step, exact group ranges
+  integrated independently of the lamination, the true foF2 as the prior of the peak fit).  Medians:
+
+  | traces | levels | highest level / foF2 | rms height error below 0.5 foF2 | hmF2 error, peak fit |
+  |---|---|---|---|---|
+  | O stops at 0.53 foF2 | 56 | 0.52 | 1.67 km | -84.0 km |
+  | O reaches 0.94 | 76 | 0.93 | 1.67 km | -28.7 km |
+  | O to 0.53 and X to 0.94 | 112 | 0.93 | 0.93 km | -34.5 km |
+  | the same, 20 % of the columns swapped | 111 | 0.93 | 4.80 km | -34.0 km |
+  | the same, the whole pass swapped | 94 | 1.01 | 25.6 km | -53.6 km |
+  | O only, 20 % of the columns swapped | 56 | 0.52 | 7.76 km | -94.3 km |
+
+  The X trace takes the reach from 0.52 to 0.93, so the peak fit's hmF2 error falls from -84 to -34 km, which equals the case
+  where O reaches 0.94.  The remaining -29 to -34 km is the layer model (an alpha-Chapman fit to a topside whose scale height
+  grows), not the inversion.  Swapped labels at 5 and 20 % of the columns cost 0.5 and 3.9 km rms and leave hmF2 alone; a whole
+  pass with the two traces exchanged is wrong at every level (25.6 km rms, 5 non-positive laminae, 20 samples dropped).
+* **TOPIST's own traces, correctly labelled** (`scripts/x_trace_radar.py topist`; 28 ionograms on 7 passes against the radar
+  hmF2 and NmF2; the peak fit's foF2 prior is TOPIST's own foF2, which is 0.95 of the radar's at the median (0.73 to 1.19)).
+
+  | | O only | O and X |
+  |---|---|---|
+  | highest level / TOPIST foF2 (median) | 0.53 | 0.93 |
+  | hmF2 less radar, signed median | -110.2 km | -17.9 km |
+  | hmF2 less radar, absolute median (pass-bootstrap 90 % interval) | 110.2 km (92.6 to 149.3) | 30.6 km (25.3 to 43.7) |
+  | NmF2 less radar, signed median / absolute median | -18.2 % / 24.7 % (25 fits) | -10.1 % / 12.2 % (28 fits) |
+  | rms against TOPIST's own profile at the same plasma frequency | 67.2 km | 11.0 km |
+
+  O and X is closer to the radar than O alone on 21 of the 25 ionograms that both fitted; the change in the absolute error is
+  -120 to -56 km (90 % interval over the 7 passes).  By pass (n, signed / absolute median): 1973353 (1) -88 / 88 against -6 / 6;
+  1978173 (1) +87 / 87 against -50 / 50; 1978180 (2) -153 against -32; 1979171 (11) -106 / 106 against -4 / 44; 1981079 (4)
+  -131 against -16 / 27; 1981267 (7) -65 / 93 against -26 / 30; 1981351 (2) -207 against +32 / 45.  **Limits.**  The 28 are on 7
+  passes and one pass has 11 of them.  The radar hmF2 runs only 275 to 391 km (standard deviation 28 km), so a constant guess of
+  355 km misses by a median 19 km: the O and X result is far better than O alone but **is not better than that guess**.  The
+  radar is 56 to 495 km from the satellite.  TOPIST is an automatic scaler and not truth, and the foF2 prior comes from it, so
+  the NmF2 is largely the prior's.  Without the foF2 prior the peak fit fails for both (O only -151 km, O and X -219 km and
+  NmF2 +110 %), a limit of the peak fit, not of the inversion (earlier script, same selection).
+* **Through our tracker** (`scripts/x_trace_radar.py tracker`: the `isr_echo_census` tracker settings, `ox_pair` off and on,
+  the tracker's own cusp foF2): **no gain yet.**  Of the tracker's O column, a median 0.53 (0.52 with `ox_pair`) lies within 45
+  km of TOPIST's O trace and 0.71 (0.58) within 45 km of TOPIST's X trace; of its X column 0.54 (0.66) lies on TOPIST's X trace
+  and 0.09 (0.19) on TOPIST's O.  Fits that worked on both (19 with `ox_pair` off, 18 on): hmF2 absolute median 38.9 km for
+  O only and 61.1 km for O and X (38.5 and 57.9 with `ox_pair`); O and X is closer to the radar on 7 of 19 (6 of 18).  The X
+  path runs on past the peak (without the stop, `x_stop_frac=None`, 25 of 28 fits fail), so `use_x` drops an X sample whose level
+  is above `x_stop_frac` (0.97) of the cusp foF2 and one whose lamina would be non-positive.  Stopping at the radar's foF2
+  (oracle) is no better, and keeping only the X samples with tracker confidence 0.5 or 0.8 lowers the share on TOPIST's X
+  trace (0.54 to 0.49 and 0.47; with `ox_pair` 0.66 to 0.58 and 0.50), moves the absolute hmF2 median by at most 11 km and leaves
+  O and X closer than O only on 5 to 7 of 18 or 19 passes.  So the loss here is the quality of the tracker's X column, not the
+  stop.
+* **Not done.**  The peak fit is the default `complete_to_peak`; no use of the X trace in the peak fit itself.  No pinned
+  result, TV table or default changed (`use_x` off), so nothing is to be rerun.  Whether to turn the option on, and what would
+  make the X column good enough (a stricter test of which echo is X, or the whole-ionogram fit as a checker), is open.
