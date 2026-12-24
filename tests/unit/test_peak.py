@@ -356,3 +356,20 @@ def test_degrees_of_freedom_count_the_prior_residual_and_the_three_parameters():
     with_prior = pk._fit("chapman", a, ne, chol, prior=(math.log(nm), 0.05))
     without = pk._fit("chapman", a, ne, chol, prior=None)
     assert with_prior["dof"] == a.size + 1 - 3 and without["dof"] == a.size - 3
+
+
+# -- the upper bound on NmF2 (the foF2 ceiling test) --------------------------------------
+
+
+def test_nmf2_is_bounded_above_by_the_window_level_and_the_bound_can_be_lifted():
+    """A profile that ends far below the peak cannot take a foF2 above twice its highest level, unless ``nm_max_factor`` is raised."""
+    prof = _profile(gap_m=120.0e3, hp=40.0e3, top_m=455.0e3, n=30)
+    ig = _ionogram(cusp=_cusp(_fo()))
+    top_level = float(np.max(prof.ne))
+    assert NM > 4.0 * top_level
+    _, default = complete_to_peak(prof, ig)
+    _, explicit = complete_to_peak(prof, ig, nm_max_factor=4.0)
+    assert default.nmf2 == explicit.nmf2 and default.hmf2_m == explicit.hmf2_m
+    assert default.nmf2 <= 4.0 * top_level * (1.0 + 1e-9) and default.flags["fit_at_bound"]
+    _, wide = complete_to_peak(prof, ig, nm_max_factor=1000.0)
+    assert wide.nmf2 > 4.0 * top_level

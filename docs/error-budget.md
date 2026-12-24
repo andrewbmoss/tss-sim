@@ -1555,3 +1555,67 @@ unchanged.
 * **Not done.**  The peak fit is the default `complete_to_peak`; no use of the X trace in the peak fit itself.  No pinned
   result, TV table or default changed (`use_x` off), so nothing is to be rerun.  Whether to turn the option on, and what would
   make the X column good enough (a stricter test of which echo is X, or the whole-ionogram fit as a checker), is open.
+
+## The foF2 ceiling for the peak fit (2026-12-24)
+
+Exploratory, not citable.  `scripts/fof2_ceiling.py` gives the peak fit (`complete_to_peak`, `n_fit` 8) the radar's foF2 in place of the tracker's own
+and scores the peak against the radar.  The 126 ISIS ionograms near an incoherent scatter radar (25 passes) are tracked once with the F4 switches and the
+peak stop, `ox_pair` off, and inverted O only and with `use_x`; only the foF2 given to the peak fit changes.  The radar foF2 is not available in flight, so
+this is a ceiling.  Scores are the median over each pass and then over passes, with the 5th to 95th percentile of the pass-resampled median in brackets.
+`reaches` is the class of the pinned census (visible echo to 0.85 of the radar foF2), which also uses the radar's answer.
+
+**How the foF2 enters the fit.**  In `cusp` and `radar` it is a prior on ln NmF2 entered as one more residual (sigma twice the sum in quadrature of half a
+grid step and 0.5 per cent of foF2), so the tracked heights can overrule it, and NmF2 is bounded above by 4 times the highest level of the fitted window, that is
+foF2 at most 2 times that level.  The bound was hard-coded and is now the setting `nm_max_factor` (default 4, so no result changes).  The `fixed` rows hold NmF2
+at the radar value (prior sigma 1e-6 of foF2) with the bound lifted (`nm_max_factor` 1000), and `fixed_cut` also removes every retrieved level above the radar NmF2
+before the fit.  `fixed_b` is `fixed` with the bound kept.
+
+| group | inversion | foF2 given to the fit | hmF2 absolute (km) | NmF2 absolute (%) |
+|---|---|---|---|---|
+| all (126) | O | tracker's | 163.9 [120.7, 197.1] | 47.7 [32.5, 64.9] |
+| all | O | radar, prior | 170.1 [68.2, 217.7] | 15.5 [6.8, 41.7] |
+| all | O | radar, fixed, levels cut | 170.1 [61.2, 227.2] | 0.0 |
+| reaches (59) | O | tracker's | 111.7 [74.4, 129.1] | 31.9 [16.6, 42.4] |
+| reaches | O | radar, prior | 66.7 [53.3, 109.6] | 5.6 [1.0, 8.0] |
+| reaches | O | radar, fixed | 66.3 [48.5, 102.1] | 0.0 |
+| reaches | O | radar, fixed, levels cut | 59.1 [47.9, 102.4] | 0.0 |
+| reaches | O+X (47 to 56) | tracker's | 102.8 [72.3, 166.8] | 24.5 [11.1, 39.4] |
+| reaches | O+X | radar, fixed, levels cut | 78.7 [45.8, 116.3] | 0.0 |
+| rest (67) | O | tracker's | 197.1 [175.8, 261.7] | 57.4 [51.8, 71.5] |
+| rest | O | radar, prior | 216.9 [175.8, 243.8] | 41.7 [20.1, 55.0] |
+| rest | O | radar, fixed, levels cut | 237.1 [216.9, 266.0] | 0.0 |
+| rest | O+X (58 to 61) | radar, fixed, levels cut | 227.2 [188.1, 252.3] | 0.0 |
+
+A constant hmF2 guess (the median radar hmF2 of the other passes) misses by 45 km [33, 60] on all 126 (45 km on `reaches`, 45 km on the rest).  The tracker's foF2
+is within 15 % of the radar's on 33 % of 114 ionograms (54 % of 56 on `reaches`, 14 % of 58 on the rest).
+
+* **The soft prior was not the reason.**  With the prior the NmF2 on the rest stayed 42 % off because the bound on NmF2 and the tracked heights overruled
+  it.  Holding NmF2 at the radar value gives 0 % by construction, and the hmF2 does not follow: on `reaches` it moves from 112 km (tracker's foF2) to 59 km
+  (O, fixed, levels cut), and on the rest it gets worse (197 to 237 km).
+* **On `reaches` the gain is real, but it does not beat the constant guess.**  Fixing foF2 at the radar value cuts the median hmF2 error on the 59 from 112 km to 59 km (O,
+  levels cut; 103 to 79 km for O+X), yet the constant guess is still 45 km.  Paired on the same ionograms, the change in absolute hmF2 error from the tracker's foF2
+  to the fixed radar foF2 with levels cut is -7.1 km [-39.1, +4.1] for O (closer on 33 of 59) and -6.1 km [-42.2, +14.9] for O+X.  Against the constant guess the
+  fit is worse by 27.4 km [-7.6, +60.3] for O (closer on 20 of 59) and by 18.5 km [+0.3, +53.1] for O+X (18 of 56).  Over all 126 the fit is closer than the
+  constant on 26 of 126 (O) and 20 of 117 (O+X).
+* **Moving the radar foF2 by 10 % costs most of the NmF2 gain** (5.6 % to 17.5 and 21.0 % for O on `reaches`), so a useful foF2 must be good to a few per cent.
+* **27 of the 126 ionograms have a retrieved level above the radar foF2** inside the lowest 8 levels (26 of them in `reaches`).  Cutting them helps hmF2 on
+  `reaches` only from 66 to 59 km (O).
+
+**What limits hmF2: measured, against the radar.**  O only, `fixed_cut`, by the highest retrieved level as a fraction of the radar foF2 (this uses the radar's
+foF2 and is not available in flight):
+
+| highest level / radar foF2 | ionograms (passes) | hmF2 absolute (km) | constant guess (km) | fit gap above 1 scale height | fit at a bound |
+|---|---|---|---|---|---|
+| under 0.50 | 34 (13) | 252.3 [227.2, 290.0] | 44.0 | 97 % | 85 % |
+| 0.50 to 0.70 | 29 (14) | 191.1 [141.6, 224.3] | 44.6 | 86 % | 55 % |
+| 0.70 to 0.85 | 16 (12) | 61.0 [43.7, 157.1] | 28.8 | 19 % | 25 % |
+| 0.85 to 0.97 | 15 (9) | 144.7 [62.9, 219.8] | 30.3 | 0 % | 33 % |
+| 0.97 and over | 32 (12) | 40.8 [32.7, 48.3] | 37.0 | 3 % | 6 % |
+
+Where the retrieved profile ends under 0.7 of foF2 (63 ionograms), the peak fit has to extrapolate more than a scale height and misses by 190 to 250 km even with
+the true NmF2.  Only when the profile reaches the foF2 does the fit reach about 41 km, which is the same as the constant guess (37 km).  The 0.85 to 0.97 row (145 km, 15
+ionograms) does not follow the trend and is not explained.  So the statement that the tracked echo limits hmF2 is supported by this table, with the caveat that the
+bins are small and the radar sets the bin edges.
+
+So the foF2 estimate limits NmF2 (where the echo reaches) but is not the main limit on hmF2, and a perfect foF2 does not make the peak fit better than a constant
+hmF2.  Nothing was added to the tracker or the retrieval and no pinned result changed.

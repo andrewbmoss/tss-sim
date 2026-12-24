@@ -105,6 +105,7 @@ DEFAULTS: dict[str, Any] = {
     "large_gap_hp": 1.0,
     "completion_step_m": 5000.0,
     "default_sigma_m": 500.0,
+    "nm_max_factor": 4.0,  # NmF2 is bounded above by this times the highest level of the window; larger only for the foF2 ceiling test
 }
 
 _KM = 1.0e3
@@ -206,7 +207,7 @@ def _initial(model: str, alt: np.ndarray, ne: np.ndarray, nm: float) -> tuple[fl
 
 
 def _fit(model: str, alt: np.ndarray, ne: np.ndarray, chol: np.ndarray, *, prior: tuple[float, float] | None,
-         start: tuple[float, float] | None = None) -> dict[str, Any]:
+         start: tuple[float, float] | None = None, nm_max_factor: float = 4.0) -> dict[str, Any]:
     """Generalised least squares of the layer to the heights of the window, with a prior on ``ln nm``.
 
     ``prior`` is ``(ln nm0, sigma)``: the log density of the foF2 and its sigma, entered as one more
@@ -219,11 +220,11 @@ def _fit(model: str, alt: np.ndarray, ne: np.ndarray, chol: np.ndarray, *, prior
     fn = _HEIGHT[model]
     nm_floor = float(np.max(ne))
     nm_start = float(np.exp(prior[0])) if prior is not None else nm_floor * 1.05
-    nm_start = float(np.clip(nm_start, nm_floor * 1.0001, nm_floor * 3.9))
+    nm_start = float(np.clip(nm_start, nm_floor * 1.0001, nm_floor * 0.975 * nm_max_factor))
     hm0, s0 = start if start is not None else _initial(model, alt, ne, nm_start)
     x0 = np.array([math.log(nm_start), hm0 / _KM, s0 / _KM])
     lo = np.array([math.log(nm_floor), 100.0, 5.0])
-    hi = np.array([math.log(nm_floor * 4.0), float(alt.min()) / _KM, 3000.0])
+    hi = np.array([math.log(nm_floor * nm_max_factor), float(alt.min()) / _KM, 3000.0])
     x0 = np.clip(x0, lo + 1e-9, hi - 1e-9)
 
     def resid(x: np.ndarray) -> np.ndarray:
@@ -420,8 +421,9 @@ def complete_to_peak(
         nm_fo = float("nan")
         disagree_frac, sig_fo, prior = float("nan"), float("nan"), None
 
+    nmf = float(cfg["nm_max_factor"])
     try:
-        fit = _fit(model, a_w, n_w, chol, prior=prior)
+        fit = _fit(model, a_w, n_w, chol, prior=prior, nm_max_factor=nmf)
         # the model error: the two layers fitted alike to the lowest ``spread_n_fit`` points (the parabola cannot follow
         # an exponential topside much further than that)
         n_s = int(min(max(int(cfg["spread_n_fit"]), int(cfg["min_points"])), win.size))
@@ -429,8 +431,8 @@ def complete_to_peak(
             fit_s, chol_s = fit, chol
         else:
             chol_s = np.linalg.cholesky(_window_covariance(profile, win[:n_s], float(cfg["default_sigma_m"])))
-            fit_s = _fit(model, a_w[:n_s], n_w[:n_s], chol_s, prior=prior)
-        alt_fit = _fit(other_model, a_w[:n_s], n_w[:n_s], chol_s, prior=prior)
+            fit_s = _fit(model, a_w[:n_s], n_w[:n_s], chol_s, prior=prior, nm_max_factor=nmf)
+        alt_fit = _fit(other_model, a_w[:n_s], n_w[:n_s], chol_s, prior=prior, nm_max_factor=nmf)
     except (ValueError, np.linalg.LinAlgError) as exc:    # not hidden: the estimate says it failed
         return _no_estimate(profile, f"the layer fit failed: {exc}", fo)
     hm, s, ln_nm_hat = (float(v) for v in fit["theta"])
