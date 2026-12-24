@@ -84,6 +84,23 @@ def one(job: tuple[str, str]) -> dict[str, Any]:
             out[f"X_{lab}_n"] = int(fin.sum())
             out[f"X_{lab}_med_abs_km"] = float(np.median(np.abs(res[fin]))) if fin.any() else float("nan")
             out[f"X_{lab}_med_km"] = float(np.median(res[fin])) if fin.any() else float("nan")
+        # D, E: a smooth fit to the O trace alone, with the field (D) and with none (E)
+        from tss.l4_retrieval.whole_fit import fit_whole_ionogram
+
+        def fld0(alt_m):
+            fh_, th_ = fld(alt_m)
+            return np.zeros_like(np.asarray(fh_, float)), th_
+
+        for lab, fl in (("D", fld), ("E", fld0)):
+            fit = fit_whole_ionogram(ion, plat, fl, modes=("O",))
+            if fit.status != "fitted":
+                out[f"X_{lab}_med_abs_km"] = float("nan")
+                continue
+            pred = forward_range_profile_m(fx[use], "X", fit.density, fit.hmf2_m, h_sat, fld) / 1e3
+            res = rx[use] - pred
+            fin = np.isfinite(res)
+            out[f"X_{lab}_med_abs_km"] = float(np.median(np.abs(res[fin]))) if fin.any() else float("nan")
+            out[f"X_{lab}_med_km"] = float(np.median(res[fin])) if fin.any() else float("nan")
         fo, ro = rec.o_trace_mhz_km
         for lab, ne_f, hl in (("A", ne_a, float(hs[0])), ("B", ne_b, hlow_b)):
             pred = forward_range_profile_m(fo * 1e6, "O", ne_f, hl, h_sat, fld) / 1e3
@@ -120,10 +137,12 @@ def main() -> None:
     g = [r for r in res if not r["error"]]
     L = [f"{len(g)} ionograms of {len(res)}; X residual (observed - predicted, km) on the X samples inside the measured levels of profile B, 10th / 50th / 90th percentile over ionograms",
          "  A TOPIST profile, B our magnetoionic lamination of the O trace, C our field-free lamination of the O trace"]
-    for lab in "ABC":
+    L.append("  D smooth fit to the O trace alone (our form, with the field), E the same with no field in the fit (X predicted with the field in both)")
+    for lab in "ABCDE":
         L.append(f"  X profile {lab}: median |residual| {pct([r.get(f'X_{lab}_med_abs_km') for r in g])}   median signed {pct([r.get(f'X_{lab}_med_km') for r in g])}")
-    best = [min("ABC", key=lambda k: r[f"X_{k}_med_abs_km"]) for r in g]
-    L.append("  best profile for the X trace, by ionogram: " + ", ".join(f"{k} {best.count(k)}" for k in "ABC"))
+    gg = [r for r in g if all(np.isfinite(r.get(f"X_{k}_med_abs_km", np.nan)) for k in "ABCDE")]
+    best = [min("ABCDE", key=lambda k: r[f"X_{k}_med_abs_km"]) for r in gg]
+    L.append(f"  best profile for the X trace, by ionogram (n {len(gg)}): " + ", ".join(f"{k} {best.count(k)}" for k in "ABCDE"))
     for lab in "AB":
         L.append(f"  O residual, profile {lab}, magnetoionic O forward model: median |residual| {pct([r.get(f'O_{lab}_med_abs_km') for r in g])}   median signed {pct([r.get(f'O_{lab}_med_km') for r in g])}")
     for x, y in (("B", "A"), ("C", "A"), ("C", "B")):
