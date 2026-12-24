@@ -2416,8 +2416,9 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 
 * **Question:** how much could a clean-up of the tracked paths give for the radar peak, the whole-ionogram checker and the use of X?  `docs/tracker.md`,
   last section; scripts `path_cleanup_score.py`, `path_cleanup_figure.py`, `path_cleanup_proto.py`; figure `docs/figures/path_cleanup_examples.png`.
-* **On the 170 radar-coincident ionograms** 64 show no echo, 43 end below 0.85 foF2 and 63 reach it; the layered hmF2 error is 289, 227 and 95 km
-  (pair).  Only 2.7 % of tracked O samples are above the radar foF2.  Score the checker on the 63 and reject the rest (`no_echo_reject`).
+* **On the 170 radar-coincident ionograms** (pinned census classes) 63 reach 0.85 foF2, 35 end lower, 38 show no echo, 15 have a short sweep and 19 no frequencies;
+  the layered hmF2 error is 94.5 km on the 58 reaching ones with an estimate (pair), 218, 289 and 268 km on the others, so 68 of the 126 cannot give a peak.
+  Only 2.7 % of tracked O samples are above the radar foF2.  Score the checker on the 63 and reject the no-echo ones (`no_echo_reject`).
 * **Ceiling (28 ionograms with TOPIST traces, 7 passes, not held out):** removing every sample not on TOPIST's traces gives no consistent gain for O only,
   and for O and X only with a good foF2 prior (86 to 48 km with TOPIST's, 90 to 60 km with the radar's); with the tracker's own cusp foF2 it gives none.
   Blind rules (spike filter, weak samples, fragments, X off the X predicted from O) recover little; the best, X more than 30 to 50 km from the prediction, helps the 28 and is neutral on all 126.

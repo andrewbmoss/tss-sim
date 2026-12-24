@@ -1472,11 +1472,14 @@ a TOPIST O trace of at least 40 samples, with TOPIST's traces (within 45 km).  `
 
 * Against the radar, few O samples are above foF2: 2.7 % pooled (1.5 % above 1.1 foF2).  The scatter is not a path running on past
   penetration in these ionograms.  The tracked O path ends at a median 0.72 of the radar foF2 (quartiles 0.46 and 0.97).
-* The census reading by eye splits the 170 into 64 with no visible echo, 43 whose echo ends below 0.85 of foF2 and 63 that reach it.  The layered
-  hmF2 error (pass-free, per ionogram median) is 289, 227 and 95 km for the three (`pair`; 275, 218, 117 km for `f4`), so about two thirds of
-  the ionograms in the 126 cannot give a peak whatever the path looks like.  The pairing helps in the 63 (117 to 95 km, 18 to 20 within 60 km).
-  Any test of the checker on all 126 is dominated by cases with nothing to follow; it should be scored on the 63, and the no-echo ionograms
-  rejected (`no_echo_reject`).
+* The pinned census (`data/reference/isr_echo_census`) splits the 170 into 63 whose echo reaches 0.85 of the radar foF2, 35 whose echo ends lower,
+  38 with no visible echo, 15 whose recorded sweep stops short and 19 with no frequency values (no path, no layered estimate).  The layered hmF2 error
+  (per-ionogram median, `pair`; `f4` in brackets) is 94.5 km (116.5) on the 58 reaching ones that give an estimate, 218 km (218) on the 33 that end
+  lower, 289 km (289) on the 24 with no echo and 268 km (256) on the 11 with a short sweep; 20 (18), 6 (5), 1 (1) and 3 (3) of them are within 60 km.
+  So 68 of the 126 with an estimate cannot give a peak whatever the path looks like.  The pairing helps in the reaching group (117 to 95 km).
+  (An earlier count in this branch, 64, 43 and 63, came from the by-eye echo end alone; the pinned classes above replace it.)
+  Any test of the checker on all 126 is dominated by cases with nothing to follow; it should be scored on the 63 that reach 0.85, and the no-echo
+  ionograms rejected (`no_echo_reject`).
 * On the 28, the tracked O samples (5343) lie 17 % on TOPIST's O, 5 % on its X, 35 % below the frequency where TOPIST starts, 18 % above the
   top of TOPIST's O but on TOPIST's X, 14 % above it and on neither, and 11 % inside its span but off both.  TOPIST starts at a median 1.33 f_N, and the trace below that appears
   in the image (figure), so "below the start" is not scatter.  The one-mode strays (the O column on X above the end of O) and the
@@ -1513,7 +1516,7 @@ the tracker.  The four rules together raise the share of kept samples that lie o
 0.62 to 0.73 (X), against 1.00 for the oracle.
 
 **What this says.**  Cleaning the paths is not what holds back the radar peak, the checker or the use of X.  What does: the ionograms with no
-echo or an echo that ends early (two thirds of the 126), the foF2 prior, and the peak model and inversion (docs/whole-fit.md).  An in-flight clean-up
+echo or an echo that ends early (over half of the 126), the foF2 prior, and the peak model and inversion (docs/whole-fit.md).  An in-flight clean-up
 would have to reach the oracle's precision to give the 30 to 40 km, and the rules above go about a fifth of the way.
 The test set for the checker should be the 63 ionograms whose echo reaches 0.85 foF2.
 
