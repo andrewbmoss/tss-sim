@@ -102,7 +102,7 @@ from tss.l1_propagation.doppler import (
 )
 from tss.registry import register
 
-__all__ = ["AnalyticPropagation", "group_range_m"]
+__all__ = ["AnalyticPropagation", "group_range_m", "two_way_gain_db"]
 
 #: Flag put on every X-mode row, recording that its group delay was computed
 #: with the field-free group index rather than the Appleton-Hartree one.
@@ -158,6 +158,24 @@ def group_range_m(
     n_phase = np.sqrt(np.clip(1.0 - x, 1e-12, None))
     integrand = (1.0 / n_phase) * 2.0 * (h_sat - h_refl) * s
     return float(np.sum(integrand) / n)
+
+
+def two_way_gain_db(f_hz: float, range_m: float, absorption_loss_db: float) -> float:
+    """Two-way path gain in dB relative to the transmitted EIRP.
+
+    Free-space spreading over a path of twice ``range_m``, less the
+    absorption.  Negative, because it is a loss expressed as a gain.
+    ``absorption_loss_db`` is the positive two-way loss that
+    :func:`tss.l1_propagation.absorption.absorption_db` returns.  The ray-traced
+    tier of :mod:`tss.l1_propagation.raytrace` uses the same function, so the
+    two tiers differ in the amplitude only through the range and the absorption
+    they pass in.
+    """
+    if not np.isfinite(range_m) or range_m <= 0.0:
+        return float("nan")
+    lam = C_LIGHT / f_hz
+    spreading_db = 20.0 * math.log10(lam / (4.0 * math.pi * 2.0 * range_m))
+    return float(spreading_db - absorption_loss_db)
 
 
 @register("l1", "analytic")
@@ -455,15 +473,5 @@ class AnalyticPropagation(PropagationBase):
 
     @staticmethod
     def _amplitude_db(f_hz: float, range_m: float, absorption_loss_db: float) -> float:
-        """Two-way path gain in dB relative to the transmitted EIRP.
-
-        Free-space spreading over a path of twice ``range_m``, less the
-        absorption.  Negative, because it is a loss expressed as a gain.
-        ``absorption_loss_db`` is the positive two-way loss that
-        :func:`tss.l1_propagation.absorption.absorption_db` returns.
-        """
-        if not np.isfinite(range_m) or range_m <= 0.0:
-            return float("nan")
-        lam = C_LIGHT / f_hz
-        spreading_db = 20.0 * math.log10(lam / (4.0 * math.pi * 2.0 * range_m))
-        return float(spreading_db - absorption_loss_db)
+        """Two-way path gain in dB relative to the transmitted EIRP.  See :func:`two_way_gain_db`."""
+        return two_way_gain_db(f_hz, range_m, absorption_loss_db)
