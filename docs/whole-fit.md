@@ -196,6 +196,10 @@ Results (exploratory, not citable):
   TOPIST's own profile reproduces its own X trace only to 9 to 60 km (median per ionogram) and its O trace to 6 to 103 km, and at the top of the X trace the difference reaches 340 km on
   the case looked at in detail (1978173T024302).  The scaled O and X traces are inconsistent with one profile by tens to hundreds of kilometres, so a limit set on simulated traces is
   far too tight for real ones.
+* **On tracker output (126 radar-coincident ionograms with a layered estimate, F4 tracker, `scripts/wif_radar_tracker.py --skip-whole`) it cannot check half and condemns the rest.**  62 are `cannot_check`
+  (the X path is scattered, over 25 per cent of its samples more than 30 km from their neighbours, or too few X samples reflect inside the measured levels), none is `consistent`, and the other 64 are `inconsistent`
+  at 15 km.  The median X difference of those 64 is 57 km (10th to 90th percentile 23 to 319 km), so at 50 km 55 per cent and at 100 km 29 per cent are off.  The difference does not predict the error of the layered peak against the radar
+  (correlation -0.15; the 20 ionograms with a difference under 35 km still have a median layered hmF2 error of 217 km), which is expected: the test looks at the levels, and the peak error comes from the completion and foF2.
 * The limit has to come from traces known to be right, and there are none for ISIS-2.  Until then `inconsistent` on real data means "the O and X traces disagree by more than `diff_km`", not
   "the O trace is wrong".  The distribution of the median difference is reported for that reason.
 
