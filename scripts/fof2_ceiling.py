@@ -15,7 +15,9 @@ then fitted by ``complete_to_peak`` (``n_fit`` 8) four ways, which differ only i
 * ``radar``: the radar's foF2 (from its NmF2), the ceiling, which is not available in flight;
 * ``radar-10`` and ``radar+10``: the radar's foF2 moved by -10 and +10 per cent, to show how fast the gain is lost with foF2 error;
 * ``none``: no foF2 (the density is fitted as well);
-* ``fixed``: NmF2 held at the radar value (the prior's sigma set to 1e-6 of foF2), so the fit can only move hmF2 and the scale height;
+* ``fixed_b``: NmF2 held at the radar value (the prior's sigma set to 1e-6 of foF2), so the fit can only move hmF2 and the scale height, with the
+  fit's own upper bound on NmF2 (4 times the highest level of the window, that is foF2 at most 2 times the highest level);
+* ``fixed``: ``fixed_b`` with that bound lifted (``nm_max_factor`` 1000);
 * ``fixed_cut``: ``fixed`` with every retrieved level above the radar NmF2 removed from the profile before the fit.
 
 In ``cusp`` and ``radar`` the foF2 is only a prior on ln NmF2 (sigma twice the sum in quadrature of half a grid step and 0.5 per cent of foF2),
@@ -56,7 +58,7 @@ import wif_radar_tracker as wrt  # noqa: E402
 
 FLOOR_KM = 101.0
 """A fitted hmF2 at or below this is the fit's lower bound, not an estimate."""
-PRIORS: dict[str, float | None] = {"cusp": 1.0, "radar": 1.0, "radar-10": 0.9, "radar+10": 1.1, "none": None, "fixed": 1.0, "fixed_cut": 1.0}
+PRIORS: dict[str, float | None] = {"cusp": 1.0, "radar": 1.0, "radar-10": 0.9, "radar+10": 1.1, "none": None, "fixed_b": 1.0, "fixed": 1.0, "fixed_cut": 1.0}
 """The foF2 given to the peak fit, as a multiple of the radar foF2 (``cusp`` is the tracker's own, ``none`` is no foF2)."""
 
 
@@ -100,7 +102,9 @@ def one(job: tuple[str, str, float, float]) -> dict[str, Any]:
         out["n_x"] = int(np.isfinite(res.range_m[:, 1]).sum())
         fits = {name: _with_fo(g, mult * fo_radar_hz if mult is not None else None, drop=mult is None) for name, mult in PRIORS.items() if name != "cusp"}
         fits["cusp"] = g
-        fixed = {"fo_step_factor": 1e-6, "fo_floor_frac": 1e-6}
+        hard = {"fo_step_factor": 1e-6, "fo_floor_frac": 1e-6}
+        wide = {"nm_max_factor": 1000.0}
+        extra = {"fixed_b": hard, "fixed": {**hard, **wide}, "fixed_cut": {**hard, **wide}}
         for use_x in (False, True):
             tag = "OX" if use_x else "O"
             l4 = LaminationRetrieval(magnetoionic=True, field=ion.dipole_field, use_x=use_x)
@@ -118,7 +122,7 @@ def one(job: tuple[str, str, float, float]) -> dict[str, Any]:
             for name, fg in fits.items():
                 try:
                     pr = prof_cut if name == "fixed_cut" else prof
-                    _, est = complete_to_peak(pr, fg, n_fit=8, **(fixed if name.startswith("fixed") else {}))
+                    _, est = complete_to_peak(pr, fg, n_fit=8, **extra.get(name, {}))
                     out[f"{tag}_{name}_bound"] = bool(est.flags.get("fit_at_bound"))
                     out[f"{tag}_{name}_gap_hp"] = float(est.flags.get("gap_scale_heights", float("nan")))
                     out[f"{tag}_{name}_hm_km"] = float(est.hmf2_m) / 1e3
@@ -245,7 +249,7 @@ def cmd_report(a: argparse.Namespace) -> None:
                 lines.append(f"{tag:9s} {name:9s} {len(fit):3d}/{len(ok):<3d} {ba[0]:7.1f} [{ba[1]:6.1f}, {ba[2]:6.1f}] {_pass_median(es):+16.1f} {bn[0]:7.1f} [{bn[1]:5.1f}, {bn[2]:5.1f}] {_pass_median(ns):+14.1f} {w60:8.0f}%")
         # paired change from the tracker's foF2 to the radar's, on the same ionograms
         for tag in ("O", "OX"):
-            for nm_ in ("radar", "fixed", "fixed_cut"):
+            for nm_ in ("radar", "fixed_b", "fixed", "fixed_cut"):
                 d = [(r["pass"], abs(r[f"{tag}_{nm_}_hm_km"] - r["radar_hm_km"]) - abs(r[f"{tag}_cusp_hm_km"] - r["radar_hm_km"]))
                      for r in g if np.isfinite(r.get(f"{tag}_{nm_}_hm_km", np.nan)) and np.isfinite(r.get(f"{tag}_cusp_hm_km", np.nan))]
                 if d:
