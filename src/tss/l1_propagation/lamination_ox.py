@@ -155,7 +155,7 @@ class OXLamination:
     the mid height of the lamina, ``f_h_top_hz`` and ``f_h_bottom_hz`` at its top and at its bottom, the reflection point (the
     one that fixed an X level).  ``skipped`` maps a reason to the positions left out: ``not_finite``, ``below_start`` (level at
     or below the starting plasma frequency), ``x_below_gyro`` (X at or below the gyrofrequency), ``not_above_previous`` (level
-    not above the lamina before it) and ``evanescent`` (the row is undefined).
+    not above the lamina before it) and ``evanescent`` (the row is undefined) and ``above_max_level`` (X above the stop level).
     """
 
     thickness_m: np.ndarray
@@ -183,12 +183,14 @@ def _gyro(field_model: FieldModel, h_m: float) -> tuple[float, float]:
 
 
 def lamina_thicknesses_ox_m(freq_hz: np.ndarray, range_m: np.ndarray, is_x: np.ndarray, f_start_hz: float, h_sat_m: float,
-                            field_model: FieldModel, *, min_step_rel: float = MIN_STEP_REL) -> OXLamination:
+                            field_model: FieldModel, *, min_step_rel: float = MIN_STEP_REL,
+                            x_max_level_hz: float | None = None) -> OXLamination:
     """Lamina thicknesses from O and X samples together, forward substitution in order of reflection level.
 
     ``freq_hz`` and ``range_m`` are the sounding frequency and the group range of each sample (any order), ``is_x`` is True for
     an X sample.  Returns an :class:`OXLamination`.  The field is taken as the module docstring says, iterated with the
-    thickness of the lamina being solved.
+    thickness of the lamina being solved.  ``x_max_level_hz``: an X sample whose reflection level is above it is not used
+    (``above_max_level``); a tracker's X path goes on past the peak, where the wave penetrates and no echo is there.
     """
     f = np.asarray(freq_hz, dtype=float)
     r = np.asarray(range_m, dtype=float)
@@ -228,6 +230,8 @@ def lamina_thicknesses_ox_m(freq_hz: np.ndarray, range_m: np.ndarray, is_x: np.n
                 skip("x_below_gyro", i)
             elif not v > prev * (1.0 + min_step_rel):
                 skip("below_start" if not levels and v <= f_start else "not_above_previous", i)
+            elif x_max_level_hz is not None and x[i] and v > x_max_level_hz:
+                skip("above_max_level", i)
             else:
                 alive.append((v, bool(x[i]), i))
         if not alive:

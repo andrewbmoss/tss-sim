@@ -245,6 +245,9 @@ class LaminationRetrieval(RetrievalBase):
         ordinary at ``f`` and the extraordinary at ``sqrt(f (f - f_H))``, and the levels, sorted, cut the
         profile into laminae.  The X column is the one labelled ``"X"``; an ionogram without one is inverted
         from O alone and says so in ``flags["x_trace_note"]``.  The traces are taken as correctly labelled.
+        A tracker's X path runs on past the peak, where there is no echo, so an X sample whose reflection level is above
+        ``x_stop_frac`` times the tracker's cusp foF2 (``ionogram.flags["tracker"]["cusp"]["fo_hz"]``) is not used; with
+        no cusp there is no stop, and ``x_stop_frac=None`` turns it off.
         Needs the magnetoionic form and the default lamina law, and the propagated uncertainty
         (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) refuses the profile.  Tests:
         ``tests/unit/test_lamination_ox.py`` and ``scripts/x_trace_check.py``.
@@ -276,6 +279,7 @@ class LaminationRetrieval(RetrievalBase):
         start_policy: str = "onboard",
         lamina_law: str = "linear_f",
         use_x: bool = False,
+        x_stop_frac: float | None = 0.97,
     ) -> None:
         super().__init__(mode_index=mode_index, start_plasma_hz=start_plasma_hz)
         if use_x and not magnetoionic:
@@ -283,6 +287,9 @@ class LaminationRetrieval(RetrievalBase):
         if use_x and lamina_law != "linear_f":
             raise ValueError(f"use_x takes the default lamina law only; got lamina_law {lamina_law!r}")
         self.use_x = bool(use_x)
+        if x_stop_frac is not None and not x_stop_frac > 0.0:
+            raise ValueError("x_stop_frac must be positive or None")
+        self.x_stop_frac = None if x_stop_frac is None else float(x_stop_frac)
         if lamina_law not in LAMINA_LAWS:
             raise ValueError(f"unknown lamina_law {lamina_law!r}, expected one of {LAMINA_LAWS}")
         if lamina_law != "linear_f" and not magnetoionic:
@@ -319,6 +326,7 @@ class LaminationRetrieval(RetrievalBase):
             "lamina_law": _LAW_TEXT[self.lamina_law],
             "lamina_law_name": self.lamina_law,
             "use_x": self.use_x,
+            "x_stop_frac": self.x_stop_frac if self.use_x else None,
             "status": "implemented",
         }
 
@@ -425,10 +433,14 @@ class LaminationRetrieval(RetrievalBase):
                 from tss.l1_propagation.lamination_ox import lamina_thicknesses_ox_m
 
                 f_x, r_x, _ = trace_points(ionogram, mode_index=x_idx)
+                cusp = (((ionogram.flags or {}).get("tracker") or {}).get("cusp")) or {}
+                fo_cusp = cusp.get("fo_hz")
+                x_stop = (self.x_stop_frac * float(fo_cusp)
+                          if self.x_stop_frac is not None and isinstance(fo_cusp, (int, float)) and float(fo_cusp) > 0.0 else None)
                 lam = lamina_thicknesses_ox_m(
                     np.concatenate((freq_hz, f_x)), np.concatenate((virtual_range_m, r_x)),
                     np.concatenate((np.zeros(freq_hz.size, dtype=bool), np.ones(f_x.size, dtype=bool))),
-                    f0, h_s, field,
+                    f0, h_s, field, x_max_level_hz=x_stop,
                 )
                 thickness_m, level_hz = lam.thickness_m, lam.level_hz
                 x_info = {
@@ -437,6 +449,7 @@ class LaminationRetrieval(RetrievalBase):
                     "x_laminae": int(np.count_nonzero(lam.is_x)),
                     "o_laminae": int(np.count_nonzero(~lam.is_x)),
                     "x_trace_skipped": {k: len(v) for k, v in lam.skipped.items()},
+                    "x_stop_hz": x_stop,
                     "top_plasma_frequency_hz": float(level_hz[-1]) if level_hz.size else float("nan"),
                 }
             elif self.lamina_law == "linear_f":
