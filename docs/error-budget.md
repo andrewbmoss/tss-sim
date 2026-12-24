@@ -1555,3 +1555,37 @@ unchanged.
 * **Not done.**  The peak fit is the default `complete_to_peak`; no use of the X trace in the peak fit itself.  No pinned
   result, TV table or default changed (`use_x` off), so nothing is to be rerun.  Whether to turn the option on, and what would
   make the X column good enough (a stricter test of which echo is X, or the whole-ionogram fit as a checker), is open.
+
+## The foF2 ceiling for the peak fit (2026-12-24)
+
+Exploratory, not citable.  `scripts/fof2_ceiling.py` gives the peak fit (`complete_to_peak`, `n_fit` 8) the radar's foF2 in place of the tracker's own
+and scores the peak against the radar.  The 126 ISIS ionograms near an incoherent scatter radar (25 passes) are tracked once with the F4 switches and the
+peak stop, `ox_pair` off, and inverted O only and with `use_x`; only the foF2 prior of the peak fit changes.  The radar foF2 is not available in flight, so
+this is a ceiling.  Scores are the median over each pass and then over passes, with the 5th to 95th percentile of the pass-resampled median in brackets.
+`reaches` is the class of the pinned census (visible echo to 0.85 of the radar foF2), which also uses the radar's answer.
+
+| group | inversion | foF2 prior | hmF2 absolute (km) | NmF2 absolute (%) |
+|---|---|---|---|---|
+| all (126) | O | tracker | 163.9 [120.7, 197.1] | 47.7 [32.5, 64.9] |
+| all | O | radar | 170.1 [68.2, 217.7] | 15.5 [6.8, 41.7] |
+| all | O+X | tracker (105) | 137.0 [94.6, 183.4] | 46.2 [30.7, 63.0] |
+| all | O+X | radar | 144.6 [100.7, 227.2] | 16.5 [8.2, 38.1] |
+| reaches (59) | O | tracker | 111.7 [74.4, 129.1] | 31.9 [16.6, 42.4] |
+| reaches | O | radar | 66.7 [53.3, 109.6] | 5.6 [1.0, 8.0] |
+| reaches | O+X (47) | tracker | 102.8 [72.3, 166.8] | 24.5 [11.1, 39.4] |
+| reaches | O+X | radar | 86.6 [77.3, 123.3] | 6.3 [0.5, 8.5] |
+| rest (67) | O | tracker | 197.1 [175.8, 261.7] | 57.4 [51.8, 71.5] |
+| rest | O | radar | 216.9 [175.8, 243.8] | 41.7 [20.1, 55.0] |
+
+The tracker's foF2 is within 15 % of the radar's on 33 % of 114 ionograms (54 % of 56 on `reaches`, 14 % of 58 on the rest).  A constant hmF2 guess (the
+median radar hmF2 of the other passes) misses by 45 km [33, 60], so it beats every row of the table.  The result is as follows.
+
+* The radar foF2 fixes NmF2 where the echo reaches 0.85 of foF2 (32 % to 5.6 % for O, against the 15 % target) and does little elsewhere.
+* The hmF2 gain is small.  Paired on the same ionograms, the change in absolute hmF2 error is -1.4 km [-7.2, +0.0] for O (radar closer on 69 of 126) and
+  -0.0 km [-5.0, +0.0] for O+X.  On `reaches` it is -5.0 km [-37.2, +0.5] for O and -5.0 km [-24.1, +0.0] for O+X, and the median error stays at 67 to 87 km
+  against the 20 km target.  The peak fit with the radar foF2 is closer than the constant guess on 31 of 126 ionograms (16 of 105 for O+X).
+* Moving the radar foF2 by 10 % costs most of the NmF2 gain (to 17.5 and 21.0 % on `reaches`), so the foF2 must be good to a few per cent to help.
+* With the radar foF2 the number of fits above the 101 km floor falls (84 of 126 against 103 for O), which means that the fit is pushed to a peak below
+  the profile's lowest point when the foF2 is high compared with the echo that was tracked.
+
+So the foF2 estimate is a limit on NmF2 but not the main limit on hmF2.  Nothing was added to the tracker or the retrieval and no pinned result changed.
