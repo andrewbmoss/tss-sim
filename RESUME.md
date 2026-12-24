@@ -2382,3 +2382,19 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 * **Open:** clean the traces (above penetration, one-mode strays, O/X pairing) and rerun the radar cases; set the `fit_poor` threshold with the model error in the sigma; hold out radar cases before choosing between forms.  Once the layered
   retrieval uses X (thread "Add X trace to layered retrieval") the two share inputs and agreement is weaker evidence.
 * **No default, pin or cited number changed.**
+
+## The X trace in the layered retrieval (2026-12-24, branch `claude/project-thread-d4f6pq`; Andrew: "Yes, add X")
+
+* **Switch `use_x` on `LaminationRetrieval`, off by default** (with `x_stop_frac` 0.97 of the tracker's cusp foF2): O and X samples
+  inverted together, each sample a reflection level (O at `f`, X at `sqrt(f (f - f_H))`), `tss.l1_propagation.lamination_ox`.  The
+  propagated uncertainty refuses such a profile.  Tests: `tests/unit/test_lamination_ox.py` (17).  The whole-ionogram checker
+  (`whole_fit.py`, another thread) keeps its own forward model.
+* **Found by the known-truth test:** the X row needs the gyrofrequency linear across each lamina; held constant it left 5 to 14 km.
+* **Results** (exploratory, `docs/error-budget.md` last section; `scripts/x_trace_check.py`, `scripts/x_trace_radar.py`): synthetic
+  scenes, the X trace takes the highest level from 0.52 to 0.93 of foF2 and the peak fit's hmF2 error from -84 to -34 km; on TOPIST's
+  correctly labelled traces (28 ionograms, 7 passes) hmF2 less radar goes from -110 km (absolute 110, interval 93 to 149) to -18 km
+  (absolute 31, interval 25 to 44), which is not better than a constant guess (19 km) because the radar hmF2 varies little; through
+  our tracker's O and X columns there is **no gain** (O only 39, O and X 61 km absolute median, 19 passes), because only 54 to 66 %
+  of the X column lies on TOPIST's X trace.
+* **No default, pin or cited number changed.**  Open: whether to turn it on (not before the X column is better), what would make
+  the X column good enough.

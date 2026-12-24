@@ -398,6 +398,8 @@ class _Linearisation:
         self.source = str(flags.get("starting_value", ""))
         self.magnetoionic = bool(flags.get("magnetoionic", False))
         self.law = str(flags.get("lamina_law_name", "linear_f"))
+        if flags.get("x_trace_used"):
+            raise ValueError("the propagated uncertainty is defined for the O trace only; this profile was inverted with the X trace (use_x)")
         if self.law != "linear_f" and not self.magnetoionic:
             raise ValueError(f"the lamina law {self.law!r} is magnetoionic; this profile is not")
         self.usable = f_all > self.f0
