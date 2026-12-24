@@ -164,6 +164,41 @@ also reported.  The scores are pass medians as in the radar test.  The results a
 * What would help is a cleaner input, not a different fit: dropping samples above the penetration edge and keeping only the O and X samples that one profile can explain (the O/X pairing
   of the `ox_pair` branches).  That is a change to the tracker and the pairing, which is outside this checker.
 
+## The cross-mode test (`tss.l4_retrieval.cross_mode`, off by default)
+
+The first test of the checker needs no smooth fit.  The layered profile built from the O trace alone fixes the density between the spacecraft and
+its lowest level, so the X trace at frequencies that reflect inside that part follows from it, through the same field and forward model.
+`cross_mode_check(ionogram, profile, platform, field_model)` compares that prediction with the observed X trace and returns `consistent`,
+`inconsistent` (with the frequency bands of the runs that do not match) or `cannot_check`.
+
+* **O-only profile.**  The profile must be the one inverted from the O trace.  With `use_x` (the X inversion of PR 110) the X samples are inside
+  the profile and predicting them is no test, so the check returns `cannot_check` when `flags["x_trace_used"]` is set.  It is the O-only chain that stays the independent witness.
+* **When it cannot check.**  Fewer than 12 X samples reflect inside the measured part, the X trace is scattered (over 25 per cent of its samples more than 30 km from the median of their
+  neighbours), or no X trace is given.  A poor X trace is reported as such, not as a fault in the O trace.
+* **Where it compares.**  X samples whose plasma-frequency level lies between the first measured level and the lowest one.  Those above the first level are in the first
+  lamina, which the lamination fills by its law and the O trace does not measure.  The profile is interpolated with plasma frequency linear in height, as the lamination does.
+* **What it reports.**  `inconsistent` needs a run of 4 consecutive compared samples more than 15 km off, or a median difference over 15 km (`diff_km`).
+
+Results (exploratory, not citable):
+
+| Scenes, 16 each (`scripts/wif_structure.py`) | consistent | inconsistent | cannot check | median difference, km |
+|---|---|---|---|---|
+| smooth | 16 | 0 | 0 | 4.3 |
+| ledge, small and large | 32 | 0 | 0 | 4.4 and 4.8 |
+| depletion, small and large | 27 | 5 | 0 | 4.5 and 4.7 |
+| tilt 15 degrees | 16 | 0 | 0 | 4.3 |
+| oblique echo in the O trace | 0 | 16 | 0 | 8.5 |
+| O/X swap in the O trace | 6 | 10 | 0 | 5.6 |
+
+* On simulated traces the check passes real structure (59 of 64 runs; the five misses are depletions, one small and four large, probably where the steepened profile is sampled too coarsely by the
+  levels to predict the X range to 15 km; not tested), and tilt (it cannot see it).  It finds every oblique echo and 10 of 16 O/X swaps.  The swap that is missed has an X range close to the O range at that frequency.
+* **On TOPIST's scaled traces it does not separate anything.**  Of 29 ionograms with both scaled traces, 22 are `inconsistent` at 15 km, 19 at 50 km and 16 at 100 km, 6 are `cannot_check`.
+  TOPIST's own profile reproduces its own X trace only to 9 to 60 km (median per ionogram) and its O trace to 6 to 103 km, and at the top of the X trace the difference reaches 340 km on
+  the case looked at in detail (1978173T024302).  The scaled O and X traces are inconsistent with one profile by tens to hundreds of kilometres, so a limit set on simulated traces is
+  far too tight for real ones.
+* The limit has to come from traces known to be right, and there are none for ISIS-2.  Until then `inconsistent` on real data means "the O and X traces disagree by more than `diff_km`", not
+  "the O trace is wrong".  The distribution of the median difference is reported for that reason.
+
 ## What the checker does not tell, and the cautions
 
 * `chi2_per_dof` does not predict the error on the TOPIST traces (correlation -0.2 with the absolute error), because the scaled traces are
