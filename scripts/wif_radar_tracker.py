@@ -233,10 +233,11 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     pts = radar_points(a.storage)
-    cases = []
+    cases, seen = [], set()
     for sat in a.sat:
         for c in json.load(open(a.storage / f"{sat}_os2_index.json")):
-            if c.get("swept") == "True" and float(c["distance_km"]) <= a.max_km:
+            if c.get("swept") == "True" and float(c["distance_km"]) <= a.max_km and (sat, c["os2"]) not in seen:
+                seen.add((sat, c["os2"]))  # an ionogram near two radars is scored once, with the first
                 cases.append((sat, c))
     if a.limit:
         cases = cases[:a.limit]
