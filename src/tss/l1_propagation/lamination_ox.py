@@ -155,7 +155,7 @@ class OXLamination:
     the mid height of the lamina, ``f_h_top_hz`` and ``f_h_bottom_hz`` at its top and at its bottom, the reflection point (the
     one that fixed an X level).  ``skipped`` maps a reason to the positions left out: ``not_finite``, ``below_start`` (level at
     or below the starting plasma frequency), ``x_below_gyro`` (X at or below the gyrofrequency), ``not_above_previous`` (level
-    not above the lamina before it) and ``evanescent`` (the row is undefined) and ``above_max_level`` (X above the stop level).
+    not above the lamina before it), ``evanescent`` (the row is undefined), ``above_max_level`` (X above the stop level) and ``x_nonpositive`` (an X lamina of no thickness).
     """
 
     thickness_m: np.ndarray
@@ -184,13 +184,17 @@ def _gyro(field_model: FieldModel, h_m: float) -> tuple[float, float]:
 
 def lamina_thicknesses_ox_m(freq_hz: np.ndarray, range_m: np.ndarray, is_x: np.ndarray, f_start_hz: float, h_sat_m: float,
                             field_model: FieldModel, *, min_step_rel: float = MIN_STEP_REL,
-                            x_max_level_hz: float | None = None) -> OXLamination:
+                            x_max_level_hz: float | None = None, drop_x_nonpositive: bool = True) -> OXLamination:
     """Lamina thicknesses from O and X samples together, forward substitution in order of reflection level.
 
     ``freq_hz`` and ``range_m`` are the sounding frequency and the group range of each sample (any order), ``is_x`` is True for
     an X sample.  Returns an :class:`OXLamination`.  The field is taken as the module docstring says, iterated with the
     thickness of the lamina being solved.  ``x_max_level_hz``: an X sample whose reflection level is above it is not used
     (``above_max_level``); a tracker's X path goes on past the peak, where the wave penetrates and no echo is there.
+    ``drop_x_nonpositive``: an X sample whose lamina comes out with a non-positive thickness is not used
+    (``x_nonpositive``).  The O profile has already fixed the heights above it, so an X range that cannot be reached
+    from them without a negative lamina is wrong (a mislabelled or a stray sample) and would displace every level below it.
+    O samples are never dropped for this, as in :mod:`tss.l1_propagation.lamination`.
     """
     f = np.asarray(freq_hz, dtype=float)
     r = np.asarray(range_m, dtype=float)
@@ -269,6 +273,8 @@ def lamina_thicknesses_ox_m(freq_hz: np.ndarray, range_m: np.ndarray, is_x: np.n
             fb, _ = _gyro(field_model, top - t_k)
             if moved <= _FIELD_TOLERANCE * max(abs(t_new), 1.0):
                 break
+        if not reason and drop_x_nonpositive and x[i] and not t_k > 0.0:
+            reason = "x_nonpositive"
         if reason:
             skip(reason, i)
             continue

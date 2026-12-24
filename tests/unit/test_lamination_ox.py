@@ -99,7 +99,7 @@ def test_a_round_trip_through_the_forward_operator_in_a_field_that_changes_with_
     fh_guess = 1.0e6
     freq = np.where(is_x, x_frequency_hz(levels, fh_guess), levels)           # X frequencies are only approximately on their levels
     r = np.sort(rng.uniform(5.0e5, 2.0e6, 24))
-    lam = lamina_thicknesses_ox_m(freq, r, is_x, f0, hs, fld)
+    lam = lamina_thicknesses_ox_m(freq, r, is_x, f0, hs, fld, drop_x_nonpositive=False)     # random ranges: some laminae are negative
     back = virtual_range_from_laminae_ox_m(lam, freq, f0, hs, fld)
     np.testing.assert_allclose(back, r[lam.index], rtol=1e-9)
     assert not lam.skipped
@@ -239,3 +239,46 @@ def test_use_x_has_its_guard_rails(case) -> None:
     with pytest.raises(ValueError, match="O trace only"):
         with_uncertainty(j, _ionogram_from(s), plat, l4=LaminationRetrieval(use_x=True, magnetoionic=True, field=fld,
                                                                             start_plasma_hz=s["f0_hz"]))
+
+
+def test_x_samples_above_the_stop_level_are_left_out(xs, scene, base) -> None:
+    s = xs.samples(scene, base, reach_o=0.53, reach_x=0.94, noise_m=0.0, rng=np.random.default_rng(0))
+    fo, ro = np.isfinite(s["o_m"]), np.isfinite(s["x_m"])
+    f_all = np.concatenate((s["freq_hz"][fo], s["freq_hz"][ro]))
+    r_all = np.concatenate((s["o_m"][fo], s["x_m"][ro]))
+    is_x = np.concatenate((np.zeros(int(fo.sum()), dtype=bool), np.ones(int(ro.sum()), dtype=bool)))
+    stop = 0.8 * scene.fo_hz
+    lam = lamina_thicknesses_ox_m(f_all, r_all, is_x, s["f0_hz"], scene.hs_m, scene.field, x_max_level_hz=stop)
+    assert lam.level_hz[lam.is_x].max() <= stop
+    assert len(lam.skipped["above_max_level"]) > 0
+    free = lamina_thicknesses_ox_m(f_all, r_all, is_x, s["f0_hz"], scene.hs_m, scene.field)
+    assert free.level_hz.max() > stop
+
+
+def test_the_retrieval_stops_the_x_trace_at_the_trackers_cusp(case) -> None:
+    s, plat, fld = case
+    ig = _ionogram_from(s)
+    ig = Ionogram(freq_hz=ig.freq_hz, virtual_range_m=ig.virtual_range_m, snr_db=ig.snr_db, modes=ig.modes,
+                  flags={"tracker": {"cusp": {"fo_hz": 5.0e6}}})
+    kw = {"magnetoionic": True, "field": fld, "start_plasma_hz": s["f0_hz"], "use_x": True}
+    stopped = LaminationRetrieval(**kw).invert(ig, plat)
+    free = LaminationRetrieval(x_stop_frac=None, **kw).invert(ig, plat)
+    assert stopped.flags["x_stop_hz"] == pytest.approx(0.97 * 5.0e6)
+    assert stopped.flags["x_laminae"] < free.flags["x_laminae"]
+    with pytest.raises(ValueError, match="x_stop_frac"):
+        LaminationRetrieval(use_x=True, magnetoionic=True, x_stop_frac=-1.0)
+
+
+def test_an_x_sample_that_needs_a_negative_lamina_is_dropped_and_an_o_sample_is_not() -> None:
+    fld, hs, f0 = _inverse_cube_field(), 1.0e6, 1.0e6
+    levels = f0 * 1.05 ** np.arange(1, 13)
+    is_x = np.arange(12) == 6
+    freq = np.where(is_x, x_frequency_hz(levels, 0.9e6), levels)
+    r = 3.0e5 + 4.0e4 * np.arange(12)
+    r[6] = r[5] - 3.0e5                               # the X sample's range falls: its lamina would be negative
+    r[9] = r[8] - 3.0e5                               # the same for an O sample
+    lam = lamina_thicknesses_ox_m(freq, r, is_x, f0, hs, fld)
+    assert lam.skipped["x_nonpositive"] == [6]
+    assert 9 in lam.index and np.count_nonzero(lam.thickness_m <= 0.0) >= 1
+    keep = lamina_thicknesses_ox_m(freq, r, is_x, f0, hs, fld, drop_x_nonpositive=False)
+    assert 6 in keep.index
