@@ -2411,3 +2411,14 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   of the X column lies on TOPIST's X trace.
 * **No default, pin or cited number changed.**  Open: whether to turn it on (not before the X column is better), what would make
   the X column good enough.
+
+## Cleaning the scattered paths: ceiling test, no switch built (2026-12-24, branch `claude/path-cleanup`; Andrew: "Yes. clean up the scattered paths")
+
+* **Question:** how much could a clean-up of the tracked paths give for the radar peak, the whole-ionogram checker and the use of X?  `docs/tracker.md`,
+  last section; scripts `path_cleanup_score.py`, `path_cleanup_figure.py`, `path_cleanup_proto.py`; figure `docs/figures/path_cleanup_examples.png`.
+* **On the 170 radar-coincident ionograms** 64 show no echo, 43 end below 0.85 foF2 and 63 reach it; the layered hmF2 error is 289, 227 and 95 km
+  (pair).  Only 2.7 % of tracked O samples are above the radar foF2.  Score the checker on the 63 and reject the rest (`no_echo_reject`).
+* **Ceiling (28 ionograms with TOPIST traces, 7 passes, not held out):** removing every sample not on TOPIST's traces gives no consistent gain for O only,
+  and for O and X only with a good foF2 prior (86 to 48 km with TOPIST's, 90 to 60 km with the radar's); with the tracker's own cusp foF2 it gives none.
+  Blind rules (spike filter, weak samples, fragments, X off the X predicted from O) recover little; the best, X more than 30 to 50 km from the prediction, helps the 28 and is neutral on all 126.
+* **Nothing added to the tracker; no default, pin or cited number changed.**  Open: the checker needs the 63-ionogram test set; the foF2 prior and the peak model are the limits, not the paths.
