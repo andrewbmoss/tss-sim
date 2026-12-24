@@ -203,6 +203,38 @@ Results (exploratory, not citable):
 * The limit has to come from traces known to be right, and there are none for ISIS-2.  Until then `inconsistent` on real data means "the O and X traces disagree by more than `diff_km`", not
   "the O trace is wrong".  The distribution of the median difference is reported for that reason.
 
+### Why the scaled O and X traces disagree (24 December 2026, `scripts/ox_disagree.py`, `scripts/ox_profiles.py`, 29 ISIS-2 ionograms)
+
+The coordinator asked which of four causes leaves the disagreement: an error in our X forward model, TOPIST scaling differences, a tilt or off-vertical path, or an
+instrument range offset that differs between O and X.  Exploratory and not citable; the field is TOPIST's own (cubic law from its gyrofrequency, constant angle from its dip).
+
+* **Our X group index is right.**  `group_index` agrees with the numerical derivative of the Appleton-Hartree index, d(f mu)/df at fixed plasma and gyrofrequency, to 1e-6 for both modes
+  on 8,000 random cases (field angle 1 to 86 degrees, f_H 0.3 to 1.2 MHz).  The cut-offs used are the textbook ones (X = 1 for O, X = 1 - Y for X).  Not done: PHaRLAP, a published
+  case, or an IGRF field in place of TOPIST's dipole.
+* **Against TOPIST's own profile the X trace is explained and the O trace is not.**  Through our forward model, TOPIST's profile gives an X residual (observed minus predicted) of +4 km median,
+  median |residual| 24 km, observed over predicted 1.00.  The O residual is -22 km median, |residual| 45 km, ratio 0.98, and depends on the field: median -13 km where f_H/f at the reflection is
+  0.2 to 0.4, -47 km at 0.4 to 0.7 and -171 km above 0.7 (the O ratio 0.99, 0.96 and 0.86).  The X residual changes little with it (-4, +4 and +20 km).  A field-free lamination
+  of the scaled O trace lies on TOPIST's profile (median 3.6 km at the middle measured level), and our magnetoionic one lies 66 km above it (median).  So TOPIST's profile behaves as if its
+  O trace were inverted without the field, or with a weaker one, and that is the difference in treatment of the O mode (a forward model difference, not a scaling one).  This is read from the
+  residuals, not from TOPIST's code.
+* **The X trace supports TOPIST's profile, not an O-only one.**  On the X samples that reflect inside the measured part of our profile (26 ionograms), the median X residual is 36 km for TOPIST's
+  profile, 81 km for the magnetoionic lamination of the scaled O trace, 81 km for the field-free lamination, 68 km for a smooth O-only fit with the field and 67 km for one without.  TOPIST's is the best
+  on 20 of 26.  An O-only profile of any of these forms predicts the X range 70 km too short (median signed residual +73 km for the magnetoionic lamination).  TOPIST's profile is not independent of
+  the X trace if TOPIST fitted both, which has not been checked, so this says that one profile can explain both traces to about 35 km, and that the O trace alone does not give it.
+* **Tilt is not seen.**  Observed over predicted is 0.98 (O) and 1.00 (X) as medians, not above 1 in both modes as a tilt would give.
+* **Range offsets are not tested.**  The fitted offsets are not usable (a slope and an offset are not separable over these ranges).  X samples within 200 km of the satellite are 14 per cent
+  longer than predicted (+118 km, 176 samples) and O samples 8 per cent shorter (-70 km, 143 samples), opposite in sign, which looks like something near the satellite in the first lamina and
+  not a common offset.
+* **Not a first-lamina effect alone.**  How far our lamination lies above TOPIST's profile grows with the size of the first lamina (the first O frequency over f_N at the satellite: 41 km below 1.25,
+  93 km above 1.5, rank correlation 0.63), but where the first lamina is small (15 of 26 ionograms) the X trace is still 77 km longer than the O-only profile predicts.
+* **Patterns by site.**  Per-ionogram median residuals correlate with foF2 (O +0.73, X -0.61) and weakly with latitude (X +0.35), not with quality (-0.08).  The foF2 pattern is the field effect
+  above (low foF2 means large f_H/f), as a systematic difference and not as random scaling noise.
+
+The reading is that the cross-mode failure on TOPIST's traces is mostly a difference between the O-only inversion (ours with the field, TOPIST's apparently without it) and what the
+X trace needs, and that the X forward model is not the cause.  The X inversion of PR 110 assumes one profile for both traces, so it faces the same difference: on these traces the O and X scalings
+fit one profile only to about 35 km.  What would settle it: TOPIST's inversion code or its stated O treatment, an IGRF field, a PHaRLAP run for one case, and the instrument range offset
+between O and X from the sounder's documentation.
+
 ## What the checker does not tell, and the cautions
 
 * `chi2_per_dof` does not predict the error on the TOPIST traces (correlation -0.2 with the absolute error), because the scaled traces are
