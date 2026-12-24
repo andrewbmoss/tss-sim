@@ -25,7 +25,6 @@ from __future__ import annotations
 import argparse
 import glob
 import json
-import math
 import os
 import sys
 import warnings
@@ -162,30 +161,41 @@ def _paired(rows: list[dict[str, Any]], track: str, hand: str) -> str:
 
 
 def _merge_job(args: tuple[dict[str, Any], str, str]) -> dict[str, Any]:
+    """TOPIST's own X trace minus its O trace at the same frequency, by fraction of the radar's foF2 (where both exist)."""
     warnings.filterwarnings("ignore")
     from tss.constants import plasma_frequency
     from tss.data import isis_os2
     from tss.data import spdf_topist as tp
-    from tss.l3_signal.tracker import predict_x_range_m
 
     case, os2_path, topist_path = args
     ion = isis_os2.read_os2(os2_path)
     rec = tp.read_topist(topist_path)
     fo, ro = rec.o_trace_mhz_km
     fx, rx = rec.x_trace_mhz_km
-    o = np.argsort(fo)
-    fo, ro = fo[o], ro[o]
-    cell = float(np.median(np.diff(np.asarray(ion.range_km, dtype=float))))
+    o, x = np.argsort(fo), np.argsort(fx)
+    fo, ro, fx, rx = fo[o], ro[o], fx[x], rx[x]
     fo_radar = float(plasma_frequency(case["radar"]["nmf2"])) / 1e6
-    fq = np.linspace(0.6 * fo.max(), fo.max(), 25)
-    fh = float(ion.dipole_field(np.array([float(ion.alt_km) * 1e3]))[0][0]) / 1e6
-    px = predict_x_range_m(fo * 1e6, ro * 1e3, 0.999 * float(fo[0]) * 1e6, float(ion.alt_km) * 1e3, ion.dipole_field, fq * 1e6) / 1e3
-    r_o = np.interp(fq, fo, ro)
-    sep = r_o - px
-    return {"name": case["name"][:15], "pass": case["name"][:7], "cell_km": cell, "top_o_mhz": float(fo.max()),
-            "fo_radar_mhz": fo_radar, "top_frac": float(fo.max() / fo_radar), "gyro_mhz": fh,
-            "f_frac_top": (fq / fo.max()).tolist(), "sep_km": sep.tolist(), "x_on_trace_top_km":
-            float(np.interp(fo.max(), fx, rx) - np.interp(fo.max(), fo, ro)) if fx.size > 1 and fx.min() <= fo.max() <= fx.max() else float("nan")}
+    frac = np.arange(0.30, 0.951, 0.05)
+    fq = frac * fo_radar
+    inside = (fq >= max(fo.min(), fx.min())) & (fq <= min(fo.max(), fx.max()))
+    d = np.where(inside, np.interp(fq, fx, rx) - np.interp(fq, fo, ro), np.nan)
+    return {"name": case["name"][:15], "pass": case["name"][:7], "cell_km": float(np.median(np.diff(np.asarray(ion.range_km, dtype=float)))),
+            "top_o_frac": float(fo.max() / fo_radar), "top_x_frac": float(fx.max() / fo_radar), "frac": frac.tolist(), "x_minus_o_km": d.tolist()}
+
+
+def _synthetic_separation() -> None:
+    """The same quantity on the synthetic scenes of ``x_trace_check.py``: exact group ranges, no tracker, no noise."""
+    import itertools
+
+    import x_trace_check as c
+
+    fr = np.array([0.3, 0.4, 0.5, 0.53, 0.6, 0.7, 0.8, 0.9, 0.94])
+    print("\nSynthetic scenes (exact group ranges), O range minus X range in km at f / foF2:")
+    print(" " * 26 + "".join(f"{v:7.2f}" for v in fr))
+    for fo, hm, h0 in itertools.product((6e6, 9e6), (280e3, 360e3), (50e3, 80e3)):
+        s = c.Scene(fo_hz=fo, hm_m=hm, h0_m=h0, field=c.make_field())
+        ro, rx = s.group_range_m(fr * fo, "O"), s.group_range_m(fr * fo, "X")
+        print(f"foF2 {fo / 1e6:2.0f} hm {hm / 1e3:3.0f} H {h0 / 1e3:3.0f} km  " + "".join(f"{(a - b) / 1e3:7.1f}" for a, b in zip(ro, rx, strict=True)))
 
 
 def main() -> None:
@@ -214,15 +224,15 @@ def main() -> None:
                 mrows = list(ex.map(_merge_job, jobs))
                 json.dump(mrows, open(out / "x_trace_merge.json", "w"))
                 cell = np.median([m["cell_km"] for m in mrows])
-                print(f"range cell {cell:.0f} km; TOPIST's top O frequency is {100 * np.median([m['top_frac'] for m in mrows]):.0f} % of the radar's foF2 (median)")
-                for lo, hi in ((0.6, 0.8), (0.8, 0.9), (0.9, 0.95), (0.95, 1.0001)):
-                    v = [s for m in mrows for fr, s in zip(m["f_frac_top"], m["sep_km"], strict=True) if lo <= fr < hi and math.isfinite(s)]
-                    if v:
-                        print(f"  f = {lo:.2f} to {min(hi, 1.0):.2f} of TOPIST's top O frequency: O range minus implied X range, median {np.median(v):.1f} km"
-                              f" (10 to 90 %: {np.percentile(v, 10):.1f} to {np.percentile(v, 90):.1f} km), {100 * np.mean(np.abs(v) < cell):.0f} % within one range cell")
-                xs = [m["x_on_trace_top_km"] for m in mrows if math.isfinite(m["x_on_trace_top_km"])]
-                if xs:
-                    print(f"  TOPIST's own X trace minus its O trace at the top O frequency: median {np.median(xs):.1f} km over {len(xs)} ionograms")
+                print(f"range cell {cell:.0f} km.  TOPIST's top O frequency is {100 * np.median([m['top_o_frac'] for m in mrows]):.0f} % of the radar's foF2"
+                      f" (median) and its top X frequency {100 * np.median([m['top_x_frac'] for m in mrows]):.0f} %")
+                print("TOPIST's X range minus its O range at the same frequency, by f / radar foF2 (median, 10 to 90 %, share within one range cell, n):")
+                for i, fr_ in enumerate(mrows[0]["frac"]):
+                    v = np.array([m["x_minus_o_km"][i] for m in mrows], dtype=float)
+                    v = v[np.isfinite(v)]
+                    if v.size >= 5:
+                        print(f"  {fr_:.2f}: {np.median(v):7.1f} km ({np.percentile(v, 10):7.1f} to {np.percentile(v, 90):7.1f}), {100 * np.mean(np.abs(v) <= cell):3.0f} %, n={v.size}")
+                _synthetic_separation()
                 return
     _table([r for r in rows if r["hand"] == ""], "Tracker columns as tracked")
     _table([r for r in rows if r["hand"] != "" and r["variant"] in ("O", "OX")], "Ceiling case: O ended at TOPIST's top O frequency, samples above handed to X")
