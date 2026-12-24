@@ -14,6 +14,10 @@ stepped sweep.  Each cell is one named instrument.  The study scores it on the 2
 :data:`tss.l5_assessment.feasibility.SUBSET`, reports every requirement with its source and scope, and
 labels the cell with :func:`tss.l5_assessment.feasibility.cell_label`.  A cell is never reduced to a number.
 
+INS-10, SCI-01 and SCI-18 are logged, not scored (Andrew, 24 December 2026): each record carries the counts of
+scenes at its own threshold and goal with Wilson intervals and the spread of the achieved value, and the
+label leaves them out.  SCI-05 and SCI-07 keep the 95 and 99 per cent bars of INS-01a.
+
 What this phase (P1) does and does not do.  It builds the machinery and runs the **smoke grid**: the
 Chapman set of ``wp6_campaign`` (two profiles by two seeds, clutter on, by default) through the cells named
 under ``trade_space.smoke``, with every run's L5 verdicts kept, and it compares those runs with the pinned
@@ -49,10 +53,12 @@ from tss.studies import StudyResult, register_study
 CONFIG_PATTERN = re.compile(r"^wp7_a1_(\d+)km_(\d+)m_(o[12])$")
 """The configuration files of the crossed grid; the older ``wp7_a1_900km_5m`` set has no orbit class."""
 
-#: Requirements whose value varies by scene and is scored as a share of scenes against the bar.
-SHARE_REQUIREMENTS = ("INS-10", "SCI-01", "SCI-05", "SCI-07", "SCI-18")
+#: Requirements whose value varies by scene and is scored as a share of scenes against the bar (the note).
+SHARE_REQUIREMENTS = fe.DISTRIBUTION_REQUIREMENTS
 #: Of those, the ones that need the retrieval to start, and so the coverage of the orbit class's samples.
-COVERAGE_REQUIREMENTS = ("SCI-01", "SCI-05", "SCI-07", "SCI-18")
+COVERAGE_REQUIREMENTS = ("SCI-05", "SCI-07")
+#: Scene-dependent requirements with their own threshold and goal, logged without a pass or fail (Andrew, 24 Dec).
+LOGGED_REQUIREMENTS = fe.LOGGED_REQUIREMENTS
 COMPARED = ("sci05", "sci07_m", "ins10_db")
 """The run columns checked against the pinned ``wp6_budget`` rows."""
 
@@ -143,7 +149,8 @@ def requirement_records(runs: list[dict[str, Any]], cell: fe.CellSpec, *, bar_th
     for req in fe.SUBSET:
         scope, why = fe.scope_of(req, orbit_class=cell.orbit_class)
         rec: dict[str, Any] = {"requirement": req, "group": fe.group_of(req), "source": fe.source_of(req),
-                               "scope": scope, "scope_reason": why, "verdict": "not_evaluated", "margin": None,
+                               "scope": scope, "scope_reason": why, "scored": fe.is_scored(req), "verdict": "not_evaluated",
+                               "margin": None,
                                "marginal": False, "n_runs": 0, "reason": ""}
         out[req] = rec
         if scope == "out":
@@ -166,7 +173,13 @@ def requirement_records(runs: list[dict[str, Any]], cell: fe.CellSpec, *, bar_th
         rec["threshold"] = got[0].get("threshold")
         achieved = [g["achieved"] for g in got if isinstance(g.get("achieved"), (int, float))]
         rec["achieved_median"] = float(np.median(achieved)) if achieved else None
-        if req in SHARE_REQUIREMENTS:
+        if req in LOGGED_REQUIREMENTS:
+            margins_all = [g["margin"] for g in got if g.get("verdict") != "not_evaluated" and g.get("margin") is not None]
+            rec.update(fe.logged_statistics(used, achieved, margins_all), scored=False, verdict="logged")
+            for key in ("ci_threshold", "ci_goal"):
+                if key in rec:
+                    rec[key] = list(rec[key])
+        elif req in SHARE_REQUIREMENTS:
             k_t = sum(v in ("threshold", "goal") for v in used)
             k_g = sum(v == "goal" for v in used)
             if req in COVERAGE_REQUIREMENTS:
@@ -319,7 +332,8 @@ def _summary(cells: list[dict[str, Any]], records: list[dict[str, Any]], ref: di
     n_runs = sum(int(c["runs"]) for c in cells)
     lines = [f"P1 smoke grid: {len(cells)} cells, {n_runs} chain runs, {wall_s / 60:.1f} min wall on {workers} workers.  "
              f"Chapman profiles {', '.join(smoke['profiles'])} by seeds {smoke['seeds']}, clutter {smoke['clutter']}.  "
-             "Four runs per cell say nothing about a share, so every share verdict below is a check of the machinery.", "",
+             "Four runs per cell say nothing about a share, so every share verdict below is a check of the machinery.  "
+             "INS-10, SCI-01 and SCI-18 are logged and form no verdict.", "",
              "| Cell | Label | Binding | Evaluated | Marginal |", "|---|---|---|---|---|"]
     for c in cells:
         lines.append(f"| {c['cell']} | {c['label']} | {c['binding'] or '-'} | {c['n_evaluated']} of {c['n_in_scope']} | {c['marginal'] or '-'} |")

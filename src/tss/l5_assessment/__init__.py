@@ -26,7 +26,7 @@ Module                  Status    Note
                                   reason, never a silent pass.
 ``standard``            done      Registered as ``l5/standard``.
 ``report``              done      Text and JSON rendering.
-``feasibility``         partial   WP7 cell labels, share verdicts, surfaces.
+``feasibility``         partial   WP7 cell labels, share verdicts, logged statistics, surfaces.
 ======================  ========  ==========================================
 
 A note on module names.  ``docs/architecture.md`` lists this layer's tier

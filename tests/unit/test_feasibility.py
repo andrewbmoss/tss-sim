@@ -178,3 +178,23 @@ def test_a_surface_is_one_panel_and_refuses_two_cells_at_one_point():
     assert np.all(s["label"] != "")
     with pytest.raises(ValueError, match="two cells"):
         fe.feasibility_surface(rows)
+
+
+def test_logged_statistics_count_the_scenes_at_each_value_and_form_no_verdict():
+    out = fe.logged_statistics(["goal"] * 3 + ["threshold"] * 5 + ["fail"] * 2, achieved=list(range(10)), margins=[1.0] * 10)
+    assert (out["n"], out["n_goal"], out["n_threshold"], out["n_fail"]) == (10, 3, 5, 2)
+    assert out["share_threshold"] == 0.8 and out["share_goal"] == 0.3
+    assert out["ci_threshold"][0] < 0.8 < out["ci_threshold"][1]
+    assert out["achieved_min"] == 0 and out["achieved_median"] == 4.5 and out["achieved_max"] == 9
+    assert "verdict" not in out
+    assert fe.logged_statistics([])["n"] == 0 and "share_threshold" not in fe.logged_statistics([])
+
+
+def test_a_logged_record_is_left_out_of_the_label_and_listed_beside_it():
+    recs = {"A": {"verdict": "threshold", "margin": 1.0, "threshold": 2.0},
+            "B": {"verdict": "fail", "margin": -1.0, "threshold": 2.0, "scored": False},
+            "C": {"verdict": "logged", "scored": False}}
+    lab = fe.cell_label(recs)
+    assert lab["label"] == "closes at threshold" and lab["failing"] == [] and lab["n_in_scope"] == 1
+    assert lab["logged"] == ["B", "C"]
+    assert fe.is_scored("SCI-05") and not fe.is_scored("INS-10")

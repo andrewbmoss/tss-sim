@@ -27,6 +27,12 @@ bar share of the orbit class's samples, which is the band-edge sampler's number 
 (:func:`two_step_verdict`).  Until that number is supplied the verdict is ``not_evaluated`` and the
 second step is reported beside it.
 
+Logged requirements.  INS-10, SCI-01 and SCI-18 have their own threshold and goal values, and Andrew decided
+on 24 December 2026 that the grid logs their statistics and does not pass or fail them on a share
+(:data:`LOGGED_REQUIREMENTS`).  A record of such a requirement carries ``scored: False``, the scenes at each
+of its own values with Wilson intervals, and the spread of the achieved value (:func:`logged_statistics`).
+:func:`cell_label` leaves it out of the label and lists it under ``logged``.
+
 Nothing here runs the chain.  :mod:`tss.studies.trade_space` does that and hands the records here.
 """
 
@@ -47,7 +53,8 @@ __all__ = [
     "GROUPS", "SUBSET", "BAR_THRESHOLD", "BAR_GOAL", "CellSpec", "subset_hash", "group_of", "source_of",
     "scope_of", "evaluable_in_sweep", "wilson_interval", "share_verdict", "two_step_verdict", "cell_name",
     "grid_cells", "grid_slices", "count_runs", "cell_label", "relative_margin", "feasible_mask",
-    "binding_requirement", "feasibility_surface",
+    "binding_requirement", "feasibility_surface", "LOGGED_REQUIREMENTS", "DISTRIBUTION_REQUIREMENTS", "is_scored",
+    "logged_statistics",
 ]
 
 # -- the subset -----------------------------------------------------------------------------------
@@ -72,6 +79,16 @@ BAR_GOAL = 0.99
 """The share of scenes that must meet a distribution requirement: the 95 and 99 per cent of INS-01a."""
 
 DISTRIBUTION_REQUIREMENTS: tuple[str, ...] = ("SCI-05", "SCI-07")
+"""Scored from the shares of scenes against the 95 and 99 per cent bars, as INS-01a is."""
+
+LOGGED_REQUIREMENTS: tuple[str, ...] = ("INS-10", "SCI-01", "SCI-18")
+"""Scene-dependent requirements with their own threshold and goal, whose statistics are logged and which are
+not passed or failed on a share (Andrew, 24 December 2026)."""
+
+
+def is_scored(req_id: str) -> bool:
+    """Whether a requirement gives a pass or fail to the label of a cell, as against being logged."""
+    return req_id not in LOGGED_REQUIREMENTS
 
 _A2_CLOSED_FORM = ("INS-02", "INS-03", "INS-07", "INS-14", "SCI-09")
 """The requirements that have a value for the A2 sweep without a chain result (design note, 3.3)."""
@@ -172,6 +189,31 @@ def two_step_verdict(covered: tuple[int, int] | None, passed: tuple[int, int, in
     lowest = min((step1["verdict"], step2["verdict"]), key=_RANK.__getitem__)
     out.update(verdict=lowest, marginal=bool(step1["marginal"] or step2["marginal"]),
                product=(k / n) * step2["share_threshold"])
+    return out
+
+
+def logged_statistics(verdicts: Sequence[str], achieved: Sequence[float] = (), margins: Sequence[float] = (),
+                      ) -> dict[str, Any]:
+    """The statistics of a logged requirement over scenes: counts at each of its own values and the spread.
+
+    ``verdicts`` are the per-scene verdicts against the requirement's own threshold and goal, with the
+    ``not_evaluated`` ones already removed.  No verdict is formed from them.  Shares carry Wilson 95 per cent
+    intervals.  ``achieved`` and ``margins`` give the minimum, 5th percentile, median, 95th percentile and
+    maximum, each omitted when it is not supplied.
+    """
+    n = len(verdicts)
+    k_g = sum(v == "goal" for v in verdicts)
+    k_t = sum(v in ("threshold", "goal") for v in verdicts)
+    out: dict[str, Any] = {"n": n, "n_fail": n - k_t, "n_threshold": k_t - k_g, "n_goal": k_g}
+    if n:
+        out.update(share_threshold=k_t / n, share_goal=k_g / n, ci_threshold=wilson_interval(k_t, n),
+                   ci_goal=wilson_interval(k_g, n))
+    for name, vals in (("achieved", achieved), ("margin", margins)):
+        v = np.asarray([x for x in vals if x is not None and np.isfinite(x)], dtype=float)
+        if v.size:
+            lo, p05, med, p95, hi = (float(x) for x in np.percentile(v, [0, 5, 50, 95, 100]))
+            out.update({f"{name}_min": lo, f"{name}_p05": p05, f"{name}_median": med, f"{name}_p95": p95,
+                        f"{name}_max": hi})
     return out
 
 
@@ -279,10 +321,13 @@ def relative_margin(record: Mapping[str, Any]) -> float:
 def cell_label(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     """The label of a cell from its requirement records (``verdict``, ``scope``, ``margin``, ``marginal``).
 
-    Records whose scope is ``out`` are not counted.  The label is the list of failing requirements, worst
-    first, when any fails.  A cell with a requirement not evaluated never reads as closed.
+    Records whose scope is ``out`` are not counted, and neither are the logged ones (``scored`` false),
+    which are listed under ``logged``.  The label is the list of failing requirements, worst first, when any
+    fails.  A cell with a scored requirement not evaluated never reads as closed.
     """
     inside = {k: v for k, v in records.items() if v.get("scope", "in") != "out"}
+    logged = sorted(k for k, v in inside.items() if not v.get("scored", True))
+    inside = {k: v for k, v in inside.items() if v.get("scored", True)}
     ver = {k: str(v.get("verdict", "not_evaluated")) for k, v in inside.items()}
     failing = sorted((k for k, v in ver.items() if v == "fail"), key=lambda k: relative_margin(inside[k]))
     unevaluated = sorted(k for k, v in ver.items() if v == "not_evaluated")
@@ -295,7 +340,7 @@ def cell_label(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
         level = "goal" if all(v == "goal" for k, v in ver.items() if v != "not_evaluated") and n_eval else "threshold"
         label = f"closes at {level}" if not unevaluated else f"closes at {level} where evaluated ({n_eval} of {n_in})"
     return {"label": label, "failing": failing, "binding": failing[0] if failing else "", "n_in_scope": n_in,
-            "n_evaluated": n_eval, "not_evaluated": unevaluated,
+            "n_evaluated": n_eval, "not_evaluated": unevaluated, "logged": logged,
             "marginal": sorted(k for k, v in inside.items() if v.get("marginal"))}
 
 

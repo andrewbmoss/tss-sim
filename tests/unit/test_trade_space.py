@@ -95,7 +95,7 @@ def test_a_distribution_requirement_is_not_evaluated_without_coverage_and_carrie
     r = recs["SCI-05"]
     assert r["verdict"] == "not_evaluated" and r["step2_verdict"] == "threshold"
     assert r["share_threshold"] == 1.0 and "P2" in r["reason"]
-    assert recs["INS-10"]["verdict"] in ("threshold", "goal"), "INS-10 needs no coverage step"
+    assert recs["INS-10"]["verdict"] == "logged" and not recs["INS-10"]["scored"], "INS-10 is logged, not scored"
 
 
 def test_with_the_coverage_supplied_the_lower_of_the_two_steps_is_the_verdict():
@@ -105,14 +105,32 @@ def test_with_the_coverage_supplied_the_lower_of_the_two_steps_is_the_verdict():
     assert recs["SCI-05"]["verdict"] == "fail"
 
 
-def test_a_share_near_the_bar_is_flagged_and_an_exact_requirement_takes_the_worst_run():
+def test_an_exact_requirement_takes_the_worst_run_and_a_logged_one_forms_no_verdict():
     runs = _runs(30)
     runs[0]["assessment"]["INS-10"]["verdict"] = "fail"
     runs[1]["assessment"]["SCI-09"]["verdict"] = "fail"
     recs = ts.requirement_records(runs, CELL, **BARS)
     assert recs["SCI-09"]["verdict"] == "fail" and recs["SCI-09"]["scene_dependent"]
-    assert recs["INS-10"]["verdict"] == "threshold", "29 of 30 is 96.7 per cent, above the 95 per cent bar"
-    assert recs["INS-10"]["marginal"], "but its interval holds the bar, so the verdict is flagged"
+    ins10 = recs["INS-10"]
+    assert ins10["verdict"] == "logged" and ins10["scored"] is False and not ins10["marginal"]
+    assert (ins10["n"], ins10["n_fail"], ins10["n_threshold"], ins10["n_goal"]) == (30, 1, 29, 0)
+    assert ins10["share_threshold"] == pytest.approx(29 / 30) and ins10["achieved_median"] == 12.0
+
+
+def test_the_logged_requirements_are_ins10_sci01_and_sci18_and_a_share_is_scored_for_sci05_and_sci07_only():
+    assert set(ts.LOGGED_REQUIREMENTS) == {"INS-10", "SCI-01", "SCI-18"}
+    assert set(ts.SHARE_REQUIREMENTS) == {"SCI-05", "SCI-07"} == set(ts.COVERAGE_REQUIREMENTS)
+    recs = ts.requirement_records(_runs(40), CELL, covered=(9900, 10000), **BARS)
+    assert {r for r, v in recs.items() if not v["scored"]} == {"INS-10", "SCI-01", "SCI-18"}
+
+
+def test_a_failing_logged_requirement_does_not_fail_the_cell_and_is_listed_beside_the_label():
+    runs = _runs(40, ins10="fail")
+    recs = ts.requirement_records(runs, CELL, covered=(9900, 10000), **BARS)
+    assert recs["INS-10"]["share_threshold"] == 0.0 and recs["INS-10"]["verdict"] == "logged"
+    lab = fe.cell_label(recs)
+    assert "INS-10" not in lab["failing"] and "INS-10" in lab["logged"]
+    assert lab["n_in_scope"] == 27 - 2 - 1 - 3, "27, less the two of group E, SCI-23 in O1 and the three logged"
 
 
 def test_a2_cells_have_values_for_five_requirements_only():
