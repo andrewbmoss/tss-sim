@@ -17,8 +17,8 @@ WHAT IT NEEDS, AND WHEN IT SAYS IT CANNOT CHECK
 -----------------------------------------------
 * **An O-only profile.**  A profile inverted with the X trace (``use_x``, ``flags["x_trace_used"]``) was built from the X samples, so predicting X from it
   is no test.  The check then returns ``cannot_check`` and says why.
-* **Enough X samples inside the measured part.**  The X samples whose plasma-frequency level (``f_N^2 = f (f - f_H)``) is between the starting
-  level and the top of the measured profile are compared.  Fewer than ``min_samples`` is ``cannot_check``.
+* **Enough X samples inside the measured part.**  The X samples whose plasma-frequency level (``f_N^2 = f (f - f_H)``) is between the first
+  measured level and the lowest one are compared (those above the first level are in the first lamina, which the O trace does not measure).  Fewer than ``min_samples`` is ``cannot_check``.
 * **An X trace that can be read.**  A trace that is scattered (more than ``max_scatter_frac`` of its samples more than ``scatter_km`` from the
   median of their neighbours) is a poor X trace, not a fault in the O trace, and the check does not report it as one: ``cannot_check``.
   A trace that is smooth and does not match is the case this test reports.
@@ -89,16 +89,26 @@ def _scatter_fraction(r_km: np.ndarray, window: int, limit_km: float) -> float:
     return bad / r_km.size
 
 
-def _profile_ne_of_h(profile: DensityProfile) -> tuple[Callable[[np.ndarray], np.ndarray], float, float, float] | None:
+def _profile_ne_of_h(profile: DensityProfile, h_sat_m: float) -> tuple[Callable[[np.ndarray], np.ndarray], float, float] | None:
+    """Density against height from the measured levels, plasma frequency linear in height between them (the lamination law).
+
+    Returns the function, the height of the lowest level and the density of the first measured level (the highest one below the spacecraft).
+    X samples that reflect above that density lie in the first lamina, which the retrieval fills by its lamina law and the O trace does not
+    measure, so they are not compared.
+    """
     alt = np.asarray(profile.alt_m, dtype=float)
     ne = np.asarray(profile.ne, dtype=float)
     ok = np.isfinite(alt) & np.isfinite(ne) & (ne > 0.0)
     if ok.sum() < 4:
         return None
     o = np.argsort(alt[ok])
-    a, n = alt[ok][o], ne[ok][o]
-    n = np.minimum.accumulate(n)  # density does not rise with height (a level that does is noise)
-    return (lambda h: np.interp(h, a, n)), float(a[0]), float(a[-1]), float(n[0])
+    a, n = alt[ok][o], np.minimum.accumulate(ne[ok][o])  # density does not rise with height (a level that does is noise)
+    fn = np.sqrt(n)  # plasma frequency up to a constant
+    below = a < h_sat_m - 1.0
+    if below.sum() < 3:
+        return None
+    first = n[below][-1]
+    return (lambda h: np.interp(h, a, fn) ** 2), float(a[0]), float(first)
 
 
 def cross_mode_check(ionogram: Ionogram, profile: DensityProfile, platform: PlatformState, field_model: Callable[..., Any],
@@ -124,10 +134,10 @@ def cross_mode_check(ionogram: Ionogram, profile: DensityProfile, platform: Plat
     f, r = f_all[k][o], r_all[k][o]
     if f.size < int(cfg["min_samples"]):
         return _cannot(f"{f.size} X samples, {cfg['min_samples']} needed", n_x=int(f.size))
-    built = _profile_ne_of_h(profile)
+    built = _profile_ne_of_h(profile, float(platform.alt_m))
     if built is None:
         return _cannot("the profile has too few levels", n_x=int(f.size))
-    ne_of_h, h_low, h_top, ne_low = built
+    ne_of_h, h_low, ne_first = built
     h_sat = float(platform.alt_m)
     scatter = _scatter_fraction(r / _KM, int(cfg["scatter_window"]), float(cfg["scatter_km"]))
     if math.isfinite(scatter) and scatter > float(cfg["max_scatter_frac"]):
@@ -137,7 +147,8 @@ def cross_mode_check(ionogram: Ionogram, profile: DensityProfile, platform: Plat
     # keep samples whose reflection level lies inside the measured profile
     fh = np.asarray(field_model(np.full(f.shape, h_low))[0], dtype=float).reshape(f.shape)
     level = density_from_plasma_frequency(np.sqrt(np.maximum(f * (f - fh), 0.0)))
-    use = np.isfinite(pred) & (level < float(cfg["level_margin"]) * ne_low)
+    ne_low = float(ne_of_h(np.array([h_low]))[0])
+    use = np.isfinite(pred) & (level < float(cfg["level_margin"]) * ne_low) & (level > ne_first)
     n_cmp = int(use.sum())
     if n_cmp < int(cfg["min_samples"]):
         return _cannot(f"{n_cmp} X samples reflect inside the measured profile, {cfg['min_samples']} needed", n_x=int(f.size),
