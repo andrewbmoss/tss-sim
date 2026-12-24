@@ -1384,3 +1384,38 @@ the second; X with `keep` is +0.160 on the first and +0.071 (0.027, 0.123; 11 be
   roughly doubles the share of TOPIST's X samples found and the share of tracked X samples on TOPIST's X goes from about 0.33 to 0.47, on
   both samples and on no pass worse.  That is the setting to try for a retrieval that uses X: `ox_pair=True, ox_pair_keep=True` on the
   census tracker.  About two thirds of TOPIST's X samples are still missed (0.37 no tracked sample, 0.21 stray, 0.07 on TOPIST's O).
+
+**Handing the samples above the end of O to X** (24 December 2026, branch `claude/ox-handoff`, **not held out**, 95 passes; stacked on
+`claude/ox-pair-repair`; `scripts/ox_handoff_study.py`).  Above the highest O frequency of TOPIST's scaling the tracked O path runs on
+(25143 tracked O samples against 8123 TOPIST O samples; 13037 of them above TOPIST's top, 5646 of those on TOPIST's X trace).  The idea:
+end the O path where O ends and name what follows X.  Nothing may use TOPIST's top; only what is in flight.
+
+* **The ceiling, with the end of O given** (oracle: TOPIST's top frequency, only to find what the idea can reach): ending the O path
+  there and giving every tracked O sample above it to X lifts the share of TOPIST's X samples above the top that are found from 0.244 to
+  **0.696** (0.683 on top of `ox_pair_keep`), with the strays at 0.157 and no tracked sample falling from 0.49 to 0.05.  So the echo is
+  already tracked, under the wrong name; what is missing is the end of O.
+* **Rule 1, the end of the chosen O curve** (`ox_pair_handoff`, removed again): end the O path at the last column of the O curve that
+  `ox_pair` chose, and give the later samples that lie on the X curve to X.  Scored on the three forms (replace, `keep`, swap), it
+  changes nothing to the digit.  The reason: the curves are joined from the tracked samples, so the O curve runs on for as long as the
+  tracked O path does (a single echo goes to the nearer curve), and its last column is the path's last column.
+* **Rule 2, a scan for the end by profile** (`scan` in `scripts/ox_handoff_study.py`): for each cut in the upper part of the tracked O
+  path, invert the samples below to a profile and predict the X trace; the cut where most of the samples above match the prediction
+  (within 60 km, at least 8 and at least twice the mismatches) is the end, and the matching samples go to X.  It finds a cut in 67
+  passes (71 on top of `keep`), and the cut is within 0.5 MHz of TOPIST's top in 15 of 67, more than 0.5 MHz below it in 14 (true O
+  samples then go to X) and more than 0.5 MHz above it in 38.
+
+| scored as before | off | `keep` | scan from off | scan from `keep` | oracle from `keep` |
+|---|---|---|---|---|---|
+| O found | 0.400 | 0.430 | 0.345 | 0.366 | 0.430 |
+| X found, up to TOPIST's top O | 0.178 | 0.324 | 0.163 | 0.303 | 0.324 |
+| X found, above TOPIST's top O | 0.244 | 0.260 | 0.290 | 0.309 | 0.683 |
+| true O samples found with pairing off and then lost | | 248 of 3247 | 442 (13.6 %) | 736 (22.7 %) | 248 |
+| of those, X sits on them | | 247 | 223 | 472 | 247 |
+
+* **Verdict: the in-flight hand-over does not work.**  The scan lifts X above the top by 0.03 to 0.05 and costs 0.03 to 0.06 of the O
+  samples (13.6 to 22.7 % of the true O samples that were found), and lowers X below the top.  The reason is the one of the closed F4
+  limit: where O ends is the unsolved part (the tracked O is above TOPIST's top in 70 to 83 % of passes, `trace_end` moves that by 3
+  to 4 points).  The oracle shows what finding it would be worth: the X path above O would be found for 0.68 of TOPIST's samples
+  instead of 0.26.  A rule for the end of O that is right to within 0.5 MHz in most passes would pay for itself; none of the two tried
+  does, and the in-flight cut must not be given more than the ionogram holds.
+* Nothing is added to the tracker; `ox_pair_handoff` was removed after rule 1 showed no effect.
