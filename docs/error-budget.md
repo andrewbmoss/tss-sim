@@ -1592,7 +1592,8 @@ is within 15 % of the radar's on 33 % of 114 ionograms (54 % of 56 on `reaches`,
 * **The soft prior was not the reason.**  With the prior the NmF2 on the rest stayed 42 % off because the bound on NmF2 and the tracked heights overruled
   it.  Holding NmF2 at the radar value gives 0 % by construction, and the hmF2 does not follow: on `reaches` it moves from 112 km (tracker's foF2) to 59 km
   (O, fixed, levels cut), and on the rest it gets worse (197 to 237 km).
-* **On `reaches` the gain is real but small against the constant guess.**  Paired on the same ionograms, the change in absolute hmF2 error from the tracker's foF2
+* **On `reaches` the gain is real, but it does not beat the constant guess.**  Fixing foF2 at the radar value cuts the median hmF2 error on the 59 from 112 km to 59 km (O,
+  levels cut; 103 to 79 km for O+X), yet the constant guess is still 45 km.  Paired on the same ionograms, the change in absolute hmF2 error from the tracker's foF2
   to the fixed radar foF2 with levels cut is -7.1 km [-39.1, +4.1] for O (closer on 33 of 59) and -6.1 km [-42.2, +14.9] for O+X.  Against the constant guess the
   fit is worse by 27.4 km [-7.6, +60.3] for O (closer on 20 of 59) and by 18.5 km [+0.3, +53.1] for O+X (18 of 56).  Over all 126 the fit is closer than the
   constant on 26 of 126 (O) and 20 of 117 (O+X).
