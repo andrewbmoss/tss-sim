@@ -2367,6 +2367,19 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 * **Open:** whether to turn `ox_pair` on in the census tracker, and a better test than one profile for passes where the two traces
   do not fit it.
 
+## Pass-level O/X decision (2026-12-23, branch `claude/ox-pass-level`, off by default)
+
+* `tss.l3_signal.ox_pass.track_runs` pools the one-profile tests over a run of consecutive ISIS ionograms and forces the run's answer
+  (`ox_pair_force`) on members that disagree or did not decide.  Not a tracker switch; nothing changes by default.
+* **No evidence of gain yet.**  The 0.33 to 0.39 of `ox_pair` was measured on the 46 passes used for the design; no held-out TOPIST pass
+  with an image is on this machine.  On the 170 radar ionograms (29 runs) deciding ionograms never disagree within a run, and pooling
+  settles 18 more ionograms, but the radar share-on-other-echo measure does not move (median 0.25 to 0.23) and it is not independent of the choice.
+* **Held-out result (23 Dec, second TOPIST sample, 49 new passes, 160 files and 100 ionograms fetched on Andrew's yes):** `ox_pair` does not gain on passes it was not designed on: found 0.362 to 0.343 (interval -0.043 to +0.003), 2 passes better, 8 worse.  Pooling over a run adds +0.003.  The one-profile decision itself names TOPIST's O correctly in 10 of 11 (held-out) and 12 of 13 (design) ionograms; the loss comes from rebuilding a path that was already right.  The design-set gain of 0.33 to 0.39 is not to be cited.  `scripts/ox_heldout.py`, `docs/tracker.md`, `docs/figures/ox_pair_heldout.png`; data in `spdf_topist/files_b` and `os2_b` (git-ignored).  Both stay off.
+* **Narrower form, `ox_pair_swap` (branch `claude/ox-pair-swap`, off):** keeps the tracker's paths except where the tracked O is on the other echo.  Not held out (the idea came from the 49 passes).  Found share, off to swap: 0.330 to 0.398 on the 46 first-sample passes, 0.362 to 0.355 on the 49 second-sample passes (difference -0.006, interval -0.024 to +0.012); no gain shown on a pass it was not designed on.  About 55 independent passes (about 80 runs of 3 consecutive files, 240 TOPIST files, 150 ionograms, 30 MB) would show a gain of 0.05; none was fetched.  Off.
+* **Repair of the rebuild and the X path (24 Dec, branch `claude/ox-pair-repair`, stacked on `claude/ox-pair-swap`; off; not held out):** two switches, `ox_pair_keep` (blank nothing) and `ox_pair_tracked` (curves from the tracked samples only).  `keep` recovers part of the O loss but gives no O gain on the second sample (-0.009); `tracked` removes the gain with the damage (-0.005).  The X path gains on both samples: with `ox_pair=True, ox_pair_keep=True` the share of TOPIST's X samples found goes 0.178 to 0.324 up to the O peak (24 passes better, none worse) and the tracked X samples on TOPIST's X 0.33 to 0.47; 0.37 of TOPIST's X samples still have no tracked X.  The tracked paths hold 3 times as many O samples as TOPIST's O trace, 70 % beyond its two ends.  `scripts/ox_xo_score.py`, `scripts/ox_xo_figure.py`, `docs/tracker.md`, `docs/figures/ox_xo_score.png`.
+* **Hand-over of X above the end of O (24 Dec, branch `claude/ox-handoff`; not held out; nothing added to the tracker):** if the end of O were known, giving the tracked O samples above it to X would lift the X found above TOPIST's O top from 0.26 to 0.68 (the echo is tracked, under the wrong name).  Two in-flight rules for the end: the last column of the chosen O curve (no effect, the curve runs as long as the tracked path) and a scan by profile (cut within 0.5 MHz of TOPIST's top in 15 of 67 passes; X above the top 0.260 to 0.309 but O found 0.430 to 0.366 and 22.7 % of the true O samples found before are lost).  Does not work; `scripts/ox_handoff_study.py`, `docs/tracker.md`.
+* **Open:** whether a third sample is worth fetching for the swap form (Andrew's call); whether `ox_pair` stays as an optional switch (recommendation: keep it, off).
+
 ## No trace where there is no echo (2026-12-23, branch `claude/no-echo-reject`)
 
 * **Switch `no_echo_reject`, off by default** (`tss.l3_signal.tracker`): no trace and no foF2 where the O path has no run
@@ -2415,3 +2428,15 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   of the X column lies on TOPIST's X trace.
 * **No default, pin or cited number changed.**  Open: whether to turn it on (not before the X column is better), what would make
   the X column good enough.
+
+## Cleaning the scattered paths: ceiling test, no switch built (2026-12-24, branch `claude/path-cleanup`; Andrew: "Yes. clean up the scattered paths")
+
+* **Question:** how much could a clean-up of the tracked paths give for the radar peak, the whole-ionogram checker and the use of X?  `docs/tracker.md`,
+  last section; scripts `path_cleanup_score.py`, `path_cleanup_figure.py`, `path_cleanup_proto.py`; figure `docs/figures/path_cleanup_examples.png`.
+* **On the 170 radar-coincident ionograms** (pinned census classes) 63 reach 0.85 foF2, 35 end lower, 38 show no echo, 15 have a short sweep and 19 no frequencies;
+  the layered hmF2 error is 94.5 km on the 58 reaching ones with an estimate (pair), 218, 289 and 268 km on the others, so 68 of the 126 cannot give a peak.
+  Only 2.7 % of tracked O samples are above the radar foF2.  Score the checker on the 63 and reject the no-echo ones (`no_echo_reject`).
+* **Ceiling (28 ionograms with TOPIST traces, 7 passes, not held out):** removing every sample not on TOPIST's traces gives no consistent gain for O only,
+  and for O and X only with a good foF2 prior (86 to 48 km with TOPIST's, 90 to 60 km with the radar's); with the tracker's own cusp foF2 it gives none.
+  Blind rules (spike filter, weak samples, fragments, X off the X predicted from O) recover little; the best, X more than 30 to 50 km from the prediction, helps the 28 and is neutral on all 126.
+* **Nothing added to the tracker; no default, pin or cited number changed.**  Open: the checker needs the 63-ionogram test set; the foF2 prior and the peak model are the limits, not the paths.
