@@ -221,11 +221,12 @@ def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, 
     return np.std(np.array(zs), axis=0, ddof=1), len(zs), rejected
 
 
-def production_objects(case: dict[str, Any], range_sigma_m: float, lamina_law: str = "linear_f") -> tuple[Any, Any, Any]:
+def production_objects(case: dict[str, Any], range_sigma_m: float, lamina_law: str | None = None) -> tuple[Any, Any, Any]:
     """The ionogram, L4 tier and profile of a noise-free case, as the chain would hand them to ``with_uncertainty``.
 
     The tracker's sigma is ``range_sigma_m`` at every traced sounding and its starting value is the
-    case's (``trace_floor``); the profile is the inversion of the exact trace.
+    case's (``trace_floor``); the profile is the inversion of the exact trace.  ``lamina_law`` ``None`` is the
+    retrieval's default law (``tss.l4_retrieval.lamination.DEFAULT_LAMINA_LAW``).
     """
     from tss.interfaces import Ionogram
     from tss.l4_retrieval.lamination import LaminationRetrieval

@@ -134,10 +134,14 @@ def test_start_at_or_above_first_frequency_is_refused() -> None:
         )
 
 
-def test_retrieval_option_is_off_by_default_and_refuses_bad_settings() -> None:
-    from tss.l4_retrieval.lamination import LaminationRetrieval, MagnetoionicLaminationRetrieval
+def test_jackson_is_the_default_of_the_magnetoionic_form_only_and_bad_settings_are_refused() -> None:
+    from tss.l4_retrieval.lamination import DEFAULT_LAMINA_LAW, LaminationRetrieval, MagnetoionicLaminationRetrieval
 
-    assert MagnetoionicLaminationRetrieval().lamina_law == "linear_f"
+    assert DEFAULT_LAMINA_LAW == "jackson"
+    assert MagnetoionicLaminationRetrieval().lamina_law == "jackson"              # Andrew, 24 December 2026
+    assert MagnetoionicLaminationRetrieval(lamina_law="linear_f").lamina_law == "linear_f"
+    assert LaminationRetrieval().lamina_law == "linear_f"                         # the field-free form has no other law
+    assert MagnetoionicLaminationRetrieval(use_x=True).lamina_law == "linear_f"   # use_x is written for the linear law
     assert MagnetoionicLaminationRetrieval(lamina_law="jackson")._settings()["lamina_law_name"] == "jackson"
     with pytest.raises(ValueError, match="needs the magnetoionic"):
         LaminationRetrieval(lamina_law="log")
@@ -216,17 +220,21 @@ def test_bias_budget_of_a_law_uses_its_own_magnitude_and_a_law_with_no_table_has
         bias_budget_m(ion, prof, c["platform"], l4=tier, bias_table=BiasTable(lamina_law_magnitude_m=964.0))
 
 
-def test_default_law_uncertainty_is_unchanged_by_the_law_argument() -> None:
+def test_default_law_uncertainty_is_that_of_the_jackson_law_and_linear_f_is_still_there() -> None:
     from tss.l4_retrieval.error_budget import with_uncertainty
     from tss.studies import wp6_uncertainty as wu
 
     c = _case()
     ion, tier, prof = wu.production_objects(c, 300.0)
     out = with_uncertainty(prof, ion, c["platform"], l4=tier)
-    assert out.flags["uncertainty"]["lamina_law"] == "linear_f"
-    ion2, tier2, prof2 = wu.production_objects(c, 300.0, "linear_f")
+    assert out.flags["uncertainty"]["lamina_law"] == "jackson"
+    ion2, tier2, prof2 = wu.production_objects(c, 300.0, "jackson")
     out2 = with_uncertainty(prof2, ion2, c["platform"], l4=tier2)
     assert np.array_equal(out.alt_cov_m2, out2.alt_cov_m2)
+    ion3, tier3, prof3 = wu.production_objects(c, 300.0, "linear_f")
+    out3 = with_uncertainty(prof3, ion3, c["platform"], l4=tier3)
+    assert out3.flags["uncertainty"]["lamina_law"] == "linear_f"
+    assert not np.array_equal(out.alt_cov_m2, out3.alt_cov_m2)
 
 
 def test_first_lamina_term_is_the_tables_of_the_profiles_law() -> None:
