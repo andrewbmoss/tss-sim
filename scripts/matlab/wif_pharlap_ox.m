@@ -25,6 +25,7 @@ function info = wif_pharlap_ox(out_dir, varargin)
 %     'HmKm'        default 300
 %     'ScaleKm'     default 70 (alpha-Chapman scale height above and below the peak)
 %     'N'           frequencies per mode, default 24
+%     'FMin'        lowest plasma frequency of the levels, MHz, default 1.3 (0.8 reaches f_H/f above 1 at the lowest O frequencies)
 %     'Tag'         file name discriminator, default 'chapman_f3p5_h300'
 %
 %   Files (out_dir/wif_pharlap_ox_<what>_<tag>.csv)
@@ -41,6 +42,7 @@ addParameter(p, 'FoF2', 3.5);
 addParameter(p, 'HmKm', 300);
 addParameter(p, 'ScaleKm', 70);
 addParameter(p, 'N', 24);
+addParameter(p, 'FMin', 1.3);
 addParameter(p, 'Tag', 'chapman_f3p5_h300');
 parse(p, varargin{:});
 o = p.Results;
@@ -95,7 +97,7 @@ cos_th = bned(i_sat, 3) / norm(bned(i_sat, :));
 % reached on the topside only, from the peak up), O at f = f_N, X at the f where f_N^2 = f (f - f_H) at the height of that level
 ipk = find(heights >= o.HmKm, 1);
 top = ipk:i_sat;
-f_p = linspace(max(pf_sat * 1.5, 1.3), 0.95 * o.FoF2, o.N);
+f_p = linspace(max(pf_sat * 1.5, o.FMin), 0.95 * o.FoF2, o.N);
 f_o = f_p;
 f_x = zeros(size(f_p));
 for k = 1:numel(f_p)
