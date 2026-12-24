@@ -111,8 +111,8 @@ def level_error(alt_m: np.ndarray, ne: np.ndarray, rp: dict[str, Any]) -> tuple[
     return float(np.median(np.abs(d))), int(ok.sum())
 
 
-def one(job: tuple[str, str, str, dict[str, Any] | None, bool]) -> dict[str, Any]:
-    path, arm, key, rp, skip_whole = job
+def one(job: tuple[str, str, str, dict[str, Any] | None, bool, float]) -> dict[str, Any]:
+    path, arm, key, rp, skip_whole, diff_km = job
     warnings.filterwarnings("ignore")
     t0 = time.time()
     out: dict[str, Any] = {"path": path, "arm": arm, "key": key, "error": ""}
@@ -154,7 +154,7 @@ def one(job: tuple[str, str, str, dict[str, Any] | None, bool]) -> dict[str, Any
         alt, ne = np.asarray(prof.alt_m, float), np.asarray(prof.ne, float)
         if rp:
             out["layered_level_err"], out["levels_n"] = level_error(alt, ne, rp)
-        cm = cross_mode_check(g, prof, plat, ion.dipole_field)
+        cm = cross_mode_check(g, prof, plat, ion.dipole_field, diff_km=diff_km)
         out.update(cm_verdict=cm.verdict, cm_reason=cm.reason, cm_n=cm.n_compared, cm_median_km=cm.median_abs_km, cm_p90_km=cm.p90_abs_km,
                    cm_scatter=cm.scatter_frac, cm_bands=len(cm.bands))
         for lab, kw in ((("whole", {}), ("whole_free", {"fo_prior": False})) if not skip_whole else ()):
@@ -245,6 +245,7 @@ def main() -> None:
     ap.add_argument("--max-km", type=float, default=500.0, help="largest radar distance (km)")
     ap.add_argument("--bad-km", type=float, default=60.0)
     ap.add_argument("--skip-whole", action="store_true", help="only the layered chain and the cross-mode test")
+    ap.add_argument("--diff-km", type=float, default=15.0, help="cross-mode test: difference that makes an X sample off")
     ap.add_argument("--keys", type=Path, help="text file of OS2 file names to run, one per line")
     ap.add_argument("--limit", type=int, default=0, help="only the first N ionograms (smoke)")
     ap.add_argument("--workers", type=int, default=4)
@@ -276,7 +277,7 @@ def main() -> None:
         path = str(a.storage / f"{sat}_os2" / c["os2"])
         meta[path] = {"sat": sat, "file": c["os2"], "radar": c["radar"], "distance_km": float(c["distance_km"]), "pass": pid[t],
                       "radar_peak": None if rp is None else {k: rp[k] for k in ("hmf2_km", "nmf2")}}
-        jobs += [(path, arm, c["os2"], rp, a.skip_whole) for arm in a.arm]
+        jobs += [(path, arm, c["os2"], rp, a.skip_whole, a.diff_km) for arm in a.arm]
     print(f"{len(jobs)} runs on {a.workers} workers", flush=True)
     rows = []
     with Pool(a.workers) as pool:

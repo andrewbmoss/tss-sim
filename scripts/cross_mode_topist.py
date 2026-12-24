@@ -28,8 +28,8 @@ from typing import Any
 import numpy as np
 
 
-def one(job: tuple[str, str]) -> dict[str, Any]:
-    storage, name = job
+def one(job: tuple[str, str, float]) -> dict[str, Any]:
+    storage, name, diff_km = job
     warnings.filterwarnings("ignore")
     from tss.data import spdf_topist as tp
     from tss.l4_retrieval import MagnetoionicLaminationRetrieval
@@ -49,7 +49,7 @@ def one(job: tuple[str, str]) -> dict[str, Any]:
         o_only = type(ion)(freq_hz=ion.freq_hz, virtual_range_m=np.asarray(ion.virtual_range_m)[:, [labels.index("O")]],
                            snr_db=np.full((np.asarray(ion.freq_hz).size, 1), np.nan), modes=("O",), flags=ion.flags)
         prof = MagnetoionicLaminationRetrieval(field=rec.dipole_field).invert(o_only, plat)
-        cm = cross_mode_check(ion, prof, plat, rec.dipole_field)
+        cm = cross_mode_check(ion, prof, plat, rec.dipole_field, diff_km=diff_km)
         out.update(verdict=cm.verdict, reason=cm.reason, n_x=cm.n_x, n_compared=cm.n_compared, median_km=cm.median_abs_km, p90_km=cm.p90_abs_km,
                    scatter=cm.scatter_frac, bands=cm.bands)
     except Exception as exc:
@@ -61,11 +61,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--storage", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--diff-km", type=float, default=15.0, help="difference that makes an X sample off (default 15)")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     names = sorted({h["topist"] for h in json.load(open(a.storage / "topist_isr_index.json"))})
     with Pool(a.workers) as pool:
-        res = pool.map(one, [(str(a.storage), n) for n in names], chunksize=1)
+        res = pool.map(one, [(str(a.storage), n, a.diff_km) for n in names], chunksize=1)
     a.out.mkdir(parents=True, exist_ok=True)
     json.dump(res, open(a.out / "cross_mode_topist.json", "w"), indent=1, default=str)
     ok = [r for r in res if not r["error"]]
