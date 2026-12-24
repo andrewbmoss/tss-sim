@@ -1,0 +1,167 @@
+{
+  "study": "sky_noise_bracket",
+  "status": "implemented",
+  "run_directory": "data/reference/sky_noise_bracket",
+  "manifest": "data/reference/sky_noise_bracket/manifest.json",
+  "outputs": [
+    "data/reference/sky_noise_bracket/sky_noise_bracket.csv",
+    "data/reference/sky_noise_bracket/sky_noise_bracket_margin.png",
+    "data/reference/sky_noise_bracket/summary.md"
+  ],
+  "metrics": {
+    "band_edge_mhz": 0.33,
+    "bracket_low_k": 10000000.0,
+    "bracket_high_k": 40000000.0,
+    "cane_polar_k": 25717807.973173674,
+    "franklin_extrapolated_k": 43659762.18273106,
+    "franklin_extrapolated_above_bracket_high_db": 0.3802137442424882,
+    "per_length": {
+      "5": {
+        "efficiency_db": -46.05824118169129,
+        "bracket_low": {
+          "margin_db": -3.682167214228407,
+          "receive_penalty_db": 5.230467144877079,
+          "snr_db": 18.714076870043385
+        },
+        "half_cane": {
+          "margin_db": -2.590127678316969,
+          "receive_penalty_db": 4.495661807367034,
+          "snr_db": 18.35684267164197
+        },
+        "cane_polar": {
+          "margin_db": 0.420172278322843,
+          "receive_penalty_db": 2.8052932031163054,
+          "snr_db": 17.03691131925288
+        },
+        "bracket_high": {
+          "margin_db": 2.3384326990512165,
+          "receive_penalty_db": 1.996607678491815,
+          "snr_db": 15.927336423149
+        },
+        "tolerable_sky_k": {
+          "1_db": 90165842.6574664,
+          "3_db": 23457361.53044495
+        },
+        "tolerable_sky_below_cane_db": {
+          "1_db": -5.44808096547831,
+          "3_db": 0.3995478790398396
+        }
+      },
+      "10": {
+        "efficiency_db": -37.5690655730655,
+        "bracket_low": {
+          "margin_db": 4.80733542322994,
+          "receive_penalty_db": 1.2403847757208388,
+          "snr_db": 31.19333484782544
+        },
+        "half_cane": {
+          "margin_db": 5.89937495914138,
+          "receive_penalty_db": 0.993617333696468,
+          "snr_db": 30.348062753938365
+        },
+        "cane_polar": {
+          "margin_db": 8.909674915781192,
+          "receive_penalty_db": 0.5251629768191104,
+          "snr_db": 27.806217154175926
+        },
+        "bracket_high": {
+          "margin_db": 10.827935336509565,
+          "receive_penalty_db": 0.3448530218941792,
+          "snr_db": 26.06826668837246
+        },
+        "tolerable_sky_k": {
+          "1_db": 12767085.947857557,
+          "3_db": 3321459.013108429
+        },
+        "tolerable_sky_below_cane_db": {
+          "1_db": 3.041421671980038,
+          "3_db": 8.889050516498187
+        }
+      },
+      "20": {
+        "efficiency_db": -29.02076365519381,
+        "bracket_low": {
+          "margin_db": 13.357984365644818,
+          "receive_penalty_db": 0.19595276595860384,
+          "snr_db": 40.78606877545931
+        },
+        "half_cane": {
+          "margin_db": 14.450023901556257,
+          "receive_penalty_db": 0.15314477401183652,
+          "snr_db": 39.73683723149466
+        },
+        "cane_polar": {
+          "margin_db": 17.46032385819607,
+          "receive_penalty_db": 0.07724739289875113,
+          "snr_db": 36.80243465596794
+        },
+        "bracket_high": {
+          "margin_db": 19.378584278924443,
+          "receive_penalty_db": 0.04982328261195199,
+          "snr_db": 34.91159834552636
+        },
+        "tolerable_sky_k": {
+          "1_db": 1782489.1205776997,
+          "3_db": 463728.7302279052
+        },
+        "tolerable_sky_below_cane_db": {
+          "1_db": 11.592070614394913,
+          "3_db": 17.439699458913065
+        }
+      },
+      "40": {
+        "efficiency_db": -20.44136686591715,
+        "bracket_low": {
+          "margin_db": 21.95436070475225,
+          "receive_penalty_db": 0.027603701646613993,
+          "snr_db": 49.53381462904798
+        },
+        "half_cane": {
+          "margin_db": 23.04640024066369,
+          "receive_penalty_db": 0.021481754882251566,
+          "snr_db": 48.44789703990088
+        },
+        "cane_polar": {
+          "margin_db": 26.056700197303503,
+          "receive_penalty_db": 0.010754159480779069,
+          "snr_db": 45.44832467866257
+        },
+        "bracket_high": {
+          "margin_db": 27.974960618031872,
+          "receive_penalty_db": 0.00691739115148352,
+          "snr_db": 43.53390102626349
+        },
+        "tolerable_sky_k": {
+          "1_db": 246257.37961615509,
+          "3_db": 64065.817087085525
+        },
+        "tolerable_sky_below_cane_db": {
+          "1_db": 20.18844695350235,
+          "3_db": 26.036075798020498
+        }
+      }
+    },
+    "margin_db_5m_at_bracket_low": -3.682167214228407,
+    "margin_db_5m_at_bracket_high": 2.3384326990512165,
+    "margin_db_10m_at_bracket_low": 4.80733542322994,
+    "five_m_lowest_clearing_mhz_at_bracket_low": 0.437865,
+    "five_m_lowest_clearing_mhz_at_half_cane": 0.40263,
+    "reference_geometry": {
+      "h_sat_m": 900000.0,
+      "nmf2_m3": 100000000000.0,
+      "hmf2_m": 300000.0,
+      "plasma_scale_height_m": 100000.0,
+      "tx_power_w": 1.0
+    },
+    "budget_status": [
+      "ok"
+    ],
+    "settled": false
+  },
+  "work_packages": [
+    "WP12"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
