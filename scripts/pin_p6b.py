@@ -263,7 +263,14 @@ def main() -> int:
             minutes = (time.time() - t0) / 60
             if wrong is None:
                 if not args.rehearse:
-                    pin(step, WORK)
+                    try:
+                        pin(step, WORK)
+                    except Exception as err:  # noqa: BLE001 - one bad pin must not end the run; the tree is put back for the next strict step
+                        pr.say(WORK, f"{step.name}: the pin failed ({type(err).__name__}: {str(err)[-300:]}); the tree is restored")
+                        pr.git("reset", "-q", "--hard", "HEAD", check=False)
+                        pr.git("clean", "-fdq", "--", f"data/reference/{PREFIX}{step.name}", check=False)
+                        failed.add(step.name)
+                        break
                 pr.say(WORK, f"{step.name}: {'ran' if args.rehearse else 'pinned'} in {minutes:.1f} min")
                 break
             pr.say(WORK, f"{step.name}: FAILED after {minutes:.1f} min ({wrong}); log in logs/{step.name}.log")
