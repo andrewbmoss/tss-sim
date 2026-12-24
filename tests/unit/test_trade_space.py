@@ -1,0 +1,169 @@
+"""WP7 trade study (``tss.studies.trade_space``): the grid, its configuration files and the cell records."""
+
+from __future__ import annotations
+
+import csv
+import json
+
+import pytest
+import yaml
+
+from tss.config import config_dir
+from tss.l5_assessment import feasibility as fe
+from tss.studies import STUDIES
+from tss.studies import trade_space as ts
+
+
+def _grid() -> dict:
+    return ts.load_grid({})["grid"]
+
+
+def test_the_study_is_registered_as_partial_and_names_wp7():
+    s = STUDIES["trade_space"]
+    assert s.status == "partial" and s.work_packages == ("WP7",) and s.claims == ("C2",)
+
+
+def test_the_campaign_file_holds_the_approved_grid():
+    g = _grid()
+    assert g["altitudes_km"] == [500, 700, 900, 1400] and g["antenna_lengths_m"] == [5, 10, 20, 40]
+    assert g["orbit_classes"] == ["O1", "O2"] and g["solar"] == ["min", "max"] and g["sweep"] == "A1"
+    assert g["inclination_deg"] == {"O1": 80.0, "O2": 30.0}
+    assert len(fe.grid_cells(g)) == 64 and len(fe.grid_slices(g)) == 14
+    assert fe.count_runs(g)["total"] == 8760
+
+
+def test_the_campaign_file_quotes_clutter_on_so_that_yaml_does_not_read_it_as_true():
+    smoke = ts.load_grid({})["smoke"]
+    assert smoke["clutter"] == ["on"]
+
+
+def test_a_settings_override_is_laid_over_the_file_by_key():
+    out = ts.load_grid({"trade_space": {"smoke": {"seeds": [7]}}})
+    assert out["smoke"]["seeds"] == [7] and out["smoke"]["cells"] == ts.load_grid({})["smoke"]["cells"]
+
+
+def test_the_32_configuration_files_are_those_the_grid_writes():
+    files = ts.configuration_files(_grid())
+    assert len(files) == 32
+    for name, text in files.items():
+        assert (config_dir() / "configurations" / name).read_text(encoding="utf-8") == text, name
+
+
+def test_a_configuration_file_carries_the_orbit_class_inclination_and_antenna():
+    conf = yaml.safe_load((config_dir() / "configurations" / "wp7_a1_700km_10m_o2.yaml").read_text(encoding="utf-8"))
+    assert conf["orbit"] == {"altitude_m": 700000.0, "inclination_deg": 30, "eccentricity": 0.0}
+    assert conf["antenna_length_m"] == 10.0 and conf["antenna_count"] == 1 and conf["name"] == "wp7_a1_700km_10m_o2"
+    o1 = yaml.safe_load((config_dir() / "configurations" / "wp7_a1_900km_40m_o1.yaml").read_text(encoding="utf-8"))
+    assert o1["orbit"]["inclination_deg"] == 80
+
+
+def test_the_cell_of_a_configuration_file_and_of_an_older_one():
+    new = ts.cell_from_configuration("wp7_a1_900km_20m_o1", {"orbit": {"altitude_m": 9e5}, "antenna_length_m": 20.0})
+    assert (new.altitude_km, new.antenna_length_m, new.orbit_class) == (900, 20, "O1")
+    old = ts.cell_from_configuration("wp7_a1_1400km_5m", {"orbit": {"altitude_m": 1.4e6}, "antenna_length_m": 5.0})
+    assert (old.altitude_km, old.antenna_length_m, old.orbit_class) == (1400, 5, "none")
+
+
+def _assessment(**kw):
+    base = {r: {"verdict": "threshold", "achieved": 1.0, "margin": 0.5, "threshold": 2.0} for r in fe.GROUPS["A"]}
+    base.update(kw)
+    return base
+
+
+def _runs(n, *, sci05="threshold", ins10="threshold", sci09="threshold"):
+    return [{"assessment": _assessment(**{
+        "SCI-05": {"verdict": sci05, "achieved": 0.1, "margin": 0.05, "threshold": 0.15},
+        "INS-10": {"verdict": ins10, "achieved": 12.0, "margin": 2.0, "threshold": 10.0},
+        "SCI-09": {"verdict": sci09, "achieved": 3e4, "margin": 2e4, "threshold": 5e4}})} for _ in range(n)]
+
+
+BARS = {"bar_threshold": 0.95, "bar_goal": 0.99}
+CELL = fe.CellSpec(900, 20, "O1", "min")
+
+
+def test_every_requirement_of_the_subset_has_a_record_with_its_group_source_and_scope():
+    recs = ts.requirement_records(_runs(4), CELL, **BARS)
+    assert set(recs) == set(fe.SUBSET)
+    assert recs["INS-08"]["scope"] == "out" and recs["SCI-23"]["scope"] == "out"
+    assert recs["SCI-23"]["verdict"] == "not_evaluated"
+    assert recs["INS-31"]["source"] == "carried" and recs["INS-31"]["verdict"] == "not_evaluated"
+    assert "P2" in recs["INS-31"]["reason"]
+
+
+def test_a_distribution_requirement_is_not_evaluated_without_coverage_and_carries_its_share():
+    recs = ts.requirement_records(_runs(40), CELL, **BARS)
+    r = recs["SCI-05"]
+    assert r["verdict"] == "not_evaluated" and r["step2_verdict"] == "threshold"
+    assert r["share_threshold"] == 1.0 and "P2" in r["reason"]
+    assert recs["INS-10"]["verdict"] in ("threshold", "goal"), "INS-10 needs no coverage step"
+
+
+def test_with_the_coverage_supplied_the_lower_of_the_two_steps_is_the_verdict():
+    recs = ts.requirement_records(_runs(1000), CELL, covered=(9500, 10000), **BARS)
+    assert recs["SCI-05"]["verdict"] == "threshold"
+    recs = ts.requirement_records(_runs(1000), CELL, covered=(9000, 10000), **BARS)
+    assert recs["SCI-05"]["verdict"] == "fail"
+
+
+def test_a_share_near_the_bar_is_flagged_and_an_exact_requirement_takes_the_worst_run():
+    runs = _runs(30)
+    runs[0]["assessment"]["INS-10"]["verdict"] = "fail"
+    runs[1]["assessment"]["SCI-09"]["verdict"] = "fail"
+    recs = ts.requirement_records(runs, CELL, **BARS)
+    assert recs["SCI-09"]["verdict"] == "fail" and recs["SCI-09"]["scene_dependent"]
+    assert recs["INS-10"]["verdict"] == "threshold", "29 of 30 is 96.7 per cent, above the 95 per cent bar"
+    assert recs["INS-10"]["marginal"], "but its interval holds the bar, so the verdict is flagged"
+
+
+def test_a2_cells_have_values_for_five_requirements_only():
+    recs = ts.requirement_records(_runs(4), fe.CellSpec(900, 20, "O1", "min", "A2"), **BARS)
+    got = {r for r, v in recs.items() if v["scope"] == "in" and v["verdict"] != "not_evaluated"}
+    assert got <= {"INS-02", "INS-03", "INS-07", "INS-14", "SCI-09"}
+    assert "A2" in recs["SCI-05"]["reason"]
+
+
+def test_a_smoke_cell_never_reads_as_closed_while_a_source_is_missing():
+    recs = ts.requirement_records(_runs(4), CELL, **BARS)
+    lab = fe.cell_label(recs)
+    assert lab["label"].startswith("closes at threshold where evaluated")
+    assert lab["n_evaluated"] < lab["n_in_scope"]
+
+
+def test_the_reference_check_compares_runs_with_the_pinned_rows(tmp_path):
+    ref = tmp_path / "wp6_budget"
+    ref.mkdir()
+    with (ref / "wp6_budget_runs.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["configuration", "run_id", "sci05", "sci07_m", "ins10_db"])
+        w.writeheader()
+        w.writerow({"configuration": "c", "run_id": "r1", "sci05": "0.01", "sci07_m": "1000.0", "ins10_db": "20.0"})
+    runs = [{"configuration": "c", "run_id": "r1", "sci05": 0.0101, "sci07_m": 1000.0, "ins10_db": 20.0},
+            {"configuration": "c", "run_id": "r2", "sci05": 1.0, "sci07_m": 1.0, "ins10_db": 1.0},
+            {"configuration": "c", "run_id": "r1x", "error": "boom"}]
+    out = ts.reference_check(runs, ref)
+    assert out["runs_compared"] == 1 and len(out["runs_not_found"]) == 2
+    assert out["largest_relative_difference"]["sci05"] == pytest.approx(0.01)
+    assert out["largest_relative_difference"]["sci07_m"] == 0.0
+    assert ts.reference_check(runs, tmp_path / "none")["available"] is False
+
+
+@pytest.mark.slow
+def test_the_smoke_grid_runs_one_cell_and_stays_near_the_pinned_run(tmp_path):
+    """A single control run through the study: files written, no failure, and the pinned row reproduced.
+
+    The pinned ``wp6_budget`` run of this case is exact at its own commit (e28852d).  Since then the trace-end
+    default of 22 December moved one control run by 1.5 per cent in SCI-05 and 5.4 per cent in SCI-07, so the bound
+    here is 10 per cent: it catches a broken harness, and the summary states the difference.
+    """
+    from tss.studies import run_study
+
+    out = tmp_path / "smoke"
+    status = run_study("trade_space", out=out, overrides=[
+        'trade_space.smoke.cells=["leo_500km_single"]', 'trade_space.smoke.profiles=["eq_evening_max"]',
+        "trade_space.smoke.seeds=[1]"])
+    assert status == 0
+    data = json.loads((out / "trade_space.json").read_text(encoding="utf-8"))
+    assert data["subset_sha256"] == fe.subset_hash() and data["run_arithmetic"]["total"] == 8760
+    ref = data["reference_check"]
+    assert ref["runs_compared"] == 1 and max(ref["largest_relative_difference"].values()) < 0.10
+    cells = list(csv.DictReader((out / "trade_space_cells.csv").open(encoding="utf-8")))
+    assert cells[0]["cell"] == "leo_500km_single" and cells[0]["runs_failed"] == "0"
