@@ -14,7 +14,12 @@ then fitted by ``complete_to_peak`` (``n_fit`` 8) four ways, which differ only i
 * ``cusp``: the tracker's own foF2, as it is now;
 * ``radar``: the radar's foF2 (from its NmF2), the ceiling, which is not available in flight;
 * ``radar-10`` and ``radar+10``: the radar's foF2 moved by -10 and +10 per cent, to show how fast the gain is lost with foF2 error;
-* ``none``: no foF2 (the density is fitted as well).
+* ``none``: no foF2 (the density is fitted as well);
+* ``fixed``: NmF2 held at the radar value (the prior's sigma set to 1e-6 of foF2), so the fit can only move hmF2 and the scale height;
+* ``fixed_cut``: ``fixed`` with every retrieved level above the radar NmF2 removed from the profile before the fit.
+
+In ``cusp`` and ``radar`` the foF2 is only a prior on ln NmF2 (sigma twice the sum in quadrature of half a grid step and 0.5 per cent of foF2),
+entered as one more residual, and NmF2 is bounded below by the highest level of the fitted window, so the tracked heights can overrule it.
 
 The inversion itself always sees the tracker's own cusp (the X stop of ``use_x`` depends on it), so only the peak fit changes.  Two
 baselines are scored: a constant hmF2 (the median radar hmF2 of the other passes) and the NmF2 of the tracker's foF2 alone
@@ -34,6 +39,7 @@ from __future__ import annotations
 import argparse
 import copy
 import csv
+import dataclasses
 import datetime
 import json
 import sys
@@ -50,7 +56,7 @@ import wif_radar_tracker as wrt  # noqa: E402
 
 FLOOR_KM = 101.0
 """A fitted hmF2 at or below this is the fit's lower bound, not an estimate."""
-PRIORS: dict[str, float | None] = {"cusp": 1.0, "radar": 1.0, "radar-10": 0.9, "radar+10": 1.1, "none": None}
+PRIORS: dict[str, float | None] = {"cusp": 1.0, "radar": 1.0, "radar-10": 0.9, "radar+10": 1.1, "none": None, "fixed": 1.0, "fixed_cut": 1.0}
 """The foF2 given to the peak fit, as a multiple of the radar foF2 (``cusp`` is the tracker's own, ``none`` is no foF2)."""
 
 
@@ -67,12 +73,13 @@ def _with_fo(ig: Any, fo_hz: float | None, drop: bool) -> Any:
     return type(ig)(freq_hz=ig.freq_hz, virtual_range_m=ig.virtual_range_m, snr_db=ig.snr_db, modes=ig.modes, flags=flags)
 
 
-def one(job: tuple[str, str, float]) -> dict[str, Any]:
-    path, key, fo_radar_hz = job
+def one(job: tuple[str, str, float, float]) -> dict[str, Any]:
+    path, key, fo_radar_hz, nm_radar = job
     warnings.filterwarnings("ignore")
     t0 = time.time()
     out: dict[str, Any] = {"path": path, "key": key, "error": "", "fo_radar_mhz": fo_radar_hz / 1e6}
     try:
+        from tss.constants import plasma_frequency
         from tss.data import isis_os2
         from tss.interfaces import Ionogram, PlatformState
         from tss.l3_signal.ionogram import _jsonable
@@ -93,6 +100,7 @@ def one(job: tuple[str, str, float]) -> dict[str, Any]:
         out["n_x"] = int(np.isfinite(res.range_m[:, 1]).sum())
         fits = {name: _with_fo(g, mult * fo_radar_hz if mult is not None else None, drop=mult is None) for name, mult in PRIORS.items() if name != "cusp"}
         fits["cusp"] = g
+        fixed = {"fo_step_factor": 1e-6, "fo_floor_frac": 1e-6}
         for use_x in (False, True):
             tag = "OX" if use_x else "O"
             l4 = LaminationRetrieval(magnetoionic=True, field=ion.dipole_field, use_x=use_x)
@@ -100,9 +108,19 @@ def one(job: tuple[str, str, float]) -> dict[str, Any]:
             if prof.flags.get("no_trace"):
                 out[f"{tag}_error"] = "no_trace"
                 continue
+            pf = np.asarray(plasma_frequency(np.asarray(prof.ne, float)), float) / 1e6
+            out[f"{tag}_top_frac"] = float(np.nanmax(pf) / (fo_radar_hz / 1e6)) if pf.size else float("nan")
+            low = np.argsort(np.asarray(prof.alt_m, float))[:8]
+            out[f"{tag}_window_top_frac"] = float(np.nanmax(pf[low]) / (fo_radar_hz / 1e6)) if pf.size else float("nan")
+            out[f"{tag}_n_above"] = int(np.sum(np.asarray(prof.ne, float) > nm_radar))
+            ne_cut = np.where(np.asarray(prof.ne, float) > nm_radar, np.nan, np.asarray(prof.ne, float))
+            prof_cut = dataclasses.replace(prof, ne=ne_cut)
             for name, fg in fits.items():
                 try:
-                    _, est = complete_to_peak(prof, fg, n_fit=8)
+                    pr = prof_cut if name == "fixed_cut" else prof
+                    _, est = complete_to_peak(pr, fg, n_fit=8, **(fixed if name.startswith("fixed") else {}))
+                    out[f"{tag}_{name}_bound"] = bool(est.flags.get("fit_at_bound"))
+                    out[f"{tag}_{name}_gap_hp"] = float(est.flags.get("gap_scale_heights", float("nan")))
                     out[f"{tag}_{name}_hm_km"] = float(est.hmf2_m) / 1e3
                     out[f"{tag}_{name}_nm"] = float(est.nmf2)
                     out[f"{tag}_{name}_src"] = est.source
@@ -143,7 +161,7 @@ def cmd_run(a: argparse.Namespace) -> None:
         path = str(a.storage / f"{sat}_os2" / c["os2"])
         meta[path] = {"sat": sat, "file": c["os2"], "radar": c["radar"], "distance_km": float(c["distance_km"]), "pass": pid[t],
                       "radar_hm_km": rp["hmf2_km"], "radar_nm": rp["nmf2"]}
-        jobs.append((path, c["os2"], float(plasma_frequency(rp["nmf2"]))))
+        jobs.append((path, c["os2"], float(plasma_frequency(rp["nmf2"])), float(rp["nmf2"])))
     print(f"{len(jobs)} ionograms on {a.workers} workers", flush=True)
     rows = []
     with Pool(a.workers) as pool:
@@ -227,11 +245,17 @@ def cmd_report(a: argparse.Namespace) -> None:
                 lines.append(f"{tag:9s} {name:9s} {len(fit):3d}/{len(ok):<3d} {ba[0]:7.1f} [{ba[1]:6.1f}, {ba[2]:6.1f}] {_pass_median(es):+16.1f} {bn[0]:7.1f} [{bn[1]:5.1f}, {bn[2]:5.1f}] {_pass_median(ns):+14.1f} {w60:8.0f}%")
         # paired change from the tracker's foF2 to the radar's, on the same ionograms
         for tag in ("O", "OX"):
-            d = [(r["pass"], abs(r[f"{tag}_radar_hm_km"] - r["radar_hm_km"]) - abs(r[f"{tag}_cusp_hm_km"] - r["radar_hm_km"]))
-                 for r in g if np.isfinite(r.get(f"{tag}_radar_hm_km", np.nan)) and np.isfinite(r.get(f"{tag}_cusp_hm_km", np.nan))]
-            if d:
-                bd = _boot(d)
-                lines.append(f"paired {tag}: |hmF2 error| change from cusp foF2 to radar foF2 {bd[0]:+.1f} km [{bd[1]:+.1f}, {bd[2]:+.1f}] (radar closer on {sum(v < 0 for _, v in d)} of {len(d)})")
+            for nm_ in ("radar", "fixed", "fixed_cut"):
+                d = [(r["pass"], abs(r[f"{tag}_{nm_}_hm_km"] - r["radar_hm_km"]) - abs(r[f"{tag}_cusp_hm_km"] - r["radar_hm_km"]))
+                     for r in g if np.isfinite(r.get(f"{tag}_{nm_}_hm_km", np.nan)) and np.isfinite(r.get(f"{tag}_cusp_hm_km", np.nan))]
+                if d:
+                    bd = _boot(d)
+                    lines.append(f"paired {tag}: |hmF2 error| change from cusp foF2 to {nm_} {bd[0]:+.1f} km [{bd[1]:+.1f}, {bd[2]:+.1f}] (closer on {sum(v < 0 for _, v in d)} of {len(d)})")
+            cc = [(r["pass"], abs(r[f"{tag}_fixed_cut_hm_km"] - r["radar_hm_km"]) - abs(r["const_hm_km"] - r["radar_hm_km"]))
+                  for r in g if np.isfinite(r.get(f"{tag}_fixed_cut_hm_km", np.nan))]
+            if cc:
+                bc = _boot(cc)
+                lines.append(f"paired {tag}: fixed_cut against the constant guess {bc[0]:+.1f} km [{bc[1]:+.1f}, {bc[2]:+.1f}] (fit closer on {sum(v < 0 for _, v in cc)} of {len(cc)})")
     # does the ceiling beat the constant?
     g = rows
     for tag in ("O", "OX"):
@@ -240,6 +264,19 @@ def cmd_report(a: argparse.Namespace) -> None:
         if d:
             bd = _boot(d)
             lines.append(f"\npaired {tag}, radar foF2 against the constant hmF2 guess (all): {bd[0]:+.1f} km [{bd[1]:+.1f}, {bd[2]:+.1f}] (peak fit closer on {sum(v < 0 for _, v in d)} of {len(d)})")
+    lines.append("\n== O only, fixed_cut, by the highest retrieved level over the radar foF2 (all groups) ==")
+    lines.append(f"{'top frac':>10s} {'n':>4s} {'passes':>6s} {'hmF2 abs km':>24s} {'signed':>8s} {'constant abs km':>16s} {'gap > 1 Hp':>10s} {'at bound':>9s}")
+    for lo_, hi_ in ((0, 0.5), (0.5, 0.7), (0.7, 0.85), (0.85, 0.97), (0.97, 9)):
+        sel = [r for r in rows if lo_ <= r.get("O_top_frac", np.nan) < hi_ and np.isfinite(r.get("O_fixed_cut_hm_km", np.nan))]
+        if not sel:
+            continue
+        ba = _boot([(r["pass"], abs(r["O_fixed_cut_hm_km"] - r["radar_hm_km"])) for r in sel])
+        sg = _pass_median([(r["pass"], r["O_fixed_cut_hm_km"] - r["radar_hm_km"]) for r in sel])
+        cb = _pass_median([(r["pass"], abs(r["const_hm_km"] - r["radar_hm_km"])) for r in sel])
+        lines.append(f"{lo_:4.2f}-{min(hi_, 1.5):4.2f} {len(sel):4d} {len({r['pass'] for r in sel}):6d} {ba[0]:7.1f} [{ba[1]:6.1f}, {ba[2]:6.1f}] {sg:+8.1f} {cb:16.1f} {np.mean([r['O_fixed_cut_gap_hp'] > 1 for r in sel]) * 100:9.0f}% {np.mean([r['O_fixed_cut_bound'] for r in sel]) * 100:8.0f}%")
+    na = [r for r in rows if np.isfinite(r.get("O_window_top_frac", np.nan))]
+    lines.append(f"\nionograms whose lowest-8 window holds a level above the radar foF2: {sum(r['O_window_top_frac'] > 1 for r in na)} of {len(na)} (reaches {sum(r['O_window_top_frac'] > 1 for r in na if r['group'] == 'reaches')} of {sum(r['group'] == 'reaches' for r in na)}); "
+                 f"with any retrieved level above it: {sum(r['O_n_above'] > 0 for r in na)} of {len(na)}")
     txt = "\n".join(lines)
     (a.out / "fof2_ceiling.txt").write_text(txt + "\n")
     print(txt)
