@@ -157,7 +157,8 @@ def one(job: tuple[str, str, str, dict[str, Any] | None]) -> dict[str, Any]:
             try:
                 r = wf.fit_whole_ionogram(g, plat, ion.dipole_field, **kw)
                 out.update({f"{lab}_status": r.status, f"{lab}_hm_km": r.hmf2_m / 1e3, f"{lab}_nm": r.nmf2, f"{lab}_chi2": r.flags.get("chi2_per_dof"),
-                            f"{lab}_ambiguous": r.flags.get("ambiguous"), f"{lab}_sigma_km": r.hmf2_sigma_m / 1e3})
+                            f"{lab}_ambiguous": r.flags.get("ambiguous"), f"{lab}_sigma_km": r.hmf2_sigma_m / 1e3,
+                            f"{lab}_per_mode": r.flags.get("per_mode")})
                 if r.status == "fitted":
                     cmp = wf.compare_with_layered(r, prof, est)
                     out.update({f"{lab}_verdict": cmp["verdict"], f"{lab}_n_flagged": cmp.get("n_flagged"), f"{lab}_n_levels": cmp.get("n_levels"),
@@ -229,6 +230,7 @@ def main() -> None:
     ap.add_argument("--sat", nargs="+", default=["isis1", "isis2"])
     ap.add_argument("--max-km", type=float, default=500.0, help="largest radar distance (km)")
     ap.add_argument("--bad-km", type=float, default=60.0)
+    ap.add_argument("--keys", type=Path, help="text file of OS2 file names to run, one per line")
     ap.add_argument("--limit", type=int, default=0, help="only the first N ionograms (smoke)")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
@@ -239,6 +241,9 @@ def main() -> None:
             if c.get("swept") == "True" and float(c["distance_km"]) <= a.max_km and (sat, c["os2"]) not in seen:
                 seen.add((sat, c["os2"]))  # an ionogram near two radars is scored once, with the first
                 cases.append((sat, c))
+    if a.keys:
+        wanted = set(a.keys.read_text().split())
+        cases = [(sat, c) for sat, c in cases if c["os2"] in wanted]
     if a.limit:
         cases = cases[:a.limit]
     times = sorted({datetime.datetime.fromisoformat(c["time_utc"][:19]) for _, c in cases})
