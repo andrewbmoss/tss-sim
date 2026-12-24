@@ -101,7 +101,68 @@ Flagging a layered peak when it differs from the whole fit by more than a tolera
 This is a weak detector.  Both methods have errors of 35 to 50 km on the peak height, so a difference between them is mostly the noise of two
 imperfect estimates.  The peak height is set by the form where the traces stop, and no fit can remove that.  The checker is more useful for
 the levels below the peak (`compare_with_layered` compares the height of each retrieved level) and for the residual of each trace than for the
-peak height.  That use has not been tested here.
+peak height.  Its use on levels is tested below, on scenes with structure and on tracker output.
+
+### Real structure, tilt and tracker faults (16 ISIS-1 scenes for each case, `scripts/wif_structure.py`)
+
+The question is whether the checker wrongly flags a correct layered result when the structure is real, and what could tell real structure from a
+tracker error.  Each scene has a ledge or a depletion, a tilt, an oblique echo or an O/X swap added between the peak and the spacecraft.  The
+structure is centred at a plasma frequency of 0.5 foF2, with ln n_e changed by 0.2 (small) or 0.4 (large) in a Gaussian of 0.25 or 0.4 scale
+heights, and is reduced where needed so that n_e still falls with height (median amplitude used 0.20, 0.20, 0.34 and 0.40).  Tilt scales every
+range by 1/cos 15 degrees.  The oblique case replaces the O trace between 0.55 and 0.70 of foF2 by 1.15 times its range, and the swap replaces it by the
+X range at the same frequency.  Traces come from the forward model of the fit, so the physics is not tested, only what the checker does with a given trace.
+The foF2 prior is the scene's foF2 with a 3 per cent error (`whole`) or absent (`whole_free`, what flight has when the tracker finds no cusp).
+
+| Case | Layered levels, km | Layered hmF2, km | Whole hmF2, km | Fit poor (chi2 over 8) | X check over 15 km | Verdict `differ` |
+|---|---|---|---|---|---|---|
+| smooth | 0.6 | 42 | 39 | 38 % | 0 % | 0 of 16 |
+| ledge, small | 0.8 | 42 | 41 | 81 % | 0 % | 0 of 16 |
+| depletion, small | 0.9 | 41 | 71 | 62 % | 0 % | 0 of 16 |
+| ledge, large | 0.7 | 43 | 73 | 75 % | 0 % | 0 of 16 |
+| depletion, large | 1.0 | 36 | 62 | 100 % | 19 % | 0 of 16 |
+| tilt 15 degrees | 9.8 | 58 | 42 | 44 % | 0 % | 0 of 16 |
+| oblique echo | 8.0 | 48 | 33 | 75 % | 100 % | 0 of 16 |
+| O/X swap | 1.9 | 43 | 39 | 38 % | 62 % | 0 of 16 |
+
+Numbers are medians (levels and peak, absolute error against the scene) and shares of runs, for the run with the foF2 prior.  The run with no prior
+differs by a few points (`results/wif_structure`, not in git).  The results are:
+
+* **The layered result is right where the structure is real.**  Its level heights are within 1 km of the scene in every structure case, because
+  the lamination follows the O trace.  The checker never returned `differ` on structure (0 of 64), so it did not wrongly flag a correct layered result.
+* **That is not because it saw agreement.**  The smooth fit explains the traces badly (chi2 per dof over 8 on 62 to 100 per cent of the structure runs),
+  and the verdict is then `fit_poor`.  However, 38 per cent of the smooth scenes are also `fit_poor`, so a poor fit alone does not say that there is structure.
+  The Chebyshev form carries a model error of about 12 km, which is above the 5 km noise.
+* **The checker's own peak is worse than the layered peak on structure.**  The whole-fit hmF2 error rises to 62 to 73 km on three of the four structure cases, against
+  36 to 43 km for the layered peak.  A smooth profile fitted to a ledge is biased, as expected.
+* **A cross-mode check separates real structure from a tracker fault.**  The X trace predicted by the layered profile (forward model, same field) is within
+  the noise of the observed X trace when the structure is real (median difference 4.4 to 4.8 km, 90th percentile over 15 km on 0 to 19 per cent), and is not when
+  the O trace is wrong (oblique echo 8.3 km median and 100 per cent over 15 km, O/X swap 5.5 km and 62 per cent).  Structure is in both modes, a stray echo is in one.
+* **Tilt is not seen by either test.**  Both modes are biased together, the layered levels are off by 9.8 km, and the X check is clean (0 per cent).  A
+  horizontally layered ionosphere is assumed by both methods, so a tilt needs another source, such as the spread of the echo or a second pass.
+* The X check needs a reliable X trace.  The O/X swap case is also the case that most resembles the tracker's X column on real ISIS-2 ionograms (see the next section).
+
+### Tracker output on radar-coincident ionograms (`scripts/wif_radar_tracker.py`, F4 tracker, 126 scored ionograms, 25 passes)
+
+The tracker (ISIS adapter with the four F4 switches and the peak stop, as in the `isr_echo_census` study) gives the O and X paths of the 170 radar-coincident
+ISIS-1 and ISIS-2 ionograms (126 have a radar peak and a layered estimate).  The foF2 prior is the tracker's own cusp, so no TOPIST value is used, and the run with no prior is
+also reported.  The scores are pass medians as in the radar test.  The results are exploratory and not citable.
+
+| | hmF2 error against radar, km | NmF2 error, per cent | Level error, ln n_e ratio (100 ionograms) |
+|---|---|---|---|
+| Layered retrieval (O path) | 138 (signed -34) | 49 | 0.57 |
+| Checker, tracker cusp foF2 prior | 162 (signed -104) | 68 | 0.47 |
+| Checker, no prior | 151 (signed -118) | 67 | 0.44 |
+
+* **The checker reports `fit_poor` on all 126 ionograms**, with and without the prior.  The median chi2 per dof is 1,200 (10th to 90th percentile 190 to 5,100), against 1 for a fit that
+  explains the traces.  Even where the visible echo reaches 0.85 of the radar foF2 (24 of 59 rerun with per-mode residuals), the median residual to the O path is 107 km and to the X path
+  161 km, and only 26 and 15 per cent of the samples fall within three sigma.  This is not a matter of the stated sigma.  The tracker's paths are not one smooth profile, because
+  they carry clutter, samples above penetration and an X column that lies on TOPIST's X trace for only 54 to 66 per cent of its samples (X thread, `docs/error-budget.md`).
+* **So the checker cannot check the tracker output as it stands.**  It does not agree or disagree with the layered result, it says it cannot be believed.  A peak disagreement taken without that
+  gate is no use as a detector: for a layered peak wrong by over 60 km (100 of 126, 23 of them at the 100 km fit bound), a 70 km tolerance flags 68 per cent of the wrong ones and 77 per cent of the others.
+* **The levels** are the part of the profile above the peak that falls inside the radar profile (at least three levels on 100 ionograms, median 61).  The layered levels are off by a
+  factor of 1.8 (0.57 in ln n_e) and the checker's by 1.6 (0.47).  Neither is good, and the difference is small, so the comparison of levels does not yet say which is wrong.
+* What would help is a cleaner input, not a different fit: dropping samples above the penetration edge and keeping only the O and X samples that one profile can explain (the O/X pairing
+  of the `ox_pair` branches).  That is a change to the tracker and the pairing, which is outside this checker.
 
 ## What the checker does not tell, and the cautions
 
@@ -117,7 +178,10 @@ peak height.  That use has not been tested here.
 
 ## Next steps
 
-1. Run the fit on tracker output for the 170 radar-coincident ionograms, with the foF2 prior from the tracker's cusp, and report the share that
-   `agree`, `differ` and `fit_poor`.
-2. Test the level-by-level comparison on scenes with a ledge, a depletion or an oblique echo, to see what the checker flags and what it passes.
+1. Clean the traces the checker reads (samples above penetration, one-mode strays, O/X pairing) and rerun the 126 radar cases.  Until then the
+   checker returns `fit_poor` on tracker output, and its peak must not be used as a second opinion.
+2. Use the cross-mode check as the first test of a tracker fault: it separates a stray echo or an O/X swap from real structure in the scenes, and needs no smooth fit.  It needs an X trace
+   that is on the X echo, which the tracker does not yet give (the X thread).
 3. Hold out radar cases before choosing between profile forms.  The ISIS-1 radar set has no scaled traces.
+4. Set the `fit_poor` threshold.  On scenes 38 per cent of smooth cases exceed chi2 8, so the model error of the Chebyshev form (about 12 km) needs to be in the sigma
+   before the threshold means structure.

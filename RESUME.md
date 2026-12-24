@@ -2372,7 +2372,11 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   (54 km).
 * **Whole fit:** 31 km (pass median, O and X, foF2 prior) against 106 km for the layered retrieval of the same traces; 36 against 49 km
   on 60 scenes with a known peak.  As a detector of a wrong layered peak it is weak (49 % sensitivity at 28 % false alarm for a 70 km tolerance).
-* **Open:** run it on tracker output for the 170 radar-coincident ionograms; test the level-by-level comparison on scenes with a ledge or
-  a depletion; set the `fit_poor` threshold on tracker traces; hold out radar cases before choosing between forms.  Once the layered
+* **Structure scenes (24 Dec, exploratory, `scripts/wif_structure.py`, 16 scenes each):** with a ledge or a depletion the layered levels are within 1 km and the
+  checker never says `differ` (0 of 64), but its own peak is worse (62 to 73 km on three of four cases).  A cross-mode test (the X trace the layered profile predicts against the observed X trace)
+  is clean on real structure and fails on an oblique echo (100 %) and an O/X swap (62 %).  A tilt is seen by neither.
+* **Tracker output on the radar cases (24 Dec, exploratory, `scripts/wif_radar_tracker.py`, F4 tracker, 126 ionograms, 25 passes):** `fit_poor` on all 126 (median chi2 per dof 1,200),
+  with the tracker's cusp foF2 as the prior and without.  Peak hmF2 138 km (layered) and 162 km (checker); levels 0.57 and 0.47 in ln n_e.  The tracker paths are not one smooth profile, so the checker cannot check them yet.
+* **Open:** clean the traces (above penetration, one-mode strays, O/X pairing) and rerun the radar cases; set the `fit_poor` threshold with the model error in the sigma; hold out radar cases before choosing between forms.  Once the layered
   retrieval uses X (thread "Add X trace to layered retrieval") the two share inputs and agreement is weaker evidence.
 * **No default, pin or cited number changed.**
