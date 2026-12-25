@@ -224,6 +224,11 @@ def collect(res: Any, rid: str, meta: dict[str, Any], l1: Any, platform: Any) ->
         "sci05": ach("SCI-05"), "sci07_m": ach("SCI-07"), "ins10_db": ach("INS-10"),
         "run_s": float(sum(res.timing_s.values())),
     }
+    if _S.get("opts", {}).get("keep_assessment") and res.assessment is not None:
+        # WP7: the L5 verdict, achieved value, margin and threshold of every requirement, as JSON (off by default)
+        row["assessment"] = json.dumps({
+            rid: {k: rec.get(k) for k in ("verdict", "achieved", "margin", "threshold")}
+            for rid, rec in res.assessment.requirements.items()}, default=_json_default)
     out = {"run": row, "samples": samples, "levels": levels}
     pk = _S.get("opts", {}).get("peak")
     if pk and pk.get("enabled"):
@@ -233,6 +238,15 @@ def collect(res: Any, rid: str, meta: dict[str, Any], l1: Any, platform: Any) ->
         row.update(wpk.peak_row(res))
         out["peak_inputs"] = wpk.peak_inputs(res, rid)
     return out
+
+
+def _json_default(v: Any) -> Any:
+    """numpy scalars and arrays in an assessment record."""
+    if isinstance(v, np.generic):
+        return v.item()
+    if isinstance(v, np.ndarray):
+        return v.tolist()
+    return str(v)
 
 
 def _step_at(grid_hz: np.ndarray, f_hz: float) -> float:

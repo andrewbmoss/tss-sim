@@ -449,21 +449,16 @@ def test_summarise_keeps_zero_counts():
 
 
 # ---------------------------------------------------------------------------
-# Stubs
+# Feasibility (WP7): the tests are in test_feasibility.py
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda: feasibility.feasible_mask([]),
-        lambda: feasibility.binding_requirement([]),
-        lambda: feasibility.feasibility_surface([], {}),
-    ],
-)
-def test_feasibility_is_a_stub_naming_wp7(call):
-    with pytest.raises(NotImplementedError, match="WP7"):
-        call()
+def test_feasibility_has_no_default_requirement_subset():
+    """A feasible region is defined against a stated subset, not against whatever is scored today."""
+    with pytest.raises(ValueError, match="required_ids"):
+        feasibility.feasible_mask([])
+    with pytest.raises(ValueError, match="required_ids"):
+        feasibility.binding_requirement([])
 
 
 def test_profile_metrics_score_the_topside_only():

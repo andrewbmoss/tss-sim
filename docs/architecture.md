@@ -273,7 +273,7 @@ reason.
 | Tier | Module | Fidelity | Status |
 | --- | --- | --- | --- |
 | `standard` | `src/tss/l5_assessment/scoring.py`, `requirements_check.py`, `standard.py` | Truth-versus-retrieval error metrics and requirement scoring. | Delivered, WP0 and WP6 |
-| `feasibility` | `src/tss/l5_assessment/feasibility.py` | Aggregates many runs into a feasibility map over the configuration space. | Not started, WP7 |
+| `feasibility` | `src/tss/l5_assessment/feasibility.py` | Labels each cell of the WP7 grid on the 27 scored requirements: the subset and its hash, the share verdicts of SCI-05 and SCI-07 against the INS-01a bars with Wilson intervals, the logged statistics of INS-10, SCI-01 and SCI-18, the cell label, the surface of one panel. | Partial (P1, 2026-12-24); the study is `tss.studies.trade_space` |
 
 Requirements absent from the achieved mapping are reported as `not_evaluated`
 rather than dropped, so an assessment always shows the full set and it is
