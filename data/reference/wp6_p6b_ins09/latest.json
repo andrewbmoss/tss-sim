@@ -1,0 +1,22 @@
+{
+  "study": "wp5_ins09",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\ins09",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\ins09\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\ins09\\wp5_ins09_samples.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\ins09\\wp5_ins09.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\ins09\\summary.md"
+  ],
+  "metrics": {
+    "fraction_within_one_cell": 0.9948364888123924,
+    "fraction_measured_within_one_cell": 0.7544483985765125,
+    "n_samples": 2905
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
