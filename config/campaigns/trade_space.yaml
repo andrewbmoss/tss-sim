@@ -1,24 +1,52 @@
-# WP7.  Sweeps the configuration space and produces the feasibility surfaces.
-# Slow.  Every point is a full pipeline run, and the result is reported per
-# configuration rather than collapsed to a single verdict, because Section 1.3
-# of the proposal reports per configuration.
+# WP7.  The trade study grid, as approved on 24 December 2026 (Dissertation Plans/WP7_design_note.md,
+# sections 3 to 5).  Replaces the stub sweep over antenna length, power and sweep rate.  Every result is
+# reported per named cell, never collapsed to one verdict, because Section 1.3 of the proposal reports
+# per configuration.  The grid is read by `tss.studies.trade_space`, which scores each cell on the 27
+# requirements of `tss.l5_assessment.feasibility.SUBSET`.
+#
+# P1 runs the Chapman set only (the smoke grid).  The IRI scene sets, the slices and the C3 carry
+# come with P2 and the full sweep with P3, each asked for first (Remaining_phases_plan.md section 5).
 name: trade_space
 inherits: [campaigns/baseline]
-tiers:
-  l5: standard
+# `tss run trade_space` runs these two cells through the pipeline.  The grid itself is the block below.
 configurations:
   - leo_500km_single
-  - leo_800km_single
-  - leo_500km_small_antenna
-  - leo_500km_vector
-sweep_over:
-  antenna_length_m: [1.0, 2.0, 5.0, 10.0, 25.0]
-  transmit_power_w: [0.1, 0.25, 0.5, 1.0]
-  # Dwell per step of the stepped sweep, s.  At the 150 kHz step cap these are
-  # peak rates of 1.0, 2.8, 5.6 and 11.2 MHz/s, the rates this axis used to
-  # sweep directly.  13.4 ms is shorter than the 14.0 ms round trip to INS-04's
-  # 1050 km and is kept as the edge of the space.
-  step_dwell_s: [0.15, 0.0536, 0.0268, 0.0134]
+  - wp7_a1_900km_20m_o1
+tiers:
+  l5: standard
+trade_space:
+  # Four axes are crossed: 4 altitudes x 4 antennas x 2 orbit classes x 2 solar levels = 64 cells.
+  grid:
+    sweep: A1                      # the chain handles the A1 stepped sweep only; A2 is closed-form values
+    altitudes_km: [500, 700, 900, 1400]
+    antenna_lengths_m: [5, 10, 20, 40]
+    orbit_classes: [O1, O2]        # O1 at 80 deg, O2 at 30 deg; O3 is reported as the pair
+    solar: [min, max]              # R12 10 and R12 120
+    # One-factor slices about the governing cell (900 km, O1, solar minimum), at two antenna lengths.
+    governing: {altitude_km: 900, orbit_class: O1, solar: min}
+    slices:
+      antenna_lengths_m: [5, 20]
+      power_w: [0.1, 0.25, 0.5, 1.0]       # INS-14 caps it at 1 W
+      dwell_s: [0.0134, 0.0268, 0.0402]    # 159 steps at 42 ms is the 6.7 s of INS-07
+      sky_k: [1.0e7, 4.0e7]                # the WP12 bracket at 0.33 MHz (needs WP12 P1)
+    # The inclination of each orbit class, deg.
+    inclination_deg: {O1: 80.0, O2: 30.0}
+    # Run arithmetic of the design note, section 7.
+    runs: {iri_scenes_per_set: 100, chapman_runs_per_cell: 60}
+    # Cells that may be added without a new decision when a surface changes by more than one verdict
+    # level between neighbours, within this cap (decision 5 of the note), hours on 18 workers.
+    refine_cap_hours: 5.0
+  # How a distribution requirement is scored (decision 2 of the note): the 95 and 99 per cent of INS-01a.
+  verdict:
+    bar_threshold: 0.95
+    bar_goal: 0.99
+  # The P1 smoke grid: two cells that reproduce rows of the pinned `wp6_budget` (the control and a grid cell).
+  smoke:
+    cells: [leo_500km_single, wp7_a1_900km_20m]
+    profiles: [mid_day_max, eq_evening_max]
+    seeds: [1, 2]
+    clutter: ["on"]      # quoted: YAML reads a bare on as true
+    reference: wp6_budget
 run:
   strict_provenance: true
   keep_intermediates: false

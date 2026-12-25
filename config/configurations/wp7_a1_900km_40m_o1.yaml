@@ -1,0 +1,12 @@
+name: wp7_a1_900km_40m_o1
+description: >-
+  WP7 trade study cell (design note of 24 December 2026): the A1 stepped sweep, a circular
+  orbit of 900 km at 80 deg, orbit class O1, and one antenna
+  of 40 m deployed scale.  Written by scripts/make_wp7_configurations.py and not
+  edited by hand.
+orbit:
+  altitude_m: 900000.0
+  inclination_deg: 80
+  eccentricity: 0.0
+antenna_count: 1
+antenna_length_m: 40.0
