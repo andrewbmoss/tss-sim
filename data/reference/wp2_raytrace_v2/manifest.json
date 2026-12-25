@@ -1,0 +1,1658 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "fdd6970dea76c31b9266186821be7aae2ab1f6f61e22930008dcc280f0a10ff2",
+  "configuration": "",
+  "created_utc": "2026-12-25T00:26:28+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/project-thread-y567t1",
+    "commit": "eed2107c5c61ab95927e8ce94720342fd2f9d945",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "1787",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_11f7562f.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (base)",
+      "sha256": "3844d47824c8073dfa2d450c67406c3979ba62831312523e2a5219945144cf22"
+    },
+    {
+      "bytes": "43736",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_11f7562f.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (base)",
+      "sha256": "e2b9996c047e5265df0635a2f549d731aa44d33253d5bf280e02fd6d0d15082e"
+    },
+    {
+      "bytes": "15615",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_11f7562f.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (base)",
+      "sha256": "48aaa639f9758e3a5a0719970d0dab3ab02235b13679a018e914072ffbb45834"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_11f7562f.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (base)",
+      "sha256": "ef482b206283891a9c31aac51b789432de53f6101812884e9e7ddb25a87a3c55"
+    },
+    {
+      "bytes": "1777",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_b43cbdfe.json",
+      "role": "PHaRLAP V2 case mid_day_max:45:500 (base)",
+      "sha256": "a63ced000f7f09a57423cb7857948dd1fd91e218879f35b53e1f3ec49a988b9c"
+    },
+    {
+      "bytes": "43196",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_b43cbdfe.csv",
+      "role": "PHaRLAP V2 case mid_day_max:45:500 (base)",
+      "sha256": "ed786d529badde350384a80f7721d909c73c033e3a4e2cd7d68ca83c5bb09f39"
+    },
+    {
+      "bytes": "15537",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_b43cbdfe.csv",
+      "role": "PHaRLAP V2 case mid_day_max:45:500 (base)",
+      "sha256": "a5e09e195c229340790319dfa67ffa3f2a2278e38ac51b560108891fe09e7bdc"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_b43cbdfe.json",
+      "role": "PHaRLAP V2 case mid_day_max:45:500 (base)",
+      "sha256": "2a381600c602c57c2fa10a2d5ea8565b3c9c469f9c320b42a56a7fcc238ec66f"
+    },
+    {
+      "bytes": "1781",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_1124563f.json",
+      "role": "PHaRLAP V2 case mid_day_max:70:500 (base)",
+      "sha256": "a71f6dc91ad311b5928f5581a643a02c5180e4adfd02479c7004c81e674f9057"
+    },
+    {
+      "bytes": "43014",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_1124563f.csv",
+      "role": "PHaRLAP V2 case mid_day_max:70:500 (base)",
+      "sha256": "423ea973743807acbb9716386192075e4c9672896999edc6e91c7c12b91977d0"
+    },
+    {
+      "bytes": "15352",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_1124563f.csv",
+      "role": "PHaRLAP V2 case mid_day_max:70:500 (base)",
+      "sha256": "404917ae70c28bb538fb0786ef3225764768f7c825733d8e554c70c2983e0d7b"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_1124563f.json",
+      "role": "PHaRLAP V2 case mid_day_max:70:500 (base)",
+      "sha256": "b8a1a3fbd24e4c2259b88bbb999dc3ef0675b930abe303120f5f6c863ff23072"
+    },
+    {
+      "bytes": "1779",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_a0f86733.json",
+      "role": "PHaRLAP V2 case mid_day_max:45:900 (base)",
+      "sha256": "310a62213f48b8a7ef8001d341530dcef02dec1b2e89fb9a337e3575c76d66ee"
+    },
+    {
+      "bytes": "43196",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_a0f86733.csv",
+      "role": "PHaRLAP V2 case mid_day_max:45:900 (base)",
+      "sha256": "ed786d529badde350384a80f7721d909c73c033e3a4e2cd7d68ca83c5bb09f39"
+    },
+    {
+      "bytes": "17168",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_a0f86733.csv",
+      "role": "PHaRLAP V2 case mid_day_max:45:900 (base)",
+      "sha256": "bc5ac17d6d4274b374585205a74b2b2300d6c6f7765a452602b35c77090ec135"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_a0f86733.json",
+      "role": "PHaRLAP V2 case mid_day_max:45:900 (base)",
+      "sha256": "2787e585c53a7c4ed390afca2c363e392e63f86f938c0269d1b180dd927c9422"
+    },
+    {
+      "bytes": "1790",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_dc00ad7a.json",
+      "role": "PHaRLAP V2 case mid_day_max:45:1400 (base)",
+      "sha256": "cac92742ae8ffdaaaadd4748b8cf9f14e94f0555961ed0cc8d2638ae12ce6aeb"
+    },
+    {
+      "bytes": "43196",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_dc00ad7a.csv",
+      "role": "PHaRLAP V2 case mid_day_max:45:1400 (base)",
+      "sha256": "ed786d529badde350384a80f7721d909c73c033e3a4e2cd7d68ca83c5bb09f39"
+    },
+    {
+      "bytes": "17278",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_dc00ad7a.csv",
+      "role": "PHaRLAP V2 case mid_day_max:45:1400 (base)",
+      "sha256": "7916f3e5c64e2bb62f245e954d3eb38617cb06eb293a705093b22b34ee33ef80"
+    },
+    {
+      "bytes": "927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_dc00ad7a.json",
+      "role": "PHaRLAP V2 case mid_day_max:45:1400 (base)",
+      "sha256": "686701688aeb6f9d555f8f932adaadeee6295a643c325568626e0122924a8c95"
+    },
+    {
+      "bytes": "1774",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_dee63674.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (base)",
+      "sha256": "671998ddd8ce552c44204766c9f7124288997cb1e9c09157dd04df766fd24eef"
+    },
+    {
+      "bytes": "44166",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_dee63674.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (base)",
+      "sha256": "729defa551984011cb596185c37a0785ac74183d0cf4be22e233c60fa5527495"
+    },
+    {
+      "bytes": "16679",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_dee63674.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (base)",
+      "sha256": "1008b5610edb7724af50ee0e3b209105d9835ac9e258fa77ebdd00688283372f"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_dee63674.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (base)",
+      "sha256": "266bc0526609073871c08ca3e356d5b9878d9e35e3b77a9a888dfe379e8001e6"
+    },
+    {
+      "bytes": "1786",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_d95ef711.json",
+      "role": "PHaRLAP V2 case mid_day_min:45:500 (base)",
+      "sha256": "a96d95121f06e2756bbe255e994f140de3bb7b7da60f019e606bdb1afb44612e"
+    },
+    {
+      "bytes": "43626",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_d95ef711.csv",
+      "role": "PHaRLAP V2 case mid_day_min:45:500 (base)",
+      "sha256": "169baf6e4d85e85a9834db4998a53a946b9d7f1d3aee269b8f86fdfe289c2094"
+    },
+    {
+      "bytes": "16370",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d95ef711.csv",
+      "role": "PHaRLAP V2 case mid_day_min:45:500 (base)",
+      "sha256": "119a50ec947544d7f16dbc4142a7fa512785b644646df1d00612333faea7ff06"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d95ef711.json",
+      "role": "PHaRLAP V2 case mid_day_min:45:500 (base)",
+      "sha256": "c29fcccf37df6a209f75522f336e6e8dcada4a5785631dc3fa3cd16db014cffd"
+    },
+    {
+      "bytes": "1778",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_71c38a6c.json",
+      "role": "PHaRLAP V2 case mid_day_min:70:500 (base)",
+      "sha256": "96be41d6290b5ae8e0adb1e9647a2e3d5c91b797aa73a0b3cbae92f7cf9b7e22"
+    },
+    {
+      "bytes": "43444",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_71c38a6c.csv",
+      "role": "PHaRLAP V2 case mid_day_min:70:500 (base)",
+      "sha256": "78046777a0450a493f3f788a07f35bb020d0bcff1d8d779f3841086d1fd175ec"
+    },
+    {
+      "bytes": "16147",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_71c38a6c.csv",
+      "role": "PHaRLAP V2 case mid_day_min:70:500 (base)",
+      "sha256": "53ff2f54652a56961e68a8f419d3db25509a9be3dbdfb215f1e970a8c3779368"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_71c38a6c.json",
+      "role": "PHaRLAP V2 case mid_day_min:70:500 (base)",
+      "sha256": "9f355670a0ee48bc03fa825fe51175e4763ea4904789999fa1fba770d0d90102"
+    },
+    {
+      "bytes": "1790",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_c6ef63df.json",
+      "role": "PHaRLAP V2 case mid_day_min:45:900 (base)",
+      "sha256": "12486125afc250f92e565a7e54ea8e12faed4537b158e82967d0f7bf579c2d03"
+    },
+    {
+      "bytes": "43626",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_c6ef63df.csv",
+      "role": "PHaRLAP V2 case mid_day_min:45:900 (base)",
+      "sha256": "169baf6e4d85e85a9834db4998a53a946b9d7f1d3aee269b8f86fdfe289c2094"
+    },
+    {
+      "bytes": "16940",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_c6ef63df.csv",
+      "role": "PHaRLAP V2 case mid_day_min:45:900 (base)",
+      "sha256": "536282fb8bdca4752e396ea73fd1cd324b7dd7d90a4b417e7246ea2504207f71"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_c6ef63df.json",
+      "role": "PHaRLAP V2 case mid_day_min:45:900 (base)",
+      "sha256": "12fac0cd8c3869d7a21161cd1cc447b9e61ef160a8ded015657611e8a363eec0"
+    },
+    {
+      "bytes": "1791",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_0b3f7f9a.json",
+      "role": "PHaRLAP V2 case mid_day_min:45:1400 (base)",
+      "sha256": "83272ab1dc1219b2ab5b22aad64a83b9a7067360432deaf7fab22cfb43c6e6b8"
+    },
+    {
+      "bytes": "43626",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_0b3f7f9a.csv",
+      "role": "PHaRLAP V2 case mid_day_min:45:1400 (base)",
+      "sha256": "169baf6e4d85e85a9834db4998a53a946b9d7f1d3aee269b8f86fdfe289c2094"
+    },
+    {
+      "bytes": "16944",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_0b3f7f9a.csv",
+      "role": "PHaRLAP V2 case mid_day_min:45:1400 (base)",
+      "sha256": "10ff917ab34e5a2c3a03780b5a6ea25c7ff8e6af257ed705e50012775bd17647"
+    },
+    {
+      "bytes": "927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_0b3f7f9a.json",
+      "role": "PHaRLAP V2 case mid_day_min:45:1400 (base)",
+      "sha256": "53ef8e6bcf6e7f8b7506edb1edd2a8e7e5bafdd884473f28273f4d9de208cc30"
+    },
+    {
+      "bytes": "1790",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_fd8b2d56.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (base)",
+      "sha256": "dd5bc90f44fd3cb4d7e12d0ad0b6c05ab9c2ae54bf368db60f95dedd6f9011e7"
+    },
+    {
+      "bytes": "43759",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_fd8b2d56.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (base)",
+      "sha256": "bbc2f3244e137bf1db0b50db5d70bb7c0a0850ce16e0fd2e778933aa7088c612"
+    },
+    {
+      "bytes": "14704",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_fd8b2d56.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (base)",
+      "sha256": "0f78ad78421078eda1eeabf700d24b7be1c472880b8cb887a253cc3409186660"
+    },
+    {
+      "bytes": "923",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_fd8b2d56.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (base)",
+      "sha256": "0419a7db3b0b1060a12aeb457a5ec163f080ba9f88828a415e4627fa42c9cc3a"
+    },
+    {
+      "bytes": "1793",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_8406e79b.json",
+      "role": "PHaRLAP V2 case mid_night_min:45:500 (base)",
+      "sha256": "5bfe2d3887db3eaa04287a76110466031630a64291ae85b78a1269b020aec63b"
+    },
+    {
+      "bytes": "43219",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_8406e79b.csv",
+      "role": "PHaRLAP V2 case mid_night_min:45:500 (base)",
+      "sha256": "7b65025793a75d5cbeb7f10c82a4a20cf889724fa1fb80e793fde236b1e78ce1"
+    },
+    {
+      "bytes": "14165",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8406e79b.csv",
+      "role": "PHaRLAP V2 case mid_night_min:45:500 (base)",
+      "sha256": "0a32dd670348abfaa51d61675600c58d0a91e38a3c85824f7f1f4497cd5e7892"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8406e79b.json",
+      "role": "PHaRLAP V2 case mid_night_min:45:500 (base)",
+      "sha256": "3b7ba0f2b21273e433a34dd393be72a673a11605cbf13c4d2b25249852e610c7"
+    },
+    {
+      "bytes": "1783",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_6410fff3.json",
+      "role": "PHaRLAP V2 case mid_night_min:70:500 (base)",
+      "sha256": "a19d8b93e26873c1290b8d3339d537ed10dc75c23b65193773c7a39b3965fb19"
+    },
+    {
+      "bytes": "43037",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_6410fff3.csv",
+      "role": "PHaRLAP V2 case mid_night_min:70:500 (base)",
+      "sha256": "63077db1bd6bfcc2a9b40f4465509a4144fd023b414f159e0169c40c810be082"
+    },
+    {
+      "bytes": "13860",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_6410fff3.csv",
+      "role": "PHaRLAP V2 case mid_night_min:70:500 (base)",
+      "sha256": "ca551e5fd02a5b5a4ade9efd58b7e98a6f57b243fb8d47c15a6a6880b5828c2f"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_6410fff3.json",
+      "role": "PHaRLAP V2 case mid_night_min:70:500 (base)",
+      "sha256": "fcc950e36c3e0390e027a9535f388e9d046b49fe5501a7c3269cac417f97a1a7"
+    },
+    {
+      "bytes": "1798",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_c9ebb3ee.json",
+      "role": "PHaRLAP V2 case mid_night_min:45:900 (base)",
+      "sha256": "a607178afe4f73a5cf52e591c2eebfc20347031fe207f267890e6116f6d8541b"
+    },
+    {
+      "bytes": "43219",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_c9ebb3ee.csv",
+      "role": "PHaRLAP V2 case mid_night_min:45:900 (base)",
+      "sha256": "7b65025793a75d5cbeb7f10c82a4a20cf889724fa1fb80e793fde236b1e78ce1"
+    },
+    {
+      "bytes": "16109",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_c9ebb3ee.csv",
+      "role": "PHaRLAP V2 case mid_night_min:45:900 (base)",
+      "sha256": "29629187cfe4af4f35ec1aa16d7fb6633e3a0c72f59e0b8dd6fc9dc56f8194cf"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_c9ebb3ee.json",
+      "role": "PHaRLAP V2 case mid_night_min:45:900 (base)",
+      "sha256": "086c789c17fb1178735a9aa6ff24c51031d11b4439ae1dea2fbfef878352c3eb"
+    },
+    {
+      "bytes": "1809",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_9181bb01.json",
+      "role": "PHaRLAP V2 case mid_night_min:45:1400 (base)",
+      "sha256": "a482dca5e5617e1878102fd969b064027a8de2dc9889f67f991484c32bda58ca"
+    },
+    {
+      "bytes": "43219",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_9181bb01.csv",
+      "role": "PHaRLAP V2 case mid_night_min:45:1400 (base)",
+      "sha256": "7b65025793a75d5cbeb7f10c82a4a20cf889724fa1fb80e793fde236b1e78ce1"
+    },
+    {
+      "bytes": "16383",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_9181bb01.csv",
+      "role": "PHaRLAP V2 case mid_night_min:45:1400 (base)",
+      "sha256": "7fa214ca36b51cde65e0a37fdeff2cbdf054119e96ad06e56f88b3a1bd35868e"
+    },
+    {
+      "bytes": "927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_9181bb01.json",
+      "role": "PHaRLAP V2 case mid_night_min:45:1400 (base)",
+      "sha256": "c20d4f8f3f04069e9424d4674c89aa441c608e26eadc63d6e5cdd18235feae1b"
+    },
+    {
+      "bytes": "1807",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_5958cace.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (base)",
+      "sha256": "cfbdbd58204baa92a057d9b04bc5666e5ec47172b5167f636129a4728008f622"
+    },
+    {
+      "bytes": "43428",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_5958cace.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (base)",
+      "sha256": "a8e56d97950f16bead4d225c6ff5289d5a55d7a8afb2642ddfccf6e69fe4f726"
+    },
+    {
+      "bytes": "11367",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_5958cace.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (base)",
+      "sha256": "2cd971c9c0d775fc57b9c658ba196fdcd6b33ee609a88a644a78920c7a4dd225"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_5958cace.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (base)",
+      "sha256": "39ea7a59175c29e7a139dc621ec1b365d04e0771d560ec5faa7839c0b4c8f679"
+    },
+    {
+      "bytes": "1808",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_d6106f5b.json",
+      "role": "PHaRLAP V2 case eq_evening_max:45:500 (base)",
+      "sha256": "fdee7c32f95be492b285886bbe64cf5500cb462385bfedb56f6ce2d8c2d4c759"
+    },
+    {
+      "bytes": "42888",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_d6106f5b.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:45:500 (base)",
+      "sha256": "46c6aec0ddb308ef65043f4d449851e8cacbb4213528b356caf4c77466adb6fd"
+    },
+    {
+      "bytes": "11558",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d6106f5b.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:45:500 (base)",
+      "sha256": "01d4c06a9647e57b674f77b0ce205450e5cb0909ff8df0fc0ee308be2403ab6b"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d6106f5b.json",
+      "role": "PHaRLAP V2 case eq_evening_max:45:500 (base)",
+      "sha256": "f749f153d8453acf9597610312b207aa432630fda870e91376086d3a13f8a21a"
+    },
+    {
+      "bytes": "1805",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_7c6ca902.json",
+      "role": "PHaRLAP V2 case eq_evening_max:70:500 (base)",
+      "sha256": "e04b6bf4b333060ffe4d7a358437b11932dcb234370e4c9ccc7608d38fd10f70"
+    },
+    {
+      "bytes": "42706",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_7c6ca902.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:70:500 (base)",
+      "sha256": "63f1bab0e4eddde9b51c3e4351d77c8d348e003e16a3f60f320a4a764a1a50ae"
+    },
+    {
+      "bytes": "11490",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_7c6ca902.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:70:500 (base)",
+      "sha256": "a0592ec2508f022122530ead49e55191849b835e3a1d94ea345f304b7d4b22b4"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_7c6ca902.json",
+      "role": "PHaRLAP V2 case eq_evening_max:70:500 (base)",
+      "sha256": "9d28bc219fb6ef11ea8b0a4a42c9a336e39f2c6a6fcd42b104225c1e38b27295"
+    },
+    {
+      "bytes": "1786",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_5238d829.json",
+      "role": "PHaRLAP V2 case eq_evening_max:45:900 (base)",
+      "sha256": "e5412a62dad7c048cfbe0cedb6d153d9ac81666f8f6d96f02ff5d7954759f044"
+    },
+    {
+      "bytes": "42888",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_5238d829.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:45:900 (base)",
+      "sha256": "46c6aec0ddb308ef65043f4d449851e8cacbb4213528b356caf4c77466adb6fd"
+    },
+    {
+      "bytes": "16719",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_5238d829.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:45:900 (base)",
+      "sha256": "fcaeb6c6c7a5dc1851cd1c483e3a4afb0ad0141cfe7308361f4ae6b78e4297f0"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_5238d829.json",
+      "role": "PHaRLAP V2 case eq_evening_max:45:900 (base)",
+      "sha256": "8e6a74c1a4ffd15a4c8576daf6bda086a0dbe2eb66d5efdb7461365b01d27bc4"
+    },
+    {
+      "bytes": "1782",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_924b4e22.json",
+      "role": "PHaRLAP V2 case eq_evening_max:45:1400 (base)",
+      "sha256": "6b823d0973575f932ce2632820862d1f47fa687fc7a203b1ce920b534e5eb5f5"
+    },
+    {
+      "bytes": "42888",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_924b4e22.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:45:1400 (base)",
+      "sha256": "46c6aec0ddb308ef65043f4d449851e8cacbb4213528b356caf4c77466adb6fd"
+    },
+    {
+      "bytes": "17363",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_924b4e22.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:45:1400 (base)",
+      "sha256": "d5e8fa9d1c9f2bf303c02ba3bf2174500591fbf0daeaa7433afbaca730433b40"
+    },
+    {
+      "bytes": "927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_924b4e22.json",
+      "role": "PHaRLAP V2 case eq_evening_max:45:1400 (base)",
+      "sha256": "0f1945aec1eaed4d8a0a0c52d02a282188d32b80a1adc2bae26acbedee678b80"
+    },
+    {
+      "bytes": "1795",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_777f50ff.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (base)",
+      "sha256": "c212728fb994b6b72c41baa09fa9dcee72fbd7b9b8634696d82a388b4424e17c"
+    },
+    {
+      "bytes": "44021",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_777f50ff.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (base)",
+      "sha256": "82b219306af3612d734b9c60039ac9bc51a87f99299b289ddf7f36046129270d"
+    },
+    {
+      "bytes": "14892",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_777f50ff.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (base)",
+      "sha256": "65171108f017baf465b9a76a0c1f0495a1540d65c93c339eed8dd16efe0c0671"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_777f50ff.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (base)",
+      "sha256": "8630cd1d3b0f17d0c2c2e7a71760b96d6dd5eaf4b78d73e5aea3e754fa4441ca"
+    },
+    {
+      "bytes": "1796",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_a665afb7.json",
+      "role": "PHaRLAP V2 case high_night:45:500 (base)",
+      "sha256": "c19e8b0c1ae4f7ee86c45d3b143c65eb5f495117ef3a3a2913f187173824fc18"
+    },
+    {
+      "bytes": "43481",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_a665afb7.csv",
+      "role": "PHaRLAP V2 case high_night:45:500 (base)",
+      "sha256": "2b18eb0e704ba5f20c96bb2407c44343f124d2f76799677869922fc3fffe1c49"
+    },
+    {
+      "bytes": "14571",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_a665afb7.csv",
+      "role": "PHaRLAP V2 case high_night:45:500 (base)",
+      "sha256": "84c2b020ba9d663d1f0027884daa5dc84528a602e88ac1aeda7cc0c92170e1b6"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_a665afb7.json",
+      "role": "PHaRLAP V2 case high_night:45:500 (base)",
+      "sha256": "b9dc5d0a3c603d786d1a68838895ea9564da0ab7e1e8f6279330c15728facc42"
+    },
+    {
+      "bytes": "1790",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_de85bfe5.json",
+      "role": "PHaRLAP V2 case high_night:70:500 (base)",
+      "sha256": "fd8df3369e46ea8c0367f9c21ec66f052111397e3bb72a6e253e2965f56a76a0"
+    },
+    {
+      "bytes": "43299",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_de85bfe5.csv",
+      "role": "PHaRLAP V2 case high_night:70:500 (base)",
+      "sha256": "7e1da90d24846fbf4f3a5dfa442da44f992f8ec7d011c82ba54ab722791f394b"
+    },
+    {
+      "bytes": "14103",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_de85bfe5.csv",
+      "role": "PHaRLAP V2 case high_night:70:500 (base)",
+      "sha256": "e3a71f48cd0ab3b7a140490ac1156736c28c6ffd80c12ad9a96353da0b63d165"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_de85bfe5.json",
+      "role": "PHaRLAP V2 case high_night:70:500 (base)",
+      "sha256": "cf9012ab09559bcde063adf3520f445c156131fab5be6aa5df713c078b748a73"
+    },
+    {
+      "bytes": "1800",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_1ec5518a.json",
+      "role": "PHaRLAP V2 case high_night:45:900 (base)",
+      "sha256": "fe339bbf2c7e720377d1b01886a00cbc353046109fa647965690389c2db6d007"
+    },
+    {
+      "bytes": "43481",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_1ec5518a.csv",
+      "role": "PHaRLAP V2 case high_night:45:900 (base)",
+      "sha256": "2b18eb0e704ba5f20c96bb2407c44343f124d2f76799677869922fc3fffe1c49"
+    },
+    {
+      "bytes": "16008",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_1ec5518a.csv",
+      "role": "PHaRLAP V2 case high_night:45:900 (base)",
+      "sha256": "d4f885c16c892301e7e4c61e9e85a8b01b136fc004ca834d22d369b42fdfe6dd"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_1ec5518a.json",
+      "role": "PHaRLAP V2 case high_night:45:900 (base)",
+      "sha256": "798ad5305490f0fa330e37db3ed0c256c6daa7739b06a2059e41bb30e133f546"
+    },
+    {
+      "bytes": "1809",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_11969848.json",
+      "role": "PHaRLAP V2 case high_night:45:1400 (base)",
+      "sha256": "e71a0fbf7ba07bd7cafd7fe337c49a506c19dd758ddd29b3fd7909276f043c44"
+    },
+    {
+      "bytes": "43481",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_11969848.csv",
+      "role": "PHaRLAP V2 case high_night:45:1400 (base)",
+      "sha256": "2b18eb0e704ba5f20c96bb2407c44343f124d2f76799677869922fc3fffe1c49"
+    },
+    {
+      "bytes": "16115",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_11969848.csv",
+      "role": "PHaRLAP V2 case high_night:45:1400 (base)",
+      "sha256": "1afe91f1403ecda2e01f64dede1ae8ad9badedd900eeac8032c15e9c85ebfbdc"
+    },
+    {
+      "bytes": "927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_11969848.json",
+      "role": "PHaRLAP V2 case high_night:45:1400 (base)",
+      "sha256": "d3d71638df803eb1abf7359e871f6dc9aa4527f17adbbfe837f48aaeafad1cb4"
+    },
+    {
+      "bytes": "1775",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_18132e07.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (base)",
+      "sha256": "0b194ff289f3c8d8d7fc33de3f0e93b1c64e738d6bbc1de3e0cdd8b30b2ddb05"
+    },
+    {
+      "bytes": "44008",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_18132e07.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (base)",
+      "sha256": "c9108530ef51b57a185e883f14fb53f17dd7ac870bed535cdc3219c6519c44ae"
+    },
+    {
+      "bytes": "16234",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_18132e07.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (base)",
+      "sha256": "480c9680ded6d447098a4270aa62cd0871976ba4435e88279c1ddd5fee2aecdf"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_18132e07.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (base)",
+      "sha256": "2236684b62968f4f846e6e64da10ab6ae9183ee498a56158ac573a24d1b97df0"
+    },
+    {
+      "bytes": "1774",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_762e0640.json",
+      "role": "PHaRLAP V2 case smoke:45:500 (base)",
+      "sha256": "85854e0c57f28d2ac408a532c4017fd4466e8ea91cdc6b3ad9586a3e5ca19be7"
+    },
+    {
+      "bytes": "43468",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_762e0640.csv",
+      "role": "PHaRLAP V2 case smoke:45:500 (base)",
+      "sha256": "54ae29d3f43afe3e95f0bc02de8aa8cb40065dd7256bce1f7d74ff39ad9b9328"
+    },
+    {
+      "bytes": "15809",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_762e0640.csv",
+      "role": "PHaRLAP V2 case smoke:45:500 (base)",
+      "sha256": "de56a97dca297ce129744d40815467c0a1bc7c45b8ced4a8c1c723d6d5d13e25"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_762e0640.json",
+      "role": "PHaRLAP V2 case smoke:45:500 (base)",
+      "sha256": "abf9b65cb9426a2c1480a69e2642603f7f9fc4b92b001fa224192b72f4acf1e5"
+    },
+    {
+      "bytes": "1769",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_95a3e9b4.json",
+      "role": "PHaRLAP V2 case smoke:70:500 (base)",
+      "sha256": "d9994e4a394d74a0a66c849df0168f53a0490a534b018d3c06850b4bfa1d5e78"
+    },
+    {
+      "bytes": "43286",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_95a3e9b4.csv",
+      "role": "PHaRLAP V2 case smoke:70:500 (base)",
+      "sha256": "0ed1f9a7f6e11540cf14367bd7bb7f3d37573faaf2bbdad37f40dbdbc924266c"
+    },
+    {
+      "bytes": "15604",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_95a3e9b4.csv",
+      "role": "PHaRLAP V2 case smoke:70:500 (base)",
+      "sha256": "fdb3b7cbf29cae4dcb0373564b44e66e63527b6972ecb938523d4ce019fc5dc8"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_95a3e9b4.json",
+      "role": "PHaRLAP V2 case smoke:70:500 (base)",
+      "sha256": "e3d598b0d4261d33524dd183435c40c14f33cfca131379d9fcf9ce74b1c17db2"
+    },
+    {
+      "bytes": "1782",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_260eb4ec.json",
+      "role": "PHaRLAP V2 case smoke:45:900 (base)",
+      "sha256": "34faca30fc033818798d1bcd2c3743cb8554a910839d8bb38fb87cdcbbcf49ac"
+    },
+    {
+      "bytes": "43468",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_260eb4ec.csv",
+      "role": "PHaRLAP V2 case smoke:45:900 (base)",
+      "sha256": "54ae29d3f43afe3e95f0bc02de8aa8cb40065dd7256bce1f7d74ff39ad9b9328"
+    },
+    {
+      "bytes": "16903",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_260eb4ec.csv",
+      "role": "PHaRLAP V2 case smoke:45:900 (base)",
+      "sha256": "7becb57ac9961f3b4b56bb389b3d7812a7d3d56a28ed7c98e0c3da317ef95223"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_260eb4ec.json",
+      "role": "PHaRLAP V2 case smoke:45:900 (base)",
+      "sha256": "4d6530de6414c8a4acedb2fa9b69606793e4053df7ffb5855a061b211ec32ed2"
+    },
+    {
+      "bytes": "1791",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_5bf0007d.json",
+      "role": "PHaRLAP V2 case smoke:45:1400 (base)",
+      "sha256": "6c166050b2301d8a2904af40a268e0e0d43c714935f8009a343898486a679017"
+    },
+    {
+      "bytes": "43468",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_5bf0007d.csv",
+      "role": "PHaRLAP V2 case smoke:45:1400 (base)",
+      "sha256": "54ae29d3f43afe3e95f0bc02de8aa8cb40065dd7256bce1f7d74ff39ad9b9328"
+    },
+    {
+      "bytes": "16929",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_5bf0007d.csv",
+      "role": "PHaRLAP V2 case smoke:45:1400 (base)",
+      "sha256": "39f37326cca623078584425efb00e5847edcf3ce1115845bf8f1efb8ac247ae0"
+    },
+    {
+      "bytes": "927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_5bf0007d.json",
+      "role": "PHaRLAP V2 case smoke:45:1400 (base)",
+      "sha256": "32a33250908d7a848b3d09b4d16402e91e89093f351b52dc2eb5b2fd4c593671"
+    },
+    {
+      "bytes": "1788",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_d09e2ed0.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500:nofield (base)",
+      "sha256": "02632ea3af22e6bf00aa588186e68909cc17677605c49fad354b92eee511239d"
+    },
+    {
+      "bytes": "21632",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_d09e2ed0.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500:nofield (base)",
+      "sha256": "1a609014cd96b6e58c11f1d31d548fb45106fe765093ba9bc30b82f55f1797a5"
+    },
+    {
+      "bytes": "9657",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d09e2ed0.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500:nofield (base)",
+      "sha256": "f4376bffeb20845cc2678e733a2f3a7ebb6a7c4c125b746afefe8243b59c4118"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d09e2ed0.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500:nofield (base)",
+      "sha256": "b4bfe4efb3ff47bff0c29ac86b3354f38285dc3604bafad79af6a6f56a4f0b6b"
+    },
+    {
+      "bytes": "1775",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_74f086a8.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500:nofield (base)",
+      "sha256": "81d26bd9ce04bee5eb78db89ade329699404dd4b225688879ba5364fc8c6ffc6"
+    },
+    {
+      "bytes": "22062",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_74f086a8.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500:nofield (base)",
+      "sha256": "cdb283a7001f41ffc3e51f17b6e2b278d886177e54913f836a44e276dc6f8ba6"
+    },
+    {
+      "bytes": "10224",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_74f086a8.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500:nofield (base)",
+      "sha256": "36764640dfd4ee95f45232f89a43b6e81c7a4d5857d0686822f1f012142b41a5"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_74f086a8.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500:nofield (base)",
+      "sha256": "07222fce9657870ee85a4435c3ed13cc0840ed69726349c2551c274fd2021689"
+    },
+    {
+      "bytes": "1791",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_66b4915a.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500:nofield (base)",
+      "sha256": "edeb664a7129d319ff892327f0a934a3948d822fc23666016e2d6554591d6a90"
+    },
+    {
+      "bytes": "21655",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_66b4915a.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500:nofield (base)",
+      "sha256": "07d240ea3e4c7b7bb6a537df74167e838957292e4f1536a7f45819b4b94e837f"
+    },
+    {
+      "bytes": "9158",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_66b4915a.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500:nofield (base)",
+      "sha256": "52d01934e698d96e3418bb9f8466d50c70df24e6e35bef28d18d6bc19839c764"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_66b4915a.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500:nofield (base)",
+      "sha256": "47e76aa578e2f6c1a761bc1127a673f3c6ca9fbb2c231183013db73ac47c165f"
+    },
+    {
+      "bytes": "1808",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_91505c2e.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500:nofield (base)",
+      "sha256": "e3cadc232b8170aa740bc4e8f31a1bd29ff1aaefe591cbd3faab91fa4e353dc2"
+    },
+    {
+      "bytes": "21324",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_91505c2e.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500:nofield (base)",
+      "sha256": "5a841af953aa9f61e5a19cdb4c91401c79701ca7cd9492f2674e5bfd92ba4d72"
+    },
+    {
+      "bytes": "7941",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_91505c2e.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500:nofield (base)",
+      "sha256": "f026c325d608a033771aff39b10f069ed15ca6237dfcd5d81ab168140073a9c8"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_91505c2e.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500:nofield (base)",
+      "sha256": "715704c04e6f934e95e5570e984ab4ccea4f6c021998c6bc3e429bd5deb7d294"
+    },
+    {
+      "bytes": "1796",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_24f17f9f.json",
+      "role": "PHaRLAP V2 case high_night:0:500:nofield (base)",
+      "sha256": "014cadee1141b4b012dc582670efb2a2cccc2ec7878e70387505b4a136ad48f0"
+    },
+    {
+      "bytes": "21917",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_24f17f9f.csv",
+      "role": "PHaRLAP V2 case high_night:0:500:nofield (base)",
+      "sha256": "85a6b419df5fa522fbfdd85cc715cbf1ae5a1f66e7287f29abe6b7cd8e15cdbd"
+    },
+    {
+      "bytes": "9529",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_24f17f9f.csv",
+      "role": "PHaRLAP V2 case high_night:0:500:nofield (base)",
+      "sha256": "ff757eaa56a7e3f906f5bf205a9dc3dd8611dffe2f9e9a6574c7f7d232e29a75"
+    },
+    {
+      "bytes": "924",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_24f17f9f.json",
+      "role": "PHaRLAP V2 case high_night:0:500:nofield (base)",
+      "sha256": "dddd9e0c8df16045813fbae0b7a940a96afaf3972f71ea209c05318df1ace95a"
+    },
+    {
+      "bytes": "1776",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_2b8a3f31.json",
+      "role": "PHaRLAP V2 case smoke:0:500:nofield (base)",
+      "sha256": "e933e91fd69fee299252b1cfcb21fd376087ad13b78f0ac6a0580595f16fda70"
+    },
+    {
+      "bytes": "21904",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_2b8a3f31.csv",
+      "role": "PHaRLAP V2 case smoke:0:500:nofield (base)",
+      "sha256": "8c1827cdd8f8bb3e71103603783af1b924defc7c82dd3ebab1121cfc0d3fd049"
+    },
+    {
+      "bytes": "9849",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_2b8a3f31.csv",
+      "role": "PHaRLAP V2 case smoke:0:500:nofield (base)",
+      "sha256": "7cf636d6e8157fe185a904aef6101682a6c7f2b342cc6933a9832b7a11819cbb"
+    },
+    {
+      "bytes": "925",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_2b8a3f31.json",
+      "role": "PHaRLAP V2 case smoke:0:500:nofield (base)",
+      "sha256": "cbdfd8bdbcb38fa07a230a533eb6f48ca682effe9ef1addf45b519f74e7c26d8"
+    },
+    {
+      "bytes": "1676",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_421785c6.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (toolkit_tolerance)",
+      "sha256": "e80ed9302995ac7f9403d53541b7ac9eed8fc2956e584b1ef8389d6a9f3b50bf"
+    },
+    {
+      "bytes": "43736",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_421785c6.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (toolkit_tolerance)",
+      "sha256": "e2b9996c047e5265df0635a2f549d731aa44d33253d5bf280e02fd6d0d15082e"
+    },
+    {
+      "bytes": "15431",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_421785c6.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (toolkit_tolerance)",
+      "sha256": "35fe2eae71c7b874315dd0416aea1599b5e786752e3ab3676674fbd2e014a6f4"
+    },
+    {
+      "bytes": "829",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_421785c6.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (toolkit_tolerance)",
+      "sha256": "efc963715c38761e8f6f40aaecb38170156821fd64ef84e87cb95b895dbee841"
+    },
+    {
+      "bytes": "1677",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_8c9028c7.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (tolerance_1e-12)",
+      "sha256": "5620ea6470d7fd4b242e5e4b2d837e8fc94eb370d7c7d096eb6c9d5e0a29c4ce"
+    },
+    {
+      "bytes": "43736",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_8c9028c7.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (tolerance_1e-12)",
+      "sha256": "e2b9996c047e5265df0635a2f549d731aa44d33253d5bf280e02fd6d0d15082e"
+    },
+    {
+      "bytes": "15556",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8c9028c7.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (tolerance_1e-12)",
+      "sha256": "4a0bed136e1a8c96363a354a4dccb480f8e2322197e96265d8eba86db3abde10"
+    },
+    {
+      "bytes": "832",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8c9028c7.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (tolerance_1e-12)",
+      "sha256": "9e3131b47fa267ad1239747f3e5a4cffd56b1a368b578ecf5a8fa60e2b5b5e51"
+    },
+    {
+      "bytes": "1677",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_559f9367.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (grid)",
+      "sha256": "992b8ac1d0d79434829fcf34f7d5e4ca4308ec58a4ccf0d3b5c3726bb4dfa2ed"
+    },
+    {
+      "bytes": "43736",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_559f9367.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (grid)",
+      "sha256": "e2b9996c047e5265df0635a2f549d731aa44d33253d5bf280e02fd6d0d15082e"
+    },
+    {
+      "bytes": "15628",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_559f9367.csv",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (grid)",
+      "sha256": "0d5258c3a7c7a932ef9af72cde4d129410b1679ca7a494ce331a7a019248183b"
+    },
+    {
+      "bytes": "835",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_559f9367.json",
+      "role": "PHaRLAP V2 case mid_day_max:0:500 (grid)",
+      "sha256": "f30f6fa1ca8f9c266867e27a8f07c3a8a4637be6db7e14dbfb12ba3ee0faa339"
+    },
+    {
+      "bytes": "1663",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_03011388.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (toolkit_tolerance)",
+      "sha256": "742d3594556839177ab40226833510bfea10ec72d7b0fc487f35c385c3648d3b"
+    },
+    {
+      "bytes": "44166",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_03011388.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (toolkit_tolerance)",
+      "sha256": "729defa551984011cb596185c37a0785ac74183d0cf4be22e233c60fa5527495"
+    },
+    {
+      "bytes": "16457",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_03011388.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (toolkit_tolerance)",
+      "sha256": "86741208f241eb3eea124c31bb73ab6beddd63d6c4385acea37c162cd2522901"
+    },
+    {
+      "bytes": "829",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_03011388.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (toolkit_tolerance)",
+      "sha256": "cd60ad48ed2059ec46b39bfcafb80089da612636d91d224860c555ad75be6e82"
+    },
+    {
+      "bytes": "1664",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_99b4e67c.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (tolerance_1e-12)",
+      "sha256": "9ce4ef5aee0e8585b12a74667ae5a33d91a1f90066e4c2de9b4fc511f00db595"
+    },
+    {
+      "bytes": "44166",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_99b4e67c.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (tolerance_1e-12)",
+      "sha256": "729defa551984011cb596185c37a0785ac74183d0cf4be22e233c60fa5527495"
+    },
+    {
+      "bytes": "16020",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_99b4e67c.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (tolerance_1e-12)",
+      "sha256": "20d5ed87076511613c5866cdbe81e37ee46cff9f0807f231a10f6491a34fab5f"
+    },
+    {
+      "bytes": "833",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_99b4e67c.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (tolerance_1e-12)",
+      "sha256": "baa82a6dea15716fac8b450d2033af769c4f51daea6f695f991af2733d429ead"
+    },
+    {
+      "bytes": "1664",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_4ea3c22a.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (grid)",
+      "sha256": "495eddfa88a27cf07367492db141ea2912c4bdcd892912633af338ce3e1c0c90"
+    },
+    {
+      "bytes": "44166",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_4ea3c22a.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (grid)",
+      "sha256": "729defa551984011cb596185c37a0785ac74183d0cf4be22e233c60fa5527495"
+    },
+    {
+      "bytes": "16705",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_4ea3c22a.csv",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (grid)",
+      "sha256": "2245b3a1ee5d1ec36e735b9e9bcbc64f92a8da41ca3ba98e0f20722742bed1c2"
+    },
+    {
+      "bytes": "836",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_4ea3c22a.json",
+      "role": "PHaRLAP V2 case mid_day_min:0:500 (grid)",
+      "sha256": "bb28f7a6cd430efd52aab84444c87b0f80c97353fc0a1ec61ca4d29cb1627b00"
+    },
+    {
+      "bytes": "1679",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_fe7534af.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (toolkit_tolerance)",
+      "sha256": "fc6d4ef09a69686ffb49ae404dbe9601ba0bac5549c63411be1dc1b8cd8250a4"
+    },
+    {
+      "bytes": "43759",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_fe7534af.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (toolkit_tolerance)",
+      "sha256": "bbc2f3244e137bf1db0b50db5d70bb7c0a0850ce16e0fd2e778933aa7088c612"
+    },
+    {
+      "bytes": "14530",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_fe7534af.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (toolkit_tolerance)",
+      "sha256": "7f06c659cf3764d763a2876115d9b96c011ba1af71120e06842e17e7e2d21692"
+    },
+    {
+      "bytes": "829",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_fe7534af.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (toolkit_tolerance)",
+      "sha256": "8edcbddd570cfa2f711cf36fcf64a668d9b3f90add7ab9942bd67a843e46486b"
+    },
+    {
+      "bytes": "1680",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_da6f9994.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (tolerance_1e-12)",
+      "sha256": "ec29a961488ec0f62784ec63e30476270f79d9c5f78a324f37c5e71b0b970695"
+    },
+    {
+      "bytes": "43759",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_da6f9994.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (tolerance_1e-12)",
+      "sha256": "bbc2f3244e137bf1db0b50db5d70bb7c0a0850ce16e0fd2e778933aa7088c612"
+    },
+    {
+      "bytes": "14809",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_da6f9994.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (tolerance_1e-12)",
+      "sha256": "8a5201bc67664c661f1a7cfff971b81e9026a5070370372f00b8b1fc0c819de3"
+    },
+    {
+      "bytes": "833",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_da6f9994.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (tolerance_1e-12)",
+      "sha256": "8eef0577e46f962bddb5532e51b7ce4307d16a5f5ca66c82d88148e48f92b47d"
+    },
+    {
+      "bytes": "1680",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_bba6c574.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (grid)",
+      "sha256": "2b969c20b931993df0f64061d9e7f88462e32405aeb38f9c5c49f0074420f9b0"
+    },
+    {
+      "bytes": "43759",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_bba6c574.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (grid)",
+      "sha256": "bbc2f3244e137bf1db0b50db5d70bb7c0a0850ce16e0fd2e778933aa7088c612"
+    },
+    {
+      "bytes": "14745",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_bba6c574.csv",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (grid)",
+      "sha256": "dce992c4c0108c8dd8fa7fc76389fccf2b8e99f2af62adc214304959c7c9f4ad"
+    },
+    {
+      "bytes": "836",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_bba6c574.json",
+      "role": "PHaRLAP V2 case mid_night_min:0:500 (grid)",
+      "sha256": "391b43743154297a523b1c3d76b384c293ded621a7265e61dba4bf9cc3cd4fe2"
+    },
+    {
+      "bytes": "1696",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_c40d3292.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (toolkit_tolerance)",
+      "sha256": "3b803d47489b9c55e7a236e65f97af19fe3e178832aa015983581321242440a3"
+    },
+    {
+      "bytes": "43428",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_c40d3292.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (toolkit_tolerance)",
+      "sha256": "a8e56d97950f16bead4d225c6ff5289d5a55d7a8afb2642ddfccf6e69fe4f726"
+    },
+    {
+      "bytes": "11318",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_c40d3292.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (toolkit_tolerance)",
+      "sha256": "9a14bbf9bbf865f19af60d4b882b2a7c82ce73498bfe9b21d9fa4be510e53b7d"
+    },
+    {
+      "bytes": "829",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_c40d3292.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (toolkit_tolerance)",
+      "sha256": "18c796125b46ac7ef102146b0dae967becd536612c49fc7ba50c2838d5cd5260"
+    },
+    {
+      "bytes": "1697",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_b907c319.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (tolerance_1e-12)",
+      "sha256": "79b7e37113c5b2b014b71deb1a34951c4cccca6cc0e3da81922fb6c337926bc0"
+    },
+    {
+      "bytes": "43428",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_b907c319.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (tolerance_1e-12)",
+      "sha256": "a8e56d97950f16bead4d225c6ff5289d5a55d7a8afb2642ddfccf6e69fe4f726"
+    },
+    {
+      "bytes": "11097",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_b907c319.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (tolerance_1e-12)",
+      "sha256": "329264704ce5286aa802e7a515a663df4ac7a171c583e0c7946b8b3f457fcdd0"
+    },
+    {
+      "bytes": "833",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_b907c319.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (tolerance_1e-12)",
+      "sha256": "e74155e6da735ff6175e2ef88c908993149293888532242befa429a975e89e45"
+    },
+    {
+      "bytes": "1697",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_8c9e62f6.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (grid)",
+      "sha256": "fae1a732a2046d6d7c435ac9d1e1b0728d5a24ffd2de31222fc5afbe5e7ab4f9"
+    },
+    {
+      "bytes": "43428",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_8c9e62f6.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (grid)",
+      "sha256": "a8e56d97950f16bead4d225c6ff5289d5a55d7a8afb2642ddfccf6e69fe4f726"
+    },
+    {
+      "bytes": "11384",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8c9e62f6.csv",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (grid)",
+      "sha256": "6c81ffd38fb822ba3825309a817eecbd1e00a30a7eb9c30a2758ef246643a20d"
+    },
+    {
+      "bytes": "836",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8c9e62f6.json",
+      "role": "PHaRLAP V2 case eq_evening_max:0:500 (grid)",
+      "sha256": "295f76c6ccb68b0199d1cac74be41ce987e26f8eaa90d511477700214f7d827e"
+    },
+    {
+      "bytes": "1684",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_d564856b.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (toolkit_tolerance)",
+      "sha256": "06fc54e3fcdd0459af346ea5919bb8241e1e9f81cb3192a39adeee7c650ecf9b"
+    },
+    {
+      "bytes": "44021",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_d564856b.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (toolkit_tolerance)",
+      "sha256": "82b219306af3612d734b9c60039ac9bc51a87f99299b289ddf7f36046129270d"
+    },
+    {
+      "bytes": "14671",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d564856b.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (toolkit_tolerance)",
+      "sha256": "44b8f22239899c86faa59356ca87990f560e998e14391f59fd5da1446e1bd9a5"
+    },
+    {
+      "bytes": "829",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d564856b.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (toolkit_tolerance)",
+      "sha256": "5cdf12d2fe09503f8655264c3f9de0d1cd944d7102c9e34f4a6e1e5d6ad8b032"
+    },
+    {
+      "bytes": "1685",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_8eec2b6b.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (tolerance_1e-12)",
+      "sha256": "7d0e1a5e25825baa2c3917f1ba40c138711f1d50157c519b340cb06574ddb592"
+    },
+    {
+      "bytes": "44021",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_8eec2b6b.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (tolerance_1e-12)",
+      "sha256": "82b219306af3612d734b9c60039ac9bc51a87f99299b289ddf7f36046129270d"
+    },
+    {
+      "bytes": "15292",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8eec2b6b.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (tolerance_1e-12)",
+      "sha256": "eb0636a11bbbeb29a94bc81c68cf807ade3cc4a46208dca1915457816d635320"
+    },
+    {
+      "bytes": "833",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_8eec2b6b.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (tolerance_1e-12)",
+      "sha256": "a91c6e50c7970d6890f8518be03c18cdc8f879a414bd9b17802b07a754bbf984"
+    },
+    {
+      "bytes": "1685",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_80dc0a97.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (grid)",
+      "sha256": "36703be332d929294246b95605fd7c85f695d1de7bf7bb0406bd4fcbd0b2ad16"
+    },
+    {
+      "bytes": "44021",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_80dc0a97.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (grid)",
+      "sha256": "82b219306af3612d734b9c60039ac9bc51a87f99299b289ddf7f36046129270d"
+    },
+    {
+      "bytes": "14901",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_80dc0a97.csv",
+      "role": "PHaRLAP V2 case high_night:0:500 (grid)",
+      "sha256": "9fecf6e60ea8f01b212fa2b143943eb9dda32741e90f264d536537bb697e6975"
+    },
+    {
+      "bytes": "836",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_80dc0a97.json",
+      "role": "PHaRLAP V2 case high_night:0:500 (grid)",
+      "sha256": "35eb567abf11ccca56d629cbea3908e15df61ce4d38e8a0351a9f7a22b97de5a"
+    },
+    {
+      "bytes": "1664",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_9ac20980.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (toolkit_tolerance)",
+      "sha256": "f6cf3e57a38354b2117ccc8e54197488510f328649fc979e9a44c408a1f7306b"
+    },
+    {
+      "bytes": "44008",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_9ac20980.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (toolkit_tolerance)",
+      "sha256": "c9108530ef51b57a185e883f14fb53f17dd7ac870bed535cdc3219c6519c44ae"
+    },
+    {
+      "bytes": "15998",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_9ac20980.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (toolkit_tolerance)",
+      "sha256": "b24d16401020d34508c01d142adec4437bd4c93335a0936fc2e23e4e7b65f775"
+    },
+    {
+      "bytes": "829",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_9ac20980.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (toolkit_tolerance)",
+      "sha256": "bb88a7bf733bfbb266ff0ff6acd66e0e9ba2ff225a4a73d43fbb9a81322acf80"
+    },
+    {
+      "bytes": "1665",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_d8fe849a.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (tolerance_1e-12)",
+      "sha256": "6d16038d202192357c626693be3d212f456299eaf86ed31b17511ab268f4ec4f"
+    },
+    {
+      "bytes": "44008",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_d8fe849a.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (tolerance_1e-12)",
+      "sha256": "c9108530ef51b57a185e883f14fb53f17dd7ac870bed535cdc3219c6519c44ae"
+    },
+    {
+      "bytes": "16570",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d8fe849a.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (tolerance_1e-12)",
+      "sha256": "26b3c61999b2cd4e9a6105c293ccee5c09aecdbd56e5fbfcb23bbcb5608b5235"
+    },
+    {
+      "bytes": "833",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_d8fe849a.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (tolerance_1e-12)",
+      "sha256": "c64950f1d9c3cf3273a2cad1615752058010f58e537984fcee329fbb7e29611b"
+    },
+    {
+      "bytes": "1665",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_request_45072317.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (grid)",
+      "sha256": "922639ebf6e2e1c3696201b8a767108329dfe2f11f9214cbe2d358cd12fdc560"
+    },
+    {
+      "bytes": "44008",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\python\\raytrace_v2_profile_45072317.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (grid)",
+      "sha256": "c9108530ef51b57a185e883f14fb53f17dd7ac870bed535cdc3219c6519c44ae"
+    },
+    {
+      "bytes": "16240",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_45072317.csv",
+      "role": "PHaRLAP V2 case smoke:0:500 (grid)",
+      "sha256": "80d0b271df3771b2ecac27068c93b7c3c8e339a8b2f1b5f8d88df518f1696619"
+    },
+    {
+      "bytes": "834",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-raytrace\\data\\bridge\\matlab\\raytrace_v2_rays_45072317.json",
+      "role": "PHaRLAP V2 case smoke:0:500 (grid)",
+      "sha256": "e28223fafe7a9512f7e5e732518a50f88b6d736baf518f21fcc8cb6ea8d7f4ae"
+    }
+  ],
+  "notes": "WP2 P1, V2 for L1: the analytic tier against PHaRLAP ray tracing at vertical incidence",
+  "outputs": [
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_11f7562f.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_11f7562f.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_11f7562f.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_11f7562f.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_b43cbdfe.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_b43cbdfe.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_b43cbdfe.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_b43cbdfe.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_1124563f.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_1124563f.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_1124563f.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_1124563f.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_a0f86733.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_a0f86733.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_a0f86733.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_a0f86733.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_dc00ad7a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_dc00ad7a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_dc00ad7a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_dc00ad7a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_dee63674.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_dee63674.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_dee63674.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_dee63674.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_d95ef711.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_d95ef711.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d95ef711.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d95ef711.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_71c38a6c.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_71c38a6c.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_71c38a6c.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_71c38a6c.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_c6ef63df.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_c6ef63df.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_c6ef63df.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_c6ef63df.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_0b3f7f9a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_0b3f7f9a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_0b3f7f9a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_0b3f7f9a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_fd8b2d56.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_fd8b2d56.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_fd8b2d56.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_fd8b2d56.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_8406e79b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_8406e79b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8406e79b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8406e79b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_6410fff3.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_6410fff3.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_6410fff3.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_6410fff3.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_c9ebb3ee.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_c9ebb3ee.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_c9ebb3ee.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_c9ebb3ee.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_9181bb01.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_9181bb01.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_9181bb01.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_9181bb01.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_5958cace.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_5958cace.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_5958cace.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_5958cace.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_d6106f5b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_d6106f5b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d6106f5b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d6106f5b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_7c6ca902.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_7c6ca902.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_7c6ca902.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_7c6ca902.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_5238d829.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_5238d829.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_5238d829.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_5238d829.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_924b4e22.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_924b4e22.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_924b4e22.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_924b4e22.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_777f50ff.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_777f50ff.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_777f50ff.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_777f50ff.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_a665afb7.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_a665afb7.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_a665afb7.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_a665afb7.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_de85bfe5.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_de85bfe5.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_de85bfe5.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_de85bfe5.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_1ec5518a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_1ec5518a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_1ec5518a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_1ec5518a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_11969848.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_11969848.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_11969848.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_11969848.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_18132e07.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_18132e07.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_18132e07.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_18132e07.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_762e0640.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_762e0640.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_762e0640.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_762e0640.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_95a3e9b4.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_95a3e9b4.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_95a3e9b4.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_95a3e9b4.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_260eb4ec.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_260eb4ec.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_260eb4ec.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_260eb4ec.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_5bf0007d.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_5bf0007d.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_5bf0007d.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_5bf0007d.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_d09e2ed0.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_d09e2ed0.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d09e2ed0.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d09e2ed0.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_74f086a8.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_74f086a8.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_74f086a8.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_74f086a8.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_66b4915a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_66b4915a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_66b4915a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_66b4915a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_91505c2e.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_91505c2e.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_91505c2e.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_91505c2e.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_24f17f9f.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_24f17f9f.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_24f17f9f.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_24f17f9f.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_2b8a3f31.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_2b8a3f31.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_2b8a3f31.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_2b8a3f31.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_421785c6.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_421785c6.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_421785c6.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_421785c6.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_8c9028c7.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_8c9028c7.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8c9028c7.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8c9028c7.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_559f9367.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_559f9367.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_559f9367.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_559f9367.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_03011388.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_03011388.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_03011388.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_03011388.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_99b4e67c.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_99b4e67c.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_99b4e67c.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_99b4e67c.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_4ea3c22a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_4ea3c22a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_4ea3c22a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_4ea3c22a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_fe7534af.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_fe7534af.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_fe7534af.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_fe7534af.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_da6f9994.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_da6f9994.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_da6f9994.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_da6f9994.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_bba6c574.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_bba6c574.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_bba6c574.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_bba6c574.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_c40d3292.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_c40d3292.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_c40d3292.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_c40d3292.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_b907c319.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_b907c319.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_b907c319.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_b907c319.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_8c9e62f6.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_8c9e62f6.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8c9e62f6.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8c9e62f6.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_d564856b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_d564856b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d564856b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d564856b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_8eec2b6b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_8eec2b6b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8eec2b6b.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_8eec2b6b.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_80dc0a97.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_80dc0a97.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_80dc0a97.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_80dc0a97.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_9ac20980.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_9ac20980.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_9ac20980.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_9ac20980.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_d8fe849a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_d8fe849a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d8fe849a.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_d8fe849a.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_request_45072317.json",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_profile_45072317.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_45072317.csv",
+    "data\\reference\\wp2_raytrace_v2\\raytrace_v2_rays_45072317.json",
+    "data\\reference\\wp2_raytrace_v2\\wp2_raytrace_v2_rows.csv",
+    "data\\reference\\wp2_raytrace_v2\\wp2_raytrace_v2_summary.csv",
+    "data\\reference\\wp2_raytrace_v2\\wp2_raytrace_v2_self_consistency.csv",
+    "data\\reference\\wp2_raytrace_v2\\wp2_raytrace_v2.json",
+    "data\\reference\\wp2_raytrace_v2\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "wp2_raytrace_v2",
+  "tiers": {
+    "claims": [
+      "C1",
+      "C2"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP2",
+      "WP8"
+    ]
+  }
+}
