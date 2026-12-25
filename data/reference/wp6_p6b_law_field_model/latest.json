@@ -1,0 +1,75 @@
+{
+  "study": "wp6_field_error",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model\\wp6_field_error_cases.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model\\wp6_field_error_exponential.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model\\wp6_field_error_by_latitude.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model\\wp6_field_error.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\law_field_model\\summary.md"
+  ],
+  "metrics": {
+    "lat_0": {
+      "theta_deg": 63.41159659314378,
+      "magnitude_median_m_max": 9.74827882318641,
+      "direction_median_m_max": 90.01610723207705,
+      "dipole_median_m_max": 4827.684966809698
+    },
+    "lat_10": {
+      "theta_deg": 87.30946680797855,
+      "magnitude_median_m_max": 0.023543958668597043,
+      "direction_median_m_max": 14.576001479232218,
+      "dipole_median_m_max": 4055.4327194901416
+    },
+    "lat_20": {
+      "theta_deg": 69.01415621063421,
+      "magnitude_median_m_max": 5.1580696652818006,
+      "direction_median_m_max": 83.20880757959094,
+      "dipole_median_m_max": 6451.39780620666
+    },
+    "lat_30": {
+      "theta_deg": 49.7144599026119,
+      "magnitude_median_m_max": 15.980098342202837,
+      "direction_median_m_max": 118.52992848452413,
+      "dipole_median_m_max": 5039.985471529188
+    },
+    "lat_40": {
+      "theta_deg": 35.497367445529676,
+      "magnitude_median_m_max": 27.33766031131381,
+      "direction_median_m_max": 127.7739351260243,
+      "dipole_median_m_max": 3371.9478464868735
+    },
+    "lat_50": {
+      "theta_deg": 25.25875385767651,
+      "magnitude_median_m_max": 35.3799979884061,
+      "direction_median_m_max": 123.12229141435819,
+      "dipole_median_m_max": 2370.9775766524835
+    },
+    "lat_60": {
+      "theta_deg": 17.719081182556057,
+      "magnitude_median_m_max": 40.90304217603989,
+      "direction_median_m_max": 106.11392855708255,
+      "dipole_median_m_max": 1957.9888432086445
+    },
+    "lat_70": {
+      "theta_deg": 11.796301264272465,
+      "magnitude_median_m_max": 44.34249040426221,
+      "direction_median_m_max": 80.28099583648145,
+      "dipole_median_m_max": 1734.6666182096815
+    },
+    "lat_80": {
+      "theta_deg": 6.563239943287843,
+      "magnitude_median_m_max": 45.97487096308032,
+      "direction_median_m_max": 49.40619479253655,
+      "dipole_median_m_max": 1322.9282203585026
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
