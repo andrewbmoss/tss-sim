@@ -946,6 +946,8 @@ from tss.studies import (  # noqa: E402,F401
     sky_noise_bracket,
     trade_space,
     transcription,
+    wp2_p1_iri3d_lateral,
+    wp2_raytrace_v2,
     wp4_campaign,
     wp4_dispersion,
     wp5_campaign,

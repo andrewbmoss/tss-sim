@@ -87,7 +87,14 @@ or `pytest -q -m "not slow"` for the fast suite.
 
 *Analytic against ray-traced.*  The analytic L1 tier and the PHaRLAP ray-traced
 tier are run over the same L0 truth at vertical incidence, where the two should
-agree, and the group delays and amplitudes are compared.  Agreement establishes
+agree, and the group delays and amplitudes are compared.  This is the study
+`wp2_raytrace_v2` (pinned in `data/reference/wp2_raytrace_v2_rule`) and the check
+`analytic_vs_raytrace_group_delay`, which reads the pin.  The rule is Andrew's of
+24 December 2026: a row with an echo in both tiers agrees if its virtual range is
+within one range cell or if the equivalent frequency shift is within one A1 step,
+min(0.05 f, 150 kHz) from INS-02, and the tiers must agree on whether there is an
+echo.  It passes on the pin (all 2150 rows agree).  The rule does not cover
+absorption, oblique incidence or gradients, and both tiers use the Appleton-Hartree index.  Agreement establishes
 that the analytic tier is usable for the large sweeps where the ray tracer is
 too slow.  Disagreement tells you which approximation in the analytic tier is
 doing the damage.
