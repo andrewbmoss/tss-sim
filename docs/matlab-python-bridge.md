@@ -184,6 +184,11 @@ The study: `tss study wp2_raytrace_v2` writes the requests and exits with code 3
 naming the MATLAB command; run it with `--set wp2_raytrace_v2.generate=true` on a
 machine with MATLAB, or trace the requests and run the study again.
 
+The 3-D lateral-offset follow-up: `wp2_p1_iri3d_followup(out_dir)` in `scripts/matlab/` (ten variants, about 12 s of
+PHaRLAP once the IRI 3-D grids are built) writes `wp2p1_iri3d_rays_<tag>.csv` and
+`wp2p1_iri3d_gradient_<tag>.csv` into `data/bridge/matlab/`; `tss study wp2_p1_iri3d_lateral --strict`
+reads them and the pinned `wp6_p4_lateral` offsets and needs no MATLAB.
+
 **IRI batch generation at scale.**  The band-edge study consumes 1.2 million
 IRI-2020 profiles.  The MATLAB IRI interface on the author's machine is the one
 that has been exercised at that volume, and regenerating the set through a

@@ -1,0 +1,57 @@
+{
+  "producer": "matlab",
+  "script": "scripts/matlab/wp2_p1_iri3d_followup.m",
+  "commit": "c4d8af1d250ebefbfa54a5cc702f1a7508992213",
+  "cases": [
+    [
+      15,
+      0
+    ],
+    [
+      45,
+      0
+    ],
+    [
+      70,
+      0
+    ]
+  ],
+  "UT": [
+    2026,
+    3,
+    21,
+    12,
+    0
+  ],
+  "R12": 105,
+  "sat_alt_km": 500,
+  "fractions": [
+    0.15,
+    0.4,
+    0.65,
+    0.9
+  ],
+  "variants": [
+    "iri_tol",
+    "hom_tol",
+    "iri_tight",
+    "hom_tight",
+    "iri_fine",
+    "replay",
+    "replay_half",
+    "replay_double",
+    "nofield_iri",
+    "nofield_hom"
+  ],
+  "tol_std": [
+    1E-8,
+    0.01,
+    5
+  ],
+  "tol_tight": [
+    1E-10,
+    0.001,
+    1
+  ],
+  "elapsed_s": 11.7036287
+}
