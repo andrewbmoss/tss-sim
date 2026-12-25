@@ -52,7 +52,7 @@ def _write_rays(path: Path, tag: str, rows: list[list[float]]) -> None:
 
 
 def _row(mode: float, f_hz: float, status: int, refl_km=np.nan, group_km=np.nan, absorb=np.nan) -> list[float]:
-    return [mode, f_hz / 1e6, status, 1.0, refl_km, group_km, absorb, 1.0e3, 0.0, 1.0e3, 0.0, 1400.0, 0.5]
+    return [mode, f_hz / 1e6, status, 1.0, refl_km, group_km, absorb, 1.0e3, 0.0, 1.0e3, 0.0, 1400.0, 0.5, 1.0]
 
 
 def _rows_for(freqs) -> list[list[float]]:
@@ -224,3 +224,24 @@ def test_it_is_registered_and_does_not_mutate_its_inputs(tmp_path):
     _write_rays(tier.rays_path(req), req.tag, _rows_for(FREQS))
     tier.echoes(state, PLATFORM, FREQS, np.random.default_rng(0))
     assert all(np.array_equal(a, b) for a, b in zip(before, (state.alt_m, state.ne, state.b_field_t), strict=True))
+
+
+def test_the_fallback_tolerances_are_in_the_request_and_change_the_tag(tmp_path):
+    a = RaytracePropagation(bridge_dir=tmp_path)
+    b = RaytracePropagation(bridge_dir=tmp_path, tolerance_fallback=())
+    ra, rb = a.build_request(_state(), PLATFORM, FREQS), b.build_request(_state(), PLATFORM, FREQS)
+    assert ra.request["tol_fallback"] == [[1e-9, 0.001, 1.0], [1e-8, 0.01, 5.0]]
+    assert rb.request["tol_fallback"] == []
+    assert ra.tag != rb.tag
+    with pytest.raises(ValueError, match="fallback"):
+        RaytracePropagation(bridge_dir=tmp_path, tolerance_fallback=((1e-9, 0.001),))
+
+
+def test_tol_step_is_read_back(tmp_path):
+    tier = RaytracePropagation(bridge_dir=tmp_path)
+    req = tier.build_request(_state(), PLATFORM, FREQS)
+    rows = _rows_for(FREQS)
+    rows[1][-1] = 2.0
+    _write_rays(tier.rays_path(req), req.tag, rows)
+    tier.echoes(_state(), PLATFORM, FREQS, np.random.default_rng(0))
+    assert list(tier.last_rays["tol_step"][:3]) == [1.0, 2.0, 1.0]

@@ -125,7 +125,7 @@ X_NO_FIELD_FLAG = "x_mode_no_field"
 RAY_COLUMNS = (
     "ox_mode", "freq_mhz", "status", "ray_label", "refl_height_km", "group_range_return_km",
     "absorption_return_db", "north_refl_m", "east_refl_m", "north_return_m", "east_return_m",
-    "end_height_km", "mu_sat",
+    "end_height_km", "mu_sat", "tol_step",
 )
 
 
@@ -191,6 +191,13 @@ class RaytracePropagation(PropagationBase):
         (:mod:`tss.studies.wp2_raytrace_v2`) found the suggested setting 0.04 to
         0.35 km short on average over a 500 to 1400 km path, and 1e-12 moves the
         result by 0.01 to 0.04 km from 1e-10, so 1e-10 is converged.
+    tolerance_fallback
+        Settings tried in turn for a ray that the toolkit stops after its limit of
+        20000 path points (``ray_label`` -4), which the tightest settings reach on
+        a long path through a low-density layer.  The ray file's ``tol_step``
+        column gives the setting that produced each row (1 is ``tolerance``).
+        The default is 1e-9 with steps 0.001 to 1 km, then the toolkit's 1e-8
+        with steps 0.01 to 5 km.
     write_request_on_miss
         When the ray file is missing, write the request before raising.
     timeout_s
@@ -207,6 +214,7 @@ class RaytracePropagation(PropagationBase):
         interp: str = "linear",
         grid_step_km: float = 5.0,
         tolerance: Sequence[float] = (1e-10, 0.001, 1.0),
+        tolerance_fallback: Sequence[Sequence[float]] = ((1e-9, 0.001, 1.0), (1e-8, 0.01, 5.0)),
         write_request_on_miss: bool = True,
         timeout_s: float = 3600.0,
     ) -> None:
@@ -225,6 +233,9 @@ class RaytracePropagation(PropagationBase):
         self.fan_step_deg = float(fan_step_deg)
         self.grid_step_km = float(grid_step_km)
         self.tolerance = tuple(float(t) for t in tolerance)
+        if any(len(t) != 3 for t in tolerance_fallback):
+            raise ValueError("each fallback tolerance is [ODE tolerance, minimum step km, maximum step km]")
+        self.tolerance_fallback = tuple(tuple(float(x) for x in t) for t in tolerance_fallback)
         self.write_request_on_miss = bool(write_request_on_miss)
         self.timeout_s = float(timeout_s)
         #: What the last call to :meth:`echoes` read.
@@ -245,6 +256,7 @@ class RaytracePropagation(PropagationBase):
             "fan_step_deg": self.fan_step_deg,
             "grid_step_km": self.grid_step_km,
             "tolerance": list(self.tolerance),
+            "tolerance_fallback": [list(t) for t in self.tolerance_fallback],
             "geometry": "vertical incidence, horizontally uniform ionosphere, rays traced",
             "engine": "PHaRLAP 4.7.4 raytrace_3d via the MATLAB file bridge",
             "rayset_version": RAYSET_VERSION,
@@ -300,6 +312,7 @@ class RaytracePropagation(PropagationBase):
             "interp": self.interp,
             "grid_step_km": self.grid_step_km,
             "tol": list(self.tolerance),
+            "tol_fallback": [list(t) for t in self.tolerance_fallback],
             "has_field": bool(has_field),
             "has_nu": bool(has_nu),
             "epoch": str(state.epoch),
@@ -489,6 +502,7 @@ class RaytracePropagation(PropagationBase):
             "freq_hz": out_freq,
             "status": status,
             "mu_sat": table["mu_sat"],
+            "tol_step": table["tol_step"],
             "north_refl_m": table["north_refl_m"],
             "east_refl_m": table["east_refl_m"],
             "north_return_m": table["north_return_m"],

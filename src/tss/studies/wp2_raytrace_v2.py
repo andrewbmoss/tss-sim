@@ -141,9 +141,9 @@ def case_inputs(case: dict[str, Any], n_freq: int):
 
 #: How far the ray tracer is pushed to see how much of the difference is its own numerical noise: a tighter tolerance and a finer grid.
 SENSITIVITY_VARIANTS = {
-    "toolkit_tolerance": {"tolerance": (1e-8, 0.01, 5.0)},
-    "tolerance_1e-12": {"tolerance": (1e-12, 0.001, 1.0)},
-    "grid": {"grid_step_km": 2.5},
+    "toolkit_tolerance": {"tolerance": (1e-8, 0.01, 5.0), "tolerance_fallback": ()},
+    "tolerance_1e-12": {"tolerance": (1e-12, 0.001, 1.0), "tolerance_fallback": ()},
+    "grid": {"grid_step_km": 2.5, "tolerance_fallback": ()},
 }
 #: A row is near its cutoff when the virtual range is more than this many times the geometric range to the reflection point.
 NEAR_CUTOFF_RETARDATION = 2.0
@@ -198,6 +198,7 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
             "lateral_offset_km": math.hypot(float(ray_tier.last_rays["north_refl_m"][k]),
                                             float(ray_tier.last_rays["east_refl_m"][k])) / 1e3
             if fp == "" else math.nan,
+            "pharlap_tol_step": int(ray_tier.last_rays["tol_step"][k]) if math.isfinite(ray_tier.last_rays["tol_step"][k]) else 0,
         })
     return rows
 
@@ -247,6 +248,7 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "beyond_cell_median_equivalent_freq_shift_khz": float(np.median(eq)) if eq.size else math.nan,
             "n_flag_disagreements": len(disagree),
             "n_other_branch": sum(bool(r["other_branch"]) for r in sel),
+            "n_fallback_tolerance": sum(r["pharlap_tol_step"] > 1 for r in sel),
             "max_abs_refl_diff_km": float(max((abs(r["refl_diff_km"]) for r in both), default=math.nan)),
             "max_abs_absorption_diff_db": float(np.nanmax([abs(r["absorption_diff_db"]) for r in both])) if both else math.nan,
             "median_absorption_ratio": float(np.median(ratios)) if ratios else math.nan,
@@ -341,7 +343,11 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
                  key=lambda s: -s["bulk_max_abs_range_diff_km"])
     lines += [f"| {s['case']} | {s['mode']} | {s['bulk_max_abs_range_diff_km']:.2f} | {s['max_abs_range_diff_km']:.2f} | "
               f"{100 * s['share_within_cell']:.0f} % |" for s in per[:8]]
-    lines += ["", f"PHaRLAP {prov.get('pharlap_version', 'unknown')}; tolerance {prov.get('tolerance')}; grid step "
+    n_tr = sum(r["pharlap_tol_step"] > 0 for r in rows)
+    n_fb = sum(r["pharlap_tol_step"] > 1 for r in rows)
+    fb_text = ", ".join(f"{sum(r['pharlap_tol_step'] == st for r in rows)} at setting {st}" for st in (2, 3)) + " (settings in the sidecar)"
+    lines += ["", f"PHaRLAP {prov.get('pharlap_version', 'unknown')}; tolerance {prov.get('tolerance')} "
+                  f"({n_fb} of the {n_tr} traced rows ran out of path points and were traced again at the next setting, {fb_text}); grid step "
                   f"{prov.get('grid_step_km')} km.  The analytic tier reads the profile linearly between its 5 km nodes and "
                   "integrates a plane-stratified path; PHaRLAP interpolates its grid smoothly and traces a spherical, "
                   "WGS84 path.  Both go through the same state, field and collision frequency, so none of the difference "

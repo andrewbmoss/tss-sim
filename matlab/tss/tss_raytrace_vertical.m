@@ -48,8 +48,10 @@ function info = tss_raytrace_vertical(request_json, out_dir)
 %
 %   Run from MATLAB:  startup_tss; tss_raytrace_vertical('data/bridge/python/raytrace_v2_request_<tag>.json')
 %
-%   Nothing is tuned here.  The tolerance is the tightest the toolkit suggests (1e-8, steps 0.01 to 5 km) unless
-%   the request says otherwise, and it is recorded in the sidecar.
+%   Nothing is tuned here.  The tolerance is the one in the request and is recorded in the sidecar.  The toolkit stops a
+%   ray after 20000 path points (ray_label -4), which the tightest settings reach on a long low-density path.  Such a
+%   ray is traced again with each of the request's tol_fallback settings in turn, and the last column of the ray
+%   file, tol_step, says which setting gave the row (1 is the request's own tol).
 
 narginchk(1, 2);
 t_start = tic;
@@ -68,6 +70,12 @@ lat0 = req.lat_deg; lon0 = req.lon_deg; sat_ht = req.platform_alt_km;
 freqs_mhz = req.freq_mhz(:)';
 modes = cellstr(req.modes);
 tol = req.tol(:)';
+tol_ladder = {tol};                                  % the settings tried in turn for a ray that runs out of path points
+if isfield(req, 'tol_fallback') && ~isempty(req.tol_fallback)
+    fb = req.tol_fallback;
+    if isnumeric(fb), fb = num2cell(fb, 2); end
+    for q = 1:numel(fb), tol_ladder{end+1} = fb{q}(:)'; end %#ok<AGROW>
+end
 dh = req.grid_step_km;
 
 % ---- the horizontally uniform grids ----------------------------------------------------------------------------
@@ -139,7 +147,7 @@ end
 
 % ---- trace ------------------------------------------------------------------------------------------------------
 cols = {'ox_mode', 'freq_mhz', 'status', 'ray_label', 'refl_height_km', 'group_range_return_km', 'absorption_return_db', ...
-        'north_refl_m', 'east_refl_m', 'north_return_m', 'east_return_m', 'end_height_km', 'mu_sat'};
+        'north_refl_m', 'east_refl_m', 'north_return_m', 'east_return_m', 'end_height_km', 'mu_sat', 'tol_step'};
 rows = [];
 first = true;
 for im = 1:numel(modes)
@@ -180,10 +188,20 @@ for im = 1:numel(modes)
             d = mu(live(k)) * d / norm(d);
             sv_in(k).dir_x = d(1); sv_in(k).dir_y = d(2); sv_in(k).dir_z = d(3);
         end
-        [rd, rp, ~] = raytrace_3d(lat0, lon0, sat_ht, -90 * ones(1, nl), zeros(1, nl), fr, ox, 1, tol, sv_in);
-        for k = 1:nl
-            r = trace_row(rd(k), rp(k), lat0, lon0, sat_ht);
-            block(live(k), 3:12) = r;
+        pending = 1:nl;
+        for step = 1:numel(tol_ladder)
+            if isempty(pending), break, end
+            [rd, rp, ~] = raytrace_3d(lat0, lon0, sat_ht, -90 * ones(1, numel(pending)), zeros(1, numel(pending)), fr(pending), ox, 1, ...
+                                      tol_ladder{step}, sv_in(pending));
+            again = false(1, numel(pending));
+            for q = 1:numel(pending)
+                k = pending(q);
+                r = trace_row(rd(q), rp(q), lat0, lon0, sat_ht);
+                block(live(k), 3:12) = r;
+                block(live(k), 14) = step;
+                again(q) = r(1) == 3 && r(2) == -4;                          % out of path points: try the next setting
+            end
+            pending = pending(again);
         end
     end
     rows = [rows; block]; %#ok<AGROW>
@@ -196,7 +214,7 @@ writematrix(rows, rays_file, 'WriteMode', 'append');
 
 [~, commit] = system(sprintf('git -C "%s" rev-parse HEAD', repo));
 side = struct('producer', 'matlab', 'script', 'matlab/tss/tss_raytrace_vertical.m', 'tag', tag, 'request', request_json, ...
-              'commit', strtrim(commit), 'tol', tol, 'grid_step_km', dh, 'n_heights', num_ht, 'interp', req.interp, ...
+              'commit', strtrim(commit), 'tol', tol, 'tol_ladder', {tol_ladder}, 'grid_step_km', dh, 'n_heights', num_ht, 'interp', req.interp, ...
               'has_field', has_field, 'lat_deg', lat0, 'lon_deg', lon0, 'platform_alt_km', sat_ht, ...
               'group_range', 'round trip, to the moment the path climbs back through the launch height', ...
               'status_codes', '0 returned, 1 evanescent at the spacecraft, 2 did not return, 3 failed or no field, 4 whistler branch, not traced', ...
