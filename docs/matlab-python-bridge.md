@@ -98,7 +98,7 @@ Examples:
 
 ```
 data/bridge/matlab/bandedge_profiles_iri2020_r12-105.mat
-data/bridge/matlab/raytrace_v2_rays_vertical_3f0a91c7.mat
+data/bridge/matlab/raytrace_v2_rays_3f0a91c7.csv
 data/bridge/python/linkbudget_reference_baseline_6u.npz
 data/bridge/python/bandedge_summary_iri2020_r12-105.csv
 ```
@@ -151,12 +151,38 @@ Two things are MATLAB-only, and the reason in both cases is that the tool is.
 binding, and reimplementing three-dimensional numerical ray tracing in Python in
 order to avoid a language boundary would be a large piece of work whose main
 output would be a second thing to verify.  So the ray-traced L1 tier generates
-its ray sets in MATLAB, writes them as `.mat` v7.3, and the Python tier
+its ray sets in MATLAB, writes them as CSV (see below), and the Python tier
 `tss.l1_propagation.raytrace` reads them back and presents them through the
 ordinary `L1Propagation` protocol.  From the pipeline's point of view it is a
 tier like any other; the difference is that it requires a generation step to
 have been run first, and it says so with a clear error if the ray set it needs
 is not in `data/bridge/`.
+
+**The ray file as built (WP2 P1, 25 Dec 2026).**  The tier writes a request,
+`data/bridge/python/raytrace_v2_request_<tag>.json`, with its profile table
+`raytrace_v2_profile_<tag>.csv`.  `<tag>` is eight hex characters of a SHA-256
+over the request and the profile, so any change of input, frequency, mode,
+grid step or tolerance gives a new tag.  MATLAB reads the request with
+`tss_raytrace_vertical(request_json, out_dir)` and writes
+`data/bridge/matlab/raytrace_v2_rays_<tag>.csv` and its sidecar `.json` (tag,
+commit, PHaRLAP release read from `RELEASE_NOTES.txt`, tolerance ladder, grid,
+elapsed time).  The tier checks the row count, the order, the frequencies and
+the sidecar tag, and raises `RaySetMissing` with the MATLAB command if the file
+is absent.  It does not fall back to the analytic tier.  The file is CSV rather
+than `.mat` v7.3 because `h5py` is not a dependency of the repository.  The columns
+are `ox_mode, freq_mhz, status, ray_label, refl_height_km, group_range_return_km,
+absorption_return_db, north_refl_m, east_refl_m, north_return_m, east_return_m,
+end_height_km, mu_sat, tol_step`.  Status is 0 returned, 1 evanescent at the
+spacecraft, 2 no return, 3 failed (or X with no field), 4 whistler branch (index
+above 1, not traced).  Rays are launched down at elevation -90 degrees with the
+wave-normal length set to the Appleton-Hartree index at the spacecraft, as in
+`scripts/matlab/wp6_p4_lateral_raytrace.m`.  The toolkit stops a ray after 20000
+path points; such a ray is traced again at the next of the request's fallback
+settings and `tol_step` records which one gave the row.  On Windows the toolkit's
+own `pharlap_version` returns `%`, so the release is read from the notes file.
+The study: `tss study wp2_raytrace_v2` writes the requests and exits with code 3
+naming the MATLAB command; run it with `--set wp2_raytrace_v2.generate=true` on a
+machine with MATLAB, or trace the requests and run the study again.
 
 **IRI batch generation at scale.**  The band-edge study consumes 1.2 million
 IRI-2020 profiles.  The MATLAB IRI interface on the author's machine is the one
@@ -226,7 +252,7 @@ Three rules go with it:
 % MATLAB side: generate and hand across
 run('matlab/startup_tss.m')
 tss_iri_batch('config/campaigns/bandedge.yaml')          % writes .mat v7.3
-tss_raytrace_vertical('config/campaigns/v2_raytrace.yaml')
+tss_raytrace_vertical('data/bridge/python/raytrace_v2_request_<tag>.json')
 tss_verify_transcription('tss_link_budget')
 ```
 

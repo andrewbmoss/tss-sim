@@ -1135,7 +1135,7 @@ report-only: nothing in the retrieval moves.
   (kwarg `lateral_offset`, off by default) the retrieval writes `flags["reflection_offset_m"]` and the bias budget gets
   the unsigned term `lateral_gradient`.  Tests: `tests/unit/test_reflection_offset.py` (8), written first.
 * `scripts/matlab/wp6_p4_lateral_raytrace.m`: the PHaRLAP three-dimensional magnetoionic ray trace of the same cases.
-  The PHaRLAP tier of L1 (`raytrace.py`) is still a stub, so the check is a script run by hand under
+  The PHaRLAP tier of L1 (`raytrace.py`) was a stub when this was written (it is delivered at vertical incidence, WP2 P1, 25 Dec 2026, but has no horizontal gradients), so the check is a script run by hand under
   `docs/matlab-python-bridge.md`; its CSV files are copied into the pinned folder.
 * Study `wp6_p4_lateral`, strict run `data/reference/wp6_p4_lateral` (975cdd4, 4 s).  Tests:
   `tests/unit/test_wp6_p4_lateral.py` (7, three read the pin).

@@ -75,8 +75,18 @@ def test_unwritten_physics_reports_not_run_and_never_pass():
         record = by_name[name]
         assert record.verdict == "not_run"
         assert wp in record.reason
-    assert by_name["analytic_vs_raytrace_group_delay"].verdict == "not_run"
-    assert "WP2" in by_name["analytic_vs_raytrace_group_delay"].reason
+
+
+
+def test_the_v2_raytrace_check_reads_the_pinned_study_and_does_not_pass_on_its_own():
+    """The pinned wp2_raytrace_v2 reference is checked in, so the check runs here without MATLAB.
+
+    It is ``partial`` because no acceptance limit has been set for the two tiers.
+    """
+    record = {r.name: r for r in run_level("V2")}["analytic_vs_raytrace_group_delay"]
+    assert record.verdict == "partial"
+    assert record.observed is not None and 0.0 < record.observed <= 1.0
+    assert "disagree on whether there is an echo" in record.detail
 
 
 def test_every_not_run_and_skipped_check_carries_a_reason():

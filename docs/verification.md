@@ -87,7 +87,10 @@ or `pytest -q -m "not slow"` for the fast suite.
 
 *Analytic against ray-traced.*  The analytic L1 tier and the PHaRLAP ray-traced
 tier are run over the same L0 truth at vertical incidence, where the two should
-agree, and the group delays and amplitudes are compared.  Agreement establishes
+agree, and the group delays and amplitudes are compared.  This is the study
+`wp2_raytrace_v2` (pinned in `data/reference/wp2_raytrace_v2`) and the check
+`analytic_vs_raytrace_group_delay`, which reads the pin and reports `partial`
+because the acceptance limit is not set (Andrew's call).  Agreement establishes
 that the analytic tier is usable for the large sweeps where the ray tracer is
 too slow.  Disagreement tells you which approximation in the analytic tier is
 doing the damage.

@@ -144,14 +144,17 @@ at one frequency returns three rows; the analytic tier returns one.
 | `analytic` | `src/tss/l1_propagation/analytic.py` | Vertical incidence, Appleton-Hartree phase refractive index integrated to the reflection height.  No off-vertical geometry. | Delivered |
 | `absorption` | `src/tss/l1_propagation/absorption.py` | Non-deviative and deviative absorption from `ne` and `nu`.  Composed into the analytic tier. | Delivered and tested, WP2 |
 | `magnetoionic` | `src/tss/l1_propagation/magnetoionic.py` | O and X mode separation and the X-mode cutoff shift; the lateral offset of the reflection point (`lateral_offset_m`, Budden 13.44, WP6 P4). | Delivered |
-| `raytrace` | `src/tss/l1_propagation/raytrace.py` | Three-dimensional numerical ray tracing through PHaRLAP, including off-vertical returns and horizontal gradients.  MATLAB-side, read back through the file bridge. | Planned, WP2 |
+| `raytrace` | `src/tss/l1_propagation/raytrace.py`, `matlab/tss/tss_raytrace_vertical.m` | PHaRLAP `raytrace_3d` at vertical incidence through the same state, field and collision frequency as `analytic`: O and X group range, reflection height, magnetoionic absorption and the lateral offset of each ray.  MATLAB-side, read back through the file bridge (CSV, tagged by the inputs); a missing ray file raises and never falls back to `analytic`.  Off-vertical fans (`fan_half_angle_deg` above 0) and horizontal gradients are not built.  Checked against `analytic` by the pinned study `wp2_raytrace_v2`. | Vertical incidence delivered, WP2 P1; fans outstanding |
 | `doppler` | `src/tss/l1_propagation/doppler.py` | Platform-motion Doppler per ray, which is the input C3 has to work from. | Implemented (28386d6), WP2 and WP5 |
 | `facet` | `src/tss/l1_propagation/facet.py` | Compact facets by the plate model (`plate_echo.echo_track`), one call per sweep of a drift-mode sequence: group and phase delay, Doppler, rows flagged `facet:<id>`; straight track or the orbit by Earth flattening, exponential or tabulated L0 topside; optional O-mode layer echo (`layer:O`).  A plate may carry a diffuse halo of point scatterers (`halo`, rows flagged `halo:<id>`; `docs/drift-tier.md` section 14).  Phase 3: field-aligned sheets (`kind: sheet`), and on the orbit 3-D plates and sheets by `sphere.py` (each ray flattened in its own plane).  See `docs/drift-sequence.md`, `docs/drift-tier.md`. | Implemented, WP5 Phases 2 and 3 |
 
 **Fidelity ladder at L1.**  `analytic` is fast enough to sweep large campaigns
-and is exactly the thing V2 checks against `raytrace`.  The analytic tier cannot
+and is exactly the thing V2 checks against `raytrace` (`data/reference/wp2_raytrace_v2`;
+the analytic group range is within one range cell of PHaRLAP for most rows away from
+the cutoff, but its absorption has no magnetic field).  The analytic tier cannot
 produce off-vertical echoes or ground and oblique returns at all, so any result
-that depends on clutter geometry is out of its reach and must wait for WP2.
+that depends on clutter geometry is out of its reach and must wait for the
+off-vertical part of WP2.
 
 ## L2  Instrument
 

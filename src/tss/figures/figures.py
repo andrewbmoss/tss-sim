@@ -2030,3 +2030,69 @@ def _fig_isr_echo_examples(out: Path, *, source: str | Path | None = None) -> li
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False)
     fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=1.0)
     return style.savefig(fig, Path(out) / "isr_echo_examples", formats=("pdf", "png"))
+
+
+_V2_ROWS = "data/reference/wp2_raytrace_v2/wp2_raytrace_v2_rows.csv"
+
+
+@register_figure(
+    "wp2_raytrace_v2",
+    description=(
+        "The V2 case for L1: the analytic tier against PHaRLAP at vertical incidence, the group range difference and "
+        "the absorption ratio."
+    ),
+    inputs=(_V2_ROWS,),
+    status="implemented",
+    produced_by="tss study wp2_raytrace_v2",
+)
+def _fig_wp2_raytrace_v2(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Virtual range, PHaRLAP minus analytic, against the retardation (virtual range over the geometric range to
+    the reflection point), O and X with the field and O with no field.  The band is one range cell, 1 km.  Most rows
+    are in the band, and the spread widens above a retardation of about 2, toward the cutoff.  (b) The ratio of PHaRLAP's absorption to the
+    analytic tier's against frequency: 1 with no field, above 1 with it.  Source: ``wp2_raytrace_v2_rows.csv``."""
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _V2_ROWS if source is None else source)
+    rows = [r for r in rows if r["range_diff_km"] not in ("", "nan")]
+
+    def pick(mode: str, field: bool):
+        sel = [r for r in rows if r["mode"] == mode and (r["field"] == "True") == field]
+        return (np.array([float(r["retardation"]) for r in sel]), np.array([float(r["range_diff_km"]) for r in sel]),
+                np.array([float(r["freq_mhz"]) for r in sel]),
+                np.array([float(r["pharlap_absorption_db"]) / float(r["analytic_absorption_db"])
+                          if float(r["analytic_absorption_db"]) > 0.05 else np.nan for r in sel]))
+
+    series = (("O, with the field", "O", True, 0, "o"), ("X, with the field", "X", True, 1, "^"),
+              ("O, no field", "O", False, 2, "s"))
+    style.use()
+    fig, axes = style.figure(2, 1, figsize=(6.6, 7.4))
+    ax = axes[0]
+    ax.axhspan(-1.0, 1.0, color="0.88", zorder=0, label="one range cell (1 km)")
+    for label, mode, field, slot, marker in series:
+        ret, diff, _, _ = pick(mode, field)
+        ax.plot(ret, diff, linestyle="none", marker=marker, markersize=3.5, alpha=0.65, markeredgewidth=0,
+                color=style.SERIES[slot], label=f"{label} ({len(ret)})")
+    ax.set_xscale("log")
+    ax.set_yscale("symlog", linthresh=1.0)
+    ax.set_xlabel("retardation (virtual range / geometric range to the reflection point)")
+    ax.set_ylabel("PHaRLAP minus analytic (km)")
+    ax.set_title("(a) Virtual range, PHaRLAP against the analytic tier")
+    ax.legend(loc="upper right", fontsize=8)
+    style.grid(ax)
+    ax = axes[1]
+    for label, mode, field, slot, marker in series:
+        _, _, f, ratio = pick(mode, field)
+        ax.plot(f, ratio, linestyle="none", marker=marker, markersize=3.5, alpha=0.65, markeredgewidth=0,
+                color=style.SERIES[slot], label=label)
+    ax.axhline(1.0, color=style.INK_2, linewidth=0.8)
+    ax.set_yscale("log")
+    ax.set_xlabel("frequency (MHz)")
+    ax.set_ylabel("PHaRLAP / analytic absorption")
+    ax.set_title("(b) Absorption: the analytic tier has no magnetic field")
+    ax.legend(loc="upper right", fontsize=8)
+    style.grid(ax)
+    fig.tight_layout(h_pad=1.5)
+    return style.savefig(fig, Path(out) / "wp2_raytrace_v2", formats=("pdf", "png"))

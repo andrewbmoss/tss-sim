@@ -599,20 +599,47 @@ def _v1_leakage_cancellation() -> Mapping[str, Any]:
 # own.
 
 
-@check("V2", "analytic_vs_raytrace_group_delay", quantity="group delay difference, s",
+@check("V2", "analytic_vs_raytrace_group_delay", quantity="share of rows within one range cell, away from the cutoff",
        reference="PHaRLAP 4.7.4 against tss.l1_propagation.analytic")
 def _v2_analytic_vs_raytrace() -> Mapping[str, Any]:
-    """Analytic and ray-traced group delay agree at vertical incidence.
+    """Analytic and ray-traced group delay at vertical incidence, from the pinned study.
 
-    Not run.  At vertical incidence in a horizontally uniform ionosphere the
-    two must give the same group path, and any disagreement is a bug in one of
-    them rather than physics.  It needs the PHaRLAP tier of WP2.
+    Reads ``data/reference/wp2_raytrace_v2`` (study ``wp2_raytrace_v2``, run with
+    ``--strict``), so it needs neither MATLAB nor PHaRLAP.  The verdict is
+    ``partial`` and not ``pass`` because the acceptance limit for the two tiers
+    has not been set (Andrew decides it): the check reports the share of rows
+    within one range cell and the rows that are not, and fails only when the
+    tiers disagree on whether there is an echo.  Rows near the cutoff, where the
+    group path diverges, and rows on the Z-branch that the analytic tier does not
+    generate, are reported apart from the rest.
     """
-    raise NotRun(
-        "WP2: the ray-traced L1 tier is a stub and PHaRLAP runs MATLAB-side through "
-        "the file bridge.  See docs/matlab-python-bridge.md and "
-        "tss.l1_propagation.raytrace."
+    import json
+
+    from tss.config import repo_root
+
+    path = repo_root() / "data" / "reference" / "wp2_raytrace_v2" / "wp2_raytrace_v2.json"
+    if not path.is_file():
+        raise NotRun(
+            f"WP2: the pinned V2 reference is not at {path}.  Run `tss study wp2_raytrace_v2 --strict` "
+            "(MATLAB and PHaRLAP trace the rays) and pin the output there.  See docs/matlab-python-bridge.md."
+        )
+    summary = {(r["case"], r["mode"]): r for r in json.loads(path.read_text(encoding="utf-8"))["summary"]}
+    o, x = summary[("all", "O")], summary[("all", "X")]
+    n_disagree = int(o["n_flag_disagreements"] + x["n_flag_disagreements"])
+    detail = (
+        f"away from the cutoff, {100 * o['bulk_share_within_cell']:.1f} % (O) and {100 * x['bulk_share_within_cell']:.1f} % (X) "
+        f"of rows are within one range cell, median difference {o['bulk_median_abs_range_diff_km']:.2f} and "
+        f"{x['bulk_median_abs_range_diff_km']:.2f} km; the rows beyond a cell are at most "
+        f"{o['beyond_cell_max_equivalent_freq_shift_khz']:.0f} (O) and {x['beyond_cell_max_equivalent_freq_shift_khz']:.0f} kHz (X) "
+        f"from agreeing in frequency; {n_disagree} rows disagree on whether there is an echo; analytic absorption is field-free, "
+        f"PHaRLAP over analytic median ratio {o['median_absorption_ratio']:.1f} (O) and {x['median_absorption_ratio']:.1f} (X)"
     )
+    return {
+        "verdict": "fail" if n_disagree else "partial",
+        "observed": 0.5 * (o["bulk_share_within_cell"] + x["bulk_share_within_cell"]),
+        "detail": detail,
+        "reason": "no acceptance limit is set for the agreement of the two tiers; the numbers are reported for Andrew to judge",
+    }
 
 
 @check("V2", "python_matlab_transcription", quantity="relative difference",
