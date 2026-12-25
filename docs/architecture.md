@@ -149,9 +149,9 @@ at one frequency returns three rows; the analytic tier returns one.
 | `facet` | `src/tss/l1_propagation/facet.py` | Compact facets by the plate model (`plate_echo.echo_track`), one call per sweep of a drift-mode sequence: group and phase delay, Doppler, rows flagged `facet:<id>`; straight track or the orbit by Earth flattening, exponential or tabulated L0 topside; optional O-mode layer echo (`layer:O`).  A plate may carry a diffuse halo of point scatterers (`halo`, rows flagged `halo:<id>`; `docs/drift-tier.md` section 14).  Phase 3: field-aligned sheets (`kind: sheet`), and on the orbit 3-D plates and sheets by `sphere.py` (each ray flattened in its own plane).  See `docs/drift-sequence.md`, `docs/drift-tier.md`. | Implemented, WP5 Phases 2 and 3 |
 
 **Fidelity ladder at L1.**  `analytic` is fast enough to sweep large campaigns
-and is exactly the thing V2 checks against `raytrace` (`data/reference/wp2_raytrace_v2`;
-the analytic group range is within one range cell of PHaRLAP for most rows away from
-the cutoff, but its absorption has no magnetic field).  The analytic tier cannot
+and is exactly the thing V2 checks against `raytrace` (`data/reference/wp2_raytrace_v2_rule`;
+the analytic group range is within one range cell or one A1 frequency step of PHaRLAP
+in every row, but its absorption has no magnetic field).  The analytic tier cannot
 produce off-vertical echoes or ground and oblique returns at all, so any result
 that depends on clutter geometry is out of its reach and must wait for the
 off-vertical part of WP2.

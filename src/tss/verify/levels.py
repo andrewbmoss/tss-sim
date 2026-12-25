@@ -604,7 +604,7 @@ def _v1_leakage_cancellation() -> Mapping[str, Any]:
 def _v2_analytic_vs_raytrace() -> Mapping[str, Any]:
     """Analytic and ray-traced group delay at vertical incidence, from the pinned study.
 
-    Reads ``data/reference/wp2_raytrace_v2`` (study ``wp2_raytrace_v2``, run with
+    Reads ``data/reference/wp2_raytrace_v2_rule`` (study ``wp2_raytrace_v2``, run with
     ``--strict``), so it needs neither MATLAB nor PHaRLAP.  The rule is Andrew's
     of 24 December 2026 ("Single rule"): a row with an echo in both tiers agrees if
     its virtual range is within one range cell (1.0 km from 3 MHz up, 3 MHz / f
@@ -619,7 +619,7 @@ def _v2_analytic_vs_raytrace() -> Mapping[str, Any]:
 
     from tss.config import repo_root
 
-    path = repo_root() / "data" / "reference" / "wp2_raytrace_v2" / "wp2_raytrace_v2.json"
+    path = repo_root() / "data" / "reference" / "wp2_raytrace_v2_rule" / "wp2_raytrace_v2.json"
     if not path.is_file():
         raise NotRun(
             f"WP2: the pinned V2 reference is not at {path}.  Run `tss study wp2_raytrace_v2 --strict` "

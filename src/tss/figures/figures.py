@@ -2032,7 +2032,7 @@ def _fig_isr_echo_examples(out: Path, *, source: str | Path | None = None) -> li
     return style.savefig(fig, Path(out) / "isr_echo_examples", formats=("pdf", "png"))
 
 
-_V2_ROWS = "data/reference/wp2_raytrace_v2/wp2_raytrace_v2_rows.csv"
+_V2_ROWS = "data/reference/wp2_raytrace_v2_rule/wp2_raytrace_v2_rows.csv"
 
 
 @register_figure(

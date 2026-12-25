@@ -61,7 +61,7 @@ __all__ = [
 ]
 
 
-LATER_PINS = ("data/reference/isr_echo_census/", "data/reference/wp2_raytrace_v2/")
+LATER_PINS = ("data/reference/isr_echo_census/", "data/reference/wp2_raytrace_v2_rule/")
 
 
 def pin_set(figure: Figure) -> str:
