@@ -599,19 +599,21 @@ def _v1_leakage_cancellation() -> Mapping[str, Any]:
 # own.
 
 
-@check("V2", "analytic_vs_raytrace_group_delay", quantity="share of rows within one range cell, away from the cutoff",
+@check("V2", "analytic_vs_raytrace_group_delay", quantity="share of rows that agree (within one range cell or one A1 frequency step)",
        reference="PHaRLAP 4.7.4 against tss.l1_propagation.analytic")
 def _v2_analytic_vs_raytrace() -> Mapping[str, Any]:
     """Analytic and ray-traced group delay at vertical incidence, from the pinned study.
 
     Reads ``data/reference/wp2_raytrace_v2`` (study ``wp2_raytrace_v2``, run with
-    ``--strict``), so it needs neither MATLAB nor PHaRLAP.  The verdict is
-    ``partial`` and not ``pass`` because the acceptance limit for the two tiers
-    has not been set (Andrew decides it): the check reports the share of rows
-    within one range cell and the rows that are not, and fails only when the
-    tiers disagree on whether there is an echo.  Rows near the cutoff, where the
-    group path diverges, and rows on the Z-branch that the analytic tier does not
-    generate, are reported apart from the rest.
+    ``--strict``), so it needs neither MATLAB nor PHaRLAP.  The rule is Andrew's
+    of 24 December 2026 ("Single rule"): a row with an echo in both tiers agrees if
+    its virtual range is within one range cell (1.0 km from 3 MHz up, 3 MHz / f
+    below) or if the frequency shift that would remove the difference is within one
+    A1 step, min(0.05 f, 150 kHz) (INS-02).  The check passes only if every such row
+    agrees and no row disagrees on whether there is an echo.  Rows on a branch the
+    analytic tier does not generate (Z, whistler) are counted apart.  The check does
+    not cover absorption, oblique incidence or a gradient in the ionosphere, and both
+    tiers use the Appleton-Hartree index.
     """
     import json
 
@@ -624,21 +626,28 @@ def _v2_analytic_vs_raytrace() -> Mapping[str, Any]:
             "(MATLAB and PHaRLAP trace the rays) and pin the output there.  See docs/matlab-python-bridge.md."
         )
     summary = {(r["case"], r["mode"]): r for r in json.loads(path.read_text(encoding="utf-8"))["summary"]}
-    o, x = summary[("all", "O")], summary[("all", "X")]
-    n_disagree = int(o["n_flag_disagreements"] + x["n_flag_disagreements"])
+    groups = [summary[("all", "O")], summary[("all", "X")], summary[("nofield", "O")]]
+    if "n_disagree" not in groups[0]:
+        raise NotRun(f"WP2: the pin at {path} was made before the agreement rule and has no per-row verdicts; run the study again.")
+    n_rows = sum(int(g["n_both_echo"]) for g in groups)
+    n_bad = sum(int(g["n_disagree"]) for g in groups)
+    n_echo = sum(int(g["n_flag_disagreements"]) for g in groups)
+    n_goal = sum(int(g["n_disagree_goal"]) for g in groups)
+    o, x = groups[0], groups[1]
     detail = (
-        f"away from the cutoff, {100 * o['bulk_share_within_cell']:.1f} % (O) and {100 * x['bulk_share_within_cell']:.1f} % (X) "
-        f"of rows are within one range cell, median difference {o['bulk_median_abs_range_diff_km']:.2f} and "
-        f"{x['bulk_median_abs_range_diff_km']:.2f} km; the rows beyond a cell are at most "
-        f"{o['beyond_cell_max_equivalent_freq_shift_khz']:.0f} (O) and {x['beyond_cell_max_equivalent_freq_shift_khz']:.0f} kHz (X) "
-        f"from agreeing in frequency; {n_disagree} rows disagree on whether there is an echo; analytic absorption is field-free, "
-        f"PHaRLAP over analytic median ratio {o['median_absorption_ratio']:.1f} (O) and {x['median_absorption_ratio']:.1f} (X)"
+        f"{n_rows - n_bad} of {n_rows} rows with an echo in both tiers agree ({n_bad} do not; {n_goal} do not at the goal step); "
+        f"{n_echo} rows disagree on whether there is an echo; "
+        f"{100 * o['share_within_cell']:.1f} % (O) and {100 * x['share_within_cell']:.1f} % (X) are within one range cell alone; "
+        f"{int(o['n_other_branch'])} O rows are on a Z branch and {int(x['n_other_branch'])} X rows on a branch the analytic tier does not generate; "
+        f"analytic absorption is field-free, PHaRLAP over analytic median ratio {o['median_absorption_ratio']:.1f} (O) and "
+        f"{x['median_absorption_ratio']:.1f} (X), which is reported and not scored"
     )
+    ok = n_bad == 0 and n_echo == 0
     return {
-        "verdict": "fail" if n_disagree else "partial",
-        "observed": 0.5 * (o["bulk_share_within_cell"] + x["bulk_share_within_cell"]),
+        "verdict": "pass" if ok else "fail",
+        "observed": (n_rows - n_bad) / n_rows if n_rows else None,
+        "tolerance": 1.0,
         "detail": detail,
-        "reason": "no acceptance limit is set for the agreement of the two tiers; the numbers are reported for Andrew to judge",
     }
 
 

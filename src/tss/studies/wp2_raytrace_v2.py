@@ -107,6 +107,11 @@ def cell_km(freq_mhz: float) -> float:
     return max(RANGE_CELL_KM, CELL_KNEE_MHZ / float(freq_mhz))
 
 
+def step_khz(freq_mhz: float, *, goal: bool = False) -> float:
+    """The A1 frequency step at a sounding frequency, kHz: INS-02's min(0.05 f, 150 kHz), or its goal min(0.025 f, 150 kHz)."""
+    return min((0.025 if goal else 0.05) * float(freq_mhz) * 1e3, 150.0)
+
+
 def case_list(profiles: list[str], geometries: list[tuple[float, float]], *, control: bool = True) -> list[dict[str, Any]]:
     """The cases: each profile at each geometry with the field, then (``control``) each profile again with no field at the
     first 500 km geometry, which separates what the field does from what the ray tracer does."""
@@ -174,6 +179,8 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
         geometric_km = (float(platform.alt_m) - float(ea.reflection_alt_m[k])) / 1e3 if math.isfinite(ra) else math.nan
         retardation = ra / geometric_km if math.isfinite(ra) and geometric_km > 0 else math.nan
         diff = rp - ra if both else math.nan
+        eq_khz = abs(diff / slope[k]) / 1e3 if both and math.isfinite(slope[k]) and slope[k] != 0 else math.nan
+        within_cell = bool(both and abs(diff) <= cell_km(float(ea.freq_hz[k]) / 1e6))
         rows.append({
             **{key: case[key] for key in ("case", "profile", "lat_deg", "platform_alt_km", "field")},
             "mode": str(ea.mode[k]), "freq_mhz": float(ea.freq_hz[k]) / 1e6,
@@ -186,10 +193,14 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
             "analytic_range_km": ra, "pharlap_range_km": rp,
             "range_diff_km": diff, "range_diff_relative": diff / ra if both and ra > 0 else math.nan,
             "cell_km": cell_km(float(ea.freq_hz[k]) / 1e6),
-            "within_cell": bool(both and abs(diff) <= cell_km(float(ea.freq_hz[k]) / 1e6)),
+            "within_cell": within_cell,
             "retardation": retardation,
             "near_cutoff": bool(math.isfinite(retardation) and retardation > NEAR_CUTOFF_RETARDATION),
-            "equivalent_freq_shift_khz": abs(diff / slope[k]) / 1e3 if both and math.isfinite(slope[k]) and slope[k] != 0 else math.nan,
+            "equivalent_freq_shift_khz": eq_khz,
+            "step_khz": step_khz(float(ea.freq_hz[k]) / 1e6),
+            # The agreement rule (Andrew, 24 Dec 2026, "Single rule"): within one range cell, or within one A1 frequency step.
+            "agrees": bool(both and (within_cell or eq_khz <= step_khz(float(ea.freq_hz[k]) / 1e6))),
+            "agrees_goal": bool(both and (within_cell or eq_khz <= step_khz(float(ea.freq_hz[k]) / 1e6, goal=True))),
             "analytic_refl_km": float(ea.reflection_alt_m[k]) / 1e3, "pharlap_refl_km": float(ep.reflection_alt_m[k]) / 1e3,
             "refl_diff_km": (float(ep.reflection_alt_m[k]) - float(ea.reflection_alt_m[k])) / 1e3 if both else math.nan,
             "analytic_absorption_db": float(ea.absorption_db[k]), "pharlap_absorption_db": float(ep.absorption_db[k]),
@@ -244,6 +255,10 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             **{f"bulk_{k}": v for k, v in _stats(bulk).items()},
             **{f"near_{k}": v for k, v in _stats(near).items()},
             "n_beyond_cell": len(beyond),
+            "n_agree": sum(r["agrees"] for r in both), "n_disagree": sum(not r["agrees"] for r in both),
+            "share_agree": float(np.mean([r["agrees"] for r in both])) if both else math.nan,
+            "n_disagree_goal": sum(not r["agrees_goal"] for r in both),
+            "bulk_n_disagree": sum(not r["agrees"] for r in bulk), "near_n_disagree": sum(not r["agrees"] for r in near),
             "beyond_cell_max_equivalent_freq_shift_khz": float(eq.max()) if eq.size else math.nan,
             "beyond_cell_median_equivalent_freq_shift_khz": float(np.median(eq)) if eq.size else math.nan,
             "n_flag_disagreements": len(disagree),
@@ -283,11 +298,16 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
         f"IGRF field, horizontally uniform, {N_FREQ} frequencies each, O and X; the controls repeat the 500 km case "
         "with no field).  Virtual range is half the round-trip group range.  "
         f"Criterion: at most one range cell of the A1 stepped sweep, {RANGE_CELL_KM:.1f} km from {CELL_KNEE_MHZ:g} MHz up and "
-        f"{CELL_KNEE_MHZ:g} MHz / f below (9.1 km at 0.33 MHz); the share within a flat {RANGE_CELL_KM:.1f} km is given beside it.  A row is near its cutoff when "
-        f"its virtual range is more than {NEAR_CUTOFF_RETARDATION:g} times the geometric range to the reflection point.", "",
+        f"{CELL_KNEE_MHZ:g} MHz / f below (9.1 km at 0.33 MHz); the share within a flat {RANGE_CELL_KM:.1f} km is given beside it.  "
+        "**Agreement rule** (Andrew, 24 Dec 2026): a row with an echo in both tiers agrees if its virtual range is within one cell, or if "
+        "the frequency shift that would remove the difference (the range difference over the analytic range's slope) is within one A1 "
+        "step, min(0.05 f, 150 kHz) from INS-02; the stricter goal step min(0.025 f, 150 kHz) is counted beside it.  The tiers must also "
+        "agree on whether there is an echo.  The split into rows near and away from the cutoff, a virtual range of more than "
+        f"{NEAR_CUTOFF_RETARDATION:g} times the geometric range to the reflection point, is descriptive only and does not enter the rule.", "",
         "| Rows | Mode | Echo in both | Largest (km) | 95th percentile (km) | Median (km) | Within one cell | "
+        "Agree by the rule (rows that fail; at the goal step) | "
         "Away from cutoff: median / largest (km), within cell | Near cutoff: n, largest (km), largest equivalent frequency shift (kHz) | "
-        "Disagree on echo | Other branch (analytic evanescent) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        "Disagree on echo | Other branch (analytic evanescent) |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for g, label in (("all", "with the field"), ("nofield", "no field (control)")):
         for m in ("O", "X"):
             s = groups.get((g, m))
@@ -299,6 +319,7 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
             lines.append(
                 f"| {label} | {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
                 f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | {100 * s['share_within_cell']:.1f} % | "
+                f"{100 * s['share_agree']:.1f} % ({s['n_disagree']}; {s['n_disagree_goal']}) | "
                 f"{s['bulk_median_abs_range_diff_km']:.2f} / {s['bulk_max_abs_range_diff_km']:.2f}, "
                 f"{100 * s['bulk_share_within_cell']:.1f} % | {s['near_n']}, {s['near_max_abs_range_diff_km']:.1f}, {near_eq:.1f} | "
                 f"{s['n_flag_disagreements']} | {s['n_other_branch']} |")
@@ -445,6 +466,9 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         "n_cases": len(cases), "range_cell_km": RANGE_CELL_KM,
         "n_flag_disagreements": total["O"]["n_flag_disagreements"] + total["X"]["n_flag_disagreements"],
         "n_other_branch": total["O"]["n_other_branch"] + total["X"]["n_other_branch"],
+        "n_rows_disagree_rule": total["O"]["n_disagree"] + total["X"]["n_disagree"],
+        "n_rows_disagree_goal_step": total["O"]["n_disagree_goal"] + total["X"]["n_disagree_goal"],
+        "o_share_agree": total["O"]["share_agree"], "x_share_agree": total["X"]["share_agree"],
         "o_median_absorption_ratio": total["O"]["median_absorption_ratio"], "x_median_absorption_ratio": total["X"]["median_absorption_ratio"],
         "control_o_median_absorption_ratio": control_o["median_absorption_ratio"] if control_o else math.nan,
     }
