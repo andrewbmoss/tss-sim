@@ -1,0 +1,29 @@
+{
+  "study": "wp5_route_two",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\wp5_route_two_levels.npz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\wp5_route_two_pairs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\wp5_route_two_by_profile.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\wp5_route_two_noise_free.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\wp5_route_two_tilt.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\wp5_route_two.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\route_two\\summary.md"
+  ],
+  "metrics": {
+    "n_passes": 4278,
+    "n_failed": 0,
+    "sigma_w_truth_mps": 6.640843674588241,
+    "ratio_formula_truth": 0.909607969159389,
+    "sigma_w_tracker_mps": 6.640447832387145,
+    "ratio_formula_tracker": 0.9094794769129532
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
