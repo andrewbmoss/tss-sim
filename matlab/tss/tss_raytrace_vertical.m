@@ -208,7 +208,7 @@ function r = trace_row(rd, rp, lat0, lon0, sat_ht)
 % One traced ray as the ten columns status .. end_height_km of the ray file.  A ray that comes back up through the
 % launch height has returned whatever the tracer did with it afterwards (it normally leaves the grid at the top).
 r = nan(1, 10);
-h = rp.height; gr = rp.group_range; la = rp.lat; lo = rp.lon; ab = rp.cumulative_absorption;
+h = rp.height; gr = rp.group_range; la = rp.lat; lo = rp.lon; ab = rp.absorption;                      % cumulative along the path, dB (PHaRLAP 4.7.4 names it absorption)
 if isempty(h) || numel(h) < 3
     r(1) = 3; return
 end
