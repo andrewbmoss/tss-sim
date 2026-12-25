@@ -201,7 +201,7 @@ side = struct('producer', 'matlab', 'script', 'matlab/tss/tss_raytrace_vertical.
               'group_range', 'round trip, to the moment the path climbs back through the launch height', ...
               'status_codes', '0 returned, 1 evanescent at the spacecraft, 2 did not return, 3 failed or no field, 4 whistler branch, not traced', ...
               'elapsed_s', toc(t_start));
-try, side.pharlap_version = pharlap_version; catch, side.pharlap_version = 'unknown'; end
+side.pharlap_version = pharlap_release();
 fid = fopen([rays_file(1:end-4) '.json'], 'w'); fwrite(fid, jsonencode(side, 'PrettyPrint', true)); fclose(fid);
 info = struct('files', rays_file, 'elapsed_s', toc(t_start), 'tag', tag, 'pharlap_version', side.pharlap_version, 'commit', side.commit);
 fprintf('wrote %s (%.0f s)\n', rays_file, info.elapsed_s);
@@ -249,4 +249,21 @@ else
     m2 = 1 - x / (1 - yt2/(2*(1-x)) + mode*root);
 end
 if ~isfinite(m2) || m2 <= 0, mu = NaN; else, mu = sqrt(m2); end
+end
+
+function v = pharlap_release()
+% The first line of the toolkit's RELEASE_NOTES.txt.  The toolkit's own pharlap_version.m looks for it with a
+% forward-slash path and returns '%' on Windows, so the file is found here from the folder that holds pharlap.m.
+v = 'unknown';
+try
+    root = fileparts(fileparts(fileparts(which('pharlap'))));
+    fid = fopen(fullfile(root, 'RELEASE_NOTES.txt'));
+    if fid > 0
+        line = strtrim(fgetl(fid)); fclose(fid);
+        if ischar(line) && ~isempty(line), v = line; end
+    end
+    [~, folder] = fileparts(root);
+    v = sprintf('%s (%s)', v, folder);
+catch
+end
 end
