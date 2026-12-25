@@ -70,13 +70,17 @@ tol = req.tol(:)';
 dh = req.grid_step_km;
 
 % ---- the horizontally uniform grids ----------------------------------------------------------------------------
+% The toolkit wants the top of the field grid to be the top of the density grid, so both are cut at a whole number of
+% 20 km field steps above the start, and the density step must divide the field step.
+B_ht_inc = 20;
 ht_start = max(dh * floor(max(min(alt_km), 0) / dh), 0);
-ht_top = sat_ht + 5 * dh;
-num_ht = ceil((ht_top - ht_start) / dh) + 1;
-while num_ht > 400
+if mod(B_ht_inc, dh) ~= 0, error('tss_raytrace_vertical:gridStep', 'grid_step_km %g must divide %g km', dh, B_ht_inc); end
+while ceil((sat_ht + 5 * dh - ht_start) / B_ht_inc) * B_ht_inc / dh + 1 > 400
     dh = 2 * dh;                        % the toolkit's grid limit is 401 heights
-    num_ht = ceil((ht_top - ht_start) / dh) + 1;
+    if mod(B_ht_inc, dh) ~= 0, error('tss_raytrace_vertical:gridStep', 'the grid needs a step of %g km, which does not divide %g km', dh, B_ht_inc); end
 end
+ht_top = ht_start + ceil((sat_ht + 5 * dh - ht_start) / B_ht_inc) * B_ht_inc;
+num_ht = round((ht_top - ht_start) / dh) + 1;
 heights = ht_start + dh * (0:num_ht-1);
 n_ll = 13; half = (n_ll - 1) / 2; lat_inc = 0.25; lon_inc = 0.25 / cosd(lat0);
 iono_grid_parms = [lat0 - half*lat_inc, lat_inc, n_ll, lon0 - half*lon_inc, lon_inc, n_ll, ht_start, dh, num_ht];
@@ -92,9 +96,9 @@ nu_h = interp1(alt_km, nu_s, heights, 'linear'); nu_h(~isfinite(nu_h)) = 0;
 en = repmat(reshape(ne_h * 1e-6, 1, 1, num_ht), n_ll, n_ll, 1);        % electrons per cm^3
 nu_grid = repmat(reshape(nu_h, 1, 1, num_ht), n_ll, n_ll, 1);
 
-B_inc = 0.5; B_ht_inc = 20;
+B_inc = 0.5;
 n_bll = ceil((n_ll - 1) * lat_inc / B_inc) + 1;
-n_bht = ceil((ht_top - ht_start) / B_ht_inc) + 1;
+n_bht = round((ht_top - ht_start) / B_ht_inc) + 1;
 geomag_grid_parms = [lat0 - half*lat_inc, B_inc, n_bll, lon0 - half*lon_inc, B_inc / cosd(lat0), n_bll, ht_start, B_ht_inc, n_bht];
 Bx = zeros(n_bll, n_bll, n_bht); By = Bx; Bz = Bx;
 if has_field
