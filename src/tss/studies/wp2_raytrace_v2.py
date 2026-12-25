@@ -21,7 +21,8 @@ THE CASES
 The six Chapman classes of ``wp4_campaign`` (the ionospheres the pipeline's
 acceptance studies use), the field of IGRF at the case's latitude, and the
 platform at 500 km at latitudes 0, 45 and 70 deg, then at 900 and 1400 km at 45
-deg.  The truth is the L0 ``chapman`` tier on a 5 km altitude grid to 2000 km, and
+deg.  Six controls repeat the 500 km case at 45 deg with no field (the analytic tier then uses the
+field-free group index and PHaRLAP traces the no-field wave), to separate what the field does from what the ray tracer does.  The truth is the L0 ``chapman`` tier on a 5 km altitude grid to 2000 km, and
 the same ``IonosphereState`` goes to both tiers, so the field, the density and
 the collision frequency are identical on the two sides and what differs is the
 propagation.  ``n_freq`` sounding frequencies (48) run from 0.9 of the plasma frequency at
@@ -37,7 +38,10 @@ virtual ranges agree when they differ by at most one range cell, taken as 1.0 km
 the finest cell of the baseline sweep (``docs/ins09.md``).  The statement for the
 V2 case is the largest difference, its 95th percentile, the share of reflected
 rows within the cell, and the rows where the two tiers disagree on whether there
-is an echo at all.  Reflection height, absorption and amplitude are compared as
+is an echo at all.  PHaRLAP also traces the ordinary branch just below the plasma
+frequency at the spacecraft (the Z trace, 1 < X < 1 + Y), which the analytic tier
+does not generate (its docstring says so).  Those rows are counted apart as
+``z_branch`` and are not disagreements.  Reflection height, absorption and amplitude are compared as
 well and carry no criterion.
 
 RUNNING
@@ -51,12 +55,13 @@ requests and trace them::
 and runs ``matlab -batch`` once over all of them.  Without it, or when a ray file
 is missing, the study writes the requests and stops with exit status 3 naming the
 MATLAB command.  Options under ``wp2_raytrace_v2``: ``profiles``,
-``latitudes_deg``, ``altitudes_km``, ``n_freq``, ``bridge_dir``, ``generate``.
+``latitudes_deg``, ``altitudes_km``, ``n_freq``, ``bridge_dir``, ``generate``, ``no_field_control``.
 """
 
 from __future__ import annotations
 
 import csv
+import dataclasses
 import json
 import math
 import shutil
@@ -95,9 +100,16 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         wr.writerows(rows)
 
 
-def case_list(profiles: list[str], geometries: list[tuple[float, float]]) -> list[dict[str, Any]]:
-    return [{"case": f"{p}:{lat:g}:{alt:g}", "profile": p, "lat_deg": lat, "platform_alt_km": alt}
-            for p in profiles for lat, alt in geometries]
+def case_list(profiles: list[str], geometries: list[tuple[float, float]], *, control: bool = True) -> list[dict[str, Any]]:
+    """The cases: each profile at each geometry with the field, then (``control``) each profile again with no field at the
+    first 500 km geometry, which separates what the field does from what the ray tracer does."""
+    cases = [{"case": f"{p}:{lat:g}:{alt:g}", "profile": p, "lat_deg": lat, "platform_alt_km": alt, "field": True}
+             for p in profiles for lat, alt in geometries]
+    if control:
+        lat, alt = next((g for g in geometries if g[1] == 500.0), geometries[0])
+        cases += [{"case": f"{p}:{lat:g}:{alt:g}:nofield", "profile": p, "lat_deg": lat, "platform_alt_km": alt, "field": False}
+                  for p in profiles]
+    return cases
 
 
 def case_inputs(case: dict[str, Any], n_freq: int):
@@ -105,14 +117,15 @@ def case_inputs(case: dict[str, Any], n_freq: int):
     from tss.interfaces import PlatformState
     from tss.studies import wp4_campaign as w
 
-    state = w._l0_for(case["profile"]).state_at(case["lat_deg"], LON_DEG, EPOCH, ALT_GRID_M)
+    truth = w._l0_for(case["profile"]).state_at(case["lat_deg"], LON_DEG, EPOCH, ALT_GRID_M)
+    state = truth if case.get("field", True) else dataclasses.replace(truth, b_field_t=None)
     sat_m = case["platform_alt_km"] * 1e3
     platform = PlatformState(alt_m=sat_m, lat_deg=case["lat_deg"], lon_deg=LON_DEG, epoch=EPOCH)
-    alt = np.asarray(state.alt_m, dtype=float)
-    ne = np.asarray(state.ne, dtype=float)
+    alt = np.asarray(truth.alt_m, dtype=float)
+    ne = np.asarray(truth.ne, dtype=float)
     f_n = plasma_frequency(ne)
     i_pk = int(np.argmax(ne))
-    b = np.asarray(state.b_field_t, dtype=float)
+    b = np.asarray(truth.b_field_t, dtype=float)
     f_ce_pk = float(gyrofrequency(np.sqrt(np.sum(b[:, i_pk] ** 2))))
     f_sat = float(np.interp(sat_m, alt, f_n))
     f_hi = 1.06 * float(x_mode_cutoff(float(f_n[i_pk]), f_ce_pk))
@@ -132,9 +145,12 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
         ra = 0.5 * C_LIGHT * da / 1e3 if math.isfinite(da) else math.nan
         rp = 0.5 * C_LIGHT * dp / 1e3 if math.isfinite(dp) else math.nan
         rows.append({
-            **{key: case[key] for key in ("case", "profile", "lat_deg", "platform_alt_km")},
+            **{key: case[key] for key in ("case", "profile", "lat_deg", "platform_alt_km", "field")},
             "mode": str(ea.mode[k]), "freq_mhz": float(ea.freq_hz[k]) / 1e6,
             "analytic_flag": fa or "echo", "pharlap_flag": fp or "echo",
+            # PHaRLAP traces the ordinary branch below the plasma frequency (1 < X < 1 + Y), the Z trace, which the analytic
+            # tier does not generate (its docstring); it is not a disagreement about the ordinary or extraordinary echo.
+            "z_branch": fa == "evanescent" and fp == "",
             "analytic_range_km": ra, "pharlap_range_km": rp,
             "range_diff_km": rp - ra if both else math.nan,
             "range_diff_relative": (rp - ra) / ra if both and ra > 0 else math.nan,
@@ -151,15 +167,18 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
 
 
 def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Per case and mode, then per mode over all cases."""
+    """Per case and mode, then per mode over the cases with the field (``all``) and over the no-field controls (``nofield``)."""
     out = []
-    keys = sorted({(r["case"], r["mode"]) for r in rows}) + [("all", "O"), ("all", "X")]
+    keys = sorted({(r["case"], r["mode"]) for r in rows}) + [(g, m) for g in ("all", "nofield") for m in ("O", "X")]
     for case, mode in keys:
-        sel = [r for r in rows if r["mode"] == mode and (case == "all" or r["case"] == case)]
+        sel = [r for r in rows if r["mode"] == mode and (case == "all" and r["field"] or case == "nofield" and not r["field"]
+                                                           or r["case"] == case)]
+        if not sel:
+            continue
         both = [r for r in sel if math.isfinite(r["range_diff_km"])]
         d = np.array([abs(r["range_diff_km"]) for r in both])
         rel = np.array([abs(r["range_diff_relative"]) for r in both])
-        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"]]
+        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"]]
         out.append({
             "case": case, "mode": mode, "n_rows": len(sel), "n_both_echo": len(both),
             "max_abs_range_diff_km": float(d.max()) if d.size else math.nan,
@@ -168,8 +187,11 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "max_abs_range_diff_relative": float(rel.max()) if rel.size else math.nan,
             "share_within_cell": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
             "n_flag_disagreements": len(disagree),
+            "n_z_branch": sum(bool(r["z_branch"]) for r in sel),
             "max_abs_refl_diff_km": float(max((abs(r["refl_diff_km"]) for r in both), default=math.nan)),
             "max_abs_absorption_diff_db": float(np.nanmax([abs(r["absorption_diff_db"]) for r in both])) if both else math.nan,
+            "median_absorption_ratio": float(np.nanmedian([r["pharlap_absorption_db"] / r["analytic_absorption_db"] for r in both
+                                                           if r["analytic_absorption_db"] > 0])) if both else math.nan,
             "max_abs_amplitude_diff_db": float(np.nanmax([abs(r["amplitude_diff_db"]) for r in both])) if both else math.nan,
             "max_lateral_offset_km": float(np.nanmax([r["lateral_offset_km"] for r in both])) if both else math.nan,
         })
@@ -177,34 +199,45 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cases: int, prov: dict[str, Any]) -> str:
-    total = {s["mode"]: s for s in summary if s["case"] == "all"}
+    groups = {(s["case"], s["mode"]): s for s in summary if s["case"] in ("all", "nofield")}
     lines = [
         f"PHaRLAP raytrace_3d against the analytic tier, vertical incidence, {n_cases} cases (six Chapman classes, "
-        "IGRF field, horizontally uniform), 48 frequencies each, O and X.  Virtual range is half the round-trip "
-        f"group range.  Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).", "",
-        "| Mode | Rows with an echo in both | Largest difference (km) | 95th percentile (km) | Median (km) | Largest relative | "
-        "Within one cell | Rows where the two disagree on echo or not |", "|---|---|---|---|---|---|---|---|"]
-    for m in ("O", "X"):
-        s = total[m]
-        lines.append(f"| {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
-                     f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | "
-                     f"{100 * s['max_abs_range_diff_relative']:.2f} % | {100 * s['share_within_cell']:.1f} % | "
-                     f"{s['n_flag_disagreements']} |")
-    lines += ["", f"Reflection height: largest difference O {total['O']['max_abs_refl_diff_km']:.2f} km, X "
-                  f"{total['X']['max_abs_refl_diff_km']:.2f} km.  Absorption (two-way, PHaRLAP's integral against the "
-                  f"analytic one): largest difference O {total['O']['max_abs_absorption_diff_db']:.2f} dB, X "
-                  f"{total['X']['max_abs_absorption_diff_db']:.2f} dB.  Lateral offset of the reflection point, "
-                  f"largest: O {total['O']['max_lateral_offset_km']:.1f} km, X {total['X']['max_lateral_offset_km']:.1f} km.", ""]
-    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"]]
+        f"IGRF field, horizontally uniform, {N_FREQ} frequencies each, O and X; the controls repeat the 500 km case "
+        "with no field).  Virtual range is half the round-trip group range.  "
+        f"Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).", "",
+        "| Rows | Mode | Echo in both | Largest range difference (km) | 95th percentile (km) | Median (km) | Largest relative | "
+        "Within one cell | Disagree on echo | Z branch (PHaRLAP only) |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for g, label in (("all", "with the field"), ("nofield", "no field (control)")):
+        for m in ("O", "X"):
+            s = groups.get((g, m))
+            if s is None or (g == "nofield" and m == "X"):
+                continue
+            lines.append(f"| {label} | {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
+                         f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | "
+                         f"{100 * s['max_abs_range_diff_relative']:.2f} % | {100 * s['share_within_cell']:.1f} % | "
+                         f"{s['n_flag_disagreements']} | {s['n_z_branch']} |")
+    lines.append("")
+    for g, label in (("all", "With the field"), ("nofield", "With no field")):
+        parts = []
+        for m in ("O", "X"):
+            s = groups.get((g, m))
+            if s is None or (g == "nofield" and m == "X"):
+                continue
+            parts.append(f"{m}: reflection height {s['max_abs_refl_diff_km']:.2f} km, absorption {s['max_abs_absorption_diff_db']:.2f} dB "
+                         f"(PHaRLAP over analytic, median ratio {s['median_absorption_ratio']:.2f}), amplitude "
+                         f"{s['max_abs_amplitude_diff_db']:.2f} dB, lateral offset {s['max_lateral_offset_km']:.1f} km")
+        lines.append(f"{label}, largest differences: " + "; ".join(parts) + ".")
+    lines.append("")
+    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"]]
     if dis:
         lines += ["Rows where the tiers disagree on whether there is an echo (first 12):", "",
                   "| Case | Mode | Frequency (MHz) | Analytic | PHaRLAP |", "|---|---|---|---|---|"]
         lines += [f"| {r['case']} | {r['mode']} | {r['freq_mhz']:.4f} | {r['analytic_flag']} | {r['pharlap_flag']} |"
                   for r in dis[:12]]
         lines.append("")
-    lines.append("Worst cases by largest range difference:")
-    lines += ["", "| Case | Mode | Largest (km) | 95th percentile (km) | Within one cell |", "|---|---|---|---|---|"]
-    per = sorted((s for s in summary if s["case"] != "all" and math.isfinite(s["max_abs_range_diff_km"])),
+    lines += ["Worst cases by largest range difference:", "",
+              "| Case | Mode | Largest (km) | 95th percentile (km) | Within one cell |", "|---|---|---|---|---|"]
+    per = sorted((s for s in summary if s["case"] not in ("all", "nofield") and math.isfinite(s["max_abs_range_diff_km"])),
                  key=lambda s: -s["max_abs_range_diff_km"])
     lines += [f"| {s['case']} | {s['mode']} | {s['max_abs_range_diff_km']:.2f} | {s['p95_abs_range_diff_km']:.2f} | "
               f"{100 * s['share_within_cell']:.0f} % |" for s in per[:8]]
@@ -212,7 +245,7 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
                   f"{prov.get('grid_step_km')} km.  The analytic tier reads the profile linearly between its 5 km nodes and "
                   "integrates a plane-stratified path; PHaRLAP interpolates its grid smoothly and traces a spherical, "
                   "WGS84 path.  Both go through the same state, field and collision frequency, so none of the difference "
-                  "is in the inputs."]
+                  "is in the inputs.  The analytic absorption is field-free and PHaRLAP's is magnetoionic."]
     return "\n".join(lines) + "\n"
 
 
@@ -235,11 +268,12 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     lats = [float(x) for x in as_list(opts.get("latitudes_deg"))]
     alts = [float(x) for x in as_list(opts.get("altitudes_km"))]
     geoms = [(la, al) for la in lats for al in alts] if lats and alts else list(DEFAULT_GEOMETRIES)
+    control = str(opts.get("no_field_control", True)).lower() in ("1", "true", "yes")
     n_freq = int(opts.get("n_freq", N_FREQ))
     bridge = Path(opts.get("bridge_dir") or repo_root() / "data" / "bridge")
     generate = str(opts.get("generate", False)).lower() in ("1", "true", "yes")
 
-    cases = case_list(profiles, geoms)
+    cases = case_list(profiles, geoms, control=control)
     ray_tier = RaytracePropagation(bridge_dir=bridge)
     analytic = AnalyticPropagation()
     inputs = {c["case"]: case_inputs(c, n_freq) for c in cases}
@@ -285,6 +319,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         indent=1, default=float) + "\n", encoding="utf-8")
     outputs += [out_dir / "wp2_raytrace_v2_rows.csv", out_dir / "wp2_raytrace_v2_summary.csv", out_dir / "wp2_raytrace_v2.json"]
     total = {s["mode"]: s for s in summary if s["case"] == "all"}
+    control = next((s for s in summary if s["case"] == "nofield" and s["mode"] == "O"), None)
     metrics = {
         "n_cases": len(cases),
         "o_max_abs_range_diff_km": total["O"]["max_abs_range_diff_km"], "x_max_abs_range_diff_km": total["X"]["max_abs_range_diff_km"],
@@ -292,5 +327,10 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         "o_share_within_cell": total["O"]["share_within_cell"], "x_share_within_cell": total["X"]["share_within_cell"],
         "n_flag_disagreements": total["O"]["n_flag_disagreements"] + total["X"]["n_flag_disagreements"],
         "range_cell_km": RANGE_CELL_KM,
+        "n_z_branch": total["O"]["n_z_branch"] + total["X"]["n_z_branch"],
+        "control_o_max_abs_range_diff_km": control["max_abs_range_diff_km"] if control else math.nan,
+        "control_o_median_absorption_ratio": control["median_absorption_ratio"] if control else math.nan,
+        "o_median_absorption_ratio": total["O"]["median_absorption_ratio"],
+        "x_median_absorption_ratio": total["X"]["median_absorption_ratio"],
     }
     return StudyResult(outputs=outputs, summary=_md_summary(summary, rows, len(cases), prov), metrics=metrics)
