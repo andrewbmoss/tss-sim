@@ -76,6 +76,8 @@ from tss.studies import StudyInputMissing, StudyResult, register_study
 EPOCH = "2026-03-21T12:00:00Z"
 LON_DEG = 0.0
 RANGE_CELL_KM = 1.0
+#: The range cell of the A1 stepped sweep is 1.0 km above 3 MHz and 9.1 km at 0.33 MHz (``docs/drift-mode.md``), which is 3 MHz / f.
+CELL_KNEE_MHZ = 3.0
 N_FREQ = 48
 ALT_GRID_M = np.arange(9.0e4, 2.0e6 + 1.0, 5.0e3)
 #: (latitude, altitude km): the baseline orbit at three latitudes, then the other orbits at 45 deg
@@ -98,6 +100,11 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         wr = csv.DictWriter(fh, fieldnames=keys)
         wr.writeheader()
         wr.writerows(rows)
+
+
+def cell_km(freq_mhz: float) -> float:
+    """The range cell at a sounding frequency: 1.0 km from 3 MHz up, and 3 MHz / f below it (9.1 km at 0.33 MHz)."""
+    return max(RANGE_CELL_KM, CELL_KNEE_MHZ / float(freq_mhz))
 
 
 def case_list(profiles: list[str], geometries: list[tuple[float, float]], *, control: bool = True) -> list[dict[str, Any]]:
@@ -134,7 +141,8 @@ def case_inputs(case: dict[str, Any], n_freq: int):
 
 #: How far the ray tracer is pushed to see how much of the difference is its own numerical noise: a tighter tolerance and a finer grid.
 SENSITIVITY_VARIANTS = {
-    "tolerance": {"tolerance": (1e-10, 0.001, 1.0)},
+    "toolkit_tolerance": {"tolerance": (1e-8, 0.01, 5.0)},
+    "tolerance_1e-12": {"tolerance": (1e-12, 0.001, 1.0)},
     "grid": {"grid_step_km": 2.5},
 }
 #: A row is near its cutoff when the virtual range is more than this many times the geometric range to the reflection point.
@@ -177,6 +185,8 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
             "other_branch": fa == "evanescent" and fp != "evanescent",
             "analytic_range_km": ra, "pharlap_range_km": rp,
             "range_diff_km": diff, "range_diff_relative": diff / ra if both and ra > 0 else math.nan,
+            "cell_km": cell_km(float(ea.freq_hz[k]) / 1e6),
+            "within_cell": bool(both and abs(diff) <= cell_km(float(ea.freq_hz[k]) / 1e6)),
             "retardation": retardation,
             "near_cutoff": bool(math.isfinite(retardation) and retardation > NEAR_CUTOFF_RETARDATION),
             "equivalent_freq_shift_khz": abs(diff / slope[k]) / 1e3 if both and math.isfinite(slope[k]) and slope[k] != 0 else math.nan,
@@ -198,11 +208,13 @@ def _stats(sel: list[dict[str, Any]]) -> dict[str, Any]:
     rel = np.array([abs(r["range_diff_relative"]) for r in sel])
     return {
         "n": len(sel),
+        "share_within_flat_1km": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
+        "mean_signed_relative": float(np.mean([r["range_diff_relative"] for r in sel])) if sel else math.nan,
         "max_abs_range_diff_km": float(d.max()) if d.size else math.nan,
         "p95_abs_range_diff_km": float(np.percentile(d, 95)) if d.size else math.nan,
         "median_abs_range_diff_km": float(np.median(d)) if d.size else math.nan,
         "max_abs_range_diff_relative": float(rel.max()) if rel.size else math.nan,
-        "share_within_cell": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
+        "share_within_cell": float(np.mean([r["within_cell"] for r in sel])) if sel else math.nan,
     }
 
 
@@ -221,7 +233,7 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         both = [r for r in sel if math.isfinite(r["range_diff_km"])]
         bulk = [r for r in both if not r["near_cutoff"]]
         near = [r for r in both if r["near_cutoff"]]
-        beyond = [r for r in both if abs(r["range_diff_km"]) > RANGE_CELL_KM]
+        beyond = [r for r in both if not r["within_cell"]]
         eq = np.array([r["equivalent_freq_shift_khz"] for r in beyond if math.isfinite(r["equivalent_freq_shift_khz"])])
         disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"] and not r["other_branch"]]
         ratios = [r["pharlap_absorption_db"] / r["analytic_absorption_db"] for r in both if r["analytic_absorption_db"] > 0]
@@ -245,7 +257,7 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def self_consistency(base: Any, variant: Any, freqs: np.ndarray, platform: Any, state: Any) -> list[dict[str, Any]]:
-    """PHaRLAP's range at the default settings against its range at a tighter tolerance or a finer grid, row by row."""
+    """PHaRLAP's range at the tier's settings against its range at the toolkit's own tolerance, a tighter tolerance or a finer grid, row by row."""
     rng = np.random.default_rng(0)
     eb = base.echoes(state, platform, freqs, rng)
     ev = variant.echoes(state, platform, freqs, rng)
@@ -268,7 +280,8 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
         f"PHaRLAP raytrace_3d against the analytic tier, vertical incidence, {n_cases} cases (six Chapman classes, "
         f"IGRF field, horizontally uniform, {N_FREQ} frequencies each, O and X; the controls repeat the 500 km case "
         "with no field).  Virtual range is half the round-trip group range.  "
-        f"Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).  A row is near its cutoff when "
+        f"Criterion: at most one range cell of the A1 stepped sweep, {RANGE_CELL_KM:.1f} km from {CELL_KNEE_MHZ:g} MHz up and "
+        f"{CELL_KNEE_MHZ:g} MHz / f below (9.1 km at 0.33 MHz); the share within a flat {RANGE_CELL_KM:.1f} km is given beside it.  A row is near its cutoff when "
         f"its virtual range is more than {NEAR_CUTOFF_RETARDATION:g} times the geometric range to the reflection point.", "",
         "| Rows | Mode | Echo in both | Largest (km) | 95th percentile (km) | Median (km) | Within one cell | "
         "Away from cutoff: median / largest (km), within cell | Near cutoff: n, largest (km), largest equivalent frequency shift (kHz) | "
@@ -300,8 +313,8 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
         lines.append(f"{label}, largest differences: " + "; ".join(parts) + ".")
     lines.append("")
     if selfc:
-        lines += ["PHaRLAP against itself, the 45 deg, 500 km cases with the field (the range at the default settings against the "
-                  "range at a tighter tolerance, 1e-10 with steps 0.001 to 1 km, and on a 2.5 km grid), rows with an echo in both:", "",
+        lines += ["PHaRLAP against itself, the 45 deg, 500 km cases with the field (the range at the tier's settings, 1e-10 with steps "
+                  "0.001 to 1 km on a 5 km grid, against the range at the toolkit's suggested tolerance 1e-8 with steps 0.01 to 5 km, at 1e-12, and on a 2.5 km grid), rows with an echo in both:", "",
                   "| Change | Mode | Rows | Median (km) | 95th percentile (km) | Largest away from cutoff (km) | Largest near cutoff (km) |",
                   "|---|---|---|---|---|---|---|"]
         for name, rws in selfc.items():

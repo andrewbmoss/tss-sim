@@ -186,7 +186,11 @@ class RaytracePropagation(PropagationBase):
         the step is doubled until the grid fits.
     tolerance
         ``[ODE tolerance, minimum step km, maximum step km]`` for ``raytrace_3d``.
-        The default is the tightest the toolkit suggests.
+        The default, 1e-10 with steps from 0.001 to 1 km, is tighter than the
+        toolkit's own suggestion (1e-8, 0.01 to 5 km): the V2 study
+        (:mod:`tss.studies.wp2_raytrace_v2`) found the suggested setting 0.04 to
+        0.35 km short on average over a 500 to 1400 km path, and 1e-12 moves the
+        result by 0.01 to 0.04 km from 1e-10, so 1e-10 is converged.
     write_request_on_miss
         When the ray file is missing, write the request before raising.
     timeout_s
@@ -202,7 +206,7 @@ class RaytracePropagation(PropagationBase):
         fan_step_deg: float = 1.0,
         interp: str = "linear",
         grid_step_km: float = 5.0,
-        tolerance: Sequence[float] = (1e-8, 0.01, 5.0),
+        tolerance: Sequence[float] = (1e-10, 0.001, 1.0),
         write_request_on_miss: bool = True,
         timeout_s: float = 3600.0,
     ) -> None:
