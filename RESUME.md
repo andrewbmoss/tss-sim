@@ -1,11 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 21 December 2026, pending the SCI-01 effort; see the section "WP5 close-out" at the end); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP6 is on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -2130,23 +2130,29 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * **ISIS-1 file for runs on a clean branch:** since M-08 `local_ne_path` does not search `Dissertation\ISISValidation`; set `TSS_ISIS_NE`
   to `C:\Users\Andrew\PhD\Dissertation\ISISValidation\isis1_ne.asc` (its SHA-256 equals the one in the old tracker-choice manifest).
 
-## WP5 close-out: gates G3 and G4 closed (21 December 2026)
+## WP5 close-out: gates G3 and G4 closed (24 December 2026)
 
-**WP5 is complete.  Gates G3 and G4 are closed.**
+**WP5 is complete.  Gates G3 and G4 are closed, with SCI-01 not verified on ISIS data and carried as an open risk.**
 
-* **Andrew, 21 December 2026, 23:55 UTC:** "G3 and G4 can be closed with all recommendations accepted, pending the effort
-  running now to test SCI-01 against empirical data."  Condition: the SCI-01 effort.  It is handled in the project thread
-  "Find recorded datasets to test retrieval"; nothing for it is scoped, built or run here.
+* **Andrew, 24 December 2026, 20:25 UTC:** "Close G3 and G4, I would like better confirmation that our algorithms are accurate,
+  but it appears we've gone as far a practical with available data."  This replaces the condition of 21 December.
+* **Andrew, 21 December 2026, 23:55 UTC (superseded as to the condition):** "G3 and G4 can be closed with all
+  recommendations accepted, pending the effort running now to test SCI-01 against empirical data."  The recommendations were
+  accepted that day; the condition, the SCI-01 test against radar, has since been run in another thread.
+* **SCI-01 is not verified on ISIS data.**  Against incoherent-scatter radar the peak height error stayed well above the
+  20 km target.  It is a limit of the archived ISIS records and not a statement about the instrument of this work.  Carried as
+  an open risk.  Evidence: Technical Volume subsection "Radar Test on ISIS Ionograms and the Limit of the Archive"
+  (`sec:wp6isrlimit`, Dissertation PR 85).
 * **The item-level cards of 18 December 2026** (G3 items 1A, 2B, 3A, 4B; G4 items on the SCI-23 verdict, the MIS-10 bound,
-  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closure of
-  21 December is what settles them.  The dates below are the dates of the cards.
+  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closures of
+  21 and 24 December settle them.  The dates below are the dates of the cards.
 * **G3 item 4 changed.**  Andrew tapped 4B (null scan stays in WP5) on 18 December.  The recommendation was 4A (WP11).  He
   accepted the recommendations on 21 December and, asked which home stands, chose **4A: WP11** (card, 21 December 23:57 UTC).
   The study and its pin move to WP11 as its starting result.
 * Decision notes: Dissertation `Plans/project-notes/WP5/` (G3 items 1 to 4, G4 items 1 to 4); the questions asked are in
   `Plans/G3_G4_decision_pack.md` and `Plans/G3_decision_sheet.md` (a record, left as written).
 
-### Decisions (closed 21 December 2026)
+### Decisions (closed 24 December 2026)
 
 * **G4: SCI-23 verdict "met on the main profile, conditional".**  Route two on depletion walls, with the mean of both edges
   and the tracker's trace as the verdict estimator, meets the SCI-23 threshold (50 m/s) on the equatorial evening at the
@@ -2186,8 +2192,9 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 
 ### What later work packages inherit
 
-0. **SCI-01 against empirical data** (the condition of the closure of G3 and G4, 21 December).  Handled in the project
-   thread "Find recorded datasets to test retrieval"; not scoped or run here.
+0. **SCI-01: not verified on ISIS data; an open risk.**  The radar test (24 December) left the peak height error well above
+   the 20 km target.  Evidence and its limits: Technical Volume subsection "Radar Test on ISIS Ionograms and the Limit of the
+   Archive" (`sec:wp6isrlimit`).  WP6 owns any further test; nothing is scoped here.
 1. **A depletion detector for measured profiles.**  Not built.  The screen fails on ISIS-1 (77.4 % false alarms against the
    plan's 5 %), and an exploratory check says the premise, not the reading, is at fault.  SCI-23 stays "not demonstrated
    on measured profiles" until one exists (plan section 9).
@@ -2452,3 +2459,11 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   and for O and X only with a good foF2 prior (86 to 48 km with TOPIST's, 90 to 60 km with the radar's); with the tracker's own cusp foF2 it gives none.
   Blind rules (spike filter, weak samples, fragments, X off the X predicted from O) recover little; the best, X more than 30 to 50 km from the prediction, helps the 28 and is neutral on all 126.
 * **Nothing added to the tracker; no default, pin or cited number changed.**  Open: the checker needs the 63-ionogram test set; the foF2 prior and the peak model are the limits, not the paths.
+
+## WP12 P1: the 0.33 MHz sky bracket through the link budget (2026-12-24, branch `claude/project-thread-f3a858`; Andrew: "Start 2 and 3 now")
+
+* **Study `sky_noise_bracket`** (`src/tss/studies/sky_noise_bracket.py`, tests `tests/unit/test_sky_noise_bracket.py`, pin `data/reference/sky_noise_bracket`, strict at 4b8b236): the sky bracket 1e7 to 4e7 K at 0.33 MHz (`Remaining_phases_plan.md` section 2, P1) through the short-dipole model and `link_budget` for 5, 10, 20 and 40 m.  Needed one addition to the budget, `SounderConfig.sky_temperature_override_k` (off by default, no number moves).
+* **Result (sky-dominance margin, dB, at 1e7 K / Cane polar 2.57e7 K / 4e7 K):** 5 m -3.7 / +0.4 / +2.3; 10 m +4.8 / +8.9 / +10.8; 20 m +13.4 / +17.5 / +19.4; 40 m +22.0 / +26.1 / +28.0.  Only the 5 m dipole depends on the answer: it loses 5.2 dB of receive SNR at 1e7 K and 2.0 dB at 4e7 K, and it can tolerate a sky only 0.4 dB below Cane before a 3 dB penalty (10 m: 8.9 dB, 20 m: 17.4 dB, 40 m: 26.0 dB).  If the sky is 1e7 K from 0.33 to 0.6 MHz the 5 m dipole clears from 0.44 MHz upward.
+* **Absolute SNR** (1 W, one dipole on each end, a night topside reflecting at 780 km seen from 900 km) is 18.7 / 15.9 dB for 5 m and 49.5 / 43.5 dB for 40 m at 1e7 / 4e7 K; it belongs to that geometry only.  A lower sky raises the SNR for every length, by less for the 5 m (2.8 dB across the bracket against 6.0 dB for the 40 m).
+* **The Franklin and MacLean power law continued down gives 4.37e7 K at 0.33 MHz**, 0.4 dB above the top of the bracket.  The memo `WP12_sky_noise_recommendation.md` section 4 predates the 5 October antenna correction and quotes 3.5 dB for the 5 m on Cane; the code and the TV give +0.4 to +0.5 dB.
+* **No default, pin or cited number changed.**  The TV text and table are in the Dissertation repository (`tv_instrument.tex`).  Open: T2 to T4 (Wind/WAVES reduction, AKR statistics, the ISIS-1 background) and the margin column in proposal section 3.7.4.

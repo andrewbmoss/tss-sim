@@ -376,4 +376,4 @@ The external noise reference used by the link budget is measured down to about
 rests on an extrapolation, and C1 is stated as resolved only where a measured
 reference exists.  WP12 exists to replace the extrapolation with a measurement.
 Until it does, any L5 verdict on INS-01 coverage below 0.6 MHz carries a flag
-saying the noise reference was extrapolated.
+saying the noise reference was extrapolated.  The bracket on the sky at the band edge, 1e7 to 4e7 K, and what it does to each antenna length are in the `sky_noise_bracket` study (WP12 P1).
