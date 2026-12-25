@@ -1,0 +1,103 @@
+{
+  "study": "wp6_field_model_budget",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\field_model_budget",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\field_model_budget\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\field_model_budget\\wp6_field_model_budget.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\field_model_budget\\wp6_field_model_budget_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\field_model_budget\\summary.md"
+  ],
+  "metrics": {
+    "off|chapman/off": {
+      "n": 552,
+      "within_1": 0.8315217391304348,
+      "within_2": 0.9692028985507246,
+      "beyond_3": 0.007246376811594203,
+      "mean_predicted_bias_m": -13.728466933681915
+    },
+    "off|chapman/on": {
+      "n": 466,
+      "within_1": 0.5536480686695279,
+      "within_2": 0.869098712446352,
+      "beyond_3": 0.034334763948497854,
+      "mean_predicted_bias_m": -212.72186531964644
+    },
+    "off|isis1/off": {
+      "n": 11252,
+      "within_1": 0.6557945254177036,
+      "within_2": 0.8091006043370067,
+      "beyond_3": 0.11864557412015642,
+      "mean_predicted_bias_m": 948.5973906907146
+    },
+    "off|isis1/on": {
+      "n": 11499,
+      "within_1": 0.45664840420906166,
+      "within_2": 0.6756239673015044,
+      "beyond_3": 0.19332115836159666,
+      "mean_predicted_bias_m": 83.7698102863354
+    },
+    "on, one sigma (packaged)|chapman/off": {
+      "n": 552,
+      "within_1": 0.8387681159420289,
+      "within_2": 0.9692028985507246,
+      "beyond_3": 0.007246376811594203,
+      "mean_predicted_bias_m": -13.728466933681915
+    },
+    "on, one sigma (packaged)|chapman/on": {
+      "n": 466,
+      "within_1": 0.5579399141630901,
+      "within_2": 0.869098712446352,
+      "beyond_3": 0.034334763948497854,
+      "mean_predicted_bias_m": -212.72186531964644
+    },
+    "on, one sigma (packaged)|isis1/off": {
+      "n": 11252,
+      "within_1": 0.6564166370423036,
+      "within_2": 0.8095449697831497,
+      "beyond_3": 0.11837895485247067,
+      "mean_predicted_bias_m": 948.5973906907146
+    },
+    "on, one sigma (packaged)|isis1/on": {
+      "n": 11499,
+      "within_1": 0.4569092964605618,
+      "within_2": 0.6761457518045048,
+      "beyond_3": 0.19297330202626314,
+      "mean_predicted_bias_m": 83.7698102863354
+    },
+    "on, 95.4 %|chapman/off": {
+      "n": 552,
+      "within_1": 0.8442028985507246,
+      "within_2": 0.9692028985507246,
+      "beyond_3": 0.007246376811594203,
+      "mean_predicted_bias_m": -13.728466933681915
+    },
+    "on, 95.4 %|chapman/on": {
+      "n": 466,
+      "within_1": 0.5686695278969958,
+      "within_2": 0.871244635193133,
+      "beyond_3": 0.032188841201716736,
+      "mean_predicted_bias_m": -212.72186531964644
+    },
+    "on, 95.4 %|isis1/off": {
+      "n": 11252,
+      "within_1": 0.6581052257376466,
+      "within_2": 0.8111446853892641,
+      "beyond_3": 0.11704585851404195,
+      "mean_predicted_bias_m": 948.5973906907146
+    },
+    "on, 95.4 %|isis1/on": {
+      "n": 11499,
+      "within_1": 0.4578659013827289,
+      "within_2": 0.6770153926428385,
+      "beyond_3": 0.19210366118792938,
+      "mean_predicted_bias_m": 83.7698102863354
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
