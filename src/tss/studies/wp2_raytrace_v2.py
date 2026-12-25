@@ -132,30 +132,54 @@ def case_inputs(case: dict[str, Any], n_freq: int):
     return state, platform, np.linspace(0.9 * f_sat, f_hi, int(n_freq))
 
 
+#: How far the ray tracer is pushed to see how much of the difference is its own numerical noise: a tighter tolerance and a finer grid.
+SENSITIVITY_VARIANTS = {
+    "tolerance": {"tolerance": (1e-10, 0.001, 1.0)},
+    "grid": {"grid_step_km": 2.5},
+}
+#: A row is near its cutoff when the virtual range is more than this many times the geometric range to the reflection point.
+NEAR_CUTOFF_RETARDATION = 2.0
+
+
 def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analytic) -> list[dict[str, Any]]:
     """One row per mode and frequency: the two tiers' answers side by side."""
     rng = np.random.default_rng(0)
     ea = analytic.echoes(state, platform, freqs, rng)
     ep = ray_tier.echoes(state, platform, freqs, rng)
+    ra_all = 0.5 * C_LIGHT * np.asarray(ea.group_delay_s, dtype=float) / 1e3
+    rp_all = 0.5 * C_LIGHT * np.asarray(ep.group_delay_s, dtype=float) / 1e3
+    n_f = len(freqs)
+    # The analytic range's slope against frequency, to say what frequency shift a range difference is equivalent to.
+    slope = np.full(len(ra_all), np.nan)
+    for m in range(len(ra_all) // n_f):
+        sl = slice(m * n_f, (m + 1) * n_f)
+        ok = np.isfinite(ra_all[sl])
+        if ok.sum() >= 3:
+            g = np.full(n_f, np.nan)
+            g[ok] = np.gradient(ra_all[sl][ok], np.asarray(ea.freq_hz)[sl][ok])
+            slope[sl] = g
     rows = []
     for k in range(len(ea.freq_hz)):
         fa, fp = str(ea.flags[k] or ""), str(ep.flags[k] or "")
-        da, dp = float(ea.group_delay_s[k]), float(ep.group_delay_s[k])
-        both = math.isfinite(da) and math.isfinite(dp)
-        ra = 0.5 * C_LIGHT * da / 1e3 if math.isfinite(da) else math.nan
-        rp = 0.5 * C_LIGHT * dp / 1e3 if math.isfinite(dp) else math.nan
+        ra, rp = float(ra_all[k]), float(rp_all[k])
+        both = math.isfinite(ra) and math.isfinite(rp)
+        geometric_km = (float(platform.alt_m) - float(ea.reflection_alt_m[k])) / 1e3 if math.isfinite(ra) else math.nan
+        retardation = ra / geometric_km if math.isfinite(ra) and geometric_km > 0 else math.nan
+        diff = rp - ra if both else math.nan
         rows.append({
             **{key: case[key] for key in ("case", "profile", "lat_deg", "platform_alt_km", "field")},
             "mode": str(ea.mode[k]), "freq_mhz": float(ea.freq_hz[k]) / 1e6,
             "analytic_flag": fa or "echo", "pharlap_flag": fp or "echo",
-            # PHaRLAP traces the ordinary branch below the plasma frequency (1 < X < 1 + Y), the Z trace, which the analytic
-            # tier does not generate (its docstring), and does not trace the whistler branch (index above 1); neither is a
-            # disagreement about the ordinary or extraordinary echo.
-            "z_branch": fa == "evanescent" and fp == "",
-            "whistler_branch": fa == "evanescent" and fp == "whistler_branch",
+            # Where the analytic tier has no echo because the wave is evanescent at the spacecraft, PHaRLAP traces the
+            # ordinary branch below the plasma frequency (the Z trace, 1 < X < 1 + Y), which the analytic tier does not
+            # generate (its docstring says so), or fails to trace it, or does not trace the whistler branch.  None of
+            # these is a disagreement about the ordinary or the extraordinary echo.
+            "other_branch": fa == "evanescent" and fp != "evanescent",
             "analytic_range_km": ra, "pharlap_range_km": rp,
-            "range_diff_km": rp - ra if both else math.nan,
-            "range_diff_relative": (rp - ra) / ra if both and ra > 0 else math.nan,
+            "range_diff_km": diff, "range_diff_relative": diff / ra if both and ra > 0 else math.nan,
+            "retardation": retardation,
+            "near_cutoff": bool(math.isfinite(retardation) and retardation > NEAR_CUTOFF_RETARDATION),
+            "equivalent_freq_shift_khz": abs(diff / slope[k]) / 1e3 if both and math.isfinite(slope[k]) and slope[k] != 0 else math.nan,
             "analytic_refl_km": float(ea.reflection_alt_m[k]) / 1e3, "pharlap_refl_km": float(ep.reflection_alt_m[k]) / 1e3,
             "refl_diff_km": (float(ep.reflection_alt_m[k]) - float(ea.reflection_alt_m[k])) / 1e3 if both else math.nan,
             "analytic_absorption_db": float(ea.absorption_db[k]), "pharlap_absorption_db": float(ep.absorption_db[k]),
@@ -168,8 +192,25 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
     return rows
 
 
+def _stats(sel: list[dict[str, Any]]) -> dict[str, Any]:
+    """The range statistics of a set of rows that have an echo in both tiers."""
+    d = np.array([abs(r["range_diff_km"]) for r in sel])
+    rel = np.array([abs(r["range_diff_relative"]) for r in sel])
+    return {
+        "n": len(sel),
+        "max_abs_range_diff_km": float(d.max()) if d.size else math.nan,
+        "p95_abs_range_diff_km": float(np.percentile(d, 95)) if d.size else math.nan,
+        "median_abs_range_diff_km": float(np.median(d)) if d.size else math.nan,
+        "max_abs_range_diff_relative": float(rel.max()) if rel.size else math.nan,
+        "share_within_cell": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
+    }
+
+
 def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Per case and mode, then per mode over the cases with the field (``all``) and over the no-field controls (``nofield``)."""
+    """Per case and mode, then per mode over the cases with the field (``all``) and over the no-field controls (``nofield``).
+
+    ``bulk`` is the rows away from the cutoff (retardation up to :data:`NEAR_CUTOFF_RETARDATION`), ``near`` the rest.
+    """
     out = []
     keys = sorted({(r["case"], r["mode"]) for r in rows}) + [(g, m) for g in ("all", "nofield") for m in ("O", "X")]
     for case, mode in keys:
@@ -178,48 +219,74 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if not sel:
             continue
         both = [r for r in sel if math.isfinite(r["range_diff_km"])]
-        d = np.array([abs(r["range_diff_km"]) for r in both])
-        rel = np.array([abs(r["range_diff_relative"]) for r in both])
-        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"] and not r["whistler_branch"]]
+        bulk = [r for r in both if not r["near_cutoff"]]
+        near = [r for r in both if r["near_cutoff"]]
+        beyond = [r for r in both if abs(r["range_diff_km"]) > RANGE_CELL_KM]
+        eq = np.array([r["equivalent_freq_shift_khz"] for r in beyond if math.isfinite(r["equivalent_freq_shift_khz"])])
+        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"] and not r["other_branch"]]
+        ratios = [r["pharlap_absorption_db"] / r["analytic_absorption_db"] for r in both if r["analytic_absorption_db"] > 0]
         out.append({
             "case": case, "mode": mode, "n_rows": len(sel), "n_both_echo": len(both),
-            "max_abs_range_diff_km": float(d.max()) if d.size else math.nan,
-            "p95_abs_range_diff_km": float(np.percentile(d, 95)) if d.size else math.nan,
-            "median_abs_range_diff_km": float(np.median(d)) if d.size else math.nan,
-            "max_abs_range_diff_relative": float(rel.max()) if rel.size else math.nan,
-            "share_within_cell": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
+            **{k: v for k, v in _stats(both).items() if k != "n"},
+            **{f"bulk_{k}": v for k, v in _stats(bulk).items()},
+            **{f"near_{k}": v for k, v in _stats(near).items()},
+            "n_beyond_cell": len(beyond),
+            "beyond_cell_max_equivalent_freq_shift_khz": float(eq.max()) if eq.size else math.nan,
+            "beyond_cell_median_equivalent_freq_shift_khz": float(np.median(eq)) if eq.size else math.nan,
             "n_flag_disagreements": len(disagree),
-            "n_z_branch": sum(bool(r["z_branch"]) for r in sel),
-            "n_whistler_branch": sum(bool(r["whistler_branch"]) for r in sel),
+            "n_other_branch": sum(bool(r["other_branch"]) for r in sel),
             "max_abs_refl_diff_km": float(max((abs(r["refl_diff_km"]) for r in both), default=math.nan)),
             "max_abs_absorption_diff_db": float(np.nanmax([abs(r["absorption_diff_db"]) for r in both])) if both else math.nan,
-            "median_absorption_ratio": float(np.nanmedian([r["pharlap_absorption_db"] / r["analytic_absorption_db"] for r in both
-                                                           if r["analytic_absorption_db"] > 0])) if both else math.nan,
+            "median_absorption_ratio": float(np.median(ratios)) if ratios else math.nan,
             "max_abs_amplitude_diff_db": float(np.nanmax([abs(r["amplitude_diff_db"]) for r in both])) if both else math.nan,
             "max_lateral_offset_km": float(np.nanmax([r["lateral_offset_km"] for r in both])) if both else math.nan,
         })
     return out
 
 
-def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cases: int, prov: dict[str, Any]) -> str:
+def self_consistency(base: Any, variant: Any, freqs: np.ndarray, platform: Any, state: Any) -> list[dict[str, Any]]:
+    """PHaRLAP's range at the default settings against its range at a tighter tolerance or a finer grid, row by row."""
+    rng = np.random.default_rng(0)
+    eb = base.echoes(state, platform, freqs, rng)
+    ev = variant.echoes(state, platform, freqs, rng)
+    rb = 0.5 * C_LIGHT * np.asarray(eb.group_delay_s, dtype=float) / 1e3
+    rv = 0.5 * C_LIGHT * np.asarray(ev.group_delay_s, dtype=float) / 1e3
+    out = []
+    for k in range(len(rb)):
+        if math.isfinite(rb[k]) and math.isfinite(rv[k]):
+            geometric = (float(platform.alt_m) - float(eb.reflection_alt_m[k])) / 1e3
+            ret = rb[k] / geometric if geometric > 0 else math.nan
+            out.append({"mode": str(eb.mode[k]), "freq_mhz": float(eb.freq_hz[k]) / 1e6, "range_diff_km": float(rv[k] - rb[k]),
+                        "retardation": ret, "near_cutoff": bool(math.isfinite(ret) and ret > NEAR_CUTOFF_RETARDATION)})
+    return out
+
+
+def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cases: int, prov: dict[str, Any],
+                selfc: dict[str, list[dict[str, Any]]]) -> str:
     groups = {(s["case"], s["mode"]): s for s in summary if s["case"] in ("all", "nofield")}
     lines = [
         f"PHaRLAP raytrace_3d against the analytic tier, vertical incidence, {n_cases} cases (six Chapman classes, "
         f"IGRF field, horizontally uniform, {N_FREQ} frequencies each, O and X; the controls repeat the 500 km case "
         "with no field).  Virtual range is half the round-trip group range.  "
-        f"Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).", "",
-        "| Rows | Mode | Echo in both | Largest range difference (km) | 95th percentile (km) | Median (km) | Largest relative | "
-        "Within one cell | Disagree on echo | Z branch (PHaRLAP only) | Whistler branch (not traced) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|"]
+        f"Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).  A row is near its cutoff when "
+        f"its virtual range is more than {NEAR_CUTOFF_RETARDATION:g} times the geometric range to the reflection point.", "",
+        "| Rows | Mode | Echo in both | Largest (km) | 95th percentile (km) | Median (km) | Within one cell | "
+        "Away from cutoff: median / largest (km), within cell | Near cutoff: n, largest (km), largest equivalent frequency shift (kHz) | "
+        "Disagree on echo | Other branch (analytic evanescent) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for g, label in (("all", "with the field"), ("nofield", "no field (control)")):
         for m in ("O", "X"):
             s = groups.get((g, m))
             if s is None or (g == "nofield" and m == "X"):
                 continue
-            lines.append(f"| {label} | {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
-                         f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | "
-                         f"{100 * s['max_abs_range_diff_relative']:.2f} % | {100 * s['share_within_cell']:.1f} % | "
-                         f"{s['n_flag_disagreements']} | {s['n_z_branch']} | {s['n_whistler_branch']} |")
+            near_eq = max((r["equivalent_freq_shift_khz"] for r in rows
+                           if r["mode"] == m and r["field"] == (g == "all") and r["near_cutoff"]
+                           and math.isfinite(r["equivalent_freq_shift_khz"])), default=math.nan)
+            lines.append(
+                f"| {label} | {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
+                f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | {100 * s['share_within_cell']:.1f} % | "
+                f"{s['bulk_median_abs_range_diff_km']:.2f} / {s['bulk_max_abs_range_diff_km']:.2f}, "
+                f"{100 * s['bulk_share_within_cell']:.1f} % | {s['near_n']}, {s['near_max_abs_range_diff_km']:.1f}, {near_eq:.1f} | "
+                f"{s['n_flag_disagreements']} | {s['n_other_branch']} |")
     lines.append("")
     for g, label in (("all", "With the field"), ("nofield", "With no field")):
         parts = []
@@ -232,19 +299,34 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
                          f"{s['max_abs_amplitude_diff_db']:.2f} dB, lateral offset {s['max_lateral_offset_km']:.1f} km")
         lines.append(f"{label}, largest differences: " + "; ".join(parts) + ".")
     lines.append("")
-    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"]
-           and not r["whistler_branch"]]
+    if selfc:
+        lines += ["PHaRLAP against itself, the 45 deg, 500 km cases with the field (the range at the default settings against the "
+                  "range at a tighter tolerance, 1e-10 with steps 0.001 to 1 km, and on a 2.5 km grid), rows with an echo in both:", "",
+                  "| Change | Mode | Rows | Median (km) | 95th percentile (km) | Largest away from cutoff (km) | Largest near cutoff (km) |",
+                  "|---|---|---|---|---|---|---|"]
+        for name, rws in selfc.items():
+            for m in ("O", "X"):
+                sel = [r for r in rws if r["mode"] == m]
+                if not sel:
+                    continue
+                d = np.array([abs(r["range_diff_km"]) for r in sel])
+                far = [abs(r["range_diff_km"]) for r in sel if not r["near_cutoff"]]
+                near = [abs(r["range_diff_km"]) for r in sel if r["near_cutoff"]]
+                lines.append(f"| {name} | {m} | {len(sel)} | {np.median(d):.3f} | {np.percentile(d, 95):.2f} | "
+                             f"{max(far, default=math.nan):.2f} | {max(near, default=math.nan):.1f} |")
+        lines.append("")
+    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"] and not r["other_branch"]]
     if dis:
         lines += ["Rows where the tiers disagree on whether there is an echo (first 12):", "",
                   "| Case | Mode | Frequency (MHz) | Analytic | PHaRLAP |", "|---|---|---|---|---|"]
         lines += [f"| {r['case']} | {r['mode']} | {r['freq_mhz']:.4f} | {r['analytic_flag']} | {r['pharlap_flag']} |"
                   for r in dis[:12]]
         lines.append("")
-    lines += ["Worst cases by largest range difference:", "",
-              "| Case | Mode | Largest (km) | 95th percentile (km) | Within one cell |", "|---|---|---|---|---|"]
-    per = sorted((s for s in summary if s["case"] not in ("all", "nofield") and math.isfinite(s["max_abs_range_diff_km"])),
-                 key=lambda s: -s["max_abs_range_diff_km"])
-    lines += [f"| {s['case']} | {s['mode']} | {s['max_abs_range_diff_km']:.2f} | {s['p95_abs_range_diff_km']:.2f} | "
+    lines += ["Worst cases by largest range difference away from the cutoff:", "",
+              "| Case | Mode | Largest away from cutoff (km) | Largest overall (km) | Within one cell |", "|---|---|---|---|---|"]
+    per = sorted((s for s in summary if s["case"] not in ("all", "nofield") and math.isfinite(s["bulk_max_abs_range_diff_km"])),
+                 key=lambda s: -s["bulk_max_abs_range_diff_km"])
+    lines += [f"| {s['case']} | {s['mode']} | {s['bulk_max_abs_range_diff_km']:.2f} | {s['max_abs_range_diff_km']:.2f} | "
               f"{100 * s['share_within_cell']:.0f} % |" for s in per[:8]]
     lines += ["", f"PHaRLAP {prov.get('pharlap_version', 'unknown')}; tolerance {prov.get('tolerance')}; grid step "
                   f"{prov.get('grid_step_km')} km.  The analytic tier reads the profile linearly between its 5 km nodes and "
@@ -273,69 +355,92 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     lats = [float(x) for x in as_list(opts.get("latitudes_deg"))]
     alts = [float(x) for x in as_list(opts.get("altitudes_km"))]
     geoms = [(la, al) for la in lats for al in alts] if lats and alts else list(DEFAULT_GEOMETRIES)
-    control = str(opts.get("no_field_control", True)).lower() in ("1", "true", "yes")
+    flag = lambda key, default: str(opts.get(key, default)).lower() in ("1", "true", "yes")  # noqa: E731
+    control, sensitivity, generate = flag("no_field_control", True), flag("sensitivity", True), flag("generate", False)
     n_freq = int(opts.get("n_freq", N_FREQ))
     bridge = Path(opts.get("bridge_dir") or repo_root() / "data" / "bridge")
-    generate = str(opts.get("generate", False)).lower() in ("1", "true", "yes")
 
     cases = case_list(profiles, geoms, control=control)
-    ray_tier = RaytracePropagation(bridge_dir=bridge)
+    tiers = {"base": RaytracePropagation(bridge_dir=bridge)}
+    if sensitivity:
+        tiers.update({k: RaytracePropagation(bridge_dir=bridge, **v) for k, v in SENSITIVITY_VARIANTS.items()})
     analytic = AnalyticPropagation()
     inputs = {c["case"]: case_inputs(c, n_freq) for c in cases}
-    reqs = {c["case"]: ray_tier.build_request(inputs[c["case"]][0], inputs[c["case"]][1], inputs[c["case"]][2]) for c in cases}
-    missing = [c for c in cases if not ray_tier.rays_path(reqs[c["case"]]).is_file()]
+    #: the sensitivity cases: the first 500 km geometry, with the field
+    sens_cases = [c for c in cases if c["field"] and (c["lat_deg"], c["platform_alt_km"]) == next(
+        (g for g in geoms if g[1] == 500.0), geoms[0])] if sensitivity else []
+    jobs = [(c["case"], "base", c) for c in cases] + [(c["case"], v, c) for c in sens_cases for v in tiers if v != "base"]
+    reqs = {(k, v): tiers[v].build_request(*inputs[k], ) for k, v, _ in jobs}
+    missing = [(k, v) for k, v, _ in jobs if not tiers[v].rays_path(reqs[(k, v)]).is_file()]
     if missing and generate:
-        for c in missing:
-            ray_tier.write_request(reqs[c["case"]])
-        ray_tier.run_matlab([reqs[c["case"]] for c in missing])
-        missing = [c for c in cases if not ray_tier.rays_path(reqs[c["case"]]).is_file()]
+        for k, v in missing:
+            tiers[v].write_request(reqs[(k, v)])
+        tiers["base"].run_matlab([reqs[m] for m in missing])
+        missing = [(k, v) for k, v, _ in jobs if not tiers[v].rays_path(reqs[(k, v)]).is_file()]
     if missing:
-        for c in missing:
-            ray_tier.write_request(reqs[c["case"]])
-        first = reqs[missing[0]["case"]]
+        for k, v in missing:
+            tiers[v].write_request(reqs[(k, v)])
+        first = reqs[missing[0]]
         raise StudyInputMissing(
-            f"{len(missing)} of {len(cases)} PHaRLAP ray files are not in {bridge / 'matlab'}.  The requests were written to "
+            f"{len(missing)} of {len(jobs)} PHaRLAP ray files are not in {bridge / 'matlab'}.  The requests were written to "
             f"{bridge / 'python'}.  Trace them on the machine with MATLAB and PHaRLAP, for example the first:\n"
-            f"    matlab -batch \"{ray_tier.matlab_command(first)}\"\n"
+            f"    matlab -batch \"{tiers['base'].matlab_command(first)}\"\n"
             "or run this study again with --set wp2_raytrace_v2.generate=true, which traces all of them in one MATLAB session."
         )
 
     rows: list[dict[str, Any]] = []
+    selfc: dict[str, list[dict[str, Any]]] = {v: [] for v in tiers if v != "base"}
     prov: dict[str, Any] = {}
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
-    for c in cases:
-        state, platform, freqs = inputs[c["case"]]
-        rows += compare_case(c, state, platform, freqs, ray_tier, analytic)
-        prov = ray_tier.last_provenance or prov
-        req = reqs[c["case"]]
-        for p in (bridge / "python" / req.request_name, bridge / "python" / req.profile_name, ray_tier.rays_path(req),
-                  ray_tier.rays_path(req).with_suffix(".json")):
+    for k, v, c in jobs:
+        state, platform, freqs = inputs[k]
+        if v == "base":
+            rows += compare_case(c, state, platform, freqs, tiers["base"], analytic)
+            prov = tiers["base"].last_provenance or prov
+        else:
+            selfc[v] += self_consistency(tiers["base"], tiers[v], freqs, platform, state)
+        req = reqs[(k, v)]
+        for p in (bridge / "python" / req.request_name, bridge / "python" / req.profile_name, tiers[v].rays_path(req),
+                  tiers[v].rays_path(req).with_suffix(".json")):
             if p.is_file():
-                manifest.add_input(p, role="PHaRLAP V2 case " + c["case"])
-                if p.parent.resolve() != out_dir.resolve():
+                manifest.add_input(p, role=f"PHaRLAP V2 case {k} ({v})")
+                if p.parent.resolve() != out_dir.resolve() and not (out_dir / p.name).is_file():
                     shutil.copy2(p, out_dir / p.name)
                     outputs.append(out_dir / p.name)
     summary = summarise(rows)
     _write_csv(out_dir / "wp2_raytrace_v2_rows.csv", rows)
     _write_csv(out_dir / "wp2_raytrace_v2_summary.csv", summary)
+    outputs += [out_dir / "wp2_raytrace_v2_rows.csv", out_dir / "wp2_raytrace_v2_summary.csv"]
+    self_rows = [{"change": name, **r} for name, rws in selfc.items() for r in rws]
+    if self_rows:
+        _write_csv(out_dir / "wp2_raytrace_v2_self_consistency.csv", self_rows)
+        outputs.append(out_dir / "wp2_raytrace_v2_self_consistency.csv")
     (out_dir / "wp2_raytrace_v2.json").write_text(json.dumps(
-        {"epoch": EPOCH, "range_cell_km": RANGE_CELL_KM, "n_freq": n_freq, "cases": cases, "summary": summary, "provenance": prov},
-        indent=1, default=float) + "\n", encoding="utf-8")
-    outputs += [out_dir / "wp2_raytrace_v2_rows.csv", out_dir / "wp2_raytrace_v2_summary.csv", out_dir / "wp2_raytrace_v2.json"]
+        {"epoch": EPOCH, "range_cell_km": RANGE_CELL_KM, "near_cutoff_retardation": NEAR_CUTOFF_RETARDATION, "n_freq": n_freq,
+         "cases": cases, "summary": summary, "provenance": prov}, indent=1, default=float) + "\n", encoding="utf-8")
+    outputs.append(out_dir / "wp2_raytrace_v2.json")
     total = {s["mode"]: s for s in summary if s["case"] == "all"}
-    control = next((s for s in summary if s["case"] == "nofield" and s["mode"] == "O"), None)
-    metrics = {
-        "n_cases": len(cases),
-        "o_max_abs_range_diff_km": total["O"]["max_abs_range_diff_km"], "x_max_abs_range_diff_km": total["X"]["max_abs_range_diff_km"],
-        "o_p95_abs_range_diff_km": total["O"]["p95_abs_range_diff_km"], "x_p95_abs_range_diff_km": total["X"]["p95_abs_range_diff_km"],
-        "o_share_within_cell": total["O"]["share_within_cell"], "x_share_within_cell": total["X"]["share_within_cell"],
+    control_o = next((s for s in summary if s["case"] == "nofield" and s["mode"] == "O"), None)
+    metrics: dict[str, Any] = {
+        "n_cases": len(cases), "range_cell_km": RANGE_CELL_KM,
         "n_flag_disagreements": total["O"]["n_flag_disagreements"] + total["X"]["n_flag_disagreements"],
-        "range_cell_km": RANGE_CELL_KM,
-        "n_z_branch": total["O"]["n_z_branch"] + total["X"]["n_z_branch"],
-        "control_o_max_abs_range_diff_km": control["max_abs_range_diff_km"] if control else math.nan,
-        "control_o_median_absorption_ratio": control["median_absorption_ratio"] if control else math.nan,
-        "o_median_absorption_ratio": total["O"]["median_absorption_ratio"],
-        "x_median_absorption_ratio": total["X"]["median_absorption_ratio"],
+        "n_other_branch": total["O"]["n_other_branch"] + total["X"]["n_other_branch"],
+        "o_median_absorption_ratio": total["O"]["median_absorption_ratio"], "x_median_absorption_ratio": total["X"]["median_absorption_ratio"],
+        "control_o_median_absorption_ratio": control_o["median_absorption_ratio"] if control_o else math.nan,
     }
-    return StudyResult(outputs=outputs, summary=_md_summary(summary, rows, len(cases), prov), metrics=metrics)
+    for m, key in (("O", "o"), ("X", "x")):
+        for k2 in ("max_abs_range_diff_km", "p95_abs_range_diff_km", "median_abs_range_diff_km", "share_within_cell",
+                   "bulk_max_abs_range_diff_km", "bulk_p95_abs_range_diff_km", "bulk_share_within_cell", "near_max_abs_range_diff_km",
+                   "beyond_cell_max_equivalent_freq_shift_khz"):
+            metrics[f"{key}_{k2}"] = total[m][k2]
+    if control_o:
+        metrics["control_o_max_abs_range_diff_km"] = control_o["max_abs_range_diff_km"]
+        metrics["control_o_bulk_max_abs_range_diff_km"] = control_o["bulk_max_abs_range_diff_km"]
+        metrics["control_o_bulk_share_within_cell"] = control_o["bulk_share_within_cell"]
+    for name, rws in selfc.items():
+        d = np.array([abs(r["range_diff_km"]) for r in rws if not r["near_cutoff"]])
+        if d.size:
+            metrics[f"self_{name}_median_km"] = float(np.median(d))
+            metrics[f"self_{name}_max_away_km"] = float(d.max())
+    return StudyResult(outputs=outputs, summary=_md_summary(summary, rows, len(cases), prov, selfc), metrics=metrics)
