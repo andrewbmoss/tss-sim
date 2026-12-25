@@ -373,6 +373,17 @@ heavy tail that the Gauss-Legendre nodes do not follow.  `test_wp6_uncertainty_s
 `lamina_law: linear_f` and has one test that the production path equals the direct sum for Jackson; the gap itself is a finding to read
 with the SCI-18 coverage of the rerun (`wp6_coverage`, `wp6_f0`, `wp6_mc`), not a change made tonight.
 
+**The rerun finished (25 December 2026, 2:38 PM MT, 16.6 h, 27 of 27 steps, none failed; last pin d9d9635).**  The 26 folders are
+`data/reference/wp6_p6b_*`; the old-law folders `wp5_rebaseline_*` are unchanged.  Old against new, from the `summary.md` files (the full list
+with the Technical Volume labels is `/mnt/project-files/p6b/P6b_rerun_old_against_new_2026-12-25.md`): ISIS-1 clutter on, SCI-05 at threshold
+or better 91.6 to 93.1 % and SCI-07 94.0 to 95.3 % (span), the M2 gate passes; Chapman hmF2 median 6.5 to 3.2 km, NmF2 2.0 to 1.0 %; ISIS-1
+development sample hmF2 57.1 to 46.6 km (target 20 km, not met); mean error 4,534 to 1,765 m, predicted bias 1,066 to 32 m; lamina-law
+magnitude 964 to 263 m.  **SCI-18 coverage is worse in the tails:** ISIS-1 clutter on, `quad_half_step`, beyond 3 sigma 0.121 to 0.193 and
+within 2 sigma 0.76 to 0.68 (all sets 0.110 to 0.150 and 0.80 to 0.75).  Route two, walls, walls exit, INS-09 and depletion detection move by
+a few percent at most.  `test_range_sigma.py` and `test_bias_budget.py` now compare the installed tables to the `wp6_p6b_` pins.  The
+Technical Volume still holds the old numbers; the labels to update are in the note above.  Not rerun by decision: `wp5_route_one_follow` and
+the full tracker choice.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

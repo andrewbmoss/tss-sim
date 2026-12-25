@@ -21,6 +21,10 @@ fit, `trace_end`, Jackson's law).  Nothing under `wp5_rebaseline_*` is replaced.
 
 ## The WP6 P6b rerun, `wp6_p6b_*` (from 24 December 2026, 22:00 MT)
 
+**Finished 25 December 2026, 2:38 PM MT: all 27 steps pinned, none failed.**  The numbers in the Technical Volume taken from the `wp5_rebaseline_*`
+folders listed below describe the old law and the 12-level fit until the Technical Volume is updated from these.  Old against new:
+`/mnt/project-files/p6b/P6b_rerun_old_against_new_2026-12-25.md`.
+
 `scripts/pin_p6b.py --list` gives the steps, their dependencies and the estimated time of each.  The folders are the same studies as the
 `wp5_rebaseline_*` ones of the same step name, plus `law_first_lamina` and `law_field_model` (the synthetic sweeps with `lamina_law=jackson`
 that `first_lamina_laws.yaml` and `field_model_laws.yaml` are made from) and `budget` (`wp6_budget`).  A step whose folder is absent was not
