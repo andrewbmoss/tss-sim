@@ -342,7 +342,7 @@ def test_the_quadrature_matches_a_dense_monte_carlo_over_the_uniform_interval():
     f0 = prof.flags["start_plasma_hz"]
     half = 0.5 * (f[1] - f[0])
     rng = np.random.default_rng(11)
-    draws = rng.uniform(f0 - half, min(f0 + half, f[0] * (1 - 1e-9)), 6000)
+    draws = rng.uniform(f0 - half, min(f0 + half, f[0] * (1 - eb.F0_TRUNCATION_EPS)), 6000)
     zs = np.array([ALT_S - np.cumsum(lamina_thicknesses_m(r, f, d)) for d in draws])
     mc = np.std(zs, axis=0, ddof=1)
     out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="uniform_quadrature", f0_rule="uniform")
@@ -368,7 +368,8 @@ def test_the_interval_is_clipped_below_the_first_sounding():
     out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="uniform_quadrature",
                               f0_half_width_hz=10.0 * (f[0] - f0))
     u = out.flags["uncertainty"]
-    assert u["f0_interval_hz"][1] < f[0] and u["f0_interval_hz"][0] == pytest.approx(f0 - 10.0 * (f[0] - f0))
+    assert u["f0_interval_hz"][1] == pytest.approx(f[0] * (1.0 - eb.F0_TRUNCATION_EPS))
+    assert u["f0_interval_hz"][0] == pytest.approx(f0 - 10.0 * (f[0] - f0))
     assert np.all(np.isfinite(out.alt_sigma_m))
 
 
@@ -393,7 +394,7 @@ def test_the_normal_quadrature_matches_a_truncated_normal_monte_carlo():
     sigma = 0.5 * (f[1] - f[0])
     rng = np.random.default_rng(5)
     d = rng.normal(f0, sigma, 20000)
-    d = d[(d < f[0] * (1 - 1e-9)) & (d > 0.05 * f0)]
+    d = d[(d < f[0] * (1 - eb.F0_TRUNCATION_EPS)) & (d > 0.05 * f0)]
     zs = np.array([ALT_S - np.cumsum(lamina_thicknesses_m(r, f, v)) for v in d[:6000]])
     mc = np.std(zs, axis=0, ddof=1)
     out = eb.with_uncertainty(prof, ion, _platform(), l4=tier, f0_method="normal_quadrature", f0_sigma_hz=sigma)
