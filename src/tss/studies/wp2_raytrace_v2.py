@@ -74,6 +74,8 @@ from tss.constants import C_LIGHT, gyrofrequency, plasma_frequency, x_mode_cutof
 from tss.studies import StudyInputMissing, StudyResult, register_study
 
 EPOCH = "2026-03-21T12:00:00Z"
+#: The generator the L1 tiers are handed.  Neither tier draws from it (the analytic tier at vertical incidence and the ray reader are deterministic), so no result depends on it.
+L1_ECHO_SEED = 0
 LON_DEG = 0.0
 RANGE_CELL_KM = 1.0
 #: The range cell of the A1 stepped sweep is 1.0 km above 3 MHz and 9.1 km at 0.33 MHz (``docs/drift-mode.md``), which is 3 MHz / f.
@@ -156,7 +158,7 @@ NEAR_CUTOFF_RETARDATION = 2.0
 
 def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analytic) -> list[dict[str, Any]]:
     """One row per mode and frequency: the two tiers' answers side by side."""
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(L1_ECHO_SEED)
     ea = analytic.echoes(state, platform, freqs, rng)
     ep = ray_tier.echoes(state, platform, freqs, rng)
     ra_all = 0.5 * C_LIGHT * np.asarray(ea.group_delay_s, dtype=float) / 1e3
@@ -275,7 +277,7 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def self_consistency(base: Any, variant: Any, freqs: np.ndarray, platform: Any, state: Any) -> list[dict[str, Any]]:
     """PHaRLAP's range at the tier's settings against its range at the toolkit's own tolerance, a tighter tolerance or a finer grid, row by row."""
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(L1_ECHO_SEED)
     eb = base.echoes(state, platform, freqs, rng)
     ev = variant.echoes(state, platform, freqs, rng)
     rb = 0.5 * C_LIGHT * np.asarray(eb.group_delay_s, dtype=float) / 1e3
@@ -390,6 +392,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.l1_propagation.raytrace import RaytracePropagation
     from tss.studies import wp4_campaign as w
 
+    manifest.seeds.update({"l1_echoes": L1_ECHO_SEED})
     opts = dict(config.get("wp2_raytrace_v2", {}) or {})
     profiles = [str(x) for x in as_list(opts.get("profiles"))] or list(w.PROFILES)
     lats = [float(x) for x in as_list(opts.get("latitudes_deg"))]
