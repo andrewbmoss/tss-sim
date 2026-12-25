@@ -109,6 +109,7 @@ STATUS_RETURNED = 0
 STATUS_EVANESCENT = 1
 STATUS_NO_RETURN = 2
 STATUS_FAILED = 3
+STATUS_WHISTLER = 4
 
 #: Flags written to ``EchoSet.flags``.  The first two are the analytic tier's.
 FLAG_FOR_STATUS = {
@@ -116,6 +117,7 @@ FLAG_FOR_STATUS = {
     STATUS_EVANESCENT: "evanescent",
     STATUS_NO_RETURN: "penetrating",
     STATUS_FAILED: "raytrace_failed",
+    STATUS_WHISTLER: "whistler_branch",
 }
 X_NO_FIELD_FLAG = "x_mode_no_field"
 

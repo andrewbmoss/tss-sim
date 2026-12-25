@@ -149,8 +149,10 @@ def compare_case(case: dict[str, Any], state, platform, freqs, ray_tier, analyti
             "mode": str(ea.mode[k]), "freq_mhz": float(ea.freq_hz[k]) / 1e6,
             "analytic_flag": fa or "echo", "pharlap_flag": fp or "echo",
             # PHaRLAP traces the ordinary branch below the plasma frequency (1 < X < 1 + Y), the Z trace, which the analytic
-            # tier does not generate (its docstring); it is not a disagreement about the ordinary or extraordinary echo.
+            # tier does not generate (its docstring), and does not trace the whistler branch (index above 1); neither is a
+            # disagreement about the ordinary or extraordinary echo.
             "z_branch": fa == "evanescent" and fp == "",
+            "whistler_branch": fa == "evanescent" and fp == "whistler_branch",
             "analytic_range_km": ra, "pharlap_range_km": rp,
             "range_diff_km": rp - ra if both else math.nan,
             "range_diff_relative": (rp - ra) / ra if both and ra > 0 else math.nan,
@@ -178,7 +180,7 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         both = [r for r in sel if math.isfinite(r["range_diff_km"])]
         d = np.array([abs(r["range_diff_km"]) for r in both])
         rel = np.array([abs(r["range_diff_relative"]) for r in both])
-        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"]]
+        disagree = [r for r in sel if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"] and not r["whistler_branch"]]
         out.append({
             "case": case, "mode": mode, "n_rows": len(sel), "n_both_echo": len(both),
             "max_abs_range_diff_km": float(d.max()) if d.size else math.nan,
@@ -188,6 +190,7 @@ def summarise(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "share_within_cell": float(np.mean(d <= RANGE_CELL_KM)) if d.size else math.nan,
             "n_flag_disagreements": len(disagree),
             "n_z_branch": sum(bool(r["z_branch"]) for r in sel),
+            "n_whistler_branch": sum(bool(r["whistler_branch"]) for r in sel),
             "max_abs_refl_diff_km": float(max((abs(r["refl_diff_km"]) for r in both), default=math.nan)),
             "max_abs_absorption_diff_db": float(np.nanmax([abs(r["absorption_diff_db"]) for r in both])) if both else math.nan,
             "median_absorption_ratio": float(np.nanmedian([r["pharlap_absorption_db"] / r["analytic_absorption_db"] for r in both
@@ -206,7 +209,8 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
         "with no field).  Virtual range is half the round-trip group range.  "
         f"Criterion: at most {RANGE_CELL_KM:.1f} km (one range cell of the baseline sweep).", "",
         "| Rows | Mode | Echo in both | Largest range difference (km) | 95th percentile (km) | Median (km) | Largest relative | "
-        "Within one cell | Disagree on echo | Z branch (PHaRLAP only) |", "|---|---|---|---|---|---|---|---|---|---|"]
+        "Within one cell | Disagree on echo | Z branch (PHaRLAP only) | Whistler branch (not traced) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|"]
     for g, label in (("all", "with the field"), ("nofield", "no field (control)")):
         for m in ("O", "X"):
             s = groups.get((g, m))
@@ -215,7 +219,7 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
             lines.append(f"| {label} | {m} | {s['n_both_echo']} of {s['n_rows']} | {s['max_abs_range_diff_km']:.2f} | "
                          f"{s['p95_abs_range_diff_km']:.2f} | {s['median_abs_range_diff_km']:.3f} | "
                          f"{100 * s['max_abs_range_diff_relative']:.2f} % | {100 * s['share_within_cell']:.1f} % | "
-                         f"{s['n_flag_disagreements']} | {s['n_z_branch']} |")
+                         f"{s['n_flag_disagreements']} | {s['n_z_branch']} | {s['n_whistler_branch']} |")
     lines.append("")
     for g, label in (("all", "With the field"), ("nofield", "With no field")):
         parts = []
@@ -228,7 +232,8 @@ def _md_summary(summary: list[dict[str, Any]], rows: list[dict[str, Any]], n_cas
                          f"{s['max_abs_amplitude_diff_db']:.2f} dB, lateral offset {s['max_lateral_offset_km']:.1f} km")
         lines.append(f"{label}, largest differences: " + "; ".join(parts) + ".")
     lines.append("")
-    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"]]
+    dis = [r for r in rows if r["analytic_flag"] != r["pharlap_flag"] and not r["z_branch"]
+           and not r["whistler_branch"]]
     if dis:
         lines += ["Rows where the tiers disagree on whether there is an echo (first 12):", "",
                   "| Case | Mode | Frequency (MHz) | Analytic | PHaRLAP |", "|---|---|---|---|---|"]

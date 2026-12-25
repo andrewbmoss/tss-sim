@@ -30,7 +30,8 @@ function info = tss_raytrace_vertical(request_json, out_dir)
 %
 %   For each ray the file gives
 %     status        0 returned to the launch height, 1 evanescent at the spacecraft, 2 did not return (penetrating),
-%                   3 the ray tracer failed or left its grid, or the X wave was asked for with no field
+%                   3 the ray tracer failed or left its grid, or the X wave was asked for with no field,
+%                   4 the wave at the spacecraft is on the whistler branch (index above 1), which is not traced
 %     refl_height_km         lowest height of the path
 %     group_range_return_km  round-trip group range at the moment the path climbs back through the launch height
 %     absorption_return_db   cumulative absorption there (from the collision frequency of the profile)
@@ -159,6 +160,8 @@ for im = 1:numel(modes)
     block(:, 13) = mu(:);
     live = find(isfinite(mu) & mu > 0);
     block(~(isfinite(mu) & mu > 0), 3) = 1;                                % evanescent at the spacecraft
+    block(isfinite(mu) & mu > 1, 3) = 4;                                   % whistler branch (index above 1): not traced
+    live = live(mu(live) <= 1);
     if ~isempty(live)
         fr = freqs_mhz(live); nl = numel(live);
         ox = mode * has_field;
@@ -196,7 +199,7 @@ side = struct('producer', 'matlab', 'script', 'matlab/tss/tss_raytrace_vertical.
               'commit', strtrim(commit), 'tol', tol, 'grid_step_km', dh, 'n_heights', num_ht, 'interp', req.interp, ...
               'has_field', has_field, 'lat_deg', lat0, 'lon_deg', lon0, 'platform_alt_km', sat_ht, ...
               'group_range', 'round trip, to the moment the path climbs back through the launch height', ...
-              'status_codes', '0 returned, 1 evanescent at the spacecraft, 2 did not return, 3 failed or no field', ...
+              'status_codes', '0 returned, 1 evanescent at the spacecraft, 2 did not return, 3 failed or no field, 4 whistler branch, not traced', ...
               'elapsed_s', toc(t_start));
 try, side.pharlap_version = pharlap_version; catch, side.pharlap_version = 'unknown'; end
 fid = fopen([rays_file(1:end-4) '.json'], 'w'); fwrite(fid, jsonencode(side, 'PrettyPrint', true)); fclose(fid);
@@ -225,6 +228,7 @@ end
 w = (sat_ht - h(j-1)) / (h(j) - h(j-1));
 la_r = la(j-1) + w * (la(j) - la(j-1)); lo_r = lo(j-1) + w * (lo(j) - lo(j-1));
 [rng_r, az_r] = latlon2raz(la_r, lo_r, lat0, lon0, 'wgs84');
+if ~(gr(j) > 0) || ~isfinite(gr(j)), r(1) = 3; return, end
 r(1) = 0;
 r(3) = hmin;
 r(4) = gr(j-1) + w * (gr(j) - gr(j-1));

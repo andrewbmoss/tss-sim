@@ -64,6 +64,16 @@ def _rows_for(freqs) -> list[list[float]]:
     return rows
 
 
+def test_a_whistler_branch_row_is_flagged_and_has_no_echo(tmp_path):
+    tier = RaytracePropagation(bridge_dir=tmp_path)
+    req = tier.build_request(_state(), PLATFORM, FREQS)
+    rows = _rows_for(FREQS)
+    rows[0] = _row(1.0, FREQS[0], 4)
+    _write_rays(tier.rays_path(req), req.tag, rows)
+    echoes = tier.echoes(_state(), PLATFORM, FREQS, np.random.default_rng(0))
+    assert echoes.flags[0] == "whistler_branch" and np.isnan(echoes.group_delay_s[0])
+
+
 def test_the_tag_names_the_inputs_and_nothing_else(tmp_path):
     tier = RaytracePropagation(bridge_dir=tmp_path)
     a = tier.build_request(_state(), PLATFORM, FREQS)
