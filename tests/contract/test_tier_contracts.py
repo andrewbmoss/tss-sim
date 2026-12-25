@@ -66,9 +66,7 @@ IMPLEMENTED: dict[str, tuple[str, ...]] = {
 }
 #: Registered and deliberately unimplemented.  Each must raise
 #: NotImplementedError naming its work package when it is called.
-STUBS: dict[tuple[str, str], str] = {
-    ("l1", "raytrace"): "WP2",
-}
+STUBS: dict[tuple[str, str], str] = {}
 #: Tiers on the drift-mode sequence path (WP5 Phase 3).  They take a
 #: ReceivedSequence, not the single-sweep chain, so rule 1 is checked on a
 #: short sequence below; the rest is in their unit tests.
@@ -78,6 +76,7 @@ SEQUENCE: tuple[tuple[str, str], ...] = (("l3", "drift"),)
 EXTERNAL: tuple[tuple[str, str], ...] = (
     ("l0", "iri_wrapper"),
     ("l0", "matlab_iri"),
+    ("l1", "raytrace"),  # needs a ray file from PHaRLAP; tests/unit/test_l1_raytrace.py covers it
 )
 #: Constructor arguments a tier cannot run without.
 KWARGS: dict[tuple[str, str], dict[str, object]] = {

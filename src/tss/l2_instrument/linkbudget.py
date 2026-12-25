@@ -421,6 +421,9 @@ class SounderConfig:
     rx_antenna: Antenna = field(default_factory=Antenna)
     # --- environment -----------------------------------------------------------
     sky_model: str = "franklin"
+    #: A flat sky brightness temperature in K that replaces ``sky_model`` when set.  It exists so that a
+    #: bracket on the sky (WP12) can be run through the whole budget without a made-up model name.
+    sky_temperature_override_k: float | None = None
     ionosphere: IonosphereProfile = field(default_factory=IonosphereProfile)
     absorption_legacy: bool = False
 
@@ -527,7 +530,10 @@ def link_budget(f_hz, cfg: SounderConfig) -> BudgetResult:
     pr = (eirp + path + a_db + cfg.polarization_loss_db + cfg.extra_loss_db
           + gr + cfg.feed_loss_db)
 
-    t_sky = float(sky_temperature(f_mhz, cfg.sky_model))
+    if cfg.sky_temperature_override_k is not None:
+        t_sky = float(cfg.sky_temperature_override_k)
+    else:
+        t_sky = float(sky_temperature(f_mhz, cfg.sky_model))
     t_ant = float(cfg.rx_antenna.noise_temperature(f_mhz, t_sky))
     # Feed loss attenuates the antenna noise and adds its own thermal noise.  The signal power ``pr`` is
     # at the LNA input (it includes the feed loss), and so is the receiver's noise temperature, so the

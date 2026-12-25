@@ -75,8 +75,18 @@ def test_unwritten_physics_reports_not_run_and_never_pass():
         record = by_name[name]
         assert record.verdict == "not_run"
         assert wp in record.reason
-    assert by_name["analytic_vs_raytrace_group_delay"].verdict == "not_run"
-    assert "WP2" in by_name["analytic_vs_raytrace_group_delay"].reason
+
+
+
+def test_the_v2_raytrace_check_reads_the_pinned_study_and_applies_the_single_rule():
+    """The pinned wp2_raytrace_v2 reference is checked in, so the check runs here without MATLAB.
+
+    The rule is Andrew's of 24 December 2026: within one range cell or one A1 frequency step.
+    """
+    record = {r.name: r for r in run_level("V2")}["analytic_vs_raytrace_group_delay"]
+    assert record.verdict == "pass"
+    assert record.observed == 1.0 and record.tolerance == 1.0
+    assert "disagree on whether there is an echo" in record.detail
 
 
 def test_every_not_run_and_skipped_check_carries_a_reason():

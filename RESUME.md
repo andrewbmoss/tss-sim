@@ -1,11 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 21 December 2026, pending the SCI-01 effort; see the section "WP5 close-out" at the end); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP6 is on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -27,11 +27,11 @@ today, what it does not, and what comes next.
 | Layer | Implemented tiers | Stubs | What it does not yet model |
 |---|---|---|---|
 | L0 | chapman, analytic, iri (IRI-2020, `model: pharlap` by default or `pyiri`), iri2020 (PyIRI 0.1.7); matlab_iri (PHaRLAP IRI-2020); iri_wrapper (iri2016, not built) | perturbations (WP10) | NeQuick 2, IRTAM as a tier, depletions, storm days |
-| L1 | analytic: vertical incidence, magnetoionic group index for O and X, absorption, Doppler; clutter (WP4: ground echo, plasma resonances, spread F; on by default) | raytrace (WP2, PHaRLAP) | Z branch, lateral deviation, off-vertical echoes, ray-traced clutter |
+| L1 | analytic: vertical incidence, magnetoionic group index for O and X, absorption, Doppler; clutter (WP4: ground echo, plasma resonances, spread F; on by default) | raytrace (WP2 P1, PHaRLAP at vertical incidence, O and X, through the file bridge) | off-vertical echoes and fans, horizontal gradients, ray-traced clutter; the analytic tier has no Z branch and a field-free absorption |
 | L2 | baseline, built from `config/instrument/baseline_6u.yaml`: de-chirped baseband from the A1 stepped sweep at the INS-06 digitiser rate, in-dwell dispersion, sky noise, receiver gain, clipping, quantisation; transmit-to-receive leakage, transmit impairments (`transmit_impairments`), the receive chain (front end, per-step high-pass) and the passive canceller (WP3; defaults AM -140 dBc/Hz and an ideal 26 dB canceller); HF broadcast carriers (WP4 clutter) | - | real vector channels (WP11), measured hardware behaviour (WP9) |
 | L3 | baseline (WP4): per-step transform with the chirp-rate search (64 cells, a rate per detection); the stated-P_fa detector (1e-4 per cell); the trace tracker (track-before-detect, O and X labelled by self-consistency, ground-echo and streak masks, cusp model, per-sample sigma, confidence and quality; legacy threshold-and-connect kept); SNR measurement at given cells; Poole's stationary-phase range estimator | - | O/X by measurement (WP11; labelling is model-based), the drift mode over a sequence of sweeps (WP5), measured traces with steep starts and ledges |
 | L4 | lamination (field-free), lamination_magnetoionic (Budden 12.13, the default); starting value from the tracker's onboard f_N (`start_policy: onboard`, WP4) | - | inversion across depletion crossings (detection is in, WP6 P5), reference-field error (the propagated uncertainty with the calibrated range sigma and the bias budget is in, WP6 P1, behind a switch off by default) |
-| L5 | standard: scores the Rev G set, reports what it does not score | feasibility (WP7) | NmF2/hmF2 errors, Kp classes (SCI-18 scored on a sigma for every point, the coverage stated with its tails: G1, 2026-12-05) |
+| L5 | standard: scores the Rev G set, reports what it does not score; feasibility (WP7 P1: subset, share verdicts, cell labels, surfaces) | - | NmF2/hmF2 errors, Kp classes (SCI-18 scored on a sigma for every point, the coverage stated with its tails: G1, 2026-12-05) |
 
 The C3 work (route one, route two, the field-aligned sheet, the tilt map, the
 arrival-angle options) runs as studies at parameter level, outside the L0-L5
@@ -383,6 +383,18 @@ within 2 sigma 0.76 to 0.68 (all sets 0.110 to 0.150 and 0.80 to 0.75).  Route t
 a few percent at most.  `test_range_sigma.py` and `test_bias_budget.py` now compare the installed tables to the `wp6_p6b_` pins.  The
 Technical Volume still holds the old numbers; the labels to update are in the note above.  Not rerun by decision: `wp5_route_one_follow` and
 the full tracker choice.
+
+## WP7 phase P1 (2026-12-24): the grid, the feasibility code and the smoke grid
+
+Plan: Dissertation `Plans/WP7_design_note.md` (approved by Andrew 24 December 2026, all five decisions as recommended) and `Remaining_phases_plan.md` section 5.  Nothing pinned and no cited number changes.
+
+* `config/campaigns/trade_space.yaml` now holds the grid: altitude 500, 700, 900, 1400 km; antenna 5, 10, 20, 40 m; orbit class O1 (80 deg) and O2 (30 deg), O3 reported as the pair; solar minimum and maximum; A1 only in the chain (A2 has closed-form values for INS-02, INS-03, INS-07, INS-14 and SCI-09 and is otherwise `not_evaluated`).  That is 64 crossed cells and 14 slice cells about the governing cell (900 km, O1, solar minimum; power, step dwell, sky level at 5 and 20 m).  The old sweep over antenna length, power and sweep rate is gone.
+* `tss.l5_assessment.feasibility` (was a stub): the subset of 27 scored requirements in the groups of the note (`GROUPS`, `SUBSET`, `subset_hash`), `scope_of` (SCI-23 out in O1, INS-08 and INS-18 out), `share_verdict` and `two_step_verdict` (95 and 99 per cent of INS-01a, Wilson intervals, `marginal` flag), `grid_cells`, `grid_slices`, `count_runs` (8,760 runs, which corrects the 9,160 of the first version of the note), `cell_label`, and `feasible_mask`, `binding_requirement` and `feasibility_surface`.  `required_ids` has no default: a feasible region is defined against a stated subset.
+* `tss study trade_space` (status partial): runs the smoke grid, the Chapman set through the cells named under `trade_space.smoke`, keeps every run's L5 verdicts (`keep_assessment` in `wp6_campaign`, off by default), builds one record per requirement per cell with its source and scope, labels the cell, and compares the runs with the pinned `wp6_budget` rows.  A requirement whose source is not in yet (the carries, the coverage of the orbit class) is `not_evaluated`, so a smoke cell never reads as closed.  A failed chain run gives exit status 1.  Written: `trade_space_cells.csv`, `trade_space_records.csv`, `trade_space_runs.csv`, `trade_space.json`.
+* `scripts/make_wp7_configurations.py` writes the 32 files `config/configurations/wp7_a1_<alt>km_<len>m_<class>.yaml` (`--check` for drift).  The eight older `wp7_a1_{900,1400}km_{5,10,20,40}m` files (sun-synchronous) stay, because `wp6_budget` reads them.
+* Smoke grid, 2 cells of 4 runs (`leo_500km_single`, `wp7_a1_900km_20m`; 1.8 min on 2 workers): at the pinned commit e28852d the same runs reproduce the pinned `wp6_budget` rows exactly.  On master 7 of the 8 are exact and one moved: the control run mid_day_max seed 1, SCI-07 929.8 to 879.8 m and SCI-05 0.00524 to 0.00532.  Bisected to aa39f5e (22 December, the trace-end cut on by default), which is after the pin.  So the pinned budget tables are already stale on the control before the Jackson rerun.
+* Andrew, 24 December 2026 (after the first push of P1): INS-10, SCI-01 and SCI-18 have their own goal and threshold, so their statistics are logged and not passed or failed on a share.  `feasibility.LOGGED_REQUIREMENTS`, `logged_statistics` and `is_scored`: each record carries the scenes at threshold and at goal with Wilson intervals, the spread of the achieved value and `scored: False`, and `cell_label` leaves them out and lists them under `logged`.  Only SCI-05 and SCI-07 keep the 95 and 99 per cent bars (`trade_space.SHARE_REQUIREMENTS`, which replaces the wider set of the first P1 commit).  A cell then has 21 scored requirements in O1 and 22 in O2 (27, less group E, SCI-23 in O1 and the three logged).
+* Not done, by design: the IRI scene sets and the coverage of the orbit class (P2), the WP5 and WP3 carries (P2), the slices (P2), the full sweep (P3, asked for first with its time), the 900 km check of the C3 numbers (about 1 hour, asked for first).  Tests: `test_feasibility.py` (21), `test_trade_space.py` (16 fast, 1 slow).
 
 ## Next, in order
 
@@ -2151,23 +2163,29 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 * **ISIS-1 file for runs on a clean branch:** since M-08 `local_ne_path` does not search `Dissertation\ISISValidation`; set `TSS_ISIS_NE`
   to `C:\Users\Andrew\PhD\Dissertation\ISISValidation\isis1_ne.asc` (its SHA-256 equals the one in the old tracker-choice manifest).
 
-## WP5 close-out: gates G3 and G4 closed (21 December 2026)
+## WP5 close-out: gates G3 and G4 closed (24 December 2026)
 
-**WP5 is complete.  Gates G3 and G4 are closed.**
+**WP5 is complete.  Gates G3 and G4 are closed, with SCI-01 not verified on ISIS data and carried as an open risk.**
 
-* **Andrew, 21 December 2026, 23:55 UTC:** "G3 and G4 can be closed with all recommendations accepted, pending the effort
-  running now to test SCI-01 against empirical data."  Condition: the SCI-01 effort.  It is handled in the project thread
-  "Find recorded datasets to test retrieval"; nothing for it is scoped, built or run here.
+* **Andrew, 24 December 2026, 20:25 UTC:** "Close G3 and G4, I would like better confirmation that our algorithms are accurate,
+  but it appears we've gone as far a practical with available data."  This replaces the condition of 21 December.
+* **Andrew, 21 December 2026, 23:55 UTC (superseded as to the condition):** "G3 and G4 can be closed with all
+  recommendations accepted, pending the effort running now to test SCI-01 against empirical data."  The recommendations were
+  accepted that day; the condition, the SCI-01 test against radar, has since been run in another thread.
+* **SCI-01 is not verified on ISIS data.**  Against incoherent-scatter radar the peak height error stayed well above the
+  20 km target.  It is a limit of the archived ISIS records and not a statement about the instrument of this work.  Carried as
+  an open risk.  Evidence: Technical Volume subsection "Radar Test on ISIS Ionograms and the Limit of the Archive"
+  (`sec:wp6isrlimit`, Dissertation PR 85).
 * **The item-level cards of 18 December 2026** (G3 items 1A, 2B, 3A, 4B; G4 items on the SCI-23 verdict, the MIS-10 bound,
-  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closure of
-  21 December is what settles them.  The dates below are the dates of the cards.
+  the lag and Rev H in place) were answered that day.  Andrew said afterwards that they were not final; the closures of
+  21 and 24 December settle them.  The dates below are the dates of the cards.
 * **G3 item 4 changed.**  Andrew tapped 4B (null scan stays in WP5) on 18 December.  The recommendation was 4A (WP11).  He
   accepted the recommendations on 21 December and, asked which home stands, chose **4A: WP11** (card, 21 December 23:57 UTC).
   The study and its pin move to WP11 as its starting result.
 * Decision notes: Dissertation `Plans/project-notes/WP5/` (G3 items 1 to 4, G4 items 1 to 4); the questions asked are in
   `Plans/G3_G4_decision_pack.md` and `Plans/G3_decision_sheet.md` (a record, left as written).
 
-### Decisions (closed 21 December 2026)
+### Decisions (closed 24 December 2026)
 
 * **G4: SCI-23 verdict "met on the main profile, conditional".**  Route two on depletion walls, with the mean of both edges
   and the tracker's trace as the verdict estimator, meets the SCI-23 threshold (50 m/s) on the equatorial evening at the
@@ -2207,8 +2225,9 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
 
 ### What later work packages inherit
 
-0. **SCI-01 against empirical data** (the condition of the closure of G3 and G4, 21 December).  Handled in the project
-   thread "Find recorded datasets to test retrieval"; not scoped or run here.
+0. **SCI-01: not verified on ISIS data; an open risk.**  The radar test (24 December) left the peak height error well above
+   the 20 km target.  Evidence and its limits: Technical Volume subsection "Radar Test on ISIS Ionograms and the Limit of the
+   Archive" (`sec:wp6isrlimit`).  WP6 owns any further test; nothing is scoped here.
 1. **A depletion detector for measured profiles.**  Not built.  The screen fails on ISIS-1 (77.4 % false alarms against the
    plan's 5 %), and an exploratory check says the premise, not the reading, is at fault.  SCI-23 stays "not demonstrated
    on measured profiles" until one exists (plan section 9).
@@ -2473,3 +2492,23 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
   and for O and X only with a good foF2 prior (86 to 48 km with TOPIST's, 90 to 60 km with the radar's); with the tracker's own cusp foF2 it gives none.
   Blind rules (spike filter, weak samples, fragments, X off the X predicted from O) recover little; the best, X more than 30 to 50 km from the prediction, helps the 28 and is neutral on all 126.
 * **Nothing added to the tracker; no default, pin or cited number changed.**  Open: the checker needs the 63-ionogram test set; the foF2 prior and the peak model are the limits, not the paths.
+
+## WP12 P1: the 0.33 MHz sky bracket through the link budget (2026-12-24, branch `claude/project-thread-f3a858`; Andrew: "Start 2 and 3 now")
+
+* **Study `sky_noise_bracket`** (`src/tss/studies/sky_noise_bracket.py`, tests `tests/unit/test_sky_noise_bracket.py`, pin `data/reference/sky_noise_bracket`, strict at 4b8b236): the sky bracket 1e7 to 4e7 K at 0.33 MHz (`Remaining_phases_plan.md` section 2, P1) through the short-dipole model and `link_budget` for 5, 10, 20 and 40 m.  Needed one addition to the budget, `SounderConfig.sky_temperature_override_k` (off by default, no number moves).
+* **Result (sky-dominance margin, dB, at 1e7 K / Cane polar 2.57e7 K / 4e7 K):** 5 m -3.7 / +0.4 / +2.3; 10 m +4.8 / +8.9 / +10.8; 20 m +13.4 / +17.5 / +19.4; 40 m +22.0 / +26.1 / +28.0.  Only the 5 m dipole depends on the answer: it loses 5.2 dB of receive SNR at 1e7 K and 2.0 dB at 4e7 K, and it can tolerate a sky only 0.4 dB below Cane before a 3 dB penalty (10 m: 8.9 dB, 20 m: 17.4 dB, 40 m: 26.0 dB).  If the sky is 1e7 K from 0.33 to 0.6 MHz the 5 m dipole clears from 0.44 MHz upward.
+* **Absolute SNR** (1 W, one dipole on each end, a night topside reflecting at 780 km seen from 900 km) is 18.7 / 15.9 dB for 5 m and 49.5 / 43.5 dB for 40 m at 1e7 / 4e7 K; it belongs to that geometry only.  A lower sky raises the SNR for every length, by less for the 5 m (2.8 dB across the bracket against 6.0 dB for the 40 m).
+* **The Franklin and MacLean power law continued down gives 4.37e7 K at 0.33 MHz**, 0.4 dB above the top of the bracket.  The memo `WP12_sky_noise_recommendation.md` section 4 predates the 5 October antenna correction and quotes 3.5 dB for the 5 m on Cane; the code and the TV give +0.4 to +0.5 dB.
+* **No default, pin or cited number changed.**  The TV text and table are in the Dissertation repository (`tv_instrument.tex`).  Open: T2 to T4 (Wind/WAVES reduction, AKR statistics, the ISIS-1 background) and the margin column in proposal section 3.7.4.
+
+## WP2 P1: the PHaRLAP tier and the V2 check (2026-12-25, branch `claude/project-thread-y567t1`; Andrew: "Yes, start this work now")
+
+* **Tier** `l1/raytrace` (`src/tss/l1_propagation/raytrace.py`, `matlab/tss/tss_raytrace_vertical.m`, tests `tests/unit/test_l1_raytrace.py`, 16): PHaRLAP 4.7.4 `raytrace_3d` at vertical incidence through the same state, field and collision frequency as `analytic`, O and X, through the file bridge (CSV, tag over the inputs, `docs/matlab-python-bridge.md`).  A missing ray file raises; there is no fallback to `analytic`.  Fans (`fan_half_angle_deg` above 0) raise `NotImplementedError`.  `analytic.two_way_gain_db` is now public and shared.
+* **Study `wp2_raytrace_v2`** (`src/tss/studies/wp2_raytrace_v2.py`, tests `tests/unit/test_wp2_raytrace_v2.py`, figure `tss figure wp2_raytrace_v2`), pinned `data/reference/wp2_raytrace_v2_rule` (strict at eed2107, 36 cases: six Chapman classes at 0, 45, 70 deg and 500 km, 45 deg at 900 and 1400 km, plus six no-field controls; 48 frequencies each; the folder holds the requests, profiles, ray files and sidecars).  The check `analytic_vs_raytrace_group_delay` reads the pin and **passes** under Andrew's single rule (24 Dec 2026, "Single rule"): a row with an echo in both tiers agrees if its virtual range is within one range cell or its equivalent frequency shift is within one A1 step, min(0.05 f, 150 kHz) from INS-02, and the tiers agree on whether there is an echo.  All 2150 rows agree (984 O and 987 X with the field, 179 O control), also at the goal step min(0.025 f, 150 kHz), so the rule is lenient: it was set from INS-02 before it was applied, not from the data.  The request tags hash the profile's floating-point text, so a rerun reuses the pinned ray files only on the machine that made them (the PC); another machine writes new requests and needs MATLAB.  The study names its generator seed (`L1_ECHO_SEED`, not drawn from) after the pin was made, so the pin's manifest at e922ce9 lists no seeds and no number depends on it.  The first pin, scored by the cell alone (strict at eed2107), was removed, its history is at 5b69fcc.  The analytic absorption stays field-free for now (Andrew, 24 Dec 2026), so the difference is reported and not scored.
+* **Result, with the field (O / X):** rows with an echo in both 984 / 987 of 1440.  Alone, the cell gives 87.1 % / 95.1 % of all rows, and 91.4 % / 96.0 % of those away from the cutoff (1.0 km from 3 MHz up, 3 MHz / f below; the first look used a flat 1 km and the cell was refined after the first run, the share within a flat 1 km is in `summary.md`), median difference 0.41 / 0.24 km.  Rows beyond a cell are at most 38 / 11 kHz from agreeing in frequency (the range difference diverges at the cutoff, so a range limit alone is the wrong test there).  0 rows disagree on whether there is an echo.  No field (control, O): median 0.13 km, 96 % within a cell away from the cutoff, absorption ratio 1.00.
+* **Findings the analytic tier does not have:** (1) PHaRLAP traces a Z branch (index below 1 but above the O cutoff) where the analytic tier says evanescent, 85 O rows and 60 X rows (X rows are whistler-branch, index above 1, and are not traced, flag `whistler_branch`).  (2) The analytic absorption has no magnetic field.  With the field PHaRLAP's is larger by a median 1.7 (O) and 3.6 (X), up to 100 dB near the cutoff; with no field the ratio is 1.00.  The amplitude is lower with the field by a median 0.27 dB (O) and 0.52 dB (X) away from the cutoff, a 95th percentile of 3.4 and 3.7 dB, and up to 37 and 17 dB near it.  (3) The ray's lateral offset reaches 76 km (O) and 25 km (X) in a uniform ionosphere.
+* **PHaRLAP's own numerics** (45 deg, 500 km): the toolkit's suggested tolerance (1e-8, steps 0.01 to 5 km) is 0.04 to 0.35 km short on average against 1e-10 (median 0.09 km, 95th percentile 0.5 km), 1e-12 against 1e-10 is median 0.004 km, and a 2.5 km grid against 5 km is median 0.15 to 0.21 km, up to 12 km near the cutoff.  The tier defaults to 1e-10 with steps 0.001 to 1 km.  At that setting the toolkit stops 21 of 2789 rays after its 20000-point limit (20 in the mid-day minimum case at 1400 km, 1 in the evening equatorial maximum case at 70 deg and 500 km), so the request carries a fallback ladder (1e-9, then 1e-8) and `tol_step` records which gave each row.
+* **Not isolated:** with the field the PHaRLAP range is a systematic 0.05 to 0.14 % shorter than analytic in the bulk (0.5 to 1 km at 900 and 1400 km), and about 0 with no field.  The tolerance accounts for part of it.  The rest could be the profile interpolation (linear in the analytic tier, smooth in PHaRLAP's grid) or the field treatment; it is below one range cell and is not chased.
+* **3-D follow-up, closed (25 Dec 2026; Andrew's yes covers it):** the analytic offset agrees with PHaRLAP within 10 % in 24 of 24 rays (6 of 6 rows) through the uniform ionosphere and in 3 of 24 rays (0 of 6 rows) through the IRI 3-D grid (`wp6_p4_lateral`).  Study `wp2_p1_iri3d_lateral` (`src/tss/studies/wp2_p1_iri3d_lateral.py`, `scripts/matlab/wp2_p1_iri3d_followup.m`, tests `tests/unit/test_wp2_p1_iri3d_lateral.py`, figure `tss figure wp2_p1_iri3d_lateral`), pinned `data/reference/wp2_p1_iri3d_lateral` (strict at c4d8af1; the 24 rays traced again under ten variants, 11 s of PHaRLAP).  (1) It is not the toolkit: tolerance 1e-8 to 1e-10 moves the reflection point at most 14 m (O) and 36 m (X), half the node spacing at most 11 m and 37 m, and no ray ends in a label other than the expected penetration.  (2) It is IRI's gradient at the origin: replacing the grid by the uniform profile times exp(G.x), with G the log-gradient up the origin column, reproduces the shift to 1.2 % (median 0.2 %), half the gradient gives 0.49 to 0.53 of it and double gives 1.8 to 2.3 times it.  (3) An independent first-order field-free estimate (no ray tracer) is 1.10 to 1.17 times PHaRLAP's field-free shift in the north and 1.10 to 1.18 times in the east, 12 of 12 cases, with its cutoff within 0.08 km; it is high by a consistent 10 to 17 %, cause not isolated, and it has no field so it does not model the X wave.  (4) Size: the gradient shifts the reflection point by 0.1 to 11.8 km, 3 to 34 % of the O offset and 17 to 183 % of the X offset; IRI's gradient is 1.8 to 7.9 % per 100 km, an isodensity tilt of 1.7 to 9.5 deg (1.7 to 3.5 deg at 45 and 70 N, 5.4 to 9.5 deg at 15 N, against the 0.5 to 3 deg of `lateralbound`).  Limits: IRI is a monthly median, three latitudes and one date and four levels are a spot check, and a vertical sounding does not measure the horizontal gradient.  Whether the offset is applied stays Andrew's WP6 G3 question (report-only, nothing wired into the product).  No default, pin or earlier number changed.
+* **Technical Volume:** the V2 text is in `..\Dissertation\TechnicalVolume\tv_vv.tex`, the 3-D follow-up in `tv_architecture.tex` (Table `tab:iri3dshift`, Figure `fig:iri3dlateral`) and `tv_uncertainty.tex` (Dissertation PR with this one).  No number cited earlier moved.
+

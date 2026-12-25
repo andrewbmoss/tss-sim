@@ -1,0 +1,35 @@
+{
+  "study": "wp2_p1_iri3d_lateral",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp2_p1_iri3d_lateral",
+  "manifest": "data\\reference\\wp2_p1_iri3d_lateral\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp2_p1_iri3d_lateral\\wp2p1_iri3d_rays_iri2020_r12-105.csv",
+    "data\\reference\\wp2_p1_iri3d_lateral\\wp2p1_iri3d_gradient_iri2020_r12-105.csv",
+    "data\\reference\\wp2_p1_iri3d_lateral\\wp2p1_iri3d_rays_iri2020_r12-105.json",
+    "data\\reference\\wp2_p1_iri3d_lateral\\wp2_p1_iri3d_rows.csv",
+    "data\\reference\\wp2_p1_iri3d_lateral\\wp2_p1_iri3d_lateral.json",
+    "data\\reference\\wp2_p1_iri3d_lateral\\summary.md"
+  ],
+  "metrics": {
+    "n_rays": 24,
+    "reproduces_pin_max_m": 0.0,
+    "tolerance_max_m_O": 13.997971135273575,
+    "tolerance_max_m_X": 35.52191290160984,
+    "grid_max_m_O": 10.89914804734635,
+    "grid_max_m_X": 36.916118711603254,
+    "replay_rel_diff_max": 0.01155286179280016,
+    "sum_residual_max_m": 280.2298515579291,
+    "n_within_10pct_uniform": 24,
+    "n_within_10pct_iri3d": 3,
+    "estimate_north_ratio_min": 1.0971720550540174,
+    "estimate_north_ratio_max": 1.1713855473296084
+  },
+  "work_packages": [
+    "WP2",
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

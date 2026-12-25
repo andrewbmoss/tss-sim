@@ -32,12 +32,14 @@ Module                  Status    Note
                                   ``l1/analytic``.
 ``facet``               partial   The plate model per sweep, registered as
                                   ``l1/facet`` (WP5 Phase 2, D4).
-``raytrace``            stub      PHaRLAP through the MATLAB bridge.
+``raytrace``            done      PHaRLAP through the MATLAB bridge, vertical
+                                  incidence.  Needs a ray file generated on
+                                  the machine with MATLAB.
 ``offvertical``         stub      Depletion wall geometry, WP10, goal level.
 ======================  ========  ==========================================
 
-Both stubs are registered or importable so that a campaign naming them can be
-validated before they exist.  They raise :class:`NotImplementedError` when
+The stub is registered or importable so that a campaign naming it can be
+validated before it exists.  It raises :class:`NotImplementedError` when
 called, with a message naming the work package.
 """
 

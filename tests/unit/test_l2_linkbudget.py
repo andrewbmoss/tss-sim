@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "src"
@@ -150,6 +151,18 @@ def test_receiver_noise_takes_over_at_very_low_efficiency():
     r = lb.link_budget(20e6, cfg)
     t_rx = (lb.undb(cfg.rx_noise_figure_db) - 1.0) * lb.T0_REF
     assert r.system_temperature_k < 3.0 * t_rx
+
+
+def test_a_flat_sky_override_replaces_the_sky_model_and_nothing_else():
+    f_hz = 5.0e6
+    base = lb.SounderConfig()
+    flat = lb.SounderConfig(sky_temperature_override_k=1.0e6)
+    a, b = lb.link_budget(f_hz, base), lb.link_budget(f_hz, flat)
+    assert b.sky_temperature_k == 1.0e6
+    assert a.rx_power_dbw == b.rx_power_dbw
+    assert a.snr_db != b.snr_db
+    # No override leaves the default result as it was.
+    assert a.sky_temperature_k == pytest.approx(float(lb.sky_temperature(5.0, "franklin")))
 
 
 # --- FMCW processing --------------------------------------------------------

@@ -133,9 +133,9 @@ else
     end
 
     % raytrace_3d is reported as visible or not, and nothing stronger.  Its
-    % argument list is not fixed here (see tss_raytrace_3d, which is a stub
-    % until WP2), so there is no trial call that could be made honestly.  This
-    % line answers a path question and says so.
+    % argument list is used by tss_raytrace_vertical, which is where it is
+    % exercised, so there is no trial call here.  This line answers a path
+    % question and says so.
     info.raytrace_3d_on_path = ~isempty(which('raytrace_3d'));
 end
 
@@ -151,7 +151,7 @@ if info.pharlap_ok
     fprintf('  PHaRLAP       %s\n', info.pharlap_root);
     fprintf('                iri2020 called successfully, so the IRI tiers will run.\n');
     if info.raytrace_3d_on_path
-        fprintf('                raytrace_3d is visible on the path (not called, see tss_raytrace_3d).\n');
+        fprintf('                raytrace_3d is visible on the path (not called, see tss_raytrace_vertical).\n');
     else
         fprintf('                raytrace_3d is NOT visible; the ray-traced L1 tier will not run.\n');
     end
