@@ -2096,3 +2096,71 @@ def _fig_wp2_raytrace_v2(out: Path, *, source: str | Path | None = None) -> list
     style.grid(ax)
     fig.tight_layout(h_pad=1.5)
     return style.savefig(fig, Path(out) / "wp2_raytrace_v2", formats=("pdf", "png"))
+
+
+_I3_ROWS = "data/reference/wp2_p1_iri3d_lateral/wp2_p1_iri3d_rows.csv"
+
+
+@register_figure(
+    "wp2_p1_iri3d_lateral",
+    description=(
+        "The lateral offset of a vertical sounding through the 3-D IRI grid: the analytic offset against PHaRLAP's through "
+        "a uniform and the 3-D ionosphere, and the first-order gradient estimate against PHaRLAP's field-free shift."
+    ),
+    inputs=(_I3_ROWS,),
+    status="implemented",
+    produced_by="tss study wp2_p1_iri3d_lateral",
+)
+def _fig_wp2_p1_iri3d_lateral(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Top, (a) to (f): the north offset of the reflection point against the sounding frequency, O above X, at 15, 45 and 70
+    degrees north.  The analytic offset and PHaRLAP's through the uniform ionosphere agree.  Through IRI's 3-D grid the
+    reflection point moves by the gradient term, a fraction of the offset for O and as much as the offset for X at 15
+    degrees north.  Bottom, (g): the first-order, field-free estimate of that term against PHaRLAP's field-free shift, the
+    12 cases, with the line of equality.  Source: ``wp2_p1_iri3d_rows.csv``."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    from tss.config import repo_root
+    from tss.figures import style
+
+    rows = read_table(repo_root() / _I3_ROWS if source is None else source)
+    style.use()
+    fig = plt.figure(figsize=(9.6, 8.6))
+    gs = fig.add_gridspec(3, 3, height_ratios=[1.0, 1.0, 1.1])
+    lats = sorted({float(r["lat_deg"]) for r in rows})
+    letters = iter("abcdef")
+    for i, mode in enumerate(("O", "X")):
+        for j, lat in enumerate(lats):
+            ax = fig.add_subplot(gs[i, j])
+            sel = sorted((r for r in rows if r["mode"] == mode and float(r["lat_deg"]) == lat), key=lambda r: float(r["freq_mhz"]))
+            fr = np.array([float(r["freq_mhz"]) for r in sel])
+            for key, label, slot, marker in (("analytic", "analytic", 3, ""), ("uniform", "PHaRLAP, uniform", 0, "s"),
+                                             ("iri3d", "PHaRLAP, 3-D IRI", 1, "o")):
+                y = np.array([float(r[f"{key}_north_m"]) for r in sel]) / 1e3
+                ax.plot(fr, y, color=style.SERIES[slot], marker=marker, markersize=4.5, linewidth=1.2 if not marker else 0.8,
+                        linestyle="-" if not marker else "none", label=label)
+            ax.axhline(0.0, color=style.INK_2, linewidth=0.6)
+            ax.set_title(f"({next(letters)}) {mode} wave, {lat:.0f} deg N", fontsize=9)
+            if j == 0:
+                ax.set_ylabel("north offset (km)")
+            if i == 1:
+                ax.set_xlabel("frequency (MHz)")
+            if i == 0 and j == 0:
+                ax.legend(fontsize=7.5, loc="best")
+            style.grid(ax)
+    ax = fig.add_subplot(gs[2, :])
+    o_rows = [r for r in rows if r["mode"] == "O"]
+    for slot, lat in enumerate(lats):
+        sel = [r for r in o_rows if float(r["lat_deg"]) == lat]
+        ax.plot([float(r["nofield_shift_north_m"]) / 1e3 for r in sel], [float(r["estimate_north_m"]) / 1e3 for r in sel],
+                linestyle="none", marker="o", markersize=5, color=style.SERIES[slot], label=f"{lat:.0f} deg N")
+    lim = np.array(ax.get_xlim() + ax.get_ylim())
+    lo, hi = float(lim.min()), float(lim.max())
+    ax.plot([lo, hi], [lo, hi], color=style.INK_2, linewidth=0.8, label="equal")
+    ax.set_xlabel("PHaRLAP field-free shift from IRI's gradients, north (km)")
+    ax.set_ylabel("first-order estimate (km)")
+    ax.set_title("(g) The gradient term: an independent first-order estimate against PHaRLAP", fontsize=9)
+    ax.legend(fontsize=8, loc="upper left")
+    style.grid(ax)
+    fig.tight_layout(h_pad=1.4)
+    return style.savefig(fig, Path(out) / "wp2_p1_iri3d_lateral", formats=("pdf", "png"))
