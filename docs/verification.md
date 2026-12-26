@@ -366,16 +366,49 @@ Franklin and MacLean 1969 now has its study and pin (`franklin_maclean_check`, `
 0.6 MHz, 4e5 K at 12 MHz, +/- 2 dB, p. 900), which the model passes through by construction, one design figure (Table I,
 p. 904, 45 dB over kTB at 2 MHz, which is 3.4 dB above the model) and a guess for 0.1 to 0.6 MHz (2e7 to 3e7 K, p. 900;
 the model is 1.6 dB above it at 0.33 MHz and 8.4 dB above at 0.1 MHz).  The check is `partial`: 3 of 5 items, 1 of the 3
-that are independent of the model's construction.  Run: 25 checks, 18 pass, 2 partial, 1 skipped, 4 not run.
+that are independent of the model's construction.
 
 The Zawdie check was registered as a topside ionogram comparison.  Zawdie et al. (2017, Radio Science 52, 767-783)
-calculate HF absorption from the ground and have no ionograms, so the check is renamed `zawdie_2017_hf_absorption`
-and its target is the total absorption of Figs. 1 and 10 (5 MHz X mode: about 44 to 45 dB by day and 2.3 dB at night,
-read from the plots to about +/- 2 dB).  It needs an electron-neutral collision term that L1 absorption does not have.
+calculate HF absorption from the ground and have no ionograms, so the check is renamed `zawdie_2017_hf_absorption`.
+It now has its study and pin (`zawdie_absorption`, `data/reference/wp8_zawdie_absorption`, strict at 68c5565, 26 December
+2026).  The target is Fig. 1: 5 MHz X mode from the ground at 28 N, 0 E on 14 March 2010.  Its totals are round trip
+(44.7 dB by day, 2.3 dB at night, read from the plot to about 1 dB); its dB/km curves are one way.  The study runs the
+field-free L1 absorption coefficient through IRI-2020 and NRLMSISE-00 (PHaRLAP) with the paper's electron-neutral
+collision frequency (`electron_neutral_collision_frequency`, off by default), from 65 km to the O cutoff.  The field is
+left out of the coefficient (Andrew, 24 December 2026) and enters only through the X-mode cutoff height, which is
+reported beside it.  The day hour is 10 LT (the plot title of the paper's Fig. 2); the night hour is not stated and 04 LT
+was fixed before the run, with a sweep of every second hour as a sensitivity that decides nothing.  The rule was stated
+before the run: within the reading uncertainty is `reproduced`, within a factor 1.5 (dB, dB/km), 15 km or 20 percentage
+points is `differs, cause not isolated`, and beyond that `not reproduced`.
 
-What still has no reference values or no study: Zawdie 2017 (above), Chartier 2022 (the published cases are Fig. 2,
-a picture, plus counts; the PHaRLAP tier does vertical incidence only, so the replication is limited to the two vertical
-ionograms), and the V2 NeQuick 2 comparison (no `nequick2` L0 tier).  The studies
+The check **fails**: 2 of 18 items are reproduced, 1 differs with the cause not isolated, and 15 are not reproduced.  At
+10 LT the model reflects at 140 km (paper 178 km) and gives 19.2 dB round trip (paper 44.7 dB) and an E peak of
+0.34 dB/km (paper 1.0).  At 04 LT the layer peaks at 2.65 MHz and the wave does not reach its cutoff; in the sweep only
+08 to 20 LT reflect.  The paper's density is lower than IRI-2020 above 110 km (2.4e11 m^-3 at 178 km against 6.2e11 m^-3
+at 178 km), so part of the difference is the profile.  A diagnostic runs the model's absorption on the paper's own day
+density and collision frequency (both read from Figs. 1 and 2, the second for 10 N): 26.3 dB round trip (band 15.2 to
+43.9 dB from the reading uncertainty) and 0.57 dB/km, against 44.7 dB and 1.0 dB/km.  A factor of about 1.7 therefore
+remains with the paper's own profile, at the edge of the reading uncertainty.  The cause is not isolated.  The candidates
+are IRI-2016 against IRI-2020, the unstated solar and geomagnetic indices and D-region option, the unstated night hour,
+and the field.  The MSIS exospheric temperature is the same (1027.318 K) at every hour in the export, which is not
+understood.  Run: 25 checks, 18 pass, 1 fail, 3 partial, 1 skipped, 2 not run.
+
+Chartier 2022 now has its study and pin (`chartier_fig2_vertical`, `data/reference/wp8_chartier_fig2_vertical`, vertical
+case only, 26 December 2026).  The paper gives Fig. 2 as a picture, so its values are readings by eye (about 100 km and
+0.3 MHz).  The independent reference is the author's own reproduction in `nisc-verify` (a 3-D Haselgrove tracer, no
+PHaRLAP) over a three-layer Chapman ionosphere matched to the caption, exported to
+`data/reference/chartier2022/fig02_vertical_nisc.json`.  The PHaRLAP tier agrees with it at every echo of both links
+(39 of 39 and 40 of 40 rows, largest difference 1.3 km and 28.8 km, the latter at the 10.6 MHz nose where the range
+changes by 1 km in 1.5 kHz).  Against the paper's figure the Chapman ionosphere's traces reach 1800 km at 9.8 and
+10.2 MHz where the paper shows about 9 MHz.  The nisc tracer does the same, which shows that the tier and the tracer
+agree and not why the paper differs.  The cause is not isolated (the paper's own scripts use IRI at R12 = 100, not this
+profile; no run here has varied it), so five of the six readings are `differs, cause not isolated` and the check is
+`partial`: 3 of 8 items reproduced.  The oblique links and the constellation
+figures (129 rays, nine and 132 satellites) are not simulated.  The ray files were traced once, with MATLAB and PHaRLAP
+4.7.4, at commit 3b357b2.  Run: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
+
+What still has no reference values or no study: the V2 NeQuick 2 comparison (no `nequick2`
+L0 tier).  The studies
 `data_volume`, `antenna_scale` and `link_budget` were pinned strict on 26 December 2026 as `wp0_data_volume`,
 `wp3_antenna_scale` and `wp3_link_budget` (each under 2 s on a clean tree at 2df28dc and its two successors;
 tss-sim PR for branch `claude/project-thread-4pyod0`).  Every number that the code and docs already cited

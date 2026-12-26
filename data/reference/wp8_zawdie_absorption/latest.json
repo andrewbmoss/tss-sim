@@ -1,0 +1,42 @@
+{
+  "study": "zawdie_absorption",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp8_zawdie_absorption",
+  "manifest": "data\\reference\\wp8_zawdie_absorption\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h00lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h02lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h04lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h06lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h08lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h08lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h10lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h10lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h12lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h12lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h14lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h14lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h16lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h16lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h18lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h18lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h20lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h20lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h22lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68.json",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption.json",
+    "data\\reference\\wp8_zawdie_absorption\\summary.md"
+  ],
+  "metrics": {
+    "items": 18,
+    "reproduced": 2,
+    "differs_cause_not_isolated": 1,
+    "not_reproduced": 15
+  },
+  "work_packages": [
+    "WP8"
+  ],
+  "claims": [
+    "C1"
+  ]
+}

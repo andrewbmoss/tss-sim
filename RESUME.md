@@ -2577,7 +2577,13 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **Decided 26 Dec 2026 (Andrew):** off-vertical echoes (SCI-25, INS-16) are inside the dissertation boundary and are to be
   modelled and characterized (thread "Model and characterize oblique echoes"); both stay open.  Storm-day performance
   (SCI-13, SW-04) is characterized and does not drive pass or fail.
-* **For Andrew:** who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **Independent review of INS-21 and INS-33 (26 Dec 2026, documents only, no schematic exists in either repository):**
+  INS-21 is met at block level by the primary design (one AD9959 die and one REFCLK for the chirp and the de-chirp
+  reference), resting on an uncited datasheet property; the AD9910 fallback cannot be decided.  INS-33 is not met by the
+  documented design: the Required Phase 1a digitiser (MOTU M4) has no external clock input, and INS-33 is in neither
+  the BOM Rev 1 nor the WP9 bench specification Rev A.  Report: `/mnt/project-files/wp8/ins21_ins33_independent_review_2026-12-26.md`.
+  Both stay `open` until Andrew's schematic review.
+* **For Andrew:** whether a bench or BOM revision should add INS-33 (a digitiser with a clock input), the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
@@ -2613,7 +2619,21 @@ existing pins where appropriate, and new pins run where not."
   states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
   and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
   registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
-* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).
+* **Chartier 2022 (vertical case only):** study `chartier_fig2_vertical`, pin `wp8_chartier_fig2_vertical` (strict, MATLAB and
+  PHaRLAP 4.7.4), reference export `data/reference/chartier2022/fig02_vertical_nisc.json` from the author's `nisc-verify`.
+  The PHaRLAP tier agrees with that independent tracer at every echo (39 of 39, 40 of 40); the paper's by-eye readings
+  differ at 4 MHz and at the nose (the traces reach 1800 km at 9.8 and 10.2 MHz against about 9 MHz), and the cause is not
+  isolated: both tracers use the Chapman stand-in and the paper's scripts use IRI at R12 = 100.  The check is
+  `partial`: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
+* **Zawdie 2017:** study `zawdie_absorption` (MATLAB `matlab/tss/tss_zawdie_profiles.m` makes IRI-2020 and NRLMSISE-00 profiles
+  for 12 hours of 14 March 2010 at 28 N, 0 E), pin `wp8_zawdie_absorption` (strict at 68c5565).  The optional
+  `electron_neutral_collision_frequency` (Eqs. 23 to 28, off by default) is the paper's collision term.  Fig. 1 totals are
+  round trip.  The check **fails**: 2 of 18 items reproduced (day 10 LT: 19.2 dB against 44.7 dB, reflection 140 km against
+  178 km; 04 LT never reaches 5 MHz).  The paper's density is lower than IRI-2020 above 110 km, and on the paper's own digitised
+  day profile the model still gives 26.3 dB (band 15.2 to 43.9 dB) against 44.7 dB.  Cause not isolated (IRI-2016 against
+  2020, unstated indices and night hour, the field left out).  Run: 25 checks, 18 pass, 1 fail, 3 partial, 1 skipped,
+  2 not run.  A NeQuick 2 L0 tier is WP2.
+
 ## WP6 tilt sweep (2026-12-26, branch `claude/wp6-tilt-sweep`, PR 128; Andrew: "we should characterize the impact of a range of tilts between 0-10 deg")
 
 - `tss.l4_retrieval.tilt_sweep` and the study `wp6_tilt_sweep`: the total height sigma and its coverage at 0 to 10 deg from the pinned `wp6_p6d_budget` levels, in closed form (the tilt only scales the lateral term), no chain run;

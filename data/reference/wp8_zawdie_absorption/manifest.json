@@ -1,0 +1,242 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    },
+    "zawdie_absorption": {
+      "generate": true
+    }
+  },
+  "config_sha256": "0f6ec3da7d916f951b2de001e8289a3345d68418e5562acfa164e1cac45ee118",
+  "configuration": "",
+  "created_utc": "2026-12-26T20:18:27+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "HEAD",
+    "commit": "68c556568dd29454900399a1bab31b86edc6ca65",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "60782",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h00lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h00lt",
+      "sha256": "fcc2448a67d31ae064e284176dcec882300228f089d6c51fd53cb446b3e67fb8"
+    },
+    {
+      "bytes": "60730",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h02lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h02lt",
+      "sha256": "36ef020882e7628832adfa47464385be524b4b569869f8220240f5bb91056b5a"
+    },
+    {
+      "bytes": "60790",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h04lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h04lt",
+      "sha256": "6ff176d011b960acdc43f97acd28ddea32364240620408b0f7ece7cc2aff83b8"
+    },
+    {
+      "bytes": "60888",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h06lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h06lt",
+      "sha256": "90c7a748280b0853f64b1c2cca776861d8798255228a649af19d2e414bdd15dd"
+    },
+    {
+      "bytes": "60926",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h08lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h08lt",
+      "sha256": "b25f9f7fb46de300b1f7de7e362c04a977a498b8c738df829c151567135e4c04"
+    },
+    {
+      "bytes": "60882",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h10lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h10lt",
+      "sha256": "f82af6b7ae62742d7f1bee913f667d00ea95c38c5e24488aeba68ecaf8308dc8"
+    },
+    {
+      "bytes": "60901",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h12lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h12lt",
+      "sha256": "a684c45cc1836f581551b908562f230823336d95faef7fe3ce2cdf62f651f7bf"
+    },
+    {
+      "bytes": "60913",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h14lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h14lt",
+      "sha256": "b86d3c87ec2a0c48edf2c4ea5de018bac36d564ec735885d8ac1aceb5d6e6140"
+    },
+    {
+      "bytes": "60947",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h16lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h16lt",
+      "sha256": "0f093611960b8bedfa5fbf552aea6572b1ee05f029643ea19a900d5ee6ecef32"
+    },
+    {
+      "bytes": "60922",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h18lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h18lt",
+      "sha256": "56b0158e3691a0b043e7742afee9e6ec47cde2e0ddfae4f6e8f193cba87be6db"
+    },
+    {
+      "bytes": "60771",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h20lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h20lt",
+      "sha256": "14828a80a4f1bcb973ed955e8a292dbac483ebac245f1ca7a84a3e976161ac65"
+    },
+    {
+      "bytes": "60782",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h22lt.csv",
+      "role": "IRI-2020 and NRLMSISE-00 profile, h22lt",
+      "sha256": "32be36afa26210146041677f2b6e6cfa72418adcfc5edb0e35ff01bdf2c12b25"
+    },
+    {
+      "bytes": "6665",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68.json",
+      "role": "IRI and MSIS export sidecar",
+      "sha256": "264da9f545711cf8dacac05ce1a16f5bf8ad69d81defb0a6bd78840de7f41320"
+    }
+  ],
+  "notes": "5 MHz vertical HF absorption, IRI-2020 and NRLMSISE-00, against Fig. 1 of Zawdie et al. (2017)  --set created keys absent from the configuration: zawdie_absorption.generate (no key 'zawdie_absorption').",
+  "outputs": [
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h00lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h02lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h04lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h06lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h08lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h08lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h10lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h10lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h12lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h12lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h14lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h14lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h16lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h16lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h18lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h18lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h20lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption_profile_h20lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68_h22lt.csv",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_profile_b0394b68.json",
+    "data\\reference\\wp8_zawdie_absorption\\zawdie_absorption.json",
+    "data\\reference\\wp8_zawdie_absorption\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "zawdie_absorption",
+  "tiers": {
+    "claims": [
+      "C1"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP8"
+    ]
+  }
+}
