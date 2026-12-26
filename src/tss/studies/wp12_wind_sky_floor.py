@@ -91,7 +91,11 @@ L_X_MIN_M = L_X_M * np.sqrt(2.0 / 3.0)
 K_LOW = KAPPA_HILLAN * L_X_MIN_M**2
 K_HIGH = KAPPA_UNPOLARISED * L_X_M**2
 
-#: Dates after which the X antenna is shorter.
+#: Dates after which the X antenna is shorter.  Sources: Hillan et al. (2010, JGR 115, A06102, Sect. 4.1 and 5.1) give
+#: 4 August 2000 (micrometeoroid impact, Kellogg personal communication 2007, L_eff about 20 m shorter); the draft L3 DF
+#: note of Bonnin, Hoang and Cecconi (12 April 2022) gives 4 August 2000 and 25 September 2002 from the daily 5th
+#: percentile; Malaspina et al. (2014, GRL 41, 266) give 3 August 2000 and 24 September 2002.  Differences of one day
+#: between the sources were not tested.
 BREAK_1 = date(2000, 8, 4)
 BREAK_2 = date(2002, 9, 25)
 
