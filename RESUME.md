@@ -2664,3 +2664,19 @@ choices (analysis only for the vector-receive goal, a parametric wall, case A be
 * **Not done:** A2 PHaRLAP fans (needs Andrew's yes before the long run), A3 retrieval bias, A4 the INS-16 flag against
   truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
   thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.
+
+## Oblique echoes, A3 to A5 (2026-12-26, branch `claude/oblique-a3-a5`)
+
+Full numbers and limits are in `docs/oblique-echoes.md`.  All exploratory: not run with `--strict`, nothing pinned, so
+nothing may be cited until a strict re-run on the PC.
+
+* **A3 (`oblique_a3`, 126 chain runs, about 10 min on four workers):** the wall echo is visible in all 90 wall cases and
+  contaminates the profile in about 19 % of them (zero at 400 km), raising the height error by a median of 25 km in those.
+  A tilt of 10 deg changes it by under 1 km.
+* **A4 (`tss.l3_signal.offvertical_flag`):** revision 1 (rules fixed in advance) flagged 9 of 18 clean cases, all at the
+  layer cusp.  Revision 2 ignores a jump in the last three traced samples.  On fresh seeds 21 to 23: 2 of 18 clean cases
+  flagged, 11 of 17 contaminated walls flagged, 11 of 73 other walls flagged.  Misses are smooth follows of the wall echo.
+* **A5 (`oblique_a5`):** the V6 option needs 7 to 31 dB per sweep for echoes at 90 to 15 deg; the V3E, V3H and WW options
+  are held by their calibration rms at small angles.
+* **A2:** smoke only (0.1 ms per ray, homing at -8 to -9 deg).  Study to write.
+* `OffVerticalInjector` and `tilt_vertical_echoes` put the A1 rows into the chain through the clutter hook.
