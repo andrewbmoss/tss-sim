@@ -355,7 +355,7 @@ new pins where it is not.  Four checks that were not run now read pins that are 
 | V1 `l2_l3_snr_consistency` | `wp3_reference_echo/study` (`chain_check`) | worst loss of measured against predicted SNR under 1.5 dB, the tolerance of `tests/unit/test_reference_echo.py` | pass, worst 0.99 dB at six frequencies, 1050 km |
 | V2 `linkbudget_vs_sample_receiver` | the same pin | the same rule | pass.  This is one measurement counted at two levels, not two results |
 | V1 `leakage_cancellation_meets_ins24` | `wp3_residual` (primed, A1 and A2) | margin behind the 30 dB canceller at least 10 dB, no step failing | pass, 12.3 dB (A1) and 13.4 dB (A2).  Without a canceller the margin is negative and 105 of 159 A1 steps fail, which the detail states |
-| V1 `c3_estimator_recovers_truth_velocity` | `wp5_route_one` | pinned estimator within 1 m/s of the truth drift on every formed noise-free untilted and budget scene | pass, 58 of 58.  The 1 m/s is the study's own and is proposed, not fixed by the plan |
+| V1 `c3_estimator_recovers_truth_velocity` | `wp5_route_one` | pinned estimator within 1 m/s of the truth drift on every formed noise-free untilted and budget scene | pass, 58 of 58.  The 1 m/s is the study's own and was confirmed as the limit by Andrew on 26 December 2026 |
 
 These bound what the models predict.  The leakage margin depends on the canceller of INS-31 and on AM within INS-30,
 and its floor on the instrument is a WP9 bench quantity.  The tilted drift scenes carry a known geometric bias and

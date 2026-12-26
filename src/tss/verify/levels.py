@@ -592,8 +592,8 @@ def _v1_c3_estimator() -> Mapping[str, Any]:
     Reads the pinned signal-level study ``wp5_route_one`` (WP5 Phase 3).  The
     noise-free, untilted scenes (group A) and the budget scenes (group E) have no
     geometric bias, so the estimate must equal the truth drift.  The pass rule is the
-    study's own 1 m/s, which the plan has not fixed and which is proposed here for
-    Andrew to confirm.  It passes if the pinned estimator is within 1 m/s on every
+    study's own 1 m/s, which the plan did not fix and which Andrew confirmed as the
+    limit on 26 December 2026.  It passes if the pinned estimator is within 1 m/s on every
     formed scene.  The tilted scenes (group B) carry the predicted geometric bias
     and are not scored here: the error is 0.94 to 1.00 of that bias in the pin's
     summary.  Extended and sheet scenes are classed extended and form no estimate.
@@ -617,7 +617,7 @@ def _v1_c3_estimator() -> Mapping[str, Any]:
         "tolerance": float(total),
         "detail": (
             "Noise-free scenes within 1 m/s of the truth drift: " + "; ".join(parts) + ".  "
-            "Pinned estimator scored; the 1 m/s rule is the study's own and awaits confirmation.  "
+            "Pinned estimator scored; the 1 m/s rule is the study's own, confirmed by Andrew on 26 December 2026.  "
             "Tilted scenes carry the predicted geometric bias and are not scored.  "
             "Pinned wp5_route_one"
         ),
