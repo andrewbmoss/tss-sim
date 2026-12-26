@@ -5,7 +5,7 @@ the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4, WP5 and WP6 are complete (WP6 on 26 December 2026, see the last section; WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP7 is next on the critical path; WP9 is optional and depends
+WP0, WP3, WP4, WP5 and WP6 are complete (WP6 on 26 December 2026, see the section "WP6 close-out"; WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP7 is next on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
