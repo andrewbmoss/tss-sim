@@ -105,8 +105,6 @@ __all__ = [
     "wall_echo_geometry",
     "off_vertical_echoes",
     "merge_off_vertical",
-    "tilt_vertical_echoes",
-    "OffVerticalInjector",
 ]
 
 #: Flag prefix of a truth row that does not come from straight below.  It starts with ``clutter:`` on purpose, so
@@ -405,70 +403,3 @@ def merge_off_vertical(base: EchoSet, extra: EchoSet, *, replace_vertical: bool 
                           extra.phase_delay_s if extra.phase_delay_s is not None else extra.group_delay_s),
         source=f"{base.source} + {extra.source}",
     )
-
-
-def tilt_vertical_echoes(echoes: EchoSet, tilt_deg: float, azimuth_deg: float = 0.0) -> EchoSet:
-    """A vertical tier's echo set with its isodensity planes tilted ``tilt_deg``: every echo row, O and X.
-
-    The cos(tilt) law of :class:`TiltedLayer` holds for any planar-stratified path, so the group and phase delays and
-    the absorption of each real echo row are multiplied by ``cos(tilt)``, the spreading gain follows the shorter range,
-    and ``aoa_deg`` is the tilt.  Rows that are not echoes (evanescent, penetrating) and clutter rows are left alone.
-    The Doppler of each row is kept as the vertical tier gave it: the change of the line of sight with the tilt is
-    not modelled here.  Unlike :func:`off_vertical_echoes` this keeps the magnetoionic group delay and the X mode of
-    the tier it is given, so a tilted-layer run through the chain has both traces.
-    """
-    c = math.cos(math.radians(float(tilt_deg)))
-    n = int(np.size(echoes.freq_hz))
-    flags = (np.asarray(echoes.flags, dtype=object) if echoes.flags is not None else np.array([""] * n, dtype=object))
-    delay = np.asarray(echoes.group_delay_s, dtype=float)
-    real = np.isfinite(delay) & np.array([str(x) == "" or str(x) == "x_group_delay_field_free" for x in flags], dtype=bool)
-    amp = np.asarray(echoes.amplitude_db, dtype=float).copy()
-    ab = np.asarray(echoes.absorption_db, dtype=float).copy()
-    new_delay = delay.copy()
-    new_delay[real] = delay[real] * c
-    amp[real] = amp[real] - 20.0 * math.log10(c) + ab[real] * (1.0 - c)
-    ab[real] = ab[real] * c
-    phase = echoes.phase_delay_s
-    new_phase = None if phase is None else np.where(real, np.asarray(phase, dtype=float) * c, np.asarray(phase, dtype=float))
-    aoa = np.full(n, np.nan) if echoes.aoa_deg is None else np.asarray(echoes.aoa_deg, dtype=float).copy()
-    aoa[real] = float(tilt_deg)
-    return replace(echoes, group_delay_s=new_delay, amplitude_db=amp, absorption_db=ab, aoa_deg=aoa,
-                   phase_delay_s=new_phase,
-                   source=f"{echoes.source} + tilted layer ({tilt_deg:g} deg toward {azimuth_deg:g} deg)")
-
-
-class OffVerticalInjector:
-    """A clutter-hook object that adds the off-vertical rows of one structure to the echo set.
-
-    The pipeline calls ``augment(echoes, state, platform, freq_hz, rng)`` between L1 and L2 on whatever it holds as its
-    clutter generator, so wrapping the real generator in this class puts a structure into a run without changing the
-    pipeline.  A tilted layer scales the vertical tier's own rows (:func:`tilt_vertical_echoes`, O and X); a wall adds
-    rows.  ``inner`` (a :class:`~tss.l1_propagation.clutter.ClutterGenerator`, or ``None``) runs first.  The
-    off-vertical rows are added after it, so the clutter generator never sees them: its spread-F rows and its ground
-    echo follow the vertical trace.  ``structure=None`` passes the inner generator's output through unchanged, which makes
-    the level case of a comparison the same code path.
-    """
-
-    def __init__(self, structure: Structure | None, inner: Any = None, *, dipole_azimuth_deg: float | None = None,
-                 interp: str = "linear") -> None:
-        self.structure = structure
-        self.inner = inner
-        self.dipole_azimuth_deg = dipole_azimuth_deg
-        self.interp = interp
-        self.last_report: dict[str, Any] = {}
-
-    def augment(self, echoes: EchoSet, state: IonosphereState, platform: PlatformState,
-                freq_hz: np.ndarray, rng: np.random.Generator) -> EchoSet:
-        out = echoes if self.inner is None else self.inner.augment(echoes, state, platform, freq_hz, rng)
-        self.last_report = dict(getattr(self.inner, "last_report", {}) or {})
-        if self.structure is None:
-            self.last_report["offvertical_rows"] = 0
-            return out
-        if isinstance(self.structure, TiltedLayer):
-            tilted = tilt_vertical_echoes(out, self.structure.tilt_deg, self.structure.azimuth_deg)
-            self.last_report["offvertical_rows"] = int(np.count_nonzero(np.isfinite(np.asarray(tilted.aoa_deg))))
-            return tilted
-        extra = off_vertical_echoes(state, platform, freq_hz, structure=self.structure,
-                                    dipole_azimuth_deg=self.dipole_azimuth_deg, interp=self.interp)
-        self.last_report["offvertical_rows"] = int(np.size(extra.freq_hz))
-        return merge_off_vertical(out, extra)
