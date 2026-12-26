@@ -62,7 +62,7 @@ def counts(catalog: dict, status: dict) -> dict[str, collections.Counter]:
 
 def _tex(text: str) -> str:
     """Escape the characters LaTeX reads as commands."""
-    table = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}"}
+    table = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_\allowbreak{}", "{": r"\{", "}": r"\}"}
     return "".join(table.get(ch, ch) for ch in text)
 
 
@@ -118,15 +118,15 @@ def render_tex(catalog: dict, status: dict, vocabulary: list[str]) -> str:
         r"\end{table}",
         "",
         r"\begingroup\footnotesize",
-        r"\begin{longtable}{@{}p{1.2cm}p{0.9cm}p{1.5cm}p{3.1cm}p{3.1cm}p{2.9cm}@{}}",
-        r"\caption[Verification status of every requirement]{The verification status of every Rev H requirement, with the route Rev H states, the evidence and what is open.}",
+        r"\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{0.95cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}",
+        r"\caption[Verification status of every requirement]{The verification status of every Rev H requirement, with the evidence and what is open.  Meth. is the verification method letters of Rev H.}",
         r"\label{tab:vvstatus}\\",
         r"\hline",
-        r"ID & Meth. & Status & Route in Rev H & Evidence & Open \\",
+        r"ID & Meth. & Status & Evidence & Open \\",
         r"\hline",
         r"\endfirsthead",
         r"\hline",
-        r"ID & Meth. & Status & Route in Rev H & Evidence & Open \\",
+        r"ID & Meth. & Status & Evidence & Open \\",
         r"\hline",
         r"\endhead",
         r"\hline",
@@ -134,7 +134,7 @@ def render_tex(catalog: dict, status: dict, vocabulary: list[str]) -> str:
     ]
     for rid, entry in catalog.items():
         st = status[rid]
-        cells = [rid, ",".join(entry["verification_methods"]), LABEL[st["status"]], st["route"], st["evidence"], st["open"] or "None"]
+        cells = [rid, ",".join(entry["verification_methods"]), LABEL[st["status"]], st["evidence"], st["open"] or "None"]
         out.append(" & ".join(_tex(c) for c in cells) + r" \\")
     out += [r"\end{longtable}", r"\endgroup", ""]
     return "\n".join(out)

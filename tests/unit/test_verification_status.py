@@ -66,7 +66,7 @@ def test_the_markdown_table_is_current():
 
 def test_the_latex_escaping_covers_the_characters_the_file_uses():
     module = _script()
-    assert module._tex("wp6_p6c & 50 % of #1") == r"wp6\_p6c \& 50 \% of \#1"
+    assert module._tex("wp6_p6c & 50 % of #1") == r"wp6\_\allowbreak{}p6c \& 50 \% of \#1"
 
 
 @pytest.mark.parametrize("status", ["verified", "partial", "through", "open", "declared", "outside"])
