@@ -1839,6 +1839,73 @@ def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path
     return style.savefig(fig, Path(out) / "wp6_budget", formats=("pdf", "png"))
 
 
+_TILT_SWEEP = "data/reference/wp6_tilt_sweep/wp6_tilt_sweep.csv"
+
+
+def tilt_series(rows: list[dict[str, str]], clutter: str = "on") -> dict[str, list[tuple[float, float, float]]]:
+    """``{configuration: [(tilt_deg, total_median_m, within_1sigma), ...]}`` from ``wp6_tilt_sweep.csv`` for one clutter setting."""
+    out: dict[str, list[tuple[float, float, float]]] = {}
+    for r in rows:
+        if r["clutter"] != clutter:
+            continue
+        out.setdefault(r["configuration"], []).append((float(r["tilt_deg"]), float(r["total_median_m"]), float(r["within_1sigma"])))
+    for pts in out.values():
+        pts.sort()
+    return out
+
+
+@register_figure(
+    "wp6_tilt_sweep",
+    description="WP6 close-out: total height sigma and the share of points within 1 sigma against the tilt of the isodensity surfaces, 0 to 10 deg.",
+    inputs=(_TILT_SWEEP,),
+    status="implemented",
+    produced_by="tss study wp6_tilt_sweep (reference wp6_tilt_sweep)",
+)
+def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Median total height sigma, lateral bound included, and (b) the share of height errors within 1 sigma, against the tilt, for
+    the control and the 900 and 1400 km A1 configurations (all six Chapman cases, clutter on).  Colour is the altitude, the line is
+    the antenna length (solid 5 m, dashed 10 m, dash-dot 20 m, dotted 40 m).  The bars along the top are the expected tilts."""
+    from matplotlib.transforms import blended_transform_factory
+
+    from tss.config import repo_root
+    from tss.figures import style
+    from tss.l4_retrieval.tilt_sweep import EXPECTED_TILTS
+
+    got = tilt_series(read_table(repo_root() / _TILT_SWEEP if source is None else source))
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(6.8, 3.4), gridspec_kw={"wspace": 0.3})
+    dashes = {5: "-", 10: "--", 20: "-.", 40: ":"}
+    for name, pts in sorted(got.items()):
+        if name == "leo_500km_single":
+            color, ls, label = style.INK_MUTED, "-", "500 km, 5 m"
+        else:
+            alt, ant = int(name.split("_")[2].removesuffix("km")), int(name.rsplit("_", 1)[1].removesuffix("m"))
+            color, ls = (style.SERIES[0] if alt == 900 else style.SERIES[1]), dashes[ant]
+            label = f"{alt} km, {ant} m"
+        for ax, k in ((axes[0], 1), (axes[1], 2)):
+            ax.plot([p[0] for p in pts], [p[k] for p in pts], ls, color=color, label=label, zorder=3)
+    axes[0].set_yscale("log")
+    axes[0].set_ylim(900.0, 4.5e4)   # head room, so that the bars of the expected tilts clear the curves
+    axes[0].set_ylabel("total height sigma, median (m)")
+    axes[1].set_ylabel("share of points within 1 sigma")
+    axes[1].set_ylim(0.0, 1.2)
+    axes[1].set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    for ax in axes:
+        ax.set_xlim(0.0, 10.0)
+        ax.set_xlabel("tilt of the isodensity surfaces (deg)")
+        style.grid(ax)
+        tr = blended_transform_factory(ax.transData, ax.transAxes)
+        for i, (_, lo, hi, _src) in enumerate(EXPECTED_TILTS):
+            ax.hlines(0.985 - 0.02 * i, lo, hi, transform=tr, color=style.INK, linewidth=2.0, alpha=0.55, zorder=4)
+    axes[0].set_title("(a) total sigma", loc="left", fontsize=10)
+    axes[1].set_title("(b) coverage by the sigma", loc="left", fontsize=10)
+    handles, labels = axes[0].get_legend_handles_labels()
+    order = sorted(range(len(labels)), key=lambda i: (int(labels[i].split(" km")[0]), int(labels[i].split(", ")[1].removesuffix(" m"))))
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], frameon=False, fontsize=7, ncol=3, handlelength=3.0,
+               loc="upper center", bbox_to_anchor=(0.5, 0.0))
+    return style.savefig(fig, Path(out) / "wp6_tilt_sweep", formats=("pdf", "png"))
+
+
 _F4_PASSES = "data/reference/wp6_f4_stage_b/wp6_f4_passes.csv"
 _F4_JSON = "data/reference/wp6_f4_stage_b/wp6_f4_stage_b.json"
 F4_FIGURE_ROWS = (("as_built", "as built"), ("xo_bridge_moving", "order, bridge, moving start"),
@@ -2164,3 +2231,58 @@ def _fig_wp2_p1_iri3d_lateral(out: Path, *, source: str | Path | None = None) ->
     style.grid(ax)
     fig.tight_layout(h_pad=1.4)
     return style.savefig(fig, Path(out) / "wp2_p1_iri3d_lateral", formats=("pdf", "png"))
+
+
+@register_figure(
+    "offvertical_truth",
+    description="Off-vertical truth echoes: a bubble wall at three distances, and a tilted layer at three tilts.",
+    status="implemented",
+    produced_by="tss.l1_propagation.offvertical (A1 of the oblique-echo plan); no run is read",
+)
+def _fig_offvertical_truth(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) The vertical ordinary trace and the wall echoes of a planar wall 30, 60 and 120 km from the spacecraft inside
+    a depletion whose density is a tenth of the ambient one.  (b) The vertical trace and a tilted layer at 0, 5 and 10
+    degrees.  Chapman truth, 700 km, field-free ordinary mode in every row.  ``source`` is not used."""
+    import numpy as np
+
+    from tss.constants import C_LIGHT
+    from tss.figures import style
+    from tss.interfaces import PlatformState
+    from tss.l1_propagation import offvertical as ov
+    from tss.l1_propagation.analytic import AnalyticPropagation
+    from tss.registry import build
+
+    alt = np.linspace(150.0e3, 1000.0e3, 1701)
+    state = build("l0", "chapman").state_at(0.0, 0.0, "2026-01-01T12:00:00Z", alt)
+    platform = PlatformState(alt_m=700.0e3, lat_deg=0.0, lon_deg=0.0, velocity_ned_mps=np.zeros(3))
+    freq = np.arange(0.2e6, 7.0e6, 0.025e6)
+    rng = np.random.default_rng(0)
+    vert = AnalyticPropagation(modes=("O",), group_index="field_free").echoes(state, platform, freq, rng)
+    ok = np.isfinite(vert.group_delay_s)
+
+    def km(e):
+        return np.asarray(e.group_delay_s) * C_LIGHT / 2.0e3
+
+    style.use()
+    fig, (a, b) = style.figure(1, 2, figsize=(10.0, 4.6), sharey=True)
+    for ax in (a, b):
+        ax.plot(vert.freq_hz[ok] / 1e6, km(vert)[ok], color=style.INK, linewidth=1.6, label="vertical, O")
+        style.grid(ax)
+        ax.set_xlabel("sounding frequency (MHz)")
+    for k, dist_km in enumerate((30.0, 60.0, 120.0)):
+        wall = ov.BubbleWall(distance_m=dist_km * 1e3, scale_length_m=10.0e3, density_ratio=10.0)
+        e = ov.off_vertical_echoes(state, platform, freq, structure=wall)
+        a.plot(e.freq_hz / 1e6, km(e), color=style.SERIES[k], linewidth=1.6, label=f"wall at {dist_km:g} km")
+    for k, tilt in enumerate((0.0, 5.0, 10.0)):
+        e = ov.off_vertical_echoes(state, platform, freq, structure=ov.TiltedLayer(tilt_deg=tilt))
+        b.plot(e.freq_hz / 1e6, km(e), color=style.SERIES[k], linewidth=1.6,
+                    linestyle="--" if tilt == 0.0 else "-", label=f"layer tilted {tilt:g} deg")
+    a.set_ylabel("virtual range (km)")
+    a.set_ylim(0.0, 600.0)
+    a.set_title("(a) bubble wall, N_out / N_in = 10, scale length 10 km", fontsize=9.5, loc="left")
+    b.set_title("(b) tilted layer, echo replaces the vertical trace", fontsize=9.5, loc="left")
+    a.legend(fontsize=8.5, frameon=False, loc="lower right")
+    b.legend(fontsize=8.5, frameon=False, loc="lower right")
+    style.caption(fig, "Truth rows of tss.l1_propagation.offvertical: infinite smooth plane, specular upper bound, "
+                       "ordinary mode without the field.  Not a measurement of any real bubble.")
+    return style.savefig(fig, Path(out) / "offvertical_truth", formats=("pdf", "png"))

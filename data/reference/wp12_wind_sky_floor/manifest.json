@@ -1,0 +1,1607 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "fdd6970dea76c31b9266186821be7aae2ab1f6f61e22930008dcc280f0a10ff2",
+  "configuration": "",
+  "created_utc": "2026-12-26T19:10:26+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/wp12-p2-wind-waves",
+    "commit": "7bb400b6ff50ee344031b24f384138c3e6e7dcb2",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "157221",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1995\\wi_l2_wav_rad1_19951219_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "77eee9997ad6cff3d9a0f00ccc271a12c9ab0cd3f1c3e973ea4470c699c9819c"
+    },
+    {
+      "bytes": "472416",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1996\\wi_l2_wav_rad1_19960115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "c2e71e6d508466921d9226be5a2cf6217387a64564a47e35ef62d8c53a77eb4b"
+    },
+    {
+      "bytes": "476574",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1996\\wi_l2_wav_rad1_19960325_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "313ea4f5230f006eed0eee95295529cdb9259b45cef9b9da84a9ba5bcf8e0a7c"
+    },
+    {
+      "bytes": "464614",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1996\\wi_l2_wav_rad1_19960515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "8944eb978b8ed935c38c59a79b1987388e0009cb73940aa717183166f8ab6bfb"
+    },
+    {
+      "bytes": "334448",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1996\\wi_l2_wav_rad1_19960915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "6a8d1c70e43eea3bddb538a306f77045bcb4cca8330aaf031259d6391ce7edf9"
+    },
+    {
+      "bytes": "551655",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1996\\wi_l2_wav_rad1_19961115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "5a80d505fcc2a05fda89ac9f24cad246a39e4cbc2519051a97b9d9dd9ed5da76"
+    },
+    {
+      "bytes": "430702",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1997\\wi_l2_wav_rad1_19970115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "ad7da2655fccf02864eb1e69cae046114b0d2ddeff5e5d1023b022b57a023c84"
+    },
+    {
+      "bytes": "473561",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1997\\wi_l2_wav_rad1_19970515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e020ee35e0f266779754ed6a02c7a4728092d4c3a24d68088d28e8c2710a43d5"
+    },
+    {
+      "bytes": "482927",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1997\\wi_l2_wav_rad1_19970715_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "509d55d449cfec7569b7934cd6cf4ea5a23bfdf88566760ae92a10f29d386e44"
+    },
+    {
+      "bytes": "545434",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1997\\wi_l2_wav_rad1_19970915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e613fc84bb246bfb76b869bb68232a8db0e9c44b496d26a347e0f599f75374ac"
+    },
+    {
+      "bytes": "453608",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1997\\wi_l2_wav_rad1_19971115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "8d3a51eceb711c4d40ec28e64667a6219e63594b3ee30eb60479d006683cfadf"
+    },
+    {
+      "bytes": "431318",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1998\\wi_l2_wav_rad1_19980115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "25cc5159dc00bb7f260a04e57914d4f8bbf2c7399ff22ae1f6727d35e8bdba93"
+    },
+    {
+      "bytes": "430194",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1998\\wi_l2_wav_rad1_19980315_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "7777b26554085e2f4a8a0f70108d66b49d1ee7c8c46270503999c96aa7e31780"
+    },
+    {
+      "bytes": "487271",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1998\\wi_l2_wav_rad1_19980515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "719b9d1b254ae415e0ae4f1bb943e80a646d5767e27997ebf4453a94075db4af"
+    },
+    {
+      "bytes": "425352",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1998\\wi_l2_wav_rad1_19980715_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e5f25575db8ca5f834afd03a6e705a777623f424a1195ec3718068f01cabd2f1"
+    },
+    {
+      "bytes": "440688",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1998\\wi_l2_wav_rad1_19980915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "7d7de566a0f8b745c2fd29ac7e0332dc5d6f4b4cd6d92d87bda4785287ef222e"
+    },
+    {
+      "bytes": "507598",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1998\\wi_l2_wav_rad1_19981115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "bae18445fc80a658298e610a0101fab9d5325f9b1d893b7c894be6ad245f69cb"
+    },
+    {
+      "bytes": "497293",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1999\\wi_l2_wav_rad1_19990115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "39a374076a1af93836b5d9682e6e7eb412996bcfa8adc5104a811c0250df04e8"
+    },
+    {
+      "bytes": "486103",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1999\\wi_l2_wav_rad1_19990315_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "05ad978e81ef9d08edc4596fde668ef8c801858c5e2c62cda6816f124159c317"
+    },
+    {
+      "bytes": "478127",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1999\\wi_l2_wav_rad1_19990515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "83684e0a9f91b0d9025791d9e0045dcaa2088d50b60ee951e2a4618ab3cb4e0c"
+    },
+    {
+      "bytes": "458275",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1999\\wi_l2_wav_rad1_19990715_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "2b16d222a4d501d6bc0d58b7dfab71b97438b16097a126c6ca05d4cfbc24842a"
+    },
+    {
+      "bytes": "539757",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1999\\wi_l2_wav_rad1_19990915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "dc6006b245e3fab075d9bfa7a8b53cf82c894d401b10156e9f119077e093b2af"
+    },
+    {
+      "bytes": "361741",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\1999\\wi_l2_wav_rad1_19991115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a8db910e00ee5b06ff9852c4acdb2f8c9148ed3fd79168c2b809a40aba6169c7"
+    },
+    {
+      "bytes": "559756",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2000\\wi_l2_wav_rad1_20000115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "563d91e7410b6ed34e3c7a4eb907195ee17fe3a2c948eb23859756a656ac5e21"
+    },
+    {
+      "bytes": "496015",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2000\\wi_l2_wav_rad1_20000315_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "dd0427760c8b8c291d3de5e679ddf4f8aafac069ce7ebee7c372aaf2d2bbb30e"
+    },
+    {
+      "bytes": "501043",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2000\\wi_l2_wav_rad1_20000515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "879abcd958dc6a4d6078a2dcd46ceedd828e3f1bf53db2af84f2409494dff80d"
+    },
+    {
+      "bytes": "536701",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2000\\wi_l2_wav_rad1_20000715_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "355ebe1538a2f9cfad299730bdac52330bf67df0903b1f45a1674ee7c0243c1d"
+    },
+    {
+      "bytes": "517618",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2000\\wi_l2_wav_rad1_20000915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "7c6c519c24cffa83137b68a5bdf44fea3b47c6bf6273a6ee4cc6e8bdb89f955a"
+    },
+    {
+      "bytes": "438967",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2000\\wi_l2_wav_rad1_20001115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e7e1910fc7ecce85fb61c8cbf2f345c34fb6c2c73b1b0a8cbdc04f4d19e59601"
+    },
+    {
+      "bytes": "510372",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2001\\wi_l2_wav_rad1_20010215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "8feb5e4fbb77e183200aba5a9d50f24683653a8ee9dfa39a4e0b5ed6de2c8309"
+    },
+    {
+      "bytes": "483447",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2001\\wi_l2_wav_rad1_20010615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "af39ac09cc7989bc7331db156d03a4d1cb14a046b00b7afc91c13419b134c681"
+    },
+    {
+      "bytes": "473804",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2001\\wi_l2_wav_rad1_20011015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "014064661ba3cd285e2b28a1615459aed2147100935e583f00b9f455565a9ac4"
+    },
+    {
+      "bytes": "424447",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2002\\wi_l2_wav_rad1_20020215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d5554186a8ea05e8938571b1044d66331a1a695f441af7abc4efcaa314953e74"
+    },
+    {
+      "bytes": "425542",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2002\\wi_l2_wav_rad1_20020615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "3d1d10beba685ba6375f81d52ee6b8f05f19bd5aa0490961b35ed6b34ab3cc59"
+    },
+    {
+      "bytes": "479097",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2002\\wi_l2_wav_rad1_20021015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "7af1a38123ab6bb9b499cd43dd96cd6e65aa27e614aa2f97dcad20ac4f17350e"
+    },
+    {
+      "bytes": "146644",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2003\\wi_l2_wav_rad1_20030215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "7a0986bf59d800e7098e909b5aeef0cd70ac37feddc4da8f4ac5c35ff996c362"
+    },
+    {
+      "bytes": "443843",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2003\\wi_l2_wav_rad1_20030615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f6ad1e31457be71eaddfd60f9eca90afed8cd21e09b69739e1206f53d639e7ab"
+    },
+    {
+      "bytes": "560410",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2003\\wi_l2_wav_rad1_20031015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "381e1fc44014ae34ccf05f18517e0b7ba263a5d9a412dabd926fdbdd09215fc9"
+    },
+    {
+      "bytes": "554160",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2004\\wi_l2_wav_rad1_20040215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a3f95a0aa74fb035b871bbe7965499cedb38a9e3f78aec08388f24a4d9086ea8"
+    },
+    {
+      "bytes": "412992",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2004\\wi_l2_wav_rad1_20040615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a77e2e43f381758c47a1250796fc452e2c3b97c7ab67f58822170e792446a7ff"
+    },
+    {
+      "bytes": "437169",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2004\\wi_l2_wav_rad1_20041015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e2ebc516093289e8016e83c5e99bd0565bf19450283c40fc8a638264f83c3bcf"
+    },
+    {
+      "bytes": "484585",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2005\\wi_l2_wav_rad1_20050215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "aaa958cb784cabd2bcf0744bf1ada5e8b1d859dda68d6a58a4eef85aa0ca6e52"
+    },
+    {
+      "bytes": "478023",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2005\\wi_l2_wav_rad1_20050615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "fdab1b785a887e1003697b8b80f23cedbda75621e41ff4b4dd5bfb097bdaea22"
+    },
+    {
+      "bytes": "419702",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2005\\wi_l2_wav_rad1_20051015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "b3d4a3960377a2a721d458b9f107692bb52f6fa92d09b450858557b9cfba5698"
+    },
+    {
+      "bytes": "423254",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2006\\wi_l2_wav_rad1_20060215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "4163865e7c676526dc3a049999e7344c60ff5db249f13766ca29aa3388a03849"
+    },
+    {
+      "bytes": "452853",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2006\\wi_l2_wav_rad1_20060615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "67317c814ffbc7348de3a7026ea4cca3daa50c3667ba6be897e816f00031ad35"
+    },
+    {
+      "bytes": "459272",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2006\\wi_l2_wav_rad1_20061015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "13b1a23e48ea2c4fad0494f4f84244bed23081e96bbdbef8446d83d4d22a28f7"
+    },
+    {
+      "bytes": "367447",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2007\\wi_l2_wav_rad1_20070215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "fbfd0b02a63490bcb46c68761a0a06795dd60d36fbf681aa0595612947fd7b4e"
+    },
+    {
+      "bytes": "445525",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2007\\wi_l2_wav_rad1_20070615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f0f256e9f0e3fb0fa017d5757f357f0c6722fa1b8020d94d704b05c2c3f74f20"
+    },
+    {
+      "bytes": "410937",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2007\\wi_l2_wav_rad1_20071015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f92dfad5fbc2e2e808861d2bc9cc6bf92e9bc7a5656594b62866ee2912928d7b"
+    },
+    {
+      "bytes": "429120",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "c47ba5ce47edd982e2305eab484124c8788b132de73ed4afb782a544b3357be0"
+    },
+    {
+      "bytes": "205618",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f0667c79314b518b1fefd2873f961e86c3fd6c4d7353b09f90edfa0c1679aa01"
+    },
+    {
+      "bytes": "383570",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080315_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a099c25c6de49531b827261947d5e107244c4ae457dbaff8ef56efb5d557baa9"
+    },
+    {
+      "bytes": "422395",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080415_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "92d5dbe7af93139f0acb7b052efe0d6768fa959e37823c548a1f455c28453a8a"
+    },
+    {
+      "bytes": "426495",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "34384777b4d2f6a40dd19712b6da0cecdf841131d80892ea9892cbecd442cf30"
+    },
+    {
+      "bytes": "443447",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "4fef3aaba5910df95e8b571392afc255c89ab3f656e128e65d2df95aff52abd3"
+    },
+    {
+      "bytes": "455253",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080715_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "5391bd451e13d37c61590b4f01a3ba459ec7ade9267a5a0e97517bd9057d6dcf"
+    },
+    {
+      "bytes": "406805",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080815_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "7d9b746b24f93c35c79c4adb5cf62c6cf498efe462bc16c2791ce467e315dc11"
+    },
+    {
+      "bytes": "457865",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20080915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f51ca889315b6c42a99cf22d4dd54ef911aca4868fd8815356deb70e8e7ad48f"
+    },
+    {
+      "bytes": "461090",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20081015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "2dbce7b3499d03a1d039059b3dd4820a1d17578af111e0f0132b7545c0f92910"
+    },
+    {
+      "bytes": "403546",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20081115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "8f0ac21807bc7b6b405b239a3d1d6a8fac715a77547d0007db7b6041ee304ef4"
+    },
+    {
+      "bytes": "412690",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2008\\wi_l2_wav_rad1_20081215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f38933d07f77b26ceff4ce285187c0ad1ea0ce666d1d17e8974afa8d61908ccd"
+    },
+    {
+      "bytes": "446091",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "aa37e83cf6f1f299f29878cd82bdc8e5380329796f6e15903169c073ffbdf9a5"
+    },
+    {
+      "bytes": "464000",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "b2d4c36e6e18422b89c2f327cae2881533a5ecfcb1c024206cf01f8d5a67e880"
+    },
+    {
+      "bytes": "440243",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090315_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "0b2220fa9cf777ec5a1e306f245cf3dddac18fea2a88e43421c8b05d7093e751"
+    },
+    {
+      "bytes": "403626",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090415_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "ebc0a92f57895a56bc8fd78d065c1d321970b8c3c782e054768f874ae39f323a"
+    },
+    {
+      "bytes": "420262",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090515_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e4920a60fc7d10a135dc477e82d15b76be664009073f89c6baa32bba66db552c"
+    },
+    {
+      "bytes": "418217",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "774cfd02d8808d2770a494029c8d160a89e0aa3de232886b38925cab14505430"
+    },
+    {
+      "bytes": "436375",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090715_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f784eb4c24234448ac0a29fc908f5afacd0ba4e53236c2c6ea99c0d27c69fd81"
+    },
+    {
+      "bytes": "409607",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090815_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d3b60b52e94b5b4cd8e82a405232071c249fb1019f1a23b2081e6f4daebe9ebe"
+    },
+    {
+      "bytes": "433298",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20090915_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d667dfe42909e96a0b0d1cc94a3c5f9c1a98b270aa49c08ad1eb0a9f62cb27de"
+    },
+    {
+      "bytes": "421175",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20091015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "cbf75f2939d44d7920ff50b52400d9b0dbc58eccd39299bceb4d95b38db2d85d"
+    },
+    {
+      "bytes": "451244",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20091115_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "2b4997bb97943026fe015426f81e08683b7990a5d773ea814a11b4a52b6de734"
+    },
+    {
+      "bytes": "417178",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2009\\wi_l2_wav_rad1_20091215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "24a8f7dab4ce6d7522c5afce04bec1ea7577a16edfced5d169d6595cf2df2764"
+    },
+    {
+      "bytes": "500141",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2010\\wi_l2_wav_rad1_20100215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e11c0e6ff813c056647b7a16959814f88b509ded7092c31c6f6688cf24b25496"
+    },
+    {
+      "bytes": "428318",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2010\\wi_l2_wav_rad1_20100615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "ba62d98630934fba179d7b8dc95e2c008cf814bb693791fd245483483409ed5e"
+    },
+    {
+      "bytes": "448805",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2010\\wi_l2_wav_rad1_20101015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "abe62afcf1e402335d700fa779bc344eb836273eeb9296d7fdfdeee1646bf8d1"
+    },
+    {
+      "bytes": "450610",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2011\\wi_l2_wav_rad1_20110215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d2dd2b54fe88bd9a8f9a2ed33ee6890c8a1e6a6ae42109c04dc63319fc3cdcbd"
+    },
+    {
+      "bytes": "444561",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2011\\wi_l2_wav_rad1_20110615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "ae5e133c6f33fe58b8d1576ea0c537a68bdf371941c1b67fa7a3475de0099375"
+    },
+    {
+      "bytes": "495053",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2011\\wi_l2_wav_rad1_20111015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "89ffcb1b4dadaa96e00739e3bbda217c22d9ef8c2d0382a6976ce54378e18135"
+    },
+    {
+      "bytes": "462070",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2012\\wi_l2_wav_rad1_20120215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e5623fb905687aa7eb78024717ada1aaf7a99feb9fbeb7bd97664b7bc371a236"
+    },
+    {
+      "bytes": "502929",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2012\\wi_l2_wav_rad1_20120615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "4c8a0532c0077de74514dda06047ee46892cee72752e42f2d7f8695cc5c4a294"
+    },
+    {
+      "bytes": "490063",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2012\\wi_l2_wav_rad1_20121015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "f2587d08f63a59fdc70b18c930a24aacda993737b950314853d7cea9d3b87324"
+    },
+    {
+      "bytes": "431552",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2013\\wi_l2_wav_rad1_20130215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "137e00c04792b260c36eb0ecfc4477776204fca654f70421aa28c43628fece00"
+    },
+    {
+      "bytes": "412344",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2013\\wi_l2_wav_rad1_20130615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a5210d39d9e9c0c4de31987c3c6cce8463c26be55b1cb737d9b4b984a447fc12"
+    },
+    {
+      "bytes": "442290",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2013\\wi_l2_wav_rad1_20131015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "2eefc58fcb1aa29b57ee55c531bce554cfe6a1ebe1ea9c1c78823755817bae9e"
+    },
+    {
+      "bytes": "523306",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2014\\wi_l2_wav_rad1_20140215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "11409f5d7a942eb93f5269bcc19683e19e3e28530221312094856625fc054d0a"
+    },
+    {
+      "bytes": "422680",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2014\\wi_l2_wav_rad1_20140615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "78d1c0b873a55d3420433bd5fe9774646868388aedfa7a927f03d933732554bf"
+    },
+    {
+      "bytes": "455233",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2014\\wi_l2_wav_rad1_20141015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "dc5c3e939685325e9a39b68e6e96fdb7a04940f72a5baa0aa0ea2373777ef10f"
+    },
+    {
+      "bytes": "397191",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2015\\wi_l2_wav_rad1_20150215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a1935e5246ca20731feaf9e82b9226cfc223bd380e9ea9826c01cbc99ec22d55"
+    },
+    {
+      "bytes": "426173",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2015\\wi_l2_wav_rad1_20150615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "9821cdd47a5e714d714e7c0b36e7438548902b33fbf3f63d759400eba4e54492"
+    },
+    {
+      "bytes": "410751",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2015\\wi_l2_wav_rad1_20151015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "a353cf1e166879b425c934e9a997a2cb0667a7efc4acc7fe74d08d216d6b84a6"
+    },
+    {
+      "bytes": "380223",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2016\\wi_l2_wav_rad1_20160215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "af14e707d7faeca239a6979b679a768f0c763b968d8ee0cd1be116500c09b36e"
+    },
+    {
+      "bytes": "514449",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2016\\wi_l2_wav_rad1_20160615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "3692c2fe62d4aad187c28ebeb56605042a5aceb78cab1c3ae5eb962468adb520"
+    },
+    {
+      "bytes": "464115",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2016\\wi_l2_wav_rad1_20161015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "cd7107bd630289e5f54e4bbf96699b1615e84d258542992f09c9e59f767c6aa0"
+    },
+    {
+      "bytes": "416748",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2017\\wi_l2_wav_rad1_20170215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "5f4e8ebca6375ed4f0bc8fca170437229d70fcc0ec0c91ccedde268db06c0576"
+    },
+    {
+      "bytes": "346063",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2017\\wi_l2_wav_rad1_20170615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "96ebc10b2eb28a9bac90cdde6d991cc1807da1234528f9e2b19e8a2e36122c97"
+    },
+    {
+      "bytes": "456362",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2017\\wi_l2_wav_rad1_20171015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "5824b86e1ace2ad13a1ea60c51741861845fd0fa86c1fbff9372639f92b8d591"
+    },
+    {
+      "bytes": "432293",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2018\\wi_l2_wav_rad1_20180215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "e0727b643a427c5c0a6daaf49fbea1ceeba3cce70fac0d989379798fd7d1c933"
+    },
+    {
+      "bytes": "416568",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2018\\wi_l2_wav_rad1_20180615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "69363a91297397d7212d76eba65312a73775e6afc5d8c305da55bc5aaf43d3c4"
+    },
+    {
+      "bytes": "414059",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2018\\wi_l2_wav_rad1_20181015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d56a16ac4c16767cf9f54c857af6083f3d46c2b1fd54d52e286c810f7be0b550"
+    },
+    {
+      "bytes": "414848",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2019\\wi_l2_wav_rad1_20190215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "c18fa1ec4e04b0d0165b2d36f2b2cce32f7d667028752c4e5a41918851cba947"
+    },
+    {
+      "bytes": "427716",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2019\\wi_l2_wav_rad1_20190615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "04a6a14fb6c79cbebd51390807be86285e43a26e7e95b833cbfc45e23de7b197"
+    },
+    {
+      "bytes": "412413",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2019\\wi_l2_wav_rad1_20191015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "af5de7db12f2e05df54bd171fc0555cb5487034a24700edab8e659d232390adc"
+    },
+    {
+      "bytes": "326546",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2020\\wi_l2_wav_rad1_20200215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "0e2532ae5d2a098368a79efaf5da5e6f9140cde36a600e15d73f5a249cc18e07"
+    },
+    {
+      "bytes": "443331",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2020\\wi_l2_wav_rad1_20200615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "24c0b979fe07e3332fc97a95fe3dafef717dc7e67cf87437069bb325e476b766"
+    },
+    {
+      "bytes": "409382",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2020\\wi_l2_wav_rad1_20201015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d880562909ef908c0f620cd5103872503aca99286443aca1a529b1d5ea56de06"
+    },
+    {
+      "bytes": "386935",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2021\\wi_l2_wav_rad1_20210215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "2c90475717d5f2d242efe641ab9b8f07d72e6f13c4b31f51e2baf56c27dd40f0"
+    },
+    {
+      "bytes": "432306",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2021\\wi_l2_wav_rad1_20210615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "9a98c82146e2dd9daf083d3051e7981a76c4669e06f6a4d7196445b8e0ead072"
+    },
+    {
+      "bytes": "409792",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2021\\wi_l2_wav_rad1_20211015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "4469f4351976098de17d38805df39573ce0160c3c4d2bf2f11e346e5113bcc0b"
+    },
+    {
+      "bytes": "430173",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2022\\wi_l2_wav_rad1_20220215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "8b6313d87f6cc3f2e90b3105730439e8a33db215d8d5016b3b5dea13860fcf34"
+    },
+    {
+      "bytes": "500691",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2022\\wi_l2_wav_rad1_20220615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "afa7372edb1275a2e14643a6a612e6c16725b917cb36a702dfbd49aa0f40c45c"
+    },
+    {
+      "bytes": "459754",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2022\\wi_l2_wav_rad1_20221015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "54d018c342c7a0bbc4ddc64a771a7b08b7030127079497ac7d3905a115b3a6bd"
+    },
+    {
+      "bytes": "468571",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2023\\wi_l2_wav_rad1_20230215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "eae7902926c26fbd620594600f3ad2998e4b9caaf1864aef895cf7a90f2e54b9"
+    },
+    {
+      "bytes": "377083",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2023\\wi_l2_wav_rad1_20230615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d57fd12a1db6fd813e67d227af0ab50ad8cdd20822abfdb7a89987f017c19fb1"
+    },
+    {
+      "bytes": "401665",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2023\\wi_l2_wav_rad1_20231015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "284b306814c9166bc1ced7f8f017ecee68594a3bbb01de7ac4ae269c16d32514"
+    },
+    {
+      "bytes": "381005",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2024\\wi_l2_wav_rad1_20240215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "d994c8756f2eb36b9a05a4b21f35886f1ce9823755fa9efcacde35f1564f4ec1"
+    },
+    {
+      "bytes": "217221",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2024\\wi_l2_wav_rad1_20240615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "4686a4a15a7c52c484be577747d3f06a7f6c045fce6cdc59218ab4713942b9e0"
+    },
+    {
+      "bytes": "475939",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2024\\wi_l2_wav_rad1_20241015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "546f2e4801fc2451736245e0ea8fae61f97201d01da172b212a82cc464921094"
+    },
+    {
+      "bytes": "461712",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2025\\wi_l2_wav_rad1_20250215_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "ab7a68427d9b2f5f93b0b6a0171af56fb27daef6906d69f837c5b4bbd56ec523"
+    },
+    {
+      "bytes": "494396",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2025\\wi_l2_wav_rad1_20250615_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "27ceec6ca0914e19a66294dc190750f9b202ad2df0bdc33b6c3274dc79c463b6"
+    },
+    {
+      "bytes": "433031",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l2\\2025\\wi_l2_wav_rad1_20251015_v01.cdf",
+      "role": "Wind/WAVES RAD1 L2 survey (CDAWeb)",
+      "sha256": "1cfda9ea558ed0b0267b14987889dc7ede1987695c39c7ae8322df3a4696db18"
+    },
+    {
+      "bytes": "799200",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1995\\wi_wa_rad1_l3_df_19951219_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "8ae9a4c4e978e6048b1478a9947c140582eaebd20811cb704bfe4c52813ea0fe"
+    },
+    {
+      "bytes": "812878",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1996\\wi_wa_rad1_l3_df_19960115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "5e13aeed4f3d0af3f57dbe19cf7519457ab8e1f17d7e056f70ae12fd992de398"
+    },
+    {
+      "bytes": "665225",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1996\\wi_wa_rad1_l3_df_19960325_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "10db5278a71c4ead4b99531b7f2ce7f1d9e1112a127cc1a79d93df5b0f196853"
+    },
+    {
+      "bytes": "802582",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1996\\wi_wa_rad1_l3_df_19960515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "ae92fc74d26ff4c613d0eae0ce7e33f337d25878823f4a0231156005ec91bccc"
+    },
+    {
+      "bytes": "809614",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1996\\wi_wa_rad1_l3_df_19960915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "f52b320a44344cc4f65b335035fcaba668c1fc082484e5f31b131f554e9d726a"
+    },
+    {
+      "bytes": "773747",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1996\\wi_wa_rad1_l3_df_19961115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "aa0fe5f900a4e481ba011710a5ec57b4c906581a865abc40697c43a73c0eab6e"
+    },
+    {
+      "bytes": "819232",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1997\\wi_wa_rad1_l3_df_19970115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "70a423c4c1d2c506f6e4f7e2d9c0f03a727b02301a9801e0bd73e95df2b48828"
+    },
+    {
+      "bytes": "814816",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1997\\wi_wa_rad1_l3_df_19970515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e4a15abf9d93bf39af0682b1e3f62360667764ec44682cf3fcaa082131fba0fc"
+    },
+    {
+      "bytes": "819136",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1997\\wi_wa_rad1_l3_df_19970715_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e6c7ed752c36a2d9ca5d0668cec1785e07849e7af9995295ec509b46b0b5673f"
+    },
+    {
+      "bytes": "816656",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1997\\wi_wa_rad1_l3_df_19970915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "3bfa2e4afc15de1fe841578cf3da2640c13cf5805e0329f36472488f0a6e9883"
+    },
+    {
+      "bytes": "807391",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1997\\wi_wa_rad1_l3_df_19971115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "17479e04d72fee33ba109c748316a4e32e340bd6387ae5ae5ff71af66382294a"
+    },
+    {
+      "bytes": "819781",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1998\\wi_wa_rad1_l3_df_19980115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e4843b06f458f8e4a7b7272a42b56d188d93e56fa18a78fa5413dc0856461e70"
+    },
+    {
+      "bytes": "811212",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1998\\wi_wa_rad1_l3_df_19980315_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "8ae2d62aafa1aa62f055a26a8db40c8f6010ff68383d0ebd4111fe17058d50ee"
+    },
+    {
+      "bytes": "823055",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1998\\wi_wa_rad1_l3_df_19980515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "967159902cee23d0f28bdf3ca53e1fded3baa08fa76b0409f1e99ea3685017a5"
+    },
+    {
+      "bytes": "818287",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1998\\wi_wa_rad1_l3_df_19980715_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "238fd08330497bdcd29033e1265bdd388680e73a2953ae392b36d6a440b19134"
+    },
+    {
+      "bytes": "814483",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1998\\wi_wa_rad1_l3_df_19980915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "779619dde34a0a1b7d2916e5225d87240bb58495aef377292df2402d840a8dac"
+    },
+    {
+      "bytes": "811406",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1998\\wi_wa_rad1_l3_df_19981115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "984ca8a26bbf56f7d0771f99c7875e577dc3329f420bbde68648f8b32c142dc3"
+    },
+    {
+      "bytes": "787390",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1999\\wi_wa_rad1_l3_df_19990115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "97023e377902a1ffa7c6d3083106095b101589f537001056fe7e70199aa53635"
+    },
+    {
+      "bytes": "699698",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1999\\wi_wa_rad1_l3_df_19990315_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "87379b31d0f560be1828d652f87864c9720c42d9d3aeb294aae7e6366da2c1ad"
+    },
+    {
+      "bytes": "732674",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1999\\wi_wa_rad1_l3_df_19990515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "f66fa420afe74a79cffb5ffd2c6e13532516b7ca984d6a64cdff0d30817f1248"
+    },
+    {
+      "bytes": "803773",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1999\\wi_wa_rad1_l3_df_19990715_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b9deadee227613766a673e6c896d27fb88cfd54b9da571291a4338004982953b"
+    },
+    {
+      "bytes": "817798",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1999\\wi_wa_rad1_l3_df_19990915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "5b1c5414fea32131829dc704ae54d6e38aa3c0a006c2eb879f761d9a74c6d313"
+    },
+    {
+      "bytes": "504908",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\1999\\wi_wa_rad1_l3_df_19991115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "16851edd21d165552d908338df5bd77ede743daac9e76728fa77bdf9e25c13da"
+    },
+    {
+      "bytes": "796206",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2000\\wi_wa_rad1_l3_df_20000115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b199cc5a774ab76601815597d91e75ebbcc8295e800602e4c4eb4bc32aedc85d"
+    },
+    {
+      "bytes": "828131",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2000\\wi_wa_rad1_l3_df_20000315_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "51ededc0cf1676414d303ac598af940c9b7cdf878f77334bde5b10f5e151f1d6"
+    },
+    {
+      "bytes": "821119",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2000\\wi_wa_rad1_l3_df_20000515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a7869fdd7e365e50bb2b8e73d30929cca42e6e29e54dfcf83073a4de861db40b"
+    },
+    {
+      "bytes": "822634",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2000\\wi_wa_rad1_l3_df_20000715_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a863d0baf135a48333a2e11943db99763d25f4792d66275894deae5ff920cdfb"
+    },
+    {
+      "bytes": "814124",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2000\\wi_wa_rad1_l3_df_20000915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c4185df63e0fdd152f2e4a3a7357c059c9a323ff1c4b00ad629bd7f5f7adec95"
+    },
+    {
+      "bytes": "802786",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2000\\wi_wa_rad1_l3_df_20001115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a25e42c26c3ec423849552b9a5d54f73a00f9f77db058ac27990f7c6667bf7cb"
+    },
+    {
+      "bytes": "782303",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2001\\wi_wa_rad1_l3_df_20010215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c7bf06f2a02b6630bbcfb0d66a2c29f361f0cee1e70642f6c587f5e798bd1c09"
+    },
+    {
+      "bytes": "820251",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2001\\wi_wa_rad1_l3_df_20010615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "eb881ea2d175bd559e5f68f8f20e58e8ab95bf925abdaadaedb0af10e9228d17"
+    },
+    {
+      "bytes": "821961",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2001\\wi_wa_rad1_l3_df_20011015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b1dd34a72192a0906ce9d4db416855d50ec370aa2d85a01ced081c2d99812753"
+    },
+    {
+      "bytes": "798664",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2002\\wi_wa_rad1_l3_df_20020215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "ae123f6002388e5a037a1e744d05b957b4ae59e32e6654cdf179ca41c5fd37aa"
+    },
+    {
+      "bytes": "807834",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2002\\wi_wa_rad1_l3_df_20020615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "99b69bc74118e6780dacab1dfbd16d485779616be60e7b2dce29d1bb62ea557a"
+    },
+    {
+      "bytes": "824137",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2002\\wi_wa_rad1_l3_df_20021015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "668a8ee76c20e579b06e07ba8ffa18750dd5a078100287556ffe122022c98aae"
+    },
+    {
+      "bytes": "208445",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2003\\wi_wa_rad1_l3_df_20030215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "411de940fbe8c4f6f84abf53e5c2233f10ada6b99b355387cb166761c081fd5a"
+    },
+    {
+      "bytes": "818456",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2003\\wi_wa_rad1_l3_df_20030615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "2e2c7d5496d16630837ac88e91fa37bb32ee3d704b4f56843a8d2d2c3abf806e"
+    },
+    {
+      "bytes": "794023",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2003\\wi_wa_rad1_l3_df_20031015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "12369fb16154016cb5c89450150b960f1da58c811f66dfe7820bc168862b6377"
+    },
+    {
+      "bytes": "821592",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2004\\wi_wa_rad1_l3_df_20040215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "1603bddc79c20536b063637e7ee92a591022e3b9bc6aa32d6f6913d979b5cc6b"
+    },
+    {
+      "bytes": "729411",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2004\\wi_wa_rad1_l3_df_20040615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "2186024eb57b95de32158dd73599abb7df2c0628570e432ce006bc55730368e5"
+    },
+    {
+      "bytes": "826331",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2004\\wi_wa_rad1_l3_df_20041015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "1b10594118f5050bb1eb2b7e5f5b7d08697f4bd9ee419d9e2ae2bdee91d50274"
+    },
+    {
+      "bytes": "786096",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2005\\wi_wa_rad1_l3_df_20050215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "69cdef41a8b7b6b1f28b33d34c75444677808514b89deed245da48e602800554"
+    },
+    {
+      "bytes": "818994",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2005\\wi_wa_rad1_l3_df_20050615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e20d66a33127ca74758b30b741125b33dc426a7f6c848c3e76c244d7960ad660"
+    },
+    {
+      "bytes": "820409",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2005\\wi_wa_rad1_l3_df_20051015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "38ef258455639a43677626f1929f0cfb8388393596115bbb0a1988138e31a2f2"
+    },
+    {
+      "bytes": "801930",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2006\\wi_wa_rad1_l3_df_20060215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "622f07c22bc7227d058fdcb3ecc482783271d617f5cdb81bd8a927dacd880ca7"
+    },
+    {
+      "bytes": "816447",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2006\\wi_wa_rad1_l3_df_20060615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "0e49b946c157c44c87e376fac7e009b4d8acfb9df181cb477603d60312dbdbd7"
+    },
+    {
+      "bytes": "813492",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2006\\wi_wa_rad1_l3_df_20061015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "006200ef16d06af88731714214822c23e43d7c2c9ad8913d9ae6e70560cda539"
+    },
+    {
+      "bytes": "645109",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2007\\wi_wa_rad1_l3_df_20070215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "1a6b93568331e3dfd7e4d1a19d730c16d4fdf82a98552ac1de9f50d4a79760a8"
+    },
+    {
+      "bytes": "819275",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2007\\wi_wa_rad1_l3_df_20070615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "69feded0a4aace51cb857bcb918fa1bc1236a59e38555c7a82e2f1d2020799b1"
+    },
+    {
+      "bytes": "816142",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2007\\wi_wa_rad1_l3_df_20071015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "366fc0fb55169a33ec55118a1b99533fea1f61df7481ec9e3632972b2f320564"
+    },
+    {
+      "bytes": "779341",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "9312840e71353d14520aa15f654334316a0d74f2d9e6073006b2a3e20874c643"
+    },
+    {
+      "bytes": "323067",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "83c8e8128ab761add34393b066d24ff645af63cb500e21c54233d9e697ab6a96"
+    },
+    {
+      "bytes": "718617",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080315_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "6ca8d3867e3f0bb9041f661285874d8259397667d8dc22b5733ff9efc4806eed"
+    },
+    {
+      "bytes": "817435",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080415_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "3dd79f894eca8c27a4e959befb5c026a617acefc93fa97b52cd436ac1a4973ed"
+    },
+    {
+      "bytes": "811262",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "caeee049469b71925f7a1251c0e65b7728d0e0d8694105e7ea7d8bfb1624e140"
+    },
+    {
+      "bytes": "794227",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "817dec97b856484f16bb91077b79578faa1ef92373c0380119623cae49131022"
+    },
+    {
+      "bytes": "827037",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080715_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "f5ac4d2157745780555b670a38cf456583f042f01790a25fe8bb964deee8f451"
+    },
+    {
+      "bytes": "794675",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080815_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "55e9ae274e1abe58b377b891e386fa52fc9c914c4c2f31b59c302406d871e01d"
+    },
+    {
+      "bytes": "827296",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20080915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b7fd0747e7044f18db0051f22fd150454e60c49ff341603dce568df5e36a9f99"
+    },
+    {
+      "bytes": "821601",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20081015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "01c8940ad33365eaa8ab31b5f9016c1ddcc206cb0e12503fbb09774fb25b6fac"
+    },
+    {
+      "bytes": "761457",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20081115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "ceca01e3b7f5f12842fed0a28d2b0799c80ae527c26b03150716ac9cfb811439"
+    },
+    {
+      "bytes": "814452",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2008\\wi_wa_rad1_l3_df_20081215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "1e29e8c2f13b41ec7e2126bbefde9850185b626aa3fb332783b1a34daff945f5"
+    },
+    {
+      "bytes": "824573",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "5db150e050cc24fd23f17d9b9d85e86ef07cb4ec6861fa03b24b1c31a358799d"
+    },
+    {
+      "bytes": "798901",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "f24987160d47f095c8dc4ee3f205aaa4a68e28b4645de9c0657ed21aa3d73ef8"
+    },
+    {
+      "bytes": "825994",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090315_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c4e72fc6b433e08d900fc1d36465f498f96767c294c524aafd0ac3fbc74fb9dc"
+    },
+    {
+      "bytes": "763902",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090415_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "0440fea918accc027399084021e0df50a3182212bdc55cddf99e86719e976fe6"
+    },
+    {
+      "bytes": "814773",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090515_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "7c2c5e9773bac5ff27eb270396ae7805a3ab885105e64751cf0abcc6000ee6d0"
+    },
+    {
+      "bytes": "817930",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "96cadffb43fc31074507864b30337669c44c107459d000ed8eafcc55e7abe8fd"
+    },
+    {
+      "bytes": "816054",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090715_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "6d9f01a19d51072ee55201dff8b6029a1b4ce6c79cc975278859a301bbca7702"
+    },
+    {
+      "bytes": "798605",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090815_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b928991f9a30cbe215fa560dc81ec83e8530fe68be354e9186b12ceb345087fc"
+    },
+    {
+      "bytes": "817216",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20090915_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "1b6220c44dd0ad249c186ad3b416d65b4ad472514b9efe9beb8fc69b0752459b"
+    },
+    {
+      "bytes": "798027",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20091015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e549e5a310b5e62b04298ba6a2fc8fedcac55e70313a7f35e35a5fb49f9bb95b"
+    },
+    {
+      "bytes": "819215",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20091115_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "3351f6c6a91825a8228d99a258efb043ec4456ce747bac79ae0d7db1d6b502de"
+    },
+    {
+      "bytes": "823280",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2009\\wi_wa_rad1_l3_df_20091215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "267af614f96b28bfa8957eaff1a938cf75a19bdf53545b11d80388f9be4bc0a5"
+    },
+    {
+      "bytes": "821257",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2010\\wi_wa_rad1_l3_df_20100215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "98c3b4ef9454ee1f5eaa08359b7e00ed4df005cc22e637bae48c3c245e9dc4a0"
+    },
+    {
+      "bytes": "799454",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2010\\wi_wa_rad1_l3_df_20100615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e93fcca7181d14e02def475839efc690c03f7c4a8078b1a8937eddd3238ebd94"
+    },
+    {
+      "bytes": "801485",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2010\\wi_wa_rad1_l3_df_20101015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "19a5247301d614033019614a89e6797c96dc7d9970cfbec916b8ff5f31243e0c"
+    },
+    {
+      "bytes": "789442",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2011\\wi_wa_rad1_l3_df_20110215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a7c994f4fad03242154d200d46a66f3f4a646b0baab205d36966a9b9b83f1127"
+    },
+    {
+      "bytes": "804037",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2011\\wi_wa_rad1_l3_df_20110615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e0831498d0a97f0f3cfd010144a1ea40658596a30080ee00e317d45e1fe3f123"
+    },
+    {
+      "bytes": "761225",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2011\\wi_wa_rad1_l3_df_20111015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "5a57cac7f12e5d3e70879e256f7c2c8d1249362f05289a91a32eaa24cceee7d5"
+    },
+    {
+      "bytes": "787408",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2012\\wi_wa_rad1_l3_df_20120215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "85b382555c92cc1042a52d682d00c2997d01e5520e1107b1ac23a5c3cc8256b3"
+    },
+    {
+      "bytes": "807970",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2012\\wi_wa_rad1_l3_df_20120615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c365d21b128a835f211d4b973b077a3010c713ab11f789ef8fc0955e0162e795"
+    },
+    {
+      "bytes": "820711",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2012\\wi_wa_rad1_l3_df_20121015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "3d400477e80ad84e00c79ed35c564149b99a93da4a32ad3d55724bb7dbd883fb"
+    },
+    {
+      "bytes": "786597",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2013\\wi_wa_rad1_l3_df_20130215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "30aa22b27bf0acb82837b9091e8b6c2bb8e1a5fea73d38984c34badbcec4caf8"
+    },
+    {
+      "bytes": "783399",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2013\\wi_wa_rad1_l3_df_20130615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a2548fd6cedb7c4bce7da6ef4ab22808943f9fff766d88825cc6ab00d62092cd"
+    },
+    {
+      "bytes": "784300",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2013\\wi_wa_rad1_l3_df_20131015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "6718b0a2b42a2b45f7baa07426b324308db6ccdaaadf75fe24fb46bea16cf908"
+    },
+    {
+      "bytes": "818745",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2014\\wi_wa_rad1_l3_df_20140215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "3aacb718869be3a1550e3c4e4139f7ff44cc1cf20a0d27f30107779c07322426"
+    },
+    {
+      "bytes": "770814",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2014\\wi_wa_rad1_l3_df_20140615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "28ec56acf03345702638c92da8147daa1279b65ea984598940a7ca5651f75886"
+    },
+    {
+      "bytes": "782064",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2014\\wi_wa_rad1_l3_df_20141015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "01354225e405da1a8df8c15229547f573611951b8c5d05f66c5b21b9eafa7d47"
+    },
+    {
+      "bytes": "732246",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2015\\wi_wa_rad1_l3_df_20150215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c5602ee14813bd237900a68a7d1548c75dbe9b1c92f964df9942c009eca70c93"
+    },
+    {
+      "bytes": "768323",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2015\\wi_wa_rad1_l3_df_20150615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "0b888b6991c4be9f3cf3461cb2b5e9cc9799c49082f9bd09e536bc41ea8b9ae4"
+    },
+    {
+      "bytes": "768073",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2015\\wi_wa_rad1_l3_df_20151015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "9ff6f7ef39e71cd1639853e2f3e828bc363fb90b8f8301b6dc92a433a0f2ab5c"
+    },
+    {
+      "bytes": "714138",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2016\\wi_wa_rad1_l3_df_20160215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c9107676cb0657043564f6eeee443454299200c68ed5a0dde346f0b6d6984c30"
+    },
+    {
+      "bytes": "830238",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2016\\wi_wa_rad1_l3_df_20160615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "8119c0afb809dec44374c6f55e0133d78322ee00e85cc36601f50f3772c6f467"
+    },
+    {
+      "bytes": "829565",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2016\\wi_wa_rad1_l3_df_20161015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b6a428066e9d98b8192aa317e310c87db3f889f13348342bc9488366384d05b5"
+    },
+    {
+      "bytes": "801101",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2017\\wi_wa_rad1_l3_df_20170215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "3ea75b8f26c784a4f6bc1e0b647949500bb80a91b1c1f24084c0adba7499d2de"
+    },
+    {
+      "bytes": "624830",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2017\\wi_wa_rad1_l3_df_20170615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "62166d1dbe0b893249110509716e300fa722fc8da4e669f1d66a868cbd743203"
+    },
+    {
+      "bytes": "820912",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2017\\wi_wa_rad1_l3_df_20171015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "14a9e6211304b1f91dcdaaf529f39c40ac96917dcec7c58fbdea563a2fbf8504"
+    },
+    {
+      "bytes": "800706",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2018\\wi_wa_rad1_l3_df_20180215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "12fbee95836ba74dc4300bc15656b68fe6146320c3d82edd70ce18093cf0d69b"
+    },
+    {
+      "bytes": "820075",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2018\\wi_wa_rad1_l3_df_20180615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "fe33b2af2adc1b4cf3773f006a2d4a29bf3e41a281c43101b086d27e4f26cf42"
+    },
+    {
+      "bytes": "816203",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2018\\wi_wa_rad1_l3_df_20181015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "d746e13bf84b5fbdee90670818346a20f558c67cc17e1df07dc561ceaf6fc092"
+    },
+    {
+      "bytes": "792024",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2019\\wi_wa_rad1_l3_df_20190215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "eac19a50da8245a03f02624113a9b92c79b08e7ebe687b7c6c185d61f792d521"
+    },
+    {
+      "bytes": "815963",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2019\\wi_wa_rad1_l3_df_20190615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "474d0142617a167e05320e5848719814ccb6b3ce553c75ce65fbe2a72540e15b"
+    },
+    {
+      "bytes": "816158",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2019\\wi_wa_rad1_l3_df_20191015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "eee4639e685425dee6d36769a80ea152c53a295b414b52075a118379cb7f816c"
+    },
+    {
+      "bytes": "611374",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2020\\wi_wa_rad1_l3_df_20200215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "95f55adbc83ae1ed9dd9a67afef0ef366ab19649b770f215bded8a659f34bfaf"
+    },
+    {
+      "bytes": "822429",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2020\\wi_wa_rad1_l3_df_20200615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "d2f2d9601dabee9d9407f0dd62e2ace990706ebf30d118dfac8f5a468121b9d2"
+    },
+    {
+      "bytes": "824181",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2020\\wi_wa_rad1_l3_df_20201015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "d66ecba42a9cc834b3fd816aed8f7f7a80e4ce96a1e32a3e1801f8f455e5db5f"
+    },
+    {
+      "bytes": "748458",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2021\\wi_wa_rad1_l3_df_20210215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a6fe2993b46dca5997d622318d4ab009c79f2e591df6ca9773397e0c44e7f41a"
+    },
+    {
+      "bytes": "812693",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2021\\wi_wa_rad1_l3_df_20210615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "5ac9331b24ae8c631930c55136e8ef0aec5a6014c085254b439079acb7d0588a"
+    },
+    {
+      "bytes": "810721",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2021\\wi_wa_rad1_l3_df_20211015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "c5f1015ec8e33d1201fb4f4709b705d12d1b985eb3b67824008941f84ad57676"
+    },
+    {
+      "bytes": "792315",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2022\\wi_wa_rad1_l3_df_20220215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e6f0a74d534106f8a28b7fe018c85cd34406aeacd714e6a446f5d2df92bcd3ba"
+    },
+    {
+      "bytes": "814291",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2022\\wi_wa_rad1_l3_df_20220615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "ad132d6f7ba65e497b6da57d8ea7a8962fc130adbc33a9c3fabde634b6e99332"
+    },
+    {
+      "bytes": "810723",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2022\\wi_wa_rad1_l3_df_20221015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "02ab0a11f33f7f43ea2f00b02ca11eacacf8c9361882f9b0a76ad706aca1fe82"
+    },
+    {
+      "bytes": "781207",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2023\\wi_wa_rad1_l3_df_20230215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b8a421d87b7892f28390194e9889759632de1d97dc1ec078b3ec4794ef09caff"
+    },
+    {
+      "bytes": "623838",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2023\\wi_wa_rad1_l3_df_20230615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e43e7489b0a086f198710a267a51e1e024bd5d59f8b50962625b807fb28d451c"
+    },
+    {
+      "bytes": "792862",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2023\\wi_wa_rad1_l3_df_20231015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "9c84081502c60f334de160c11e6bc8e29943528dabdda1cc05bc159823042fa6"
+    },
+    {
+      "bytes": "649267",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2024\\wi_wa_rad1_l3_df_20240215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "e88f02e0266b9bba1f2d9e76e459eafb187977003580b592bb2b0a2c37853953"
+    },
+    {
+      "bytes": "335802",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2024\\wi_wa_rad1_l3_df_20240615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "50dc5bdb0d5aff7cedf3b30d13581552f9433344e5a4eef9eb06ef53d825fedb"
+    },
+    {
+      "bytes": "800651",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2024\\wi_wa_rad1_l3_df_20241015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "44f4575571196d8af81987aa6e07df993a6f6e6216ea5cf4f0f588123b2c7882"
+    },
+    {
+      "bytes": "790280",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2025\\wi_wa_rad1_l3_df_20250215_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "b7b01fa98cbf42b132f0b10c2e00949a3ea06301c80a2a7cb6adced8c5d633d8"
+    },
+    {
+      "bytes": "804990",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2025\\wi_wa_rad1_l3_df_20250615_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "a0f62963d970df15c6860957fd221c174e72a8dc70c89211e4df2529e64574a3"
+    },
+    {
+      "bytes": "769856",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim\\data\\external\\wind_waves_rad1\\l3df\\2025\\wi_wa_rad1_l3_df_20251015_v02.cdf",
+      "role": "Wind/WAVES RAD1 L3 DF (CDAWeb)",
+      "sha256": "9889641b7515d663f93192ae8f41c6e043a1f679f36ee2ac660611a8f4413a6d"
+    }
+  ],
+  "notes": "Quiet sky floor 0.25-1 MHz from Wind/WAVES RAD1 (Hillan chain, SP channel, L3 spin-phase term)",
+  "outputs": [
+    "results\\wp12_wind_sky_floor\\wp12_wind_sky_floor_days.csv",
+    "results\\wp12_wind_sky_floor\\wp12_wind_sky_floor.csv",
+    "results\\wp12_wind_sky_floor\\wp12_wind_sky_floor.png",
+    "results\\wp12_wind_sky_floor\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "wp12_wind_sky_floor",
+  "tiers": {
+    "claims": [
+      "C1"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP12"
+    ]
+  }
+}

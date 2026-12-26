@@ -1,0 +1,23 @@
+{
+  "study": "wp6_tilt_sweep",
+  "status": "implemented",
+  "run_directory": "results\\wp6_tilt_sweep",
+  "manifest": "results\\wp6_tilt_sweep\\manifest.json",
+  "outputs": [
+    "results\\wp6_tilt_sweep\\wp6_tilt_sweep.csv",
+    "results\\wp6_tilt_sweep\\wp6_tilt_sweep.json",
+    "results\\wp6_tilt_sweep\\summary.md"
+  ],
+  "metrics": {
+    "n_rows": 351,
+    "check_at_reference_tilt_m": 1.8189894035458565e-12,
+    "check_at_zero_tilt_m": 4.547473508864641e-13
+  },
+  "work_packages": [
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

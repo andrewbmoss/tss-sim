@@ -64,15 +64,12 @@ def test_no_check_reports_an_unknown_verdict():
 def test_unwritten_physics_reports_not_run_and_never_pass():
     """The property the whole harness exists for.
 
-    Checks registered against WP5, WP8 and WP2 have nothing to test yet.  They must
-    say so, name the work package, and must not pass.
+    A check with no tier or no study yet must say so, name the work package, and must not
+    pass.  The NeQuick 2 comparison has no second topside tier to compare against.
     """
     by_name = {r.name: r for r in run_level("V1") + run_level("V2") + run_level("V3")}
     for name, wp in (
-        ("c3_estimator_recovers_truth_velocity", "WP5"),
-        ("leakage_cancellation_meets_ins24", "WP8"),
-        ("zawdie_2017_topside_ionogram", "WP8"),
-        ("chartier_2022_propagation", "WP8"),
+        ("iri2020_vs_nequick2", "WP1"),
     ):
         record = by_name[name]
         assert record.verdict == "not_run"
@@ -106,6 +103,41 @@ def test_the_v3_checks_for_barry_and_poole_read_the_acceptance_pin():
     assert by_name["poole_evans_1985_first_results"].verdict == "pass"
 
 
+def test_the_v1_and_v2_checks_for_the_chain_the_leakage_and_the_drift_read_their_pins():
+    """WP8 P2: four checks that were not_run now read pinned WP3 and WP5 results."""
+    v1 = {r.name: r for r in run_level("V1")}
+    snr = v1["l2_l3_snr_consistency"]
+    assert snr.verdict == "pass"
+    assert snr.observed < snr.tolerance == 1.5
+    assert {r.name: r for r in run_level("V2")}["linkbudget_vs_sample_receiver"].observed == snr.observed
+    leak = v1["leakage_cancellation_meets_ins24"]
+    assert leak.verdict == "pass"
+    assert leak.observed >= leak.tolerance == 10.0
+    assert "Without a canceller" in leak.detail
+    drift = v1["c3_estimator_recovers_truth_velocity"]
+    assert drift.verdict == "pass"
+    assert drift.observed == drift.tolerance
+    assert "tilted" in drift.detail
+
+
+def test_the_franklin_maclean_check_reads_its_pin_and_is_partial():
+    """Two measured end points agree by construction; Table I at 2 MHz and the 0.1 MHz guess do not."""
+    record = {r.name: r for r in run_level("V3")}["franklin_maclean_1969_sky_noise"]
+    assert record.verdict == "partial"
+    assert record.observed == 0.6
+    assert "Table I, 2 MHz -3.4 dB" in record.detail
+    assert "by construction" in record.detail
+
+
+def test_the_chartier_check_reads_its_pin_and_is_partial():
+    """The tier agrees with the independent tracer at every echo; the paper's by-eye readings differ, cause not isolated."""
+    record = {r.name: r for r in run_level("V3")}["chartier_2022_propagation"]
+    assert record.verdict == "partial"
+    assert "3 of 8 items reproduced" in record.detail
+    assert "cause not isolated" in record.detail and "explained" not in record.detail
+    assert "oblique links not simulated" in record.detail
+
+
 def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_for_a_miss():
     from tss.verify.levels import _acceptance_verdict
 
@@ -117,6 +149,10 @@ def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_
     assert _acceptance_verdict([ok, explained], "q")["verdict"] == "partial"
     assert _acceptance_verdict([ok, explained, miss], "q")["verdict"] == "fail"
     assert _acceptance_verdict([ok, hardware], "q")["observed"] == 1.0
+    differs = {"item": "A5", "outcome": "differs, cause not isolated"}
+    assert _acceptance_verdict([ok, differs], "q")["verdict"] == "partial"
+    assert "cause not isolated" in _acceptance_verdict([ok, differs], "q")["detail"]
+    assert _acceptance_verdict([ok, differs, miss], "q")["verdict"] == "fail"
 
 
 def test_the_v4_isis1_check_reads_the_pinned_retrieval_and_says_what_it_does_not_cover():
@@ -209,12 +245,17 @@ def test_a_stubs_own_message_becomes_the_reason():
     assert "WP4" in record.reason
 
 
-def test_run_verification_returns_zero_when_nothing_failed():
-    """And prints how many checks actually ran, because the status alone is not evidence."""
+def test_run_verification_returns_zero_exactly_when_nothing_failed():
+    """And prints how many checks actually ran, because the status alone is not evidence.
+
+    The Zawdie replication fails against the paper (WP8, 26 December 2026), so the status is nonzero while
+    its pin is in place.  The property is that the status follows the verdicts.
+    """
     buffer = io.StringIO()
     status = run_verification("all", write=False, stream=buffer)
     output = buffer.getvalue()
-    assert status == 0
+    any_failed = any(r.verdict == "fail" for level in LEVELS for r in run_level(level))
+    assert (status != 0) == any_failed
     assert "actually ran" in output
     assert "not run" in output
 
@@ -269,3 +310,15 @@ def test_report_lists_every_registered_check():
     for _level, names in registered().items():
         for name in names:
             assert f"`{name}`" in markdown
+
+
+def test_the_zawdie_check_reads_its_pin_when_there_is_one_and_never_passes_a_missing_one():
+    """Before the pin exists the check is not_run; after it, the verdict follows the pinned items and names the pin."""
+    from tss.config import repo_root
+
+    record = {r.name: r for r in run_level("V3")}["zawdie_2017_hf_absorption"]
+    if (repo_root() / "data" / "reference" / "wp8_zawdie_absorption" / "zawdie_absorption.json").is_file():
+        assert record.verdict in ("pass", "partial", "fail")
+        assert "wp8_zawdie_absorption" in record.detail
+    else:
+        assert record.verdict == "not_run"

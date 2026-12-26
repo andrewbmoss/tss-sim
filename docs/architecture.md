@@ -145,6 +145,7 @@ at one frequency returns three rows; the analytic tier returns one.
 | `absorption` | `src/tss/l1_propagation/absorption.py` | Non-deviative and deviative absorption from `ne` and `nu`.  Composed into the analytic tier. | Delivered and tested, WP2 |
 | `magnetoionic` | `src/tss/l1_propagation/magnetoionic.py` | O and X mode separation and the X-mode cutoff shift; the lateral offset of the reflection point (`lateral_offset_m`, Budden 13.44, WP6 P4). | Delivered |
 | `raytrace` | `src/tss/l1_propagation/raytrace.py`, `matlab/tss/tss_raytrace_vertical.m` | PHaRLAP `raytrace_3d` at vertical incidence through the same state, field and collision frequency as `analytic`: O and X group range, reflection height, magnetoionic absorption and the lateral offset of each ray.  MATLAB-side, read back through the file bridge (CSV, tagged by the inputs); a missing ray file raises and never falls back to `analytic`.  Off-vertical fans (`fan_half_angle_deg` above 0) and horizontal gradients are not built.  Checked against `analytic` by the pinned study `wp2_raytrace_v2`; the lateral offset on the 3-D IRI grid is examined by `wp2_p1_iri3d_lateral`. | Vertical incidence delivered, WP2 P1; fans outstanding |
+| `offvertical` | `src/tss/l1_propagation/offvertical.py` | Truth rows for echoes that do not come from straight below: a tilted layer (the vertical profile, group path times cos tilt, replaces the vertical trace) and a planar bubble wall seen from inside the depletion (adds a trace).  Not a registered tier: `off_vertical_echoes` makes the rows, `merge_off_vertical` adds them to a tier's echo set.  Ordinary mode, no field, infinite smooth plane, so the amplitude is a specular upper bound.  Fills `aoa_deg`.  Figure `offvertical_truth`. | Delivered, A1 of the oblique-echo plan; PHaRLAP fan check outstanding |
 | `doppler` | `src/tss/l1_propagation/doppler.py` | Platform-motion Doppler per ray, which is the input C3 has to work from. | Implemented (28386d6), WP2 and WP5 |
 | `facet` | `src/tss/l1_propagation/facet.py` | Compact facets by the plate model (`plate_echo.echo_track`), one call per sweep of a drift-mode sequence: group and phase delay, Doppler, rows flagged `facet:<id>`; straight track or the orbit by Earth flattening, exponential or tabulated L0 topside; optional O-mode layer echo (`layer:O`).  A plate may carry a diffuse halo of point scatterers (`halo`, rows flagged `halo:<id>`; `docs/drift-tier.md` section 14).  Phase 3: field-aligned sheets (`kind: sheet`), and on the orbit 3-D plates and sheets by `sphere.py` (each ray flattened in its own plane).  See `docs/drift-sequence.md`, `docs/drift-tier.md`. | Implemented, WP5 Phases 2 and 3 |
 
@@ -152,9 +153,10 @@ at one frequency returns three rows; the analytic tier returns one.
 and is exactly the thing V2 checks against `raytrace` (`data/reference/wp2_raytrace_v2_rule`;
 the analytic group range is within one range cell or one A1 frequency step of PHaRLAP
 in every row, but its absorption has no magnetic field).  The analytic tier cannot
-produce off-vertical echoes or ground and oblique returns at all, so any result
-that depends on clutter geometry is out of its reach and must wait for the
-off-vertical part of WP2.
+produce off-vertical echoes or ground and oblique returns at all.  The truth rows
+of `tss.l1_propagation.offvertical` (a tilted layer and a planar bubble wall,
+26 December 2026) are added to its echo set by the caller; a result that depends on
+clutter geometry beyond those two structures is still out of its reach.
 
 ## L2  Instrument
 
@@ -357,7 +359,10 @@ re-exports and the duplicated tests.  Until then the re-export lines carry a
 
 The analytic tier is vertical-incidence only.  Ground returns, oblique
 propagation and the horizontal gradients that produce spread-F style traces are
-outside it.  Any result about clutter, about arrival angle, or about the effect
+outside it.  Off-vertical truth rows for a tilted layer and a planar bubble wall
+come from `tss.l1_propagation.offvertical` (A1 of the oblique-echo plan,
+26 December 2026), flagged `clutter:offvertical:<kind>` and merged by the caller
+with `merge_off_vertical`; they are ordinary-mode, field-free and specular.  Any result about clutter, about arrival angle, or about the effect
 of horizontal structure is therefore not addressable until the PHaRLAP tier
 lands in WP2.  Results produced with the analytic tier state that limitation.
 
@@ -379,4 +384,4 @@ The external noise reference used by the link budget is measured down to about
 rests on an extrapolation, and C1 is stated as resolved only where a measured
 reference exists.  WP12 exists to replace the extrapolation with a measurement.
 Until it does, any L5 verdict on INS-01 coverage below 0.6 MHz carries a flag
-saying the noise reference was extrapolated.  The bracket on the sky at the band edge, 1e7 to 4e7 K, and what it does to each antenna length are in the `sky_noise_bracket` study (WP12 P1).
+saying the noise reference was extrapolated.  The bracket on the sky at the band edge, 1e7 to 4e7 K, and what it does to each antenna length are in the `sky_noise_bracket` study (WP12 P1).  The quiet floor from Wind/WAVES RAD1 at 0.28 to 1.04 MHz (WP12 P2, 1.4e7 K at 0.33 MHz on the lowest-kernel edge, 1.1e7 to 4.3e7 K with the budget) is the `wp12_wind_sky_floor` study; it does not change the noise model, which is P5.

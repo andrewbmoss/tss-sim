@@ -73,6 +73,7 @@ from tss.data import (  # noqa: E402,F401
     madrigal,
     spdf_isis,
     spdf_topist,
+    wind_waves,
     wspr,
 )
 from tss.data.base import (
