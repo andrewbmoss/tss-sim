@@ -84,7 +84,7 @@ _NO_RANDOMNESS = {
     "route_one_multifreq", "route_two_network", "sky_noise", "sky_noise_bracket", "transcription",
     "wp5_wideband", "wp6_field_model_budget", "wp6_first_lamina_budget", "wp6_sigma_calibration",
     "wp6_start_fix", "wp6_f0_threshold", "wp6_p4_lateral", "isr_echo_census", "isr_no_echo", "ox_jump_sort",
-    "wp2_p1_iri3d_lateral",
+    "wp2_p1_iri3d_lateral", "zawdie_absorption",
 }
 
 
