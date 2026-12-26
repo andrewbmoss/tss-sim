@@ -2562,3 +2562,11 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **For Andrew:** whether storm days (SCI-13, SW-04) and off-vertical echoes (SCI-25, INS-16) are inside the
   boundary, who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
+
+## WP6 tilt sweep (2026-12-26, branch `claude/wp6-tilt-sweep`, stacked on `claude/project-thread-jtt91k`; Andrew: "we should characterize the impact of a range of tilts between 0-10 deg")
+
+- `tss.l4_retrieval.tilt_sweep` and the study `wp6_tilt_sweep`: the total height sigma and its coverage at 0 to 10 deg from the pinned `wp6_p6d_budget` levels, in closed form (the tilt only scales the lateral term), no chain run;
+  checked against the pinned table at 10 deg and 0 deg (agreement to 1e-11 m).  Figure `wp6_tilt_sweep`.  Section "The tilt sweep" of `docs/error-budget.md`.
+- Result: the lateral term adds 10 % to the total sigma at 1.0 to 4.1 deg depending on the configuration; at the IRI gradients at 15 deg N (5.4 to 9.5 deg) it sets the total.
+- WP7 reads `tilt_table(config)`.  Pin `data/reference/wp6_tilt_sweep` (strict run on the PC), TV section and PRs: see the thread.
+

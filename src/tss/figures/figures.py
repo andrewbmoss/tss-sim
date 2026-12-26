@@ -1839,6 +1839,68 @@ def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path
     return style.savefig(fig, Path(out) / "wp6_budget", formats=("pdf", "png"))
 
 
+_TILT_SWEEP = "data/reference/wp6_tilt_sweep/wp6_tilt_sweep.csv"
+
+
+def tilt_series(rows: list[dict[str, str]], clutter: str = "on") -> dict[str, list[tuple[float, float, float]]]:
+    """``{configuration: [(tilt_deg, total_median_m, within_1sigma), ...]}`` from ``wp6_tilt_sweep.csv`` for one clutter setting."""
+    out: dict[str, list[tuple[float, float, float]]] = {}
+    for r in rows:
+        if r["clutter"] != clutter:
+            continue
+        out.setdefault(r["configuration"], []).append((float(r["tilt_deg"]), float(r["total_median_m"]), float(r["within_1sigma"])))
+    for pts in out.values():
+        pts.sort()
+    return out
+
+
+@register_figure(
+    "wp6_tilt_sweep",
+    description="WP6 close-out: total height sigma and the share of points within 1 sigma against the tilt of the isodensity surfaces, 0 to 10 deg.",
+    inputs=(_TILT_SWEEP,),
+    status="implemented",
+    produced_by="tss study wp6_tilt_sweep (reference wp6_tilt_sweep)",
+)
+def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Median total height sigma, lateral bound included, and (b) the share of height errors within 1 sigma, against the tilt, for
+    the control and the 900 and 1400 km A1 configurations (all six Chapman cases, clutter on).  Colour is the altitude, the line is
+    the antenna length (solid 5 m, dashed 10 m, dash-dot 20 m, dotted 40 m).  The bars along the top are the expected tilts."""
+    from matplotlib.transforms import blended_transform_factory
+
+    from tss.config import repo_root
+    from tss.figures import style
+    from tss.l4_retrieval.tilt_sweep import EXPECTED_TILTS
+
+    got = tilt_series(read_table(repo_root() / _TILT_SWEEP if source is None else source))
+    style.use()
+    fig, axes = style.figure(1, 2, figsize=(8.8, 3.8), gridspec_kw={"wspace": 0.28})
+    dashes = {5: "-", 10: "--", 20: "-.", 40: ":"}
+    for name, pts in sorted(got.items()):
+        if name == "leo_500km_single":
+            color, ls, label = style.INK_MUTED, "-", "500 km, 5 m"
+        else:
+            alt, ant = int(name.split("_")[2].removesuffix("km")), int(name.rsplit("_", 1)[1].removesuffix("m"))
+            color, ls = (style.SERIES[0] if alt == 900 else style.SERIES[1]), dashes[ant]
+            label = f"{alt} km, {ant} m"
+        for ax, k in ((axes[0], 1), (axes[1], 2)):
+            ax.plot([p[0] for p in pts], [p[k] for p in pts], ls, color=color, label=label, zorder=3)
+    axes[0].set_yscale("log")
+    axes[0].set_ylabel("total height sigma, median (m)")
+    axes[1].set_ylabel("share of points within 1 sigma")
+    axes[1].set_ylim(0.0, 1.0)
+    for ax in axes:
+        ax.set_xlim(0.0, 10.0)
+        ax.set_xlabel("tilt of the isodensity surfaces (deg)")
+        style.grid(ax)
+        tr = blended_transform_factory(ax.transData, ax.transAxes)
+        for i, (_, lo, hi, _src) in enumerate(EXPECTED_TILTS):
+            ax.hlines(0.985 - 0.02 * i, lo, hi, transform=tr, color=style.INK, linewidth=2.0, alpha=0.55, zorder=4)
+    axes[0].set_title("(a) total sigma", loc="left", fontsize=10)
+    axes[1].set_title("(b) coverage by the sigma", loc="left", fontsize=10)
+    axes[0].legend(frameon=False, fontsize=6.5, ncol=2, loc="center left", bbox_to_anchor=(0.0, 0.62))
+    return style.savefig(fig, Path(out) / "wp6_tilt_sweep", formats=("pdf", "png"))
+
+
 _F4_PASSES = "data/reference/wp6_f4_stage_b/wp6_f4_passes.csv"
 _F4_JSON = "data/reference/wp6_f4_stage_b/wp6_f4_stage_b.json"
 F4_FIGURE_ROWS = (("as_built", "as built"), ("xo_bridge_moving", "order, bridge, moving start"),
