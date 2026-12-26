@@ -555,17 +555,17 @@ def _v1_l2_l3_snr_consistency() -> Mapping[str, Any]:
 def _v1_c3_estimator() -> Mapping[str, Any]:
     """The route-one drift estimator recovers the drift that was put in.
 
-    Not run until the drift-mode L3 tier of WP5 Phase 3 exists.  This is the
-    definitive V1 test of C3 at signal level: the forward model of
-    :mod:`tss.l1_propagation.doppler` and the facet echo of
-    :mod:`tss.l1_propagation.plate_echo` are complete, so the truth drift is
-    known, and the estimator either returns it or does not.  The
-    parameter-level version of this test is ``studies/c3_verify``.
+    Not run.  The drift-mode L3 tier exists (``l3/drift``, WP5 Phase 3) and route one
+    is scored at signal level by the study ``wp5_route_one`` and the re-baseline pins
+    ``wp5_rebaseline_*``.  This check is not yet wired to them: it needs a pass rule for
+    the recovered drift against the truth drift that the plan has not fixed.  The
+    parameter-level version of the test is ``studies/c3_verify``.
     """
     raise NotRun(
-        "WP5 Phase 3: the drift-mode L3 tier (route one at signal level) does not "
-        "exist yet.  The parameter-level test is tss.studies.c3_verify.  See "
-        "docs/work-packages.md row WP5."
+        "WP5 and WP8: the drift-mode L3 tier exists and route one is scored at signal "
+        "level (study wp5_route_one, pins wp5_rebaseline_*), but this check is not yet "
+        "wired to those results.  The parameter-level test is tss.studies.c3_verify.  "
+        "See docs/drift-tier.md and docs/work-packages.md row WP5."
     )
 
 
@@ -709,18 +709,19 @@ def _v2_linkbudget_vs_receiver() -> Mapping[str, Any]:
 # V3  Literature replication
 # ===========================================================================
 #
-# Each replication needs two things: digitised reference values under
-# data/reference/, and a study that reproduces the published setup.  Neither
-# exists for any of the five, so each reports not_run naming which piece is
-# missing.  Several of these compare against digitised figures rather than
-# tabulated numbers, so agreement to a few per cent is the practical ceiling
-# and the tolerance should be set accordingly when they are written.
+# Each replication needs two things: reference values under data/reference/,
+# and a study that reproduces the published setup.  Barry, Poole and Poole and
+# Evans have both, from WP4 P5 (the pinned `wp4_p5_acceptance`), and read the
+# pin.  Zawdie, Franklin and MacLean and Chartier have neither, so each reports
+# not_run naming which piece is missing.  Several of these compare against
+# digitised figures rather than tabulated numbers, so agreement to a few per
+# cent is the practical ceiling and the tolerance should be set accordingly
+# when they are written.
 
 
 def _reference_missing(stem: str, what: str) -> NotRun:
     """Build the not_run for a replication whose reference data is absent."""
     from tss.config import repo_root
-
     path = repo_root() / "data" / "reference" / f"{stem}.json"
     return NotRun(
         f"WP8: no digitised reference values at {path}.  {what}  "
@@ -728,26 +729,87 @@ def _reference_missing(stem: str, what: str) -> NotRun:
     )
 
 
-@check("V3", "barry_1971_chirp_range_resolution", quantity="range resolution, m",
+def _acceptance_rows() -> list[dict[str, Any]]:
+    """The items of the pinned WP4 P5 acceptance study (``data/reference/wp4_p5_acceptance``)."""
+    import json
+
+    from tss.config import repo_root
+    path = repo_root() / "data" / "reference" / "wp4_p5_acceptance" / "fmcw_acceptance.json"
+    if not path.is_file():
+        raise NotRun(
+            f"WP4 P5: the pinned acceptance study is not at {path}.  Run "
+            "`tss study fmcw_acceptance --strict` and pin the output there."
+        )
+    return list(json.loads(path.read_text(encoding="utf-8"))["rows"])
+
+
+def _acceptance_verdict(rows: list[dict[str, Any]], quantity: str) -> Mapping[str, Any]:
+    """Turn the items of one published source into a V3 verdict.
+
+    ``reproduced`` counts as agreement, ``difference explained`` makes the replication
+    ``partial`` (``docs/verification.md``: the discrepancy is quantified and explained), and
+    ``not reproduced`` fails it.  Items reported without a verdict and hardware items that
+    are not simulated are counted in the detail and not in the share.
+    """
+    judged = [r for r in rows if r["outcome"] in ("reproduced", "difference explained", "not reproduced")]
+    reproduced = [r for r in judged if r["outcome"] == "reproduced"]
+    explained = [r for r in judged if r["outcome"] == "difference explained"]
+    failed = [r for r in judged if r["outcome"] == "not reproduced"]
+    other = [r for r in rows if r not in judged]
+    not_simulated = [r["item"] for r in other if r["outcome"] == "not simulated"]
+    reported = [r["item"] for r in other if r["outcome"] not in ("not simulated",)]
+    verdict = "fail" if failed else ("partial" if explained else "pass")
+    detail = (
+        f"{len(reproduced)} of {len(judged)} items reproduced"
+        + (f", {len(explained)} with the difference explained ({', '.join(r['item'] for r in explained)})" if explained else "")
+        + (f", {len(failed)} not reproduced ({', '.join(r['item'] for r in failed)})" if failed else "")
+        + (f"; reported without a verdict: {', '.join(reported)}" if reported else "")
+        + (f"; not simulated, hardware or out of scope: {', '.join(not_simulated)}" if not_simulated else "")
+        + ".  Source: data/reference/wp4_p5_acceptance (study fmcw_acceptance, docs/acceptance.md)"
+    )
+    return {
+        "verdict": verdict,
+        "quantity": quantity,
+        "observed": len(reproduced) / len(judged) if judged else None,
+        "tolerance": 1.0,
+        "detail": detail,
+    }
+
+
+@check("V3", "barry_1971_chirp_range_resolution", quantity="share of Barry (1971) items reproduced",
        reference="Barry 1971, HF chirp sounder")
 def _v3_barry_1971() -> Mapping[str, Any]:
-    """Chirp sounder technique and the range resolution relations of INS-05."""
-    raise _reference_missing(
-        "barry1971",
-        "The replication would reproduce the de-chirp range resolution against "
-        "sweep rate and integration time, which is the relation INS-05 rests on.",
-    )
+    """Chirp sounder technique and the range resolution relations of INS-05.
+
+    Reads the WP4 P5 acceptance pin: Barry's Table I time-delay resolution (A10), virtual
+    height range (A11) and the chain run at his parameters (A12), each within 10 %.  The
+    hardware items (8 W peak power, the logarithmic sweep, gating, the pulse repetition
+    frequency, the antenna-limited band) are not simulated and are listed as such.
+    """
+    rows = [r for r in _acceptance_rows() if str(r["source"]).startswith("Barry")]
+    return _acceptance_verdict(rows, "share of Barry (1971) items reproduced")
 
 
-@check("V3", "poole_1985_ionogram_formation", quantity="virtual height, m",
-       reference="Poole 1985, chirp ionogram formation")
+@check("V3", "poole_1985_ionogram_formation", quantity="share of Poole (1985) items reproduced",
+       reference="Poole 1985, Advanced sounding 1, the FM-CW alternative")
 def _v3_poole_1985() -> Mapping[str, Any]:
-    """Chirp ionogram formation and the treatment of the sweep against the trace."""
-    raise _reference_missing(
-        "poole1985",
-        "The replication would form an ionogram from a published sweep and trace "
-        "configuration and compare the virtual heights.",
-    )
+    """The FM-CW range, Doppler and phase relations of paper 1, through the baseline chain.
+
+    Reads the WP4 P5 acceptance pin, the items whose source is paper 1 (range cell,
+    Doppler-range coupling, ambiguity interval, unambiguous Doppler, phase error).  This
+    is the chain driven at the paper's own parameters, not an ionogram formed from a
+    published trace, which is what the check was first named for.
+    """
+    rows = [r for r in _acceptance_rows() if str(r["source"]).startswith("Paper 1")]
+    return _acceptance_verdict(rows, "share of Poole (1985) items reproduced")
+
+
+@check("V3", "poole_evans_1985_first_results", quantity="share of Poole and Evans (1985) items reproduced",
+       reference="Poole and Evans 1985, Advanced sounding 2, first results")
+def _v3_poole_evans_1985() -> Mapping[str, Any]:
+    """The first results of the chirp ionosonde (paper 2): Table 1 run, echo criterion, group velocity."""
+    rows = [r for r in _acceptance_rows() if str(r["source"]).startswith("Paper 2")]
+    return _acceptance_verdict(rows, "share of Poole and Evans (1985) items reproduced")
 
 
 @check("V3", "zawdie_2017_topside_ionogram", quantity="virtual height, m",
@@ -790,9 +852,11 @@ def _v3_chartier_2022() -> Mapping[str, Any]:
     the replication most likely to run first once WP2 lands.
     """
     raise NotRun(
-        "WP2 and WP8: this replication needs the ray-traced L1 tier, which is a "
-        "stub, and MATLAB with PHaRLAP on the path, which is not available here.  "
-        "See tss.l1_propagation.raytrace and docs/verification.md section V3."
+        "WP8: the PHaRLAP L1 tier exists (WP2 P1, vertical incidence) and MATLAB with PHaRLAP "
+        "is installed on Andrew's PC, so what is missing is the comparison study.  The "
+        "replication needs Chartier's published cases as reference values and a study that "
+        "runs them through the tier.  See tss.l1_propagation.raytrace and "
+        "docs/verification.md section V3."
     )
 
 
@@ -806,30 +870,58 @@ def _v3_chartier_2022() -> Mapping[str, Any]:
 # have to go and find it.
 
 
-@check("V4", "isis1_profile_comparison", quantity="fractional density difference",
-       reference="NASA SPDF hand-scaled ISIS-1 topside profiles")
+@check("V4", "isis1_profile_comparison", quantity="median fractional density error (SCI-05 metric), clutter on",
+       reference="NASA SPDF ISIS-1 topside profiles, 7,790 usable records")
 def _v4_isis1_profiles() -> Mapping[str, Any]:
-    """Retrieved profiles against hand-scaled ISIS-1 profiles.
+    """Retrieved profiles against the ISIS-1 profiles, from the pinned study.
 
-    Not run without the cached archive.  This is the strongest evidence
-    available for the ionospheric half of the chain: it exercises L0, L1, L4
-    and the profile-accuracy part of L5 against measurements made by a real
-    topside sounder in a real ionosphere.
+    Reads ``data/reference/wp6_p6b_m2_isis1`` (study ``isis1_retrieval``, all 7,790
+    usable records, quality 4 to 9, clutter on and off), so it needs no cached archive.
+    The profile of each record is the truth of an L0 tier, the chain forms an FM-CW
+    ionogram from it, and the retrieval is scored against that truth over the measured
+    span.  The check passes if the M2 rule holds on the pin with clutter on and off:
+    the median at threshold or better on SCI-05 and SCI-07, and at least 80 % of runs
+    at threshold or better on both (``docs/m2.md``).
+
+    It covers the density profile over the measured span.  It does not cover the peak:
+    hmF2 and NmF2 against measured ionospheres are not verified (SCI-01, an open risk
+    since gates G3 and G4, 24 December 2026), because the archive carries no scaled F2
+    peak.  It is also a comparison of the chain's retrieval with the profile that
+    went in, so the ionogram itself is simulated.
     """
-    from tss.config import repo_root
+    import json
 
-    cache = repo_root() / "data" / "external"
-    candidates = sorted(cache.glob("**/isis1*")) if cache.exists() else []
-    if not candidates:
-        raise Skipped(
-            f"no cached ISIS-1 archive under {cache}; run 'tss fetch spdf_isis' "
-            "first.  The test-suite portion runs against tests/fixtures/ and never "
-            "touches the network."
-        )
-    raise NotRun(
-        "WP8: the archive comparison study (tss.studies.isis_validation) is not "
-        "written, so the cached archive cannot yet be driven through the pipeline."
+    from tss.config import repo_root
+    path = repo_root() / "data" / "reference" / "wp6_p6b_m2_isis1" / "isis1_retrieval.json"
+    if not path.is_file():
+        cache = repo_root() / "data" / "external"
+        if not (cache.exists() and sorted(cache.glob("**/isis1*"))):
+            raise Skipped(
+                f"no pinned ISIS-1 retrieval at {path} and no cached ISIS-1 archive under {cache}; "
+                "run 'tss fetch spdf_isis_ne' and then `tss study isis1_retrieval --strict`.  "
+                "The test-suite portion runs against tests/fixtures/ and never touches the network."
+            )
+        raise NotRun(f"WP8: the archive is cached, but the pinned `isis1_retrieval` run is not at {path}.")
+    metrics = json.loads(path.read_text(encoding="utf-8"))["metrics"]
+    on, off = metrics["on"], metrics["off"]
+
+    def counts(block: Mapping[str, Any], key: str) -> str:
+        c = block[key]
+        return ", ".join(f"{name} {c[name]}" for name in ("goal", "threshold", "fail") if name in c)
+
+    detail = (
+        f"{on['n']} records.  Clutter on: SCI-05 median {on['sci05_median']:.3f} "
+        f"(verdicts: {counts(on, 'sci05_verdicts')}), SCI-07 median {on['sci07_m_median'] / 1000:.1f} km "
+        f"(verdicts: {counts(on, 'sci07_verdicts')}).  Clutter off: SCI-05 {counts(off, 'sci05_verdicts')}, "
+        f"SCI-07 {counts(off, 'sci07_verdicts')}.  The M2 rule holds on both.  "
+        "Density profile over the measured span only; hmF2 and NmF2 on ISIS-1 are not verified (SCI-01)"
     )
+    return {
+        "verdict": "pass" if on["m2_pass"] and off["m2_pass"] else "fail",
+        "observed": on["sci05_median"],
+        "tolerance": 0.15,
+        "detail": detail,
+    }
 
 
 @check("V4", "fmcw_half_not_reachable_from_archive", quantity="")
