@@ -69,7 +69,7 @@ def test_unwritten_physics_reports_not_run_and_never_pass():
     """
     by_name = {r.name: r for r in run_level("V1") + run_level("V2") + run_level("V3")}
     for name, wp in (
-        ("zawdie_2017_topside_ionogram", "WP8"),
+        ("zawdie_2017_hf_absorption", "WP8"),
         ("chartier_2022_propagation", "WP8"),
     ):
         record = by_name[name]
@@ -119,6 +119,15 @@ def test_the_v1_and_v2_checks_for_the_chain_the_leakage_and_the_drift_read_their
     assert drift.verdict == "pass"
     assert drift.observed == drift.tolerance
     assert "tilted" in drift.detail
+
+
+def test_the_franklin_maclean_check_reads_its_pin_and_is_partial():
+    """Two measured end points agree by construction; Table I at 2 MHz and the 0.1 MHz guess do not."""
+    record = {r.name: r for r in run_level("V3")}["franklin_maclean_1969_sky_noise"]
+    assert record.verdict == "partial"
+    assert record.observed == 0.6
+    assert "Table I, 2 MHz -3.4 dB" in record.detail
+    assert "by construction" in record.detail
 
 
 def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_for_a_miss():

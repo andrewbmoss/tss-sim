@@ -2561,8 +2561,9 @@ existing pins where appropriate, and new pins run where not."
   (`wp3_residual`, 12.3 dB at A1 and 13.4 dB at A2 behind the canceller against 10 dB; the detail states the
   negative margin without one), `c3_estimator_recovers_truth_velocity` (`wp5_route_one`, 58 of 58 noise-free untilted
   and budget scenes within 1 m/s; the 1 m/s is the study's own and awaits Andrew's yes).  `tss verify --level all`:
-  25 checks, 18 pass, 1 partial, 1 skipped, 5 not run (NeQuick 2, Zawdie, Franklin and MacLean, Chartier, and the
-  permanent V4 limitation).  Not yet run on the PC.
+  25 checks, 18 pass, 1 partial, 1 skipped, 5 not run on the PC (verified there).  Franklin and MacLean was added
+  afterwards (see below): 18 pass, 2 partial, 1 skipped, 4 not run (NeQuick 2, Zawdie, Chartier, and the permanent V4
+  limitation).
 * **Status file:** SCI-13 and SW-04 stay `open` with the decision recorded (characterize by Kp class, no pass or
   fail); INS-21 and INS-33 name the reviewers (Andrew and an independent sub-agent, not done); SCI-01, SCI-05, SCI-07
   and SCI-18 now carry the WP6 close-out values.
@@ -2574,4 +2575,8 @@ existing pins where appropriate, and new pins run where not."
 * **New pins (strict, each under 2 s):** `wp0_data_volume`, `wp3_antenna_scale`, `wp3_link_budget` (branch
   `claude/project-thread-4pyod0`, own PR).  They agree with every figure the code and docs cited; the status entries
   of INS-10, INS-13, INS-19, INS-20 and MIS-11 now name them.
-* **Still to do:** reference values and studies for Zawdie 2017, Franklin and MacLean 1969 and Chartier 2022; a NeQuick 2 L0 tier (WP2).
+* **Franklin and MacLean 1969:** study `franklin_maclean_check`, pin `wp8_franklin_maclean_check` (strict).  The paper
+  states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
+  and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
+  registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
+* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).

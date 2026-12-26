@@ -881,33 +881,55 @@ def _v3_poole_evans_1985() -> Mapping[str, Any]:
     return _acceptance_verdict(rows, "share of Poole and Evans (1985) items reproduced")
 
 
-@check("V3", "zawdie_2017_topside_ionogram", quantity="virtual height, m",
-       reference="Zawdie 2017, modelled topside ionograms")
+@check("V3", "zawdie_2017_hf_absorption", quantity="total vertical-incidence absorption, dB",
+       reference="Zawdie et al. 2017, Radio Science 52, 767-783")
 def _v3_zawdie_2017() -> Mapping[str, Any]:
-    """Modelled topside ionograms, the closest published analogue to L1 to L3."""
-    raise _reference_missing(
-        "zawdie2017",
-        "The replication would run L0 to L3 over the published ionosphere and "
-        "compare the modelled topside ionogram.",
-    )
+    """HF absorption by ray tracing, the closest published analogue to the L1 absorption.
 
-
-@check("V3", "franklin_maclean_1969_sky_noise", quantity="noise density, dBm/Hz",
-       reference="Franklin and MacLean 1969, in-orbit sky noise")
-def _v3_franklin_maclean_1969() -> Mapping[str, Any]:
-    """The external noise reference the link budget uses.
-
-    This is the reference that runs out below about 0.6 MHz.  Below that the
-    link budget extrapolates, which is the origin of the band-edge caveat on C1
-    and the reason WP12 exists.  A replication that agreed above 0.6 MHz and
-    said nothing below it would be reported that way, as a partial.
+    Zawdie et al. (2017) calculate the absorption of a vertical-incidence HF ray from the
+    ground and compare collision-frequency specifications.  They give no topside ionograms.
+    The targets are Fig. 1 (5 MHz X mode, 28 N, 14 March 2010: total about 44 to 45 dB by day
+    and about 2.3 dB at night, read from the plot) and Fig. 10.  The check was first registered
+    as a topside ionogram comparison, which the paper does not contain.
     """
     raise _reference_missing(
-        "franklin_maclean1969",
-        "The replication would compare the link budget's external noise model "
-        "against the measured values above 0.6 MHz and record that below 0.6 MHz "
-        "there is nothing to compare against.",
+        "zawdie2017",
+        "The replication needs the figure readings of Zawdie Figs. 1 and 10 (with their reading "
+        "uncertainty) and a study that runs the 5 MHz X-mode vertical case from the ground with an "
+        "electron-neutral collision term, which L1 absorption does not have.",
     )
+
+
+@check("V3", "franklin_maclean_1969_sky_noise", quantity="items within tolerance, share",
+       reference="Franklin and MacLean 1969, in-orbit sky noise")
+def _v3_franklin_maclean_1969() -> Mapping[str, Any]:
+    """The external noise reference the link budget uses, against what the paper states.
+
+    Reads the pinned study ``franklin_maclean_check``.  The paper gives two measured end points
+    (2e7 K at 0.6 MHz, 4e5 K at 12 MHz), which the model passes through by construction, one
+    design figure (Table I, 2 MHz) and a guess for 0.1 to 0.6 MHz.  There is no noise against
+    frequency curve to compare with.  Below 0.6 MHz the reference is an extrapolation, which is
+    the origin of the band-edge caveat on C1 and the reason WP12 exists.  The verdict is partial
+    when any item differs by more than its tolerance.
+    """
+    rows = _read_pin("wp8_franklin_maclean_check", "franklin_maclean_check.json",
+                     "franklin_maclean_check")["rows"]
+    ok = [r for r in rows if r["outcome"] == "reproduced"]
+    off = [r for r in rows if r["outcome"] != "reproduced"]
+    differs = "; ".join("{} {:+.1f} dB".format(r["item"], r["difference_db"]) for r in off)
+    detail = (
+        f"{len(ok)} of {len(rows)} items within tolerance ({', '.join(r['item'] for r in ok)}); "
+        "the two measured end points agree by construction.  "
+        + (f"Differs: {differs}.  " if off else "")
+        + "The paper has no noise against frequency table or curve.  "
+        "Pinned wp8_franklin_maclean_check (study franklin_maclean_check)"
+    )
+    return {
+        "verdict": "pass" if not off else "partial",
+        "observed": len(ok) / len(rows),
+        "tolerance": 1.0,
+        "detail": detail,
+    }
 
 
 @check("V3", "chartier_2022_propagation", quantity="group path difference, m",

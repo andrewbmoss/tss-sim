@@ -361,9 +361,21 @@ These bound what the models predict.  The leakage margin depends on the cancelle
 and its floor on the instrument is a WP9 bench quantity.  The tilted drift scenes carry a known geometric bias and
 are not scored by the C3 check.
 
-What still has no reference values or no study, and so cannot be wired: Zawdie 2017 and Franklin and MacLean 1969
-(digitised reference values and a reproducing study are needed), Chartier 2022 (published cases and a comparison
-study through the PHaRLAP tier), and the V2 NeQuick 2 comparison (no `nequick2` L0 tier).  The studies
+Franklin and MacLean 1969 now has its study and pin (`franklin_maclean_check`, `data/reference/wp8_franklin_maclean_check`,
+26 December 2026).  The paper has no noise against frequency table or curve: it states two measured end points (2e7 K at
+0.6 MHz, 4e5 K at 12 MHz, +/- 2 dB, p. 900), which the model passes through by construction, one design figure (Table I,
+p. 904, 45 dB over kTB at 2 MHz, which is 3.4 dB above the model) and a guess for 0.1 to 0.6 MHz (2e7 to 3e7 K, p. 900;
+the model is 1.6 dB above it at 0.33 MHz and 8.4 dB above at 0.1 MHz).  The check is `partial`: 3 of 5 items, 1 of the 3
+that are independent of the model's construction.  Run: 25 checks, 18 pass, 2 partial, 1 skipped, 4 not run.
+
+The Zawdie check was registered as a topside ionogram comparison.  Zawdie et al. (2017, Radio Science 52, 767-783)
+calculate HF absorption from the ground and have no ionograms, so the check is renamed `zawdie_2017_hf_absorption`
+and its target is the total absorption of Figs. 1 and 10 (5 MHz X mode: about 44 to 45 dB by day and 2.3 dB at night,
+read from the plots to about +/- 2 dB).  It needs an electron-neutral collision term that L1 absorption does not have.
+
+What still has no reference values or no study: Zawdie 2017 (above), Chartier 2022 (the published cases are Fig. 2,
+a picture, plus counts; the PHaRLAP tier does vertical incidence only, so the replication is limited to the two vertical
+ionograms), and the V2 NeQuick 2 comparison (no `nequick2` L0 tier).  The studies
 `data_volume`, `antenna_scale` and `link_budget` were pinned strict on 26 December 2026 as `wp0_data_volume`,
 `wp3_antenna_scale` and `wp3_link_budget` (each under 2 s on a clean tree at 2df28dc and its two successors;
 tss-sim PR for branch `claude/project-thread-4pyod0`).  Every number that the code and docs already cited
