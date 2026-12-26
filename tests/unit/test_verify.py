@@ -245,12 +245,17 @@ def test_a_stubs_own_message_becomes_the_reason():
     assert "WP4" in record.reason
 
 
-def test_run_verification_returns_zero_when_nothing_failed():
-    """And prints how many checks actually ran, because the status alone is not evidence."""
+def test_run_verification_returns_zero_exactly_when_nothing_failed():
+    """And prints how many checks actually ran, because the status alone is not evidence.
+
+    The Zawdie replication fails against the paper (WP8, 26 December 2026), so the status is nonzero while
+    its pin is in place.  The property is that the status follows the verdicts.
+    """
     buffer = io.StringIO()
     status = run_verification("all", write=False, stream=buffer)
     output = buffer.getvalue()
-    assert status == 0
+    any_failed = any(r.verdict == "fail" for level in LEVELS for r in run_level(level))
+    assert (status != 0) == any_failed
     assert "actually ran" in output
     assert "not run" in output
 

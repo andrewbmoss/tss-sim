@@ -2604,7 +2604,11 @@ existing pins where appropriate, and new pins run where not."
   differ at 4 MHz and at the nose (the traces reach 1800 km at 9.8 and 10.2 MHz against about 9 MHz), and the cause is not
   isolated: both tracers use the Chapman stand-in and the paper's scripts use IRI at R12 = 100.  The check is
   `partial`: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
-* **Zawdie 2017:** `electron_neutral_collision_frequency` (`tss.constants`, Eqs. 23 to 28, off by default) is on branch
-  `claude/wp8-zawdie`.  Still to do: neutral densities (NRLMSISE-00 through PHaRLAP) and Te and Ti from IRI at 28 N, 0 E,
-  14 March 2010, a ground-start absorption for the 5 MHz X-mode case with and without the field (the field is out of the
-  absorption by Andrew's decision of 24 December), and the Figs. 1 and 10 readings.  A NeQuick 2 L0 tier is WP2.
+* **Zawdie 2017:** study `zawdie_absorption` (MATLAB `matlab/tss/tss_zawdie_profiles.m` makes IRI-2020 and NRLMSISE-00 profiles
+  for 12 hours of 14 March 2010 at 28 N, 0 E), pin `wp8_zawdie_absorption` (strict at 68c5565).  The optional
+  `electron_neutral_collision_frequency` (Eqs. 23 to 28, off by default) is the paper's collision term.  Fig. 1 totals are
+  round trip.  The check **fails**: 2 of 18 items reproduced (day 10 LT: 19.2 dB against 44.7 dB, reflection 140 km against
+  178 km; 04 LT never reaches 5 MHz).  The paper's density is lower than IRI-2020 above 110 km, and on the paper's own digitised
+  day profile the model still gives 26.3 dB (band 15.2 to 43.9 dB) against 44.7 dB.  Cause not isolated (IRI-2016 against
+  2020, unstated indices and night hour, the field left out).  Run: 25 checks, 18 pass, 1 fail, 3 partial, 1 skipped,
+  2 not run.  A NeQuick 2 L0 tier is WP2.

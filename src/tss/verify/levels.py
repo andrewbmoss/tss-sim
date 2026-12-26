@@ -912,7 +912,7 @@ def _v3_zawdie_2017() -> Mapping[str, Any]:
     return _acceptance_verdict(
         rows, "share of Zawdie (2017) Fig. 1 items reproduced",
         "data/reference/wp8_zawdie_absorption (study zawdie_absorption; field-free coefficient, paper values "
-        "read by eye from Fig. 1, hours of the figure not stated)",
+        "read from Fig. 1; day hour 10 LT from the title of Fig. 2, night hour not stated)",
     )
 
 
