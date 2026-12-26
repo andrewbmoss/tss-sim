@@ -38,6 +38,7 @@ __all__ = [
     "range_cell_noise_bandwidth",
     "doppler_range_bias",
     "collision_frequency",
+    "electron_neutral_collision_frequency",
 ]
 
 C_LIGHT = 299_792_458.0          # m/s, exact
@@ -159,3 +160,48 @@ def collision_frequency(ne: np.ndarray | float, te: np.ndarray | float) -> np.nd
     ne_cm3 = np.asarray(ne, dtype=float) * 1e-6
     te_arr = np.asarray(te, dtype=float)
     return 54.5 * ne_cm3 / np.power(te_arr, 1.5)
+
+
+def electron_neutral_collision_frequency(
+    te,
+    n_n2=0.0,
+    n_o2=0.0,
+    n_o=0.0,
+    n_he=0.0,
+    n_h=0.0,
+):
+    """Schunk and Nagy electron-neutral collision frequency in s^-1, as printed by Zawdie et al. (2017).
+
+    The sum of the five terms of their Eqs. (23) to (28), p. 773 of Radio Science 52, 767-783:
+
+        nu_eN2 = 2.33e-11 n(N2) (1 - 1.21e-4 Te) Te
+        nu_eO2 = 1.82e-10 n(O2) (1 + 3.6e-2 Te^0.5) Te^0.5
+        nu_eO  = 8.9e-11  n(O)  (1 + 5.7e-4 Te) Te^0.5
+        nu_eHe = 4.6e-10  n(He) Te^0.5
+        nu_eH  = 4.5e-9   n(H)  (1 - 1.35e-4 Te) Te^0.5
+
+    ``te`` is in K and the number densities are in cm^-3, which is the paper's statement (p. 773).
+    Argon is left out, as in the paper (about 1 %).  The N2 term has Te to the first power and the
+    others its square root.  The polynomials are fits for Te up to about 4000 K.
+
+    This is an option and is not used by default: :func:`collision_frequency` is still the
+    electron-ion Coulomb term alone, so no state and no pinned result changes unless a caller adds
+    this term to ``IonosphereState.nu``.  It matters below about 300 km, where
+    :func:`collision_frequency` understates the collision frequency.
+
+    Parameters
+    ----------
+    te
+        Electron temperature, K.
+    n_n2, n_o2, n_o, n_he, n_h
+        Neutral number densities, cm^-3, scalars or arrays that broadcast with ``te``.
+    """
+    t = np.asarray(te, dtype=float)
+    root = np.sqrt(t)
+    return (
+        2.33e-11 * np.asarray(n_n2, dtype=float) * (1.0 - 1.21e-4 * t) * t
+        + 1.82e-10 * np.asarray(n_o2, dtype=float) * (1.0 + 3.6e-2 * root) * root
+        + 8.9e-11 * np.asarray(n_o, dtype=float) * (1.0 + 5.7e-4 * t) * root
+        + 4.6e-10 * np.asarray(n_he, dtype=float) * root
+        + 4.5e-9 * np.asarray(n_h, dtype=float) * (1.0 - 1.35e-4 * t) * root
+    )
