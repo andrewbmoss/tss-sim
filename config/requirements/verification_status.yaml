@@ -18,8 +18,7 @@
 #             Outside the dissertation boundary (proposal outcome, 19 November 2026).
 #
 # status_basis records what the entry was read from, so that a later audit can tell what was checked.
-# The four rows marked "follows WP6 close-out" are held at the state of 26 December 2026 and are to be
-# changed by the thread that closes WP6, not here.
+# SCI-01, SCI-05, SCI-07 and SCI-18 carry the WP6 close-out of 26 December 2026 (tss-sim PR 124, Dissertation PR 98).
 
 revision: H
 audited: 2026-12-26
@@ -29,8 +28,8 @@ requirements:
   SCI-01:
     status: partial
     route: "S, R.  L4 against L0 truth through the peak fit (SW-01); measured ionospheres as truth."
-    evidence: "wp6_p6c_peak_chapman, wp6_p6c_peak_isis1; foF2 ceiling test (TV sec:wp6isrlimit)."
-    open: "Not verified on ISIS data and carried as an open risk (G4, 24 Dec 2026).  Follows WP6 close-out."
+    evidence: "Verified in simulation against Chapman truth: hmF2 median error 2.9 km and NmF2 0.8 % on six profiles, clutter on (wp6_p6c_peak_chapman).  foF2 ceiling test (TV sec:wp6isrlimit)."
+    open: "Not verified on measured ionospheres: hmF2 46.6 km against 20 km on 400 ISIS-1 records, scored against IRI's peak (wp6_p6c_peak_isis1).  Carried as an open risk (G3 and G4, 24 Dec 2026)."
   SCI-02:
     status: partial
     route: "A.  hmF2 distribution against MIS-01 from the band-edge run."
@@ -49,8 +48,8 @@ requirements:
   SCI-05:
     status: partial
     route: "S, R, O.  L5 density error against truth from the magnetoionic inversion (SW-01)."
-    evidence: "M2 campaign on the Chapman set and 7,790 ISIS-1 profiles; wp6_p6c_campaign."
-    open: "In-situ comparison (DMSP, ISIS-1 probes), the mode-mislabel injection (SW-03) and flight are not done.  Follows WP6 close-out."
+    evidence: "M2 campaign (wp6_p6c_campaign): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes."
+    open: "In-situ comparison (DMSP, ISIS-1 probes), the mode-mislabel injection (SW-03) and flight are not done.  The ISIS-1 figures are agreement with IRI."
   SCI-06:
     status: partial
     route: "A, S.  Virtual range resolution through INS-05."
@@ -59,8 +58,8 @@ requirements:
   SCI-07:
     status: partial
     route: "S, R.  L5 height error against truth from the magnetoionic inversion (SW-01)."
-    evidence: "M2 campaign; wp6_p6c_campaign; incoherent scatter radar echo census (isr_echo_census)."
-    open: "Incoherent scatter profiles as truth were tried and the archive is inadequate (23 Dec 2026).  Follows WP6 close-out."
+    evidence: "M2 campaign (wp6_p6c_campaign): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter radar echo census (isr_echo_census)."
+    open: "Incoherent scatter profiles as truth were tried and the archive is inadequate (23 Dec 2026).  The ISIS-1 figures are agreement with IRI."
   SCI-08:
     status: partial
     route: "A.  Apparent range of 1.5 times the true range through INS-04."
@@ -90,7 +89,7 @@ requirements:
     status: open
     route: "S.  Storm-day L0 states with every metric by Kp class (SW-04)."
     evidence: "IRTAM map tier and its fixture test (docs/irtam-validation.md)."
-    open: "No storm-day campaign.  The meaning of degraded but valid is Open Item 8.  Needs a decision on whether storm days are inside the boundary."
+    open: "No storm-day campaign.  Storm-day performance is to be characterised by Kp class and reported, and it does not drive pass or fail (Andrew, 26 December 2026).  The meaning of degraded but valid is Open Item 8."
   SCI-14:
     status: partial
     route: "S.  O and X traces above f_x, through INS-08."
@@ -99,7 +98,7 @@ requirements:
   SCI-15:
     status: partial
     route: "S, B.  Doppler-mode simulation against a known truth drift."
-    evidence: "WP5 route one at signal level (wp5_rebaseline_campaign); wp5_null_scan."
+    evidence: "WP5 route one at signal level (wp5_rebaseline_campaign); wp5_null_scan; V1 check c3_estimator_recovers_truth_velocity (wp5_route_one, 58 of 58 untilted and budget scenes within 1 m/s)."
     open: "Bench Doppler injection is outside the boundary."
   SCI-16:
     status: partial
@@ -114,8 +113,8 @@ requirements:
   SCI-18:
     status: partial
     route: "S.  An uncertainty for every retrieved point, with its coverage stated."
-    evidence: "wp6_p6c_coverage, wp6_p6c_sigma_calibration."
-    open: "The coverage tails are stated and not scored (G1).  Follows WP6 close-out."
+    evidence: "wp6_p6c_coverage, wp6_p6c_sigma_calibration: a sigma for every retrieved point; within 1 sigma 0.76 and 0.54 (Chapman, clutter off and on), 0.63 and 0.44 (ISIS-1)."
+    open: "Coverage is stated and not scored (G1).  Beyond 3 sigma it is 0.126 and 0.201 on ISIS-1 against 0.003 for a normal error, from trace errors the budget does not describe."
   SCI-19:
     status: partial
     route: "A, S, B.  The 10 dB threshold through INS-10."
@@ -150,7 +149,7 @@ requirements:
     status: open
     route: "S.  Off-vertical flag against ray-traced bubble wall."
     evidence: "wp2_raytrace_v2_rule covers vertical incidence only."
-    open: "Off-vertical echoes are not in the PHaRLAP tier (WP2).  Open Item 10.  Needs a decision on whether this is inside the boundary."
+    open: "Off-vertical echoes are not in the PHaRLAP tier (WP2).  Inside the dissertation boundary (Andrew, 26 December 2026): they are to be modelled and characterized, in the thread \"Model and characterize oblique echoes\"."
   SCI-26:
     status: declared
     route: "A.  Local-time coverage by orbit propagation."
@@ -219,7 +218,7 @@ requirements:
   INS-10:
     status: partial
     route: "A, S, B.  Link budget and metric snr_db_min_at_truth_echoes."
-    evidence: "wp3_reference_echo, wp4_baseline, wp4_p4_clutter."
+    evidence: "wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter."
     open: "Availability clause waits on SCI-28.  Band-edge noise is a bracket (Open Item 1).  Bench is outside the boundary."
   INS-11:
     status: partial
@@ -234,8 +233,8 @@ requirements:
   INS-13:
     status: verified
     route: "A, I.  Data-volume arithmetic and product definitions."
-    evidence: "tss study data_volume (docs/data-volume.md)."
-    open: "No pinned run of data_volume."
+    evidence: "Strict pinned run wp0_data_volume (docs/data-volume.md); 12 cases, threshold product set 109 MB/day at A1, 900 km."
+    open: ""
   INS-14:
     status: partial
     route: "I, B.  Mass, volume and power budget; measured prototype power."
@@ -250,7 +249,7 @@ requirements:
     status: open
     route: "S.  Off-vertical flag against ray-traced truth."
     evidence: "None."
-    open: "Needs off-vertical rays in the PHaRLAP tier (WP2).  Open Item 10.  Needs a decision on whether this is inside the boundary."
+    open: "Needs off-vertical rays in the PHaRLAP tier (WP2).  Inside the dissertation boundary (Andrew, 26 December 2026): the oblique echoes are to be modelled and characterized, in the thread \"Model and characterize oblique echoes\"."
   INS-17:
     status: outside
     route: "A, S.  Depletion crossing with the antenna scale declared."
@@ -264,18 +263,18 @@ requirements:
   INS-19:
     status: verified
     route: "A.  Data-volume arithmetic for the vector configuration."
-    evidence: "tss study data_volume."
-    open: "No pinned run of data_volume."
+    evidence: "Strict pinned run wp0_data_volume; vector factors 3.0 raw, 2.27 threshold set, 2.72 goal set."
+    open: ""
   INS-20:
     status: verified
     route: "A, I.  Antenna model and declaration review."
-    evidence: "antenna_scale study, goal_knockons."
-    open: "No pinned run of antenna_scale."
+    evidence: "Strict pinned run wp3_antenna_scale (5 m antenna: efficiency -46.1 dB at 0.33 MHz, sky-dominance margin +0.5 dB against 2.6e7 K); goal_knockons."
+    open: "The antenna declaration review (I) is not recorded."
   INS-21:
     status: open
     route: "I.  Schematic and architecture review."
     evidence: "L2 assumes it (oscillator single_reference)."
-    open: "No review is recorded.  Needs a decision on who reviews and when."
+    open: "No review is recorded.  Andrew reviews the schematics, as does an independent sub-agent (26 December 2026); neither is done."
   INS-22:
     status: partial
     route: "B.  Spectrum analyser on the radiated chirp."
@@ -289,7 +288,7 @@ requirements:
   INS-24:
     status: partial
     route: "B, S.  De-chirped residual; L2 leakage model."
-    evidence: "wp3_residual; metric leakage_residual_margin_db."
+    evidence: "wp3_residual; metric leakage_residual_margin_db; V1 check leakage_cancellation_meets_ins24 (12.3 dB behind the canceller, 10 dB required)."
     open: "The calibrated delay-line measurement is bench."
   INS-25:
     status: outside
@@ -335,7 +334,7 @@ requirements:
     status: open
     route: "I, S.  Schematic review and shared reference in L2."
     evidence: "scripts/wp5_oscillator_check.py."
-    open: "No schematic review is recorded.  Needs a decision on who reviews and when."
+    open: "No schematic review is recorded.  Andrew reviews the schematics, as does an independent sub-agent (26 December 2026); neither is done."
   INS-34:
     status: open
     route: "A.  Phase-drift budget over the parts of each path."
@@ -394,7 +393,7 @@ requirements:
   MIS-11:
     status: declared
     route: "I.  Declaration review against the INS-13 arithmetic."
-    evidence: "tss study data_volume."
+    evidence: "Strict pinned run wp0_data_volume (INS-13 arithmetic)."
     open: ""
   SW-01:
     status: verified
@@ -415,4 +414,4 @@ requirements:
     status: open
     route: "T, D.  IRTAM storm-day fixture; campaign scored by Kp class."
     evidence: "IRTAM map tier and fixture test."
-    open: "No storm-day campaign (see SCI-13)."
+    open: "No storm-day campaign (see SCI-13).  Characterise by Kp class and report; no pass or fail (Andrew, 26 December 2026)."

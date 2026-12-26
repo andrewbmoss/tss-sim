@@ -1,0 +1,34 @@
+{
+  "study": "antenna_scale",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp3_antenna_scale",
+  "manifest": "data\\reference\\wp3_antenna_scale\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp3_antenna_scale\\antenna_scale.csv",
+    "data\\reference\\wp3_antenna_scale\\summary.md"
+  ],
+  "metrics": {
+    "band_edge_mhz": 0.33,
+    "resonant_half_wave_length_m": 454.23099696969695,
+    "lengths_priced_m": [
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      25.0,
+      50.0
+    ],
+    "radiation_efficiency_db_5m_at_band_edge": -46.05824118169129,
+    "sky_dominance_margin_db_5m_at_0p6mhz_franklin": 7.117773383627162,
+    "sky_dominance_margin_db_5m_at_band_edge_franklin_extrapolated": 2.7186464432937045,
+    "sky_dominance_margin_db_5m_at_band_edge_2p6e7k": 0.4675662654797724,
+    "sky_dominance_margin_db_5m_at_band_edge_1p3e7k": -2.5427336911600396
+  },
+  "work_packages": [
+    "WP3"
+  ],
+  "claims": [
+    "C1"
+  ]
+}

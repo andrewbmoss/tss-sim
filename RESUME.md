@@ -2521,6 +2521,21 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 
 **Figures and tests (2026-12-26):** `wp5_route_two` draws its parameter-level line at 126 m (`_TV_ROUTE_TWO_SIGMA_Z_M`, the tracker's start as a uniform bound from `wp6_p6c_mc`; it was 195 m, the older uniform-bound value) and reads `wp6_p6c_route_two`; `wp5_route_two_walls` reads `wp6_p6c_walls`; `wp6_peak_errors` reads `wp6_p6c_peak_chapman`; `wp6_depletion_reader` and `wp5_ins09` read the `wp6_p6b_*` pins; `pin_set` counts `wp6_p6b_*` and `wp6_p6c_*` as re-baselined.  The route-two and walls pin tests assert the p6c values (6.64 m/s scatter at 2 min, 127, 64 and 56 m/s on the equatorial evening).
 
+## WP12 P2: the quiet sky floor from Wind/WAVES RAD1 (2026-12-26, branch `claude/wp12-p2-wind-waves`; Andrew: "L2 and L3 DF, 230 MB")
+
+* **Data source `wind_waves_rad1`** (`src/tss/data/wind_waves.py`, `cdflib` added to `environment.yml`): CDAWeb daily L2 survey and L3 DF files of RAD1 (20 to 1040 kHz).  125 nominal days (every second month 1995 to 2000, every month 2008 and 2009, February, June and October otherwise); the archive has 122 of them (three missing, two stood in for, `sample.json`).  244 files, 146 MB, 3 s apart, a generic User-Agent; the sidecars are committed, the files are not.  `docs/data-sources.md` has the section.
+* **Study `wp12_wind_sky_floor`** (`src/tss/studies/wp12_wind_sky_floor.py`, tests `test_wp12_wind_sky_floor.py` and `test_wind_waves.py`, pin `data/reference/wp12_wind_sky_floor`, strict at 7bb400b, 56 s): the 5th percentile of the L2 SP channel on quiet days (median within 1.5 times the floor), through the Hillan et al. (2010) chain (`V_REC^2` 1.5e-16 V^2/Hz read from their Fig. 2, `G_R1` 1.43 +/- 0.18, `Gamma_x` 0.86, `R` 4.5, quasi-thermal noise Eq. 10), to a brightness temperature for the product `kappa L_eff^2` between 4654 m^2 (Hillan's 8 pi/9 kernel, `L_eff` 40.8 m) and 10 472 m^2 (4 pi/3, 50 m).
+* **Result (era A, before the X antenna's first break on 4 August 2000, absolute, no Cane or Novaco and Brown input; median of the days, K, at the lowest and highest `kappa L_eff^2`):** 0.28 MHz 1.54e7 to 3.46e7 (6 days); **0.33 MHz 1.43e7 to 3.21e7 (9 days)**; 0.43 MHz 1.45e7 to 3.26e7 (11); 0.62 MHz 1.80e7 to 4.04e7 (20); 1.04 MHz 1.69e7 to 3.80e7 (25).  Cane (polar) is 2.57e7 K at 0.33 MHz, Novaco and Brown 1.20e7, Franklin and MacLean continued 4.33e7; at 1.04 MHz 1.60e7, 1.65e7 and 0.98e7.  Budget at 0.33 MHz (factors on T): `G_R1` 0.79 to 1.31, spin phase 0.94 to 1.07 (L3 quiet tau 0.066), day to day 0.94 to 1.06, `R` 1.00 to 1.03, quasi-thermal noise and receiver noise 0.99 to 1.01, kernel bound 1.0 to 2.25; with the 1-sigma terms in quadrature (-23 %, +33 %) the sky is **1.1e7 to 4.3e7 K**.  The floor moves between 1.35e7 and 1.60e7 K over 12 choices of percentile (1, 5, 10) and quiet-day cut (1.25 to 3).
+* **Independent check:** the `kappa L_eff^2` that makes the floor equal the mean of Cane and Novaco and Brown at 0.62 to 1.04 MHz is 10 583 m^2, 1.01 of the physical maximum; after the breaks it is 3 734 m^2, `L_eff` 29.9 m for the unpolarised kernel (Hillan et al. find 27 to 30 m).  So the chain cannot give a sky below the models at about 1 MHz.
+* **The 1998 excess explained:** the 2.6 to 3.9e7 K at 1.04 MHz on 15 June 1998 was the incoherent X plus Z sum with the 8 pi/9 kernel and `L_eff` 50 to 40.8 m, not extra sky power (1st, 5th and 10th percentiles equal).  The SP channel (X plus Z with a 90 degree shift) does not depend on the X to Z correlation; the S to SP ratio is 1.00 at 0.6 MHz and above and 1.12 at 0.33 MHz.
+* **Why not spin modulation on L2:** Wind's spin period is 2.8629 s (L3 record spacing) and the 91.6 s survey sampling is 32 spins, so each L2 frequency is sampled at one fixed spin phase.  The coherent test on 15 June 2009 found only the 2/f_spin alias.  The L3 DF modulation rate, tau = (Pmax - Pmin)/(Pmax + Pmin), is clear (0.13 to 0.18 at 0.6 to 1.04 MHz, 0.04 to 0.07 below 0.3 MHz) and is carried as the spin-phase term.  The L3 flux is anchored to Novaco and Brown and is not used as a level.
+* **After the breaks the floor below 0.5 MHz is not the sky:** P_after = 0.32 (P_A - V_REC^2) + 9.2e-16 V^2/Hz, flat in frequency (6 times the receiver noise) to 4 % rms over 0.33 to 1.04 MHz, and the S to SP ratio at 0.33 MHz rises from 1.12 to 1.23, so the extra power is correlated between X and Z.  Scaled to the models at 1 MHz the eras B and C read 2.4e7 K at 0.33 MHz: an upper limit with non-sky power, not a second measurement.  Below 0.25 MHz every era is an upper limit (quasi-thermal noise).
+* **5 m margin at 0.33 MHz through `sky_noise_bracket`'s functions (dB, at 1.10e7 / 1.43e7 / 4.26e7 K):** 5 m -3.3 / -2.1 / +2.6; 10 m +5.2 / +6.4 / +11.1.  On the Wind floor the 5 m dipole does not clear sky dominance at the band edge (P1: -3.7 dB at 1e7 K).
+* **Recommendation for P5, not applied:** narrow the P1 bracket from 1e7 to 4e7 K to about 1.1e7 to 3.3e7 K, most likely 1.4e7 to 1.5e7 K.  The noise model (L2), `sky_noise_bracket` and every pin are unchanged.  The TV text (`tv_instrument.tex`, `tab:bandedgebracket`, PR 88 of the Dissertation) still carries P1's 1e7 to 4e7 K; a Wind subsection is in the Dissertation PR for this branch and does not change the bracket.
+* **Break dates, sourced (26 December, after PR review):** 4 August 2000 is Hillan et al. (2010, Sect. 4.1 and 5.1: the X antenna lost length to a micrometeoroid impact, Kellogg personal communication 2007, `L_eff` about 20 m shorter).  The draft L3 DF note of Bonnin, Hoang and Cecconi (12 April 2022, Sect. 2 and Appendix C) shows both drops in the daily 5th percentile, 4 August 2000 and 25 September 2002 (the first at the midnight between 3 and 4 August).  Malaspina et al. (2014, GRL 41, 266, doi 10.1002/2013GL058786) give 3 August 2000 and 24 September 2002.  The study uses Bonnin's dates, and the one-day differences between the sources are not tested.  Independent check: the `L_eff` ratios from the anchored scales (0.66 after the first break, 0.90 after the second) agree with the X electrical lengths of Malaspina et al. (41, 27 and 25 m, ratios 0.66 and 0.93).  Hillan dates only the first break.
+* **`G_R1` +/- 0.18:** Hillan et al. give it in the abstract only and state no confidence level, so the budget takes it as 1 sigma, which is an assumption.  They discuss `R` of 6.5 (preflight, Hoang) and 4.5 (in-flight), and the Bonnin note calls 4.5 the ground test value, so the sources disagree on which is which.  The budget spans 4.5 to 6.5, worth at most 2.5 % on T.
+* **Unchecked:** the 1-sigma combination of the calibration terms is ours (Hillan quote `G_R1` +/- 0.18 and give no error for `Gamma_x`, which is not in the budget); the 4 pi/3 kernel is the reading of Bonnin et al. for an unpolarised sky, Hillan use 8 pi/9, both are carried as the bound; the Hillan Fig. 2 receiver noise is read from the figure (+/- 15 %).  Days before 1998 are few (the early L2 archive is sparse), so era A at 0.28 to 0.43 MHz rests on 6 to 11 days.
+
 ## WP6 close-out (2026-12-26, branch `claude/project-thread-jtt91k`; Andrew: "Go ahead with your recommended path ... Raise the tilt to 10 degrees.")
 
 WP6 is complete.  Detail, tables and the decision text are in `docs/error-budget.md`, last section.
@@ -2559,13 +2574,52 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **Fixed here:** bare `pytest` stopped at collection (seven files import `tests.unit...`); `pythonpath` in
   `pyproject.toml` now includes the repository root.  The fast suite was not run on 03ba56b, only collected
   (2636 tests, 42 slow, 4 needing MATLAB, PHaRLAP or the network).
-* **For Andrew:** whether storm days (SCI-13, SW-04) and off-vertical echoes (SCI-25, INS-16) are inside the
-  boundary, who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **Decided 26 Dec 2026 (Andrew):** off-vertical echoes (SCI-25, INS-16) are inside the dissertation boundary and are to be
+  modelled and characterized (thread "Model and characterize oblique echoes"); both stay open.  Storm-day performance
+  (SCI-13, SW-04) is characterized and does not drive pass or fail.
+* **For Andrew:** who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
   on the PC: 25 checks, 14 pass, 1 partial (Poole, A5a and A6), 1 skipped, 9 not run.  Details at the end of
   `docs/verification.md`.
+
+### WP8 P2, V1 and V2 checks wired, and the SRM status line (2026-12-26, branch `claude/wp8-p2-pins`)
+
+Andrew, 26 December 2026: "Storm day performance should be characterized, but does not drive pass/fail of
+requirements.  I will review schematics as well as an independent sub-agent.  V3 and V4 checks should be wired to
+existing pins where appropriate, and new pins run where not."
+
+* **Wired to existing pins:** `l2_l3_snr_consistency` and `linkbudget_vs_sample_receiver` (`wp3_reference_echo`,
+  worst loss 0.99 dB against 1.5 dB; one measurement counted at two levels), `leakage_cancellation_meets_ins24`
+  (`wp3_residual`, 12.3 dB at A1 and 13.4 dB at A2 behind the canceller against 10 dB; the detail states the
+  negative margin without one), `c3_estimator_recovers_truth_velocity` (`wp5_route_one`, 58 of 58 noise-free untilted
+  and budget scenes within 1 m/s; the 1 m/s is the study's own, confirmed as the limit by Andrew on 26 December 2026).  `tss verify --level all`:
+  25 checks, 18 pass, 1 partial, 1 skipped, 5 not run on the PC (verified there).  Franklin and MacLean was added
+  afterwards (see below): 18 pass, 2 partial, 1 skipped, 4 not run (NeQuick 2, Zawdie, Chartier, and the permanent V4
+  limitation).
+* **Status file:** SCI-13 and SW-04 stay `open` with the decision recorded (characterize by Kp class, no pass or
+  fail); INS-21 and INS-33 name the reviewers (Andrew and an independent sub-agent, not done); SCI-01, SCI-05, SCI-07
+  and SCI-18 now carry the WP6 close-out values.
+* **SRM Rev H:** every requirement's Verification cell ends with a dated status line generated from
+  `verification_status.yaml` (`Dissertation/Plans/amend_srm_status_2026-12-26.py`, XML-level, SCI-01 left with the WP6
+  wording).  `srm_catalog.yaml` regenerated with `scripts/import_srm.py`.  This PR needs tss-sim PR 124 merged
+  first (both regenerate the catalogue; rerun the importer after merging), and the Dissertation PR merged for
+  `test_the_catalogue_matches_the_workbook`.
+* **New pins (strict, each under 2 s):** `wp0_data_volume`, `wp3_antenna_scale`, `wp3_link_budget` (branch
+  `claude/project-thread-4pyod0`, own PR).  They agree with every figure the code and docs cited; the status entries
+  of INS-10, INS-13, INS-19, INS-20 and MIS-11 now name them.
+* **Franklin and MacLean 1969:** study `franklin_maclean_check`, pin `wp8_franklin_maclean_check` (strict).  The paper
+  states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
+  and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
+  registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
+* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).
+## WP6 tilt sweep (2026-12-26, branch `claude/wp6-tilt-sweep`, PR 128; Andrew: "we should characterize the impact of a range of tilts between 0-10 deg")
+
+- `tss.l4_retrieval.tilt_sweep` and the study `wp6_tilt_sweep`: the total height sigma and its coverage at 0 to 10 deg from the pinned `wp6_p6d_budget` levels, in closed form (the tilt only scales the lateral term), no chain run;
+  checked against the pinned table at 10 deg and 0 deg (agreement to 1e-11 m).  Figure `wp6_tilt_sweep`.  Section "The tilt sweep" of `docs/error-budget.md`.
+- Result: the lateral term adds 10 % to the total sigma at 1.0 to 4.1 deg depending on the configuration; at the IRI gradients at 15 deg N (5.4 to 9.5 deg) it sets the total.
+- WP7 reads `tilt_table(config)`.  Pin `data/reference/wp6_tilt_sweep` (strict run on the PC), TV section and PRs: see the thread.
 
 ## Oblique echoes, A1: off-vertical truth rows (2026-12-26, branch `claude/project-thread-2xhfxo`)
 

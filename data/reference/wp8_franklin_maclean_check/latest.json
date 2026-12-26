@@ -1,0 +1,30 @@
+{
+  "study": "franklin_maclean_check",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp8_franklin_maclean_check",
+  "manifest": "data\\reference\\wp8_franklin_maclean_check\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp8_franklin_maclean_check\\franklin_maclean_check.json",
+    "data\\reference\\wp8_franklin_maclean_check\\franklin_maclean_check.md",
+    "data\\reference\\wp8_franklin_maclean_check\\summary.md"
+  ],
+  "metrics": {
+    "items": 5,
+    "reproduced": 3,
+    "independent_items": 3,
+    "independent_reproduced": 1,
+    "difference_db": {
+      "end point, 0.6 MHz": 0.0,
+      "end point, 12 MHz": 9.64327466553287e-16,
+      "Table I, 2 MHz": -3.4417724344910585,
+      "extrapolation, 0.33 MHz": 1.629601110325488,
+      "extrapolation, 0.1 MHz": 8.400695040662065
+    }
+  },
+  "work_packages": [
+    "WP8"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
