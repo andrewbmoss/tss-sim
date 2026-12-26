@@ -192,6 +192,43 @@ invert.  The readme's formula for the profile has a misprint (the form used is `
 checked against the files).  The OS2 layout is a reading of the files, checked against the TOPIST file made from each
 one, not a specification; the amplitude is an 8-bit count of an unknown film transfer curve.
 
+## Wind/WAVES RAD1, NASA CDAWeb
+
+Registered as **`wind_waves_rad1`**.  Module `src/tss/data/wind_waves.py` (the sample rule, the listing, the fetch and the two
+readers).  Added for WP12 P2 (2026-12-26; study `wp12_wind_sky_floor`).
+
+**What it provides.**  The RAD1 receiver of the Wind/WAVES investigation, 20 to 1040 kHz, from 14 September 1995.  Two daily
+products are used.  `WI_L2_WAV_RAD1` (`wi_l2_wav_rad1_YYYYMMDD_v01.cdf`, about 0.45 MB): one sample per frequency every 91.6 s,
+V^2/Hz before antenna calibration, for the S, SP and Z channels; 32 survey frequencies.  `WI_WA_RAD1_L3_DF`
+(`wi_wa_rad1_l3_df_YYYYMMDD_v02.cdf`, about 0.8 MB; Bonnin, Hoang, Cecconi and Issautier 2023, doi 10.25935/hegh-1r24): one record per
+spin and frequency with the spin modulation rate tau.  The L2 sampling is locked to the spin (91.6 s is 32 spins of 2.8629 s), so
+**L2 cannot give spin modulation**; the L3 flux is anchored to Novaco and Brown and is **not** used as an absolute level.
+
+**Where.**  `https://cdaweb.gsfc.nasa.gov/sp_phys/data/wind/waves/rad1_l2/<year>/` and `.../rad1_l3_df/<year>/`.  The year directory
+listing is read once per year and product and cached (`listing/`); the sample (`nominal_days()`: every second month 1995 to 2000, every
+month in 2008 and 2009, February, June and October otherwise; 125 days) is mapped to the archive's days with the same days for L2 and
+L3 (`pick_days`, nearest within 10 days).  Three days have no match and two are stood in for; `sample.json` records each.
+
+**Licence and citation.**  Public data; the L3 DF is CC-BY 4.0.  Acknowledge the Wind/Waves investigation (K. Issautier and
+K. Goetz, Principal Investigators).  The strings are on the `Source` record.
+
+**What was downloaded (2026-12-26).**  122 days of each product, 244 files, 146 MB, plus 62 listings.  Requests are at least
+3 s apart, no retry on a 4xx, **a generic User-Agent** (`USER_AGENT`; the project's default agent string names the institution and is
+not used for this source).
+
+**Cache.**  `data/external/wind_waves_rad1/{l2,l3df}/<year>/` (git-ignored, the sidecars `*.meta.json` are kept).  `tss fetch wind_waves_rad1`
+repeats the sample; `--limit` caps the days.
+
+**Checked in versus downloaded.**  Checked in: `tests/fixtures/wind_waves/`, an excerpt of a CDAWeb year listing.  The readers need
+`cdflib` (a pip entry of `environment.yml`) and are exercised only where the cache holds the files; the tests of the reduction use
+synthetic arrays.
+
+**Consumed by.**  WP12 (`wp12_wind_sky_floor`), for SCI-20 and the C1 band-edge noise reference.
+
+**Known limitations.**  The L2 early years are sparse (19 days in 1995, 127 in 1996, 285 in 1997).  The X antenna lost about 20 m of
+effective length on 4 August 2000 and 25 September 2002, so the chain is absolute only before the first date.  The 1997-05-06 L2 file
+(Manning and Dulk's day) is empty.
+
 ## wspr.live
 
 Registered as **`wspr_live`**.  Module `src/tss/data/wspr.py`.

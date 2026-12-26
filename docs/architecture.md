@@ -379,4 +379,4 @@ The external noise reference used by the link budget is measured down to about
 rests on an extrapolation, and C1 is stated as resolved only where a measured
 reference exists.  WP12 exists to replace the extrapolation with a measurement.
 Until it does, any L5 verdict on INS-01 coverage below 0.6 MHz carries a flag
-saying the noise reference was extrapolated.  The bracket on the sky at the band edge, 1e7 to 4e7 K, and what it does to each antenna length are in the `sky_noise_bracket` study (WP12 P1).
+saying the noise reference was extrapolated.  The bracket on the sky at the band edge, 1e7 to 4e7 K, and what it does to each antenna length are in the `sky_noise_bracket` study (WP12 P1).  The quiet floor from Wind/WAVES RAD1 at 0.28 to 1.04 MHz (WP12 P2, 1.4e7 K at 0.33 MHz on the lowest-kernel edge, 1.1e7 to 4.3e7 K with the budget) is the `wp12_wind_sky_floor` study; it does not change the noise model, which is P5.

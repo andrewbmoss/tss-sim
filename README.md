@@ -186,7 +186,7 @@ is open there and the honest statement is that the band edge derived at
 | WP9 | Prototype bench | Specified; the conducted bench is required (2026-10-29).  WP9 Bench Test Specification Rev A; pass limits from `tss study wp9_bench`. |
 | WP10 | Plasma bubble modelling | Not started, goal level. |
 | WP11 | Vector receive and arrival angle | Not started, goal level.  Null-scan study and pin transferred from WP5. |
-| WP12 | Sub-megahertz sky noise reference | Partial.  P1 done (24 December 2026): the 0.33 MHz sky bracket of 1e7 to 4e7 K through the link budget for each antenna length (`tss study sky_noise_bracket`).  No measured reference yet. |
+| WP12 | Sub-megahertz sky noise reference | Partial.  P1 done (24 December 2026): the 0.33 MHz sky bracket of 1e7 to 4e7 K through the link budget for each antenna length (`tss study sky_noise_bracket`).  P2 done (26 December 2026): Wind/WAVES RAD1 puts the quiet sky at 0.33 MHz at about 1.4e7 K (1.1e7 to 4.3e7 K with the budget; `tss study wp12_wind_sky_floor`).  Not yet adopted in the noise model. |
 
 `docs/work-packages.md` carries the full table with claims served, implementing
 modules and the next action for each, plus the sequencing argument.
