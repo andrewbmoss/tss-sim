@@ -1,0 +1,106 @@
+{
+ "pin": "wp6_p6d_budget",
+ "reference_tilt_deg": 10.0,
+ "tilts_deg": [
+  0.0,
+  0.5,
+  1.0,
+  1.5,
+  2.0,
+  3.0,
+  4.0,
+  5.0,
+  6.0,
+  7.0,
+  8.0,
+  9.0,
+  10.0
+ ],
+ "ratio_mark": 1.1,
+ "expected_tilts": [
+  {
+   "label": "travelling disturbances",
+   "low_deg": 0.5,
+   "high_deg": 3.0,
+   "source": "WP6 plan P4, after Reinisch et al. 2018 (Plans/project-notes/WP5/C3-research/route-one-tilt-map-and-irregularity-orientation.md)"
+  },
+  {
+   "label": "extreme disturbance",
+   "low_deg": 3.0,
+   "high_deg": 5.0,
+   "source": "the same notes: up to 5 deg at the extreme"
+  },
+  {
+   "label": "IRI gradients, 45 and 70 N",
+   "low_deg": 1.7,
+   "high_deg": 3.5,
+   "source": "wp2_p1_iri3d_lateral, one date, monthly median"
+  },
+  {
+   "label": "IRI gradients, 15 N",
+   "low_deg": 5.4,
+   "high_deg": 9.5,
+   "source": "wp2_p1_iri3d_lateral, one date, monthly median"
+  }
+ ],
+ "check_against_pin_m": {
+  "at_reference_tilt_m": 1.8189894035458565e-12,
+  "at_zero_tilt_m": 4.547473508864641e-13
+ },
+ "per_configuration_clutter_on": {
+  "leo_500km_single": {
+   "total_at_0_m": 1171.991866669613,
+   "total_at_reference_m": 3271.9957815760145,
+   "lateral_equals_total_without_it_at_deg": 3.9884381952739103,
+   "total_1.1_times_at_deg": 1.820644746098239
+  },
+  "wp7_a1_1400km_10m": {
+   "total_at_0_m": 10591.386875064813,
+   "total_at_reference_m": 15651.31335954228,
+   "lateral_equals_total_without_it_at_deg": 10.315593548159256,
+   "total_1.1_times_at_deg": 4.109380478214516
+  },
+  "wp7_a1_1400km_20m": {
+   "total_at_0_m": 3510.7508588683077,
+   "total_at_reference_m": 11129.86661385106,
+   "lateral_equals_total_without_it_at_deg": 3.5901454875625003,
+   "total_1.1_times_at_deg": 1.1445457140225481
+  },
+  "wp7_a1_1400km_40m": {
+   "total_at_0_m": 3415.3007995948637,
+   "total_at_reference_m": 11202.251168674575,
+   "lateral_equals_total_without_it_at_deg": 3.4703149625522824,
+   "total_1.1_times_at_deg": 0.9903755159294376
+  },
+  "wp7_a1_1400km_5m": {
+   "total_at_0_m": 10870.236583151913,
+   "total_at_reference_m": 16891.185691364728,
+   "lateral_equals_total_without_it_at_deg": 14.130351335762484,
+   "total_1.1_times_at_deg": 3.717818145640554
+  },
+  "wp7_a1_900km_10m": {
+   "total_at_0_m": 1591.5056986342022,
+   "total_at_reference_m": 5123.557909022866,
+   "lateral_equals_total_without_it_at_deg": 3.535529213755461,
+   "total_1.1_times_at_deg": 1.2638905727067313
+  },
+  "wp7_a1_900km_20m": {
+   "total_at_0_m": 1345.188236097473,
+   "total_at_reference_m": 4917.734484905007,
+   "lateral_equals_total_without_it_at_deg": 3.0615797013966795,
+   "total_1.1_times_at_deg": 1.1640910884350961
+  },
+  "wp7_a1_900km_40m": {
+   "total_at_0_m": 1138.2289005032596,
+   "total_at_reference_m": 4764.948172582023,
+   "lateral_equals_total_without_it_at_deg": 2.647514197139858,
+   "total_1.1_times_at_deg": 1.0148870277351496
+  },
+  "wp7_a1_900km_5m": {
+   "total_at_0_m": 3648.826741745666,
+   "total_at_reference_m": 7027.855646513258,
+   "lateral_equals_total_without_it_at_deg": 7.968624480718246,
+   "total_1.1_times_at_deg": 3.307304784971609
+  }
+ }
+}
