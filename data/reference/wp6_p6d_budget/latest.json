@@ -1,0 +1,29 @@
+{
+  "study": "wp6_budget",
+  "status": "implemented",
+  "run_directory": "results\\wp6_p6d_budget",
+  "manifest": "results\\wp6_p6d_budget\\manifest.json",
+  "outputs": [
+    "results\\wp6_p6d_budget\\wp6_budget_table.csv",
+    "results\\wp6_p6d_budget\\wp6_budget_random.csv",
+    "results\\wp6_p6d_budget\\wp6_budget_bias.csv",
+    "results\\wp6_p6d_budget\\wp6_budget_runs.csv",
+    "results\\wp6_p6d_budget\\wp6_budget_levels.csv.gz",
+    "results\\wp6_p6d_budget\\wp6_budget_sigma.png",
+    "results\\wp6_p6d_budget\\wp6_budget.json",
+    "results\\wp6_p6d_budget\\summary.md"
+  ],
+  "metrics": {
+    "n_configurations": 9,
+    "n_runs": 540,
+    "n_cells": 381,
+    "control_largest_relative_difference": 0.0
+  },
+  "work_packages": [
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

@@ -1,11 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-26 (WP6 close-out: complete, the lateral bound's default tilt is 10 deg, the section "WP6 close-out"); 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4, WP5 and WP6 are complete (WP6 on 26 December 2026, see the section "WP6 close-out"; WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP7 is next on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -2289,10 +2289,10 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   at the deepest level) at 30 to 70 deg; at 3 deg up to 1.0 km median and 2.7 km deepest (40 deg N).
 * No TV number moved; section 7.2's third limit is replaced by these values (`tab:lateraloffset`, `tab:lateralbound`).
 * **Decided (Andrew, 25 December 2026, 5:22 PM Denver): the offset is reported and not applied.**  His words: "For now report only on the gradient shifting the reflection point.  We can come back to a fix if needed later, but understanding the offset should be sufficient for now at least."  So (1) apply or report is closed as report-only, which is what is implemented, and (3) the IRI-3-D disagreement is accepted as understood (the 25 December follow-up, last section) with no measured-gradient run.  Nothing changes in code or pins, and a fix is not ruled out later.
-* **Still open for Andrew:** (2) the default tilt of the bound (1 deg) and whether to switch `lateral_offset` on (it is off; on, it adds to the total sigma).  The 25 December decision does not answer it, so the default stays off.
+* **Decided (Andrew, 26 December 2026):** (2) the default tilt of the bound is 10 deg (it was 1) and `lateral_offset` stays off; see the last section.  The 1 deg values above are those of the 22 December pin.
 * Not checked: the fast suite was run on the branch (see the pull request); the PHaRLAP tier of L1 is still a stub, so
   the spot check is a script run by hand, one epoch, one longitude.
-* Next: WP6 P6a and P6b (not started).
+* Next: WP6 P6a and P6b (done, see the last section).
 
 ## WP6 Phase 6a: the budget tables for WP7 (22 December 2026, done)
 
@@ -2520,6 +2520,23 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 **State:** code and tests on this branch.  Every pinned study whose sigma contains the starting-value term is stale until it is rerun: `sigma_calibration`, `bias`, `coverage`, `coverage_terms_off`, `mc`, `f0`, `peak_chapman`, `peak_isis1`, `scaled_f2`, `budget`, `field_model_budget` and `first_lamina_budget`, and the tests that compare to those pins (`test_range_sigma`, `test_bias_budget`, the slow pin tests).  The rerun is not done; Andrew is asked first, with the list and run times.
 
 **Figures and tests (2026-12-26):** `wp5_route_two` draws its parameter-level line at 126 m (`_TV_ROUTE_TWO_SIGMA_Z_M`, the tracker's start as a uniform bound from `wp6_p6c_mc`; it was 195 m, the older uniform-bound value) and reads `wp6_p6c_route_two`; `wp5_route_two_walls` reads `wp6_p6c_walls`; `wp6_peak_errors` reads `wp6_p6c_peak_chapman`; `wp6_depletion_reader` and `wp5_ins09` read the `wp6_p6b_*` pins; `pin_set` counts `wp6_p6b_*` and `wp6_p6c_*` as re-baselined.  The route-two and walls pin tests assert the p6c values (6.64 m/s scatter at 2 min, 127, 64 and 56 m/s on the equatorial evening).
+
+## WP6 close-out (2026-12-26, branch `claude/project-thread-jtt91k`; Andrew: "Go ahead with your recommended path ... Raise the tilt to 10 degrees.")
+
+WP6 is complete.  Detail, tables and the decision text are in `docs/error-budget.md`, last section.
+
+* **Tilt.**  `DEFAULT_TILT_DEG` is 10 (was 1), `TILTS_DEG` adds 5 and 10; `wp6_budget` and `trade_space` read the constant.  The offset stays report-only and `lateral_offset` stays off (25 and 26 December).
+  Pins: `data/reference/wp6_p4_lateral_tilt10` (bcd8c5a) and `data/reference/wp6_p6d_budget` (7b2cdce; 540 runs, 0 failed, 13.9 min; control 1108 of 1108).  The lateral column of the budget is exactly 10.10 times
+  that of `wp6_p6c_budget`; nothing else moved against p6c.  **At 10 deg the lateral term is the largest unsigned term**: the total sigma is 3.3 km (control), 4.8 to 7.0 km (900 km) and 11.1 to 16.9 km
+  (1400 km) with it, 1.2, 1.1 to 3.6 and 3.4 to 10.9 km without it (the default pipeline).  WP7 chooses `sigma_h_total_m` or `sigma_h_total_no_lateral_m`.
+* **WP7 input.**  `budget_table()` read the 22 December pin (linear law).  `default_folder()` now returns the newest pin, `wp6_p6d_budget`; the `wp6_budget` figure reads it.
+* **Correction.**  The p6c comparison note said the budget tables were unchanged by the start cut-off.  They changed (random sigma, starting-value term, totals); the Technical Volume's `sec:wp6budget` kept p6b numbers.  It is now drawn from p6d.
+* **Requirements.**  SCI-05 and SCI-07 pass the M2 gate (ISIS-1, 7,790 records, clutter on: 93.1 % and 95.3 % at threshold or better; Chapman SCI-07 median 0.9 km).  SCI-01: Chapman hmF2 2.9 km, NmF2 0.8 %, ISIS-1 hmF2 46.6 km,
+  not verified on ISIS data, open risk.  SCI-18: delivered, coverage stated (ISIS-1 on 0.44, 0.66, 0.201).  Recorded in `requirements.yaml` notes, the SW-01 status line and the SCI-01 verification of Rev H and the SRM
+  (amended in place; `Dissertation/Plans/amend_revh_2026-12-26.py`), `srm_catalog.yaml` regenerated.  No threshold, goal or sense changed.
+* **Technical Volume.**  New subsection `sec:wp6close` (`tab:wp6close`), the WP6 row, `tab:lateralbound` (5 and 10 deg), the lateral paragraph and the budget tables of `sec:wp6budget`.
+* **Not rerun** (earlier pins stand): `wp5_route_one_follow`, the full tracker choice, `wp5_depletion_isis`.
+* Next: WP7 pilot grid (one orbit class, about 15 minutes on the PC), then the full sweep after Andrew's yes.
 
 ## WP8 P1, the verification audit (2026-12-26, branch `claude/project-thread-pefcfr`)
 

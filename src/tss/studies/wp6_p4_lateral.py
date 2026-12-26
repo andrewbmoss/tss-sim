@@ -34,8 +34,9 @@ uses the origin's profile and field exactly as the trace's grid holds them.  The
 offset within 10 % of PHaRLAP's at all three cases, is evaluated for both variants and for each of the O and X waves.
 
 **The gradient bound.**  For a tilt tau of the isodensity surfaces the height under the spacecraft's vertical differs
-from the height at the reflection point by ``offset * tan(tau)`` to first order.  Tabulated at 0.5, 1, 2 and 3 deg
-(:data:`tss.l4_retrieval.lateral_offset.TILTS_DEG`) against latitude, from the ordinary offset.
+from the height at the reflection point by ``offset * tan(tau)`` to first order.  Tabulated at 0.5, 1, 2, 3, 5 and 10 deg
+(:data:`tss.l4_retrieval.lateral_offset.TILTS_DEG`; 10 deg is the default of the budget term since 26 December
+2026) against latitude, from the ordinary offset.
 
 RUNNING
 -------
@@ -258,6 +259,8 @@ def pharlap_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _summary(table: list[dict[str, Any]], grad: list[dict[str, Any]], phar: list[dict[str, Any]] | None,
              phar_rows: list[dict[str, Any]] | None, n_truths: int) -> str:
+    from tss.l4_retrieval.lateral_offset import TILTS_DEG
+
     lines = ["Positive toward magnetic north; distances on the ground.  For a spacecraft the ordinary reflection point is "
              "on the equatorward side of the point beneath it and the extraordinary one on the poleward side.  "
              f"Six Chapman classes, the spacecraft at {SAT_ALT_M / 1e3:.0f} km, epoch {EPOCH}, IGRF; {n_truths} truths.", "",
@@ -272,9 +275,10 @@ def _summary(table: list[dict[str, Any]], grad: list[dict[str, Any]], phar: list
         lines.append(f"| {lat:.0f} | {o['inclination_deg']:.1f} deg | {o['median_over_levels_median_km']:.1f} / "
                      f"{o['median_over_levels_max_km']:.1f} | {o['deepest_max_km']:.1f} | {xs[0]} | {xs[1]} |")
     lines += ["", "### The height error under a tilted layer: ordinary offset times the tangent of the tilt, metres (median over levels / deepest level, largest)", "",
-              "| Latitude | Offset (median, km) | 0.5 deg | 1 deg | 2 deg | 3 deg |", "|---|---|---|---|---|---|"]
+              "| Latitude | Offset (median, km) | " + " | ".join(f"{t:g} deg" for t in TILTS_DEG) + " |",
+              "|---|---|" + "---|" * len(TILTS_DEG)]
     for g in grad:
-        cells = " | ".join(f"{g[f'median_m_{t:g}deg']:.0f} / {g[f'deepest_max_m_{t:g}deg']:.0f}" for t in (0.5, 1.0, 2.0, 3.0))
+        cells = " | ".join(f"{g[f'median_m_{t:g}deg']:.0f} / {g[f'deepest_max_m_{t:g}deg']:.0f}" for t in TILTS_DEG)
         lines.append(f"| {g['lat_deg']:.0f} | {g['offset_median_km']:.1f} | {cells} |")
     if phar is None or phar_rows is None:
         lines += ["", "### PHaRLAP spot check", "", "Not run: the files of `scripts/matlab/wp6_p4_lateral_raytrace.m` were not found."]

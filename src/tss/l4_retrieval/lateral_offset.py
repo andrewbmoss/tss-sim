@@ -39,8 +39,11 @@ they were without the switch.
 
 Assumptions: the reference field is IGRF at the spacecraft, the same at every point of the vertical; the path is
 Budden's, in the magnetic meridian, with the wave normal vertical (no horizontal gradient in the ray path itself);
-the isodensity tilt is a single number for the whole profile (``tilt_deg``, default 1 deg, the middle of the
-0.5 to 3 deg range; the tilts tabulated are :data:`TILTS_DEG`).
+the isodensity tilt is a single number for the whole profile (``tilt_deg``, default 10 deg; the tilts tabulated are
+:data:`TILTS_DEG`).  The default was 1 deg until 26 December 2026 (Andrew), when it was raised to 10 deg: the
+PHaRLAP check against the IRI 3-D grid (``wp2_p1_iri3d_lateral``) found isodensity tilts of 1.7 to 9.5 deg at 15, 45 and
+70 deg N, beyond the 0.5 to 3 deg of the medium-scale travelling disturbances the first default was taken from.  The bound
+is first order in the tilt, so at 10 deg it is about ten times the value at 1 deg, and it is an upper bound.
 """
 
 from __future__ import annotations
@@ -58,11 +61,12 @@ __all__ = [
     "gradient_bias_m",
 ]
 
-TILTS_DEG: tuple[float, ...] = (0.5, 1.0, 2.0, 3.0)
-"""The isodensity tilts tabulated, degrees: the medium-scale travelling-disturbance range of the WP6 plan."""
+TILTS_DEG: tuple[float, ...] = (0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
+"""The isodensity tilts tabulated, degrees: the medium-scale travelling-disturbance range of the WP6 plan (0.5 to 3, 5 at the
+extreme), and 10 deg, the default, which covers the 1.7 to 9.5 deg of IRI's gradients at the three latitudes checked."""
 
-DEFAULT_TILT_DEG = 1.0
-"""The tilt of the budget term when the switch is on and none is given, degrees."""
+DEFAULT_TILT_DEG = 10.0
+"""The tilt of the budget term when the switch is on and none is given, degrees (1 deg until 26 December 2026)."""
 
 
 def reflection_offset(

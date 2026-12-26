@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 07c41597b2dd827eceab8ce3ee8dd84529fa32223db50be19c8adcbd32e5a7df
+source_sha256: 3f5e2a7cf55e6c5bdc6b91dd4b41d2d53b5842297beee37fd4d82114ef795ad2
 revision: H
 counts:
   SCI: 28
@@ -29,8 +29,11 @@ requirements:
       et al. 2003). Verified in the dissertation by scoring the simulated retrieval against its truth
       profile, and against measured ionospheres used as truth: ISIS-1 hand-scaled profiles and incoherent-scatter
       profiles (SW-01, SW-02).'
-    verification: S, R. L4 against L0 truth (SW-01); ISIS-1 and ISR profiles used as truth (SW-02); GIRO
-      hmF2 at conjunctions. Verified in simulation against measured ionospheres.
+    verification: 'S, R. L4 against L0 truth (SW-01); ISIS-1 and ISR profiles used as truth (SW-02); GIRO
+      hmF2 at conjunctions. Verified in simulation against measured ionospheres. Status (2026-12-26):
+      verified in simulation against Chapman truth. Not verified against measured ionospheres, since the
+      hmF2 error on ISIS-1 is 46.6 km against the 20 km target and the archive carries no scaled F2 peak;
+      carried as an open risk (gates G3 and G4, 24 December 2026; SW-01).'
     verification_methods:
     - S
     - R
@@ -1269,10 +1272,23 @@ requirements:
       are reported and not scored. The completed segment of a profile is model-derived and excluded from
       the span scores. Against Chapman truth the errors are against the truth peak. Against ISIS-1 they
       are against IRI''s peak, because the archive carries no scaled F2 parameter, so the ISIS-1 figures
-      are agreement with IRI. The density and height errors are scored against SCI-05 and SCI-07 only
-      when the echoes were made with the magnetoionic group index and the inversion corrected for the
-      magnetic field; a field-free inversion is in error by up to 18 km at high magnetic latitude and
-      is reported as not evaluated (amended 2026-10-06).'
+      are agreement with IRI. Status (2026-12-26): WP6 is complete. The retrieval was rerun with Jackson''s
+      lamina law, the 8-level peak fit and the cut-off of the starting value (tss-sim data/reference/wp6_p6b_*
+      and wp6_p6c_*, strict). SCI-05 and SCI-07 on the 7,790 ISIS-1 records with clutter on, scored over
+      the span the measured profile covers, are at threshold or better for 93.1 % and 95.3 % of the records
+      (SCI-07 median 4.2 km), and the gate of SW-02 passes with clutter on and off. SCI-01 on the six
+      Chapman profiles with clutter on gives an hmF2 median error of 2.9 km and an NmF2 median error of
+      0.8 % (30 runs, targets 20 km and 15 %). On 400 ISIS-1 records the hmF2 median error is 46.6 km
+      and the NmF2 median error 14.0 %, against IRI''s peak, so SCI-01 is not verified on measured ionospheres
+      and is carried as an open risk (gates G3 and G4, 24 December 2026). SCI-18 delivers a sigma for
+      every retrieved point. The coverage is stated and not scored: within 1 sigma it is 0.76 and 0.54
+      for the Chapman set (clutter off and on) and 0.63 and 0.44 for ISIS-1, and beyond 3 sigma 0.009,
+      0.036, 0.126 and 0.201, against 0.003 for a normal error. The delivered sigma is therefore optimistic
+      on the measured records, and the tails come from trace errors that the budget does not describe.
+      The density and height errors are scored against SCI-05 and SCI-07 only when the echoes were made
+      with the magnetoionic group index and the inversion corrected for the magnetic field; a field-free
+      inversion is in error by up to 18 km at high magnetic latitude and is reported as not evaluated
+      (amended 2026-10-06).'
     flows_from: SCI-01, SCI-05, SCI-07, SCI-18
     verification: T, D. Unit tests with an injected retrieval error; WP4 campaign.
     verification_methods:

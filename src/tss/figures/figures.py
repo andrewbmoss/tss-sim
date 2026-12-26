@@ -1780,7 +1780,7 @@ def _fig_wp5_ins09(out: Path, *, source: str | Path | None = None) -> list[Path]
     return style.savefig(fig, Path(out) / "wp5_ins09", formats=("pdf", "png"))
 
 
-_BUDGET_TABLE = "data/reference/wp6_budget/wp6_budget_table.csv"
+_BUDGET_TABLE = "data/reference/wp6_p6d_budget/wp6_budget_table.csv"
 
 
 def budget_series(rows: list[dict[str, str]]) -> dict[Any, Any]:
@@ -1807,7 +1807,7 @@ def budget_series(rows: list[dict[str, str]]) -> dict[Any, Any]:
     description="WP7 budget tables: random height sigma and the share of runs at SCI-05 against antenna length.",
     inputs=(_BUDGET_TABLE,),
     status="implemented",
-    produced_by="tss study wp6_budget (reference wp6_budget)",
+    produced_by="tss study wp6_budget (reference wp6_p6d_budget)",
 )
 def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Median random height sigma and (b) the share of runs at or better than SCI-05, against antenna length, for the

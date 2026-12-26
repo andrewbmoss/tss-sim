@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-PIN = "data/reference/wp6_budget/wp6_budget_table.csv"
+PIN = "data/reference/wp6_p6d_budget/wp6_budget_table.csv"
 
 
 def test_the_figure_is_registered_against_its_pin():
@@ -32,9 +32,9 @@ def test_the_series_are_the_all_cases_clutter_on_rows():
     got = figures.budget_series(figures.read_table(repo_root() / PIN))
     assert set(got) == {900, 1400, "control"}
     assert [a for a, *_ in got[900]] == [5, 10, 20, 40] and [a for a, *_ in got[1400]] == [5, 10, 20, 40]
-    # (antenna, random sigma_h in m, share of runs at SCI-05): the values of summary.md
-    assert got[900][0][2] == pytest.approx(2 / 3, abs=1e-3) and got[900][0][1] == pytest.approx(3261, abs=1)
-    assert got[1400][1][2] == pytest.approx(0.20, abs=0.005)
+    # (antenna, random sigma_h in m, share of runs at SCI-05): the values of the pin (26 December 2026, Jackson's law, start cut off)
+    assert got[900][0][2] == pytest.approx(2 / 3, abs=1e-3) and got[900][0][1] == pytest.approx(3575, abs=1)
+    assert got[1400][1][2] == pytest.approx(0.33, abs=0.005)
     assert got["control"][2] == pytest.approx(1.0)
 
 

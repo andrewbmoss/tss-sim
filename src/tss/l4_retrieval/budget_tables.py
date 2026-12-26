@@ -198,11 +198,21 @@ def build_rows(configuration: str, runs: Sequence[Mapping[str, Any]],
 # -- the pinned folder -----------------------------------------------------------------
 
 
+PINNED_FOLDERS: tuple[str, ...] = ("wp6_p6d_budget", "wp6_p6c_budget", "wp6_p6b_budget", "wp6_budget")
+"""The pinned budget tables, newest first.  ``wp6_budget`` (22 December 2026) is the first pin: the linear lamina law and the
+12-level peak fit.  ``wp6_p6b_budget`` is Jackson's law.  ``wp6_p6c_budget`` adds the starting-value cut-off and ``wp6_p6d_budget``
+the 10 degree tilt of the lateral term (26 December 2026).  A pin is never replaced, so the older ones stay."""
+
+
 def default_folder() -> Path:
-    """``data/reference/wp6_budget``, the pinned tables WP7 reads."""
+    """The newest of :data:`PINNED_FOLDERS` that exists under ``data/reference``: the pinned tables WP7 reads."""
     from tss.config import repo_root
 
-    return Path(repo_root()) / "data" / "reference" / "wp6_budget"
+    ref = Path(repo_root()) / "data" / "reference"
+    for name in PINNED_FOLDERS:
+        if (ref / name / "wp6_budget_table.csv").exists():
+            return ref / name
+    return ref / PINNED_FOLDERS[-1]
 
 
 def _frame(folder: Path) -> Any:
