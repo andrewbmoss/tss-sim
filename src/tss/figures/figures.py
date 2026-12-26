@@ -1885,9 +1885,11 @@ def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[
         for ax, k in ((axes[0], 1), (axes[1], 2)):
             ax.plot([p[0] for p in pts], [p[k] for p in pts], ls, color=color, label=label, zorder=3)
     axes[0].set_yscale("log")
+    axes[0].set_ylim(900.0, 4.5e4)   # head room, so that the bars of the expected tilts clear the curves
     axes[0].set_ylabel("total height sigma, median (m)")
     axes[1].set_ylabel("share of points within 1 sigma")
-    axes[1].set_ylim(0.0, 1.0)
+    axes[1].set_ylim(0.0, 1.2)
+    axes[1].set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     for ax in axes:
         ax.set_xlim(0.0, 10.0)
         ax.set_xlabel("tilt of the isodensity surfaces (deg)")
@@ -1897,7 +1899,10 @@ def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[
             ax.hlines(0.985 - 0.02 * i, lo, hi, transform=tr, color=style.INK, linewidth=2.0, alpha=0.55, zorder=4)
     axes[0].set_title("(a) total sigma", loc="left", fontsize=10)
     axes[1].set_title("(b) coverage by the sigma", loc="left", fontsize=10)
-    axes[0].legend(frameon=False, fontsize=6.5, ncol=2, loc="center left", bbox_to_anchor=(0.0, 0.62))
+    handles, labels = axes[0].get_legend_handles_labels()
+    order = sorted(range(len(labels)), key=lambda i: (int(labels[i].split(" km")[0]), int(labels[i].split(", ")[1].removesuffix(" m"))))
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], frameon=False, fontsize=7, ncol=5, handlelength=3.4,
+               loc="upper center", bbox_to_anchor=(0.5, 0.0))
     return style.savefig(fig, Path(out) / "wp6_tilt_sweep", formats=("pdf", "png"))
 
 
