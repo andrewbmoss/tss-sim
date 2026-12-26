@@ -1,0 +1,5 @@
+config,edge,n_sweeps,same_flag,n_passes,same_edge
+trace,entry,216,0.884259,24,0.625
+trace,exit,216,0.916667,24,0.708333
+second,entry,216,0.935185,24,0.708333
+second,exit,216,0.976852,24,0.875

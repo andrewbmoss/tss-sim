@@ -1,0 +1,26 @@
+{
+  "study": "wp5_route_two_walls_exit",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_rows.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_edges.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_pairs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_width.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_shift_check.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\summary.md"
+  ],
+  "metrics": {
+    "n_ionograms": 14917,
+    "std_mps_trace": 37.70152615308688,
+    "std_mps_second": 36.910167666349004
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}
