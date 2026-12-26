@@ -1,0 +1,11 @@
+{
+  "bytes": 807834,
+  "etag": "\"c539a-605ae6d4aea44\"",
+  "filename": "wi_wa_rad1_l3_df_20020615_v02.cdf",
+  "last_modified": "Tue, 19 Sep 2023 04:09:36 GMT",
+  "retrieved_utc": "2026-12-26T18:59:25+00:00",
+  "sha256": "99b69bc74118e6780dacab1dfbd16d485779616be60e7b2dce29d1bb62ea557a",
+  "source": "wind_waves_rad1",
+  "url": "https://cdaweb.gsfc.nasa.gov/sp_phys/data/wind/waves/rad1_l3_df/2002/wi_wa_rad1_l3_df_20020615_v02.cdf",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}

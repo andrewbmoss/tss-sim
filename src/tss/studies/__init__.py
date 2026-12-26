@@ -989,7 +989,9 @@ from tss.studies import (  # noqa: E402,F401
     wp6_sigma_calibration,
     wp6_start_fix,
     wp6_start_unseen,
+    wp6_tilt_sweep,
     wp6_uncertainty,
     wp9_bench,
+    wp12_wind_sky_floor,
     zawdie_absorption,
 )
