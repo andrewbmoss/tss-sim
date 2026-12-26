@@ -60,7 +60,12 @@ PROFILES = ("mid_day_max", "mid_day_min", "mid_night_min", "eq_evening_max", "hi
 DISTANCES_KM = (20.0, 50.0, 100.0, 200.0, 400.0)
 RATIOS = (3.0, 10.0, 100.0)
 TILTS_DEG = (2.0, 5.0, 10.0)
-SEEDS = (11, 12, 13)
+#: Test seeds: the flag's revision 2 was made after seeing seeds 11 to 13 (``DEV_SEEDS``), so the pinned run that is cited
+#: for it uses these.
+SEEDS = (21, 22, 23)
+#: Development seeds, on which revision 1 of the flag was scored and revision 2 was made.  Pinned separately as
+#: ``oblique_a3_dev`` (``--set oblique_a3.seeds=[11,12,13]``).
+DEV_SEEDS = (11, 12, 13)
 SCALE_LENGTH_KM = 10.0
 VISIBLE_SNR_DB = 10.0
 VISIBLE_COLUMNS = 3
