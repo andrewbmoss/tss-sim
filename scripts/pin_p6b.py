@@ -28,6 +28,7 @@ Progress is in ``results/p6b/status.log``.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -38,7 +39,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pin_rebaseline as pr  # noqa: E402  (the runner's own helpers; its PREFIX is set below)
 
-PREFIX = "wp6_p6b_"
+TAG = os.environ.get("TSS_PIN_TAG", "p6b")
+"""``p6b`` pins to ``wp6_p6b_<step>``.  ``TSS_PIN_TAG=p6c`` pins the steps of ``--only`` to ``wp6_p6c_<step>`` (the rerun for the starting-value
+cut-off of 26 December 2026): the M2 references stay the p6b ones, which do not depend on the sigma, and a pin is never replaced."""
+PREFIX = f"wp6_{TAG}_"
 pr.PREFIX = PREFIX
 REPO = pr.REPO
 REF = pr.REF
@@ -63,7 +67,7 @@ def ref(step: str) -> str:
     return f"data/reference/{PREFIX}{step}"
 
 
-M2 = f"wp6_campaign.m2_reference={PREFIX}m2"
+M2 = "wp6_campaign.m2_reference=wp6_p6b_m2"
 FEW = ("wp6_campaign.isis_sample=4", "wp6_campaign.seeds=[1]")
 ONE_CASE = ("seeds=1", "headline_seeds=1", "shift_cases=0")
 LAW = "jackson"
@@ -205,7 +209,7 @@ def listing() -> None:
     print(f"total about {total / 60:.1f} h, steps run one after another")
 
 
-WORK = REPO / "results" / "p6b"
+WORK = REPO / "results" / TAG
 
 
 def main() -> int:
@@ -222,7 +226,7 @@ def main() -> int:
     names = {s.name for s in STEPS} | {"law_bias"}
     if only - names:
         ap.error(f"unknown steps {sorted(only - names)}")
-    WORK = REPO / "results" / ("p6b_rehearsal" if args.rehearse else "p6b")
+    WORK = REPO / "results" / (f"{TAG}_rehearsal" if args.rehearse else TAG)
     (WORK / "logs").mkdir(parents=True, exist_ok=True)
     if not args.rehearse:
         branch = pr.git("branch", "--show-current")
