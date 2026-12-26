@@ -2585,7 +2585,7 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
   Both stay `open` until Andrew's schematic review.
 * **INS-33 digitiser (Andrew, 26 Dec 2026: "Yes, include the digitizer"):** BOM Rev 1 and bench specification Rev A amended in place (Dissertation PR 104):
   A19 is a digitiser with an external clock input, model not chosen (the M4 quote is a flagged placeholder), HR-20 and WP9-10 added, test T0.6
-  with a proposed 0.1 ppm criterion for Andrew to agree.  INS-33 stays `open` for the schematic review (an initial, not production-ready set is to be drawn)
+  with a 0.1 ppm criterion, agreed by Andrew on 26 Dec 2026 (about 0.07 m/s by the unsimulated INS-33 estimate of 0.7 m/s per ppm).  INS-33 stays `open` for the schematic review (an initial, not production-ready set is to be drawn)
   and the bench run.
 * **For Andrew:** the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
