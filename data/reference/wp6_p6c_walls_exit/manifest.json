@@ -1,0 +1,149 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "fdd6970dea76c31b9266186821be7aae2ab1f6f61e22930008dcc280f0a10ff2",
+  "configuration": "",
+  "created_utc": "2026-12-26T06:56:28+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/project-thread-r1ox6r",
+    "commit": "6c7bc71011cc8b56f07397e7806bad12f6e8eb82",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [],
+  "notes": "WP5 P6d: both edges of a depletion, the drift from their mean and the width change from their difference",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_rows.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_edges.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_pairs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_width.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit_shift_check.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\wp5_route_two_walls_exit.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\walls_exit\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {
+    "headline_seeds": 120,
+    "seed": 20261213,
+    "seeds": 40
+  },
+  "study": "wp5_route_two_walls_exit",
+  "tiers": {
+    "claims": [
+      "C3"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP5"
+    ]
+  }
+}
