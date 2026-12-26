@@ -2566,3 +2566,27 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
   on the PC: 25 checks, 14 pass, 1 partial (Poole, A5a and A6), 1 skipped, 9 not run.  Details at the end of
   `docs/verification.md`.
+
+## Oblique echoes, A1: off-vertical truth rows (2026-12-26, branch `claude/project-thread-2xhfxo`)
+
+Andrew decided on 26 December 2026 that oblique echoes are inside the dissertation and are to be modelled and
+characterized (SCI-25, INS-16, Open Item 10; links between spacecraft, MIS-06 and SCI-28, Open Item 14, are case B).
+The plan is `oblique_echo_plan_2026-12-26.md` in the project files; Andrew concurred the same day with the three scope
+choices (analysis only for the vector-receive goal, a parametric wall, case A before case B).
+
+* **Built (A1):** `tss.l1_propagation.offvertical` (was a stub).  `TiltedLayer` (the vertical profile tilted about the
+  column below the spacecraft: group path is cos(tilt) times the vertical one, absorption likewise, the echo arrives
+  from the tilt angle and replaces the vertical trace) and `BubbleWall` (a tanh density step of ratio `N_out / N_in`,
+  scale length and normal distance, seen from inside the depletion, adds a trace between the local plasma frequency and
+  sqrt(ratio) times it).  `off_vertical_echoes` makes the rows, `merge_off_vertical` adds them to a tier's echo set.
+  Rows are flagged `clutter:offvertical:<kind>` (L2 and the truth scorer already treat that prefix as off the trace)
+  and carry `aoa_deg`.  Tests `tests/unit/test_l1_offvertical.py` (13): zero tilt reproduces the analytic tier to
+  1e-5, the cos(tilt) law, a linear-ramp closed form for the integral, the band edges of the wall, the Doppler's line
+  of sight.  Figure `offvertical_truth`.
+* **Limits, stated:** infinite smooth plane, so the amplitude is a specular upper bound (a study sets
+  `roughness_loss_db`); ordinary mode without the field (exact across the field at the magnetic equator, approximate
+  elsewhere), so compare against a `group_index="field_free"` vertical tier; X mode not generated; the wall's vertical
+  gradient along the ray is neglected.  Nothing here says how strong a real wall echo is.
+* **Not done:** A2 PHaRLAP fans (needs Andrew's yes before the long run), A3 retrieval bias, A4 the INS-16 flag against
+  truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
+  thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.

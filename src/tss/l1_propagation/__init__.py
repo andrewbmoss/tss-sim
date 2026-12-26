@@ -35,12 +35,12 @@ Module                  Status    Note
 ``raytrace``            done      PHaRLAP through the MATLAB bridge, vertical
                                   incidence.  Needs a ray file generated on
                                   the machine with MATLAB.
-``offvertical``         stub      Depletion wall geometry, WP10, goal level.
+``offvertical``         done      Off-vertical truth echoes of a tilted layer and a
+                                  planar bubble wall (A1 of the oblique-echo plan).
 ======================  ========  ==========================================
 
-The stub is registered or importable so that a campaign naming it can be
-validated before it exists.  It raises :class:`NotImplementedError` when
-called, with a message naming the work package.
+``offvertical`` is not a registered tier: it makes extra rows that a study adds to
+a tier's echo set with :func:`tss.l1_propagation.offvertical.merge_off_vertical`.
 """
 
 from __future__ import annotations
