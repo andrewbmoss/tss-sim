@@ -1,0 +1,153 @@
+{
+  "profiles": [
+    "mid_day_max",
+    "mid_day_min",
+    "mid_night_min",
+    "eq_evening_max",
+    "high_night",
+    "smoke"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "tilts_deg": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0
+  ],
+  "pairing": true,
+  "workers": 18,
+  "wall_s": 463.6587123000063,
+  "one_cell_frequency_mhz": {
+    "1.0": 41.65840902982594,
+    "2.0": 20.83237738689288,
+    "3.0": 13.891778007154429,
+    "4.0": 10.422537821879983,
+    "5.0": 8.341842579715253
+  },
+  "summary": {
+    "n_samples": 2905,
+    "fraction_within_one_cell": 0.9948364888123924,
+    "n_measured": 2810,
+    "fraction_measured_within_one_cell": 0.7544483985765125,
+    "median_measured_over_predicted": 0.9781346001156579,
+    "n_control": 463,
+    "fraction_control_within_one_cell": 0.5053995680345572,
+    "median_half_difference_over_predicted": 0.9079099043891601,
+    "by_tilt": {
+      "0.0": {
+        "n_samples": 491,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 491,
+        "fraction_measured_within_one_cell": 1.0
+      },
+      "1.0": {
+        "n_samples": 487,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 463,
+        "fraction_measured_within_one_cell": 0.7278617710583153
+      },
+      "2.0": {
+        "n_samples": 480,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 464,
+        "fraction_measured_within_one_cell": 0.728448275862069
+      },
+      "3.0": {
+        "n_samples": 487,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 466,
+        "fraction_measured_within_one_cell": 0.7167381974248928
+      },
+      "4.0": {
+        "n_samples": 483,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 467,
+        "fraction_measured_within_one_cell": 0.6788008565310493
+      },
+      "5.0": {
+        "n_samples": 477,
+        "fraction_within_one_cell": 0.9685534591194969,
+        "n_measured": 459,
+        "fraction_measured_within_one_cell": 0.6601307189542484
+      }
+    },
+    "by_profile_at_max_tilt": {
+      "mid_day_max": {
+        "n_samples": 140,
+        "fraction_within_one_cell": 0.8928571428571429,
+        "n_measured": 140,
+        "fraction_measured_within_one_cell": 0.65
+      },
+      "mid_day_min": {
+        "n_samples": 133,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 125,
+        "fraction_measured_within_one_cell": 0.6
+      },
+      "mid_night_min": {
+        "n_samples": 31,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 30,
+        "fraction_measured_within_one_cell": 0.9
+      },
+      "eq_evening_max": {
+        "n_samples": 36,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 30,
+        "fraction_measured_within_one_cell": 0.8333333333333334
+      },
+      "high_night": {
+        "n_samples": 55,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 55,
+        "fraction_measured_within_one_cell": 0.8909090909090909
+      },
+      "smoke": {
+        "n_samples": 82,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 79,
+        "fraction_measured_within_one_cell": 0.45569620253164556
+      }
+    },
+    "by_band": {
+      "0-3 MHz": {
+        "n_samples": 630,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 630,
+        "fraction_measured_within_one_cell": 0.9253968253968254
+      },
+      "3-6 MHz": {
+        "n_samples": 1024,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 960,
+        "fraction_measured_within_one_cell": 0.6427083333333333
+      },
+      "6-8.4 MHz": {
+        "n_samples": 523,
+        "fraction_within_one_cell": 1.0,
+        "n_measured": 519,
+        "fraction_measured_within_one_cell": 0.7630057803468208
+      },
+      "8.4-21 MHz": {
+        "n_samples": 728,
+        "fraction_within_one_cell": 0.9793956043956044,
+        "n_measured": 701,
+        "fraction_measured_within_one_cell": 0.7475035663338089
+      }
+    },
+    "pairing": {
+      "n_over": 8,
+      "flagged_of_over": 1.0,
+      "n_within": 1986,
+      "flagged_of_within": 0.2678751258811682
+    }
+  }
+}

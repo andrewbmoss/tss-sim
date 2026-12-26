@@ -7,8 +7,8 @@ laws:
     provenance:
       study: wp6_first_lamina
       lamina_law: jackson
-      reference: results\first_lamina_jackson
-      git_commit: 8715bcd44d60e606f8c89b1b3f1c3e5a4ae31c01
+      reference: data/reference/wp6_p6b_law_first_lamina
+      git_commit: de970053a28ee8ef65359b6e9ab7161a4cda39c9
       git_dirty: false
       grid: topist (0.6 % steps)
       cases: exact exponential topsides, L1 analytic tier with the magnetoionic group

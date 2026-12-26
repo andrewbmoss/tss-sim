@@ -274,9 +274,11 @@ def test_the_scan_line_lookup_takes_the_nearest_line_on_either_side(rec):
     assert a["n_on_grid"] == f_s.size and a["o_within_cell"] == pytest.approx(1.0)
 
 
-def test_the_lamina_law_key_is_off_by_default_and_changes_the_profile():
-    assert sf.DEFAULTS["lamina_law"] == "linear_f"
+def test_the_lamina_law_key_defaults_to_the_retrievals_law_and_linear_f_changes_the_profile():
+    assert sf.DEFAULTS["lamina_law"] is None             # the retrieval's default, Jackson's since 25 December 2026
     a = sf.run_pass(FIXTURE, variant="roundtrip", uncertainty=False)
     b = sf.run_pass(FIXTURE, variant="roundtrip", uncertainty=False, lamina_law="jackson")
-    assert a["error"] == "" and b["error"] == ""
-    assert a["dh_rms_km"] != b["dh_rms_km"]
+    c = sf.run_pass(FIXTURE, variant="roundtrip", uncertainty=False, lamina_law="linear_f")
+    assert a["error"] == "" and b["error"] == "" and c["error"] == ""
+    assert a["dh_rms_km"] == b["dh_rms_km"]
+    assert a["dh_rms_km"] != c["dh_rms_km"]

@@ -48,7 +48,7 @@ def test_the_sigma_rules_scale_with_the_local_step():
 @pytest.mark.slow
 def test_linear_and_monte_carlo_agree_on_an_exponential_case():
     opts = {**wu.DEFAULTS, "draws": 150, "range_sigma_m": [300.0], "f0_rules": ["frac:0.005"],
-            "mc_f0_rules": ["frac:0.005"], "workers": 1}
+            "mc_f0_rules": ["frac:0.005"], "workers": 1, "lamina_law": "linear_f"}   # the arithmetic of the linear law; Jackson's is the test at the end
     res = wu.run_case((0, {"kind": "exponential", "theta_deg": 30.0}, opts))
     assert res["n"] == 53 and res["monotone"]
     assert res["path_check"] < 1e-9, "with_uncertainty through the tier equals the direct sum"
@@ -68,7 +68,7 @@ def test_the_quadrature_closes_the_gap_the_derivative_leaves_for_a_wide_start():
     """P1a: for a half-step sigma the linear sigma was a quarter above the Monte Carlo.  The quadrature,
     which cuts the same normal off at the first sounding, agrees with it."""
     opts = {**wu.DEFAULTS, "draws": 400, "range_sigma_m": [300.0], "f0_rules": ["half_step", "uniform"],
-            "mc_f0_rules": ["half_step", "uniform"], "workers": 1}
+            "mc_f0_rules": ["half_step", "uniform"], "workers": 1, "lamina_law": "linear_f"}
     res = wu.run_case((0, {"kind": "exponential", "theta_deg": 30.0}, opts))
     for rule in ("half_step", "uniform"):
         lin = res["linear"][f"300|{rule}"]["f0"]
@@ -78,3 +78,19 @@ def test_the_quadrature_closes_the_gap_the_derivative_leaves_for_a_wide_start():
         assert np.mean(np.abs(quad / emp - 1.0) <= 0.12) >= 0.9, rule
         if rule == "half_step":
             assert np.nanmedian(lin / emp) > 1.15, "the derivative is high here"
+
+
+@pytest.mark.slow
+def test_jackson_law_production_path_equals_the_direct_sum_and_the_gap_to_the_monte_carlo_is_measured():
+    """Jackson's law is the default since 25 December 2026.  The tier's propagated sigma equals the study's direct sum for it (the
+    check that the study follows the law of the chain).  The agreement with the Monte Carlo that the linear law has is NOT asserted:
+    on the exponential case with a half-step start the quadrature of the starting-value term is 0.02 to 1.2 (median 0.5) above the
+    Monte Carlo at the levels (heavy tail of the log law near the first sounding), recorded in RESUME.md; this test pins that it is
+    a gap and not an error of the path."""
+    opts = {**wu.DEFAULTS, "draws": 150, "range_sigma_m": [300.0], "f0_rules": ["half_step"],
+            "mc_f0_rules": ["half_step"], "workers": 1}
+    res = wu.run_case((0, {"kind": "exponential", "theta_deg": 30.0}, opts))
+    assert res["monotone"] and res["path_check"] < 1e-9
+    emp = res["mc"]["f0|half_step"]["sigma_z_m"]
+    quad = res["quad"]["half_step"]
+    assert np.all(np.isfinite(quad)) and np.all(quad > 0.0) and np.nanmedian(np.abs(quad / emp - 1.0)) < 1.0

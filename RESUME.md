@@ -351,6 +351,39 @@ with it.  It would move `tab:wp6peak`, `tab:wp6scaledf2` and the 964 m `lamina_l
 `config/uncertainty/bias_laws.yaml`, `first_lamina_laws.yaml` and `field_model_laws.yaml` would be installed with it.  Open with it:
 the `n_fit` 6 retune (a separate choice for both laws), and more anchored records (the ISR-coincident passes) to settle the peak-height cost.
 
+### Jackson's lamina law is on, and the pins are rerun (2026-12-24, Andrew's decision)
+
+**Decision (Andrew, 24 December 2026, 1:25 PM MT, supersedes "leave it off for now" above):** "Turn Jackson's law on, I think up sides outweigh the
+negatives AND it will have our algorithm running the same law as previous work for a more even comparison of our work."  With it, "begin reruns
+to pin results at 10:00 PM tonight."  `LaminationRetrieval(lamina_law=None)` is `jackson` for the magnetoionic form, `linear_f` for the
+field-free form and `use_x`; `tiers.l4: {name: lamination_magnetoionic, lamina_law: linear_f}` gives the old law.  The peak fit keeps its 8 levels (`n_fit`), `trace_end` stays on
+for the `current` preset, and the `n_fit` 6 retune is not made.  The tables of the law (`bias_laws.yaml` 263 m, `first_lamina_laws.yaml`,
+`field_model_laws.yaml`) were read by the budget already; the rerun remakes them from strict runs first.
+
+`scripts/pin_p6b.py` runs and pins the chain to `data/reference/wp6_p6b_<step>` (`--list`, `--rehearse`, `--only`), on the model of
+`scripts/pin_rebaseline.py`.  It leaves out what forms no ionogram with the chain (the C3 drift studies, the sheet, the tilt-orbit map, the
+`lam_*` slices; `wp5_route_one_follow` and the full tracker choice are not in it) and adds `wp6_budget`.  Control studies keep `linear_f`
+explicitly (`wp6_bias`'s lamina-law magnitude, the `wp6_first_lamina` and `wp6_field_error` sweeps run without `lamina_law`); `wp6_scaled_f2` and
+`production_objects` follow the retrieval's default.  Which TV numbers move is listed with the old-against-new comparison after the run.
+
+**Found on the way (24 December, not fixed):** the study `wp6_uncertainty` now follows the chain's law (`lamina_law` option, default Jackson), and
+on its exponential case with a half-step starting value the propagated starting-value sigma (normal quadrature) is 0.02 to 1.2 (median 0.5)
+above the Monte Carlo through Jackson's law at the levels, where the linear law agrees to 6 %.  The log law near the first sounding has a
+heavy tail that the Gauss-Legendre nodes do not follow.  `test_wp6_uncertainty_study.py` runs the linear-law arithmetic tests with
+`lamina_law: linear_f` and has one test that the production path equals the direct sum for Jackson; the gap itself is a finding to read
+with the SCI-18 coverage of the rerun (`wp6_coverage`, `wp6_f0`, `wp6_mc`), not a change made tonight.
+
+**The rerun finished (25 December 2026, 2:38 PM MT, 16.6 h, 27 of 27 steps, none failed; last pin d9d9635).**  The 26 folders are
+`data/reference/wp6_p6b_*`; the old-law folders `wp5_rebaseline_*` are unchanged.  Old against new, from the `summary.md` files (the full list
+with the Technical Volume labels is `/mnt/project-files/p6b/P6b_rerun_old_against_new_2026-12-25.md`): ISIS-1 clutter on, SCI-05 at threshold
+or better 91.6 to 93.1 % and SCI-07 94.0 to 95.3 % (span), the M2 gate passes; Chapman hmF2 median 6.5 to 3.2 km, NmF2 2.0 to 1.0 %; ISIS-1
+development sample hmF2 57.1 to 46.6 km (target 20 km, not met); mean error 4,534 to 1,765 m, predicted bias 1,066 to 32 m; lamina-law
+magnitude 964 to 263 m.  **SCI-18 coverage is worse in the tails:** ISIS-1 clutter on, `quad_half_step`, beyond 3 sigma 0.121 to 0.193 and
+within 2 sigma 0.76 to 0.68 (all sets 0.110 to 0.150 and 0.80 to 0.75).  Route two, walls, walls exit, INS-09 and depletion detection move by
+a few percent at most.  `test_range_sigma.py` and `test_bias_budget.py` now compare the installed tables to the `wp6_p6b_` pins.  The
+Technical Volume still holds the old numbers; the labels to update are in the note above.  Not rerun by decision: `wp5_route_one_follow` and
+the full tracker choice.
+
 ## WP7 phase P1 (2026-12-24): the grid, the feasibility code and the smoke grid
 
 Plan: Dissertation `Plans/WP7_design_note.md` (approved by Andrew 24 December 2026, all five decisions as recommended) and `Remaining_phases_plan.md` section 5.  Nothing pinned and no cited number changes.

@@ -12,10 +12,23 @@ so until then these pins, the installed `config/uncertainty/range_sigma.yaml` an
 numbers taken from them describe the tracker of 15 December.  `tiers.l3.tracker.trace_end: false` gives that tracker.
 The ISIS-2 adapter keeps the cut off, so its numbers (`scaled_f2` tracker rows, the F4 numbers) do not change.
 
-**Before the full rerun, ask Andrew about `jackson`** (24 December 2026).  Jackson's lamina law (`lamina_law`) is off by default.  Andrew:
-"Leave Jackson's law off for now, but revisit before we do another full re-run, I will probably choose to turn it on then."  The
-rerun should be made once, with his answer, because turning it on moves the `peak_*` pins (`sec:wp6peak`, `sec:wp6scaledf2`), the
-964 m `lamina_law` row of the bias table and the first-lamina and field-model rows.  Evidence: `RESUME.md`, "Jackson's lamina law".
+**Jackson's lamina law is the default from 25 December 2026** (Andrew, 24 December: "Turn Jackson's law on, I think up sides outweigh the
+negatives AND it will have our algorithm running the same law as previous work for a more even comparison of our work").  Every folder
+named in the tables below was made with the plasma-frequency-linear law (`lamina_law: linear_f`); `--set 'tiers.l4={"name":"lamination_magnetoionic","lamina_law":"linear_f"}'` gives
+it back.  The rerun is `scripts/pin_p6b.py`, which pins to `wp6_p6b_<step>` beside them and moves the three changes at once (the 8-level peak
+fit, `trace_end`, Jackson's law).  Nothing under `wp5_rebaseline_*` is replaced.  The per-law tables of `config/uncertainty/`
+(`bias_laws.yaml`, `first_lamina_laws.yaml`, `field_model_laws.yaml`) are remade by its first steps (`law_*`) from strict runs.
+
+## The WP6 P6b rerun, `wp6_p6b_*` (from 24 December 2026, 22:00 MT)
+
+**Finished 25 December 2026, 2:38 PM MT: all 27 steps pinned, none failed.**  The numbers in the Technical Volume taken from the `wp5_rebaseline_*`
+folders listed below describe the old law and the 12-level fit until the Technical Volume is updated from these.  Old against new:
+`/mnt/project-files/p6b/P6b_rerun_old_against_new_2026-12-25.md`.
+
+`scripts/pin_p6b.py --list` gives the steps, their dependencies and the estimated time of each.  The folders are the same studies as the
+`wp5_rebaseline_*` ones of the same step name, plus `law_first_lamina` and `law_field_model` (the synthetic sweeps with `lamina_law=jackson`
+that `first_lamina_laws.yaml` and `field_model_laws.yaml` are made from) and `budget` (`wp6_budget`).  A step whose folder is absent was not
+reached or failed; `results/p6b/status.log` on the machine that ran it has the log.
 
 To rerun (`scripts/pin_rebaseline.py` builds most of them):
 

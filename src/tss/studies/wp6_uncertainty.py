@@ -193,15 +193,29 @@ def exponential_case(theta_deg: float) -> dict[str, Any]:
 # -- one case ------------------------------------------------------------------------
 
 
-def _solve(case: dict[str, Any], r: np.ndarray, f0: float) -> np.ndarray:
-    from tss.l1_propagation.lamination import lamina_thicknesses_magnetoionic_m
+def _law(opts: dict[str, Any] | None = None) -> str:
+    """The lamina law of the study: ``opts["lamina_law"]`` or the retrieval's default (Jackson's since 25 December 2026)."""
+    from tss.l4_retrieval.lamination import DEFAULT_LAMINA_LAW
 
-    return case["h_s_m"] - np.cumsum(
-        lamina_thicknesses_magnetoionic_m(r, case["freq_hz"], f0, case["h_s_m"], case["field"]))
+    return str((opts or {}).get("lamina_law") or DEFAULT_LAMINA_LAW)
+
+
+def _solve(case: dict[str, Any], r: np.ndarray, f0: float, law: str = "linear_f") -> np.ndarray:
+    """Heights of the levels of one inversion, by the law's own solver (the Monte Carlo and the direct sum use the one the chain uses)."""
+    from tss.l1_propagation.lamination import (
+        lamina_thicknesses_magnetoionic_law_m,
+        lamina_thicknesses_magnetoionic_m,
+    )
+
+    if law == "linear_f":
+        return case["h_s_m"] - np.cumsum(
+            lamina_thicknesses_magnetoionic_m(r, case["freq_hz"], f0, case["h_s_m"], case["field"]))
+    t, _a, _b = lamina_thicknesses_magnetoionic_law_m(r, case["freq_hz"], f0, case["h_s_m"], case["field"], law)
+    return case["h_s_m"] - np.cumsum(t)
 
 
 def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, sigma_0: float,
-        use_range: bool, use_f0: bool) -> tuple[np.ndarray, int, int]:
+        use_range: bool, use_f0: bool, law: str = "linear_f") -> tuple[np.ndarray, int, int]:
     # ``z_0`` is the unit-variance draw of the f0 error (normal, or uniform for the uniform rule)
     """Empirical sigma of the height of each level, the draws used and the draws rejected."""
     f, r, f0 = case["freq_hz"], case["range_m"], case["f0_hz"]
@@ -213,7 +227,7 @@ def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, 
             rejected += 1
             continue
         try:
-            zs.append(_solve(case, r + (sigma_r * z_r[d] if use_range else 0.0), f0_d))
+            zs.append(_solve(case, r + (sigma_r * z_r[d] if use_range else 0.0), f0_d, law))
         except ValueError:
             rejected += 1
     if len(zs) < 2:
@@ -221,11 +235,12 @@ def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, 
     return np.std(np.array(zs), axis=0, ddof=1), len(zs), rejected
 
 
-def production_objects(case: dict[str, Any], range_sigma_m: float, lamina_law: str = "linear_f") -> tuple[Any, Any, Any]:
+def production_objects(case: dict[str, Any], range_sigma_m: float, lamina_law: str | None = None) -> tuple[Any, Any, Any]:
     """The ionogram, L4 tier and profile of a noise-free case, as the chain would hand them to ``with_uncertainty``.
 
     The tracker's sigma is ``range_sigma_m`` at every traced sounding and its starting value is the
-    case's (``trace_floor``); the profile is the inversion of the exact trace.
+    case's (``trace_floor``); the profile is the inversion of the exact trace.  ``lamina_law`` ``None`` is the
+    retrieval's default law (``tss.l4_retrieval.lamination.DEFAULT_LAMINA_LAW``).
     """
     from tss.interfaces import Ionogram
     from tss.l4_retrieval.lamination import LaminationRetrieval
@@ -244,7 +259,7 @@ def production_objects(case: dict[str, Any], range_sigma_m: float, lamina_law: s
 
 
 def sigma_z_levels(case: dict[str, Any], *, range_sigma_m: float, f0_frac: float | None, method: str = "normal_quadrature",
-                   calibration: Any = None) -> dict[str, np.ndarray]:
+                   calibration: Any = None, lamina_law: str | None = None) -> dict[str, np.ndarray]:
     """Sigma of the height of each sounding's level (lowest frequency first), by term, metres.
 
     The starting value is a normal of sigma ``f0_frac`` times ``f_0``, cut off at the first sounding,
@@ -253,7 +268,7 @@ def sigma_z_levels(case: dict[str, Any], *, range_sigma_m: float, f0_frac: float
     """
     from tss.l4_retrieval import error_budget as eb
 
-    ion, tier, prof = production_objects(case, range_sigma_m)
+    ion, tier, prof = production_objects(case, range_sigma_m, lamina_law)
     out = eb.with_uncertainty(prof, ion, case["platform"], l4=tier, f0_method=method, f0_sigma_frac=None if f0_frac is None else float(f0_frac),
                               calibration=calibration)
     terms = out.flags["uncertainty"]["sigma_terms_m"]
@@ -272,9 +287,11 @@ def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]
             else chapman_case(spec["name"], spec["config"], opts["configuration"]))
     f, r, f0, h_s = case["freq_hz"], case["range_m"], case["f0_hz"], case["h_s_m"]
     n = f.size
-    z0 = _solve(case, r, f0)
+    law = _law(opts)
+    z0 = _solve(case, r, f0, law)
 
-    jac = lamination_jacobian(r, f, f0, h_s, case["field"], wrt=("range", "f0"), method=opts["jacobian_method"])
+    jac = lamination_jacobian(r, f, f0, h_s, case["field"], wrt=("range", "f0"),
+                              method=opts["jacobian_method"] if law == "linear_f" else "fd", law=law)
     s = np.tril(np.ones((n, n)))
     d_r, d_0 = s @ jac["range"], s @ jac["f0"]
 
@@ -290,7 +307,7 @@ def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]
                                         "total": np.sqrt(var_r + var_0), "sigma_f0_hz": s0}
 
     # the production path must give the same numbers as the direct sum above
-    ion, tier, prof = production_objects(case, float(opts["mc_range_sigma_m"]))
+    ion, tier, prof = production_objects(case, float(opts["mc_range_sigma_m"]), law)
     out = eb.with_uncertainty(prof, ion, case["platform"], l4=tier, f0_sigma_hz=linear[
         f"{float(opts['mc_range_sigma_m']):g}|{opts['mc_f0_rules'][0]}"]["sigma_f0_hz"] if
         f"{float(opts['mc_range_sigma_m']):g}|{opts['mc_f0_rules'][0]}" in linear else None)
@@ -317,13 +334,13 @@ def run_case(args: tuple[int, dict[str, Any], dict[str, Any]]) -> dict[str, Any]
     z_unif = rng.uniform(-math.sqrt(3.0), math.sqrt(3.0), int(opts["draws"]))   # unit variance
     sr = float(opts["mc_range_sigma_m"])
     mc: dict[str, Any] = {}
-    s_range, used, rej = _mc(case, z_r, z_norm, sr, 0.0, True, False)
+    s_range, used, rej = _mc(case, z_r, z_norm, sr, 0.0, True, False, law)
     mc["range"] = {"sigma_z_m": s_range, "used": used, "rejected": rej}
     for rule in opts["mc_f0_rules"]:
         s0 = _f0_sigma_hz(case["grid_hz"], f0, rule)
         z_0 = z_unif if rule == "uniform" else z_norm
-        s_f0, used_f, rej_f = _mc(case, z_r, z_0, 0.0, s0, False, True)
-        s_both, used_b, rej_b = _mc(case, z_r, z_0, sr, s0, True, True)
+        s_f0, used_f, rej_f = _mc(case, z_r, z_0, 0.0, s0, False, True, law)
+        s_both, used_b, rej_b = _mc(case, z_r, z_0, sr, s0, True, True, law)
         mc[f"f0|{rule}"] = {"sigma_z_m": s_f0, "used": used_f, "rejected": rej_f}
         mc[f"both|{rule}"] = {"sigma_z_m": s_both, "used": used_b, "rejected": rej_b}
     return {"index": index, "label": case["label"], "kind": case["kind"], "theta_deg": case["theta_deg"],

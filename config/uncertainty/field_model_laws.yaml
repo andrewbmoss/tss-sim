@@ -7,8 +7,8 @@ laws:
     provenance:
       study: wp6_field_error
       lamina_law: jackson
-      reference: results\field_error_jackson
-      git_commit: 8715bcd44d60e606f8c89b1b3f1c3e5a4ae31c01
+      reference: data/reference/wp6_p6b_law_field_model
+      git_commit: 05c47f8cfa592a0094b797250909980d447161e6
       git_dirty: false
       source: 'Beggan (2022), Earth Planets Space 74:17, doi 10.1186/s40623-022-01572-y,
         Table 1: IGRF-13 residuals against ground repeat stations and observatories,

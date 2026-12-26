@@ -381,6 +381,7 @@ def test_clutter_off_reproduces_the_phase0_baseline():
     # dwell (the detector became the stated-P_fa one in Phase 2, the rate
     # search the default dispersion treatment in Phase 3).
     cfg["tiers"]["l3"] = {"name": "baseline", "detector": "fixed", "dispersion": "none", "extractor": "legacy"}
+    cfg["tiers"]["l4"] = {"name": "lamination_magnetoionic", "lamina_law": "linear_f"}   # the pin is the linear law's (Jackson's since 25 December 2026)
     shared = build_tiers({k: v for k, v in cfg["tiers"].items() if k not in ("l0", "l2")})
     got = w.run_one("smoke", 1, config=cfg, configuration="leo_500km_single", clutter=None, shared=shared)
     want = rows[("smoke", "1")]

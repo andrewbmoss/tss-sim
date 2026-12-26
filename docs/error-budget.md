@@ -1436,6 +1436,17 @@ foF2 = 8 MHz) or 1400 km (exponential, H = 500 km).  Reproduce with `scripts/lam
 Keep the option off.  Turning it on would move `tab:wp6peak`, `tab:wp6scaledf2` and the lamina-law bias row (964 m), so it is a
 decision for Andrew with the ISIS-1 scores from a run on the PC to a new folder (not over a pinned one).
 
+### Decision (24 December 2026): the law is on
+
+Andrew, 24 December 2026: "Turn Jackson's law on, I think up sides outweigh the negatives AND it will have our algorithm running the same
+law as previous work for a more even comparison of our work."  `LaminationRetrieval(lamina_law=None)` is now `jackson` for the magnetoionic
+form (`DEFAULT_LAMINA_LAW`); the field-free form and `use_x` stay `linear_f`, and `tiers.l4: {name: lamination_magnetoionic, lamina_law: linear_f}` gives the old inversion (on the command line `--set 'tiers.l4={"name":"lamination_magnetoionic","lamina_law":"linear_f"}'`; `tiers.l4.lamina_law=...` does not work because `tiers.l4` is a plain string).
+The costs the earlier sections found stand and are the price of the choice: hmF2 on the ISIS-1 sample 3.5 km worse (45.5 to 49.0 km against
+IRI's peak), 1.25 km worse against the ground peaks, and a share beyond 3 sigma of 14.4 % against 11.5 % on the check records; what it
+gains is a first-lamina offset of under 1 km where the default had 14 to 84 km and a median profile difference to TOPIST of 24 to 10 km.
+The budget reads the tables of the profile's own law, so the 964 m `lamina_law` row of `bias.yaml` is the control for `linear_f` and the
+default law's row is 263 m (`bias_laws.yaml`).  The pinned results move when rerun (`scripts/pin_p6b.py`, `data/reference/README.md`).
+
 ### Held-out result and the propagated uncertainty (2026-12-23, later)
 
 Held-out ISIS-1 test (800 records, none used by an earlier study, criteria fixed before the run, recorded profiles with

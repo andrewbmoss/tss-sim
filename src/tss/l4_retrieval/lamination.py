@@ -199,6 +199,11 @@ __all__ = [
     "virtual_range_from_laminae_magnetoionic_m",
 ]
 
+#: The lamina law of the magnetoionic inversion when none is given.  ``"linear_f"`` was the default until
+#: 24 December 2026; the choice is Andrew's (``RESUME.md``, "Jackson's lamina law").  The field-free form and
+#: ``use_x`` stay on ``"linear_f"``.
+DEFAULT_LAMINA_LAW = "jackson"
+
 _LAW_TEXT = {
     "linear_f": "plasma frequency linear in height",
     "log": "height linear in ln f_N (Jackson's first-lamina law in every lamina)",
@@ -252,13 +257,18 @@ class LaminationRetrieval(RetrievalBase):
         (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) refuses the profile.  Tests:
         ``tests/unit/test_lamination_ox.py`` and ``scripts/x_trace_check.py``.
     lamina_law
-        ``"linear_f"`` (the default and the law of every pinned result): the plasma frequency
-        linear in height inside a lamina.  ``"log"``: height linear in ln f_N, Jackson's law for
-        the first lamina and an exponential density throughout.  ``"jackson"``: his full law, log in
-        the first lamina and parabolic in ln f_N with continuous slope after it (J. E. Jackson, NASA
-        GSFC X-615-67-452, 1967).  Only the magnetoionic form takes the last two.  The propagated
-        uncertainty (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) is defined for the
-        default law only and refuses the others.  Off by default; the tests are in ``scripts/lamina_law_check.py`` and the last section of ``docs/error-budget.md``.
+        ``None`` (the default) takes ``"jackson"`` for the magnetoionic form and ``"linear_f"`` for the field-free
+        form and for ``use_x``, which is written for the linear law only (:data:`DEFAULT_LAMINA_LAW`; Andrew,
+        24 December 2026, "Turn Jackson's law on").  ``"linear_f"``: the plasma frequency linear in height
+        inside a lamina, the law of every result pinned before 25 December 2026 (``tiers.l4: {name: lamination_magnetoionic,
+        lamina_law: linear_f}`` gives it back).  ``"log"``: height linear in ln f_N, Jackson's law for the first lamina
+        and an exponential density throughout.  ``"jackson"``: his full law, log in the first lamina and
+        parabolic in ln f_N with continuous slope after it (J. E. Jackson, NASA GSFC X-615-67-452, 1967).
+        Only the magnetoionic form takes the last two.  The propagated uncertainty
+        (:func:`tss.l4_retrieval.error_budget.with_uncertainty`) reads the bias, first-lamina and
+        field-model tables of the profile's own law (``bias_laws.yaml``, ``first_lamina_laws.yaml``,
+        ``field_model_laws.yaml``; the unsuffixed files are the ``linear_f`` tables).  The tests are in
+        ``scripts/lamina_law_check.py`` and the last sections of ``docs/error-budget.md``.
     start_policy
         ``"onboard"`` (the default since WP4 Phase 6) or ``"lowest_trace"``
         (the WP4 Phase 4 behaviour).  ``"onboard"``: when
@@ -277,13 +287,15 @@ class LaminationRetrieval(RetrievalBase):
         geomagnetic_model: str = "auto",
         field: FieldModel | None = None,
         start_policy: str = "onboard",
-        lamina_law: str = "linear_f",
+        lamina_law: str | None = None,
         use_x: bool = False,
         x_stop_frac: float | None = 0.97,
     ) -> None:
         super().__init__(mode_index=mode_index, start_plasma_hz=start_plasma_hz)
         if use_x and not magnetoionic:
             raise ValueError("use_x needs the magnetoionic form (magnetoionic=True)")
+        if lamina_law is None:
+            lamina_law = DEFAULT_LAMINA_LAW if magnetoionic and not use_x else "linear_f"
         if use_x and lamina_law != "linear_f":
             raise ValueError(f"use_x takes the default lamina law only; got lamina_law {lamina_law!r}")
         self.use_x = bool(use_x)

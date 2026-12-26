@@ -1,0 +1,21 @@
+{
+  "study": "wp6_depletion",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\depletion_reader",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\depletion_reader\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\depletion_reader\\wp6_depletion_cases.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\depletion_reader\\wp6_depletion.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6b\\results\\p6b\\depletion_reader\\summary.md"
+  ],
+  "metrics": {
+    "detection": 0.8734177215189873,
+    "false_alarm": 0.029166666666666667
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

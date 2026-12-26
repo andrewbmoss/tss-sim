@@ -1,0 +1,316 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "profiles": [
+    "mid_day_max",
+    "mid_day_min",
+    "mid_night_min",
+    "eq_evening_max",
+    "high_night",
+    "smoke"
+  ],
+  "configuration": "leo_500km_single",
+  "clutter": "off",
+  "clutter_description": null,
+  "profile_definitions": {
+    "mid_day_max": {
+      "lat_deg": 40.0,
+      "local_time_h": 12.0,
+      "fof2_hz": 11000000.0,
+      "hmf2_m": 320000.0,
+      "hp_m": 120000.0,
+      "description": "mid-latitude noon, solar maximum"
+    },
+    "mid_day_min": {
+      "lat_deg": 40.0,
+      "local_time_h": 12.0,
+      "fof2_hz": 6500000.0,
+      "hmf2_m": 260000.0,
+      "hp_m": 80000.0,
+      "description": "mid-latitude noon, solar minimum"
+    },
+    "mid_night_min": {
+      "lat_deg": 40.0,
+      "local_time_h": 0.0,
+      "fof2_hz": 3500000.0,
+      "hmf2_m": 300000.0,
+      "hp_m": 150000.0,
+      "description": "mid-latitude midnight, solar minimum"
+    },
+    "eq_evening_max": {
+      "lat_deg": 5.0,
+      "local_time_h": 21.0,
+      "fof2_hz": 12000000.0,
+      "hmf2_m": 420000.0,
+      "hp_m": 180000.0,
+      "description": "equatorial evening, solar maximum"
+    },
+    "high_night": {
+      "lat_deg": 70.0,
+      "local_time_h": 0.0,
+      "fof2_hz": 3000000.0,
+      "hmf2_m": 300000.0,
+      "hp_m": 110000.0,
+      "description": "high-latitude midnight"
+    },
+    "smoke": {
+      "lat_deg": 0.0,
+      "local_time_h": 12.0,
+      "fof2_hz": null,
+      "hmf2_m": 300000.0,
+      "hp_m": 100000.0,
+      "description": "the smoke campaign's ionosphere (Chapman defaults)"
+    }
+  },
+  "tolerance": "2 x column range resolution + 15 km",
+  "aggregate": {
+    "overall": {
+      "n_runs": 30,
+      "sci05_median": 0.007998895224757998,
+      "sci05_worst": 0.034964761410835085,
+      "sci07_median_m": 1475.0733857102462,
+      "sci07_worst_m": 5963.640218196066,
+      "ins10_median_db": 22.315310318355472,
+      "ins10_worst_db": 8.702658622862685,
+      "scr_min_median_db": 22.460353582536484,
+      "completeness_o_median": 1.0,
+      "completeness_o_worst": 0.8,
+      "fraction_on_x_median": 0.0,
+      "fraction_false_median": 0.0,
+      "spurious_median": 0.0,
+      "range_error_o_rms_median_m": 758.1796381723518,
+      "range_error_o_mean_median_m": 143.19795545220617,
+      "range_error_x_mean_median_m": NaN,
+      "coverage_gap_median_m": 23026.924067157088,
+      "coverage_gap_worst_m": 41999.811658178514,
+      "labelling_error_median": 0.0,
+      "labelling_error_pooled": 0.002912621359223301,
+      "x_samples_median": 15.5,
+      "sci05_verdicts": {
+        "goal": 30
+      },
+      "sci07_verdicts": {
+        "goal": 30
+      },
+      "ins10_verdicts": {
+        "fail": 2,
+        "threshold": 28
+      }
+    },
+    "by_profile": {
+      "mid_day_max": {
+        "n_runs": 5,
+        "sci05_median": 0.0017266760642870348,
+        "sci05_worst": 0.0017316653727951934,
+        "sci07_median_m": 224.48024017240175,
+        "sci07_worst_m": 228.76623038819156,
+        "ins10_median_db": 13.133176847930798,
+        "ins10_worst_db": 12.583902563868577,
+        "scr_min_median_db": 13.174264276318553,
+        "completeness_o_median": 1.0,
+        "completeness_o_worst": 1.0,
+        "fraction_on_x_median": 0.0,
+        "fraction_false_median": 0.0,
+        "spurious_median": 0.0,
+        "range_error_o_rms_median_m": 381.5553544624962,
+        "range_error_o_mean_median_m": -13.824192071868687,
+        "range_error_x_mean_median_m": NaN,
+        "coverage_gap_median_m": 21665.293726256932,
+        "coverage_gap_worst_m": 21720.445776092005,
+        "labelling_error_median": 0.0,
+        "labelling_error_pooled": 0.0,
+        "x_samples_median": 29.0,
+        "sci05_verdicts": {
+          "goal": 5
+        },
+        "sci07_verdicts": {
+          "goal": 5
+        },
+        "ins10_verdicts": {
+          "threshold": 5
+        }
+      },
+      "mid_day_min": {
+        "n_runs": 5,
+        "sci05_median": 0.008502392761854955,
+        "sci05_worst": 0.008953630610882503,
+        "sci07_median_m": 703.2347400465289,
+        "sci07_worst_m": 744.4947042691866,
+        "ins10_median_db": 22.6697175647962,
+        "ins10_worst_db": 22.416208168902955,
+        "scr_min_median_db": 22.856423489935167,
+        "completeness_o_median": 1.0,
+        "completeness_o_worst": 1.0,
+        "fraction_on_x_median": 0.0,
+        "fraction_false_median": 0.0,
+        "spurious_median": 0.0,
+        "range_error_o_rms_median_m": 933.1174048842988,
+        "range_error_o_mean_median_m": 33.1254246492703,
+        "range_error_x_mean_median_m": NaN,
+        "coverage_gap_median_m": 18989.629287803487,
+        "coverage_gap_worst_m": 19256.466522594274,
+        "labelling_error_median": 0.0,
+        "labelling_error_pooled": 0.0,
+        "x_samples_median": 31.0,
+        "sci05_verdicts": {
+          "goal": 5
+        },
+        "sci07_verdicts": {
+          "goal": 5
+        },
+        "ins10_verdicts": {
+          "threshold": 5
+        }
+      },
+      "mid_night_min": {
+        "n_runs": 5,
+        "sci05_median": 0.034263602280011435,
+        "sci05_worst": 0.034964761410835085,
+        "sci07_median_m": 5845.105278000904,
+        "sci07_worst_m": 5963.640218196066,
+        "ins10_median_db": 11.057552777864828,
+        "ins10_worst_db": 8.702658622862685,
+        "scr_min_median_db": 10.64933510144374,
+        "completeness_o_median": 0.8888888888888888,
+        "completeness_o_worst": 0.8888888888888888,
+        "fraction_on_x_median": 0.0,
+        "fraction_false_median": 0.1111111111111111,
+        "spurious_median": 0.0,
+        "range_error_o_rms_median_m": 5187.355899199462,
+        "range_error_o_mean_median_m": 1495.6755586298195,
+        "range_error_x_mean_median_m": NaN,
+        "coverage_gap_median_m": 0.0,
+        "coverage_gap_worst_m": 0.0,
+        "labelling_error_median": 0.0,
+        "labelling_error_pooled": 0.0,
+        "x_samples_median": 6.0,
+        "sci05_verdicts": {
+          "goal": 5
+        },
+        "sci07_verdicts": {
+          "goal": 5
+        },
+        "ins10_verdicts": {
+          "fail": 2,
+          "threshold": 3
+        }
+      },
+      "eq_evening_max": {
+        "n_runs": 5,
+        "sci05_median": 0.007066332480099892,
+        "sci05_worst": 0.007563208451206325,
+        "sci07_median_m": 2283.0063264868236,
+        "sci07_worst_m": 2470.775072470529,
+        "ins10_median_db": 23.288712601443052,
+        "ins10_worst_db": 22.21441246780799,
+        "scr_min_median_db": 22.808772512771128,
+        "completeness_o_median": 0.8,
+        "completeness_o_worst": 0.8,
+        "fraction_on_x_median": 0.0,
+        "fraction_false_median": 0.2,
+        "spurious_median": 0.0,
+        "range_error_o_rms_median_m": 2575.3537713355463,
+        "range_error_o_mean_median_m": 1439.4554416944602,
+        "range_error_x_mean_median_m": NaN,
+        "coverage_gap_median_m": 41802.73172648373,
+        "coverage_gap_worst_m": 41999.811658178514,
+        "labelling_error_median": 0.0,
+        "labelling_error_pooled": 0.0,
+        "x_samples_median": 5.0,
+        "sci05_verdicts": {
+          "goal": 5
+        },
+        "sci07_verdicts": {
+          "goal": 5
+        },
+        "ins10_verdicts": {
+          "threshold": 5
+        }
+      },
+      "high_night": {
+        "n_runs": 5,
+        "sci05_median": 0.02210677800594596,
+        "sci05_worst": 0.024283706413943243,
+        "sci07_median_m": 2584.7967118842917,
+        "sci07_worst_m": 2883.8898494358623,
+        "ins10_median_db": 21.831870293667663,
+        "ins10_worst_db": 20.23268262465868,
+        "scr_min_median_db": 21.63255626848712,
+        "completeness_o_median": 1.0,
+        "completeness_o_worst": 1.0,
+        "fraction_on_x_median": 0.0,
+        "fraction_false_median": 0.0,
+        "spurious_median": 0.0,
+        "range_error_o_rms_median_m": 496.52493571863596,
+        "range_error_o_mean_median_m": 208.17204274494725,
+        "range_error_x_mean_median_m": NaN,
+        "coverage_gap_median_m": 32801.14893659158,
+        "coverage_gap_worst_m": 32824.400417773344,
+        "labelling_error_median": 0.0,
+        "labelling_error_pooled": 0.0,
+        "x_samples_median": 10.0,
+        "sci05_verdicts": {
+          "goal": 5
+        },
+        "sci07_verdicts": {
+          "goal": 5
+        },
+        "ins10_verdicts": {
+          "threshold": 5
+        }
+      },
+      "smoke": {
+        "n_runs": 5,
+        "sci05_median": 0.003231196015247281,
+        "sci05_worst": 0.0032936038483760486,
+        "sci07_median_m": 337.32424584312236,
+        "sci07_worst_m": 342.9308878861545,
+        "ins10_median_db": 25.089430729558103,
+        "ins10_worst_db": 24.721128955599994,
+        "scr_min_median_db": 25.275405660539235,
+        "completeness_o_median": 0.9545454545454546,
+        "completeness_o_worst": 0.9090909090909091,
+        "fraction_on_x_median": 0.0,
+        "fraction_false_median": 0.0,
+        "spurious_median": 0.0,
+        "range_error_o_rms_median_m": 718.4890188742751,
+        "range_error_o_mean_median_m": -230.7043555207284,
+        "range_error_x_mean_median_m": NaN,
+        "coverage_gap_median_m": 24362.329763779766,
+        "coverage_gap_worst_m": 24404.867610746296,
+        "labelling_error_median": 0.023809523809523808,
+        "labelling_error_pooled": 0.014285714285714285,
+        "x_samples_median": 21.0,
+        "sci05_verdicts": {
+          "goal": 5
+        },
+        "sci07_verdicts": {
+          "goal": 5
+        },
+        "ins10_verdicts": {
+          "threshold": 5
+        }
+      }
+    }
+  },
+  "metrics": {
+    "clutter": "off",
+    "n_runs": 30,
+    "sci05_median": 0.007998895224757998,
+    "sci05_worst": 0.034964761410835085,
+    "sci07_median_m": 1475.0733857102462,
+    "sci07_worst_m": 5963.640218196066,
+    "ins10_median_db": 22.315310318355472,
+    "ins10_worst_db": 8.702658622862685,
+    "completeness_o_median": 1.0,
+    "completeness_o_worst": 0.8,
+    "fraction_on_x_median": 0.0,
+    "labelling_error_pooled": 0.002912621359223301,
+    "coverage_gap_median_m": 23026.924067157088
+  }
+}
