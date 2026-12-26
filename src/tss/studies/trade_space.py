@@ -543,7 +543,7 @@ def run_pilot(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
             "matlab": str(pil.get("matlab", "matlab"))}
     solar_case = {"name": str(pil["solar"]), "mode": "r12", "r12": solar_r12(str(pil["solar"]))}
     try:
-        backend = mf.build_backend(plan, str(pil.get("topside", "NeQuick")), solar_case, out_dir / "iri_work", probe=True)
+        backend = mf.build_backend(plan, str(pil.get("topside", "NeQuick")), solar_case, Path(out_dir).resolve() / "iri_work", probe=True)
     except (ImportError, RuntimeError, FileNotFoundError) as exc:
         raise StudyInputMissing(f"the IRI backend could not be built: {exc}") from exc
     sets: dict[tuple[int, str], SceneSet] = {}

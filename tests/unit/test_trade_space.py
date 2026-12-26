@@ -304,3 +304,25 @@ def test_the_pilot_runs_scenes_through_the_chain_and_writes_the_levels_for_the_t
     assert {"cell", "run_id", "alt_sigma_m", "bias_lateral_gradient_m", "height_error_m", "plasma_freq_hz"} <= set(head)
     runs = list(csv.DictReader((out / "trade_space_runs.csv").open(encoding="utf-8")))
     assert all(r["scene_weight"] for r in runs) and abs(sum(float(r["scene_weight"]) for r in runs) - 1.0) < 1e-9
+
+
+def test_the_tilt_axis_reproduces_the_pinned_budget_totals_at_0_and_10_degrees():
+    """On the pinned p6d levels the axis gives the table's ``sigma_h_total_no_lateral_m`` at 0 deg and ``sigma_h_total_m`` at 10."""
+    import gzip
+
+    import pandas as pd
+
+    from tss.l4_retrieval import budget_tables as bt
+
+    folder = bt.default_folder()
+    if folder.name != "wp6_p6d_budget":
+        pytest.skip("the newest budget pin is not the 10 degree one")
+    lv = pd.read_csv(gzip.open(folder / "wp6_budget_levels.csv.gz", "rt"))
+    tab = pd.read_csv(folder / "wp6_budget_table.csv")
+    for cfg in ("wp7_a1_900km_5m", "wp7_a1_1400km_20m"):
+        g = lv[(lv["configuration"] == cfg) & lv["run_id"].str.endswith(":on")]
+        levels = [{k: r[k].to_numpy(float) for k in r.columns if k not in ("configuration", "run_id")} for _, r in g.groupby("run_id")]
+        rows = {r["tilt_deg"]: r for r in ts.tilt_axis(ts.level_arrays(levels), (0.0, 10.0))}
+        pin = tab[(tab["configuration"] == cfg) & (tab["basis"] == "case") & (tab["cell"] == "all") & (tab["clutter"] == "on")].iloc[0]
+        assert rows[0.0]["total_median_m"] == pytest.approx(pin["sigma_h_total_no_lateral_m"], rel=1e-9)
+        assert rows[10.0]["total_median_m"] == pytest.approx(pin["sigma_h_total_m"], rel=1e-9)
