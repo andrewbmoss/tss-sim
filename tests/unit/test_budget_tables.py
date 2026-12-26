@@ -255,3 +255,32 @@ class TestThePin:
             eb.budget_table({"altitude_km": 900, "antenna_length_m": 5, "sweep": "A2"}, folder=PIN)
         with pytest.raises(KeyError):
             eb.budget_table({"altitude_km": 900, "antenna_length_m": 7}, folder=PIN)
+
+
+P6C = REPO / "data" / "reference" / "wp6_p6c_budget"
+P6D = REPO / "data" / "reference" / "wp6_p6d_budget"
+
+
+def test_the_default_folder_is_the_newest_pin_that_exists():
+    got = bt.default_folder()
+    assert got.name == next(n for n in bt.PINNED_FOLDERS if (REPO / "data" / "reference" / n / "wp6_budget_table.csv").exists())
+    assert bt.PINNED_FOLDERS[0] == "wp6_p6d_budget" and bt.PINNED_FOLDERS[-1] == "wp6_budget"
+
+
+@pytest.mark.skipif(not (P6D / "wp6_budget_bias.csv").exists() or not (P6C / "wp6_budget_bias.csv").exists(),
+                    reason="the wp6_p6c and wp6_p6d budget pins are not on this machine")
+def test_p6d_is_p6c_with_the_lateral_term_at_ten_degrees():
+    """The repin of 26 December 2026 changed the default tilt of the lateral bound from 1 to 10 degrees and nothing else in the bias table."""
+    import math
+
+    import pandas as pd
+
+    from tss.l4_retrieval.lateral_offset import DEFAULT_TILT_DEG
+
+    old, new = pd.read_csv(P6C / "wp6_budget_bias.csv"), pd.read_csv(P6D / "wp6_budget_bias.csv")
+    assert len(old) == len(new) and DEFAULT_TILT_DEG == 10.0
+    ratio = math.tan(math.radians(10.0)) / math.tan(math.radians(1.0))
+    ok = old["lateral_gradient_median_m"] > 0
+    assert (new.loc[ok, "lateral_gradient_median_m"] / old.loc[ok, "lateral_gradient_median_m"]).between(ratio - 1e-6, ratio + 1e-6).all()
+    for col in ("lamina_law_median_m", "field_model_median_m", "starting_value_median_m", "bias_predicted_m", "sigma_h_total_no_lateral_m"):
+        assert (new[col].fillna(0) - old[col].fillna(0)).abs().max() < 1e-6, col
