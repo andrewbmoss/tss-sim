@@ -272,15 +272,75 @@ dirty working tree records that it was, which is why publication runs use
 
 ## Current coverage
 
+Rewritten at the audit of 26 December 2026 (next section).  A cell says what has been done, and says so
+separately when `tss verify` does not yet report it.
+
 | Layer | V1 | V2 | V3 | V4 |
 | --- | --- | --- | --- | --- |
-| L0 ionosphere | Delivered | Blocked on the NeQuick 2 tier, WP1 | Partial | Delivered through the ISIS-1 comparison |
-| L1 propagation | Delivered for absorption | Blocked on the PHaRLAP tier, WP2 | Barry 1971 and Chartier 2022 outstanding | Delivered through the ISIS-1 comparison |
-| L2 instrument | Delivered for the link budget, 21 tests | Delivered for the link budget transcription | Franklin and MacLean 1969 delivered above 0.6 MHz | Not reachable, see above |
-| L3 signal processing | Not started, WP4 | Not started | Barry 1971 and Poole 1985 outstanding | Not reachable, see above |
-| L4 retrieval | Delivered for the propagated uncertainty (WP6 P1b: linear against Monte Carlo, L4 level and whole chain) | Not started | Zawdie 2017 outstanding | Delivered through the ISIS-1 comparison; sigma coverage 0.38 to 0.39 (WP6 P1b) |
-| L5 assessment | Partial | Not applicable | Not applicable | Partial |
+| L0 ionosphere | Delivered (tier contracts, Chapman and IRI tiers) | Blocked on the NeQuick 2 tier, WP1 P1 | Not applicable | Delivered through the ISIS-1 comparison of the band edge (5,118 profiles) |
+| L1 propagation | Delivered (absorption, magnetoionic index, lamination) | Analytic tier against PHaRLAP at vertical incidence delivered 25 December 2026, all 2150 rows agree (`wp2_raytrace_v2_rule`); absorption, oblique incidence and gradients not covered | Chartier 2022 not run | Delivered through the ISIS-1 retrieval |
+| L2 instrument | Delivered for the link budget, the leakage model and the receive chain | The MATLAB transcription verifier is not built, and the link budget against the sample receiver is not run | Franklin and MacLean 1969 not run in `tss verify`; WP12 P1 gives the sky bracket | Not reachable |
+| L3 signal processing | Delivered for the transform, detector, tracker and drift tier | None | Barry 1971, Poole 1985 and Poole and Evans 1985 reproduced in WP4 P5 (`wp4_p5_acceptance`), not yet wired to `tss verify` | Delivered through the ISIS-1 retrieval; tracker on ISIS-2 ionograms against TOPIST (`wp6_f4_stage_b`) |
+| L4 retrieval | Delivered for the lamination and for the propagated uncertainty (WP6 P1b: linear against Monte Carlo, L4 level and whole chain) | None | Zawdie 2017 not run | Delivered through the ISIS-1 retrieval and the sigma coverage |
+| L5 assessment | Partial (scoring and the not-evaluated rule) | Not applicable | Not applicable | Partial |
 
-The gaps line up with the work package sequence in `docs/work-packages.md`.  The
-largest single gap is that L3 has no verification at any level, because L3 does
-not exist yet, and that is WP4.
+## Audit of 26 December 2026 (WP8 P1)
+
+The audit ran `tss verify --level all --write` on Andrew's PC on origin/master at 03ba56b and mapped every Rev H
+requirement to a verification status.  The map is `config/requirements/verification_status.yaml`; the table is
+`docs/verification-status.md` and Technical Volume Table `tab:vvstatus`, both generated from it by
+`scripts/make_verification_table.py`.
+
+**What `tss verify` ran.**  24 checks, 11 pass, 0 fail, 2 skipped, 11 not run, in about 1.5 s.
+
+| Level | Ran (all pass) | Skipped | Not run |
+| --- | --- | --- | --- |
+| V1 | 10: beat to range, cell bandwidth, 37.4 Hz at 1 km, transform bin, Doppler antisymmetry, range correlation limit, lamination round trip, lamination on an exponential topside, not-evaluated rule, requirement set validates | none | `l2_l3_snr_consistency`, `c3_estimator_recovers_truth_velocity`, `leakage_cancellation_meets_ins24` |
+| V2 | 1: `analytic_vs_raytrace_group_delay`, 2150 of 2150 rows | `python_matlab_transcription` (verifier not built) | `iri2020_vs_nequick2`, `linkbudget_vs_sample_receiver` |
+| V3 | 0 | none | all five: Barry, Poole, Zawdie, Franklin and MacLean, Chartier |
+| V4 | 0 | `isis1_profile_comparison` (no cached archive) | `fmcw_half_not_reachable_from_archive` (by construction) |
+
+The report header says it is weak, because 11 of 24 checks ran.  That is correct for the report and understates
+the verification that exists, for the reasons below.  The same run on the checkout the PC had at the time
+(613b9f2) gave 10 pass and 12 not run, the difference being the V2 ray-trace check.
+
+**Where the report and the work disagree.**
+
+1. V3 Barry, Poole and Poole and Evans were reproduced in WP4 P5 (`docs/acceptance.md`, 12 reproduced, 2
+   explained, `data/reference/wp4_p5_acceptance`).  `tss verify` reports them as not run, because the checks look
+   for digitised JSON files that were never made.  They should read the pin.
+2. `c3_estimator_recovers_truth_velocity` says the drift-mode L3 tier does not exist.  It exists (`l3/drift`,
+   `wp5_route_one`).
+3. `leakage_cancellation_meets_ins24` is not wired to the WP3 results (the text says so).
+4. `chartier_2022_propagation` says the ray-traced tier is a stub and that MATLAB and PHaRLAP are not available.
+   Both statements are out of date.  The check is blocked by the missing comparison study.
+5. `isis1_profile_comparison` is skipped for want of the archive, and its message names `tss fetch spdf_isis`.
+   The registered source is `spdf_isis_ne`.  Its not-run text says `tss.studies.isis_validation` is not written,
+   while `isis1_retrieval` has run the chain on 7,790 ISIS-1 profiles.
+6. `docs/verification.md` (this file, before this audit) listed the MATLAB link budget transcription as
+   delivered, and the Technical Volume said a harness verifies it to machine precision.  The verifier is
+   designed and not built (`docs/matlab-python-bridge.md`).
+7. Bare `pytest` stopped at collection, because seven test files import `tests.unit...` and the repository root
+   was not on the path.  `python -m pytest` worked.  `pyproject.toml` now has the root on `pythonpath`.
+8. The `not_scored` reasons of `INS-22` and `SW-02` in `requirements.yaml` predate the WP3 leakage model and
+   `isis1_retrieval`.  Their status in the audit is from the work, not from those reasons.
+9. The studies `data_volume`, `antenna_scale` and `link_budget` have no pinned reference run, and they are the
+   evidence for INS-13, INS-19, INS-20 and MIS-11.  Rule 1 and rule 3 of `CLAUDE.md` ask for a strict pinned run
+   for any number the dissertation cites.
+
+**Not changed by the audit.**  `levels.py` and the check texts are as they were.  Items 1 to 5 are WP8 P2 to P4
+work (wiring the V3 and V1 checks to their pins, the V4 check to `isis1_retrieval`, and the stale texts).  The
+fast suite was not run on 03ba56b.  `pytest --collect-only` finds 2636 tests, 42 slow and 4 that need MATLAB,
+PHaRLAP or the network.  A full fast run on an earlier tree, interrupted by a branch switch, is not reported.
+
+### Follow-up: V3 and V4 read the pins (26 December 2026)
+
+Items 1, 4 and 5 above are fixed in the change after the audit (the C3 check, item 2, only has its text corrected,
+since the plan has no pass rule for it yet).  Barry 1971, Poole 1985 and Poole and Evans 1985 read
+`data/reference/wp4_p5_acceptance`: Barry and Poole and Evans pass, Poole is partial (A5a and A6, the two
+differences that WP4 P5 explained).  The ISIS-1 check reads the pinned `isis1_retrieval` run
+(`wp6_p6b_m2_isis1`) and passes the M2 rule; it covers the density profile over the measured span and not the
+peak (SCI-01).  A check for Poole and Evans was added because the pin has its items.  The run on Andrew's PC:
+25 checks, 14 pass, 0 fail, 1 partial, 1 skipped, 9 not run, 15 of 25 ran.  What is still not run: the V1 cross-layer
+SNR, C3 and leakage checks, the V2 NeQuick 2 and link budget against receiver checks, the transcription verifier
+(skipped), Zawdie, Franklin and MacLean, Chartier, and the permanent V4 limitation.
