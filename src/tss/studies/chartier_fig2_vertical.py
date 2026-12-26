@@ -231,12 +231,11 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
 
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
-    rng = np.random.default_rng(0)
     link_rows: list[dict[str, Any]] = []
     curves: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     items: list[dict[str, Any]] = []
     for name, (state, platform, req) in inputs.items():
-        echoes = tier.echoes(state, platform, FREQ_HZ, rng)
+        echoes = tier.echoes(state, platform, FREQ_HZ, None)  # the tier is deterministic and ignores the generator
         delay = np.asarray(echoes.group_delay_s, dtype=float)
         tss_path = C_LIGHT * delay
         link = ref["links"][name]
