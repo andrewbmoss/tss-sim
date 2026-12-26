@@ -280,3 +280,27 @@ def test_the_pilot_block_names_one_orbit_class_two_altitudes_and_two_antennas():
     assert blk["pilot"]["n_draw"] == 20000 and blk["pilot"]["per_band"] == 20
     for c in cells:
         assert (config_dir() / "configurations" / f"{c['configuration']}.yaml").exists()
+
+
+@pytest.mark.slow
+def test_the_pilot_runs_scenes_through_the_chain_and_writes_the_levels_for_the_tilt_axis(tmp_path):
+    """Two scenes of the analytic stand-in (no MATLAB) through the whole pilot path: files, weights and the levels file."""
+    import gzip
+
+    from tss.studies import run_study
+
+    out = tmp_path / "pilot"
+    status = run_study("trade_space", out=out, overrides=[
+        'trade_space.mode="pilot"', 'trade_space.pilot.backend="analytic"', "trade_space.pilot.n_draw=300",
+        "trade_space.pilot.per_band=1", "trade_space.pilot.altitudes_km=[900]", "trade_space.pilot.antenna_lengths_m=[20]",
+        "trade_space.pilot.workers=2"])
+    assert status == 0
+    cells = list(csv.DictReader((out / "trade_space_cells.csv").open(encoding="utf-8")))
+    assert len(cells) == 1 and cells[0]["scenes_failed"] == "0" and float(cells[0]["cpu_s_mean"]) > 0.0
+    assert (out / "scene_sets" / "o1_900km_min.npz").exists()
+    tilt = list(csv.DictReader((out / "trade_space_tilt.csv").open(encoding="utf-8")))
+    assert [float(r["tilt_deg"]) for r in tilt] == list(ts.TILTS_DEG)
+    head = gzip.open(out / "trade_space_levels.csv.gz", "rt").readline().strip().split(",")
+    assert {"cell", "run_id", "alt_sigma_m", "bias_lateral_gradient_m", "height_error_m", "plasma_freq_hz"} <= set(head)
+    runs = list(csv.DictReader((out / "trade_space_runs.csv").open(encoding="utf-8")))
+    assert all(r["scene_weight"] for r in runs) and abs(sum(float(r["scene_weight"]) for r in runs) - 1.0) < 1e-9

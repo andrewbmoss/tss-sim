@@ -376,7 +376,7 @@ def _write_csv(path: Path, cols: list[str], rows: list[dict[str, Any]]) -> None:
 
 @register_study(
     "trade_space",
-    description="Feasibility per cell of the WP7 trade study grid (P1: machinery and the smoke grid)",
+    description="Feasibility per cell of the WP7 trade study grid (P1 smoke grid; P2 pilot on IRI scene sets, mode: pilot)",
     work_packages=["WP7"],
     claims=["C2"],
     status="partial",

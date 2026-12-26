@@ -65,7 +65,7 @@ trade_space:
     profiles: [mid_day_max, eq_evening_max]
     seeds: [1, 2]
     clutter: ["on"]      # quoted: YAML reads a bare on as true
-    reference: wp6_budget
+    reference: wp6_p6d_budget   # the 26 December 2026 pin; master reproduces its control and grid rows exactly
 run:
   strict_provenance: true
   keep_intermediates: false
