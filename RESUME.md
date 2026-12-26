@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -2520,3 +2520,28 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 **State:** code and tests on this branch.  Every pinned study whose sigma contains the starting-value term is stale until it is rerun: `sigma_calibration`, `bias`, `coverage`, `coverage_terms_off`, `mc`, `f0`, `peak_chapman`, `peak_isis1`, `scaled_f2`, `budget`, `field_model_budget` and `first_lamina_budget`, and the tests that compare to those pins (`test_range_sigma`, `test_bias_budget`, the slow pin tests).  The rerun is not done; Andrew is asked first, with the list and run times.
 
 **Figures and tests (2026-12-26):** `wp5_route_two` draws its parameter-level line at 126 m (`_TV_ROUTE_TWO_SIGMA_Z_M`, the tracker's start as a uniform bound from `wp6_p6c_mc`; it was 195 m, the older uniform-bound value) and reads `wp6_p6c_route_two`; `wp5_route_two_walls` reads `wp6_p6c_walls`; `wp6_peak_errors` reads `wp6_p6c_peak_chapman`; `wp6_depletion_reader` and `wp5_ins09` read the `wp6_p6b_*` pins; `pin_set` counts `wp6_p6b_*` and `wp6_p6c_*` as re-baselined.  The route-two and walls pin tests assert the p6c values (6.64 m/s scatter at 2 min, 127, 64 and 56 m/s on the equatorial evening).
+
+## WP8 P1, the verification audit (2026-12-26, branch `claude/project-thread-pefcfr`)
+
+Phase P1 of `Plans/Remaining_phases_plan.md` section 6: run `tss verify --level all`, list what each level ran and
+skipped, and map every Rev H requirement to a verification status.  Done; nothing of the simulation changed.
+
+* **Run** (Andrew's PC, origin/master at 03ba56b, about 1.5 s): 24 checks, 11 pass, 0 fail, 2 skipped, 11 not run.
+  Per level and the reason for each skip: `docs/verification.md`, section "Audit of 26 December 2026".
+* **Map:** `config/requirements/verification_status.yaml` (hand-written, one entry per catalogue ID, a test holds it
+  to the catalogue), `scripts/make_verification_table.py` writes `docs/verification-status.md` and the Technical
+  Volume table `tv_vv_status.tex`.  Of 78: 17 verified, 28 partial, 3 through a parent, 10 open, 14 declared, 6
+  outside the boundary.  The status says whether the Rev H method has been carried out, not whether the
+  requirement is met.  SCI-01, SCI-05, SCI-07 and SCI-18 are held at the state of 26 December and are the WP6
+  close-out's to change.
+* **Findings, not fixed here (WP8 P2 to P4):** the V3 Barry and Poole checks look for JSON files that were never
+  made, although WP4 P5 reproduced them; the V1 C3 check says the drift tier does not exist; the V4 check names the
+  wrong fetch source and says `isis_validation` is unwritten; the Chartier text is stale; the V2 transcription
+  verifier is not built, although the Technical Volume said it was; `data_volume`, `antenna_scale` and `link_budget`
+  have no pinned run.
+* **Fixed here:** bare `pytest` stopped at collection (seven files import `tests.unit...`); `pythonpath` in
+  `pyproject.toml` now includes the repository root.  The fast suite was not run on 03ba56b, only collected
+  (2636 tests, 42 slow, 4 needing MATLAB, PHaRLAP or the network).
+* **For Andrew:** whether storm days (SCI-13, SW-04) and off-vertical echoes (SCI-25, INS-16) are inside the
+  boundary, who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+  verification column in place (a Rev H amendment) or stays in the TV table.
