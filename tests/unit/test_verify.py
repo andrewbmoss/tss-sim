@@ -64,12 +64,12 @@ def test_no_check_reports_an_unknown_verdict():
 def test_unwritten_physics_reports_not_run_and_never_pass():
     """The property the whole harness exists for.
 
-    Checks registered against WP8 have no reference values or no study yet.  They must
-    say so, name the work package, and must not pass.
+    A check with no tier or no study yet must say so, name the work package, and must not
+    pass.  The NeQuick 2 comparison has no second topside tier to compare against.
     """
     by_name = {r.name: r for r in run_level("V1") + run_level("V2") + run_level("V3")}
     for name, wp in (
-        ("zawdie_2017_hf_absorption", "WP8"),
+        ("iri2020_vs_nequick2", "WP1"),
     ):
         record = by_name[name]
         assert record.verdict == "not_run"
@@ -305,3 +305,15 @@ def test_report_lists_every_registered_check():
     for _level, names in registered().items():
         for name in names:
             assert f"`{name}`" in markdown
+
+
+def test_the_zawdie_check_reads_its_pin_when_there_is_one_and_never_passes_a_missing_one():
+    """Before the pin exists the check is not_run; after it, the verdict follows the pinned items and names the pin."""
+    from tss.config import repo_root
+
+    record = {r.name: r for r in run_level("V3")}["zawdie_2017_hf_absorption"]
+    if (repo_root() / "data" / "reference" / "wp8_zawdie_absorption" / "zawdie_absorption.json").is_file():
+        assert record.verdict in ("pass", "partial", "fail")
+        assert "wp8_zawdie_absorption" in record.detail
+    else:
+        assert record.verdict == "not_run"

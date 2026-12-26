@@ -13,8 +13,9 @@ IRI-2016 and NRLMSISE-00, with the full Appleton-Hartree index and the collision
 
 Its Fig. 1 gives the attenuation along a 5 MHz extraordinary-mode vertical path at 28 N, 0 E on 14 March
 2010, by day and by night.  The paper's values here are readings by eye from the page image, with the reading
-uncertainty stated beside them.  The hours of Fig. 1 are not stated in the paper, which gives only the date
-and the words daytime and nighttime.  The study takes 10 LT (10 UT at 0 E, the hour of the paper's Figs. 5 and 6)
+uncertainty stated beside them.  The caption and text of Fig. 1 give only the date and the words daytime and
+nighttime.  The plot of the paper's Fig. 2 is titled 14 March 2010 at 10 LT, so the day is most likely 10 LT, and
+the hour of the night is not stated anywhere.  The study takes 10 LT (10 UT at 0 E, the hour of the paper's Figs. 5 and 6)
 for the day and 04 LT (the hour of its Fig. 7) for the night, fixed before the run.  It also runs every second
 hour of the day, as a sensitivity table that does not decide any outcome: a match found at some other hour
 would be a fit of an unstated hour, and is reported as that.
@@ -91,8 +92,8 @@ PRIMARY = {"day": "h10lt", "night": "h04lt"}
 #: of the paper (pp. 768-769).  "Rough" readings are marked in the item name.
 PAPER = {
     "day": {
-        "total_db": (45.0, 1.0), "reflection_km": (178.0, 4.0),
-        "d_peak_db_per_km": (0.3, 0.1), "d_peak_km": (75.0, 5.0),
+        "total_db": (44.7, 1.0), "reflection_km": (178.0, 4.0),
+        "d_peak_db_per_km": (0.29, 0.1), "d_peak_km": (72.0, 5.0),
         "e_peak_db_per_km": (1.0, 0.05), "e_peak_km": (95.0, 3.0),
         "f_peak_db_per_km": (1.65, 0.1), "f_peak_km": (178.0, 4.0),
         "share_d": (0.30, 0.10), "share_e": (0.60, 0.10), "share_f": (0.10, 0.10),
@@ -104,6 +105,23 @@ PAPER = {
     },
 }
 ROUGH = {("day", "d_peak_db_per_km"), ("day", "d_peak_km"), ("night", "f_peak_db_per_km"), ("night", "f_peak_km")}
+#: Readings of the paper's own day profile, for the diagnostic that runs the tss absorption on it.  Fig. 1 left
+#: column (day): height km, log10 of the electron density in cm^-3, read at the pixel positions of the curve
+#: (+/- 0.04 to 0.15 in log10, steep stretches the larger).  Fig. 2 (a 10 N, 0 E, 10 LT profile on the same date,
+#: so not the 28 N of Fig. 1): the Schunk and Nagy total collision frequency in s^-1 (+/- 25 percent).
+PAPER_DAY_NE = (
+    (65.0, 2.2), (70.0, 2.63), (80.0, 3.09), (90.0, 4.27), (95.0, 4.85), (100.0, 5.05), (110.0, 5.12), (120.0, 5.15),
+    (130.0, 5.17), (140.0, 5.22), (150.0, 5.26), (160.0, 5.30), (170.0, 5.34), (178.0, 5.38), (200.0, 5.50),
+    (250.0, 5.79), (300.0, 6.05),
+)
+PAPER_DAY_NU = ((60.0, 3.7e7), (70.0, 8.7e6), (80.0, 2.0e6), (90.0, 3.6e5), (100.0, 6.4e4), (120.0, 4.7e3),
+                (150.0, 1.06e3), (200.0, 4.4e2))
+#: The paper's own X-mode reflection height, from Fig. 1, where its density reaches 10^5.38 cm^-3.
+PAPER_DAY_TOP_KM = 178.0
+#: The band of the diagnostic: density 0.1 in log10 and collision frequency 25 percent, the readings' uncertainty.
+PAPER_NE_DEX = 0.1
+PAPER_NU_FRACTION = 0.25
+
 #: Region boundaries for the shares, km.  The paper does not give them.
 D_TOP_KM = 90.0   # the dashed lines of Fig. 1 are at about 60, 90 and 150 km
 E_TOP_KM = 150.0
@@ -231,6 +249,37 @@ def classify(value: float, paper: tuple[float, float], kind: str) -> str:
     else:
         near = abs(value - ref) <= SHARE
     return "differs, cause not isolated" if near else "not reproduced"
+
+
+def paper_profile_diagnostic() -> dict[str, Any]:
+    """The tss field-free absorption on the paper's own day profile and collision readings (Figs. 1 and 2).
+
+    This separates the profile from the method.  It is a diagnostic and decides no outcome: the profile and the
+    collision frequency are readings of two plots, the collision frequency is for 10 N and not 28 N, and the
+    integral runs to the paper's own reflection height with the field-free coefficient.  The band is the
+    reading uncertainty (0.1 dex in density, 25 percent in collision frequency) taken at its two ends.
+    """
+    h = np.arange(PAPER_DAY_NE[0][0], PAPER_DAY_TOP_KM + 1e-9, FINE_STEP_KM)
+    ne0 = 10.0 ** np.interp(h, *np.array(PAPER_DAY_NE).T) * 1.0e6
+    hn, vn = np.array(PAPER_DAY_NU).T
+    nu0 = np.exp(np.interp(h, hn, np.log(vn)))
+    from tss.l1_propagation.absorption import absorption_coefficient
+
+    def one_way(ne_scale: float, nu_scale: float) -> tuple[float, float, float]:
+        k = absorption_coefficient(F_HZ, ne0 * ne_scale, nu0 * nu_scale) * 1000.0 * NEPER_TO_DB
+        e = (h >= 80.0) & (h <= 130.0)
+        return float(np.trapezoid(k, h)), float(k[e].max()), float(h[e][int(np.argmax(k[e]))])
+
+    mid = one_way(1.0, 1.0)
+    low = one_way(10.0**-PAPER_NE_DEX, 1.0 - PAPER_NU_FRACTION)
+    high = one_way(10.0**PAPER_NE_DEX, 1.0 + PAPER_NU_FRACTION)
+    return {
+        "round_trip_db": 2.0 * mid[0], "round_trip_db_low": 2.0 * low[0], "round_trip_db_high": 2.0 * high[0],
+        "e_peak_db_per_km": mid[1], "e_peak_db_per_km_low": low[1], "e_peak_db_per_km_high": high[1], "e_peak_km": mid[2],
+        "paper_round_trip_db": PAPER["day"]["total_db"][0], "paper_e_peak_db_per_km": PAPER["day"]["e_peak_db_per_km"][0],
+        "ratio_total": PAPER["day"]["total_db"][0] / (2.0 * mid[0]), "ratio_e_peak": PAPER["day"]["e_peak_db_per_km"][0] / mid[1],
+        "top_km": PAPER_DAY_TOP_KM,
+    }
 
 
 def _matlab_exe() -> str | None:
@@ -368,7 +417,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
             "round_trip_db_ei_only": 2.0 * results[name]["ei_only"]["o_one_way_db"],
             "round_trip_db_to_x_cutoff": 2.0 * a["x_one_way_db"],
         })
-    result = {"hours_note": "the hours of Fig. 1 are not stated; the primary hours were fixed before the run (10 LT, 04 LT), the sweep is a sensitivity",
+    diagnostic = paper_profile_diagnostic()
+    result = {"diagnostic_paper_profile": diagnostic, "hours_note": "the hours of Fig. 1 are not stated; the primary hours were fixed before the run (10 LT, 04 LT), the sweep is a sensitivity",
               "primary": PRIMARY, "rows": items, "sweep": sweep,
               "cases": {k: {kk: (vv if not isinstance(vv, dict) else {a_: b_ for a_, b_ in vv.items() if not isinstance(b_, np.ndarray)})
                             for kk, vv in v.items()} for k, v in results.items()},
@@ -385,6 +435,13 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     for r in sweep:
         lines.append(f"| {r['hour_lt']:02d} | {r['max_fp_mhz']:.2f} | {r['o_reflection_km']:.0f} | {r['x_reflection_km']:.0f} | "
                      f"{r['round_trip_db']:.1f} | {r['round_trip_db_ei_only']:.1f} | {r['round_trip_db_to_x_cutoff']:.1f} |")
+    d = diagnostic
+    lines += ["", "Diagnostic, decides no outcome: the tss field-free absorption on the paper's own day profile (Fig. 1 density, "
+              "Fig. 2 collision frequency, both read from the plots) to its reflection height of "
+              f"{d['top_km']:.0f} km gives {d['round_trip_db']:.1f} dB round trip (band {d['round_trip_db_low']:.1f} to "
+              f"{d['round_trip_db_high']:.1f} dB) and an E peak of {d['e_peak_db_per_km']:.2f} dB/km at {d['e_peak_km']:.0f} km "
+              f"(band {d['e_peak_db_per_km_low']:.2f} to {d['e_peak_db_per_km_high']:.2f}), against {d['paper_round_trip_db']:g} dB and "
+              f"{d['paper_e_peak_db_per_km']:g} dB/km in the paper.  The ratios are {d['ratio_total']:.2f} and {d['ratio_e_peak']:.2f}."]
     n_ok = sum(it["outcome"] == "reproduced" for it in items)
     summary = (f"{n_ok} of {len(items)} items reproduced at the primary hours (day 10 LT, night 04 LT).  Field-free absorption "
                "coefficient with the electron-ion and electron-neutral collision frequency, integrated from 65 km to the O cutoff; "

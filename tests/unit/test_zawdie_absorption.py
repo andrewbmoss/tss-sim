@@ -125,3 +125,11 @@ def test_the_study_runs_on_synthetic_profiles_and_a_night_that_does_not_reflect_
     night = [r for r in rows if r["period"] == "night"]
     assert night and all(r["outcome"] == "not reproduced" for r in night if r["unit"] != "")
     assert any("does not reach its cutoff" in r["note"] for r in night)
+
+
+def test_the_paper_profile_diagnostic_brackets_its_middle_value_and_has_the_d_e_f_shape():
+    d = z.paper_profile_diagnostic()
+    assert d["round_trip_db_low"] < d["round_trip_db"] < d["round_trip_db_high"]
+    assert d["e_peak_db_per_km_low"] < d["e_peak_db_per_km"] < d["e_peak_db_per_km_high"]
+    assert 90.0 <= d["e_peak_km"] <= 100.0
+    assert d["ratio_total"] > 1.0 and d["ratio_e_peak"] > 1.0     # the paper's value is above the field-free coefficient's
