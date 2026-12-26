@@ -1,0 +1,21 @@
+{
+  "study": "oblique_a5",
+  "status": "implemented",
+  "run_directory": "data\\reference\\oblique_a5",
+  "manifest": "data\\reference\\oblique_a5\\manifest.json",
+  "outputs": [
+    "data\\reference\\oblique_a5\\oblique_a5.csv",
+    "data\\reference\\oblique_a5\\summary.md"
+  ],
+  "metrics": {
+    "sigma_allowed_vertical_wall_deg": 26.666666666666668
+  },
+  "work_packages": [
+    "WP2",
+    "WP11"
+  ],
+  "claims": [
+    "C2",
+    "C5"
+  ]
+}
