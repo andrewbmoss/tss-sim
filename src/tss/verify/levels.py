@@ -812,7 +812,11 @@ def _acceptance_rows() -> list[dict[str, Any]]:
     return list(json.loads(path.read_text(encoding="utf-8"))["rows"])
 
 
-def _acceptance_verdict(rows: list[dict[str, Any]], quantity: str) -> Mapping[str, Any]:
+def _acceptance_verdict(
+    rows: list[dict[str, Any]],
+    quantity: str,
+    source: str = "data/reference/wp4_p5_acceptance (study fmcw_acceptance, docs/acceptance.md)",
+) -> Mapping[str, Any]:
     """Turn the items of one published source into a V3 verdict.
 
     ``reproduced`` counts as agreement, ``difference explained`` makes the replication
@@ -834,7 +838,7 @@ def _acceptance_verdict(rows: list[dict[str, Any]], quantity: str) -> Mapping[st
         + (f", {len(failed)} not reproduced ({', '.join(r['item'] for r in failed)})" if failed else "")
         + (f"; reported without a verdict: {', '.join(reported)}" if reported else "")
         + (f"; not simulated, hardware or out of scope: {', '.join(not_simulated)}" if not_simulated else "")
-        + ".  Source: data/reference/wp4_p5_acceptance (study fmcw_acceptance, docs/acceptance.md)"
+        + f".  Source: {source}"
     )
     return {
         "verdict": verdict,
@@ -932,22 +936,26 @@ def _v3_franklin_maclean_1969() -> Mapping[str, Any]:
     }
 
 
-@check("V3", "chartier_2022_propagation", quantity="group path difference, m",
+@check("V3", "chartier_2022_propagation", quantity="share of Chartier (2022) Fig. 2 items reproduced",
        reference="Chartier 2022, PHaRLAP propagation comparison")
 def _v3_chartier_2022() -> Mapping[str, Any]:
-    """The PHaRLAP-based propagation comparison.
+    """The two vertical ionograms of Chartier et al. (2022), Fig. 2, through the PHaRLAP tier.
 
-    The PHaRLAP installation used here comes from the author's Chartier
-    verification work, so the ray-tracing configuration can be checked against
-    a known-good setup rather than assembled from the manual.  That makes this
-    the replication most likely to run first once WP2 lands.
+    Reads the pinned study ``chartier_fig2_vertical``.  The tier runs the three-layer Chapman
+    ionosphere of the author's own verification (``nisc-verify``, independent 3-D Haselgrove
+    tracer) and agrees with it at every echo of both links under the V2 rule.  The paper's
+    Fig. 2 gives no table, so its values are readings by eye, to about 100 km and 0.3 MHz, and
+    the Chapman ionosphere sits 0.8 to 1.2 MHz above the paper's nose, which the nisc tracer
+    shares, so those items are ``difference explained`` and the check is partial.  Vertical
+    incidence only: the oblique satellite-to-satellite links and the constellation figures are
+    not simulated.
     """
-    raise NotRun(
-        "WP8: the PHaRLAP L1 tier exists (WP2 P1, vertical incidence) and MATLAB with PHaRLAP "
-        "is installed on Andrew's PC, so what is missing is the comparison study.  The "
-        "replication needs Chartier's published cases as reference values and a study that "
-        "runs them through the tier.  See tss.l1_propagation.raytrace and "
-        "docs/verification.md section V3."
+    rows = _read_pin("wp8_chartier_fig2_vertical", "chartier_fig2_vertical.json",
+                     "chartier_fig2_vertical --set chartier_fig2_vertical.generate=true")["rows"]
+    return _acceptance_verdict(
+        rows, "share of Chartier (2022) Fig. 2 items reproduced",
+        "data/reference/wp8_chartier_fig2_vertical (study chartier_fig2_vertical; vertical case, "
+        "paper values read by eye from Fig. 2; oblique links not simulated)",
     )
 
 
