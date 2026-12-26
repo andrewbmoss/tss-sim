@@ -21,10 +21,11 @@ The present state, which the report states for itself every time it runs: the
 V1 closed-form cases are real and they cover the beat-to-range mapping, the
 per-cell noise bandwidth, the transform, the Doppler bias antisymmetry, the
 range-correlation limit, the lamination inversion and the requirement scoring.
-Everything at V2, V3 and V4 is registered and not run, because the
-implementations or the reference data they would compare against do not exist
-yet.  That is a weak verification position and the report says so in the
-header.
+V2 compares the analytic tier with PHaRLAP at vertical incidence from a pinned
+study.  V3 reads the pinned WP4 P5 acceptance study for Barry, Poole, and Poole
+and Evans, and V4 reads the pinned ISIS-1 retrieval.  The rest is registered and
+not run, because the implementations or the reference data they would compare
+against do not exist yet.  The report counts what ran and says so in its header.
 """
 
 from __future__ import annotations

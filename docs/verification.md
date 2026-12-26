@@ -332,3 +332,15 @@ the verification that exists, for the reasons below.  The same run on the checko
 work (wiring the V3 and V1 checks to their pins, the V4 check to `isis1_retrieval`, and the stale texts).  The
 fast suite was not run on 03ba56b.  `pytest --collect-only` finds 2636 tests, 42 slow and 4 that need MATLAB,
 PHaRLAP or the network.  A full fast run on an earlier tree, interrupted by a branch switch, is not reported.
+
+### Follow-up: V3 and V4 read the pins (26 December 2026)
+
+Items 1, 4 and 5 above are fixed in the change after the audit (the C3 check, item 2, only has its text corrected,
+since the plan has no pass rule for it yet).  Barry 1971, Poole 1985 and Poole and Evans 1985 read
+`data/reference/wp4_p5_acceptance`: Barry and Poole and Evans pass, Poole is partial (A5a and A6, the two
+differences that WP4 P5 explained).  The ISIS-1 check reads the pinned `isis1_retrieval` run
+(`wp6_p6b_m2_isis1`) and passes the M2 rule; it covers the density profile over the measured span and not the
+peak (SCI-01).  A check for Poole and Evans was added because the pin has its items.  The run on Andrew's PC:
+25 checks, 14 pass, 0 fail, 1 partial, 1 skipped, 9 not run, 15 of 25 ran.  What is still not run: the V1 cross-layer
+SNR, C3 and leakage checks, the V2 NeQuick 2 and link budget against receiver checks, the transcription verifier
+(skipped), Zawdie, Franklin and MacLean, Chartier, and the permanent V4 limitation.

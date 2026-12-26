@@ -2545,3 +2545,7 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **For Andrew:** whether storm days (SCI-13, SW-04) and off-vertical echoes (SCI-25, INS-16) are inside the
   boundary, who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
+* **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
+  ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
+  on the PC: 25 checks, 14 pass, 1 partial (Poole, A5a and A6), 1 skipped, 9 not run.  Details at the end of
+  `docs/verification.md`.
