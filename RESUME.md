@@ -2579,4 +2579,13 @@ existing pins where appropriate, and new pins run where not."
   states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
   and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
   registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
-* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).
+* **Chartier 2022 (vertical case only):** study `chartier_fig2_vertical`, pin `wp8_chartier_fig2_vertical` (strict, MATLAB and
+  PHaRLAP 4.7.4), reference export `data/reference/chartier2022/fig02_vertical_nisc.json` from the author's `nisc-verify`.
+  The PHaRLAP tier agrees with that independent tracer at every echo (39 of 39, 40 of 40); the paper's by-eye readings
+  differ at 4 MHz and at the nose (the traces reach 1800 km at 9.8 and 10.2 MHz against about 9 MHz), and the cause is not
+  isolated: both tracers use the Chapman stand-in and the paper's scripts use IRI at R12 = 100.  The check is
+  `partial`: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
+* **Zawdie 2017:** `electron_neutral_collision_frequency` (`tss.constants`, Eqs. 23 to 28, off by default) is on branch
+  `claude/wp8-zawdie`.  Still to do: neutral densities (NRLMSISE-00 through PHaRLAP) and Te and Ti from IRI at 28 N, 0 E,
+  14 March 2010, a ground-start absorption for the 5 MHz X-mode case with and without the field (the field is out of the
+  absorption by Andrew's decision of 24 December), and the Figs. 1 and 10 readings.  A NeQuick 2 L0 tier is WP2.

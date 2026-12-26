@@ -70,7 +70,6 @@ def test_unwritten_physics_reports_not_run_and_never_pass():
     by_name = {r.name: r for r in run_level("V1") + run_level("V2") + run_level("V3")}
     for name, wp in (
         ("zawdie_2017_hf_absorption", "WP8"),
-        ("chartier_2022_propagation", "WP8"),
     ):
         record = by_name[name]
         assert record.verdict == "not_run"
@@ -130,6 +129,15 @@ def test_the_franklin_maclean_check_reads_its_pin_and_is_partial():
     assert "by construction" in record.detail
 
 
+def test_the_chartier_check_reads_its_pin_and_is_partial():
+    """The tier agrees with the independent tracer at every echo; the paper's by-eye readings differ, cause not isolated."""
+    record = {r.name: r for r in run_level("V3")}["chartier_2022_propagation"]
+    assert record.verdict == "partial"
+    assert "3 of 8 items reproduced" in record.detail
+    assert "cause not isolated" in record.detail and "explained" not in record.detail
+    assert "oblique links not simulated" in record.detail
+
+
 def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_for_a_miss():
     from tss.verify.levels import _acceptance_verdict
 
@@ -141,6 +149,10 @@ def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_
     assert _acceptance_verdict([ok, explained], "q")["verdict"] == "partial"
     assert _acceptance_verdict([ok, explained, miss], "q")["verdict"] == "fail"
     assert _acceptance_verdict([ok, hardware], "q")["observed"] == 1.0
+    differs = {"item": "A5", "outcome": "differs, cause not isolated"}
+    assert _acceptance_verdict([ok, differs], "q")["verdict"] == "partial"
+    assert "cause not isolated" in _acceptance_verdict([ok, differs], "q")["detail"]
+    assert _acceptance_verdict([ok, differs, miss], "q")["verdict"] == "fail"
 
 
 def test_the_v4_isis1_check_reads_the_pinned_retrieval_and_says_what_it_does_not_cover():

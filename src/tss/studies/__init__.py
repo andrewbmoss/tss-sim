@@ -922,6 +922,7 @@ from tss.studies import (  # noqa: E402,F401
     antenna_scale,
     aoa_options,
     c3_verify,
+    chartier_fig2_vertical,
     data_volume,
     field_aligned_verify,
     field_inversion,

@@ -366,16 +366,29 @@ Franklin and MacLean 1969 now has its study and pin (`franklin_maclean_check`, `
 0.6 MHz, 4e5 K at 12 MHz, +/- 2 dB, p. 900), which the model passes through by construction, one design figure (Table I,
 p. 904, 45 dB over kTB at 2 MHz, which is 3.4 dB above the model) and a guess for 0.1 to 0.6 MHz (2e7 to 3e7 K, p. 900;
 the model is 1.6 dB above it at 0.33 MHz and 8.4 dB above at 0.1 MHz).  The check is `partial`: 3 of 5 items, 1 of the 3
-that are independent of the model's construction.  Run: 25 checks, 18 pass, 2 partial, 1 skipped, 4 not run.
+that are independent of the model's construction.
 
 The Zawdie check was registered as a topside ionogram comparison.  Zawdie et al. (2017, Radio Science 52, 767-783)
 calculate HF absorption from the ground and have no ionograms, so the check is renamed `zawdie_2017_hf_absorption`
 and its target is the total absorption of Figs. 1 and 10 (5 MHz X mode: about 44 to 45 dB by day and 2.3 dB at night,
 read from the plots to about +/- 2 dB).  It needs an electron-neutral collision term that L1 absorption does not have.
 
-What still has no reference values or no study: Zawdie 2017 (above), Chartier 2022 (the published cases are Fig. 2,
-a picture, plus counts; the PHaRLAP tier does vertical incidence only, so the replication is limited to the two vertical
-ionograms), and the V2 NeQuick 2 comparison (no `nequick2` L0 tier).  The studies
+Chartier 2022 now has its study and pin (`chartier_fig2_vertical`, `data/reference/wp8_chartier_fig2_vertical`, vertical
+case only, 26 December 2026).  The paper gives Fig. 2 as a picture, so its values are readings by eye (about 100 km and
+0.3 MHz).  The independent reference is the author's own reproduction in `nisc-verify` (a 3-D Haselgrove tracer, no
+PHaRLAP) over a three-layer Chapman ionosphere matched to the caption, exported to
+`data/reference/chartier2022/fig02_vertical_nisc.json`.  The PHaRLAP tier agrees with it at every echo of both links
+(39 of 39 and 40 of 40 rows, largest difference 1.3 km and 28.8 km, the latter at the 10.6 MHz nose where the range
+changes by 1 km in 1.5 kHz).  Against the paper's figure the Chapman ionosphere's traces reach 1800 km at 9.8 and
+10.2 MHz where the paper shows about 9 MHz.  The nisc tracer does the same, which shows that the tier and the tracer
+agree and not why the paper differs.  The cause is not isolated (the paper's own scripts use IRI at R12 = 100, not this
+profile; no run here has varied it), so five of the six readings are `differs, cause not isolated` and the check is
+`partial`: 3 of 8 items reproduced.  The oblique links and the constellation
+figures (129 rays, nine and 132 satellites) are not simulated.  The ray files were traced once, with MATLAB and PHaRLAP
+4.7.4, at commit 3b357b2.  Run: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
+
+What still has no reference values or no study: Zawdie 2017 (above) and the V2 NeQuick 2 comparison (no `nequick2`
+L0 tier).  The studies
 `data_volume`, `antenna_scale` and `link_budget` were pinned strict on 26 December 2026 as `wp0_data_volume`,
 `wp3_antenna_scale` and `wp3_link_budget` (each under 2 s on a clean tree at 2df28dc and its two successors;
 tss-sim PR for branch `claude/project-thread-4pyod0`).  Every number that the code and docs already cited
