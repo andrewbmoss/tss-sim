@@ -830,7 +830,7 @@ def bias_budget_m(
       at every point below the spacecraft.  Unsigned, like ``lamina_law``.  Zero with the switch off and for a
       field-free retrieval.
     * ``lateral_gradient``: with ``lateral_offset=True``, the first-order height error of a reflection point beside
-      the spacecraft's vertical under isodensity surfaces tilted by ``lateral_tilt_deg`` (default 1 deg), the
+      the spacecraft's vertical under isodensity surfaces tilted by ``lateral_tilt_deg`` (default 10 deg), the
       ordinary wave's offset at each point times the tangent of the tilt
       (:mod:`tss.l4_retrieval.lateral_offset`).  Unsigned.  Zero with the switch off.  Needs the platform.
 
@@ -952,7 +952,7 @@ def with_uncertainty(
     with ``lateral_offset=True`` (the campaign's ``uncertainty.lateral_offset``), off by default: the north and east
     offset of each level's ordinary reflection point from the point beneath the spacecraft (Budden 1961, section
     13.13).  With ``bias=True`` the first-order height error of a tilted layer, the offset times the tangent of
-    ``lateral_tilt_deg`` (default 1 deg), joins ``bias_budget_m`` and ``alt_sigma_total_m`` as the unsigned term
+    ``lateral_tilt_deg`` (default 10 deg), joins ``bias_budget_m`` and ``alt_sigma_total_m`` as the unsigned term
     ``lateral_gradient``.  The profile is never corrected: whether to apply the offset is open (WP6 gate G3).
 
     ``f0_method`` is ``"linear"`` (the derivative and the sigma of ``f0_rule``),

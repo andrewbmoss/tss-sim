@@ -494,6 +494,11 @@ requirements:
       function of height is not claimed.  Scored only when the inversion is field-consistent, as SCI-05,
       SCI-07 and SCI-18, and not evaluated without a peak estimate (the peak switch of the pipeline).  The
       completed segment is model-derived and never enters SCI-05, SCI-07 or SCI-18.
+      Status at the close of WP6 (2026-12-26, final pins wp6_p6c_peak_chapman and wp6_p6c_peak_isis1): the
+      capability is delivered.  Chapman, clutter on, 30 runs: hmF2 median error 2.9 km and NmF2 0.8 per cent (targets
+      20 km and 15 per cent, met; the equatorial evening misses, 150 km).  ISIS-1, 400 records, clutter on: hmF2 median
+      error 46.6 km and NmF2 14.0 per cent against IRI's peak, so the hmF2 target is not met on measured data.  SCI-01 is
+      not verified on ISIS data and is carried as an open risk (gates G3 and G4, Andrew, 24 December 2026).
 
   SCI-05:
     title: Absolute electron density accuracy
@@ -530,6 +535,10 @@ requirements:
       and the inversion corrected for it (Rev G SW-01, amended 2026-10-06).  A
       field-free inversion is in error by 14 to 34 km at mid and high magnetic
       latitude, which is the size of this requirement.
+      Status at the close of WP6 (2026-12-26, pins wp6_p6b_m2_isis1 and wp6_p6b_m2_chapman_on, Jackson's lamina law; the
+      later starting-value cut-off does not touch them): the M2 gate passes with clutter on and off.  ISIS-1, 7,790
+      records, clutter on, span: 95.3 per cent at threshold or better, median 4.2 km (clutter off 94.6 per cent, 3.6 km);
+      the six Chapman profiles with clutter on, median 0.9 km.
 
   SCI-18:
     title: Per-point uncertainty of the retrieved profile
@@ -558,6 +567,12 @@ requirements:
       density_coverage_1sigma).  The campaign statement is the wp6_coverage study
       (data/reference/trk_both_coverage).  Scored only when the inversion is field-consistent, as
       SCI-05 and SCI-07.  No threshold, goal or sense changed in Rev H, so no result is rescored.
+      Status at the close of WP6 (2026-12-26, pin wp6_p6c_coverage, starting value cut off at (1 - 1e-3) of the first
+      sounding): a sigma is delivered for every point.  Within 1 sigma, within 2 sigma and beyond 3 sigma: Chapman clutter
+      off 0.76, 0.96, 0.009; Chapman on 0.54, 0.86, 0.036; ISIS-1 off 0.63, 0.80, 0.126; ISIS-1 on 0.44, 0.66, 0.201; a
+      normal error gives 0.003 beyond 3 sigma.  Not scored (G1); the tails are trace errors, not the starting value, and
+      the sigma is optimistic on the measured records.  Andrew, 24 December 2026: SCI-18 logs a statistic and carries no
+      pass or fail.
 
   SCI-09:
     title: Along-track sampling

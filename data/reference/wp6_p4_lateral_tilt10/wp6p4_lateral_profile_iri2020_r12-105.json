@@ -1,0 +1,53 @@
+{
+  "producer": "matlab",
+  "script": "scripts/matlab/wp6_p4_lateral_raytrace.m",
+  "commit": "f91b050980de171f7b45ca74b01bfd0e7533ad33",
+  "cases": [
+    [
+      15,
+      0
+    ],
+    [
+      45,
+      0
+    ],
+    [
+      70,
+      0
+    ]
+  ],
+  "UT": [
+    2026,
+    3,
+    21,
+    12,
+    0
+  ],
+  "R12": 105,
+  "sat_alt_km": 500,
+  "fractions": [
+    0.15,
+    0.4,
+    0.65,
+    0.9
+  ],
+  "tol": [
+    1E-8,
+    0.01,
+    5
+  ],
+  "grid": {
+    "lat_inc_deg": 0.25,
+    "n": 13,
+    "ht_km": [
+      80,
+      2,
+      261
+    ]
+  },
+  "pharlap_version": "%",
+  "iri": "iri2020 (PHaRLAP gen_iono_grid_3d), default options",
+  "field": "igrf2020",
+  "launch": "elevation -90 deg (wave normal vertical, downward)",
+  "reflection_point": "lowest point of the ray path"
+}

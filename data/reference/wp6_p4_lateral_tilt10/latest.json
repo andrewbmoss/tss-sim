@@ -1,0 +1,33 @@
+{
+  "study": "wp6_p4_lateral",
+  "status": "implemented",
+  "run_directory": "results\\wp6_p6d_lateral",
+  "manifest": "results\\wp6_p6d_lateral\\manifest.json",
+  "outputs": [
+    "results\\wp6_p6d_lateral\\wp6_p4_lateral_cases.csv",
+    "results\\wp6_p6d_lateral\\wp6_p4_lateral_by_latitude.csv",
+    "results\\wp6_p6d_lateral\\wp6_p4_lateral_gradient.csv",
+    "results\\wp6_p6d_lateral\\wp6p4_lateral_profile_iri2020_r12-105.csv",
+    "results\\wp6_p6d_lateral\\wp6p4_lateral_rays_iri2020_r12-105.csv",
+    "results\\wp6_p6d_lateral\\wp6p4_lateral_profile_iri2020_r12-105.json",
+    "results\\wp6_p6d_lateral\\wp6p4_lateral_rays_iri2020_r12-105.json",
+    "results\\wp6_p6d_lateral\\wp6_p4_lateral_pharlap.csv",
+    "results\\wp6_p6d_lateral\\wp6_p4_lateral_pharlap_summary.csv",
+    "results\\wp6_p6d_lateral\\wp6_p4_lateral.json",
+    "results\\wp6_p6d_lateral\\summary.md"
+  ],
+  "metrics": {
+    "o_deepest_max_km": 51.846282299241324,
+    "x_deepest_max_km": 22.650141043932454,
+    "pharlap_homogeneous_max_abs_dev": 0.03868615088388272,
+    "pharlap_homogeneous_within_tolerance": true,
+    "pharlap_iri3d_max_abs_dev": 11.866367245128968,
+    "pharlap_iri3d_within_tolerance": false
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

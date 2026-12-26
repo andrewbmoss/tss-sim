@@ -1,0 +1,155 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "fdd6970dea76c31b9266186821be7aae2ab1f6f61e22930008dcc280f0a10ff2",
+  "configuration": "",
+  "created_utc": "2026-12-26T20:16:53+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/wp6-tilt-sweep",
+    "commit": "7f6a55d2bd48132cb574d9ee7b5fd7210c590d62",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "1893364",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-tilt\\data\\reference\\wp6_p6d_budget\\wp6_budget_levels.csv.gz",
+      "role": "pinned wp6_budget run read by the tilt sweep",
+      "sha256": "d435c96686d09650ace988ea5ee11eba23dcc5128af8187ec9dc339303d549af"
+    },
+    {
+      "bytes": "259400",
+      "path": "C:\\Users\\Andrew\\PhD\\tss-sim-tilt\\data\\reference\\wp6_p6d_budget\\wp6_budget_table.csv",
+      "role": "pinned wp6_budget run read by the tilt sweep",
+      "sha256": "63c93891c2026be0a46480d99668d3625099ad1e38b844d8aad460de2af7d08a"
+    }
+  ],
+  "notes": "WP6 close-out: the total height sigma and its coverage across the tilt of the isodensity surfaces, 0 to 10 deg",
+  "outputs": [
+    "results\\wp6_tilt_sweep\\wp6_tilt_sweep.csv",
+    "results\\wp6_tilt_sweep\\wp6_tilt_sweep.json",
+    "results\\wp6_tilt_sweep\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "wp6_tilt_sweep",
+  "tiers": {
+    "claims": [
+      "C2"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP6",
+      "WP7"
+    ]
+  }
+}

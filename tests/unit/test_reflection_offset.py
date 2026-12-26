@@ -54,7 +54,18 @@ def test_the_gradient_bound_is_offset_times_the_tangent_of_the_tilt():
     assert np.all(out >= 0.0)                                                                # a magnitude
     with pytest.raises(ValueError):
         lo.gradient_bias_m(along, -1.0)
-    assert lo.TILTS_DEG == (0.5, 1.0, 2.0, 3.0)
+    assert lo.TILTS_DEG == (0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
+    assert lo.DEFAULT_TILT_DEG == 10.0 and lo.DEFAULT_TILT_DEG in lo.TILTS_DEG                # Andrew, 26 December 2026
+
+
+def test_the_default_tilt_is_the_one_the_budget_and_the_flag_use_when_none_is_given():
+    prof, ion, pl, tier = _pieces()
+    on = eb.with_uncertainty(prof, ion, pl, l4=tier, bias=True, bias_table=_BIAS, lateral_offset=True)
+    assert on.flags["reflection_offset_m"]["tilt_deg"] == lo.DEFAULT_TILT_DEG == 10.0
+    two = eb.with_uncertainty(prof, ion, pl, l4=tier, bias=True, bias_table=_BIAS, lateral_offset=True, lateral_tilt_deg=1.0)
+    ratio = np.nanmax(np.asarray(on.flags["bias_budget_levels_m"]["lateral_gradient"])) / np.nanmax(
+        np.asarray(two.flags["bias_budget_levels_m"]["lateral_gradient"]))
+    assert ratio == pytest.approx(math.tan(math.radians(10.0)) / math.tan(math.radians(1.0)))
 
 
 def test_the_offset_of_a_profile_matches_the_direct_integral_at_each_level():

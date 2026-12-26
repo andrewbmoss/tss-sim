@@ -64,14 +64,12 @@ def test_no_check_reports_an_unknown_verdict():
 def test_unwritten_physics_reports_not_run_and_never_pass():
     """The property the whole harness exists for.
 
-    Checks registered against WP5, WP8 and WP2 have nothing to test yet.  They must
+    Checks registered against WP8 have no reference values or no study yet.  They must
     say so, name the work package, and must not pass.
     """
     by_name = {r.name: r for r in run_level("V1") + run_level("V2") + run_level("V3")}
     for name, wp in (
-        ("c3_estimator_recovers_truth_velocity", "WP5"),
-        ("leakage_cancellation_meets_ins24", "WP8"),
-        ("zawdie_2017_topside_ionogram", "WP8"),
+        ("zawdie_2017_hf_absorption", "WP8"),
         ("chartier_2022_propagation", "WP8"),
     ):
         record = by_name[name]
@@ -104,6 +102,32 @@ def test_the_v3_checks_for_barry_and_poole_read_the_acceptance_pin():
     assert poole.verdict == "partial"
     assert "A5a" in poole.detail and "A6" in poole.detail
     assert by_name["poole_evans_1985_first_results"].verdict == "pass"
+
+
+def test_the_v1_and_v2_checks_for_the_chain_the_leakage_and_the_drift_read_their_pins():
+    """WP8 P2: four checks that were not_run now read pinned WP3 and WP5 results."""
+    v1 = {r.name: r for r in run_level("V1")}
+    snr = v1["l2_l3_snr_consistency"]
+    assert snr.verdict == "pass"
+    assert snr.observed < snr.tolerance == 1.5
+    assert {r.name: r for r in run_level("V2")}["linkbudget_vs_sample_receiver"].observed == snr.observed
+    leak = v1["leakage_cancellation_meets_ins24"]
+    assert leak.verdict == "pass"
+    assert leak.observed >= leak.tolerance == 10.0
+    assert "Without a canceller" in leak.detail
+    drift = v1["c3_estimator_recovers_truth_velocity"]
+    assert drift.verdict == "pass"
+    assert drift.observed == drift.tolerance
+    assert "tilted" in drift.detail
+
+
+def test_the_franklin_maclean_check_reads_its_pin_and_is_partial():
+    """Two measured end points agree by construction; Table I at 2 MHz and the 0.1 MHz guess do not."""
+    record = {r.name: r for r in run_level("V3")}["franklin_maclean_1969_sky_noise"]
+    assert record.verdict == "partial"
+    assert record.observed == 0.6
+    assert "Table I, 2 MHz -3.4 dB" in record.detail
+    assert "by construction" in record.detail
 
 
 def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_for_a_miss():

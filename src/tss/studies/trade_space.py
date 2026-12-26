@@ -47,6 +47,7 @@ from typing import Any
 
 import numpy as np
 
+from tss.l4_retrieval.lateral_offset import DEFAULT_TILT_DEG
 from tss.l5_assessment import feasibility as fe
 from tss.studies import StudyResult, register_study
 
@@ -260,7 +261,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     arithmetic = fe.count_runs(grid)
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "chapman_noise": list(smoke["seeds"])}
     workers = int(smoke.get("workers") or max((os.cpu_count() or 2) - 2, 1))
-    unc = {**wb.UNCERTAINTY, "lateral_tilt_deg": 1.0}
+    unc = {**wb.UNCERTAINTY, "lateral_tilt_deg": DEFAULT_TILT_DEG}
 
     cell_rows: list[dict[str, Any]] = []
     record_rows: list[dict[str, Any]] = []

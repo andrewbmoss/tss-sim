@@ -1,11 +1,11 @@
 # tss-sim: where things stand
 
-Updated 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-26 (WP6 close-out: complete, the lateral bound's default tilt is 10 deg, the section "WP6 close-out"); 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
 work on the fading outliers stopped for now).
-WP0, WP3, WP4 and WP5 are complete (WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP6 is on the critical path; WP9 is optional and depends
+WP0, WP3, WP4, WP5 and WP6 are complete (WP6 on 26 December 2026, see the section "WP6 close-out"; WP5: gates G3 and G4 closed on 24 December 2026, SCI-01 not verified on ISIS data and carried as an open risk; see the section "WP5 close-out"); WP7 is next on the critical path; WP9 is optional and depends
 on funding.  The history of what was built and why is in the git log,
 the phase log below and the project notes; this file says what the code does
 today, what it does not, and what comes next.
@@ -2289,10 +2289,10 @@ Andrew, 21 December: "Implement A-L11 fix first, then repin both it and the Halo
   at the deepest level) at 30 to 70 deg; at 3 deg up to 1.0 km median and 2.7 km deepest (40 deg N).
 * No TV number moved; section 7.2's third limit is replaced by these values (`tab:lateraloffset`, `tab:lateralbound`).
 * **Decided (Andrew, 25 December 2026, 5:22 PM Denver): the offset is reported and not applied.**  His words: "For now report only on the gradient shifting the reflection point.  We can come back to a fix if needed later, but understanding the offset should be sufficient for now at least."  So (1) apply or report is closed as report-only, which is what is implemented, and (3) the IRI-3-D disagreement is accepted as understood (the 25 December follow-up, last section) with no measured-gradient run.  Nothing changes in code or pins, and a fix is not ruled out later.
-* **Still open for Andrew:** (2) the default tilt of the bound (1 deg) and whether to switch `lateral_offset` on (it is off; on, it adds to the total sigma).  The 25 December decision does not answer it, so the default stays off.
+* **Decided (Andrew, 26 December 2026):** (2) the default tilt of the bound is 10 deg (it was 1) and `lateral_offset` stays off; see the last section.  The 1 deg values above are those of the 22 December pin.
 * Not checked: the fast suite was run on the branch (see the pull request); the PHaRLAP tier of L1 is still a stub, so
   the spot check is a script run by hand, one epoch, one longitude.
-* Next: WP6 P6a and P6b (not started).
+* Next: WP6 P6a and P6b (done, see the last section).
 
 ## WP6 Phase 6a: the budget tables for WP7 (22 December 2026, done)
 
@@ -2536,6 +2536,23 @@ rerun: they describe the tracker without the cut.  The list is in `data/referenc
 * **`G_R1` +/- 0.18:** Hillan et al. give it in the abstract only and state no confidence level, so the budget takes it as 1 sigma, which is an assumption.  They discuss `R` of 6.5 (preflight, Hoang) and 4.5 (in-flight), and the Bonnin note calls 4.5 the ground test value, so the sources disagree on which is which.  The budget spans 4.5 to 6.5, worth at most 2.5 % on T.
 * **Unchecked:** the 1-sigma combination of the calibration terms is ours (Hillan quote `G_R1` +/- 0.18 and give no error for `Gamma_x`, which is not in the budget); the 4 pi/3 kernel is the reading of Bonnin et al. for an unpolarised sky, Hillan use 8 pi/9, both are carried as the bound; the Hillan Fig. 2 receiver noise is read from the figure (+/- 15 %).  Days before 1998 are few (the early L2 archive is sparse), so era A at 0.28 to 0.43 MHz rests on 6 to 11 days.
 
+## WP6 close-out (2026-12-26, branch `claude/project-thread-jtt91k`; Andrew: "Go ahead with your recommended path ... Raise the tilt to 10 degrees.")
+
+WP6 is complete.  Detail, tables and the decision text are in `docs/error-budget.md`, last section.
+
+* **Tilt.**  `DEFAULT_TILT_DEG` is 10 (was 1), `TILTS_DEG` adds 5 and 10; `wp6_budget` and `trade_space` read the constant.  The offset stays report-only and `lateral_offset` stays off (25 and 26 December).
+  Pins: `data/reference/wp6_p4_lateral_tilt10` (bcd8c5a) and `data/reference/wp6_p6d_budget` (7b2cdce; 540 runs, 0 failed, 13.9 min; control 1108 of 1108).  The lateral column of the budget is exactly 10.10 times
+  that of `wp6_p6c_budget`; nothing else moved against p6c.  **At 10 deg the lateral term is the largest unsigned term**: the total sigma is 3.3 km (control), 4.8 to 7.0 km (900 km) and 11.1 to 16.9 km
+  (1400 km) with it, 1.2, 1.1 to 3.6 and 3.4 to 10.9 km without it (the default pipeline).  WP7 chooses `sigma_h_total_m` or `sigma_h_total_no_lateral_m`.
+* **WP7 input.**  `budget_table()` read the 22 December pin (linear law).  `default_folder()` now returns the newest pin, `wp6_p6d_budget`; the `wp6_budget` figure reads it.
+* **Correction.**  The p6c comparison note said the budget tables were unchanged by the start cut-off.  They changed (random sigma, starting-value term, totals); the Technical Volume's `sec:wp6budget` kept p6b numbers.  It is now drawn from p6d.
+* **Requirements.**  SCI-05 and SCI-07 pass the M2 gate (ISIS-1, 7,790 records, clutter on: 93.1 % and 95.3 % at threshold or better; Chapman SCI-07 median 0.9 km).  SCI-01: Chapman hmF2 2.9 km, NmF2 0.8 %, ISIS-1 hmF2 46.6 km,
+  not verified on ISIS data, open risk.  SCI-18: delivered, coverage stated (ISIS-1 on 0.44, 0.66, 0.201).  Recorded in `requirements.yaml` notes, the SW-01 status line and the SCI-01 verification of Rev H and the SRM
+  (amended in place; `Dissertation/Plans/amend_revh_2026-12-26.py`), `srm_catalog.yaml` regenerated.  No threshold, goal or sense changed.
+* **Technical Volume.**  New subsection `sec:wp6close` (`tab:wp6close`), the WP6 row, `tab:lateralbound` (5 and 10 deg), the lateral paragraph and the budget tables of `sec:wp6budget`.
+* **Not rerun** (earlier pins stand): `wp5_route_one_follow`, the full tracker choice, `wp5_depletion_isis`.
+* Next: WP7 pilot grid (one orbit class, about 15 minutes on the PC), then the full sweep after Andrew's yes.
+
 ## WP8 P1, the verification audit (2026-12-26, branch `claude/project-thread-pefcfr`)
 
 Phase P1 of `Plans/Remaining_phases_plan.md` section 6: run `tss verify --level all`, list what each level ran and
@@ -2557,10 +2574,49 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **Fixed here:** bare `pytest` stopped at collection (seven files import `tests.unit...`); `pythonpath` in
   `pyproject.toml` now includes the repository root.  The fast suite was not run on 03ba56b, only collected
   (2636 tests, 42 slow, 4 needing MATLAB, PHaRLAP or the network).
-* **For Andrew:** whether storm days (SCI-13, SW-04) and off-vertical echoes (SCI-25, INS-16) are inside the
-  boundary, who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **Decided 26 Dec 2026 (Andrew):** off-vertical echoes (SCI-25, INS-16) are inside the dissertation boundary and are to be
+  modelled and characterized (thread "Model and characterize oblique echoes"); both stay open.  Storm-day performance
+  (SCI-13, SW-04) is characterized and does not drive pass or fail.
+* **For Andrew:** who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
   on the PC: 25 checks, 14 pass, 1 partial (Poole, A5a and A6), 1 skipped, 9 not run.  Details at the end of
   `docs/verification.md`.
+
+### WP8 P2, V1 and V2 checks wired, and the SRM status line (2026-12-26, branch `claude/wp8-p2-pins`)
+
+Andrew, 26 December 2026: "Storm day performance should be characterized, but does not drive pass/fail of
+requirements.  I will review schematics as well as an independent sub-agent.  V3 and V4 checks should be wired to
+existing pins where appropriate, and new pins run where not."
+
+* **Wired to existing pins:** `l2_l3_snr_consistency` and `linkbudget_vs_sample_receiver` (`wp3_reference_echo`,
+  worst loss 0.99 dB against 1.5 dB; one measurement counted at two levels), `leakage_cancellation_meets_ins24`
+  (`wp3_residual`, 12.3 dB at A1 and 13.4 dB at A2 behind the canceller against 10 dB; the detail states the
+  negative margin without one), `c3_estimator_recovers_truth_velocity` (`wp5_route_one`, 58 of 58 noise-free untilted
+  and budget scenes within 1 m/s; the 1 m/s is the study's own, confirmed as the limit by Andrew on 26 December 2026).  `tss verify --level all`:
+  25 checks, 18 pass, 1 partial, 1 skipped, 5 not run on the PC (verified there).  Franklin and MacLean was added
+  afterwards (see below): 18 pass, 2 partial, 1 skipped, 4 not run (NeQuick 2, Zawdie, Chartier, and the permanent V4
+  limitation).
+* **Status file:** SCI-13 and SW-04 stay `open` with the decision recorded (characterize by Kp class, no pass or
+  fail); INS-21 and INS-33 name the reviewers (Andrew and an independent sub-agent, not done); SCI-01, SCI-05, SCI-07
+  and SCI-18 now carry the WP6 close-out values.
+* **SRM Rev H:** every requirement's Verification cell ends with a dated status line generated from
+  `verification_status.yaml` (`Dissertation/Plans/amend_srm_status_2026-12-26.py`, XML-level, SCI-01 left with the WP6
+  wording).  `srm_catalog.yaml` regenerated with `scripts/import_srm.py`.  This PR needs tss-sim PR 124 merged
+  first (both regenerate the catalogue; rerun the importer after merging), and the Dissertation PR merged for
+  `test_the_catalogue_matches_the_workbook`.
+* **New pins (strict, each under 2 s):** `wp0_data_volume`, `wp3_antenna_scale`, `wp3_link_budget` (branch
+  `claude/project-thread-4pyod0`, own PR).  They agree with every figure the code and docs cited; the status entries
+  of INS-10, INS-13, INS-19, INS-20 and MIS-11 now name them.
+* **Franklin and MacLean 1969:** study `franklin_maclean_check`, pin `wp8_franklin_maclean_check` (strict).  The paper
+  states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
+  and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
+  registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
+* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).
+## WP6 tilt sweep (2026-12-26, branch `claude/wp6-tilt-sweep`, PR 128; Andrew: "we should characterize the impact of a range of tilts between 0-10 deg")
+
+- `tss.l4_retrieval.tilt_sweep` and the study `wp6_tilt_sweep`: the total height sigma and its coverage at 0 to 10 deg from the pinned `wp6_p6d_budget` levels, in closed form (the tilt only scales the lateral term), no chain run;
+  checked against the pinned table at 10 deg and 0 deg (agreement to 1e-11 m).  Figure `wp6_tilt_sweep`.  Section "The tilt sweep" of `docs/error-budget.md`.
+- Result: the lateral term adds 10 % to the total sigma at 1.0 to 4.1 deg depending on the configuration; at the IRI gradients at 15 deg N (5.4 to 9.5 deg) it sets the total.
+- WP7 reads `tilt_table(config)`.  Pin `data/reference/wp6_tilt_sweep` (strict run on the PC), TV section and PRs: see the thread.
