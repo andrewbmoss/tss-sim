@@ -670,6 +670,10 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     root = cache.source_dir(SOURCE, create=False)
     if not (root / "l2").is_dir():
         raise FileNotFoundError(f"no Wind/WAVES files under {root}; run `tss fetch {SOURCE}` first")
+    if manifest is not None:
+        for sub, role in (("l2", "Wind/WAVES RAD1 L2 survey (CDAWeb)"), ("l3df", "Wind/WAVES RAD1 L3 DF (CDAWeb)")):
+            for path in sorted((root / sub).glob("*/*.cdf")):
+                manifest.add_input(path, role=role)
     rows = collect_rows(root)
     k_anchor = anchored_k_geometry(rows)
     tables = era_tables(rows, k_anchor)
