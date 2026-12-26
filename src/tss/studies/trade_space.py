@@ -18,7 +18,24 @@ INS-10, SCI-01 and SCI-18 are logged, not scored (Andrew, 24 December 2026): eac
 scenes at its own threshold and goal with Wilson intervals and the spread of the achieved value, and the
 label leaves them out.  SCI-05 and SCI-07 keep the 95 and 99 per cent bars of INS-01a.
 
-What this phase (P1) does and does not do.  It builds the machinery and runs the **smoke grid**: the
+PHASE P2 (the pilot, ``trade_space.mode: pilot``).  One orbit class at two altitudes and two antenna lengths, with the
+IRI scene sets of :mod:`tss.studies.trade_scenes` in place of the Chapman set: for each altitude the orbit class is sampled
+with the band-edge sampler (20,000 samples), IRI-2020 is asked for every profile in one MATLAB call, and 20 scenes are kept
+in each of the five bands of the plasma frequency at the spacecraft.  Every scene runs through the A1 chain at each
+antenna length.  SCI-05 and SCI-07 are scored in the two steps of the design note: the coverage of the orbit class's
+samples (the band-edge sampler's number), then the weighted share of the scenes that start that meet the requirement, with
+Wilson intervals on Kish's effective size.  INS-10, SCI-01 and SCI-18 are logged.  The budget statistics (``sigma_h_total_m``,
+with the lateral term at 10 degrees, and ``sigma_h_total_no_lateral_m``, the sigma the pilot scores on) come from the same
+runs through ``budget_tables.cell_row``.
+
+THE TILT AXIS.  The lateral term is ``|offset| tan(tilt)`` level by level and enters nothing else, so the total sigma and the
+coverage of the height error at any tilt from 0 to 10 degrees follow from the levels of the runs, which are kept in
+``trade_space_levels.csv.gz`` (random sigma, every bias term including ``bias_lateral_gradient_m`` at 10 degrees, height
+error, plasma frequency).  :func:`tilt_axis` uses the arithmetic of ``tss.l4_retrieval.tilt_sweep.sweep_cell`` (PR 128).
+The L5 verdict of SCI-18 in the records is at the 10 degree default, with the lateral term in ``alt_sigma_total_m``; the
+tilt table has the same coverage at each tilt, 0 included.
+
+What the first phase (P1) did and did not do.  It builds the machinery and runs the **smoke grid**: the
 Chapman set of ``wp6_campaign`` (two profiles by two seeds, clutter on, by default) through the cells named
 under ``trade_space.smoke``, with every run's L5 verdicts kept, and it compares those runs with the pinned
 ``wp6_budget`` rows of the same runs.  Not yet done, and said so in every result: the IRI scene sets and the
@@ -36,7 +53,9 @@ writes the 32 configuration files of the crossed grid, and ``--check`` fails if 
 from __future__ import annotations
 
 import csv
+import gzip
 import json
+import math
 import os
 import re
 import time
@@ -47,6 +66,7 @@ from typing import Any
 
 import numpy as np
 
+from tss.l4_retrieval import budget_tables as bt
 from tss.l4_retrieval.lateral_offset import DEFAULT_TILT_DEG
 from tss.l5_assessment import feasibility as fe
 from tss.studies import StudyResult, register_study
@@ -143,10 +163,29 @@ def _verdicts(runs: list[dict[str, Any]], req: str) -> list[dict[str, Any]]:
     return out
 
 
+def scene_weights(runs: list[dict[str, Any]]) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """The weight of each run's scene and whether the scene starts, or ``(None, None)`` for runs that are not IRI scenes."""
+    from tss.studies.trade_scenes import BAND_EDGE_HZ
+
+    if not runs or any(r.get("scene_weight") in (None, "") for r in runs):
+        return None, None
+    w = np.array([float(r["scene_weight"]) for r in runs])
+    fn = np.array([float(r["scene_fn_sat_hz"]) for r in runs])
+    return w, fn >= BAND_EDGE_HZ
+
+
 def requirement_records(runs: list[dict[str, Any]], cell: fe.CellSpec, *, bar_threshold: float, bar_goal: float,
                         covered: tuple[int, int] | None = None) -> dict[str, dict[str, Any]]:
-    """One record per requirement of the subset for a cell, from the L5 verdicts of its chain runs."""
+    """One record per requirement of the subset for a cell, from the L5 verdicts of its chain runs.
+
+    Runs of IRI scenes carry ``scene_weight`` and ``scene_fn_sat_hz``.  The shares of SCI-05 and SCI-07 and the
+    statistics of the logged requirements are then over the scenes where the retrieval starts (plasma frequency at the
+    spacecraft at or above the band edge), weighted by the probability of their band; the exact requirements read every run.
+    """
     out: dict[str, dict[str, Any]] = {}
+    weights, started = scene_weights(runs)
+    pool = runs if started is None else [r for r, k in zip(runs, started, strict=True) if k]
+    wpool = None if weights is None or started is None else weights[started]
     for req in fe.SUBSET:
         scope, why = fe.scope_of(req, orbit_class=cell.orbit_class)
         rec: dict[str, Any] = {"requirement": req, "group": fe.group_of(req), "source": fe.source_of(req),
@@ -162,9 +201,16 @@ def requirement_records(runs: list[dict[str, Any]], cell: fe.CellSpec, *, bar_th
         if rec["source"] == "carried":
             rec["reason"] = NOT_YET["carried"]
             continue
-        got = _verdicts(runs, req)
+        pooled = req in SHARE_REQUIREMENTS or req in LOGGED_REQUIREMENTS
+        src = pool if pooled else runs
+        got = _verdicts(src, req)
         ver = [str(g.get("verdict", "not_evaluated")) for g in got]
         used = [v for v in ver if v != "not_evaluated"]
+        if pooled and wpool is not None:
+            rec["n_scenes_started"] = len(pool)
+            rec["n_scenes"] = len(runs)
+            w_used = [float(wpool[i]) for i, r in enumerate(src) if (r.get("assessment") or {}).get(req) is not None
+                      and str((r["assessment"][req]).get("verdict", "not_evaluated")) != "not_evaluated"]
         rec["n_runs"] = len(used)
         if not used:
             rec["reason"] = "not evaluated in any run" if got else "no run carried this requirement"
@@ -181,24 +227,113 @@ def requirement_records(runs: list[dict[str, Any]], cell: fe.CellSpec, *, bar_th
                 if key in rec:
                     rec[key] = list(rec[key])
         elif req in SHARE_REQUIREMENTS:
-            k_t = sum(v in ("threshold", "goal") for v in used)
-            k_g = sum(v == "goal" for v in used)
+            if wpool is not None:
+                k_t, k_g, n_used = fe.weighted_counts(used, w_used)
+            else:
+                k_t = sum(v in ("threshold", "goal") for v in used)
+                k_g = sum(v == "goal" for v in used)
+                n_used = len(used)
             if req in COVERAGE_REQUIREMENTS:
-                tv = fe.two_step_verdict(covered, (k_t, k_g, len(used)), bar_threshold=bar_threshold, bar_goal=bar_goal)
+                tv = fe.two_step_verdict(covered, (k_t, k_g, n_used), bar_threshold=bar_threshold, bar_goal=bar_goal)
                 step2 = tv["step2"]
                 rec.update(verdict=tv["verdict"], marginal=tv["marginal"], reason=tv.get("reason", ""))
                 if tv["verdict"] == "not_evaluated" and covered is None:
                     rec["reason"] = NOT_YET["coverage"]
             else:
-                step2 = fe.share_verdict(k_t, k_g, len(used), bar_threshold=bar_threshold, bar_goal=bar_goal)
+                step2 = fe.share_verdict(k_t, k_g, n_used, bar_threshold=bar_threshold, bar_goal=bar_goal)
                 rec.update(verdict=step2["verdict"], marginal=step2["marginal"])
             rec.update(share_threshold=step2["share_threshold"], share_goal=step2["share_goal"],
-                       ci_threshold=list(step2["ci_threshold"]), step2_verdict=step2["verdict"])
+                       ci_threshold=list(step2["ci_threshold"]), step2_verdict=step2["verdict"], n_effective=float(n_used))
+            if req in COVERAGE_REQUIREMENTS and covered is not None:
+                rec.update(coverage=covered[0] / covered[1] if covered[1] else float("nan"),
+                           product=tv.get("product"), step1_verdict=(tv.get("step1") or {}).get("verdict", ""))
         else:
             worst = min(used, key=lambda v: {"fail": 0, "threshold": 1, "goal": 2}[v])
             rec["verdict"] = worst
             rec["scene_dependent"] = len(set(used)) > 1
     return out
+
+
+# -- the tilt axis --------------------------------------------------------------------------------
+
+TILTS_DEG: tuple[float, ...] = (0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)
+"""The tilts of the isodensity surfaces tabulated, degrees (the set of ``tss.l4_retrieval.tilt_sweep``)."""
+
+
+def level_arrays(levels: list[dict[str, np.ndarray]], reference_tilt_deg: float = DEFAULT_TILT_DEG) -> dict[str, np.ndarray]:
+    """The points of a cell's runs pooled: random sigma, the other bias terms in quadrature, the offset and the height error.
+
+    ``offset_m`` is the ordinary reflection offset of each level, the lateral term evaluated at ``reference_tilt_deg``
+    divided by its tangent (``tilt_sweep.offsets_m``); a level with no value adds nothing.  ``others_sq_m2`` is the sum of
+    the squares of every bias term but the lateral one (``budget_tables.cell_row``'s ``quad_no_lateral``).
+    """
+    from tss.l4_retrieval.error_budget import BIAS_TERMS
+
+    t = math.tan(math.radians(float(reference_tilt_deg)))
+    cols: dict[str, list[np.ndarray]] = {"alt_sigma_m": [], "others_sq_m2": [], "offset_m": [], "height_error_m": [],
+                                         "plasma_freq_hz": []}
+    for lv in levels:
+        n = int(np.asarray(lv["alt_m"]).size)
+        others = np.zeros(n)
+        for term in BIAS_TERMS:
+            if term == "lateral_gradient":
+                continue
+            others += np.nan_to_num(np.asarray(lv.get(f"bias_{term}_m", np.full(n, np.nan)), dtype=float)) ** 2
+        lat = np.nan_to_num(np.asarray(lv.get("bias_lateral_gradient_m", np.full(n, np.nan)), dtype=float))
+        cols["alt_sigma_m"].append(np.asarray(lv["alt_sigma_m"], dtype=float))
+        cols["others_sq_m2"].append(others)
+        cols["offset_m"].append(lat / t)
+        cols["height_error_m"].append(np.asarray(lv["height_error_m"], dtype=float))
+        cols["plasma_freq_hz"].append(np.asarray(lv["plasma_freq_hz"], dtype=float))
+    return {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in cols.items()}
+
+
+def tilt_axis(pts: dict[str, np.ndarray], tilts_deg: tuple[float, ...] = TILTS_DEG) -> list[dict[str, float]]:
+    """The budget of a cell at each tilt, the arithmetic of ``tss.l4_retrieval.tilt_sweep.sweep_cell`` (PR 128).
+
+    Per tilt: the median and 90th percentile of the lateral term and of the total sigma, the median total over its value
+    at 0 degrees, and the share of points within 1 and 2 total sigma and beyond 3 (the SCI-18 statement, logged).
+    """
+    sig, others, off, err = pts["alt_sigma_m"], pts["others_sq_m2"], pts["offset_m"], pts["height_error_m"]
+    ok = np.isfinite(sig)
+    sig, others, off, err = sig[ok], others[ok], off[ok], err[ok]
+
+    def total(tilt: float) -> tuple[np.ndarray, np.ndarray]:
+        lateral = np.abs(off) * math.tan(math.radians(float(tilt)))
+        return lateral, np.sqrt(sig**2 + others + lateral**2)
+
+    base = float(np.median(total(0.0)[1])) if sig.size else math.nan
+    fin = np.isfinite(err)
+    rows: list[dict[str, float]] = []
+    for tilt in tilts_deg:
+        lat, tot = total(tilt)
+        med = float(np.median(tot)) if tot.size else math.nan
+        a, t_ = np.abs(err[fin]), tot[fin]
+        n = int(fin.sum())
+        rows.append({
+            "tilt_deg": float(tilt), "n_points": int(sig.size),
+            "lateral_median_m": float(np.median(lat)) if lat.size else math.nan,
+            "lateral_p90_m": float(np.percentile(lat, 90.0)) if lat.size else math.nan,
+            "total_median_m": med, "total_p90_m": float(np.percentile(tot, 90.0)) if tot.size else math.nan,
+            "total_over_no_lateral": med / base if base else math.nan,
+            "within_1sigma": float(np.mean(a <= t_)) if n else math.nan,
+            "within_2sigma": float(np.mean(a <= 2.0 * t_)) if n else math.nan,
+            "beyond_3sigma": float(np.mean(a > 3.0 * t_)) if n else math.nan})
+    return rows
+
+
+def write_gz_rows(path: Path, header: list[str], rows: Any) -> None:
+    """A gzip CSV with no timestamp in its header, so the same rows give the same bytes."""
+    import io
+
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
+        text = io.TextIOWrapper(gz, encoding="utf-8", newline="")
+        wr = csv.writer(text)
+        wr.writerow(header)
+        for r in rows:
+            wr.writerow(r)
+        text.flush()
+        text.detach()
 
 
 # -- the check against the pinned rows ------------------------------------------------------------
@@ -255,6 +390,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
 
     t0 = time.perf_counter()
     block = load_grid(config)
+    if str(block.get("mode", "smoke")) == "pilot":
+        return run_pilot(out_dir, config=config, manifest=manifest, block=block)
     grid = block["grid"]
     smoke = dict(block["smoke"])
     bars = {"bar_threshold": float(block["verdict"]["bar_threshold"]), "bar_goal": float(block["verdict"]["bar_goal"])}
@@ -352,4 +489,216 @@ def _summary(cells: list[dict[str, Any]], records: list[dict[str, Any]], ref: di
               f"{arithmetic['total']:,} chain runs for the full sweep ({arithmetic['crossed_iri']:,} IRI scenes, "
               f"{arithmetic['chapman']:,} Chapman, {arithmetic['slices']:,} slices).  Not yet in: the IRI scene sets and "
               "the coverage of the orbit class (P2), the C3 and WP3 carries (P2), the slices (P2), the full sweep (P3).", ""]
+    return "\n".join(lines)
+
+
+# -- P2: the pilot --------------------------------------------------------------------------------
+
+#: The columns of the budget statistics that go to the cell table (``budget_tables.cell_row`` names).
+BUDGET_COLUMNS = ("n_runs", "n_points", "share_sci05_threshold", "share_sci07_threshold", "sci05_median", "sci07_median_m",
+                  "sigma_h_range_m", "sigma_h_start_m", "sigma_h_random_m", "sigma_h_total_no_lateral_m", "sigma_h_total_m",
+                  "lateral_gradient_median_m", "bias_predicted_m", "bias_measured_mean_m")
+
+
+def pilot_cells(block: dict[str, Any]) -> list[dict[str, Any]]:
+    """The cells of the pilot: its altitudes by antenna lengths, in one orbit class and one solar level."""
+    pil = block["pilot"]
+    cls, solar = str(pil["orbit_class"]), str(pil["solar"])
+    return [{"altitude_km": int(h), "antenna_length_m": int(a), "orbit_class": cls, "solar": solar,
+             "configuration": f"wp7_a1_{int(h)}km_{int(a)}m_{cls.lower()}"}
+            for h in pil["altitudes_km"] for a in pil["antenna_lengths_m"]]
+
+
+def _scene_runs(results: dict[str, dict[str, Any]], jobs: list[tuple[Any, ...]], wc: Any, name: str) -> list[dict[str, Any]]:
+    runs = [dict(results[wc.run_id(j)]["run"], configuration=name) for j in jobs]
+    for r in runs:
+        r["assessment"] = json.loads(r["assessment"]) if r.get("assessment") else {}
+    return runs
+
+
+def run_pilot(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: dict[str, Any]) -> StudyResult:
+    """Phase P2: the IRI scene sets of the pilot cells through the A1 chain, scored in the two steps of the design note."""
+    from tss.studies import StudyInputMissing, campaign_grids
+    from tss.studies import min_frequency as mf
+    from tss.studies import wp6_budget as wb
+    from tss.studies import wp6_campaign as wc
+    from tss.studies.trade_scenes import SceneSet, bands_mhz, draw_scene_set, solar_r12
+
+    t0 = time.perf_counter()
+    pil = dict(block["pilot"])
+    bars = {"bar_threshold": float(block["verdict"]["bar_threshold"]), "bar_goal": float(block["verdict"]["bar_goal"])}
+    cells = pilot_cells(block)
+    alt_m, _ = campaign_grids(config)
+    workers = int(pil.get("workers") or max((os.cpu_count() or 2) - 2, 1))
+    tilts = tuple(float(t) for t in pil.get("tilts_deg", TILTS_DEG))
+    unc = {**wb.UNCERTAINTY, "lateral_tilt_deg": DEFAULT_TILT_DEG}
+    seed = int(pil["sample_seed"])
+    manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "orbit_sample": seed, "scene_choice": seed + 1,
+                      "chain_noise": "scene index + 1"}
+    sc_dir = out_dir / "scene_sets"
+    sc_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. the scene sets: one batched IRI call per altitude (the sampler is the band-edge study's)
+    plan = {"backend": str(pil.get("backend", "pharlap")), "timeout_s": float(pil.get("timeout_s", 14400)),
+            "matlab": str(pil.get("matlab", "matlab"))}
+    solar_case = {"name": str(pil["solar"]), "mode": "r12", "r12": solar_r12(str(pil["solar"]))}
+    try:
+        backend = mf.build_backend(plan, str(pil.get("topside", "NeQuick")), solar_case, out_dir / "iri_work", probe=True)
+    except (ImportError, RuntimeError, FileNotFoundError) as exc:
+        raise StudyInputMissing(f"the IRI backend could not be built: {exc}") from exc
+    sets: dict[tuple[int, str], SceneSet] = {}
+    draw_s: dict[str, float] = {}
+    for h in pil["altitudes_km"]:
+        t1 = time.perf_counter()
+        sc = draw_scene_set(backend, altitude_km=float(h), orbit_class=str(pil["orbit_class"]), solar=str(pil["solar"]),
+                            alt_grid_m=alt_m, n_draw=int(pil["n_draw"]), per_band=int(pil["per_band"]), seed=seed,
+                            epoch0=str(pil["epoch0"]), chunk=int(pil.get("chunk", 20000)))
+        sc.save(sc_dir / f"{sc.name()}.npz")
+        sets[(int(h), str(pil["orbit_class"]))] = sc
+        draw_s[sc.name()] = time.perf_counter() - t1
+
+    # 2. every cell: its scenes through the chain
+    cell_rows: list[dict[str, Any]] = []
+    record_rows: list[dict[str, Any]] = []
+    band_rows: list[dict[str, Any]] = []
+    tilt_rows: list[dict[str, Any]] = []
+    all_runs: list[dict[str, Any]] = []
+    level_rows: list[list[Any]] = []
+    per_cell: dict[str, Any] = {}
+    level_cols: list[str] | None = None
+    for c in cells:
+        name = c["configuration"]
+        sc = sets[(c["altitude_km"], c["orbit_class"])]
+        scene_file = sc_dir / f"{sc.name()}.npz"
+        opts = {**wc.DEFAULTS, "configuration": name, "isis_sample": 0, "profiles": [], "seeds": [1],
+                "clutter": list(pil["clutter"]), "uncertainty": unc, "keep_assessment": True,
+                "scene_file": str(scene_file), "scene_indices": list(range(sc.n_scenes)),
+                "levels_hook": "tss.studies.wp6_budget:extra_levels"}
+        wc._init(config, opts)
+        jobs = wc.job_list(opts, 0)
+        t1 = time.perf_counter()
+        results: dict[str, dict[str, Any]] = {}
+        with ProcessPoolExecutor(max_workers=max(1, min(workers, len(jobs))), initializer=wc._init,
+                                 initargs=(config, opts)) as ex:
+            futs = {ex.submit(wc.run_job, j): j for j in jobs}
+            for fut in as_completed(futs):
+                results[wc.run_id(futs[fut])] = fut.result()
+        wall = time.perf_counter() - t1
+        runs = _scene_runs(results, jobs, wc, name)
+        good = [r for r in runs if not r.get("error")]
+        good_ids = {r["run_id"] for r in good}
+        lev = {wc.run_id(j): {k: np.asarray(v, dtype=float) for k, v in results[wc.run_id(j)]["levels"].items()}
+               for j in jobs if results[wc.run_id(j)]["levels"] is not None and wc.run_id(j) in good_ids}
+        cell = fe.CellSpec(c["altitude_km"], c["antenna_length_m"], c["orbit_class"], c["solar"])
+        records = requirement_records(good, cell, covered=(sc.covered, sc.n_finite), **bars)
+        lab = fe.cell_label(records)
+
+        # budget statistics, over the scenes where the retrieval starts: all of them and by band
+        started = [r for r in good if float(r["scene_fn_sat_hz"]) >= 0.33e6 and r["run_id"] in lev]
+        lv_started = [lev[r["run_id"]] for r in started]
+        bud = bt.cell_row(started, lv_started, [None] * len(started)) if started else {}
+        bud["lateral_gradient_median_m"] = bud.get("lateral_gradient_median_m", float("nan"))
+        for k, (lo, _hi) in enumerate(bands_mhz()):
+            sel = [r for r in good if int(r["scene_band"]) == k and r["run_id"] in lev]
+            if not sel:
+                continue
+            br = bt.cell_row(sel, [lev[r["run_id"]] for r in sel], [None] * len(sel))
+            band_rows.append({"cell": name, "band": bt.band_of(lo + 1e-9), "scenes": len(sel),
+                              "band_prob": float(sc.band_prob[k]), **{kk: br.get(kk) for kk in BUDGET_COLUMNS}})
+        pts = level_arrays(lv_started)
+        for tr in tilt_axis(pts, tilts):
+            tilt_rows.append({"cell": name, **tr})
+        cpu = [float(r["cpu_s"]) for r in good if r.get("cpu_s") not in (None, "")]
+        r05, r07 = records["SCI-05"], records["SCI-07"]
+        cell_rows.append({
+            "cell": name, "altitude_km": c["altitude_km"], "antenna_length_m": c["antenna_length_m"],
+            "orbit_class": c["orbit_class"], "solar": c["solar"], "label": lab["label"], "binding": lab["binding"],
+            "failing": ";".join(lab["failing"]), "n_in_scope": lab["n_in_scope"], "n_evaluated": lab["n_evaluated"],
+            "marginal": ";".join(lab["marginal"]), "scenes": len(runs), "scenes_failed": len(runs) - len(good),
+            "scenes_started": len(started), "coverage": sc.coverage, "n_draw": sc.n_finite,
+            "sci05_verdict": r05["verdict"], "sci05_share_threshold": r05.get("share_threshold"),
+            "sci05_share_goal": r05.get("share_goal"), "sci05_ci_threshold": r05.get("ci_threshold"),
+            "sci07_verdict": r07["verdict"], "sci07_share_threshold": r07.get("share_threshold"),
+            "sci07_share_goal": r07.get("share_goal"), "sci07_ci_threshold": r07.get("ci_threshold"),
+            "sci05_product": r05.get("product"), "sci07_product": r07.get("product"),
+            **{kk: bud.get(kk) for kk in BUDGET_COLUMNS},
+            "wall_s": wall, "workers": min(workers, len(jobs)), "cpu_s_mean": float(np.mean(cpu)) if cpu else float("nan"),
+            "cpu_s_total": float(np.sum(cpu)) if cpu else float("nan")})
+        for rec in records.values():
+            record_rows.append({"cell": name, **{k: v for k, v in rec.items() if not isinstance(v, dict)}})
+        all_runs += runs
+        for r in good:
+            lv = lev.get(r["run_id"])
+            if lv is None:
+                continue
+            keys = [k for k in lv if np.asarray(lv[k]).size == np.asarray(lv["alt_m"]).size]
+            if level_cols is None:
+                level_cols = keys
+            for i in range(int(np.asarray(lv["alt_m"]).size)):
+                level_rows.append([name, r["run_id"], i] + [repr(float(np.asarray(lv[k])[i])) if k in lv else "" for k in level_cols])
+        per_cell[name] = {"cell": cell.as_dict(), "label": lab, "scene_set": sc.describe(), "wall_s": wall}
+
+    # 3. the outputs
+    outputs: list[Path] = []
+
+    def put(fname: str, cols: list[str], rows: list[dict[str, Any]]) -> None:
+        pth = out_dir / fname
+        _write_csv(pth, cols, rows)
+        outputs.append(pth)
+
+    put("trade_space_cells.csv", list(cell_rows[0]) if cell_rows else [], cell_rows)
+    put("trade_space_records.csv", sorted({k for r in record_rows for k in r}, key=lambda k: (k != "cell", k != "requirement", k)),
+        record_rows)
+    put("trade_space_bands.csv", list(band_rows[0]) if band_rows else [], band_rows)
+    put("trade_space_tilt.csv", list(tilt_rows[0]) if tilt_rows else [], tilt_rows)
+    put("trade_space_runs.csv", sorted({k for r in all_runs for k in r if k != "assessment"},
+                                       key=lambda k: (k != "configuration", k != "run_id", k)),
+        [{**r, "assessment": ""} for r in all_runs])
+    pth = out_dir / "trade_space_levels.csv.gz"
+    write_gz_rows(pth, ["cell", "run_id", "level"] + list(level_cols or []), level_rows)
+    outputs.append(pth)
+    failed = [r for r in all_runs if r.get("error")]
+    pth = out_dir / "trade_space.json"
+    pth.write_text(json.dumps({"trade_space": block, "subset": list(fe.SUBSET), "subset_sha256": fe.subset_hash(),
+                               "groups": fe.GROUPS, "scene_sets": {sc.name(): sc.describe() for sc in sets.values()},
+                               "draw_s": draw_s, "workers": workers, "tilts_deg": list(tilts),
+                               "reference_tilt_deg": DEFAULT_TILT_DEG, "cells": per_cell}, indent=2, default=str),
+                   encoding="utf-8")
+    outputs.append(pth)
+    wall_all = time.perf_counter() - t0
+    summary = _summary_pilot(cell_rows, tilt_rows, sets, draw_s, workers, wall_all)
+    if failed:
+        summary += (f"\n**{len(failed)} of {len(all_runs)} chain runs failed**, so the cells above are not a result.  "
+                    f"First error: {failed[0]['configuration']} {failed[0]['run_id']}: {failed[0]['error']}\n")
+    cpu_all = [float(r["cpu_s"]) for r in all_runs if r.get("cpu_s") not in (None, "")]
+    metrics = {"n_cells": len(cell_rows), "n_runs": len(all_runs), "n_runs_failed": len(failed),
+               "cpu_s_per_run_mean": float(np.mean(cpu_all)) if cpu_all else float("nan"), "wall_s": wall_all}
+    return StudyResult(outputs=outputs, summary=summary, metrics=metrics, exit_code=1 if failed else 0)
+
+
+def _f(v: Any, nd: int = 2) -> str:
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return "-"
+    return "-" if not math.isfinite(x) else f"{x:.{nd}f}"
+
+
+def _summary_pilot(cells: list[dict[str, Any]], tilts: list[dict[str, Any]], sets: dict[Any, Any], draw_s: dict[str, float],
+                   workers: int, wall_s: float) -> str:
+    n_runs = sum(int(c["scenes"]) for c in cells)
+    lines = [f"P2 pilot: {len(cells)} cells, {n_runs} chain runs of IRI scenes, {wall_s / 60:.1f} min wall on {workers} workers.  "
+             "SCI-05 and SCI-07 are scored in two steps (coverage of the orbit class, then the weighted share of the scenes that "
+             "start); INS-10, SCI-01 and SCI-18 are logged.  The sigma columns are the median over the retrieved points of the "
+             "scenes that start.", "",
+             "| Cell | Label | Coverage | SCI-05 thr / goal | SCI-07 thr / goal | Verdicts (05, 07) | sigma no lateral m | sigma with lateral m | CPU-s/run |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for c in cells:
+        lines.append(f"| {c['cell']} | {c['label']} | {_f(c['coverage'], 3)} | {_f(c['sci05_share_threshold'], 3)} / "
+                     f"{_f(c['sci05_share_goal'], 3)} | {_f(c['sci07_share_threshold'], 3)} / {_f(c['sci07_share_goal'], 3)} | "
+                     f"{c['sci05_verdict']}, {c['sci07_verdict']} | {_f(c['sigma_h_total_no_lateral_m'], 0)} | "
+                     f"{_f(c['sigma_h_total_m'], 0)} | {_f(c['cpu_s_mean'], 1)} |")
+    lines += ["", "Scene sets (draw of "
+              + ", ".join(f"{sc.name()}: {sc.n_finite} samples in {draw_s[sc.name()] / 60:.1f} min, coverage {sc.coverage:.4f}"
+                          for sc in sets.values()) + ").", ""]
     return "\n".join(lines)
