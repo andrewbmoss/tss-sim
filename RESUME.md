@@ -2581,9 +2581,13 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
   INS-21 is met at block level by the primary design (one AD9959 die and one REFCLK for the chirp and the de-chirp
   reference), resting on an uncited datasheet property; the AD9910 fallback cannot be decided.  INS-33 is not met by the
   documented design: the Required Phase 1a digitiser (MOTU M4) has no external clock input, and INS-33 is in neither
-  the BOM Rev 1 nor the WP9 bench specification Rev A.  Report: `/mnt/project-files/wp8/ins21_ins33_independent_review_2026-12-26.md`.
+  the BOM Rev 1 nor the WP9 bench specification Rev A (both amended in place the same day, see below).  Report: `/mnt/project-files/wp8/ins21_ins33_independent_review_2026-12-26.md`.
   Both stay `open` until Andrew's schematic review.
-* **For Andrew:** whether a bench or BOM revision should add INS-33 (a digitiser with a clock input), the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **INS-33 digitiser (Andrew, 26 Dec 2026: "Yes, include the digitizer"):** BOM Rev 1 and bench specification Rev A amended in place (Dissertation PR 104):
+  A19 is a digitiser with an external clock input, model not chosen (the M4 quote is a flagged placeholder), HR-20 and WP9-10 added, test T0.6
+  with a proposed 0.1 ppm criterion for Andrew to agree.  INS-33 stays `open` for the schematic review (an initial, not production-ready set is to be drawn)
+  and the bench run.
+* **For Andrew:** the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`

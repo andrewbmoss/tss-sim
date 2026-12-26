@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: ee048650139c3a23c28f3b83c10fb505e443cf86b4f8d7b1a327f53f7f12b3a6
+source_sha256: 2096517f46215b4781e941e6e1a7a385c4e60ed04c409db9aec402f52e5712ac
 revision: H
 counts:
   SCI: 28
@@ -1181,10 +1181,13 @@ requirements:
     verification: 'I, S. Schematic and architecture review; tss-sim L2 shares one reference between the
       paths (wp5_oscillator_check). Status (2026-12-26): open. Evidence: scripts/wp5_oscillator_check.py.
       Independent document review, 26 December 2026 (no schematic exists): not met by the documented design,
-      because the Required Phase 1a digitiser (MOTU M4) has no external clock input, and INS-33 appears
-      in neither the BOM nor the bench specification. Open: Andrew''s schematic review is not done, and
-      no schematic exists in either repository. The sample clock of the Required bench digitiser is free-running,
-      and only the Recommended custom digitiser B02 is documented as clocked from the DDS reference.'
+      because the Required Phase 1a digitiser (MOTU M4) had no external clock input, and INS-33 appeared
+      in neither the BOM nor the bench specification. Andrew decided the same day that the digitiser is
+      to be clocked from the synthesiser reference. BOM Rev 1 and the WP9 bench specification Rev A were
+      amended in place: A19 now requires an external clock input (HR-20), and WP9-10 and test T0.6 check
+      the sample clock on the bench. Open: Andrew''s schematic review is not done, and no schematic exists
+      in either repository (an initial set is to be drawn, not production ready). The digitiser model
+      is not chosen, and T0.6 (proposed 0.1 ppm, to be agreed) has not been run on the bench.'
     verification_methods:
     - I
     - S
