@@ -2562,7 +2562,13 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **Decided 26 Dec 2026 (Andrew):** off-vertical echoes (SCI-25, INS-16) are inside the dissertation boundary and are to be
   modelled and characterized (thread "Model and characterize oblique echoes"); both stay open.  Storm-day performance
   (SCI-13, SW-04) is characterized and does not drive pass or fail.
-* **For Andrew:** who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **Independent review of INS-21 and INS-33 (26 Dec 2026, documents only, no schematic exists in either repository):**
+  INS-21 is met at block level by the primary design (one AD9959 die and one REFCLK for the chirp and the de-chirp
+  reference), resting on an uncited datasheet property; the AD9910 fallback cannot be decided.  INS-33 is not met by the
+  documented design: the Required Phase 1a digitiser (MOTU M4) has no external clock input, and INS-33 is in neither
+  the BOM Rev 1 nor the WP9 bench specification Rev A.  Report: `/mnt/project-files/wp8/ins21_ins33_independent_review_2026-12-26.md`.
+  Both stay `open` until Andrew's schematic review.
+* **For Andrew:** whether a bench or BOM revision should add INS-33 (a digitiser with a clock input), the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`

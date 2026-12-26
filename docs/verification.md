@@ -384,8 +384,8 @@ points is `differs, cause not isolated`, and beyond that `not reproduced`.
 The check **fails**: 2 of 18 items are reproduced, 1 differs with the cause not isolated, and 15 are not reproduced.  At
 10 LT the model reflects at 140 km (paper 178 km) and gives 19.2 dB round trip (paper 44.7 dB) and an E peak of
 0.34 dB/km (paper 1.0).  At 04 LT the layer peaks at 2.65 MHz and the wave does not reach its cutoff; in the sweep only
-08 to 20 LT reflect.  The paper's density is lower than IRI-2020 above 110 km (2.4e11 m^-3 at 178 km against 6.4e11 m^-3
-at 180 km), so part of the difference is the profile.  A diagnostic runs the model's absorption on the paper's own day
+08 to 20 LT reflect.  The paper's density is lower than IRI-2020 above 110 km (2.4e11 m^-3 at 178 km against 6.2e11 m^-3
+at 178 km), so part of the difference is the profile.  A diagnostic runs the model's absorption on the paper's own day
 density and collision frequency (both read from Figs. 1 and 2, the second for 10 N): 26.3 dB round trip (band 15.2 to
 43.9 dB from the reading uncertainty) and 0.57 dB/km, against 44.7 dB and 1.0 dB/km.  A factor of about 1.7 therefore
 remains with the paper's own profile, at the edge of the reading uncertainty.  The cause is not isolated.  The candidates
