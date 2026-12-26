@@ -1,0 +1,30 @@
+{
+  "study": "data_volume",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp0_data_volume",
+  "manifest": "data\\reference\\wp0_data_volume\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp0_data_volume\\data_volume.csv",
+    "data\\reference\\wp0_data_volume\\data_volume.json",
+    "data\\reference\\wp0_data_volume\\data_volume.md",
+    "data\\reference\\wp0_data_volume\\summary.md"
+  ],
+  "metrics": {
+    "l1a_matrix_bytes_A1_900km": 16695,
+    "l1a_matrix_MB_per_day_A1_4p26s": 338.5074626865671,
+    "l1a_matrix_MB_per_day_A1_6p7s": 215.2907462686567,
+    "threshold_set_MB_per_day_O1_A1_900km": 108.63233937887719,
+    "goal_set_MB_per_day_O1_A1_900km": 434.5524745520678,
+    "vector_factor": {
+      "raw": 3.0,
+      "l1a": 2.9736375458091975,
+      "l1b": 1.9754601226993864,
+      "threshold_set_O1": 2.2700730236088527,
+      "goal_set_O1": 2.7196644371723977
+    }
+  },
+  "work_packages": [
+    "WP0"
+  ],
+  "claims": []
+}

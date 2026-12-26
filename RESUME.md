@@ -2559,10 +2559,43 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **Fixed here:** bare `pytest` stopped at collection (seven files import `tests.unit...`); `pythonpath` in
   `pyproject.toml` now includes the repository root.  The fast suite was not run on 03ba56b, only collected
   (2636 tests, 42 slow, 4 needing MATLAB, PHaRLAP or the network).
-* **For Andrew:** whether storm days (SCI-13, SW-04) and off-vertical echoes (SCI-25, INS-16) are inside the
-  boundary, who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **Decided 26 Dec 2026 (Andrew):** off-vertical echoes (SCI-25, INS-16) are inside the dissertation boundary and are to be
+  modelled and characterized (thread "Model and characterize oblique echoes"); both stay open.  Storm-day performance
+  (SCI-13, SW-04) is characterized and does not drive pass or fail.
+* **For Andrew:** who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
   on the PC: 25 checks, 14 pass, 1 partial (Poole, A5a and A6), 1 skipped, 9 not run.  Details at the end of
   `docs/verification.md`.
+
+### WP8 P2, V1 and V2 checks wired, and the SRM status line (2026-12-26, branch `claude/wp8-p2-pins`)
+
+Andrew, 26 December 2026: "Storm day performance should be characterized, but does not drive pass/fail of
+requirements.  I will review schematics as well as an independent sub-agent.  V3 and V4 checks should be wired to
+existing pins where appropriate, and new pins run where not."
+
+* **Wired to existing pins:** `l2_l3_snr_consistency` and `linkbudget_vs_sample_receiver` (`wp3_reference_echo`,
+  worst loss 0.99 dB against 1.5 dB; one measurement counted at two levels), `leakage_cancellation_meets_ins24`
+  (`wp3_residual`, 12.3 dB at A1 and 13.4 dB at A2 behind the canceller against 10 dB; the detail states the
+  negative margin without one), `c3_estimator_recovers_truth_velocity` (`wp5_route_one`, 58 of 58 noise-free untilted
+  and budget scenes within 1 m/s; the 1 m/s is the study's own, confirmed as the limit by Andrew on 26 December 2026).  `tss verify --level all`:
+  25 checks, 18 pass, 1 partial, 1 skipped, 5 not run on the PC (verified there).  Franklin and MacLean was added
+  afterwards (see below): 18 pass, 2 partial, 1 skipped, 4 not run (NeQuick 2, Zawdie, Chartier, and the permanent V4
+  limitation).
+* **Status file:** SCI-13 and SW-04 stay `open` with the decision recorded (characterize by Kp class, no pass or
+  fail); INS-21 and INS-33 name the reviewers (Andrew and an independent sub-agent, not done); SCI-01, SCI-05, SCI-07
+  and SCI-18 now carry the WP6 close-out values.
+* **SRM Rev H:** every requirement's Verification cell ends with a dated status line generated from
+  `verification_status.yaml` (`Dissertation/Plans/amend_srm_status_2026-12-26.py`, XML-level, SCI-01 left with the WP6
+  wording).  `srm_catalog.yaml` regenerated with `scripts/import_srm.py`.  This PR needs tss-sim PR 124 merged
+  first (both regenerate the catalogue; rerun the importer after merging), and the Dissertation PR merged for
+  `test_the_catalogue_matches_the_workbook`.
+* **New pins (strict, each under 2 s):** `wp0_data_volume`, `wp3_antenna_scale`, `wp3_link_budget` (branch
+  `claude/project-thread-4pyod0`, own PR).  They agree with every figure the code and docs cited; the status entries
+  of INS-10, INS-13, INS-19, INS-20 and MIS-11 now name them.
+* **Franklin and MacLean 1969:** study `franklin_maclean_check`, pin `wp8_franklin_maclean_check` (strict).  The paper
+  states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
+  and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
+  registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
+* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).

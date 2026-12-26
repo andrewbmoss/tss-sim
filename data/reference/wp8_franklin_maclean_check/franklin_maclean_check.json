@@ -1,0 +1,74 @@
+{
+  "rows": [
+    {
+      "item": "end point, 0.6 MHz",
+      "f_mhz": 0.6,
+      "paper_k_low": 20000000.0,
+      "paper_k_high": 20000000.0,
+      "source": "p. 900, Sec. II-G",
+      "kind": "measured end point",
+      "model_k": 20000000.0,
+      "model_noise_dbw_per_hz": -155.58886721657785,
+      "difference_db": 0.0,
+      "tolerance_db": 2.0,
+      "outcome": "reproduced",
+      "note": "Stated accuracy +/- 2 dB.  The model passes through this point by construction."
+    },
+    {
+      "item": "end point, 12 MHz",
+      "f_mhz": 12.0,
+      "paper_k_low": 400000.0,
+      "paper_k_high": 400000.0,
+      "source": "p. 900, Sec. II-G",
+      "kind": "measured end point",
+      "model_k": 400000.00000000006,
+      "model_noise_dbw_per_hz": -172.57856725993804,
+      "difference_db": 9.64327466553287e-16,
+      "tolerance_db": 2.0,
+      "outcome": "reproduced",
+      "note": "Stated accuracy +/- 2 dB.  The model passes through this point by construction."
+    },
+    {
+      "item": "Table I, 2 MHz",
+      "f_mhz": 2.0,
+      "paper_k_low": 9170605.2144883,
+      "paper_k_high": 9170605.2144883,
+      "source": "p. 904, Table I",
+      "kind": "design figure",
+      "model_k": 4151650.1984065636,
+      "model_noise_dbw_per_hz": -162.41695962871916,
+      "difference_db": -3.4417724344910585,
+      "tolerance_db": 2.5,
+      "outcome": "differs",
+      "note": "Galactic noise 45 dB over kTB for the Alouette II design example, integer dB, at 290 K.  Not a measurement; tolerance is the +/- 2 dB of the measurements and 0.5 dB of rounding."
+    },
+    {
+      "item": "extrapolation, 0.33 MHz",
+      "f_mhz": 0.33,
+      "paper_k_low": 20000000.0,
+      "paper_k_high": 30000000.0,
+      "source": "p. 900, Sec. II-G",
+      "kind": "extrapolated range",
+      "model_k": 43659762.18273106,
+      "model_noise_dbw_per_hz": -152.19835351569554,
+      "difference_db": 1.629601110325488,
+      "tolerance_db": 2.0,
+      "outcome": "reproduced",
+      "note": "Not measured below 0.6 MHz.  The paper says the temperature is probably 2e7 to 3e7 K from 0.1 to 0.6 MHz."
+    },
+    {
+      "item": "extrapolation, 0.1 MHz",
+      "f_mhz": 0.1,
+      "paper_k_low": 20000000.0,
+      "paper_k_high": 30000000.0,
+      "source": "p. 900, Sec. II-G",
+      "kind": "extrapolated range",
+      "model_k": 207582509.92032814,
+      "model_noise_dbw_per_hz": -145.42725958535897,
+      "difference_db": 8.400695040662065,
+      "tolerance_db": 2.0,
+      "outcome": "differs",
+      "note": "Not measured below 0.6 MHz.  p. 926 says a maximum of about 2e7 K, decreasing below 0.1 MHz."
+    }
+  ]
+}

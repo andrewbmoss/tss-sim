@@ -326,7 +326,7 @@ the verification that exists, for the reasons below.  The same run on the checko
    `isis1_retrieval`.  Their status in the audit is from the work, not from those reasons.
 9. The studies `data_volume`, `antenna_scale` and `link_budget` have no pinned reference run, and they are the
    evidence for INS-13, INS-19, INS-20 and MIS-11.  Rule 1 and rule 3 of `CLAUDE.md` ask for a strict pinned run
-   for any number the dissertation cites.
+   for any number the dissertation cites.  Pinned on 26 December 2026 (see the follow-up at the end).
 
 **Not changed by the audit.**  `levels.py` and the check texts are as they were.  Items 1 to 5 are WP8 P2 to P4
 work (wiring the V3 and V1 checks to their pins, the V4 check to `isis1_retrieval`, and the stale texts).  The
@@ -344,3 +344,39 @@ peak (SCI-01).  A check for Poole and Evans was added because the pin has its it
 25 checks, 14 pass, 0 fail, 1 partial, 1 skipped, 9 not run, 15 of 25 ran.  What is still not run: the V1 cross-layer
 SNR, C3 and leakage checks, the V2 NeQuick 2 and link budget against receiver checks, the transcription verifier
 (skipped), Zawdie, Franklin and MacLean, Chartier, and the permanent V4 limitation.
+
+### Follow-up: V1 and V2 read the WP3 and WP5 pins (26 December 2026)
+
+Andrew's instruction of 26 December 2026 was to wire checks to existing pins where that is appropriate and to run
+new pins where it is not.  Four checks that were not run now read pins that are checked in:
+
+| Check | Pin | Rule | Result |
+| --- | --- | --- | --- |
+| V1 `l2_l3_snr_consistency` | `wp3_reference_echo/study` (`chain_check`) | worst loss of measured against predicted SNR under 1.5 dB, the tolerance of `tests/unit/test_reference_echo.py` | pass, worst 0.99 dB at six frequencies, 1050 km |
+| V2 `linkbudget_vs_sample_receiver` | the same pin | the same rule | pass.  This is one measurement counted at two levels, not two results |
+| V1 `leakage_cancellation_meets_ins24` | `wp3_residual` (primed, A1 and A2) | margin behind the 30 dB canceller at least 10 dB, no step failing | pass, 12.3 dB (A1) and 13.4 dB (A2).  Without a canceller the margin is negative and 105 of 159 A1 steps fail, which the detail states |
+| V1 `c3_estimator_recovers_truth_velocity` | `wp5_route_one` | pinned estimator within 1 m/s of the truth drift on every formed noise-free untilted and budget scene | pass, 58 of 58.  The 1 m/s is the study's own and was confirmed as the limit by Andrew on 26 December 2026 |
+
+These bound what the models predict.  The leakage margin depends on the canceller of INS-31 and on AM within INS-30,
+and its floor on the instrument is a WP9 bench quantity.  The tilted drift scenes carry a known geometric bias and
+are not scored by the C3 check.
+
+Franklin and MacLean 1969 now has its study and pin (`franklin_maclean_check`, `data/reference/wp8_franklin_maclean_check`,
+26 December 2026).  The paper has no noise against frequency table or curve: it states two measured end points (2e7 K at
+0.6 MHz, 4e5 K at 12 MHz, +/- 2 dB, p. 900), which the model passes through by construction, one design figure (Table I,
+p. 904, 45 dB over kTB at 2 MHz, which is 3.4 dB above the model) and a guess for 0.1 to 0.6 MHz (2e7 to 3e7 K, p. 900;
+the model is 1.6 dB above it at 0.33 MHz and 8.4 dB above at 0.1 MHz).  The check is `partial`: 3 of 5 items, 1 of the 3
+that are independent of the model's construction.  Run: 25 checks, 18 pass, 2 partial, 1 skipped, 4 not run.
+
+The Zawdie check was registered as a topside ionogram comparison.  Zawdie et al. (2017, Radio Science 52, 767-783)
+calculate HF absorption from the ground and have no ionograms, so the check is renamed `zawdie_2017_hf_absorption`
+and its target is the total absorption of Figs. 1 and 10 (5 MHz X mode: about 44 to 45 dB by day and 2.3 dB at night,
+read from the plots to about +/- 2 dB).  It needs an electron-neutral collision term that L1 absorption does not have.
+
+What still has no reference values or no study: Zawdie 2017 (above), Chartier 2022 (the published cases are Fig. 2,
+a picture, plus counts; the PHaRLAP tier does vertical incidence only, so the replication is limited to the two vertical
+ionograms), and the V2 NeQuick 2 comparison (no `nequick2` L0 tier).  The studies
+`data_volume`, `antenna_scale` and `link_budget` were pinned strict on 26 December 2026 as `wp0_data_volume`,
+`wp3_antenna_scale` and `wp3_link_budget` (each under 2 s on a clean tree at 2df28dc and its two successors;
+tss-sim PR for branch `claude/project-thread-4pyod0`).  Every number that the code and docs already cited
+matches the pins.

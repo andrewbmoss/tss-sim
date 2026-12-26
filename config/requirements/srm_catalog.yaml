@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 3f5e2a7cf55e6c5bdc6b91dd4b41d2d53b5842297beee37fd4d82114ef795ad2
+source_sha256: a20e024e7257a268311248307b7fcda9f7174a625b2be2bd196062af6077db28
 revision: H
 counts:
   SCI: 28
@@ -52,7 +52,9 @@ requirements:
       threshold met over 600–900 km at every solar level; hmF2 0.1/99.9 percentiles inside 200–500 km;
       MIS-01 met as 99.9% of samples; storm-time hmF2 not verified (Open Item 17). Goal unchanged; from
       a 0.33 MHz start it covers 85.6% of profiles at 1000 km and 65.3% at 1400 km in a deep minimum (45%
-      on the ISIS-1 bound), stated as an expected exceedance (§5.12).'
+      on the ISIS-1 bound), stated as an expected exceedance (§5.12). Status (2026-12-26): partial. Evidence:
+      sci02_threshold, sci02_margin study; WP0 closure of 20 Oct 2026. Open: Storm-time hmF2 is not verified
+      (Open Item 17). The goal at 1400 km is an expected exceedance.'
     verification_methods:
     - A
   SCI-03:
@@ -66,7 +68,9 @@ requirements:
       The lower edge does not: an O-mode wave cannot propagate below the local plasma frequency at the
       sounder''s own position, whatever density this requirement asks to observe. §5.6 measures that limit
       against IRI-2020 and §5.7 checks it against ISIS-1 observations; INS-01 states it.'
-    verification: A, S. §5.1; simulated depletion crossing. Tied to INS-17.
+    verification: 'A, S. §5.1; simulated depletion crossing. Tied to INS-17. Status (2026-12-26): verified
+      through the parent requirement. Evidence: Scored as INS-01a and INS-01b. Open: The interior of a
+      depletion rests on SCI-22, which is partial.'
     verification_methods:
     - A
     - S
@@ -79,7 +83,8 @@ requirements:
     goal: ΔNe/Ne ≤ 5%
     basis: Instantaneous values depart ≥30% from models (Chartier 2022); a measurement must be several
       times better to discriminate. RPI states 5% in frequency = 10% in density.
-    verification: A, S. Step law (SRM Derivations §2); L5 metric frequency_step_fraction_max through INS-02.
+    verification: 'A, S. Step law (SRM Derivations §2); L5 metric frequency_step_fraction_max through
+      INS-02. Status (2026-12-26): verified through the parent requirement. Evidence: L5 metric frequency_step_fraction_max.'
     verification_methods:
     - A
     - S
@@ -94,9 +99,12 @@ requirements:
       injection, and comparison with independent in-situ density at conjunctions (SW-01, SW-03). In flight,
       verified against co-located ISR or in-situ measurements and the resonance-derived plasma frequency
       at the spacecraft.
-    verification: S, R, O. L5 density error against truth from the magnetoionic inversion, scored in requirements.yaml
-      (SW-01); mode-mislabel injection and DMSP or ISIS-1 in-situ comparison (SW-03); in flight, ISR or
-      in-situ conjunctions and the resonance-derived f_N at the spacecraft.
+    verification: 'S, R, O. L5 density error against truth from the magnetoionic inversion, scored in
+      requirements.yaml (SW-01); mode-mislabel injection and DMSP or ISIS-1 in-situ comparison (SW-03);
+      in flight, ISR or in-situ conjunctions and the resonance-derived f_N at the spacecraft. Status (2026-12-26):
+      partial. Evidence: M2 campaign (wp6_p6c_campaign): at threshold or better for 93.1 % of 7,790 ISIS-1
+      records, clutter on; the gate of SW-02 passes. Open: In-situ comparison (DMSP, ISIS-1 probes), the
+      mode-mislabel injection (SW-03) and flight are not done. The ISIS-1 figures are agreement with IRI.'
     verification_methods:
     - S
     - R
@@ -111,7 +119,9 @@ requirements:
       models (Stankov). Sampling at H/5 to H/10 is required to recover shape. See §5.2 — this requirement
       and SCI-04 are the same requirement in different variables.
     verification: 'A, S. §5.2; L5 metric virtual_range_resolution_by_frequency through INS-05, scored
-      per band. Band-bottom trade settled 2026-09-30: INS-05 stated per band.'
+      per band. Band-bottom trade settled 2026-09-30: INS-05 stated per band. Status (2026-12-26): partial.
+      Evidence: Scored per band as INS-05. Open: The height-sampling part (20 km, 10 km goal) is not a
+      metric.'
     verification_methods:
     - A
     - S
@@ -127,8 +137,11 @@ requirements:
       error of the simulated retrieval against truth, including measured ionospheres used as truth (SW-01,
       SW-02). The retrieval includes the magnetic field, without which the error is itself of the size
       of this requirement.
-    verification: S, R. L5 height error against truth from the magnetoionic inversion, scored in requirements.yaml
-      (SW-01); ISR profiles used as truth (SW-02).
+    verification: 'S, R. L5 height error against truth from the magnetoionic inversion, scored in requirements.yaml
+      (SW-01); ISR profiles used as truth (SW-02). Status (2026-12-26): partial. Evidence: M2 campaign
+      (wp6_p6c_campaign): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent
+      scatter radar echo census (isr_echo_census). Open: Incoherent scatter profiles as truth were tried
+      and the archive is inadequate (23 Dec 2026). The ISIS-1 figures are agreement with IRI.'
     verification_methods:
     - S
     - R
@@ -144,7 +157,9 @@ requirements:
       the trace runs to large apparent range exactly where the most important parameter is read. At 900
       km with hmF2 at 200 km the true range is 700 km, so the threshold is 1050 km (amended 2026-09-29
       from 1000 km, which served only h_sat ≤ 800 km).
-    verification: A. Ray tracing, including Z-trace and ducted echoes.
+    verification: 'A. Ray tracing, including Z-trace and ducted echoes. Status (2026-12-26): partial.
+      Evidence: L5 metric unambiguous_range_m; goal_knockons. Open: Ray tracing of Z-trace and ducted
+      echoes is not done.'
     verification_methods:
     - A
   SCI-09:
@@ -159,7 +174,8 @@ requirements:
       justified only the previous ≤100 km value; an individual depletion envelope is ~300 km (302 ± 41
       km, Navas-Portella et al. 2025; a few to 10 degrees of longitude, Aa et al. 2023), and ≤100 km yields
       three profiles across it, which is not enough to place the walls. See Finding F7 and §5.5.
-    verification: A, S. L5 metric along_track_sampling_m.
+    verification: 'A, S. L5 metric along_track_sampling_m. Status (2026-12-26): verified. Evidence: Scored
+      in every campaign; A1 at 32.0 km is inside the threshold and outside the goal (Rev H).'
     verification_methods:
     - A
     - S
@@ -172,7 +188,9 @@ requirements:
     basis: Stankov reports 15 min operational reconstruction is adequate for most applications including
       storms. Not achievable from a single spacecraft — this is the requirement that drives the constellation.
       Superseded for the post-sunset sector by SCI-24, which is tighter.
-    verification: A. Constellation coverage study. Open Item 6.
+    verification: 'A. Constellation coverage study. Open Item 6. Status (2026-12-26): declared. Evidence:
+      None. A single spacecraft cannot meet the revisit. Open: Constellation sizing is a mission-level
+      result.'
     verification_methods:
     - A
   SCI-11:
@@ -183,7 +201,8 @@ requirements:
     goal: Full global including polar cap
     basis: Q1 explicitly asks for the latitude/longitude/local-time dependence. Drives inclination ≥80°
       and a non-sun-synchronous orbit.
-    verification: A. Orbit propagation. Mission level.
+    verification: 'A. Orbit propagation. Mission level. Status (2026-12-26): declared. Evidence: Orbit
+      classes O1 to O3 in the configuration set.'
     verification_methods:
     - A
   SCI-12:
@@ -195,7 +214,8 @@ requirements:
     goal: ≥24 months, phased to cover a solar maximum
     basis: Local time precession plus a full seasonal cycle is the minimum that lets Q1 be answered without
       aliasing season against local time.
-    verification: A, I. Mission design. Mission level.
+    verification: 'A, I. Mission design. Mission level. Status (2026-12-26): declared. Evidence: None
+      in tss-sim.'
     verification_methods:
     - A
     - I
@@ -214,8 +234,11 @@ requirements:
       G defines "degraded but valid" so the requirement can be scored; the factor of two is a proposal
       to be confirmed (Open Item 8). Verified in simulation on historical storm days, scored separately
       by Kp class (SW-04).'
-    verification: S. Storm-day L0 states, every metric reported by Kp class (SW-04). Definition to be
-      confirmed (Open Item 8).
+    verification: 'S. Storm-day L0 states, every metric reported by Kp class (SW-04). Definition to be
+      confirmed (Open Item 8). Status (2026-12-26): open. Evidence: IRTAM map tier and its fixture test
+      (docs/irtam-validation.md). Open: No storm-day campaign. Storm-day performance is to be characterised
+      by Kp class and reported, and it does not drive pass or fail (Andrew, 26 December 2026). The meaning
+      of degraded but valid is Open Item 8.'
     verification_methods:
     - S
   SCI-14:
@@ -230,7 +253,9 @@ requirements:
       the upper hybrid frequency, so the O trace is not alone there. Above it the O/X separation is ≈fH/2
       at the reflection point, which is 0.63 MHz at 300 km falling to 0.35 MHz at 1000 km. Mode identification
       removes the density ambiguity of SCI-05 and gives an independent check on fH.
-    verification: S. L1 magnetoionic propagation; simulated ionograms above and below f_x.
+    verification: 'S. L1 magnetoionic propagation; simulated ionograms above and below f_x. Status (2026-12-26):
+      partial. Evidence: Scored as INS-08. Open: The Z trace below f_x is not modelled (no Z branch in
+      L1).'
     verification_methods:
     - S
   SCI-15:
@@ -249,8 +274,10 @@ requirements:
       of each echo, which is what route one of TV Chapter 8 delivers. Resolution is the goal: separating
       two scatterers in one range cell shows finer structure inside a bubble. Where more than one scatterer
       shares a cell, the threshold accuracy holds only once they are separated.'
-    verification: S, B. Doppler-mode simulation against a known truth drift; bench Doppler injection on
-      the prototype.
+    verification: 'S, B. Doppler-mode simulation against a known truth drift; bench Doppler injection
+      on the prototype. Status (2026-12-26): partial. Evidence: WP5 route one at signal level (wp5_rebaseline_campaign);
+      wp5_null_scan; V1 check c3_estimator_recovers_truth_velocity (wp5_route_one, 58 of 58 untilted and
+      budget scenes within 1 m/s). Open: Bench Doppler injection is outside the boundary.'
     verification_methods:
     - S
     - B
@@ -265,7 +292,9 @@ requirements:
       and 20 MHz with K_f = 5.6 MHz/s this is 3.6 km, or 3.6 cells at the 1.0 km range cell of the A1
       sweep above 3 MHz. A 5° layer tilt projects 662 m/s of platform velocity and gives 2.4 km at 20
       MHz, which is also several cells. It is not negligible.
-    verification: A, S. §5.4; L5 metric residual_range_bias_cells through INS-09.
+    verification: 'A, S. §5.4; L5 metric residual_range_bias_cells through INS-09. Status (2026-12-26):
+      partial. Evidence: wp5_rebaseline_ins09, wp6_p6b_ins09. Open: The half-cell goal is not carried
+      by INS-09.'
     verification_methods:
     - A
     - S
@@ -278,7 +307,8 @@ requirements:
     goal: ≤100 ns (30 m)
     basis: 'Chartier: GPS timing at <100 ns gives <30 m virtual range error, which is the enabler for
       the cross-link geometry that multiplies the measurement count.'
-    verification: I, B. GNSS receiver specification; PPS timing test on the prototype.
+    verification: 'I, B. GNSS receiver specification; PPS timing test on the prototype. Status (2026-12-26):
+      outside the dissertation boundary. Evidence: None. Open: Bench (WP9).'
     verification_methods:
     - I
     - B
@@ -295,7 +325,10 @@ requirements:
       coverage is stated with its tails and is not scored: the fraction of points whose height error at
       matched density is within 1σ and within 2σ of the reported uncertainty, the fraction beyond 3σ,
       and the fraction of those outside 1σ that lie too high, for each truth set and clutter state (SW-01;
-      gate G1, amended 2026-12-04).'
+      gate G1, amended 2026-12-04). Status (2026-12-26): partial. Evidence: wp6_p6c_coverage, wp6_p6c_sigma_calibration:
+      a sigma for every retrieved point; within 1 sigma 0.76 and 0.54 (Chapman, clutter off and on), 0.63
+      and 0.44 (ISIS-1). Open: Coverage is stated and not scored (G1). Beyond 3 sigma it is 0.126 and
+      0.201 on ISIS-1 against 0.003 for a normal error, from trace errors the budget does not describe.'
     verification_methods:
     - S
   SCI-19:
@@ -307,8 +340,9 @@ requirements:
     goal: SNR ≥ 20 dB wherever phase or Doppler is measured
     basis: Franklin & MacLean used 10 dB as the trace-detection prerequisite; Chartier invokes the Rose
       criterion at ≈7 dB; Poole shows 20 dB gives <4° RMS phase error, which is what SCI-15 needs.
-    verification: A, S, B. Link budget; L5 metric snr_db_min through INS-10; calibrated-attenuator bench
-      test. Open Item 1 at the band edge.
+    verification: 'A, S, B. Link budget; L5 metric snr_db_min through INS-10; calibrated-attenuator bench
+      test. Open Item 1 at the band edge. Status (2026-12-26): partial. Evidence: Scored as INS-10. Open:
+      The 20 dB goal for phase and Doppler belongs to the drift tier. Calibrated attenuator test is bench.'
     verification_methods:
     - A
     - S
@@ -323,7 +357,10 @@ requirements:
     basis: Franklin & MacLean measured this in situ from Alouette over several years, from 0.6 to 14 MHz,
       and extrapolated it to 2–3×10⁷ K from 0.1 to 0.6 MHz. It is the correct reference for a spaceborne
       HF sounder; see §7, Finding F4.
-    verification: A, R. Cane bracket; Wind/WAVES RAD1; ISIS-1 AGC records (WP12).
+    verification: 'A, R. Cane bracket; Wind/WAVES RAD1; ISIS-1 AGC records (WP12). Status (2026-12-26):
+      partial. Evidence: sky_noise_bracket (WP12 P1, 24 Dec 2026): 0.33 MHz bracket per antenna length.
+      Open: Wind/WAVES and ISIS-1 AGC reduction are WP12 P2 to P4. The Franklin and MacLean replication
+      (V3) has not run.'
     verification_methods:
     - A
     - R
@@ -339,7 +376,9 @@ requirements:
       they ask for ≥90 dB of dynamic range, which the threshold carries as the with-gain-control figure.
       The 60 dB instantaneous figure is RPI''s (60 dB plus 66 dB of AGC, Reinisch et al. 2001). INS-11
       states where it applies.'
-    verification: S, B. Interference injection; two-tone and blocking tests at the INS-11 reference point.
+    verification: 'S, B. Interference injection; two-tone and blocking tests at the INS-11 reference point.
+      Status (2026-12-26): partial. Evidence: Scored as INS-11. Open: Survival at +120 dB, blocking and
+      narrowband excision are bench.'
     verification_methods:
     - S
     - B
@@ -356,9 +395,10 @@ requirements:
       or parts of a sweep, from use, which is an availability problem rather than a sensitivity one. The
       fraction needed is set by what the constellation science needs, which only ray-path modelling of
       the constellation can say.'
-    verification: A, S, R. Environment occurrence from Alouette/ISIS and DEMETER records; constellation
+    verification: 'A, S, R. Environment occurrence from Alouette/ISIS and DEMETER records; constellation
       ray-path modelling (Chartier verification project); availability demonstrated in simulation (WP12).
-      Value TBD (Open Item 14).
+      Value TBD (Open Item 14). Status (2026-12-26): open. Evidence: None. Open: The value is TBD (Open
+      Item 14). WP12 gives the supply side.'
     verification_methods:
     - A
     - S
@@ -375,7 +415,10 @@ requirements:
       The envelope is ~300 km (Navas-Portella et al. 2025), so the profile count follows directly from
       SCI-09. The sounder signature of a depletion is a step increase in virtual range as the sub-satellite
       point crosses it.
-    verification: S. Simulated depletion crossing; retrieval error inside against outside.
+    verification: 'S. Simulated depletion crossing; retrieval error inside against outside. Status (2026-12-26):
+      partial. Evidence: wp6_depletion (docs/depletion.md): detection 70 % at 7.5 % false alarm on a one-dimensional
+      bite-out. Open: Generator and wall echoes are WP10 (outside). The detector exit of 90 % was not
+      met.'
     verification_methods:
     - S
   SCI-23:
@@ -394,7 +437,7 @@ requirements:
       sampling, which is the floor on the wall-position accuracy (σ_x = d/√12, 9.2 km for the A1 sweep);
       the detector that places the edge sets the simulated error, 14 km for the mean of both edges and
       24 km for the entry edge alone on the equatorial evening (§5.5).
-    verification: S, A. Two-node following pass over a drifting simulated depletion (route two, WP5 and
+    verification: 'S, A. Two-node following pass over a drifting simulated depletion (route two, WP5 and
       WP10), scored as the one-sigma drift error of the mean of the shifts of the depletion entry and
       exit edges (the verdict estimator, fixed before the study; the entry edge alone is reported beside
       it); phasing by orbit propagation (MIS-10). The edge error is set by the detector that places the
@@ -405,7 +448,8 @@ requirements:
       The scatter is over the 86 % of equatorial pairs in which both edges were found; the share of all
       pairs within 50 m/s is 52, 73 and 76 % at 4.4, 8.7 and 10 minutes. The drift error at each interval
       is one sample of shift errors divided by the interval (amended 2026-12-19). L5 metric to be renamed
-      from drift_resolution_mps.
+      from drift_resolution_mps. Status (2026-12-26): verified. Evidence: wp6_p6c_route_two, wp5_rebaseline_route_two;
+      verdict closed at G4 (21 Dec 2026).'
     verification_methods:
     - S
     - A
@@ -418,7 +462,8 @@ requirements:
     basis: A bubble drifting at 150 m/s moves 135 km in 15 minutes and 270 km in 30 minutes. Since the
       envelope is ~300 km, a 30 minute revisit displaces a structure by nearly its own width and identity
       between passes becomes ambiguous. 15 minutes moves it by under half a width, which is trackable.
-    verification: A. Constellation coverage in 18:00–03:00 LT. Open Item 6.
+    verification: 'A. Constellation coverage in 18:00–03:00 LT. Open Item 6. Status (2026-12-26): declared.
+      Evidence: None.'
     verification_methods:
     - A
   SCI-25:
@@ -432,7 +477,10 @@ requirements:
       one as vertical biases the retrieved profile, and the bias is largest exactly where G3 wants the
       measurement. The threshold is met by inference from trace behaviour — range discontinuities and
       shape anomalies — with one receive antenna. The goal requires the vector receive system of §6.3.
-    verification: S. Ray-traced bubble wall; detection and false-alarm rates. Open Item 10.
+    verification: 'S. Ray-traced bubble wall; detection and false-alarm rates. Open Item 10. Status (2026-12-26):
+      open. Evidence: wp2_raytrace_v2_rule covers vertical incidence only. Open: Off-vertical echoes are
+      not in the PHaRLAP tier (WP2). Inside the dissertation boundary (Andrew, 26 December 2026): they
+      are to be modelled and characterized, in the thread "Model and characterize oblique echoes".'
     verification_methods:
     - S
   SCI-26:
@@ -444,7 +492,8 @@ requirements:
     basis: Bubbles are a post-sunset phenomenon seeded near the pre-reversal enhancement and persisting
       5–6 hours. A sun-synchronous dawn-dusk orbit would observe almost none of this, which makes MIS-03
       a hard requirement rather than a preference.
-    verification: A. Local-time coverage by orbit propagation. Mission level.
+    verification: 'A. Local-time coverage by orbit propagation. Mission level. Status (2026-12-26): declared.
+      Evidence: None.'
     verification_methods:
     - A
   SCI-27:
@@ -461,8 +510,9 @@ requirements:
       where Poole's spaced four-antenna scheme is not. At 500 km range, 2° corresponds to 17.5 km of lateral
       position, comparable to the SCI-09 along-track goal. Route three of TV Chapter 8 needs 0.38° to
       meet SCI-23, so SCI-27 does not serve SCI-23 on its own.
-    verification: S, A, B. Vector-receive simulation; NEC mutual coupling; bench channel phase match.
-      Goal level.
+    verification: 'S, A, B. Vector-receive simulation; NEC mutual coupling; bench channel phase match.
+      Goal level. Status (2026-12-26): outside the dissertation boundary. Evidence: aoa_options study
+      (parameter level). Open: Goal level only. WP11.'
     verification_methods:
     - S
     - A
@@ -488,9 +538,11 @@ requirements:
       reproduces the 60-case run to 2.4e-7; epoch-driven solar minima 0.355 (1986), 0.330 (1996), 0.282
       (2008–09), 0.279 MHz (2019–20); ISIS-1 at 900–1000 km puts the modelled 5th percentile 23% above
       the measured one at solar maximum.'
-    verification: A, R, S. Band-edge study; ISIS-1 pairing; L5 metric sweep_min_frequency_hz, the lowest
+    verification: 'A, R, S. Band-edge study; ISIS-1 pairing; L5 metric sweep_min_frequency_hz, the lowest
       frequency the transmitted sweep covered. Solar-minimum tail (Open Item 2). The lowest detected echo
-      is set by the ionosphere and is a diagnostic only.
+      is set by the ionosphere and is a diagnostic only. Status (2026-12-26): partial. Evidence: band_edge
+      (1.2 million IRI-2020 samples), min_frequency, 5,118 ISIS-1 profiles. Open: The solar-minimum tail
+      is not directly tested (Open Item 2). Noise below 0.6 MHz is extrapolated (Open Item 1, WP12).'
     verification_methods:
     - A
     - R
@@ -503,9 +555,10 @@ requirements:
       stating the upper edge against a percentile of foF2 is Open Item 5.
     flows_from: SCI-03; §5.1
     status: 0.9–28 MHz in the TISC baseline. 20 MHz is sufficient (F3, F11).
-    verification: A, S. foF2 distribution along track; L5 metric sweep_max_frequency_hz, the highest frequency
-      the transmitted sweep covered. Percentile form (Open Item 5). The highest detected echo is fxF2
-      and is a diagnostic only.
+    verification: 'A, S. foF2 distribution along track; L5 metric sweep_max_frequency_hz, the highest
+      frequency the transmitted sweep covered. Percentile form (Open Item 5). The highest detected echo
+      is fxF2 and is a diagnostic only. Status (2026-12-26): verified. Evidence: band_edge, isis_high_altitude.
+      Open: Percentile form only partly addressed (Open Item 5).'
     verification_methods:
     - A
     - S
@@ -520,8 +573,9 @@ requirements:
     flows_from: SCI-04, SCI-14, SCI-27; §5.3
     status: 'Fixed step. Fails SCI-04 below ~4 MHz. Rev G: the 150 kHz cap applies only above the X-mode
       cutoff, 0.62–1.53 MHz at 500–900 km.'
-    verification: I, S. Sweep table; L5 metric frequency_step_fraction_max. The cap binds only above 3
-      MHz, above f_x in the governing case, so the scored fraction is unaffected by scoping it.
+    verification: 'I, S. Sweep table; L5 metric frequency_step_fraction_max. The cap binds only above
+      3 MHz, above f_x in the governing case, so the scored fraction is unaffected by scoping it. Status
+      (2026-12-26): verified. Evidence: Scored in every campaign.'
     verification_methods:
     - I
     - S
@@ -539,7 +593,8 @@ requirements:
       an ionogram setting (2026-09-30).'
     flows_from: INS-01, INS-02
     status: Not specified.
-    verification: A. Step count from INS-01a and INS-02.
+    verification: 'A. Step count from INS-01a and INS-02. Status (2026-12-26): verified. Evidence: Scored;
+      feasibility and trade_space tests.'
     verification_methods:
     - A
   INS-04:
@@ -549,7 +604,8 @@ requirements:
     value: ≥1050 km threshold; ≥1500 km goal
     flows_from: SCI-08
     status: 500 km. Fails for orbits above ~600 km.
-    verification: A, S. Beat band and sample rate; L5 metric unambiguous_range_m.
+    verification: 'A, S. Beat band and sample rate; L5 metric unambiguous_range_m. Status (2026-12-26):
+      verified. Evidence: Scored in every campaign; tests review_fixes.'
     verification_methods:
     - A
     - S
@@ -564,7 +620,8 @@ requirements:
     status: 'A1, Hann window: 13.6 km at 0.33 MHz against 15 km; 9.0 km at 0.5 MHz and 1.5 km above 3
       MHz against 10 km. Meets threshold in every band. Goal met with no window (9.1 km at 0.33 MHz, 4.3
       km at 0.7 MHz). See Derivations §5.'
-    verification: A, S. L5 metric virtual_range_resolution_by_frequency, scored per band.
+    verification: 'A, S. L5 metric virtual_range_resolution_by_frequency, scored per band. Status (2026-12-26):
+      verified. Evidence: Scored; wp4_p3_dispersion.'
     verification_methods:
     - A
     - S
@@ -577,7 +634,8 @@ requirements:
       f_s ≥ 522 kHz.
     flows_from: INS-04, INS-27, FMCW relation
     status: 40 kHz — consistent with the 500 km assumption, not with INS-04.
-    verification: I, A. Sample-rate derivation at the highest K_f in use.
+    verification: 'I, A. Sample-rate derivation at the highest K_f in use. Status (2026-12-26): verified
+      through the parent requirement. Evidence: L2 defaults to the INS-06 rate (tests review_fixes).'
     verification_methods:
     - I
     - A
@@ -589,7 +647,8 @@ requirements:
     flows_from: SCI-09, SCI-22
     status: 4.84 s. Meets the new threshold and nearly the goal - but only because the corrected link
       budget removed the need to spend along-track resolution on coherent integration.
-    verification: A, S. L5 metric ionogram_period_s. Goal needs A2.
+    verification: 'A, S. L5 metric ionogram_period_s. Goal needs A2. Status (2026-12-26): verified. Evidence:
+      Scored; the goal needs A2.'
     verification_methods:
     - A
     - S
@@ -601,7 +660,8 @@ requirements:
       (§5.3); below it, label the O trace and distinguish it from any Z trace
     flows_from: SCI-14
     status: 'Not specified. Rev G: required only above the X-mode cutoff at the spacecraft.'
-    verification: S. L5 boolean mode_discrimination above f_x.
+    verification: 'S. L5 boolean mode_discrimination above f_x. Status (2026-12-26): verified. Evidence:
+      Scored in every campaign; tracker O and X labelling on 7,790 ISIS-1 profiles.'
     verification_methods:
     - S
   INS-09:
@@ -618,7 +678,9 @@ requirements:
     status: 'Approach formulated for claim C3 (proposal Sec. 3.3.1, Technical Volume Ch. 8). Rev G: met
       in a Doppler observing mode; direct sub-sweep sampling reaches +/-1 km/s to 5.4 MHz at 1050 km range,
       range-rate disambiguation above (Open Item 15).'
-    verification: S, B. Doppler-mode simulation; L5 metric residual_range_bias_cells; bench Doppler injection.
+    verification: 'S, B. Doppler-mode simulation; L5 metric residual_range_bias_cells; bench Doppler injection.
+      Status (2026-12-26): partial. Evidence: wp5_rebaseline_ins09, wp6_p6b_ins09 (ionogram mode); wp5_rebaseline_campaign
+      (drift mode). Open: Bench Doppler injection is outside the boundary.'
     verification_methods:
     - S
     - B
@@ -641,7 +703,10 @@ requirements:
       as snr_db_min_at_cutoff_steps; bench. Availability clause waits on SCI-28. Detector: the stated-P_fa
       test of tss.l3_signal.detect, 1×10⁻⁴ per range cell (ordered statistic, 9.7 dB over the mean noise),
       noise reference from the echo-free negative-beat half; SNR against that noise floor, signal to noise
-      plus clutter reported beside it (decision G1; stated 2026-11-06).'
+      plus clutter reported beside it (decision G1; stated 2026-11-06). Status (2026-12-26): partial.
+      Evidence: wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp3_link_budget
+      (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter. Open: Availability
+      clause waits on SCI-28. Band-edge noise is a bracket (Open Item 1). Bench is outside the boundary.'
     verification_methods:
     - A
     - S
@@ -660,8 +725,9 @@ requirements:
     status: 'Not specified in the baseline. Rev G states the reference point: the digitiser input, after
       analog de-chirp and a leakage high-pass filter of >= 47 dB rejection at 40 dB isolation at 5 MHz
       (32 dB before 2026-10-27).'
-    verification: A, B. Analysis of the analog chain and high-pass filter; two-tone, blocking and leakage-injection
-      tests at the digitiser input.
+    verification: 'A, B. Analysis of the analog chain and high-pass filter; two-tone, blocking and leakage-injection
+      tests at the digitiser input. Status (2026-12-26): partial. Evidence: wp3_receive_chain, scored
+      from the configured chain. Open: Bench is outside the boundary.'
     verification_methods:
     - A
     - B
@@ -672,7 +738,8 @@ requirements:
     value: ≤1 µs threshold; ≤100 ns goal
     flows_from: SCI-17
     status: Not specified.
-    verification: B. PPS against GNSS timing.
+    verification: 'B. PPS against GNSS timing. Status (2026-12-26): outside the dissertation boundary.
+      Evidence: None. Open: Bench (WP9).'
     verification_methods:
     - B
   INS-13:
@@ -696,7 +763,9 @@ requirements:
     status: Specified 2026-10-20 (WP0 closure). Raw samples are 13.5 GB/day (A1, 900 km); the threshold
       set is 4× smaller than the goal set. Downlink, contacts and processing are mission designs (MIS-11).
       tss-sim study data_volume.
-    verification: A, I. Data-volume arithmetic (tss-sim data_volume); review of the product definitions.
+    verification: 'A, I. Data-volume arithmetic (tss-sim data_volume); review of the product definitions.
+      Status (2026-12-26): verified. Evidence: Strict pinned run wp0_data_volume (docs/data-volume.md);
+      12 cases, threshold product set 109 MB/day at A1, 900 km.'
     verification_methods:
     - A
     - I
@@ -707,7 +776,10 @@ requirements:
     value: ≤6U CubeSat volume; transmit power ≤1 W; total instrument power ≤5 W
     flows_from: TISC proposal baseline
     status: This is a constraint on the solution, not a science requirement.
-    verification: I, B. Mass, volume and power budget; measured prototype power. Programmatic.
+    verification: 'I, B. Mass, volume and power budget; measured prototype power. Programmatic. Status
+      (2026-12-26): partial. Evidence: Transmit power scored from the configured value (WP3 Phase 4);
+      BOM Rev 1. Open: Total power, mass and volume are budget lines in the BOM and are not scored. Measured
+      power is bench.'
     verification_methods:
     - I
     - B
@@ -725,7 +797,8 @@ requirements:
     status: 'Absent in the baseline. Rev G derives it from SCI-15: 0.05 s from the threshold accuracy,
       1.15 s from the goal resolution, at 3 MHz and μ_sat = 0.87. SCI-23 is met from displacement between
       looks, not by this processing.'
-    verification: S. L5 metric coherent_interval_s from the Doppler-mode tier.
+    verification: 'S. L5 metric coherent_interval_s from the Doppler-mode tier. Status (2026-12-26): verified.
+      Evidence: Scored in the WP5 campaign.'
     verification_methods:
     - S
   INS-16:
@@ -736,7 +809,10 @@ requirements:
       the data product. Available in every configuration.
     flows_from: SCI-25
     status: Absent.
-    verification: S. Off-vertical flag against ray-traced truth. Open Item 10.
+    verification: 'S. Off-vertical flag against ray-traced truth. Open Item 10. Status (2026-12-26): open.
+      Evidence: None. Open: Needs off-vertical rays in the PHaRLAP tier (WP2). Inside the dissertation
+      boundary (Andrew, 26 December 2026): the oblique echoes are to be modelled and characterized, in
+      the thread "Model and characterize oblique echoes".'
     verification_methods:
     - S
   INS-17:
@@ -751,8 +827,9 @@ requirements:
     flows_from: SCI-03, SCI-22
     status: Band starts at 0.9 MHz. Note the sounder need not radiate 0.18 MHz through a background ionosphere
       - only when it is already inside the depleted flux tube.
-    verification: A, S. Depletion crossing with the antenna scale declared. Feasibility at 0.16 MHz not
-      yet acted on (§1.2).
+    verification: 'A, S. Depletion crossing with the antenna scale declared. Feasibility at 0.16 MHz not
+      yet acted on (§1.2). Status (2026-12-26): outside the dissertation boundary. Evidence: None. Open:
+      Needs the depletion generator (WP10). Feasibility at 0.16 MHz not acted on.'
     verification_methods:
     - A
     - S
@@ -766,8 +843,9 @@ requirements:
       to that level in flight.
     flows_from: SCI-25, SCI-27
     status: Absent. This is the obligation the A2 option places on the receiver architecture.
-    verification: I, A, B. Design review; NEC mutual coupling; bench channel phase match. Coupling between
-      closely spaced passive dipoles can exceed 2°.
+    verification: 'I, A, B. Design review; NEC mutual coupling; bench channel phase match. Coupling between
+      closely spaced passive dipoles can exceed 2°. Status (2026-12-26): outside the dissertation boundary.
+      Evidence: Scored as a boolean from the configuration. Open: WP11.'
     verification_methods:
     - I
     - A
@@ -783,7 +861,8 @@ requirements:
       the L1a subset and the calibration sweeps keep all three channels. Amended 2026-10-20.
     flows_from: INS-13, INS-18, INS-28; §5.13
     status: Specified 2026-10-20 (tss-sim data_volume).
-    verification: A. Data-volume arithmetic (tss-sim data_volume).
+    verification: 'A. Data-volume arithmetic (tss-sim data_volume). Status (2026-12-26): verified. Evidence:
+      Strict pinned run wp0_data_volume; vector factors 3.0 raw, 2.27 threshold set, 2.72 goal set.'
     verification_methods:
     - A
   INS-20:
@@ -802,7 +881,10 @@ requirements:
       the trade and MIS-09 requires each mission to declare where on it it sits.'
     flows_from: INS-01a, SCI-19, SCI-20; §5.8, §6.3
     status: Not specified anywhere in the baseline.
-    verification: A, I. Antenna model (§5.8); declaration review.
+    verification: 'A, I. Antenna model (§5.8); declaration review. Status (2026-12-26): verified. Evidence:
+      Strict pinned run wp3_antenna_scale (5 m antenna: efficiency -46.1 dB at 0.33 MHz, sky-dominance
+      margin +0.5 dB against 2.6e7 K); goal_knockons. Open: The antenna declaration review (I) is not
+      recorded.'
     verification_methods:
     - A
     - I
@@ -821,7 +903,9 @@ requirements:
       loses the range-correlation credit, 50.4 dB at a 10 m path in simulation. Met by construction on
       the WP9 bench; one-die, one-clock and independent comparisons in the WP9 Bench Test Specification
       Rev A, T7a.'
-    verification: I. Schematic and architecture review.
+    verification: 'I. Schematic and architecture review. Status (2026-12-26): open. Evidence: L2 assumes
+      it (oscillator single_reference). Open: No review is recorded. Andrew reviews the schematics, as
+      does an independent sub-agent (26 December 2026); neither is done.'
     verification_methods:
     - I
   INS-22:
@@ -843,7 +927,9 @@ requirements:
     status: 'Not specified in the baseline. The M&S plan named this the critical path. WP3 (closed 2026-10-29):
       with INS-31 the leakage is at least 61 dB below the transmitter and −82 dBc holds by 21.9 dB at
       its binding step. Bench: WP9-4 (Spec Rev A T0.5), with the AD9910 fallback.'
-    verification: B. Spectrum analyser on the radiated chirp.
+    verification: 'B. Spectrum analyser on the radiated chirp. Status (2026-12-26): partial. Evidence:
+      WP3 leakage model; Rev H states that INS-22 holds by 21.9 dB (amended 29 Oct 2026). Open: The bench
+      measurement is outside the boundary.'
     verification_methods:
     - B
   INS-23:
@@ -863,8 +949,10 @@ requirements:
       on the 6U bus: 36.6 dB, flat below 3 MHz (WP3). An angle error of 1° in deployment takes it to 14–21
       dB (Open Item 13). WP3 closed 2026-10-29. The WP9 bench emulates the path (WP9-6, Spec Rev A T2);
       the deployed figure remains Open Item 13.'
-    verification: A, B, O. NEC deployed-geometry model; bench surrogate; in-flight measurement. Deployed
-      property (Open Item 13).
+    verification: 'A, B, O. NEC deployed-geometry model; bench surrogate; in-flight measurement. Deployed
+      property (Open Item 13). Status (2026-12-26): partial. Evidence: wp3_isolation_mom (36.6 dB on the
+      6U bus); scored as isolation_db_min. Open: Deployed property (Open Item 13). Bench and flight are
+      outside the boundary.'
     verification_methods:
     - A
     - B
@@ -884,8 +972,10 @@ requirements:
     status: 'Absent in the baseline. WP3 (closed 2026-10-29): met in simulation at +16.1 dB with INS-30
       and INS-31 at threshold (smoke campaign; tss-sim leakage_budget). Measured on the WP9 bench, now
       required: WP9-6 and WP9-8 (Spec Rev A T2, T5.4).'
-    verification: B, S. De-chirped residual through a calibrated delay line; L2 leakage model. Primary
-      requirement of its family.
+    verification: 'B, S. De-chirped residual through a calibrated delay line; L2 leakage model. Primary
+      requirement of its family. Status (2026-12-26): partial. Evidence: wp3_residual; metric leakage_residual_margin_db;
+      V1 check leakage_cancellation_meets_ins24 (12.3 dB behind the canceller, 10 dB required). Open:
+      The calibrated delay-line measurement is bench.'
     verification_methods:
     - B
     - S
@@ -899,7 +989,8 @@ requirements:
       INS-04's threshold range (§5.9).
     flows_from: INS-05, INS-09; §5.9
     status: Not specified.
-    verification: B. Time-frequency analysis of the chirp.
+    verification: 'B. Time-frequency analysis of the chirp. Status (2026-12-26): outside the dissertation
+      boundary. Evidence: None. L2 generates the ideal sweep law. Open: Bench (WP9).'
     verification_methods:
     - B
   INS-26:
@@ -926,7 +1017,9 @@ requirements:
       unchanged. With a shared reference the threshold oscillator moves a drift-mode velocity by 0.03
       to 0.10 m/s, and Open Item 12 closed for the drift mode. tss-sim wp5_oscillator_check_follow (--strict,
       commit de1a554; docs/drift-tier.md §18).'
-    verification: B. Allan deviation at 0.05 s and 1.15 s against a better reference.
+    verification: 'B. Allan deviation at 0.05 s and 1.15 s against a better reference. Status (2026-12-26):
+      partial. Evidence: Oscillator credit in WP5 campaigns; wp5_oscillator_check. Open: The Allan deviation
+      measurement is bench.'
     verification_methods:
     - B
   INS-27:
@@ -945,8 +1038,9 @@ requirements:
     flows_from: SCI-09, SCI-15, SCI-16; §5.4, §5.5
     status: New in Rev G. The TISC design fixes a 4.84 s sweep; Rev G requires the sweep to be programmable
       and leaves the settings to this work (Open Item 15).
-    verification: I, B. Command-set review; bench capture of each configuration INS-27 lists. Settings
-      from Open Item 15.
+    verification: 'I, B. Command-set review; bench capture of each configuration INS-27 lists. Settings
+      from Open Item 15. Status (2026-12-26): open. Evidence: The simulator takes the sweep law as configuration.
+      Open: The recommended settings and the evidence for them are a dissertation deliverable (WP7).'
     verification_methods:
     - I
     - B
@@ -964,8 +1058,9 @@ requirements:
     flows_from: INS-13, INS-16, INS-19, SCI-18; §5.13
     status: New 2026-10-20 (WP0 closure). The raw rate (13.5 GB/day at A1, 900 km) is why the products
       are formed on board.
-    verification: T, B. Products formed from recorded sweeps at cadence on the prototype; tss-sim product
-      tests.
+    verification: 'T, B. Products formed from recorded sweeps at cadence on the prototype; tss-sim product
+      tests. Status (2026-12-26): partial. Evidence: Product sets sized by data_volume (INS-13). Open:
+      The prototype test is bench.'
     verification_methods:
     - T
     - B
@@ -989,7 +1084,9 @@ requirements:
       smoke campaign −6.1 dB. Bench: WP9-6 (Spec Rev A T2; path E1 = 35 + 26 dB, predicted −4.5 dB at
       0.338 MHz) and WP9-8 (T5.4).'
     verification: 'A, S, B. Leakage budget (tss-sim leakage_budget; metric leakage_noise_over_system_noise_db);
-      bench: de-chirped residual through a calibrated delay line with the canceller fitted (WP9).'
+      bench: de-chirped residual through a calibrated delay line with the canceller fitted (WP9). Status
+      (2026-12-26): partial. Evidence: wp3_leakage_budget; metric leakage_noise_over_system_noise_db.
+      Open: Bench with the canceller fitted is outside the boundary.'
     verification_methods:
     - A
     - S
@@ -1008,8 +1105,9 @@ requirements:
     status: 'New 2026-10-28 (WP3 Phase 5). Phase 4 carried −133 dBc/Hz from the masks; tss-sim''s default
       now carries −140. WP3 closed 2026-10-29. Bench: WP9-5 (Spec Rev A T1), floor about −159 dBc/Hz in
       one chain and −174 dBc/Hz by cross-spectrum.'
-    verification: B, A. AM noise of the PA output at the antenna port (detector and FFT analyser; cross-correlation
-      below −150 dBc/Hz); leakage budget (tss-sim leakage_budget).
+    verification: 'B, A. AM noise of the PA output at the antenna port (detector and FFT analyser; cross-correlation
+      below −150 dBc/Hz); leakage budget (tss-sim leakage_budget). Status (2026-12-26): partial. Evidence:
+      Scored from the configured allocation, labelled declared. Open: The measurement is bench.'
     verification_methods:
     - B
     - A
@@ -1033,9 +1131,11 @@ requirements:
       the echo band. It also takes the front end 31 dB clear of compression (Phase 3''s −41 dBc echo images).
       WP3 closed 2026-10-29. Bench (Phase 1b, required): WP9-8 (Spec Rev A T5.1 to T5.4); the weight noise
       under drive must stay below about −165 dBc/Hz of the leakage.'
-    verification: B, A. Carrier suppression per step with the chirp running, and the de-chirped residual
+    verification: 'B, A. Carrier suppression per step with the chirp running, and the de-chirped residual
       through a calibrated delay line (INS-24); noise added, transmitter off; tss-sim leakage_budget (metric
-      rf_canceller_min_depth_db).
+      rf_canceller_min_depth_db). Status (2026-12-26): partial. Evidence: wp3_leakage_budget; metric rf_canceller_min_depth_db.
+      Open: The continuity and added-noise clauses are in the budget study and not scored. Bench is outside
+      the boundary.'
     verification_methods:
     - B
     - A
@@ -1055,7 +1155,7 @@ requirements:
       search over 64 cells (decision G2, the tss-sim default) meets it: 0.1 dB median, 2.0 dB at the 90th
       percentile over every echo of 18 scenes, 1.2 dB for those crossing up to 64 cells.'
     verification: 'S. tss study wp4_dispersion: echo level, 18 scenes (6 Chapman, 12 ISIS-1), O and X,
-      3 seeds.'
+      3 seeds. Status (2026-12-26): verified. Evidence: wp4_p3_dispersion, wp4_p5_dispersion_q4to6, wp4_p5_dispersion_q6to10.'
     verification_methods:
     - S
   INS-33:
@@ -1074,8 +1174,10 @@ requirements:
     status: New in Rev H (WP5 decision hh, 2026-11-28). Not stated in any baseline design. tss-sim L2
       shares one reference between the paths and samples at ideal times, which is what this requirement
       gives. tss-sim wp5_oscillator_check_follow (--strict, commit de1a554; docs/drift-tier.md §18).
-    verification: I, S. Schematic and architecture review; tss-sim L2 shares one reference between the
-      paths (wp5_oscillator_check).
+    verification: 'I, S. Schematic and architecture review; tss-sim L2 shares one reference between the
+      paths (wp5_oscillator_check). Status (2026-12-26): open. Evidence: scripts/wp5_oscillator_check.py.
+      Open: No schematic review is recorded. Andrew reviews the schematics, as does an independent sub-agent
+      (26 December 2026); neither is done.'
     verification_methods:
     - I
     - S
@@ -1099,8 +1201,9 @@ requirements:
       only. The tolerances are ten times those at 0.1 m/s in tolerance.csv, since both forms are linear
       in the drift. tss-sim wp5_oscillator_check_follow (--strict, commit de1a554; docs/drift-tier.md
       §18).'
-    verification: A. Phase-drift budget over the parts of each path; simulation once tss-sim can inject
-      phase on one path.
+    verification: 'A. Phase-drift budget over the parts of each path; simulation once tss-sim can inject
+      phase on one path. Status (2026-12-26): open. Evidence: None. L2 adds no phase to one path. Open:
+      The budget is not written.'
     verification_methods:
     - A
   MIS-01:
@@ -1120,8 +1223,9 @@ requirements:
       a harder antenna problem. A higher orbit places more of the bubble volume below the sounder. WP0
       closure (2026-10-20): spacecraft above the peak in every sample from 600 to 900 km; worst case 99.93%
       (O2, 500 km, solar maximum).'
-    verification: A. Band-edge run by altitude; fraction of samples above the F2 peak (tss-sim sci02_margin).
-      Mission level.
+    verification: 'A. Band-edge run by altitude; fraction of samples above the F2 peak (tss-sim sci02_margin).
+      Mission level. Status (2026-12-26): verified. Evidence: sci02_threshold, sci02_margin. Open: Storm-time
+      uplift is not covered (Open Item 17).'
     verification_methods:
     - A
   MIS-02:
@@ -1133,7 +1237,8 @@ requirements:
       return is not.'
     flows_from: SCI-11, SCI-24
     status: Not specified.
-    verification: A. Orbit design. Mission level.
+    verification: 'A. Orbit design. Mission level. Status (2026-12-26): declared. Evidence: Orbit classes
+      O1 to O3 in the configuration set.'
     verification_methods:
     - A
   MIS-03:
@@ -1143,7 +1248,8 @@ requirements:
     value: Non-sun-synchronous; local time must precess through 24 h within the mission
     flows_from: SCI-11, SCI-12
     status: Not specified.
-    verification: A. Nodal precession through 24 h of local time within the mission. Mission level.
+    verification: 'A. Nodal precession through 24 h of local time within the mission. Mission level. Status
+      (2026-12-26): declared. Evidence: tests platform.'
     verification_methods:
     - A
   MIS-04:
@@ -1153,7 +1259,7 @@ requirements:
     value: ≥12 months threshold; ≥24 months goal
     flows_from: SCI-12
     status: Not specified.
-    verification: I. Mission design. Mission level.
+    verification: 'I. Mission design. Mission level. Status (2026-12-26): declared. Evidence: None.'
     verification_methods:
     - I
   MIS-05:
@@ -1164,7 +1270,7 @@ requirements:
       Item 6).
     flows_from: SCI-10
     status: Constellation named as motivation but never sized.
-    verification: A. Constellation sizing. Open Item 6.
+    verification: 'A. Constellation sizing. Open Item 6. Status (2026-12-26): declared. Evidence: None.'
     verification_methods:
     - A
   MIS-06:
@@ -1177,7 +1283,9 @@ requirements:
       by the constellation ray-path modelling of Open Item 14'
     status: 129 unique raypaths between two co-orbital sounders at 890 km over a 2-20 MHz scan (Chartier
       2022); to be re-checked by constellation ray-path modelling (Open Item 14).
-    verification: A, S. Oblique ray tracing between nodes (Chartier verification project). Open Item 14.
+    verification: 'A, S. Oblique ray tracing between nodes (Chartier verification project). Open Item
+      14. Status (2026-12-26): declared. Evidence: route_two_network; the Chartier count of 129 of 273
+      raypaths. Open: Open Item 14.'
     verification_methods:
     - A
     - S
@@ -1188,7 +1296,7 @@ requirements:
     value: Continuous coverage of 18:00–03:00 LT. A sun-synchronous dawn-dusk orbit is disqualified.
     flows_from: SCI-26
     status: Not specified. Makes MIS-03 a hard requirement rather than a preference.
-    verification: A. Local-time coverage. Mission level.
+    verification: 'A. Local-time coverage. Mission level. Status (2026-12-26): declared. Evidence: None.'
     verification_methods:
     - A
   MIS-08:
@@ -1200,7 +1308,7 @@ requirements:
       a conflict in Rev B; it is a selection, not an incompatibility.
     flows_from: §6.3
     status: New in this revision.
-    verification: I. Declaration review. Mission level.
+    verification: 'I. Declaration review. Mission level. Status (2026-12-26): declared. Evidence: None.'
     verification_methods:
     - I
   MIS-09:
@@ -1214,7 +1322,8 @@ requirements:
       failing to reach it.
     flows_from: INS-01a, INS-20; §6.3
     status: New in Rev D.
-    verification: I, A. Declaration review; antenna model. Mission level.
+    verification: 'I, A. Declaration review; antenna model. Mission level. Status (2026-12-26): declared.
+      Evidence: antenna_scale study.'
     verification_methods:
     - I
     - A
@@ -1237,7 +1346,8 @@ requirements:
     flows_from: SCI-23, SCI-24, SCI-09; §5.5
     status: New in Rev G. Not considered in any baseline document.
     verification: 'A. Orbit propagation of the phased pair: Δt and cross-track offset over the mission.
-      Mission level.'
+      Mission level. Status (2026-12-26): verified. Evidence: route_two study; lower bound of 6.6 minutes
+      (Rev H, 18 Dec 2026).'
     verification_methods:
     - A
   MIS-11:
@@ -1251,7 +1361,8 @@ requirements:
       and processor design are mission designs outside this requirement set.
     flows_from: INS-13, INS-19, INS-28; §5.13
     status: New 2026-10-20 (WP0 closure; gate G5).
-    verification: I. Declaration review against the INS-13 arithmetic. Mission level.
+    verification: 'I. Declaration review against the INS-13 arithmetic. Mission level. Status (2026-12-26):
+      declared. Evidence: Strict pinned run wp0_data_volume (INS-13 arithmetic).'
     verification_methods:
     - I
   SW-01:
@@ -1290,7 +1401,8 @@ requirements:
       inversion is in error by up to 18 km at high magnetic latitude and is reported as not evaluated
       (amended 2026-10-06).'
     flows_from: SCI-01, SCI-05, SCI-07, SCI-18
-    verification: T, D. Unit tests with an injected retrieval error; WP4 campaign.
+    verification: 'T, D. Unit tests with an injected retrieval error; WP4 campaign. Status (2026-12-26):
+      verified. Evidence: tests l5_assessment, l5_peak_metrics; M2 campaign.'
     verification_methods:
     - T
     - D
@@ -1308,8 +1420,10 @@ requirements:
       any model completion below the measured heights, reported beside it; the chain meets them when the
       median is at threshold or better and at least 80 % of profiles are at threshold or better.'
     flows_from: SCI-01, SCI-05, SCI-07
-    verification: T, D, R. Fixture test on ISIS-1 and Madrigal records; archived-trace comparison. tss
-      study isis1_retrieval (7,790 ISIS-1 profiles, the M2 rule).
+    verification: 'T, D, R. Fixture test on ISIS-1 and Madrigal records; archived-trace comparison. tss
+      study isis1_retrieval (7,790 ISIS-1 profiles, the M2 rule). Status (2026-12-26): partial. Evidence:
+      isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1). Open: Madrigal records were not used.
+      Incoherent scatter radar truth found inadequate (23 Dec 2026).'
     verification_methods:
     - T
     - D
@@ -1325,7 +1439,8 @@ requirements:
       measurement where one exists: DMSP ion density from Madrigal at conjunction, or the ISIS-1 in-situ
       probes (Open Item 7).'
     flows_from: SCI-05, SCI-14
-    verification: T, D, R. Mislabel-injection unit test; DMSP conjunction campaign.
+    verification: 'T, D, R. Mislabel-injection unit test; DMSP conjunction campaign. Status (2026-12-26):
+      open. Evidence: None. Open: Injection test not written. DMSP conjunction is outside the boundary.'
     verification_methods:
     - T
     - D
@@ -1338,7 +1453,9 @@ requirements:
       IRI with its storm model enabled, and L5 shall report every metric separately for Kp ≤ 6 and Kp
       > 6, so that the two regimes of SCI-13 are scored against their own values.
     flows_from: SCI-13
-    verification: T, D. IRTAM storm-day fixture; campaign scored by Kp class.
+    verification: 'T, D. IRTAM storm-day fixture; campaign scored by Kp class. Status (2026-12-26): open.
+      Evidence: IRTAM map tier and fixture test. Open: No storm-day campaign (see SCI-13). Characterise
+      by Kp class and report; no pass or fail (Andrew, 26 December 2026).'
     verification_methods:
     - T
     - D
