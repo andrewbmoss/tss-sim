@@ -10,7 +10,7 @@ and by plasma-frequency band.
 For each configuration named in ``wp6_budget.configurations`` the study runs the Chapman set of
 ``wp6_campaign`` (the six ``wp4_campaign`` profiles by five noise seeds, clutter on and off, 60 chain
 runs) with the whole uncertainty step on, **including every optional bias term** (first lamina, field
-model and the lateral gradient of WP6 Phase 4 at the 1 degree tilt), keeps the per-point terms through
+model and the lateral gradient of WP6 Phase 4 at the default tilt, 10 degrees since 26 December 2026), keeps the per-point terms through
 a levels hook, and cuts the points into the cells of :mod:`tss.l4_retrieval.budget_tables`.  The
 default grid is the A1 stepped sweep at 900 and 1400 km with antennas of 5, 10, 20 and 40 m
 (``config/configurations/wp7_a1_*``), and the 500 km, 5 m baseline as the control: its random sigma
@@ -44,6 +44,7 @@ import numpy as np
 
 from tss.l4_retrieval import budget_tables as bt
 from tss.l4_retrieval.error_budget import BIAS_TERMS
+from tss.l4_retrieval.lateral_offset import DEFAULT_TILT_DEG
 from tss.studies import StudyResult, register_study
 
 ALTITUDES_KM = (900, 1400)
@@ -55,7 +56,7 @@ UNCERTAINTY = {"calibration": "default", "bias": True, "jacobian_method": "froze
 """What the uncertainty step is given: every optional term on, so each value is shown."""
 DEFAULTS: dict[str, Any] = {
     "configurations": [CONTROL, *GRID], "profiles": None, "seeds": [1, 2, 3, 4, 5], "clutter": ["on", "off"],
-    "workers": None, "tilt_deg": 1.0, "control_reference": "wp5_rebaseline_coverage",
+    "workers": None, "tilt_deg": DEFAULT_TILT_DEG, "control_reference": "wp5_rebaseline_coverage",
 }
 
 
