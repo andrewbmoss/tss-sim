@@ -781,11 +781,10 @@ def _v2_linkbudget_vs_receiver() -> Mapping[str, Any]:
 # Each replication needs two things: reference values under data/reference/,
 # and a study that reproduces the published setup.  Barry, Poole and Poole and
 # Evans have both, from WP4 P5 (the pinned `wp4_p5_acceptance`), and read the
-# pin.  Zawdie, Franklin and MacLean and Chartier have neither, so each reports
-# not_run naming which piece is missing.  Several of these compare against
-# digitised figures rather than tabulated numbers, so agreement to a few per
-# cent is the practical ceiling and the tolerance should be set accordingly
-# when they are written.
+# pin.  Zawdie, Franklin and MacLean and Chartier have since been given
+# studies and pins; a check whose pin is absent reports not_run naming it.
+# Several of these compare against readings of figures rather than tabulated
+# numbers, so each study states its reading uncertainty and its rule first.
 
 
 def _reference_missing(stem: str, what: str) -> NotRun:
@@ -890,22 +889,30 @@ def _v3_poole_evans_1985() -> Mapping[str, Any]:
     return _acceptance_verdict(rows, "share of Poole and Evans (1985) items reproduced")
 
 
-@check("V3", "zawdie_2017_hf_absorption", quantity="total vertical-incidence absorption, dB",
+@check("V3", "zawdie_2017_hf_absorption", quantity="share of Zawdie (2017) Fig. 1 items reproduced",
        reference="Zawdie et al. 2017, Radio Science 52, 767-783")
 def _v3_zawdie_2017() -> Mapping[str, Any]:
     """HF absorption by ray tracing, the closest published analogue to the L1 absorption.
 
-    Zawdie et al. (2017) calculate the absorption of a vertical-incidence HF ray from the
-    ground and compare collision-frequency specifications.  They give no topside ionograms.
-    The targets are Fig. 1 (5 MHz X mode, 28 N, 14 March 2010: total about 44 to 45 dB by day
-    and about 2.3 dB at night, read from the plot) and Fig. 10.  The check was first registered
-    as a topside ionogram comparison, which the paper does not contain.
+    Reads the pinned study ``zawdie_absorption``.  Zawdie et al. (2017) calculate the absorption
+    of a 5 MHz X-mode vertical ray from the ground at 28 N, 0 E on 14 March 2010 (their Fig. 1:
+    about 45 dB round trip by day and 2.3 dB by night, read from the plot).  The study runs the
+    L1 absorption coefficient through IRI-2020 and NRLMSISE-00 with the electron-neutral
+    collision frequency of the paper's Eqs. (23) to (28), which is an option and off by default.
+    Three things differ from the paper and are stated in the study: the magnetic field is left
+    out of the absorption coefficient (Andrew, 24 December 2026) and only enters through the
+    X-mode cutoff height that the study reports beside the O cutoff, IRI-2020 is used for the
+    paper's IRI-2016, and the paper does not state the hours of Fig. 1, so 10 LT and 04 LT were
+    fixed before the run and a sweep of the other hours is a sensitivity.  A difference is
+    ``differs, cause not isolated`` or ``not reproduced`` by the rule stated in the study, and
+    none is called explained.
     """
-    raise _reference_missing(
-        "zawdie2017",
-        "The replication needs the figure readings of Zawdie Figs. 1 and 10 (with their reading "
-        "uncertainty) and a study that runs the 5 MHz X-mode vertical case from the ground with an "
-        "electron-neutral collision term, which L1 absorption does not have.",
+    rows = _read_pin("wp8_zawdie_absorption", "zawdie_absorption.json",
+                     "zawdie_absorption --set zawdie_absorption.generate=true")["rows"]
+    return _acceptance_verdict(
+        rows, "share of Zawdie (2017) Fig. 1 items reproduced",
+        "data/reference/wp8_zawdie_absorption (study zawdie_absorption; field-free coefficient, paper values "
+        "read by eye from Fig. 1, hours of the figure not stated)",
     )
 
 

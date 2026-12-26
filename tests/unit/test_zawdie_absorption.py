@@ -98,7 +98,8 @@ def test_the_rule_is_reproduced_then_differs_then_not_reproduced():
 def test_the_request_is_the_same_every_time():
     assert z.request_for() == z.request_for()
     assert len(z.request_for()["tag"]) == 8
-    assert [pt["name"] for pt in z.request_for()["points"]][:2] == ["day_10lt", "night_04lt"]
+    names = [pt["name"] for pt in z.request_for()["points"]]
+    assert len(names) == 12 and z.PRIMARY["day"] in names and z.PRIMARY["night"] in names
 
 
 def test_the_study_stops_with_instructions_when_the_profiles_are_missing(tmp_path):
@@ -107,14 +108,20 @@ def test_the_study_stops_with_instructions_when_the_profiles_are_missing(tmp_pat
     assert (tmp_path / "bridge" / "python" / f"zawdie_request_{z.request_for()['tag']}.json").is_file()
 
 
-def test_the_study_runs_on_synthetic_profiles_and_leaves_the_dB_items_uncompared_until_the_convention_is_known(tmp_path):
+def test_the_study_runs_on_synthetic_profiles_and_a_night_that_does_not_reflect_is_not_reproduced(tmp_path):
     bridge = tmp_path / "bridge"
     (bridge / "matlab").mkdir(parents=True)
     tag = z.request_for()["tag"]
     for c in z.CASES:
-        write_profile(bridge / "matlab" / f"zawdie_profile_{tag}_{c[0]}.csv", synthetic())
+        peak = 1.0e11 if c[0] == z.PRIMARY["night"] else 5.0e11
+        write_profile(bridge / "matlab" / f"zawdie_profile_{tag}_{c[0]}.csv", synthetic(peak))
     res = z.run(tmp_path / "out", config={"zawdie_absorption": {"bridge_dir": str(bridge)}}, manifest=_Manifest())
-    assert res.metrics["items"] >= 10
     assert (tmp_path / "out" / "zawdie_absorption.json").is_file()
-    if z.PAPER_TWO_WAY is None:
-        assert "not compared" in res.summary
+    assert "Sweep over the local hour" in res.summary
+    assert res.metrics["items"] == len(z.PAPER["day"]) + len(z.PAPER["night"])
+    import json
+
+    rows = json.loads((tmp_path / "out" / "zawdie_absorption.json").read_text())["rows"]
+    night = [r for r in rows if r["period"] == "night"]
+    assert night and all(r["outcome"] == "not reproduced" for r in night if r["unit"] != "")
+    assert any("does not reach its cutoff" in r["note"] for r in night)
