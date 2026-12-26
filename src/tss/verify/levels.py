@@ -532,60 +532,132 @@ def _v1_requirement_set_validates() -> Mapping[str, Any]:
             "detail": "; ".join(problems[:3]) if problems else "requirement set is well formed"}
 
 
+def _read_pin(stem: str, name: str, producer: str) -> Any:
+    """Load a pinned result ``data/reference/<stem>/<name>``, or report that it is absent."""
+    import json
+
+    from tss.config import repo_root
+    path = repo_root() / "data" / "reference" / stem / name
+    if not path.is_file():
+        raise NotRun(
+            f"WP8: the pinned run is not at {path}.  Run `tss study {producer} --strict` "
+            "from a clean committed tree and pin the output there."
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _chain_check_outcome(tolerance_db: float = 1.5) -> Mapping[str, Any]:
+    """Predicted against measured SNR, from the pinned ``reference_echo`` study (WP3).
+
+    Each row of ``chain_check`` is the L2 baseline receiver and the L3 SNR estimator run
+    on a known echo at 1050 km, scored against the closed-form link budget at 20 dB.  The
+    tolerance is the 1.5 dB of ``tests/unit/test_reference_echo.py``: the budget states no
+    window or detector loss, so a loss of up to about 1 dB is expected and 1.5 dB is the
+    most that the test accepts.
+    """
+    rows = _read_pin("wp3_reference_echo/study", "reference_echo.json", "reference_echo")["chain_check"]
+    losses = [float(r["loss_db"]) for r in rows]
+    worst = max(losses, key=abs)
+    freqs = ", ".join(f"{r['f_hz'] / 1e6:.2f}" for r in rows)
+    return {
+        "ok": abs(worst) < tolerance_db,
+        "observed": abs(worst),
+        "tolerance": tolerance_db,
+        "detail": (
+            f"{len(rows)} frequencies ({freqs} MHz) at {rows[0]['range_m'] / 1e3:.0f} km, "
+            f"predicted {rows[0]['predicted_snr_db']:.1f} dB.  Loss of measured against predicted "
+            f"{min(losses):.2f} to {max(losses):.2f} dB, worst {abs(worst):.2f} dB.  "
+            "Pinned wp3_reference_echo; the tolerance is that of tests/unit/test_reference_echo.py"
+        ),
+    }
+
+
 @check("V1", "l2_l3_snr_consistency", quantity="SNR discrepancy, dB")
 def _v1_l2_l3_snr_consistency() -> Mapping[str, Any]:
     """The SNR L3 measures matches what the L2 link budget predicts.
 
-    Not run.  This is the cross-layer check ``docs/verification.md`` calls one
-    of the more productive V1 tests, because it couples a closed-form
-    calculation to a sample-level simulation.  It needs the sample-level
-    receiver of WP3 and a stated processing loss budget, and until both exist
-    there is nothing to compare.
+    Reads the pinned WP3 ``reference_echo`` study (``chain_check``): the L2 baseline
+    receiver and the L3 SNR estimator on a known echo at six frequencies, scored against
+    the closed-form prediction.  This couples a closed-form calculation to a sample-level
+    simulation.  It checks the chain against its own budget, so it bounds the processing
+    loss and not the instrument.
     """
-    raise NotRun(
-        "WP3 and WP4: the closed-form link budget and the sample-level receiver "
-        "cannot yet be compared.  It needs the L2 baseline receiver to produce "
-        "samples with a known noise density and a stated processing loss budget "
-        "for the window and the detector.  See docs/verification.md section V1, "
-        "'Conservation and consistency between layers'."
-    )
+    return _chain_check_outcome()
 
 
-@check("V1", "c3_estimator_recovers_truth_velocity", quantity="velocity error, m/s")
+@check("V1", "c3_estimator_recovers_truth_velocity", quantity="scenes within 1 m/s of the truth drift")
 def _v1_c3_estimator() -> Mapping[str, Any]:
     """The route-one drift estimator recovers the drift that was put in.
 
-    Not run.  The drift-mode L3 tier exists (``l3/drift``, WP5 Phase 3) and route one
-    is scored at signal level by the study ``wp5_route_one`` and the re-baseline pins
-    ``wp5_rebaseline_*``.  This check is not yet wired to them: it needs a pass rule for
-    the recovered drift against the truth drift that the plan has not fixed.  The
-    parameter-level version of the test is ``studies/c3_verify``.
+    Reads the pinned signal-level study ``wp5_route_one`` (WP5 Phase 3).  The
+    noise-free, untilted scenes (group A) and the budget scenes (group E) have no
+    geometric bias, so the estimate must equal the truth drift.  The pass rule is the
+    study's own 1 m/s, which the plan has not fixed and which is proposed here for
+    Andrew to confirm.  It passes if the pinned estimator is within 1 m/s on every
+    formed scene.  The tilted scenes (group B) carry the predicted geometric bias
+    and are not scored here: the error is 0.94 to 1.00 of that bias in the pin's
+    summary.  Extended and sheet scenes are classed extended and form no estimate.
+    The parameter-level test is ``tss.studies.c3_verify``.
     """
-    raise NotRun(
-        "WP5 and WP8: the drift-mode L3 tier exists and route one is scored at signal "
-        "level (study wp5_route_one, pins wp5_rebaseline_*), but this check is not yet "
-        "wired to those results.  The parameter-level test is tss.studies.c3_verify.  "
-        "See docs/drift-tier.md and docs/work-packages.md row WP5."
-    )
+    m = _read_pin("wp5_route_one", "wp5_route_one.json", "wp5_route_one")["metrics"]
+    parts = []
+    ok = True
+    done = total = 0
+    for group, label in (("A_untilted", "untilted"), ("E_budget", "budget")):
+        for est in ("pinned", "joint", "joint_fading"):
+            n, hit = int(m[f"{group}_{est}_formed"]), int(m[f"{group}_{est}_within_1mps"])
+            parts.append(f"{label} {est} {hit}/{n}")
+            if est == "pinned":
+                ok = ok and hit == n
+                done += hit
+                total += n
+    return {
+        "ok": ok,
+        "observed": float(done),
+        "tolerance": float(total),
+        "detail": (
+            "Noise-free scenes within 1 m/s of the truth drift: " + "; ".join(parts) + ".  "
+            "Pinned estimator scored; the 1 m/s rule is the study's own and awaits confirmation.  "
+            "Tilted scenes carry the predicted geometric bias and are not scored.  "
+            "Pinned wp5_route_one"
+        ),
+    }
 
 
-@check("V1", "leakage_cancellation_meets_ins24", quantity="residual margin, dB")
+@check("V1", "leakage_cancellation_meets_ins24", quantity="residual margin behind the canceller, dB")
 def _v1_leakage_cancellation() -> Mapping[str, Any]:
-    """The de-chirped leakage residual sits below the weakest admitted echo.
+    """The de-chirped leakage residual sits at least 10 dB below the weakest admitted echo.
 
-    Not run as a V1 check.  C4 closed in simulation in WP3 (2026-10-29): the
-    residual is scored against INS-24 by the studies ``leakage_residual`` and
-    ``leakage_budget`` with :class:`tss.l2_instrument.leakage.RFCanceller`.
-    Wiring this check to those results is WP8 work.  Even then it bounds what
-    the model predicts and not what the instrument achieves: the floor is set
-    by front-end compression, quantisation and intermodulation, which are WP9
-    bench measurements.
+    Reads the pinned WP3 ``leakage_residual`` study: the margin of the residual in each
+    step's echo band behind an ideal 30 dB canceller, with the transmit AM noise and the
+    isolation at their allocations and the canceller primed, for A1 and A2.  INS-24
+    asks 10 dB.  C4 closed in simulation in WP3 (2026-10-29).  The check bounds what the
+    model predicts and not what the instrument achieves: the floor is set by front-end
+    compression, quantisation and intermodulation, which are WP9 bench measurements.
+    The detail also states the cases that do not meet it.
     """
-    raise NotRun(
-        "WP8: C4 closed in simulation in WP3 (studies leakage_residual and "
-        "leakage_budget, tss.l2_instrument.leakage.RFCanceller); this V1 check is "
-        "not yet wired to their results."
-    )
+    pin = _read_pin("wp3_residual", "leakage_residual.json", "leakage_residual")["metrics"]
+    primed = [pin[f"{a}_alloc_primed"] for a in ("A1", "A2")]
+    cold = [pin[f"{a}_alloc_cold"] for a in ("A1", "A2")]
+    margins = [float(p["leakage_residual_margin_db_canceller"]) for p in primed]
+    failing = sum(int(p["leakage_residual_steps_failing_canceller"]) for p in primed)
+    bare = [float(p["leakage_residual_margin_db"]) for p in primed]
+    bare_fail = [f"{p['leakage_residual_steps_failing']} of {p['leakage_residual_steps_scored']}" for p in primed]
+    threshold = 10.0
+    return {
+        "ok": min(margins) >= threshold and failing == 0,
+        "observed": min(margins),
+        "tolerance": threshold,
+        "detail": (
+            f"Behind an ideal 30 dB canceller, primed: A1 {margins[0]:.1f} dB, A2 {margins[1]:.1f} dB, "
+            f"{failing} steps failing.  Without a canceller the margin is {bare[0]:.1f} dB (A1) and "
+            f"{bare[1]:.1f} dB (A2), with {bare_fail[0]} and {bare_fail[1]} steps failing.  "
+            f"An unprimed canceller fails {sum(int(c['leakage_residual_steps_failing_canceller']) for c in cold)} "
+            "step(s) at the start of the sweep.  "
+            "INS-24 holds in simulation only with the canceller of INS-31 and AM within INS-30; "
+            "see the leakage_budget pin for the allowance.  Pinned wp3_residual"
+        ),
+    }
 
 
 # ===========================================================================
@@ -695,14 +767,11 @@ def _v2_iri_vs_nequick() -> Mapping[str, Any]:
 def _v2_linkbudget_vs_receiver() -> Mapping[str, Any]:
     """The closed-form link budget against the sample-level receiver.
 
-    Not run.  The same comparison as the V1 cross-layer check, seen from the
-    other side of the fidelity ladder.  It needs the WP3 sample-level receiver.
+    The same comparison as the V1 cross-layer check, seen from the other side of the
+    fidelity ladder, and from the same pin (``wp3_reference_echo``).  It is one
+    measurement counted at two levels and not two independent results.
     """
-    raise NotRun(
-        "WP3: the sample-level receiver model does not yet produce a record with a "
-        "stated noise density that the closed-form link budget can be compared "
-        "against."
-    )
+    return _chain_check_outcome()
 
 
 # ===========================================================================

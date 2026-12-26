@@ -2549,3 +2549,27 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
   on the PC: 25 checks, 14 pass, 1 partial (Poole, A5a and A6), 1 skipped, 9 not run.  Details at the end of
   `docs/verification.md`.
+
+### WP8 P2, V1 and V2 checks wired, and the SRM status line (2026-12-26, branch `claude/wp8-p2-pins`)
+
+Andrew, 26 December 2026: "Storm day performance should be characterized, but does not drive pass/fail of
+requirements.  I will review schematics as well as an independent sub-agent.  V3 and V4 checks should be wired to
+existing pins where appropriate, and new pins run where not."
+
+* **Wired to existing pins:** `l2_l3_snr_consistency` and `linkbudget_vs_sample_receiver` (`wp3_reference_echo`,
+  worst loss 0.99 dB against 1.5 dB; one measurement counted at two levels), `leakage_cancellation_meets_ins24`
+  (`wp3_residual`, 12.3 dB at A1 and 13.4 dB at A2 behind the canceller against 10 dB; the detail states the
+  negative margin without one), `c3_estimator_recovers_truth_velocity` (`wp5_route_one`, 58 of 58 noise-free untilted
+  and budget scenes within 1 m/s; the 1 m/s is the study's own and awaits Andrew's yes).  `tss verify --level all`:
+  25 checks, 18 pass, 1 partial, 1 skipped, 5 not run (NeQuick 2, Zawdie, Franklin and MacLean, Chartier, and the
+  permanent V4 limitation).  Not yet run on the PC.
+* **Status file:** SCI-13 and SW-04 stay `open` with the decision recorded (characterize by Kp class, no pass or
+  fail); INS-21 and INS-33 name the reviewers (Andrew and an independent sub-agent, not done); SCI-01, SCI-05, SCI-07
+  and SCI-18 now carry the WP6 close-out values.
+* **SRM Rev H:** every requirement's Verification cell ends with a dated status line generated from
+  `verification_status.yaml` (`Dissertation/Plans/amend_srm_status_2026-12-26.py`, XML-level, SCI-01 left with the WP6
+  wording).  `srm_catalog.yaml` regenerated with `scripts/import_srm.py`.  This PR needs tss-sim PR 124 merged
+  first (both regenerate the catalogue; rerun the importer after merging), and the Dissertation PR merged for
+  `test_the_catalogue_matches_the_workbook`.
+* **Still to do:** new pinned runs for `data_volume`, `antenna_scale` and `link_budget`; reference values and
+  studies for Zawdie 2017, Franklin and MacLean 1969 and Chartier 2022; a NeQuick 2 L0 tier (WP2).
