@@ -926,6 +926,7 @@ from tss.studies import (  # noqa: E402,F401
     field_aligned_verify,
     field_inversion,
     fmcw_acceptance,
+    franklin_maclean_check,
     isis1_retrieval,
     isis_validation,
     isr_echo_census,

@@ -1,0 +1,627 @@
+{
+ "params": {
+  "range_bin_km": 10.0,
+  "amplitude_bits": 8,
+  "header_bytes": 64,
+  "agc_bytes_per_step": 1,
+  "echoes_per_step": 4,
+  "echo_bytes": 4,
+  "echo_bytes_vector_extra": 4,
+  "raw_bits": 16,
+  "l2_block_bytes": 32,
+  "l2_value_bytes": 4,
+  "height_step_threshold_km": 20.0,
+  "height_step_goal_km": 10.0,
+  "doppler_bins_threshold": 20,
+  "doppler_bins_goal": 60,
+  "doppler_subsweep_s": 0.018,
+  "doppler_echoes": 8,
+  "doppler_echo_bytes": 8,
+  "drift_rate_hz": 45.0,
+  "drift_dwell_s": 2.0,
+  "drift_echoes": 4,
+  "drift_echo_bytes": 5,
+  "housekeeping_bytes_per_s": 50.0,
+  "l1a_subset": 10,
+  "raw_bursts_per_orbit": 1.0
+ },
+ "duty_cycles": {
+  "O1": {
+   "name": "O1",
+   "ionogram_fraction": 1.0,
+   "doppler_fraction": 0.0,
+   "drift_fraction": 0.0,
+   "cadence_s": null,
+   "description": "ionogram mode continuously at the sweep time"
+  },
+  "O1_6p7s": {
+   "name": "O1_6p7s",
+   "ionogram_fraction": 1.0,
+   "doppler_fraction": 0.0,
+   "drift_fraction": 0.0,
+   "cadence_s": 6.7,
+   "description": "ionogram mode at INS-07's 6.7 s threshold cadence"
+  },
+  "O2": {
+   "name": "O2",
+   "ionogram_fraction": 0.8875,
+   "doppler_fraction": 0.07500000000000001,
+   "drift_fraction": 0.037500000000000006,
+   "cadence_s": null,
+   "description": "ionograms outside 18-03 LT; inside it, Doppler 20 %, drift 10 %, ionograms the rest"
+  }
+ },
+ "rows": [
+  {
+   "configuration": "A1",
+   "n_rx": 1,
+   "h_sat_km": 900.0,
+   "duty_cycle": "O1",
+   "steps": 159,
+   "sweep_s": 4.2612000000000005,
+   "ionogram_period_s": 4.2612000000000005,
+   "r_max_km": 1050.0,
+   "range_bins": 105,
+   "ionograms_per_day": 20275.978597578145,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 16918,
+    "l1a_matrix": 16695,
+    "l1b": 2608,
+    "l2_threshold": 384,
+    "l2_goal": 1232,
+    "doppler_dwell_threshold": 2228,
+    "doppler_dwell_goal": 6428,
+    "drift_dwell": 1864,
+    "l0_sweep": 668262.30831998
+   },
+   "raw_rate_bytes_per_s": 156824.91042898243,
+   "bytes_per_day": {
+    "l1a_all": 343029005.91382706,
+    "l1a_subset": 34302900.591382705,
+    "l1b": 52879752.1824838,
+    "l2_threshold": 7785975.781470008,
+    "l2_goal": 24980005.632216275,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 9343710.823540675,
+    "l0_continuous": 13549672261.064081
+   },
+   "sets_bytes_per_day": {
+    "threshold": 108632339.3788772,
+    "goal": 434552474.5520678,
+    "raw_reference": 13549672261.064081
+   }
+  },
+  {
+   "configuration": "A1",
+   "n_rx": 1,
+   "h_sat_km": 900.0,
+   "duty_cycle": "O1_6p7s",
+   "steps": 159,
+   "sweep_s": 4.2612000000000005,
+   "ionogram_period_s": 6.7,
+   "r_max_km": 1050.0,
+   "range_bins": 105,
+   "ionograms_per_day": 12895.5223880597,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 16918,
+    "l1a_matrix": 16695,
+    "l1b": 2608,
+    "l2_threshold": 384,
+    "l2_goal": 1232,
+    "doppler_dwell_threshold": 2228,
+    "doppler_dwell_goal": 6428,
+    "drift_dwell": 1864,
+    "l0_sweep": 668262.30831998
+   },
+   "raw_rate_bytes_per_s": 156824.91042898243,
+   "bytes_per_day": {
+    "l1a_all": 218166447.76119402,
+    "l1a_subset": 21816644.776119404,
+    "l1b": 33631522.3880597,
+    "l2_threshold": 4951880.5970149245,
+    "l2_goal": 15887283.58208955,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 9343710.823540675,
+    "l0_continuous": 13549672261.064081
+   },
+   "sets_bytes_per_day": {
+    "threshold": 74063758.58473471,
+    "goal": 281348964.55488396,
+    "raw_reference": 13549672261.064081
+   }
+  },
+  {
+   "configuration": "A1",
+   "n_rx": 1,
+   "h_sat_km": 900.0,
+   "duty_cycle": "O2",
+   "steps": 159,
+   "sweep_s": 4.2612000000000005,
+   "ionogram_period_s": 4.2612000000000005,
+   "r_max_km": 1050.0,
+   "range_bins": 105,
+   "ionograms_per_day": 17994.9310053506,
+   "doppler_dwells_per_day": {
+    "threshold": 18000.000000000004,
+    "goal": 6000.000000000002
+   },
+   "drift_dwells_per_day": 1620.0000000000002,
+   "bytes_per_item": {
+    "l1a": 16918,
+    "l1a_matrix": 16695,
+    "l1b": 2608,
+    "l2_threshold": 384,
+    "l2_goal": 1232,
+    "doppler_dwell_threshold": 2228,
+    "doppler_dwell_goal": 6428,
+    "drift_dwell": 1864,
+    "l0_sweep": 668262.30831998
+   },
+   "raw_rate_bytes_per_s": 156824.91042898243,
+   "bytes_per_day": {
+    "l1a_all": 304438242.74852145,
+    "l1a_subset": 30443824.274852145,
+    "l1b": 46930780.06195437,
+    "l2_threshold": 6910053.5060546305,
+    "l2_goal": 22169754.99859194,
+    "doppler_threshold": 40104000.00000001,
+    "doppler_goal": 38568000.000000015,
+    "drift": 3019680.0000000005,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 9343710.823540675,
+    "l0_continuous": 13549672261.064081
+   },
+   "sets_bytes_per_day": {
+    "threshold": 141072048.66640183,
+    "goal": 428790168.6326084,
+    "raw_reference": 13549672261.064081
+   }
+  },
+  {
+   "configuration": "A2",
+   "n_rx": 3,
+   "h_sat_km": 900.0,
+   "duty_cycle": "O1",
+   "steps": 85,
+   "sweep_s": 2.278,
+   "ionogram_period_s": 2.278,
+   "r_max_km": 1050.0,
+   "range_bins": 105,
+   "ionograms_per_day": 37928.007023705,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 26924,
+    "l1a_matrix": 8925,
+    "l1b": 2784,
+    "l2_threshold": 384,
+    "l2_goal": 1232,
+    "doppler_dwell_threshold": 2228,
+    "doppler_dwell_goal": 6428,
+    "drift_dwell": 1864,
+    "l0_sweep": 6763858.764945549
+   },
+   "raw_rate_bytes_per_s": 2969209.291020873,
+   "bytes_per_day": {
+    "l1a_all": 1021173661.1062335,
+    "l1a_subset": 102117366.11062334,
+    "l1b": 105591571.55399473,
+    "l2_threshold": 14564354.697102722,
+    "l2_goal": 46727304.65320456,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 94572953.7100583,
+    "l0_continuous": 256539682744.20343
+   },
+   "sets_bytes_per_day": {
+    "threshold": 321166246.07177913,
+    "goal": 1272385491.0234911,
+    "raw_reference": 256539682744.20343
+   }
+  },
+  {
+   "configuration": "A2",
+   "n_rx": 3,
+   "h_sat_km": 900.0,
+   "duty_cycle": "O1_6p7s",
+   "steps": 85,
+   "sweep_s": 2.278,
+   "ionogram_period_s": 6.7,
+   "r_max_km": 1050.0,
+   "range_bins": 105,
+   "ionograms_per_day": 12895.5223880597,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 26924,
+    "l1a_matrix": 8925,
+    "l1b": 2784,
+    "l2_threshold": 384,
+    "l2_goal": 1232,
+    "doppler_dwell_threshold": 2228,
+    "doppler_dwell_goal": 6428,
+    "drift_dwell": 1864,
+    "l0_sweep": 6763858.764945549
+   },
+   "raw_rate_bytes_per_s": 2969209.291020873,
+   "bytes_per_day": {
+    "l1a_all": 347199044.77611935,
+    "l1a_subset": 34719904.47761194,
+    "l1b": 35901134.3283582,
+    "l2_threshold": 4951880.5970149245,
+    "l2_goal": 15887283.58208955,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 94572953.7100583,
+    "l0_continuous": 256539682744.20343
+   },
+   "sets_bytes_per_day": {
+    "threshold": 174465873.11304337,
+    "goal": 497880416.3966254,
+    "raw_reference": 256539682744.20343
+   }
+  },
+  {
+   "configuration": "A2",
+   "n_rx": 3,
+   "h_sat_km": 900.0,
+   "duty_cycle": "O2",
+   "steps": 85,
+   "sweep_s": 2.278,
+   "ionogram_period_s": 2.278,
+   "r_max_km": 1050.0,
+   "range_bins": 105,
+   "ionograms_per_day": 33661.106233538194,
+   "doppler_dwells_per_day": {
+    "threshold": 18000.000000000004,
+    "goal": 6000.000000000002
+   },
+   "drift_dwells_per_day": 1620.0000000000002,
+   "bytes_per_item": {
+    "l1a": 26924,
+    "l1a_matrix": 8925,
+    "l1b": 2784,
+    "l2_threshold": 384,
+    "l2_goal": 1232,
+    "doppler_dwell_threshold": 2228,
+    "doppler_dwell_goal": 6428,
+    "drift_dwell": 1864,
+    "l0_sweep": 6763858.764945549
+   },
+   "raw_rate_bytes_per_s": 2969209.291020873,
+   "bytes_per_day": {
+    "l1a_all": 906291624.2317823,
+    "l1a_subset": 90629162.42317823,
+    "l1b": 93712519.75417033,
+    "l2_threshold": 12925864.793678667,
+    "l2_goal": 41470482.879719056,
+    "doppler_threshold": 40104000.00000001,
+    "doppler_goal": 38568000.000000015,
+    "drift": 3019680.0000000005,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 94572953.7100583,
+    "l0_continuous": 256539682744.20343
+   },
+   "sets_bytes_per_day": {
+    "threshold": 339284180.6810855,
+    "goal": 1181955260.57573,
+    "raw_reference": 256539682744.20343
+   }
+  },
+  {
+   "configuration": "A1",
+   "n_rx": 1,
+   "h_sat_km": 1400.0,
+   "duty_cycle": "O1",
+   "steps": 159,
+   "sweep_s": 4.2612000000000005,
+   "ionogram_period_s": 4.2612000000000005,
+   "r_max_km": 1800.0,
+   "range_bins": 180,
+   "ionograms_per_day": 20275.978597578145,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 28843,
+    "l1a_matrix": 28620,
+    "l1b": 2608,
+    "l2_threshold": 584,
+    "l2_goal": 2032,
+    "doppler_dwell_threshold": 3728,
+    "doppler_dwell_goal": 10928,
+    "drift_dwell": 1864,
+    "l0_sweep": 1145592.528548537
+   },
+   "raw_rate_bytes_per_s": 268842.7035925413,
+   "bytes_per_day": {
+    "l1a_all": 584820050.6899464,
+    "l1a_subset": 58482005.06899464,
+    "l1b": 52879752.1824838,
+    "l2_threshold": 11841171.500985637,
+    "l2_goal": 41200788.51027879,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 14498382.4607589,
+    "l0_continuous": 23228009590.395565
+   },
+   "sets_bytes_per_day": {
+    "threshold": 142021311.21322298,
+    "goal": 697718973.843468,
+    "raw_reference": 23228009590.395565
+   }
+  },
+  {
+   "configuration": "A1",
+   "n_rx": 1,
+   "h_sat_km": 1400.0,
+   "duty_cycle": "O1_6p7s",
+   "steps": 159,
+   "sweep_s": 4.2612000000000005,
+   "ionogram_period_s": 6.7,
+   "r_max_km": 1800.0,
+   "range_bins": 180,
+   "ionograms_per_day": 12895.5223880597,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 28843,
+    "l1a_matrix": 28620,
+    "l1b": 2608,
+    "l2_threshold": 584,
+    "l2_goal": 2032,
+    "doppler_dwell_threshold": 3728,
+    "doppler_dwell_goal": 10928,
+    "drift_dwell": 1864,
+    "l0_sweep": 1145592.528548537
+   },
+   "raw_rate_bytes_per_s": 268842.7035925413,
+   "bytes_per_day": {
+    "l1a_all": 371945552.23880595,
+    "l1a_subset": 37194555.2238806,
+    "l1b": 33631522.3880597,
+    "l2_threshold": 7530985.074626865,
+    "l2_goal": 26203701.492537312,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 14498382.4607589,
+    "l0_continuous": 23228009590.395565
+   },
+   "sets_bytes_per_day": {
+    "threshold": 97175445.14732605,
+    "goal": 450599158.58016187,
+    "raw_reference": 23228009590.395565
+   }
+  },
+  {
+   "configuration": "A1",
+   "n_rx": 1,
+   "h_sat_km": 1400.0,
+   "duty_cycle": "O2",
+   "steps": 159,
+   "sweep_s": 4.2612000000000005,
+   "ionogram_period_s": 4.2612000000000005,
+   "r_max_km": 1800.0,
+   "range_bins": 180,
+   "ionograms_per_day": 17994.9310053506,
+   "doppler_dwells_per_day": {
+    "threshold": 18000.000000000004,
+    "goal": 6000.000000000002
+   },
+   "drift_dwells_per_day": 1620.0000000000002,
+   "bytes_per_item": {
+    "l1a": 28843,
+    "l1a_matrix": 28620,
+    "l1b": 2608,
+    "l2_threshold": 584,
+    "l2_goal": 2032,
+    "doppler_dwell_threshold": 3728,
+    "doppler_dwell_goal": 10928,
+    "drift_dwell": 1864,
+    "l0_sweep": 1145592.528548537
+   },
+   "raw_rate_bytes_per_s": 268842.7035925413,
+   "bytes_per_day": {
+    "l1a_all": 519027794.9873274,
+    "l1a_subset": 51902779.49873274,
+    "l1b": 46930780.06195437,
+    "l2_threshold": 10509039.707124751,
+    "l2_goal": 36565699.80287242,
+    "doppler_threshold": 67104000.000000015,
+    "doppler_goal": 65568000.00000002,
+    "drift": 3019680.0000000005,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 14498382.4607589,
+    "l0_continuous": 23228009590.395565
+   },
+   "sets_bytes_per_day": {
+    "threshold": 198284661.7285708,
+    "goal": 689930337.3129132,
+    "raw_reference": 23228009590.395565
+   }
+  },
+  {
+   "configuration": "A2",
+   "n_rx": 3,
+   "h_sat_km": 1400.0,
+   "duty_cycle": "O1",
+   "steps": 85,
+   "sweep_s": 2.278,
+   "ionogram_period_s": 2.278,
+   "r_max_km": 1800.0,
+   "range_bins": 180,
+   "ionograms_per_day": 37928.007023705,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 46049,
+    "l1a_matrix": 15300,
+    "l1b": 2784,
+    "l2_threshold": 584,
+    "l2_goal": 2032,
+    "doppler_dwell_threshold": 3728,
+    "doppler_dwell_goal": 10928,
+    "drift_dwell": 1864,
+    "l0_sweep": 11595186.45419237
+   },
+   "raw_rate_bytes_per_s": 5090073.070321497,
+   "bytes_per_day": {
+    "l1a_all": 1746546795.4345915,
+    "l1a_subset": 174654679.54345915,
+    "l1b": 105591571.55399473,
+    "l2_threshold": 22149956.101843722,
+    "l2_goal": 77069710.27216856,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 146746285.19940564,
+    "l0_continuous": 439782313275.7773
+   },
+   "sets_bytes_per_day": {
+    "threshold": 453462492.3987032,
+    "goal": 2080274362.4601605,
+    "raw_reference": 439782313275.7773
+   }
+  },
+  {
+   "configuration": "A2",
+   "n_rx": 3,
+   "h_sat_km": 1400.0,
+   "duty_cycle": "O1_6p7s",
+   "steps": 85,
+   "sweep_s": 2.278,
+   "ionogram_period_s": 6.7,
+   "r_max_km": 1800.0,
+   "range_bins": 180,
+   "ionograms_per_day": 12895.5223880597,
+   "doppler_dwells_per_day": {
+    "threshold": 0.0,
+    "goal": 0.0
+   },
+   "drift_dwells_per_day": 0.0,
+   "bytes_per_item": {
+    "l1a": 46049,
+    "l1a_matrix": 15300,
+    "l1b": 2784,
+    "l2_threshold": 584,
+    "l2_goal": 2032,
+    "doppler_dwell_threshold": 3728,
+    "doppler_dwell_goal": 10928,
+    "drift_dwell": 1864,
+    "l0_sweep": 11595186.45419237
+   },
+   "raw_rate_bytes_per_s": 5090073.070321497,
+   "bytes_per_day": {
+    "l1a_all": 593825910.4477612,
+    "l1a_subset": 59382591.04477612,
+    "l1b": 35901134.3283582,
+    "l2_threshold": 7530985.074626865,
+    "l2_goal": 26203701.492537312,
+    "doppler_threshold": 0.0,
+    "doppler_goal": 0.0,
+    "drift": 0.0,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 146746285.19940564,
+    "l0_continuous": 439782313275.7773
+   },
+   "sets_bytes_per_day": {
+    "threshold": 253880995.64716682,
+    "goal": 806997031.4680624,
+    "raw_reference": 439782313275.7773
+   }
+  },
+  {
+   "configuration": "A2",
+   "n_rx": 3,
+   "h_sat_km": 1400.0,
+   "duty_cycle": "O2",
+   "steps": 85,
+   "sweep_s": 2.278,
+   "ionogram_period_s": 2.278,
+   "r_max_km": 1800.0,
+   "range_bins": 180,
+   "ionograms_per_day": 33661.106233538194,
+   "doppler_dwells_per_day": {
+    "threshold": 18000.000000000004,
+    "goal": 6000.000000000002
+   },
+   "drift_dwells_per_day": 1620.0000000000002,
+   "bytes_per_item": {
+    "l1a": 46049,
+    "l1a_matrix": 15300,
+    "l1b": 2784,
+    "l2_threshold": 584,
+    "l2_goal": 2032,
+    "doppler_dwell_threshold": 3728,
+    "doppler_dwell_goal": 10928,
+    "drift_dwell": 1864,
+    "l0_sweep": 11595186.45419237
+   },
+   "raw_rate_bytes_per_s": 5090073.070321497,
+   "bytes_per_day": {
+    "l1a_all": 1550060280.9482002,
+    "l1a_subset": 155006028.09482002,
+    "l1b": 93712519.75417033,
+    "l2_threshold": 19658086.040386304,
+    "l2_goal": 68399367.86654961,
+    "doppler_threshold": 67104000.000000015,
+    "doppler_goal": 65568000.00000002,
+    "drift": 3019680.0000000005,
+    "housekeeping": 4320000.0,
+    "l0_calibration": 146746285.19940564,
+    "l0_continuous": 439782313275.7773
+   },
+   "sets_bytes_per_day": {
+    "threshold": 489566599.0887823,
+    "goal": 1931826133.7683258,
+    "raw_reference": 439782313275.7773
+   }
+  }
+ ],
+ "vector_factor": {
+  "raw": 3.0,
+  "l1a": 2.9736375458091975,
+  "l1b": 1.9754601226993864,
+  "threshold_set_O1": 2.2700730236088527,
+  "goal_set_O1": 2.7196644371723977
+ }
+}
