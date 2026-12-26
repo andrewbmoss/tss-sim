@@ -2579,7 +2579,7 @@ existing pins where appropriate, and new pins run where not."
   worst loss 0.99 dB against 1.5 dB; one measurement counted at two levels), `leakage_cancellation_meets_ins24`
   (`wp3_residual`, 12.3 dB at A1 and 13.4 dB at A2 behind the canceller against 10 dB; the detail states the
   negative margin without one), `c3_estimator_recovers_truth_velocity` (`wp5_route_one`, 58 of 58 noise-free untilted
-  and budget scenes within 1 m/s; the 1 m/s is the study's own and awaits Andrew's yes).  `tss verify --level all`:
+  and budget scenes within 1 m/s; the 1 m/s is the study's own, confirmed as the limit by Andrew on 26 December 2026).  `tss verify --level all`:
   25 checks, 18 pass, 1 partial, 1 skipped, 5 not run on the PC (verified there).  Franklin and MacLean was added
   afterwards (see below): 18 pass, 2 partial, 1 skipped, 4 not run (NeQuick 2, Zawdie, Chartier, and the permanent V4
   limitation).
