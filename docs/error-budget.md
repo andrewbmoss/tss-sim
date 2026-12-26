@@ -1278,13 +1278,15 @@ first-order bound does not model.
 Section 7.2 (`tv_architecture.tex`), the third limit, is replaced by the numbers above and two short tables
 (`tab:lateraloffset`, `tab:lateralbound`).  No other Technical Volume number moves.
 
-### Decisions open for Andrew (G3 of WP6)
+### Decisions for Andrew (G3 of WP6)
 
-1. Whether the offset is applied to the product (the profile's horizontal position moved by it) or only reported as an
-   uncertainty, as implemented.
-2. Whether the bound's tilt of 1 deg is the right default, and whether to switch `lateral_offset` on.
-3. Whether the iri3d disagreement is to be followed up (PHaRLAP with a measured gradient) or accepted as the bound's
-   job.
+1. **Decided (Andrew, 25 December 2026): reported, not applied.**  "For now report only on the gradient shifting the
+   reflection point.  We can come back to a fix if needed later, but understanding the offset should be sufficient for
+   now at least."  This is what is implemented, so nothing changes in code or pins.
+2. **Open:** whether the bound's tilt of 1 deg is the right default, and whether to switch `lateral_offset` on.  It stays
+   off until this is answered.
+3. **Decided with 1, and followed up on 25 December:** the iri3d disagreement is the refraction by IRI's horizontal
+   gradient (study `wp2_p1_iri3d_lateral`, `data/reference/wp2_p1_iri3d_lateral`); no run with a measured gradient.
 
 ## WP6 Phase 6a: the two budget tables for WP7 (2026-12-22)
 
