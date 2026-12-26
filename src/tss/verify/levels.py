@@ -781,11 +781,10 @@ def _v2_linkbudget_vs_receiver() -> Mapping[str, Any]:
 # Each replication needs two things: reference values under data/reference/,
 # and a study that reproduces the published setup.  Barry, Poole and Poole and
 # Evans have both, from WP4 P5 (the pinned `wp4_p5_acceptance`), and read the
-# pin.  Zawdie, Franklin and MacLean and Chartier have neither, so each reports
-# not_run naming which piece is missing.  Several of these compare against
-# digitised figures rather than tabulated numbers, so agreement to a few per
-# cent is the practical ceiling and the tolerance should be set accordingly
-# when they are written.
+# pin.  Zawdie, Franklin and MacLean and Chartier have since been given
+# studies and pins; a check whose pin is absent reports not_run naming it.
+# Several of these compare against readings of figures rather than tabulated
+# numbers, so each study states its reading uncertainty and its rule first.
 
 
 def _reference_missing(stem: str, what: str) -> NotRun:
@@ -812,29 +811,38 @@ def _acceptance_rows() -> list[dict[str, Any]]:
     return list(json.loads(path.read_text(encoding="utf-8"))["rows"])
 
 
-def _acceptance_verdict(rows: list[dict[str, Any]], quantity: str) -> Mapping[str, Any]:
+def _acceptance_verdict(
+    rows: list[dict[str, Any]],
+    quantity: str,
+    source: str = "data/reference/wp4_p5_acceptance (study fmcw_acceptance, docs/acceptance.md)",
+) -> Mapping[str, Any]:
     """Turn the items of one published source into a V3 verdict.
 
     ``reproduced`` counts as agreement, ``difference explained`` makes the replication
     ``partial`` (``docs/verification.md``: the discrepancy is quantified and explained), and
-    ``not reproduced`` fails it.  Items reported without a verdict and hardware items that
+    ``not reproduced`` fails it.  ``differs, cause not isolated`` also makes it ``partial``: the
+    item differs from the published value, the model agrees with an independent reference, and no
+    cause has been demonstrated.  Items reported without a verdict and hardware items that
     are not simulated are counted in the detail and not in the share.
     """
-    judged = [r for r in rows if r["outcome"] in ("reproduced", "difference explained", "not reproduced")]
+    judged = [r for r in rows if r["outcome"] in (
+        "reproduced", "difference explained", "differs, cause not isolated", "not reproduced")]
     reproduced = [r for r in judged if r["outcome"] == "reproduced"]
     explained = [r for r in judged if r["outcome"] == "difference explained"]
+    differs = [r for r in judged if r["outcome"] == "differs, cause not isolated"]
     failed = [r for r in judged if r["outcome"] == "not reproduced"]
     other = [r for r in rows if r not in judged]
     not_simulated = [r["item"] for r in other if r["outcome"] == "not simulated"]
     reported = [r["item"] for r in other if r["outcome"] not in ("not simulated",)]
-    verdict = "fail" if failed else ("partial" if explained else "pass")
+    verdict = "fail" if failed else ("partial" if explained or differs else "pass")
     detail = (
         f"{len(reproduced)} of {len(judged)} items reproduced"
         + (f", {len(explained)} with the difference explained ({', '.join(r['item'] for r in explained)})" if explained else "")
+        + (f", {len(differs)} differing with the cause not isolated ({', '.join(r['item'] for r in differs)})" if differs else "")
         + (f", {len(failed)} not reproduced ({', '.join(r['item'] for r in failed)})" if failed else "")
         + (f"; reported without a verdict: {', '.join(reported)}" if reported else "")
         + (f"; not simulated, hardware or out of scope: {', '.join(not_simulated)}" if not_simulated else "")
-        + ".  Source: data/reference/wp4_p5_acceptance (study fmcw_acceptance, docs/acceptance.md)"
+        + f".  Source: {source}"
     )
     return {
         "verdict": verdict,
@@ -881,22 +889,30 @@ def _v3_poole_evans_1985() -> Mapping[str, Any]:
     return _acceptance_verdict(rows, "share of Poole and Evans (1985) items reproduced")
 
 
-@check("V3", "zawdie_2017_hf_absorption", quantity="total vertical-incidence absorption, dB",
+@check("V3", "zawdie_2017_hf_absorption", quantity="share of Zawdie (2017) Fig. 1 items reproduced",
        reference="Zawdie et al. 2017, Radio Science 52, 767-783")
 def _v3_zawdie_2017() -> Mapping[str, Any]:
     """HF absorption by ray tracing, the closest published analogue to the L1 absorption.
 
-    Zawdie et al. (2017) calculate the absorption of a vertical-incidence HF ray from the
-    ground and compare collision-frequency specifications.  They give no topside ionograms.
-    The targets are Fig. 1 (5 MHz X mode, 28 N, 14 March 2010: total about 44 to 45 dB by day
-    and about 2.3 dB at night, read from the plot) and Fig. 10.  The check was first registered
-    as a topside ionogram comparison, which the paper does not contain.
+    Reads the pinned study ``zawdie_absorption``.  Zawdie et al. (2017) calculate the absorption
+    of a 5 MHz X-mode vertical ray from the ground at 28 N, 0 E on 14 March 2010 (their Fig. 1:
+    about 45 dB round trip by day and 2.3 dB by night, read from the plot).  The study runs the
+    L1 absorption coefficient through IRI-2020 and NRLMSISE-00 with the electron-neutral
+    collision frequency of the paper's Eqs. (23) to (28), which is an option and off by default.
+    Three things differ from the paper and are stated in the study: the magnetic field is left
+    out of the absorption coefficient (Andrew, 24 December 2026) and only enters through the
+    X-mode cutoff height that the study reports beside the O cutoff, IRI-2020 is used for the
+    paper's IRI-2016, and the paper does not state the hours of Fig. 1, so 10 LT and 04 LT were
+    fixed before the run and a sweep of the other hours is a sensitivity.  A difference is
+    ``differs, cause not isolated`` or ``not reproduced`` by the rule stated in the study, and
+    none is called explained.
     """
-    raise _reference_missing(
-        "zawdie2017",
-        "The replication needs the figure readings of Zawdie Figs. 1 and 10 (with their reading "
-        "uncertainty) and a study that runs the 5 MHz X-mode vertical case from the ground with an "
-        "electron-neutral collision term, which L1 absorption does not have.",
+    rows = _read_pin("wp8_zawdie_absorption", "zawdie_absorption.json",
+                     "zawdie_absorption --set zawdie_absorption.generate=true")["rows"]
+    return _acceptance_verdict(
+        rows, "share of Zawdie (2017) Fig. 1 items reproduced",
+        "data/reference/wp8_zawdie_absorption (study zawdie_absorption; field-free coefficient, paper values "
+        "read by eye from Fig. 1, hours of the figure not stated)",
     )
 
 
@@ -932,22 +948,28 @@ def _v3_franklin_maclean_1969() -> Mapping[str, Any]:
     }
 
 
-@check("V3", "chartier_2022_propagation", quantity="group path difference, m",
+@check("V3", "chartier_2022_propagation", quantity="share of Chartier (2022) Fig. 2 items reproduced",
        reference="Chartier 2022, PHaRLAP propagation comparison")
 def _v3_chartier_2022() -> Mapping[str, Any]:
-    """The PHaRLAP-based propagation comparison.
+    """The two vertical ionograms of Chartier et al. (2022), Fig. 2, through the PHaRLAP tier.
 
-    The PHaRLAP installation used here comes from the author's Chartier
-    verification work, so the ray-tracing configuration can be checked against
-    a known-good setup rather than assembled from the manual.  That makes this
-    the replication most likely to run first once WP2 lands.
+    Reads the pinned study ``chartier_fig2_vertical``.  The tier runs the three-layer Chapman
+    ionosphere of the author's own verification (``nisc-verify``, independent 3-D Haselgrove
+    tracer) and agrees with it at every echo of both links under the V2 rule.  The paper's
+    Fig. 2 gives no table, so its values are readings by eye, to about 100 km and 0.3 MHz.  The
+    traces reach 1800 km at 9.8 and 10.2 MHz, against about 9 MHz in the figure, and the nisc
+    tracer does the same.  That shows the tier and the tracer agree and not why the paper
+    differs: the cause is not isolated (the paper's own scripts use IRI at R12 = 100, not this
+    Chapman profile), so those items are ``differs, cause not isolated`` and the check is
+    partial.  Vertical incidence only: the oblique satellite-to-satellite links and the
+    constellation figures are not simulated.
     """
-    raise NotRun(
-        "WP8: the PHaRLAP L1 tier exists (WP2 P1, vertical incidence) and MATLAB with PHaRLAP "
-        "is installed on Andrew's PC, so what is missing is the comparison study.  The "
-        "replication needs Chartier's published cases as reference values and a study that "
-        "runs them through the tier.  See tss.l1_propagation.raytrace and "
-        "docs/verification.md section V3."
+    rows = _read_pin("wp8_chartier_fig2_vertical", "chartier_fig2_vertical.json",
+                     "chartier_fig2_vertical --set chartier_fig2_vertical.generate=true")["rows"]
+    return _acceptance_verdict(
+        rows, "share of Chartier (2022) Fig. 2 items reproduced",
+        "data/reference/wp8_chartier_fig2_vertical (study chartier_fig2_vertical; vertical case, "
+        "paper values read by eye from Fig. 2; oblique links not simulated)",
     )
 
 

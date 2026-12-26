@@ -1,0 +1,230 @@
+{
+  "producer": "matlab",
+  "generator": "tss_zawdie_profiles",
+  "tss_version": "0.1.0",
+  "created_utc": "2026-12-26T20:18:33",
+  "request": {
+    "tag": "b0394b68",
+    "points": [
+      {
+        "name": "h00lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 0,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h02lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 2,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h04lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 4,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h06lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 6,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h08lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 8,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h10lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 10,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h12lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 12,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h14lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 14,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h16lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 16,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h18lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 18,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h20lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 20,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      },
+      {
+        "name": "h22lt",
+        "year": 2010,
+        "month": 3,
+        "day": 14,
+        "hour_ut": 22,
+        "minute_ut": 0,
+        "lat_deg": 28,
+        "lon_deg": 0
+      }
+    ],
+    "alt_km": {
+      "start": 65,
+      "step": 1,
+      "count": 536
+    },
+    "r12": -1
+  },
+  "iri_options": {
+    "iri_messages": "off",
+    "Ne_topside_model": "NeQuick",
+    "foF2_coeffs": "URSI",
+    "Ne_B0B1_model": "ABT-2009",
+    "hmF2_model": "Shubin-COSMIC",
+    "Ne_tops_limited": "f10.7 limited",
+    "Ne_profile_calc": "standard",
+    "Ni_model": "RBV-2010 & TTS-2005",
+    "Te_topside_model": "TBT-2012",
+    "D_model": "IRI-1990",
+    "plasmasphere": "Ozhogin",
+    "plasmapause": "without"
+  },
+  "r12": -1,
+  "msis": {
+    "h00lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 316.41949462890625,
+      "local_temperature_300km_k": 727.36541748046875
+    },
+    "h02lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 349.28778076171875,
+      "local_temperature_300km_k": 721.29180908203125
+    },
+    "h04lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 369.6690673828125,
+      "local_temperature_300km_k": 707.682861328125
+    },
+    "h06lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 368.39483642578125,
+      "local_temperature_300km_k": 708.341064453125
+    },
+    "h08lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 351.21151733398438,
+      "local_temperature_300km_k": 746.9420166015625
+    },
+    "h10lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 333.23443603515625,
+      "local_temperature_300km_k": 804.36383056640625
+    },
+    "h12lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 334.9068603515625,
+      "local_temperature_300km_k": 851.552490234375
+    },
+    "h14lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 357.84432983398438,
+      "local_temperature_300km_k": 884.41851806640625
+    },
+    "h16lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 378.456298828125,
+      "local_temperature_300km_k": 896.3717041015625
+    },
+    "h18lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 363.50051879882812,
+      "local_temperature_300km_k": 869.2596435546875
+    },
+    "h20lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 323.65634155273438,
+      "local_temperature_300km_k": 807.50048828125
+    },
+    "h22lt": {
+      "exospheric_temperature_k": 1027.3184814453125,
+      "local_temperature_120km_k": 301.96273803710938,
+      "local_temperature_300km_k": 749.201171875
+    }
+  },
+  "files": [
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h00lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h02lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h04lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h06lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h08lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h10lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h12lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h14lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h16lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h18lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h20lt.csv",
+    "C:\\Users\\Andrew\\PhD\\wt\\zawdie\\data\\bridge\\matlab\\zawdie_profile_b0394b68_h22lt.csv"
+  ],
+  "elapsed_s": 0.4744661,
+  "note": "IRI-2020 through PHaRLAP (the paper used IRI-2016) and NRLMSISE-00.  IRI -1 is written as NaN.  The solar and geomagnetic indices are the toolkits own for the date."
+}

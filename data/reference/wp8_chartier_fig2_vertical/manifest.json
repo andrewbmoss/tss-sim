@@ -1,0 +1,201 @@
+{
+  "config": {
+    "chartier_fig2_vertical": {
+      "generate": true
+    },
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "23deb1e47b6cbad63e463b9ae0f7934355149451a55e12ecb952171baae0ec01",
+  "configuration": "",
+  "created_utc": "2026-12-26T19:59:28+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/wp8-chartier-repin",
+    "commit": "f5515d1148949d943585844fe959ff57d11b4e94",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "11680",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_688db039.csv",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
+      "sha256": "857a83581bbfaafe54f6f0815e7f623421921d647212d52312ae463704112b8f"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_688db039.json",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
+      "sha256": "919cc5b59902ea9877d6b6a21e14b49dfaa6f43d6910433ca5ee92e8230efde3"
+    },
+    {
+      "bytes": "1610",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_request_688db039.json",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
+      "sha256": "2f8b4760299c2d09b95e0147d07993441715a5ff4134f0e28fa0d23a74fa20eb"
+    },
+    {
+      "bytes": "23572",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_profile_688db039.csv",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
+      "sha256": "7266e255ca44eeb2a52acebc8b9f647daa68143335f3e848be017aea9a8301f4"
+    },
+    {
+      "bytes": "12006",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_be08294d.csv",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
+      "sha256": "041ba05e8290e0268c8b715bf243ff081314638c07c25980ace11f424f4cb0cf"
+    },
+    {
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_be08294d.json",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
+      "sha256": "0723cf5e96d294a2a26b189aeb11409eaf9779feafb738951cbb805b1907c013"
+    },
+    {
+      "bytes": "1610",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_request_be08294d.json",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
+      "sha256": "c4e627213c674d7005f8e6ba45a3b0527ac13fee9939b9e9f33b9fc8fab59048"
+    },
+    {
+      "bytes": "23580",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_profile_be08294d.csv",
+      "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
+      "sha256": "ad54b433f5e87ee33a719ac43c1400c5f54599c422d33efe67d2ffd809ec0bfc"
+    }
+  ],
+  "notes": "the two vertical ionograms of Chartier et al. (2022) Fig. 2 through the PHaRLAP tier, against nisc-verify  --set created keys absent from the configuration: chartier_fig2_vertical.generate (no key 'chartier_fig2_vertical').",
+  "outputs": [
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_688db039.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_688db039.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_request_688db039.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_profile_688db039.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_be08294d.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_be08294d.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_request_be08294d.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_profile_be08294d.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\chartier_fig2_vertical_rows.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\chartier_fig2_vertical.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "chartier_fig2_vertical",
+  "tiers": {
+    "claims": [
+      "C1"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP8"
+    ]
+  }
+}
