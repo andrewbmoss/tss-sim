@@ -991,4 +991,5 @@ from tss.studies import (  # noqa: E402,F401
     wp6_tilt_sweep,
     wp6_uncertainty,
     wp9_bench,
+    wp12_wind_sky_floor,
 )
