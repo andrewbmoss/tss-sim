@@ -91,6 +91,7 @@ DEFAULTS: dict[str, Any] = {
     "isis_sample": ISIS_SAMPLE, "isis_sample_seed": ISIS_SAMPLE_SEED, "isis_indices": None,
     "theta_deg": None, "workers": None, "configuration": "leo_500km_single",
     "uncertainty": {}, "levels_hook": None, "m2_reference": "wp5_rebaseline_m2", "peak": None,
+    "scene_file": None, "scene_indices": None,
 }
 
 _S: dict[str, Any] = {}
@@ -117,7 +118,11 @@ def job_list(opts: dict[str, Any], n_isis_records: int) -> list[tuple[Any, ...]]
     for i in idx:
         for c in opts["clutter"]:
             jobs.append(("isis", int(i), int(i) + ISIS_NOISE_SEED_OFFSET, str(c)))
-    for p in (opts["profiles"] or list(w.PROFILES)):
+    # WP7: the stored IRI scenes of ``trade_scenes`` (``scene_file``), each with its own noise seed (its index plus one)
+    for i in (opts.get("scene_indices") or []):
+        for c in opts["clutter"]:
+            jobs.append(("scene", int(i), int(i) + ISIS_NOISE_SEED_OFFSET, str(c)))
+    for p in ([] if opts.get("scene_file") else (opts["profiles"] or list(w.PROFILES))):
         for s in opts["seeds"]:
             for c in opts["clutter"]:
                 jobs.append(("chapman", str(p), int(s), str(c)))
@@ -147,6 +152,10 @@ def _init(config: dict[str, Any], opts: dict[str, Any]) -> None:
     _S["conf"] = load_yaml(resolve_path(str(opts["configuration"]), subdir="configurations"))
     _S["records"] = iso.select_records([4, 5, 6, 7, 8, 9]) if opts["isis_sample"] or opts["isis_indices"] else []
     _S["unc"] = {"enabled": True, **dict(opts.get("uncertainty") or {})}
+    if opts.get("scene_file"):
+        from tss.studies.trade_scenes import SceneSet
+
+        _S["scenes"] = SceneSet.load(str(opts["scene_file"]))
 
 
 def _col(flags: dict[str, Any], key: str, n: int, *, negative_is_nan: bool = False) -> np.ndarray:
@@ -274,8 +283,20 @@ def run_job(job: tuple[Any, ...]) -> dict[str, Any]:
     alt_m, freq_hz = campaign_grids(config)
     rid = run_id(job)
     t0 = time.perf_counter()
+    c0 = time.process_time()
     try:
-        if kind == "chapman":
+        if kind == "scene":
+            from tss.studies.trade_scenes import replay_tier
+
+            sc = _S["scenes"]
+            k = int(key)
+            l0, epoch = replay_tier(sc, k), sc.epoch[k]
+            platform = replace(platform_for(conf, epoch), lat_deg=float(sc.lat_deg[k]), lon_deg=float(sc.lon_deg[k]), epoch=epoch)
+            meta = {"set": "iri", "case": f"scene_{k}", "seed": int(seed), "clutter": clutter, "lat_deg": float(sc.lat_deg[k]),
+                    "lon_deg": float(sc.lon_deg[k]), "epoch": epoch, "index": k, "quality_index": -1,
+                    "scene_band": int(sc.band[k]), "scene_weight": float(sc.weight[k]),
+                    "scene_fn_sat_hz": float(sc.fn_sat_hz[k])}
+        elif kind == "chapman":
             lat, lt, *_ = w.PROFILES[key]
             platform = replace(platform_for(conf, EPOCH), lat_deg=float(lat), lon_deg=w._lon_for_local_time(lt))
             l0, epoch = w._l0_for(key), EPOCH
@@ -318,6 +339,7 @@ def run_job(job: tuple[Any, ...]) -> dict[str, Any]:
                                "fn_sat_isis_mhz": float(prof.plasma_freq_sat_mhz), "sat_alt_km": float(prof.sat_alt_km)})
         out["run"]["error"] = ""
         out["run"]["wall_s"] = time.perf_counter() - t0
+        out["run"]["cpu_s"] = time.process_time() - c0
         return out
     except Exception as exc:  # noqa: BLE001  (a failed run is reported, not dropped)
         return {"run": {"run_id": rid, "set": kind, "case": str(key), "seed": int(seed), "clutter": clutter,

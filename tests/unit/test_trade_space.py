@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 
+import numpy as np
 import pytest
 import yaml
 
@@ -185,3 +186,143 @@ def test_the_smoke_grid_runs_one_cell_and_stays_near_the_pinned_run(tmp_path):
     assert ref["runs_compared"] == 1 and max(ref["largest_relative_difference"].values()) < 0.10
     cells = list(csv.DictReader((out / "trade_space_cells.csv").open(encoding="utf-8")))
     assert cells[0]["cell"] == "leo_500km_single" and cells[0]["runs_failed"] == "0"
+
+
+# -- P2: IRI scenes, the tilt axis and the pilot block --------------------------------------------
+
+
+def _scene_runs(verdicts, fn_hz, weights, sci07="threshold"):
+    out = []
+    for v, fn, w in zip(verdicts, fn_hz, weights, strict=True):
+        out.append({"scene_weight": w, "scene_fn_sat_hz": fn, "assessment": _assessment(**{
+            "SCI-05": {"verdict": v, "achieved": 0.1, "margin": 0.05, "threshold": 0.15},
+            "SCI-07": {"verdict": sci07, "achieved": 1e3, "margin": 1e4, "threshold": 2e4}})})
+    return out
+
+
+def test_scene_shares_are_over_the_scenes_that_start_and_weighted():
+    # three scenes below the band edge fail whatever they are (the retrieval does not start); they stay out of the share
+    runs = _scene_runs(["fail"] * 3 + ["goal"] * 3 + ["fail"], [0.1e6] * 3 + [1e6] * 4, [0.05] * 3 + [0.3, 0.3, 0.3, 0.1])
+    r = ts.requirement_records(runs, CELL, covered=(95, 100), **BARS)["SCI-05"]
+    assert r["n_scenes"] == 7 and r["n_scenes_started"] == 4
+    assert r["share_threshold"] == pytest.approx(0.9 / 1.0)
+    assert r["coverage"] == pytest.approx(0.95)
+
+
+def test_scene_runs_with_equal_weights_give_the_plain_share():
+    runs = _scene_runs(["goal"] * 19 + ["fail"], [1e6] * 20, [0.05] * 20)
+    r = ts.requirement_records(runs, CELL, covered=(99, 100), **BARS)["SCI-05"]
+    assert r["share_threshold"] == pytest.approx(0.95) and r["n_effective"] == pytest.approx(20.0)
+
+
+def test_runs_that_are_not_scenes_are_scored_as_before():
+    r = ts.requirement_records(_runs(10), CELL, covered=(99, 100), **BARS)["SCI-05"]
+    assert r["share_threshold"] == 1.0 and "n_effective" in r
+
+
+def _levels(n=40, seed=3):
+    g = np.random.default_rng(seed)
+    lat10 = np.abs(g.normal(2000.0, 800.0, n))
+    others = {f"bias_{t}_m": g.normal(0.0, 150.0, n) for t in ("lamina_law", "field_model", "leading_edge")}
+    return {"alt_m": np.linspace(4e5, 8e5, n), "plasma_freq_hz": np.linspace(0.4e6, 4e6, n),
+            "sigma_range_m": np.full(n, 100.0), "sigma_f0_m": np.full(n, 50.0), "ne": np.full(n, 1e10),
+            "ne_sigma": np.full(n, 1e9),
+            "alt_sigma_m": np.abs(g.normal(300.0, 50.0, n)), "height_error_m": g.normal(0.0, 400.0, n),
+            "bias_lateral_gradient_m": lat10, **others}
+
+
+def test_the_total_sigma_at_the_reference_tilt_is_the_budget_total():
+    from tss.l4_retrieval import budget_tables as bt
+    from tss.l4_retrieval.lateral_offset import DEFAULT_TILT_DEG
+
+    lv = [_levels(40, 1), _levels(30, 2)]
+    pts = ts.level_arrays(lv)
+    rows = {r["tilt_deg"]: r for r in ts.tilt_axis(pts, (0.0, DEFAULT_TILT_DEG))}
+    cell = bt.cell_row([{"sci05": 0.1, "sci07_m": 1e3}] * 2, lv, [None, None])
+    assert rows[DEFAULT_TILT_DEG]["total_median_m"] == pytest.approx(cell["sigma_h_total_m"], rel=1e-9)
+    assert rows[0.0]["total_median_m"] == pytest.approx(cell["sigma_h_total_no_lateral_m"], rel=1e-9)
+    assert rows[0.0]["lateral_median_m"] == 0.0 and rows[0.0]["total_over_no_lateral"] == pytest.approx(1.0)
+
+
+def test_the_lateral_term_is_proportional_to_the_tangent_of_the_tilt():
+    import math
+
+    pts = ts.level_arrays([_levels()])
+    rows = {r["tilt_deg"]: r for r in ts.tilt_axis(pts, (1.0, 5.0, 10.0))}
+    assert rows[5.0]["lateral_median_m"] / rows[10.0]["lateral_median_m"] == pytest.approx(
+        math.tan(math.radians(5.0)) / math.tan(math.radians(10.0)))
+    assert rows[1.0]["total_median_m"] < rows[5.0]["total_median_m"] < rows[10.0]["total_median_m"]
+
+
+def test_the_coverage_by_the_total_sigma_does_not_fall_as_the_tilt_grows():
+    pts = ts.level_arrays([_levels(400)])
+    rows = ts.tilt_axis(pts, ts.TILTS_DEG)
+    w = [r["within_1sigma"] for r in rows]
+    assert all(b >= a - 1e-12 for a, b in zip(w, w[1:], strict=False)), "a larger sigma never holds fewer points"
+    assert [r["tilt_deg"] for r in rows] == list(ts.TILTS_DEG)
+
+
+def test_levels_file_header_and_gzip_round_trip(tmp_path):
+    import gzip
+
+    ts.write_gz_rows(tmp_path / "a.csv.gz", ["x", "y"], [[1, 2], [3, 4]])
+    ts.write_gz_rows(tmp_path / "b.csv.gz", ["x", "y"], [[1, 2], [3, 4]])
+    assert (tmp_path / "a.csv.gz").read_bytes() == (tmp_path / "b.csv.gz").read_bytes()
+    assert gzip.open(tmp_path / "a.csv.gz", "rt").read().split() == ["x,y", "1,2", "3,4"]
+
+
+def test_the_pilot_block_names_one_orbit_class_two_altitudes_and_two_antennas():
+    blk = ts.load_grid({})
+    assert blk["mode"] == "smoke", "the pilot is chosen by --set, so the default stays the smoke grid"
+    cells = ts.pilot_cells(blk)
+    assert [(c["altitude_km"], c["antenna_length_m"]) for c in cells] == [(500, 5), (500, 20), (900, 5), (900, 20)]
+    assert {c["orbit_class"] for c in cells} == {"O1"} and {c["solar"] for c in cells} == {"min"}
+    assert blk["pilot"]["n_draw"] == 20000 and blk["pilot"]["per_band"] == 20
+    for c in cells:
+        assert (config_dir() / "configurations" / f"{c['configuration']}.yaml").exists()
+
+
+@pytest.mark.slow
+def test_the_pilot_runs_scenes_through_the_chain_and_writes_the_levels_for_the_tilt_axis(tmp_path):
+    """Two scenes of the analytic stand-in (no MATLAB) through the whole pilot path: files, weights and the levels file."""
+    import gzip
+
+    from tss.studies import run_study
+
+    out = tmp_path / "pilot"
+    status = run_study("trade_space", out=out, overrides=[
+        'trade_space.mode="pilot"', 'trade_space.pilot.backend="analytic"', "trade_space.pilot.n_draw=300",
+        "trade_space.pilot.per_band=1", "trade_space.pilot.altitudes_km=[900]", "trade_space.pilot.antenna_lengths_m=[20]",
+        "trade_space.pilot.workers=2"])
+    assert status == 0
+    cells = list(csv.DictReader((out / "trade_space_cells.csv").open(encoding="utf-8")))
+    assert len(cells) == 1 and cells[0]["scenes_failed"] == "0" and float(cells[0]["cpu_s_mean"]) > 0.0
+    assert (out / "scene_sets" / "o1_900km_min.npz").exists()
+    tilt = list(csv.DictReader((out / "trade_space_tilt.csv").open(encoding="utf-8")))
+    assert [float(r["tilt_deg"]) for r in tilt] == list(ts.TILTS_DEG)
+    head = gzip.open(out / "trade_space_levels.csv.gz", "rt").readline().strip().split(",")
+    assert {"cell", "run_id", "alt_sigma_m", "bias_lateral_gradient_m", "height_error_m", "plasma_freq_hz"} <= set(head)
+    runs = list(csv.DictReader((out / "trade_space_runs.csv").open(encoding="utf-8")))
+    assert all(r["scene_weight"] for r in runs) and abs(sum(float(r["scene_weight"]) for r in runs) - 1.0) < 1e-9
+
+
+def test_the_tilt_axis_reproduces_the_pinned_budget_totals_at_0_and_10_degrees():
+    """On the pinned p6d levels the axis gives the table's ``sigma_h_total_no_lateral_m`` at 0 deg and ``sigma_h_total_m`` at 10."""
+    import gzip
+
+    import pandas as pd
+
+    from tss.l4_retrieval import budget_tables as bt
+
+    folder = bt.default_folder()
+    if folder.name != "wp6_p6d_budget":
+        pytest.skip("the newest budget pin is not the 10 degree one")
+    lv = pd.read_csv(gzip.open(folder / "wp6_budget_levels.csv.gz", "rt"))
+    tab = pd.read_csv(folder / "wp6_budget_table.csv")
+    for cfg in ("wp7_a1_900km_5m", "wp7_a1_1400km_20m"):
+        g = lv[(lv["configuration"] == cfg) & lv["run_id"].str.endswith(":on")]
+        levels = [{k: r[k].to_numpy(float) for k in r.columns if k not in ("configuration", "run_id")} for _, r in g.groupby("run_id")]
+        rows = {r["tilt_deg"]: r for r in ts.tilt_axis(ts.level_arrays(levels), (0.0, 10.0))}
+        pin = tab[(tab["configuration"] == cfg) & (tab["basis"] == "case") & (tab["cell"] == "all") & (tab["clutter"] == "on")].iloc[0]
+        assert rows[0.0]["total_median_m"] == pytest.approx(pin["sigma_h_total_no_lateral_m"], rel=1e-9)
+        assert rows[10.0]["total_median_m"] == pytest.approx(pin["sigma_h_total_m"], rel=1e-9)

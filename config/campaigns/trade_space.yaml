@@ -40,13 +40,32 @@ trade_space:
   verdict:
     bar_threshold: 0.95
     bar_goal: 0.99
+  # `smoke` (P1, the Chapman set) or `pilot` (P2, the IRI scene sets of the pilot block).
+  mode: smoke
+  # The P2 pilot (design note section 8): one orbit class at two altitudes and two antenna lengths, 100 IRI scenes per cell.
+  # The scenes are drawn once per altitude (20,000 samples of the orbit class with the band-edge sampler, seed 17, one batched
+  # PHaRLAP IRI-2020 call), 20 in each of the five plasma-frequency bands at the spacecraft, and every antenna length runs the
+  # same scenes.  5 and 20 m are the weakest and nominal antennas of the slices (note, 3.2).
+  pilot:
+    orbit_class: O1
+    solar: min                     # R12 10
+    altitudes_km: [500, 900]
+    antenna_lengths_m: [5, 20]
+    n_draw: 20000
+    per_band: 20
+    sample_seed: 17
+    epoch0: "2015-01-01T00:00:00"  # only sets the season with a user R12
+    topside: NeQuick
+    clutter: ["on"]                # quoted: YAML reads a bare on as true
+    tilts_deg: [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
+    workers: null                  # default: the logical processors less two; set it lower when the PC is busy
   # The P1 smoke grid: two cells that reproduce rows of the pinned `wp6_budget` (the control and a grid cell).
   smoke:
     cells: [leo_500km_single, wp7_a1_900km_20m]
     profiles: [mid_day_max, eq_evening_max]
     seeds: [1, 2]
     clutter: ["on"]      # quoted: YAML reads a bare on as true
-    reference: wp6_budget
+    reference: wp6_p6d_budget   # the 26 December 2026 pin; master reproduces its control and grid rows exactly
 run:
   strict_provenance: true
   keep_intermediates: false

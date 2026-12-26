@@ -54,7 +54,7 @@ __all__ = [
     "scope_of", "evaluable_in_sweep", "wilson_interval", "share_verdict", "two_step_verdict", "cell_name",
     "grid_cells", "grid_slices", "count_runs", "cell_label", "relative_margin", "feasible_mask",
     "binding_requirement", "feasibility_surface", "LOGGED_REQUIREMENTS", "DISTRIBUTION_REQUIREMENTS", "is_scored",
-    "logged_statistics",
+    "logged_statistics", "weighted_counts",
 ]
 
 # -- the subset -----------------------------------------------------------------------------------
@@ -131,7 +131,7 @@ def evaluable_in_sweep(req_id: str, sweep: str) -> bool:
 # -- shares ---------------------------------------------------------------------------------------
 
 
-def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+def wilson_interval(k: float, n: float, z: float = 1.96) -> tuple[float, float]:
     """The Wilson score interval of a share ``k`` of ``n`` (95 per cent at the default ``z``)."""
     if n <= 0:
         return (float("nan"), float("nan"))
@@ -142,7 +142,30 @@ def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, centre - half), min(1.0, centre + half))
 
 
-def share_verdict(k_threshold: int, k_goal: int, n: int, *, bar_threshold: float = BAR_THRESHOLD,
+def weighted_counts(verdicts: Sequence[str], weights: Sequence[float]) -> tuple[float, float, float]:
+    """``(k_threshold, k_goal, n)`` of a weighted set of scenes, for :func:`share_verdict`.
+
+    The scenes of a stratified set stand for the probability of their stratum (the weights of
+    :mod:`tss.studies.trade_scenes`), so the share is the weighted share.  The Wilson interval needs a count, so the
+    weighted share is returned as ``share * n_eff`` of ``n_eff = (sum w)^2 / sum w^2`` (Kish's effective sample size,
+    which is the number of scenes when the weights are equal).  ``not_evaluated`` scenes are left out.
+    """
+    v = [str(x) for x in verdicts]
+    w = np.asarray(weights, dtype=float)
+    if len(v) != w.size:
+        raise ValueError("one weight per verdict")
+    keep = np.array([x != "not_evaluated" for x in v], dtype=bool) & np.isfinite(w) & (w > 0.0)
+    if not keep.any():
+        return 0.0, 0.0, 0.0
+    w = w[keep]
+    vv = [x for x, k in zip(v, keep, strict=True) if k]
+    n_eff = float(w.sum() ** 2 / np.sum(w**2))
+    share_t = float(np.sum(w[[x in ("threshold", "goal") for x in vv]]) / w.sum())
+    share_g = float(np.sum(w[[x == "goal" for x in vv]]) / w.sum())
+    return share_t * n_eff, share_g * n_eff, n_eff
+
+
+def share_verdict(k_threshold: float, k_goal: float, n: float, *, bar_threshold: float = BAR_THRESHOLD,
                   bar_goal: float = BAR_GOAL) -> dict[str, Any]:
     """The verdict of a distribution requirement from the shares of scenes that met it.
 
@@ -154,7 +177,7 @@ def share_verdict(k_threshold: int, k_goal: int, n: int, *, bar_threshold: float
         return {"verdict": "not_evaluated", "n": 0, "share_threshold": float("nan"), "share_goal": float("nan"),
                 "ci_threshold": (float("nan"), float("nan")), "ci_goal": (float("nan"), float("nan")),
                 "marginal": False}
-    if not 0 <= k_goal <= k_threshold <= n:
+    if not -1e-9 <= k_goal <= k_threshold + 1e-9 <= n + 2e-9:
         raise ValueError(f"need 0 <= k_goal <= k_threshold <= n, got {k_goal}, {k_threshold}, {n}")
     s_t, s_g = k_threshold / n, k_goal / n
     ci_t, ci_g = wilson_interval(k_threshold, n), wilson_interval(k_goal, n)
@@ -162,7 +185,7 @@ def share_verdict(k_threshold: int, k_goal: int, n: int, *, bar_threshold: float
     straddles_t = ci_t[0] < bar_threshold <= ci_t[1]
     straddles_g = ci_g[0] < bar_goal <= ci_g[1]
     marginal = {"fail": straddles_t, "threshold": straddles_t or straddles_g, "goal": straddles_g}[verdict]
-    return {"verdict": verdict, "n": int(n), "share_threshold": s_t, "share_goal": s_g, "ci_threshold": ci_t,
+    return {"verdict": verdict, "n": float(n) if n != int(n) else int(n), "share_threshold": s_t, "share_goal": s_g, "ci_threshold": ci_t,
             "ci_goal": ci_g, "marginal": bool(marginal)}
 
 
