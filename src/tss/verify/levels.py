@@ -821,20 +821,25 @@ def _acceptance_verdict(
 
     ``reproduced`` counts as agreement, ``difference explained`` makes the replication
     ``partial`` (``docs/verification.md``: the discrepancy is quantified and explained), and
-    ``not reproduced`` fails it.  Items reported without a verdict and hardware items that
+    ``not reproduced`` fails it.  ``differs, cause not isolated`` also makes it ``partial``: the
+    item differs from the published value, the model agrees with an independent reference, and no
+    cause has been demonstrated.  Items reported without a verdict and hardware items that
     are not simulated are counted in the detail and not in the share.
     """
-    judged = [r for r in rows if r["outcome"] in ("reproduced", "difference explained", "not reproduced")]
+    judged = [r for r in rows if r["outcome"] in (
+        "reproduced", "difference explained", "differs, cause not isolated", "not reproduced")]
     reproduced = [r for r in judged if r["outcome"] == "reproduced"]
     explained = [r for r in judged if r["outcome"] == "difference explained"]
+    differs = [r for r in judged if r["outcome"] == "differs, cause not isolated"]
     failed = [r for r in judged if r["outcome"] == "not reproduced"]
     other = [r for r in rows if r not in judged]
     not_simulated = [r["item"] for r in other if r["outcome"] == "not simulated"]
     reported = [r["item"] for r in other if r["outcome"] not in ("not simulated",)]
-    verdict = "fail" if failed else ("partial" if explained else "pass")
+    verdict = "fail" if failed else ("partial" if explained or differs else "pass")
     detail = (
         f"{len(reproduced)} of {len(judged)} items reproduced"
         + (f", {len(explained)} with the difference explained ({', '.join(r['item'] for r in explained)})" if explained else "")
+        + (f", {len(differs)} differing with the cause not isolated ({', '.join(r['item'] for r in differs)})" if differs else "")
         + (f", {len(failed)} not reproduced ({', '.join(r['item'] for r in failed)})" if failed else "")
         + (f"; reported without a verdict: {', '.join(reported)}" if reported else "")
         + (f"; not simulated, hardware or out of scope: {', '.join(not_simulated)}" if not_simulated else "")
@@ -944,11 +949,13 @@ def _v3_chartier_2022() -> Mapping[str, Any]:
     Reads the pinned study ``chartier_fig2_vertical``.  The tier runs the three-layer Chapman
     ionosphere of the author's own verification (``nisc-verify``, independent 3-D Haselgrove
     tracer) and agrees with it at every echo of both links under the V2 rule.  The paper's
-    Fig. 2 gives no table, so its values are readings by eye, to about 100 km and 0.3 MHz, and
-    the Chapman ionosphere sits 0.8 to 1.2 MHz above the paper's nose, which the nisc tracer
-    shares, so those items are ``difference explained`` and the check is partial.  Vertical
-    incidence only: the oblique satellite-to-satellite links and the constellation figures are
-    not simulated.
+    Fig. 2 gives no table, so its values are readings by eye, to about 100 km and 0.3 MHz.  The
+    traces reach 1800 km at 9.8 and 10.2 MHz, against about 9 MHz in the figure, and the nisc
+    tracer does the same.  That shows the tier and the tracer agree and not why the paper
+    differs: the cause is not isolated (the paper's own scripts use IRI at R12 = 100, not this
+    Chapman profile), so those items are ``differs, cause not isolated`` and the check is
+    partial.  Vertical incidence only: the oblique satellite-to-satellite links and the
+    constellation figures are not simulated.
     """
     rows = _read_pin("wp8_chartier_fig2_vertical", "chartier_fig2_vertical.json",
                      "chartier_fig2_vertical --set chartier_fig2_vertical.generate=true")["rows"]

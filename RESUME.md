@@ -2582,7 +2582,8 @@ existing pins where appropriate, and new pins run where not."
 * **Chartier 2022 (vertical case only):** study `chartier_fig2_vertical`, pin `wp8_chartier_fig2_vertical` (strict, MATLAB and
   PHaRLAP 4.7.4), reference export `data/reference/chartier2022/fig02_vertical_nisc.json` from the author's `nisc-verify`.
   The PHaRLAP tier agrees with that independent tracer at every echo (39 of 39, 40 of 40); the paper's by-eye readings
-  differ at 4 MHz and at the nose because the Chapman ionosphere sits 0.8 to 1.2 MHz above the figure.  The check is
+  differ at 4 MHz and at the nose (the traces reach 1800 km at 9.8 and 10.2 MHz against about 9 MHz), and the cause is not
+  isolated: both tracers use the Chapman stand-in and the paper's scripts use IRI at R12 = 100.  The check is
   `partial`: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
 * **Zawdie 2017:** `electron_neutral_collision_frequency` (`tss.constants`, Eqs. 23 to 28, off by default) is on branch
   `claude/wp8-zawdie`.  Still to do: neutral densities (NRLMSISE-00 through PHaRLAP) and Te and Ti from IRI at 28 N, 0 E,

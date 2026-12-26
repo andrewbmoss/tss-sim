@@ -23,10 +23,11 @@ builds the same ionosphere, with no magnetic field, runs it through the tss PHaR
    frequency at which the vertical trace reaches 1800 km (the nose).
 
 The outcome of an item is ``reproduced`` when it meets its rule.  A reading of the paper that
-tss misses is ``difference explained`` when tss agrees with the nisc tracer at that point, because
-the two share one stand-in ionosphere, tuned by its author to the top of the caption's density
-range, and the difference is then the ionosphere and not the ray tracing.  It is ``not
-reproduced`` when tss disagrees with nisc as well.
+tss misses is ``differs, cause not isolated`` when tss agrees with the nisc tracer at that point.
+That shows the two tracers agree on the same ionosphere, and not why the paper differs: the
+paper's own scripts use IRI at R12 = 100, the study uses the Chapman stand-in of nisc-verify,
+and no run here has isolated the cause.  It is ``not reproduced`` when tss disagrees with nisc as
+well.
 
 Virtual range is the full group path, c times the group delay, as in the paper's axis and in
 nisc.  The V2 case uses half of it, and the range cell is compared on half.
@@ -268,7 +269,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
             inside = lo - READ_KM <= val <= hi + READ_KM
             items.append({
                 "item": f"{name}: {label}", "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
-                "outcome": "reproduced" if inside else ("difference explained" if agree_at.get(round(f0, 3)) else "not reproduced"),
+                "outcome": "reproduced" if inside else ("differs, cause not isolated" if agree_at.get(round(f0, 3)) else "not reproduced"),
                 "paper_km": [lo, hi], "tss_km": val, "tolerance_km": READ_KM,
             })
         n_t = nose_mhz(f_mhz, p_km, PAPER_NOSE_RANGE_KM)
@@ -278,7 +279,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         items.append({
             "item": f"{name}: frequency at which the trace reaches {PAPER_NOSE_RANGE_KM:.0f} km",
             "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 0.3 MHz)",
-            "outcome": "reproduced" if inside else ("difference explained" if same_as_nisc else "not reproduced"),
+            "outcome": "reproduced" if inside else ("differs, cause not isolated" if same_as_nisc else "not reproduced"),
             "paper_mhz": PAPER_NOSE_MHZ, "tss_mhz": n_t, "nisc_mhz": n_n, "tolerance_mhz": READ_MHZ,
         })
         for p in (tier.rays_path(req), tier.rays_path(req).with_suffix(".json"),
@@ -308,6 +309,6 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     summary = (f"{n_ok} of {len(items)} items reproduced.  Vertical case only; the oblique and constellation parts of the "
                "paper are not simulated.  The paper's values are readings by eye of Fig. 2.\n\n" + "\n".join(lines))
     metrics = {"items": len(items), "reproduced": n_ok,
-               "explained": sum(it["outcome"] == "difference explained" for it in items),
+               "differs_cause_not_isolated": sum(it["outcome"] == "differs, cause not isolated" for it in items),
                "not_reproduced": sum(it["outcome"] == "not reproduced" for it in items)}
     return StudyResult(outputs=outputs, summary=summary, metrics=metrics)

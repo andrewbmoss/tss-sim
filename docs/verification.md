@@ -380,8 +380,10 @@ PHaRLAP) over a three-layer Chapman ionosphere matched to the caption, exported 
 `data/reference/chartier2022/fig02_vertical_nisc.json`.  The PHaRLAP tier agrees with it at every echo of both links
 (39 of 39 and 40 of 40 rows, largest difference 1.3 km and 28.8 km, the latter at the 10.6 MHz nose where the range
 changes by 1 km in 1.5 kHz).  Against the paper's figure the Chapman ionosphere's traces reach 1800 km at 9.8 and
-10.2 MHz where the paper shows about 9 MHz, which the nisc tracer shares, so five of the six readings are
-`difference explained` and the check is `partial`: 3 of 8 items reproduced.  The oblique links and the constellation
+10.2 MHz where the paper shows about 9 MHz.  The nisc tracer does the same, which shows that the tier and the tracer
+agree and not why the paper differs.  The cause is not isolated (the paper's own scripts use IRI at R12 = 100, not this
+profile; no run here has varied it), so five of the six readings are `differs, cause not isolated` and the check is
+`partial`: 3 of 8 items reproduced.  The oblique links and the constellation
 figures (129 rays, nine and 132 satellites) are not simulated.  The ray files were traced once, with MATLAB and PHaRLAP
 4.7.4, at commit 3b357b2.  Run: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
 
