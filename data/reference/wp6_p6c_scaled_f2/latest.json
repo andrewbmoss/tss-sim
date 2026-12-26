@@ -1,0 +1,58 @@
+{
+  "study": "wp6_scaled_f2",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2\\wp6_scaled_f2_selection.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2\\wp6_scaled_f2_passes.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2\\wp6_scaled_f2_tracker.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2\\wp6_scaled_f2.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\scaled_f2\\summary.md"
+  ],
+  "metrics": {
+    "as_scaled/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": 13.989120827714075,
+      "hmf2_within_1sigma": 0.8260869565217391,
+      "hmf2_within_2sigma": 0.8913043478260869,
+      "nmf2_frac_diff_median": -0.2918638196502953
+    },
+    "free_fo/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": -61.895190170386584,
+      "hmf2_within_1sigma": 0.8913043478260869,
+      "hmf2_within_2sigma": 0.9347826086956522,
+      "nmf2_frac_diff_median": -0.4748680467976301
+    },
+    "consistent_trace/all": {
+      "n": 46,
+      "n_estimated": 45,
+      "hmf2_diff_median_km": 14.712452161506661,
+      "hmf2_within_1sigma": 0.8222222222222222,
+      "hmf2_within_2sigma": 0.9111111111111111,
+      "nmf2_frac_diff_median": -0.3407594632216153
+    },
+    "roundtrip/all": {
+      "n": 46,
+      "n_estimated": 46,
+      "hmf2_diff_median_km": 16.773391785057896,
+      "hmf2_within_1sigma": 0.8478260869565217,
+      "hmf2_within_2sigma": 0.9347826086956522,
+      "nmf2_frac_diff_median": -0.2918638196502953
+    },
+    "tracker": {
+      "n": 8,
+      "o_within_cell_median": 0.28393440012737836,
+      "either_within_cell_median": 0.3282381975957328
+    }
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
