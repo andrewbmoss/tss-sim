@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: bbf07e0ae8a28a0a12b37c7d0a02763bac55531f0588f42dbb5d40ff45d90fd4
+source_sha256: a20e024e7257a268311248307b7fcda9f7174a625b2be2bd196062af6077db28
 revision: H
 counts:
   SCI: 28
@@ -479,7 +479,8 @@ requirements:
       shape anomalies — with one receive antenna. The goal requires the vector receive system of §6.3.
     verification: 'S. Ray-traced bubble wall; detection and false-alarm rates. Open Item 10. Status (2026-12-26):
       open. Evidence: wp2_raytrace_v2_rule covers vertical incidence only. Open: Off-vertical echoes are
-      not in the PHaRLAP tier (WP2). Open Item 10. Needs a decision on whether this is inside the boundary.'
+      not in the PHaRLAP tier (WP2). Inside the dissertation boundary (Andrew, 26 December 2026): they
+      are to be modelled and characterized, in the thread "Model and characterize oblique echoes".'
     verification_methods:
     - S
   SCI-26:
@@ -809,8 +810,9 @@ requirements:
     flows_from: SCI-25
     status: Absent.
     verification: 'S. Off-vertical flag against ray-traced truth. Open Item 10. Status (2026-12-26): open.
-      Evidence: None. Open: Needs off-vertical rays in the PHaRLAP tier (WP2). Open Item 10. Needs a decision
-      on whether this is inside the boundary.'
+      Evidence: None. Open: Needs off-vertical rays in the PHaRLAP tier (WP2). Inside the dissertation
+      boundary (Andrew, 26 December 2026): the oblique echoes are to be modelled and characterized, in
+      the thread "Model and characterize oblique echoes".'
     verification_methods:
     - S
   INS-17:

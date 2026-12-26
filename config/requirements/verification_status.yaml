@@ -149,7 +149,7 @@ requirements:
     status: open
     route: "S.  Off-vertical flag against ray-traced bubble wall."
     evidence: "wp2_raytrace_v2_rule covers vertical incidence only."
-    open: "Off-vertical echoes are not in the PHaRLAP tier (WP2).  Open Item 10.  Needs a decision on whether this is inside the boundary."
+    open: "Off-vertical echoes are not in the PHaRLAP tier (WP2).  Inside the dissertation boundary (Andrew, 26 December 2026): they are to be modelled and characterized, in the thread \"Model and characterize oblique echoes\"."
   SCI-26:
     status: declared
     route: "A.  Local-time coverage by orbit propagation."
@@ -249,7 +249,7 @@ requirements:
     status: open
     route: "S.  Off-vertical flag against ray-traced truth."
     evidence: "None."
-    open: "Needs off-vertical rays in the PHaRLAP tier (WP2).  Open Item 10.  Needs a decision on whether this is inside the boundary."
+    open: "Needs off-vertical rays in the PHaRLAP tier (WP2).  Inside the dissertation boundary (Andrew, 26 December 2026): the oblique echoes are to be modelled and characterized, in the thread \"Model and characterize oblique echoes\"."
   INS-17:
     status: outside
     route: "A, S.  Depletion crossing with the antenna scale declared."
