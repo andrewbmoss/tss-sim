@@ -486,6 +486,11 @@ class BaselineInstrument:
         shortened record would read as an ionogram with a missing top end.
     sky_model
         Passed to :func:`tss.l2_instrument.noise.sky_temperature`.
+    sky_edge_k
+        The sky brightness temperature at the band edge, 0.33 MHz, in K, or ``None`` (the default) for the
+        model as it is.  Only with ``sky_model="franklin"``.  It is how the WP12 bracket (1e7 to 4e7 K) is
+        carried through the chain; see :func:`tss.l2_instrument.linkbudget.sky_temperature` for the curve.
+        The sky slice of the WP7 trade study sets it.  It is in the record only when it is set.
     quantise
         Whether to run the quantiser.  Off is useful for isolating whether an
         effect is quantisation or something else.
@@ -511,6 +516,7 @@ class BaselineInstrument:
         design_range_m: float = DEFAULT_DESIGN_RANGE_M,
         max_samples: int = 1 << 20,
         sky_model: str = "franklin",
+        sky_edge_k: float | None = None,
         quantise: bool = True,
         in_dwell_dispersion: bool = True,
         isolation: Mapping[str, Any] | None = None,
@@ -552,6 +558,12 @@ class BaselineInstrument:
         self.design_range_m = float(design_range_m)
         self.max_samples = int(max_samples)
         self.sky_model = str(sky_model)
+        if sky_edge_k is not None:
+            if self.sky_model != "franklin":
+                raise ValueError("sky_edge_k applies to sky_model 'franklin' only")
+            if not float(sky_edge_k) > 0.0:
+                raise ValueError("sky_edge_k must be positive")
+        self.sky_edge_k = None if sky_edge_k is None else float(sky_edge_k)
         self.quantise = bool(quantise)
         self.in_dwell_dispersion = bool(in_dwell_dispersion)
         self.isolation = dict(isolation or {})
@@ -683,7 +695,7 @@ class BaselineInstrument:
     def antenna_temperature_k(self, f_mhz: np.ndarray | float) -> np.ndarray:
         """``T_a = eta T_sky + (1-eta) T_phys`` at the given frequencies."""
         eta = undb(self.efficiency_db(f_mhz))
-        t_sky = np.asarray(sky_temperature(f_mhz, self.sky_model), dtype=float)
+        t_sky = np.asarray(sky_temperature(f_mhz, self.sky_model, edge_k=self.sky_edge_k), dtype=float)
         return antenna_noise_temperature_k(eta, t_sky, self.antenna.physical_temperature)
 
     # -- the contract --------------------------------------------------------
@@ -1137,6 +1149,7 @@ class BaselineInstrument:
             "quantised": bool(self.quantise and self.receiver.n_bits is not None),
             "n_bits": self.receiver.n_bits,
             "sky_model": self.sky_model,
+            **({"sky_edge_k": self.sky_edge_k} if self.sky_edge_k is not None else {}),
             "noise_floor_f_mhz": floor_f_mhz.tolist(),
             "noise_reference_extrapolated": bool(np.any(is_extrapolated(floor_f_mhz))),
             "transmit_impairments": dict(imp.describe()),
@@ -1574,6 +1587,7 @@ class BaselineInstrument:
             "configuration_notes": list(self.configuration_notes),
             "max_samples": self.max_samples,
             "sky_model": self.sky_model,
+            **({"sky_edge_k": self.sky_edge_k} if self.sky_edge_k is not None else {}),
             "quantise": self.quantise,
             "in_dwell_dispersion": self.in_dwell_dispersion,
             # both change the samples (code review M-02)

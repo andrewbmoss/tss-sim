@@ -326,3 +326,39 @@ def test_the_tilt_axis_reproduces_the_pinned_budget_totals_at_0_and_10_degrees()
         pin = tab[(tab["configuration"] == cfg) & (tab["basis"] == "case") & (tab["cell"] == "all") & (tab["clutter"] == "on")].iloc[0]
         assert rows[0.0]["total_median_m"] == pytest.approx(pin["sigma_h_total_no_lateral_m"], rel=1e-9)
         assert rows[10.0]["total_median_m"] == pytest.approx(pin["sigma_h_total_m"], rel=1e-9)
+
+
+def test_the_pilot_crosses_its_cells_with_sky_levels_only_when_asked():
+    blk = ts.load_grid({"trade_space": {"pilot": {"sky_k": [None, 1.0e7, 4.0e7]}}})
+    cells = ts.pilot_cells(blk)
+    assert len(cells) == 12
+    names = [c["cell"] for c in cells if c["altitude_km"] == 900 and c["antenna_length_m"] == 5]
+    assert names == ["wp7_a1_900km_5m_o1", "wp7_a1_900km_5m_o1_sky1e07k", "wp7_a1_900km_5m_o1_sky4e07k"]
+    assert {c["configuration"] for c in cells} == {c["configuration"] for c in ts.pilot_cells(ts.load_grid({}))}
+    assert all(c["cell"] == c["configuration"] and c["sky_k"] is None for c in ts.pilot_cells(ts.load_grid({})))
+    # the name is the one the feasibility module gives the slice cell
+    sl = fe.CellSpec(900, 5, "O1", "min", sky_k=1.0e7).name
+    assert sl.endswith("_sky1e07k")
+
+
+def test_the_peak_step_is_off_in_the_pilot_unless_the_block_enables_it():
+    blk = ts.load_grid({})
+    assert not (blk["pilot"].get("peak") or {}).get("enabled", False)
+    blk = ts.load_grid({"trade_space": {"pilot": {"peak": {"enabled": True}}}})
+    assert blk["pilot"]["peak"]["enabled"] is True
+
+
+def test_the_peak_columns_are_the_weighted_delivered_share_and_the_median_errors():
+    rows = [{"scene_weight": 0.5, "peak_estimate_delivered": True, "nmf2_error_fractional": -0.1, "hmf2_error_m": 5e3},
+            {"scene_weight": 0.25, "peak_estimate_delivered": False, "nmf2_error_fractional": float("nan"), "hmf2_error_m": float("nan")},
+            {"scene_weight": 0.25, "peak_estimate_delivered": True, "nmf2_error_fractional": 0.3, "hmf2_error_m": -15e3}]
+    out = ts._peak_columns(rows)
+    assert out["sci01_delivered_share"] == pytest.approx(0.75)
+    assert out["nmf2_error_median_abs_frac"] == pytest.approx(0.2)
+    assert out["hmf2_error_median_abs_m"] == pytest.approx(10e3)
+
+
+def test_a_smoke_run_may_keep_a_few_evenly_spaced_scenes_of_a_stored_set():
+    assert ts._scene_indices(80, None) == list(range(80)) and ts._scene_indices(5, 10) == list(range(5))
+    pick = ts._scene_indices(80, 10)
+    assert len(pick) == 10 and pick[0] == 0 and pick[-1] == 79 and pick == sorted(set(pick))

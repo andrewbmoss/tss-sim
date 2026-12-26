@@ -146,3 +146,78 @@ def test_share_verdict_takes_a_fractional_effective_size():
     k_t, k_g, n = fe.weighted_counts(["goal"] * 3 + ["fail"], [3.0, 1.0, 1.0, 2.0])
     out = fe.share_verdict(k_t, k_g, n)
     assert out["n"] == pytest.approx(n) and 0.0 < out["share_threshold"] < 1.0
+
+
+# -- the allocation of scenes to bands (WP7 P3 preparation; Andrew's choice of 26 December 2026) -----
+
+
+def test_equal_allocation_is_the_pilot_rule():
+    got = sc.allocate_counts([0, 800, 500, 200, 100], [0.0, 0.5, 0.3, 0.15, 0.05], rule="equal", per_band=20)
+    assert got.tolist() == [0, 20, 20, 20, 20]
+    assert sc.allocate_counts([0, 8, 5, 200, 100], [0, .5, .3, .15, .05], rule="equal", per_band=20).tolist() == [0, 8, 5, 20, 20]
+
+
+def test_proportional_allocation_sums_to_the_total_and_keeps_the_floor():
+    prob = np.array([0.047, 0.50, 0.30, 0.13, 0.023])
+    avail = (prob * 20000).astype(int)
+    got = sc.allocate_counts(avail, prob, rule="proportional", total=100, floor=5)
+    assert got.sum() == 100 and (got >= 5).all() and (got <= avail).all()
+    # the band of 2.3 per cent is lifted to the floor, the rest follow their probability
+    assert got[4] == 5 and got[1] > got[2] > got[3]
+
+
+def test_proportional_allocation_takes_nothing_from_an_empty_band_and_all_of_a_short_one():
+    prob = np.array([0.0, 0.7, 0.28, 0.019, 0.001])
+    avail = np.array([0, 14000, 5600, 380, 3])
+    got = sc.allocate_counts(avail, prob, rule="proportional", total=100, floor=5)
+    assert got[0] == 0 and got[4] == 3 and got[3] >= 5 and got.sum() == 100
+
+
+def test_proportional_allocation_gives_every_scene_a_weight_of_one_over_the_total_outside_the_floor_bands():
+    prob = np.array([0.047, 0.50, 0.30, 0.13, 0.023])
+    avail = (prob * 20000).astype(int)
+    n = sc.allocate_counts(avail, prob, rule="proportional", total=100, floor=5)
+    w = prob / n
+    free = [k for k in range(5) if n[k] > 5]
+    assert np.allclose(w[free], 1.0 / 100, atol=0.006)
+    assert (w[[k for k in range(5) if n[k] == 5]] < 1.0 / 100).all()
+
+
+def test_proportional_allocation_when_the_floors_alone_exceed_the_total_takes_the_floors():
+    got = sc.allocate_counts([100, 100, 100], [0.5, 0.3, 0.2], rule="proportional", total=10, floor=5)
+    assert got.tolist() == [5, 5, 5]
+
+
+def test_an_unknown_rule_is_refused():
+    with pytest.raises(ValueError):
+        sc.allocate_counts([10], [1.0], rule="random")
+
+
+def test_the_effective_size_of_a_set_is_kish_over_the_scenes_that_start():
+    prob = np.array([0.05, 0.5, 0.3, 0.1, 0.05])
+    n = np.array([5, 20, 20, 20, 20])
+    eq = sc.effective_size(prob, n)           # bands 1 to 4 start
+    pr = sc.effective_size(prob, sc.allocate_counts((prob * 20000).astype(int), prob, rule="proportional", total=100, floor=5))
+    assert 0 < eq < n[1:].sum() and pr > eq
+
+
+def test_a_proportional_scene_set_is_drawn_with_the_total_the_floor_and_weights_that_sum_to_one():
+    backend = build("l0", "analytic", f107=70.0)
+    s = sc.draw_scene_set(backend, altitude_km=900.0, orbit_class="O1", solar="min", alt_grid_m=ALT, n_draw=2000,
+                          allocation="proportional", total=60, floor=5, seed=17)
+    counts = np.array([int(np.sum(s.band == k)) for k in range(5)])
+    assert s.allocation == "proportional" and counts.sum() == 60 and s.n_scenes == 60
+    assert all(c >= min(5, a) for c, a in zip(counts, s.band_available, strict=True))
+    assert s.weight.sum() == pytest.approx(1.0)
+    assert s.describe()["allocation"] == "proportional" and s.describe()["total"] == 60
+
+
+def test_a_scene_set_saved_before_the_option_loads_as_equal(tmp_path, scene_set):
+    p = tmp_path / "s.npz"
+    scene_set.save(p)
+    z = dict(np.load(p, allow_pickle=False))
+    for k in ("allocation", "total", "floor"):
+        z.pop(k, None)
+    np.savez_compressed(tmp_path / "old.npz", **z)
+    assert sc.SceneSet.load(tmp_path / "old.npz").allocation == "equal"
+    assert "allocation" not in scene_set.describe(), "the equal rule's record is the pilot's"
