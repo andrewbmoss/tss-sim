@@ -1,0 +1,35 @@
+{
+  "study": "link_budget",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp3_link_budget",
+  "manifest": "data\\reference\\wp3_link_budget\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp3_link_budget\\snr_vs_frequency.csv",
+    "data\\reference\\wp3_link_budget\\correction_attribution.csv",
+    "data\\reference\\wp3_link_budget\\instrument_snr_at_rmax.csv",
+    "data\\reference\\wp3_link_budget\\summary.md"
+  ],
+  "metrics": {
+    "f_mhz_min": 0.33,
+    "f_mhz_max": 20.0,
+    "snr_db_min": 33.120556123690506,
+    "snr_db_median": 38.496082086320804,
+    "snr_db_at_5mhz": 37.86081619910081,
+    "t_sky_k_at_5mhz": 1251485.625459777,
+    "legacy_sky_error_db_at_5mhz": 36.20304610955023,
+    "rx_efficiency_recovered_db_at_5mhz": 8.53653855791711,
+    "required_tx_power_w_max": 0.004874660649987558,
+    "meets_ins10_everywhere": true,
+    "default_config_is_inherited_tisc_point_design": true,
+    "instrument_snr_db_rmax_min": -4.632491726243728,
+    "instrument_snr_db_rmax_median": 27.81728362448976,
+    "instrument_snr_db_rmax_at_5mhz": 23.818312027771867,
+    "instrument_snr_rmax_meets_10db_above_mhz": 1.2628416010320365
+  },
+  "work_packages": [
+    "WP3"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
