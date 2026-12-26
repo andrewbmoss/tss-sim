@@ -20,10 +20,13 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 
 REF = Path(__file__).resolve().parents[1] / "data" / "reference"
-OLD, NEW = "wp5_rebaseline_", "wp6_p6b_"
+OLD = os.environ.get("TSS_CMP_OLD", "wp5_rebaseline_")
+NEW = os.environ.get("TSS_CMP_NEW", "wp6_p6b_")
+"""``TSS_CMP_OLD=wp6_p6b_ TSS_CMP_NEW=wp6_p6c_`` compares the starting-value cut-off rerun of 26 December 2026 with the Jackson-law pins."""
 
 TV = {
     "m2_chapman_on": "tab:m2 (Chapman rows)", "m2_chapman_off": "tab:m2 (Chapman rows)",
@@ -106,7 +109,7 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=40)
     a = ap.parse_args()
     steps = [s for s in a.only.split(",") if s] or sorted(p.name[len(NEW):] for p in REF.glob(f"{NEW}*"))
-    text = ["# Old against new: `wp5_rebaseline_*` against `wp6_p6b_*`", ""]
+    text = [f"# Old against new: `{OLD}*` against `{NEW}*`", ""]
     for s in steps:
         text += compare(s, a.top)
     body = "\n".join(text) + "\n"
