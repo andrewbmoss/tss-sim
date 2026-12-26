@@ -1,0 +1,31 @@
+{
+  "study": "chartier_fig2_vertical",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp8_chartier_fig2_vertical",
+  "manifest": "data\\reference\\wp8_chartier_fig2_vertical\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_688db039.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_688db039.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_request_688db039.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_profile_688db039.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_be08294d.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_rays_be08294d.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_request_be08294d.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\raytrace_v2_profile_be08294d.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\chartier_fig2_vertical_rows.csv",
+    "data\\reference\\wp8_chartier_fig2_vertical\\chartier_fig2_vertical.json",
+    "data\\reference\\wp8_chartier_fig2_vertical\\summary.md"
+  ],
+  "metrics": {
+    "items": 8,
+    "reproduced": 3,
+    "explained": 5,
+    "not_reproduced": 0
+  },
+  "work_packages": [
+    "WP8"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
