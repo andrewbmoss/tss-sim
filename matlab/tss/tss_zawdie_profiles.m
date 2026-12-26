@@ -71,7 +71,7 @@ for k = 1:numel(pts)
     ne = iono(1, 1:na);  tn = iono(2, 1:na);  ti = iono(3, 1:na);  te = iono(4, 1:na);
     ne(ne < 0) = NaN;  tn(tn < 0) = NaN;  ti(ti < 0) = NaN;  te(te < 0) = NaN;
 
-    [d, t] = nrlmsise00(p.lat_deg, p.lon_deg, alt, UT);
+    [d, t] = nrlmsise00(p.lat_deg*ones(size(alt)), p.lon_deg*ones(size(alt)), alt, UT);
     he = d(1, :);  o = d(2, :);  n2 = d(3, :);  o2 = d(4, :);  h = d(7, :);
     if size(t, 1) >= 2, tn_msis = t(2, :); else, tn_msis = nan(1, na); end
 
