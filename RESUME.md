@@ -2571,5 +2571,7 @@ existing pins where appropriate, and new pins run where not."
   wording).  `srm_catalog.yaml` regenerated with `scripts/import_srm.py`.  This PR needs tss-sim PR 124 merged
   first (both regenerate the catalogue; rerun the importer after merging), and the Dissertation PR merged for
   `test_the_catalogue_matches_the_workbook`.
-* **Still to do:** new pinned runs for `data_volume`, `antenna_scale` and `link_budget`; reference values and
-  studies for Zawdie 2017, Franklin and MacLean 1969 and Chartier 2022; a NeQuick 2 L0 tier (WP2).
+* **New pins (strict, each under 2 s):** `wp0_data_volume`, `wp3_antenna_scale`, `wp3_link_budget` (branch
+  `claude/project-thread-4pyod0`, own PR).  They agree with every figure the code and docs cited; the status entries
+  of INS-10, INS-13, INS-19, INS-20 and MIS-11 now name them.
+* **Still to do:** reference values and studies for Zawdie 2017, Franklin and MacLean 1969 and Chartier 2022; a NeQuick 2 L0 tier (WP2).

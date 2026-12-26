@@ -326,7 +326,7 @@ the verification that exists, for the reasons below.  The same run on the checko
    `isis1_retrieval`.  Their status in the audit is from the work, not from those reasons.
 9. The studies `data_volume`, `antenna_scale` and `link_budget` have no pinned reference run, and they are the
    evidence for INS-13, INS-19, INS-20 and MIS-11.  Rule 1 and rule 3 of `CLAUDE.md` ask for a strict pinned run
-   for any number the dissertation cites.
+   for any number the dissertation cites.  Pinned on 26 December 2026 (see the follow-up at the end).
 
 **Not changed by the audit.**  `levels.py` and the check texts are as they were.  Items 1 to 5 are WP8 P2 to P4
 work (wiring the V3 and V1 checks to their pins, the V4 check to `isis1_retrieval`, and the stale texts).  The
@@ -364,4 +364,7 @@ are not scored by the C3 check.
 What still has no reference values or no study, and so cannot be wired: Zawdie 2017 and Franklin and MacLean 1969
 (digitised reference values and a reproducing study are needed), Chartier 2022 (published cases and a comparison
 study through the PHaRLAP tier), and the V2 NeQuick 2 comparison (no `nequick2` L0 tier).  The studies
-`data_volume`, `antenna_scale` and `link_budget` need a strict pinned run.
+`data_volume`, `antenna_scale` and `link_budget` were pinned strict on 26 December 2026 as `wp0_data_volume`,
+`wp3_antenna_scale` and `wp3_link_budget` (each under 2 s on a clean tree at 2df28dc and its two successors;
+tss-sim PR for branch `claude/project-thread-4pyod0`).  Every number that the code and docs already cited
+matches the pins.

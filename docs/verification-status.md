@@ -60,17 +60,17 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | INS-07 | A, S | Verified | A, S.  Metric ionogram_period_s. | Scored; the goal needs A2. | - |
 | INS-08 | S | Verified | S.  Boolean mode_discrimination above f_x. | Scored in every campaign; tracker O and X labelling on 7,790 ISIS-1 profiles. | - |
 | INS-09 | S, B | Partial | S, B.  Doppler-mode simulation and bench injection; ionogram-mode residual range bias. | wp5_rebaseline_ins09, wp6_p6b_ins09 (ionogram mode); wp5_rebaseline_campaign (drift mode). | Bench Doppler injection is outside the boundary. |
-| INS-10 | A, S, B | Partial | A, S, B.  Link budget and metric snr_db_min_at_truth_echoes. | wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp4_baseline, wp4_p4_clutter. | Availability clause waits on SCI-28.  Band-edge noise is a bracket (Open Item 1).  Bench is outside the boundary. |
+| INS-10 | A, S, B | Partial | A, S, B.  Link budget and metric snr_db_min_at_truth_echoes. | wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter. | Availability clause waits on SCI-28.  Band-edge noise is a bracket (Open Item 1).  Bench is outside the boundary. |
 | INS-11 | A, B | Partial | A, B.  Analog chain and high-pass filter analysis; bench two-tone and blocking tests. | wp3_receive_chain, scored from the configured chain. | Bench is outside the boundary. |
 | INS-12 | B | Outside boundary | B.  PPS against GNSS timing. | None. | Bench (WP9). |
-| INS-13 | A, I | Verified | A, I.  Data-volume arithmetic and product definitions. | tss study data_volume (docs/data-volume.md). | No pinned run of data_volume. |
+| INS-13 | A, I | Verified | A, I.  Data-volume arithmetic and product definitions. | Strict pinned run wp0_data_volume (docs/data-volume.md); 12 cases, threshold product set 109 MB/day at A1, 900 km. | - |
 | INS-14 | I, B | Partial | I, B.  Mass, volume and power budget; measured prototype power. | Transmit power scored from the configured value (WP3 Phase 4); BOM Rev 1. | Total power, mass and volume are budget lines in the BOM and are not scored.  Measured power is bench. |
 | INS-15 | S | Verified | S.  Metric coherent_interval_s from the Doppler-mode tier. | Scored in the WP5 campaign. | - |
 | INS-16 | S | Open | S.  Off-vertical flag against ray-traced truth. | None. | Needs off-vertical rays in the PHaRLAP tier (WP2).  Open Item 10.  Needs a decision on whether this is inside the boundary. |
 | INS-17 | A, S | Outside boundary | A, S.  Depletion crossing with the antenna scale declared. | None. | Needs the depletion generator (WP10).  Feasibility at 0.16 MHz not acted on. |
 | INS-18 | I, A, B | Outside boundary | I, A, B.  Design review, NEC coupling, bench channel match. | Scored as a boolean from the configuration. | WP11. |
-| INS-19 | A | Verified | A.  Data-volume arithmetic for the vector configuration. | tss study data_volume. | No pinned run of data_volume. |
-| INS-20 | A, I | Verified | A, I.  Antenna model and declaration review. | antenna_scale study, goal_knockons. | No pinned run of antenna_scale. |
+| INS-19 | A | Verified | A.  Data-volume arithmetic for the vector configuration. | Strict pinned run wp0_data_volume; vector factors 3.0 raw, 2.27 threshold set, 2.72 goal set. | - |
+| INS-20 | A, I | Verified | A, I.  Antenna model and declaration review. | Strict pinned run wp3_antenna_scale (5 m antenna: efficiency -46.1 dB at 0.33 MHz, sky-dominance margin +0.5 dB against 2.6e7 K); goal_knockons. | The antenna declaration review (I) is not recorded. |
 | INS-21 | I | Open | I.  Schematic and architecture review. | L2 assumes it (oscillator single_reference). | No review is recorded.  Andrew reviews the schematics, as does an independent sub-agent (26 December 2026); neither is done. |
 | INS-22 | B | Partial | B.  Spectrum analyser on the radiated chirp. | WP3 leakage model; Rev H states that INS-22 holds by 21.9 dB (amended 29 Oct 2026). | The bench measurement is outside the boundary. |
 | INS-23 | A, B, O | Partial | A, B, O.  NEC deployed-geometry model, bench surrogate, flight. | wp3_isolation_mom (36.6 dB on the 6U bus); scored as isolation_db_min. | Deployed property (Open Item 13).  Bench and flight are outside the boundary. |
@@ -95,7 +95,7 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | MIS-08 | I | Declared | I.  Declaration review. | None. | - |
 | MIS-09 | I, A | Declared | I, A.  Declaration review and antenna model. | antenna_scale study. | - |
 | MIS-10 | A | Verified | A.  Orbit propagation of the phased pair. | route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026). | - |
-| MIS-11 | I | Declared | I.  Declaration review against the INS-13 arithmetic. | tss study data_volume. | - |
+| MIS-11 | I | Declared | I.  Declaration review against the INS-13 arithmetic. | Strict pinned run wp0_data_volume (INS-13 arithmetic). | - |
 | SW-01 | T, D | Verified | T, D.  Unit tests with an injected retrieval error; WP4 campaign. | tests l5_assessment, l5_peak_metrics; M2 campaign. | - |
 | SW-02 | T, D, R | Partial | T, D, R.  Fixture test on ISIS-1 and Madrigal records; archived-trace comparison. | isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1). | Madrigal records were not used.  Incoherent scatter radar truth found inadequate (23 Dec 2026). |
 | SW-03 | T, D, R | Open | T, D, R.  Mislabel-injection unit test; DMSP conjunction campaign. | None. | Injection test not written.  DMSP conjunction is outside the boundary. |

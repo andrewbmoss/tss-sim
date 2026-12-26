@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 1e2f13fb9848b84f8b74b283491d860d266991d1b88c4bf4b7b6c0711c8d3822
+source_sha256: bbf07e0ae8a28a0a12b37c7d0a02763bac55531f0588f42dbb5d40ff45d90fd4
 revision: H
 counts:
   SCI: 28
@@ -703,9 +703,9 @@ requirements:
       test of tss.l3_signal.detect, 1×10⁻⁴ per range cell (ordered statistic, 9.7 dB over the mean noise),
       noise reference from the echo-free negative-beat half; SNR against that noise floor, signal to noise
       plus clutter reported beside it (decision G1; stated 2026-11-06). Status (2026-12-26): partial.
-      Evidence: wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp4_baseline,
-      wp4_p4_clutter. Open: Availability clause waits on SCI-28. Band-edge noise is a bracket (Open Item
-      1). Bench is outside the boundary.'
+      Evidence: wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp3_link_budget
+      (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter. Open: Availability
+      clause waits on SCI-28. Band-edge noise is a bracket (Open Item 1). Bench is outside the boundary.'
     verification_methods:
     - A
     - S
@@ -763,8 +763,8 @@ requirements:
       set is 4× smaller than the goal set. Downlink, contacts and processing are mission designs (MIS-11).
       tss-sim study data_volume.
     verification: 'A, I. Data-volume arithmetic (tss-sim data_volume); review of the product definitions.
-      Status (2026-12-26): verified. Evidence: tss study data_volume (docs/data-volume.md). Open: No pinned
-      run of data_volume.'
+      Status (2026-12-26): verified. Evidence: Strict pinned run wp0_data_volume (docs/data-volume.md);
+      12 cases, threshold product set 109 MB/day at A1, 900 km.'
     verification_methods:
     - A
     - I
@@ -860,7 +860,7 @@ requirements:
     flows_from: INS-13, INS-18, INS-28; §5.13
     status: Specified 2026-10-20 (tss-sim data_volume).
     verification: 'A. Data-volume arithmetic (tss-sim data_volume). Status (2026-12-26): verified. Evidence:
-      tss study data_volume. Open: No pinned run of data_volume.'
+      Strict pinned run wp0_data_volume; vector factors 3.0 raw, 2.27 threshold set, 2.72 goal set.'
     verification_methods:
     - A
   INS-20:
@@ -880,7 +880,9 @@ requirements:
     flows_from: INS-01a, SCI-19, SCI-20; §5.8, §6.3
     status: Not specified anywhere in the baseline.
     verification: 'A, I. Antenna model (§5.8); declaration review. Status (2026-12-26): verified. Evidence:
-      antenna_scale study, goal_knockons. Open: No pinned run of antenna_scale.'
+      Strict pinned run wp3_antenna_scale (5 m antenna: efficiency -46.1 dB at 0.33 MHz, sky-dominance
+      margin +0.5 dB against 2.6e7 K); goal_knockons. Open: The antenna declaration review (I) is not
+      recorded.'
     verification_methods:
     - A
     - I
@@ -1358,7 +1360,7 @@ requirements:
     flows_from: INS-13, INS-19, INS-28; §5.13
     status: New 2026-10-20 (WP0 closure; gate G5).
     verification: 'I. Declaration review against the INS-13 arithmetic. Mission level. Status (2026-12-26):
-      declared. Evidence: tss study data_volume.'
+      declared. Evidence: Strict pinned run wp0_data_volume (INS-13 arithmetic).'
     verification_methods:
     - I
   SW-01:
