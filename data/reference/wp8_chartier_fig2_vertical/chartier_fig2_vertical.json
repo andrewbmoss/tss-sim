@@ -1,0 +1,99 @@
+{
+ "epoch": "2019-09-21T00:00:00Z",
+ "lat_deg": 26.0,
+ "platform_alt_km": 890.0,
+ "rows": [
+  {
+   "item": "sat1 vertical trace against the nisc tracer",
+   "source": "nisc-verify results/fig02_twosat (independent 3-D Haselgrove tracer, same ionosphere)",
+   "outcome": "reproduced",
+   "rows_with_an_echo": 39,
+   "rows_agree": 39,
+   "rows_disagree_on_echo": 0,
+   "largest_half_range_difference_km": 1.3084208660142032,
+   "rule": "within one range cell or one A1 frequency step (Andrew, 24 December 2026)"
+  },
+  {
+   "item": "sat1: virtual range near 4 MHz",
+   "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
+   "outcome": "differs, cause not isolated",
+   "paper_km": [
+    900.0,
+    1000.0
+   ],
+   "tss_km": 757.774063508035,
+   "tolerance_km": 100.0
+  },
+  {
+   "item": "sat1: virtual range near 6 MHz",
+   "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
+   "outcome": "reproduced",
+   "paper_km": [
+    1200.0,
+    1300.0
+   ],
+   "tss_km": 1118.52998048608,
+   "tolerance_km": 100.0
+  },
+  {
+   "item": "sat1: frequency at which the trace reaches 1800 km",
+   "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 0.3 MHz)",
+   "outcome": "differs, cause not isolated",
+   "paper_mhz": 9.0,
+   "tss_mhz": 9.780447435016152,
+   "nisc_mhz": 9.7781621949715,
+   "tolerance_mhz": 0.3
+  },
+  {
+   "item": "sat2 vertical trace against the nisc tracer",
+   "source": "nisc-verify results/fig02_twosat (independent 3-D Haselgrove tracer, same ionosphere)",
+   "outcome": "reproduced",
+   "rows_with_an_echo": 40,
+   "rows_agree": 40,
+   "rows_disagree_on_echo": 0,
+   "largest_half_range_difference_km": 28.768887333895314,
+   "rule": "within one range cell or one A1 frequency step (Andrew, 24 December 2026)"
+  },
+  {
+   "item": "sat2: virtual range near 4 MHz",
+   "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
+   "outcome": "differs, cause not isolated",
+   "paper_km": [
+    900.0,
+    1000.0
+   ],
+   "tss_km": 719.656298587889,
+   "tolerance_km": 100.0
+  },
+  {
+   "item": "sat2: virtual range near 6 MHz",
+   "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
+   "outcome": "differs, cause not isolated",
+   "paper_km": [
+    1200.0,
+    1300.0
+   ],
+   "tss_km": 1083.10211157694,
+   "tolerance_km": 100.0
+  },
+  {
+   "item": "sat2: frequency at which the trace reaches 1800 km",
+   "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 0.3 MHz)",
+   "outcome": "differs, cause not isolated",
+   "paper_mhz": 9.0,
+   "tss_mhz": 10.166383687368631,
+   "nisc_mhz": 10.17689599318424,
+   "tolerance_mhz": 0.3
+  }
+ ],
+ "reference": "data\\reference\\chartier2022\\fig02_vertical_nisc.json",
+ "reference_provenance": {
+  "source": "nisc-verify results/fig02_twosat/ionograms.npz",
+  "npz_sha256": "0e66e42ddfe2f976c6fdafdcc718f3ed9dec0bee19a83f4c7891bc279f69fd9b",
+  "config": "config/fig02_twosat.yaml",
+  "config_sha256": "cadaf829d6acb0f7b4124e2bdf8e4eaddd7dc543994a4f5a23ded90482fb9ead",
+  "nisc_verify_git_commit": null,
+  "exported": "2026-12-26",
+  "note": "link0 is satellite 1 (26 N, 80 W) and link2 is satellite 2 (26 N, 70 W), vertical; virtual_range_m is the full group path, c times the group delay; NaN written as null"
+ }
+}

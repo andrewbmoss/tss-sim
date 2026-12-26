@@ -2577,7 +2577,13 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
 * **Decided 26 Dec 2026 (Andrew):** off-vertical echoes (SCI-25, INS-16) are inside the dissertation boundary and are to be
   modelled and characterized (thread "Model and characterize oblique echoes"); both stay open.  Storm-day performance
   (SCI-13, SW-04) is characterized and does not drive pass or fail.
-* **For Andrew:** who does the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
+* **Independent review of INS-21 and INS-33 (26 Dec 2026, documents only, no schematic exists in either repository):**
+  INS-21 is met at block level by the primary design (one AD9959 die and one REFCLK for the chirp and the de-chirp
+  reference), resting on an uncited datasheet property; the AD9910 fallback cannot be decided.  INS-33 is not met by the
+  documented design: the Required Phase 1a digitiser (MOTU M4) has no external clock input, and INS-33 is in neither
+  the BOM Rev 1 nor the WP9 bench specification Rev A.  Report: `/mnt/project-files/wp8/ins21_ins33_independent_review_2026-12-26.md`.
+  Both stay `open` until Andrew's schematic review.
+* **For Andrew:** whether a bench or BOM revision should add INS-33 (a digitiser with a clock input), the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
   ISIS-1 check read their pins; the stale C3, Chartier and fetch-source texts are corrected.  `tss verify --level all`
@@ -2613,10 +2619,48 @@ existing pins where appropriate, and new pins run where not."
   states two end points (the model passes through them by construction), a design figure at 2 MHz (3.4 dB above the model)
   and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
   registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
-* **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).
+* **Chartier 2022 (vertical case only):** study `chartier_fig2_vertical`, pin `wp8_chartier_fig2_vertical` (strict, MATLAB and
+  PHaRLAP 4.7.4), reference export `data/reference/chartier2022/fig02_vertical_nisc.json` from the author's `nisc-verify`.
+  The PHaRLAP tier agrees with that independent tracer at every echo (39 of 39, 40 of 40); the paper's by-eye readings
+  differ at 4 MHz and at the nose (the traces reach 1800 km at 9.8 and 10.2 MHz against about 9 MHz), and the cause is not
+  isolated: both tracers use the Chapman stand-in and the paper's scripts use IRI at R12 = 100.  The check is
+  `partial`: 25 checks, 18 pass, 3 partial, 1 skipped, 3 not run.
+* **Zawdie 2017:** study `zawdie_absorption` (MATLAB `matlab/tss/tss_zawdie_profiles.m` makes IRI-2020 and NRLMSISE-00 profiles
+  for 12 hours of 14 March 2010 at 28 N, 0 E), pin `wp8_zawdie_absorption` (strict at 68c5565).  The optional
+  `electron_neutral_collision_frequency` (Eqs. 23 to 28, off by default) is the paper's collision term.  Fig. 1 totals are
+  round trip.  The check **fails**: 2 of 18 items reproduced (day 10 LT: 19.2 dB against 44.7 dB, reflection 140 km against
+  178 km; 04 LT never reaches 5 MHz).  The paper's density is lower than IRI-2020 above 110 km, and on the paper's own digitised
+  day profile the model still gives 26.3 dB (band 15.2 to 43.9 dB) against 44.7 dB.  Cause not isolated (IRI-2016 against
+  2020, unstated indices and night hour, the field left out).  Run: 25 checks, 18 pass, 1 fail, 3 partial, 1 skipped,
+  2 not run.  A NeQuick 2 L0 tier is WP2.
+
 ## WP6 tilt sweep (2026-12-26, branch `claude/wp6-tilt-sweep`, PR 128; Andrew: "we should characterize the impact of a range of tilts between 0-10 deg")
 
 - `tss.l4_retrieval.tilt_sweep` and the study `wp6_tilt_sweep`: the total height sigma and its coverage at 0 to 10 deg from the pinned `wp6_p6d_budget` levels, in closed form (the tilt only scales the lateral term), no chain run;
   checked against the pinned table at 10 deg and 0 deg (agreement to 1e-11 m).  Figure `wp6_tilt_sweep`.  Section "The tilt sweep" of `docs/error-budget.md`.
 - Result: the lateral term adds 10 % to the total sigma at 1.0 to 4.1 deg depending on the configuration; at the IRI gradients at 15 deg N (5.4 to 9.5 deg) it sets the total.
 - WP7 reads `tilt_table(config)`.  Pin `data/reference/wp6_tilt_sweep` (strict run on the PC), TV section and PRs: see the thread.
+
+## Oblique echoes, A1: off-vertical truth rows (2026-12-26, branch `claude/project-thread-2xhfxo`)
+
+Andrew decided on 26 December 2026 that oblique echoes are inside the dissertation and are to be modelled and
+characterized (SCI-25, INS-16, Open Item 10; links between spacecraft, MIS-06 and SCI-28, Open Item 14, are case B).
+The plan is `oblique_echo_plan_2026-12-26.md` in the project files; Andrew concurred the same day with the three scope
+choices (analysis only for the vector-receive goal, a parametric wall, case A before case B).
+
+* **Built (A1):** `tss.l1_propagation.offvertical` (was a stub).  `TiltedLayer` (the vertical profile tilted about the
+  column below the spacecraft: group path is cos(tilt) times the vertical one, absorption likewise, the echo arrives
+  from the tilt angle and replaces the vertical trace) and `BubbleWall` (a tanh density step of ratio `N_out / N_in`,
+  scale length and normal distance, seen from inside the depletion, adds a trace between the local plasma frequency and
+  sqrt(ratio) times it).  `off_vertical_echoes` makes the rows, `merge_off_vertical` adds them to a tier's echo set.
+  Rows are flagged `clutter:offvertical:<kind>` (L2 and the truth scorer already treat that prefix as off the trace)
+  and carry `aoa_deg`.  Tests `tests/unit/test_l1_offvertical.py` (13): zero tilt reproduces the analytic tier to
+  1e-5, the cos(tilt) law, a linear-ramp closed form for the integral, the band edges of the wall, the Doppler's line
+  of sight.  Figure `offvertical_truth`.
+* **Limits, stated:** infinite smooth plane, so the amplitude is a specular upper bound (a study sets
+  `roughness_loss_db`); ordinary mode without the field (exact across the field at the magnetic equator, approximate
+  elsewhere), so compare against a `group_index="field_free"` vertical tier; X mode not generated; the wall's vertical
+  gradient along the ray is neglected.  Nothing here says how strong a real wall echo is.
+* **Not done:** A2 PHaRLAP fans (needs Andrew's yes before the long run), A3 retrieval bias, A4 the INS-16 flag against
+  truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
+  thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.

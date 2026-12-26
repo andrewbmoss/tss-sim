@@ -2231,3 +2231,58 @@ def _fig_wp2_p1_iri3d_lateral(out: Path, *, source: str | Path | None = None) ->
     style.grid(ax)
     fig.tight_layout(h_pad=1.4)
     return style.savefig(fig, Path(out) / "wp2_p1_iri3d_lateral", formats=("pdf", "png"))
+
+
+@register_figure(
+    "offvertical_truth",
+    description="Off-vertical truth echoes: a bubble wall at three distances, and a tilted layer at three tilts.",
+    status="implemented",
+    produced_by="tss.l1_propagation.offvertical (A1 of the oblique-echo plan); no run is read",
+)
+def _fig_offvertical_truth(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) The vertical ordinary trace and the wall echoes of a planar wall 30, 60 and 120 km from the spacecraft inside
+    a depletion whose density is a tenth of the ambient one.  (b) The vertical trace and a tilted layer at 0, 5 and 10
+    degrees.  Chapman truth, 700 km, field-free ordinary mode in every row.  ``source`` is not used."""
+    import numpy as np
+
+    from tss.constants import C_LIGHT
+    from tss.figures import style
+    from tss.interfaces import PlatformState
+    from tss.l1_propagation import offvertical as ov
+    from tss.l1_propagation.analytic import AnalyticPropagation
+    from tss.registry import build
+
+    alt = np.linspace(150.0e3, 1000.0e3, 1701)
+    state = build("l0", "chapman").state_at(0.0, 0.0, "2026-01-01T12:00:00Z", alt)
+    platform = PlatformState(alt_m=700.0e3, lat_deg=0.0, lon_deg=0.0, velocity_ned_mps=np.zeros(3))
+    freq = np.arange(0.2e6, 7.0e6, 0.025e6)
+    rng = np.random.default_rng(0)
+    vert = AnalyticPropagation(modes=("O",), group_index="field_free").echoes(state, platform, freq, rng)
+    ok = np.isfinite(vert.group_delay_s)
+
+    def km(e):
+        return np.asarray(e.group_delay_s) * C_LIGHT / 2.0e3
+
+    style.use()
+    fig, (a, b) = style.figure(1, 2, figsize=(10.0, 4.6), sharey=True)
+    for ax in (a, b):
+        ax.plot(vert.freq_hz[ok] / 1e6, km(vert)[ok], color=style.INK, linewidth=1.6, label="vertical, O")
+        style.grid(ax)
+        ax.set_xlabel("sounding frequency (MHz)")
+    for k, dist_km in enumerate((30.0, 60.0, 120.0)):
+        wall = ov.BubbleWall(distance_m=dist_km * 1e3, scale_length_m=10.0e3, density_ratio=10.0)
+        e = ov.off_vertical_echoes(state, platform, freq, structure=wall)
+        a.plot(e.freq_hz / 1e6, km(e), color=style.SERIES[k], linewidth=1.6, label=f"wall at {dist_km:g} km")
+    for k, tilt in enumerate((0.0, 5.0, 10.0)):
+        e = ov.off_vertical_echoes(state, platform, freq, structure=ov.TiltedLayer(tilt_deg=tilt))
+        b.plot(e.freq_hz / 1e6, km(e), color=style.SERIES[k], linewidth=1.6,
+                    linestyle="--" if tilt == 0.0 else "-", label=f"layer tilted {tilt:g} deg")
+    a.set_ylabel("virtual range (km)")
+    a.set_ylim(0.0, 600.0)
+    a.set_title("(a) bubble wall, N_out / N_in = 10, scale length 10 km", fontsize=9.5, loc="left")
+    b.set_title("(b) tilted layer, echo replaces the vertical trace", fontsize=9.5, loc="left")
+    a.legend(fontsize=8.5, frameon=False, loc="lower right")
+    b.legend(fontsize=8.5, frameon=False, loc="lower right")
+    style.caption(fig, "Truth rows of tss.l1_propagation.offvertical: infinite smooth plane, specular upper bound, "
+                       "ordinary mode without the field.  Not a measurement of any real bubble.")
+    return style.savefig(fig, Path(out) / "offvertical_truth", formats=("pdf", "png"))
