@@ -19,7 +19,7 @@
   "metrics": {
     "items": 8,
     "reproduced": 3,
-    "explained": 5,
+    "differs_cause_not_isolated": 5,
     "not_reproduced": 0
   },
   "work_packages": [

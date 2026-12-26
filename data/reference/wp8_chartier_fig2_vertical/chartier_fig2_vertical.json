@@ -16,7 +16,7 @@
   {
    "item": "sat1: virtual range near 4 MHz",
    "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
-   "outcome": "difference explained",
+   "outcome": "differs, cause not isolated",
    "paper_km": [
     900.0,
     1000.0
@@ -38,7 +38,7 @@
   {
    "item": "sat1: frequency at which the trace reaches 1800 km",
    "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 0.3 MHz)",
-   "outcome": "difference explained",
+   "outcome": "differs, cause not isolated",
    "paper_mhz": 9.0,
    "tss_mhz": 9.780447435016152,
    "nisc_mhz": 9.7781621949715,
@@ -57,7 +57,7 @@
   {
    "item": "sat2: virtual range near 4 MHz",
    "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
-   "outcome": "difference explained",
+   "outcome": "differs, cause not isolated",
    "paper_km": [
     900.0,
     1000.0
@@ -68,7 +68,7 @@
   {
    "item": "sat2: virtual range near 6 MHz",
    "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 100 km)",
-   "outcome": "difference explained",
+   "outcome": "differs, cause not isolated",
    "paper_km": [
     1200.0,
     1300.0
@@ -79,7 +79,7 @@
   {
    "item": "sat2: frequency at which the trace reaches 1800 km",
    "source": "Chartier et al. 2022 Fig. 2, read by eye (+/- 0.3 MHz)",
-   "outcome": "difference explained",
+   "outcome": "differs, cause not isolated",
    "paper_mhz": 9.0,
    "tss_mhz": 10.166383687368631,
    "nisc_mhz": 10.17689599318424,

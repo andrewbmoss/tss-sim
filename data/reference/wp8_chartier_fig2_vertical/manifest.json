@@ -108,7 +108,7 @@
   },
   "config_sha256": "23deb1e47b6cbad63e463b9ae0f7934355149451a55e12ecb952171baae0ec01",
   "configuration": "",
-  "created_utc": "2026-12-26T19:54:33+00:00",
+  "created_utc": "2026-12-26T19:59:28+00:00",
   "environment": {
     "host": "HeartOfGold",
     "platform": "Windows-10-10.0.26300-SP0",
@@ -117,57 +117,57 @@
   },
   "error": null,
   "git": {
-    "branch": "claude/wp8-chartier-pin",
-    "commit": "3b357b2e51bdc02d91ede057511f474e0dabb20d",
+    "branch": "claude/wp8-chartier-repin",
+    "commit": "f5515d1148949d943585844fe959ff57d11b4e94",
     "dirty": false,
     "dirty_files": []
   },
   "inputs": [
     {
       "bytes": "11680",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\matlab\\raytrace_v2_rays_688db039.csv",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_688db039.csv",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
       "sha256": "857a83581bbfaafe54f6f0815e7f623421921d647212d52312ae463704112b8f"
     },
     {
-      "bytes": "925",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\matlab\\raytrace_v2_rays_688db039.json",
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_688db039.json",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
-      "sha256": "58f23aed2e10b59b607d9c98686d4d41a2abafd5d50a708cb65f9d5499f6290a"
+      "sha256": "919cc5b59902ea9877d6b6a21e14b49dfaa6f43d6910433ca5ee92e8230efde3"
     },
     {
       "bytes": "1610",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\python\\raytrace_v2_request_688db039.json",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_request_688db039.json",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
       "sha256": "2f8b4760299c2d09b95e0147d07993441715a5ff4134f0e28fa0d23a74fa20eb"
     },
     {
       "bytes": "23572",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\python\\raytrace_v2_profile_688db039.csv",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_profile_688db039.csv",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat1",
       "sha256": "7266e255ca44eeb2a52acebc8b9f647daa68143335f3e848be017aea9a8301f4"
     },
     {
       "bytes": "12006",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\matlab\\raytrace_v2_rays_be08294d.csv",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_be08294d.csv",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
       "sha256": "041ba05e8290e0268c8b715bf243ff081314638c07c25980ace11f424f4cb0cf"
     },
     {
-      "bytes": "925",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\matlab\\raytrace_v2_rays_be08294d.json",
+      "bytes": "926",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\matlab\\raytrace_v2_rays_be08294d.json",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
-      "sha256": "e3ee803485d783d04662134aa3c7dd1e4d2b99c58aa18c1c835fed655a603d09"
+      "sha256": "0723cf5e96d294a2a26b189aeb11409eaf9779feafb738951cbb805b1907c013"
     },
     {
       "bytes": "1610",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\python\\raytrace_v2_request_be08294d.json",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_request_be08294d.json",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
       "sha256": "c4e627213c674d7005f8e6ba45a3b0527ac13fee9939b9e9f33b9fc8fab59048"
     },
     {
       "bytes": "23580",
-      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\python\\raytrace_v2_profile_be08294d.csv",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_profile_be08294d.csv",
       "role": "PHaRLAP ray file, Chartier Fig. 2 sat2",
       "sha256": "ad54b433f5e87ee33a719ac43c1400c5f54599c422d33efe67d2ffd809ec0bfc"
     }

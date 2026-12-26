@@ -2,8 +2,8 @@
   "producer": "matlab",
   "script": "matlab/tss/tss_raytrace_vertical.m",
   "tag": "be08294d",
-  "request": "C:\\Users\\Andrew\\PhD\\wt\\chartier\\data\\bridge\\python\\raytrace_v2_request_be08294d.json",
-  "commit": "3b357b2e51bdc02d91ede057511f474e0dabb20d",
+  "request": "C:\\Users\\Andrew\\PhD\\wt\\chartier2\\data\\bridge\\python\\raytrace_v2_request_be08294d.json",
+  "commit": "f5515d1148949d943585844fe959ff57d11b4e94",
   "tol": [
     1E-10,
     0.001,
@@ -35,6 +35,6 @@
   "platform_alt_km": 890,
   "group_range": "round trip, to the moment the path climbs back through the launch height",
   "status_codes": "0 returned, 1 evanescent at the spacecraft, 2 did not return, 3 failed or no field, 4 whistler branch, not traced",
-  "elapsed_s": 0.2804952,
+  "elapsed_s": 0.2922818,
   "pharlap_version": "V4.7.4 (2025-07-14) (pharlap_4.7)"
 }
