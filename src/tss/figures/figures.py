@@ -1873,7 +1873,7 @@ def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[
 
     got = tilt_series(read_table(repo_root() / _TILT_SWEEP if source is None else source))
     style.use()
-    fig, axes = style.figure(1, 2, figsize=(8.8, 3.8), gridspec_kw={"wspace": 0.28})
+    fig, axes = style.figure(1, 2, figsize=(6.8, 3.4), gridspec_kw={"wspace": 0.3})
     dashes = {5: "-", 10: "--", 20: "-.", 40: ":"}
     for name, pts in sorted(got.items()):
         if name == "leo_500km_single":
@@ -1901,7 +1901,7 @@ def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[
     axes[1].set_title("(b) coverage by the sigma", loc="left", fontsize=10)
     handles, labels = axes[0].get_legend_handles_labels()
     order = sorted(range(len(labels)), key=lambda i: (int(labels[i].split(" km")[0]), int(labels[i].split(", ")[1].removesuffix(" m"))))
-    fig.legend([handles[i] for i in order], [labels[i] for i in order], frameon=False, fontsize=7, ncol=5, handlelength=3.4,
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], frameon=False, fontsize=7, ncol=3, handlelength=3.0,
                loc="upper center", bbox_to_anchor=(0.5, 0.0))
     return style.savefig(fig, Path(out) / "wp6_tilt_sweep", formats=("pdf", "png"))
 
