@@ -1,0 +1,29 @@
+{
+  "study": "wp6_budget",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget_table.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget_random.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget_bias.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget_runs.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget_levels.csv.gz",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget_sigma.png",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\wp6_budget.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-p6c\\results\\p6c\\budget\\summary.md"
+  ],
+  "metrics": {
+    "n_configurations": 9,
+    "n_runs": 540,
+    "n_cells": 381,
+    "control_largest_relative_difference": 0.0
+  },
+  "work_packages": [
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

@@ -32,7 +32,7 @@ perturbation is a range error per sounding, independent, of sigma
 ``mc_range_sigma_m`` (0.3 km is the tracker's formula at 20 dB with a 1 km
 cell), and an error of ``f_0`` drawn from the sigma rule: normal for
 ``frac:`` and ``half_step``, uniform over plus or minus half a step for
-``uniform``.  Draws of ``f_0`` at or above the first sounding are rejected and
+``uniform``.  Draws of ``f_0`` at or above ``(1 - F0_TRUNCATION_EPS)`` times the first sounding (error_budget, 1e-3) are rejected and
 counted: no echo could have come from there.  The same standard draws serve
 every setting of a case.  The bias that the half-step start puts into the
 profile is not a variance and is Phase 1b's.
@@ -218,12 +218,14 @@ def _mc(case: dict[str, Any], z_r: np.ndarray, z_0: np.ndarray, sigma_r: float, 
         use_range: bool, use_f0: bool, law: str = "linear_f") -> tuple[np.ndarray, int, int]:
     # ``z_0`` is the unit-variance draw of the f0 error (normal, or uniform for the uniform rule)
     """Empirical sigma of the height of each level, the draws used and the draws rejected."""
+    from tss.l4_retrieval import error_budget as eb
+
     f, r, f0 = case["freq_hz"], case["range_m"], case["f0_hz"]
     zs = []
     rejected = 0
     for d in range(z_r.shape[0]):
         f0_d = f0 + (sigma_0 * z_0[d] if use_f0 else 0.0)
-        if f0_d >= f[0] - 1.0 or f0_d <= 0.0:
+        if f0_d >= f[0] * (1.0 - eb.F0_TRUNCATION_EPS) or f0_d <= 0.0:
             rejected += 1
             continue
         try:

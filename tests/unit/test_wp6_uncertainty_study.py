@@ -81,16 +81,17 @@ def test_the_quadrature_closes_the_gap_the_derivative_leaves_for_a_wide_start():
 
 
 @pytest.mark.slow
-def test_jackson_law_production_path_equals_the_direct_sum_and_the_gap_to_the_monte_carlo_is_measured():
-    """Jackson's law is the default since 25 December 2026.  The tier's propagated sigma equals the study's direct sum for it (the
-    check that the study follows the law of the chain).  The agreement with the Monte Carlo that the linear law has is NOT asserted:
-    on the exponential case with a half-step start the quadrature of the starting-value term is 0.02 to 1.2 (median 0.5) above the
-    Monte Carlo at the levels (heavy tail of the log law near the first sounding), recorded in RESUME.md; this test pins that it is
-    a gap and not an error of the path."""
-    opts = {**wu.DEFAULTS, "draws": 150, "range_sigma_m": [300.0], "f0_rules": ["half_step"],
+def test_jackson_law_production_path_equals_the_direct_sum_and_the_quadrature_agrees_with_the_truncated_monte_carlo():
+    """Jackson's law is the default since 25 December 2026.  The tier's propagated sigma equals the study's direct sum for it.
+    Its heights below the first lamina go as (f1 - f0)**-0.5 when the start nears the first sounding f1, so a start that reaches
+    f1 has no finite variance and the quadrature and the Monte Carlo disagreed (median 0.5 above, 25 December 2026).  With the start
+    cut off at (1 - F0_TRUNCATION_EPS) f1 in both they agree: median ratio within 8 % and every level within 20 % (exponential case,
+    half-step start, 400 draws)."""
+    opts = {**wu.DEFAULTS, "draws": 400, "range_sigma_m": [300.0], "f0_rules": ["half_step"],
             "mc_f0_rules": ["half_step"], "workers": 1}
     res = wu.run_case((0, {"kind": "exponential", "theta_deg": 30.0}, opts))
     assert res["monotone"] and res["path_check"] < 1e-9
     emp = res["mc"]["f0|half_step"]["sigma_z_m"]
     quad = res["quad"]["half_step"]
-    assert np.all(np.isfinite(quad)) and np.all(quad > 0.0) and np.nanmedian(np.abs(quad / emp - 1.0)) < 1.0
+    assert np.all(np.isfinite(quad)) and np.all(quad > 0.0)
+    assert np.nanmedian(np.abs(quad / emp - 1.0)) < 0.08 and np.nanmax(np.abs(quad / emp - 1.0)) < 0.20

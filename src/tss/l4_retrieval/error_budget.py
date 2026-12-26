@@ -470,6 +470,13 @@ F0_METHODS: tuple[str, ...] = ("linear", "uniform_quadrature", "normal_quadratur
 sigma) or Gauss-Legendre quadrature over the uniform interval of half width the bound."""
 N_QUADRATURE = 24
 
+F0_TRUNCATION_EPS = 1.0e-3
+"""The starting frequency is cut off at ``(1 - F0_TRUNCATION_EPS)`` times the first sounding, in the quadrature of the
+starting-value term and in the Monte Carlo that checks it.  With Jackson's lamina law the heights below the first lamina
+grow as ``(f1 - f0)**-0.5`` when the start ``f0`` approaches the first sounding ``f1``, so the variance of a start that
+reaches ``f1`` has no finite limit and the quadrature and the Monte Carlo cannot agree.  Between 1e-2 and 1e-4 the sigma is
+within 20 % of its value at 1e-3 and the two methods agree to 1 to 2 %; 1e-3 is a tenth of a per cent of ``f1``."""
+
 
 def _f0_quadrature(lin: _Linearisation, half_width_hz: float,
                    sigma_hz: float | None = None, center_hz: float | None = None) -> tuple[np.ndarray, float, np.ndarray, list[float]]:
@@ -490,7 +497,7 @@ def _f0_quadrature(lin: _Linearisation, half_width_hz: float,
     ``f0``) and taken to plus or minus six sigma: the weights are the
     Gauss-Legendre ones times the density, renormalised.
     """
-    top = float(lin.f[0]) * (1.0 - 1.0e-9)
+    top = float(lin.f[0]) * (1.0 - F0_TRUNCATION_EPS)
     floor = 0.05 * lin.f0
     c = lin.f0 if center_hz is None else float(center_hz)
     if sigma_hz is None:

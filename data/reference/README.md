@@ -19,6 +19,17 @@ it back.  The rerun is `scripts/pin_p6b.py`, which pins to `wp6_p6b_<step>` besi
 fit, `trace_end`, Jackson's law).  Nothing under `wp5_rebaseline_*` is replaced.  The per-law tables of `config/uncertainty/`
 (`bias_laws.yaml`, `first_lamina_laws.yaml`, `field_model_laws.yaml`) are remade by its first steps (`law_*`) from strict runs.
 
+## The starting-value cut-off rerun, `wp6_p6c_*` (25 and 26 December 2026)
+
+The starting frequency is cut off at (1 - 1e-3) of the first sounding in the quadrature and in the Monte Carlo (`error_budget.F0_TRUNCATION_EPS`, tss-sim PR 120),
+because with Jackson's law the heights below the first lamina diverge as (f1 - f0)^-0.5 near the first sounding.  `scripts/pin_p6b.py` with
+`TSS_PIN_TAG=p6c` pinned the 15 steps that carry the term: `campaign`, `sigma_calibration`, `bias`, `coverage`, `coverage_terms_off`, `mc`, `f0`, `peak_chapman`,
+`peak_isis1`, `field_model_budget`, `scaled_f2`, `budget` (25 December 2026, 2 h 10 min) and `route_two`, `walls`, `walls_exit` (9 h 9 min, finished 26 December 2026,
+5:06 AM MT), none failed.  **These are the current references for those steps**; the `wp6_p6b_*` folders of the same names remain as the run with Jackson's
+law before the cut-off, and the M2, ISIS-1 retrieval, `ins09`, depletion and field-inversion pins of `wp6_p6b_*` are still current (they do not use the sigma).
+`sigma_calibration`, `bias`, `scaled_f2`, `walls` and `walls_exit` agree with p6b in every number but wall time, `budget` in every number but wall time,
+`route_two` in the linearised ratio of the formula only.  Old against new: `/mnt/project-files/p6c/P6c_against_P6b_2026-12-26.md`.
+
 ## The WP6 P6b rerun, `wp6_p6b_*` (from 24 December 2026, 22:00 MT)
 
 **Finished 25 December 2026, 2:38 PM MT: all 27 steps pinned, none failed.**  The numbers in the Technical Volume taken from the `wp5_rebaseline_*`

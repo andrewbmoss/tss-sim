@@ -2,10 +2,10 @@
 # never edit by hand.  Scales multiply the tracker's per-sample sigma.
 provenance:
   study: wp6_sigma_calibration
-  input: data/reference/wp6_p6b_campaign
+  input: data/reference/wp6_p6c_campaign
   min_n: 50
   samples: 23744
-  git_commit: 6ff8c3bf52c0ba1c4f10f229109148b3c22fb96b
+  git_commit: d3d8a108d4738cf1b029b20a560c7ce2d3d27500
 scale_global: 2.9913892898829744
 scale_by_group:
   blended: 3.665516033161584

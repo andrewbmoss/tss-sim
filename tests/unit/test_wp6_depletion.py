@@ -161,7 +161,7 @@ def test_the_reader_figure_reads_its_pinned_run(tmp_path):
     from tss.figures import figures
 
     record = figures.FIGURES["wp6_depletion_reader"]
-    assert record.inputs == ("data/reference/wp5_rebaseline_depletion_reader/wp6_depletion_cases.csv",)
+    assert record.inputs == ("data/reference/wp6_p6b_depletion_reader/wp6_depletion_cases.csv",)
     rows = figures.read_table(repo_root() / record.inputs[0])
     assert figures.depletion_rates_by_profile(rows)["all"] == pytest.approx((207 / 237, 7 / 240))
     assert figures.depletion_rates_by_profile(rows, key="detected_trace")["all"] == pytest.approx((184 / 237, 29 / 240))
