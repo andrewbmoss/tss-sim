@@ -50,7 +50,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 markers = [
   "network: hits an external service; deselected by default",
   "matlab: needs a MATLAB installation",
