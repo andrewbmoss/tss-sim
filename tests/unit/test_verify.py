@@ -67,10 +67,12 @@ def test_unwritten_physics_reports_not_run_and_never_pass():
     Checks registered against WP5, WP8 and WP2 have nothing to test yet.  They must
     say so, name the work package, and must not pass.
     """
-    by_name = {r.name: r for r in run_level("V1") + run_level("V2")}
+    by_name = {r.name: r for r in run_level("V1") + run_level("V2") + run_level("V3")}
     for name, wp in (
         ("c3_estimator_recovers_truth_velocity", "WP5"),
         ("leakage_cancellation_meets_ins24", "WP8"),
+        ("zawdie_2017_topside_ionogram", "WP8"),
+        ("chartier_2022_propagation", "WP8"),
     ):
         record = by_name[name]
         assert record.verdict == "not_run"
@@ -87,6 +89,41 @@ def test_the_v2_raytrace_check_reads_the_pinned_study_and_applies_the_single_rul
     assert record.verdict == "pass"
     assert record.observed == 1.0 and record.tolerance == 1.0
     assert "disagree on whether there is an echo" in record.detail
+
+
+def test_the_v3_checks_for_barry_and_poole_read_the_acceptance_pin():
+    """WP4 P5 reproduced them, and the pinned study is checked in, so they run without MATLAB.
+
+    Barry's three simulated items are reproduced.  Two of Poole's paper 1 items are
+    reproduced with a difference explained (A5a, A6), which is ``partial`` and not ``pass``.
+    """
+    by_name = {r.name: r for r in run_level("V3")}
+    assert by_name["barry_1971_chirp_range_resolution"].verdict == "pass"
+    assert by_name["barry_1971_chirp_range_resolution"].observed == 1.0
+    poole = by_name["poole_1985_ionogram_formation"]
+    assert poole.verdict == "partial"
+    assert "A5a" in poole.detail and "A6" in poole.detail
+    assert by_name["poole_evans_1985_first_results"].verdict == "pass"
+
+
+def test_the_acceptance_verdict_is_partial_for_an_explained_difference_and_fail_for_a_miss():
+    from tss.verify.levels import _acceptance_verdict
+
+    ok = {"item": "A1", "outcome": "reproduced"}
+    explained = {"item": "A2", "outcome": "difference explained"}
+    miss = {"item": "A3", "outcome": "not reproduced"}
+    hardware = {"item": "A4", "outcome": "not simulated"}
+    assert _acceptance_verdict([ok, hardware], "q")["verdict"] == "pass"
+    assert _acceptance_verdict([ok, explained], "q")["verdict"] == "partial"
+    assert _acceptance_verdict([ok, explained, miss], "q")["verdict"] == "fail"
+    assert _acceptance_verdict([ok, hardware], "q")["observed"] == 1.0
+
+
+def test_the_v4_isis1_check_reads_the_pinned_retrieval_and_says_what_it_does_not_cover():
+    record = {r.name: r for r in run_level("V4")}["isis1_profile_comparison"]
+    assert record.verdict == "pass"
+    assert "7790 records" in record.detail
+    assert "SCI-01" in record.detail
 
 
 def test_every_not_run_and_skipped_check_carries_a_reason():
