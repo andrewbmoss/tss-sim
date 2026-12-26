@@ -80,7 +80,7 @@ def test_the_seeds_keep_their_historical_values():
 
 #: Studies that draw nothing at random (closed forms, reads of pinned outputs, transcriptions).
 _NO_RANDOMNESS = {
-    "antenna_scale", "data_volume", "isis_validation", "link_budget", "reference_echo",
+    "antenna_scale", "data_volume", "franklin_maclean_check", "isis_validation", "link_budget", "reference_echo",
     "route_one_multifreq", "route_two_network", "sky_noise", "sky_noise_bracket", "transcription",
     "wp5_wideband", "wp6_field_model_budget", "wp6_first_lamina_budget", "wp6_sigma_calibration",
     "wp6_start_fix", "wp6_f0_threshold", "wp6_p4_lateral", "isr_echo_census", "isr_no_echo", "ox_jump_sort",
