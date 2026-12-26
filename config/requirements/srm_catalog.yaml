@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 2096517f46215b4781e941e6e1a7a385c4e60ed04c409db9aec402f52e5712ac
+source_sha256: b1cf7ec8a13e4a0162c12ff513c7e1d5a210dd75a384c06220f6f2a12cc44a25
 revision: H
 counts:
   SCI: 28
@@ -1187,7 +1187,8 @@ requirements:
       amended in place: A19 now requires an external clock input (HR-20), and WP9-10 and test T0.6 check
       the sample clock on the bench. Open: Andrew''s schematic review is not done, and no schematic exists
       in either repository (an initial set is to be drawn, not production ready). The digitiser model
-      is not chosen, and T0.6 (proposed 0.1 ppm, to be agreed) has not been run on the bench.'
+      is not chosen, and T0.6 (limit 0.1 ppm, agreed by Andrew on 26 December 2026) has not been run on
+      the bench.'
     verification_methods:
     - I
     - S
