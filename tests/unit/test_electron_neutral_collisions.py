@@ -7,7 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from tss.constants import collision_frequency, electron_neutral_collision_frequency as nu_en
+from tss.constants import collision_frequency
+from tss.constants import electron_neutral_collision_frequency as nu_en
 
 
 def test_each_species_matches_its_printed_polynomial_at_1000_k():
