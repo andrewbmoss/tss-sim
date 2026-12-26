@@ -2599,3 +2599,9 @@ existing pins where appropriate, and new pins run where not."
   and a guess for 0.1 to 0.6 MHz (the model is 8.4 dB above it at 0.1 MHz).  The check is `partial`.  The Zawdie check was
   registered against the wrong paper content (it has no ionograms); it is renamed `zawdie_2017_hf_absorption`.
 * **Still to do:** a study and reference values for Zawdie 2017 (absorption, Figs. 1 and 10) and Chartier 2022 (the two vertical ionograms of Fig. 2); a NeQuick 2 L0 tier (WP2).
+## WP6 tilt sweep (2026-12-26, branch `claude/wp6-tilt-sweep`, PR 128; Andrew: "we should characterize the impact of a range of tilts between 0-10 deg")
+
+- `tss.l4_retrieval.tilt_sweep` and the study `wp6_tilt_sweep`: the total height sigma and its coverage at 0 to 10 deg from the pinned `wp6_p6d_budget` levels, in closed form (the tilt only scales the lateral term), no chain run;
+  checked against the pinned table at 10 deg and 0 deg (agreement to 1e-11 m).  Figure `wp6_tilt_sweep`.  Section "The tilt sweep" of `docs/error-budget.md`.
+- Result: the lateral term adds 10 % to the total sigma at 1.0 to 4.1 deg depending on the configuration; at the IRI gradients at 15 deg N (5.4 to 9.5 deg) it sets the total.
+- WP7 reads `tilt_table(config)`.  Pin `data/reference/wp6_tilt_sweep` (strict run on the PC), TV section and PRs: see the thread.
