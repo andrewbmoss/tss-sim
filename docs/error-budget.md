@@ -1170,7 +1170,8 @@ to the reflection level (eq. 13.43).  Three independent checks, each in the test
 3. **The starting point is the spacecraft, at its own plasma frequency**; the profile from there down to the reflection
    level is integrated.  Reflection is taken at `f_N = f` for the ordinary mode and at the X cutoff for the other,
    with the frequency nudged inside by 1e-9.
-4. **The tilt of the isodensity surfaces for the bound is 1 deg by default**, with 0.5, 1, 2 and 3 deg tabulated (the
+4. **The tilt of the isodensity surfaces for the bound was 1 deg by default** (raised to 10 deg on 26 December 2026, see
+   "WP6 close-out" below), with 0.5, 1, 2 and 3 deg tabulated (the
    plan's range; medium-scale travelling disturbances reach 3 to 5 deg by Reinisch et al. 2018).  The bound is
    `delta_h = |offset| tan(tilt)` with the ordinary offset, the larger of the two.
 5. **The term is unsigned and off by default.**  A tilt of unknown sign cannot move the predicted bias, so it widens the
@@ -1283,8 +1284,8 @@ Section 7.2 (`tv_architecture.tex`), the third limit, is replaced by the numbers
 1. **Decided (Andrew, 25 December 2026): reported, not applied.**  "For now report only on the gradient shifting the
    reflection point.  We can come back to a fix if needed later, but understanding the offset should be sufficient for
    now at least."  This is what is implemented, so nothing changes in code or pins.
-2. **Open:** whether the bound's tilt of 1 deg is the right default, and whether to switch `lateral_offset` on.  It stays
-   off until this is answered.
+2. **Decided (Andrew, 26 December 2026):** the default tilt of the bound is raised from 1 to 10 deg, which covers the
+   1.7 to 9.5 deg of IRI's gradients at the three latitudes checked, and `lateral_offset` stays off.  See "WP6 close-out".
 3. **Decided with 1, and followed up on 25 December:** the iri3d disagreement is the refraction by IRI's horizontal
    gradient (study `wp2_p1_iri3d_lateral`, `data/reference/wp2_p1_iri3d_lateral`); no run with a measured gradient.
 
@@ -1632,3 +1633,62 @@ bins are small and the radar sets the bin edges.
 
 So the foF2 estimate limits NmF2 (where the echo reaches) but is not the main limit on hmF2, and a perfect foF2 does not make the peak fit better than a constant
 hmF2.  Nothing was added to the tracker or the retrieval and no pinned result changed.
+
+## WP6 close-out (2026-12-26)
+
+Andrew, 26 December 2026, answering the open choices of WP6 gate G3: the bound of the lateral offset keeps its report-only status and its switch stays off
+(`uncertainty.lateral_offset`), and the default tilt of the bound goes from 1 to 10 deg.  10 deg covers the 1.7 to 9.5 deg of IRI's horizontal gradients at the three
+latitudes of `wp2_p1_iri3d_lateral`.  The decision on the offset itself (reported, not applied) is that of 25 December.
+
+### What changed
+
+* `tss.l4_retrieval.lateral_offset.DEFAULT_TILT_DEG` is 10 (it was 1); `TILTS_DEG` adds 5 and 10.  `wp6_budget` (key `tilt_deg`) and `trade_space` read the constant.
+  An explicit `lateral_tilt_deg` still wins.  Nothing in the default pipeline moves, because the term is off.
+* `tss.l4_retrieval.budget_tables.default_folder()` returns the newest of `wp6_p6d_budget`, `wp6_p6c_budget`, `wp6_p6b_budget` and `wp6_budget`.  Until now it
+  returned the first pin (22 December: linear lamina law, 12-level peak fit), so `budget_table()` gave WP7 numbers from before the rerun.  The `wp6_budget` figure
+  reads `wp6_p6d_budget`.
+* Pins (strict, clean trees, on the PC, a pin is never replaced): `data/reference/wp6_p4_lateral_tilt10` (commit bcd8c5a, the two new columns 5 and 10 deg of the gradient
+  table; offsets and PHaRLAP rows equal the 22 December pin) and `data/reference/wp6_p6d_budget` (commit 7b2cdce, 540 chain runs, 0 failed, 13.9 min on 18 workers, control
+  against `wp6_p6c_coverage` 1108 of 1108 points, difference 0).
+
+### The numbers that move
+
+`wp6_p6d_budget` against `wp6_p6c_budget`: the `lateral_gradient` median and p90 are exactly tan 10 deg over tan 1 deg, 10.10 times, in every row.  Every other bias
+column, the random table, the SCI-05 and SCI-07 columns and the total without the lateral term are identical.  Median over the retrieved points, six Chapman profiles, clutter on:
+
+| Configuration | lateral gradient p6c to p6d (m) | total sigma without lateral (m) | total sigma with lateral p6c to p6d (m) |
+|---|---|---|---|
+| 500 km, 5 m (control) | 293 to 2,964 | 1,172 | 1,204 to 3,272 |
+| 900 km, 5 / 10 / 20 / 40 m | 455 / 450 / 439 / 430 to 4,596 / 4,542 / 4,435 / 4,340 | 3,649 / 1,592 / 1,345 / 1,138 | 7,028 / 5,124 / 4,918 / 4,765 with the term |
+| 1400 km, 5 / 10 / 20 / 40 m | 754 / 1,016 / 977 / 983 to 7,614 / 10,261 / 9,866 / 9,930 | 10,870 / 10,591 / 3,511 / 3,415 | 16,891 / 15,651 / 11,130 / 11,202 with the term |
+
+The lateral p90 goes from 0.4 to 1.9 km to 4.2 to 19 km.  **At 10 deg the lateral term is the largest unsigned term and sets the total sigma**: the total with it is 1.5 to 4.2 times
+the total without it.  The term is an upper bound for a layer tilted by the full angle in the meridian over the whole offset, so the total overstates a typical day.  It matters
+wherever a total sigma is read: the WP7 grid when it takes the budget of a configuration.  `wp6_coverage` (SCI-18) is run with the term off and does not change.  WP7 should read
+`sigma_h_total_no_lateral_m` for the default pipeline and `sigma_h_total_m` for the bound.
+
+`tab:lateralbound` gains two columns: at 10 deg the median over the levels is 2.3 to 3.4 km at 20 to 70 deg N and the largest deepest-level value is 9.1 km (40 deg N).
+
+### Correction to the budget tables of the Technical Volume
+
+The `wp6_p6c` repin cut the starting value off and changed the random part of the budget tables (starting-value sigma at 900 km 0.53 to 0.57 km to 0.42 to 0.46 km, the 1400 km, 20 and 40 m
+total 4.9 km to 3.4 km), but the comparison note of 26 December said the budget was unchanged and the tables of `sec:wp6budget` kept the p6b numbers.  They are now drawn from
+`wp6_p6d_budget` (random, bias, spacecraft-band and level tables, text and figure).  The SCI-05 and SCI-07 shares do not move.
+
+### Result recorded for SCI-01, SCI-05, SCI-07 and SCI-18
+
+From the final pins (`wp6_p6b_m2_*` for the M2 gate, which the start cut-off does not touch; `wp6_p6c_*` for the rest):
+
+* **SCI-07** and **SCI-05**, ISIS-1, 7,790 records, clutter on, span: 95.3 % and 93.1 % at threshold or better, SCI-07 median 4.2 km, SCI-05 median 0.027 (clutter off 94.6 % and 91.8 %).  The M2 gate passes.
+  Six Chapman profiles, clutter on: SCI-07 median 0.9 km, SCI-05 0.008.
+* **SCI-01**, Chapman, clutter on, 30 runs: hmF2 median error 2.9 km, NmF2 0.8 % (targets 20 km and 15 %, met; the equatorial evening 150 km).  ISIS-1, 400 records: hmF2 46.6 km, NmF2 14.0 %,
+  against IRI's peak.  Not verified on ISIS data, carried as an open risk (G3 and G4, 24 December).
+* **SCI-18**: a sigma for every retrieved point, the coverage stated and not scored.  Within 1 sigma, within 2 sigma, beyond 3 sigma: Chapman off 0.76, 0.96, 0.009; Chapman on 0.54, 0.86, 0.036;
+  ISIS-1 off 0.63, 0.80, 0.126; ISIS-1 on 0.44, 0.66, 0.201.
+
+`requirements.yaml` (notes of SCI-01, SCI-07, SCI-18), the SW-01 status line and the SCI-01 verification of Rev H and the SRM (amended in place, `Plans/amend_revh_2026-12-26.py` in the
+Dissertation repository) and `srm_catalog.yaml` (regenerated by `scripts/import_srm.py`) carry the same statements.  WP6 is marked complete in `docs/work-packages.md`.
+
+### Not rerun
+
+`wp5_route_one_follow`, the full tracker choice and `wp5_depletion_isis` keep their earlier pins.
