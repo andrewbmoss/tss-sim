@@ -68,6 +68,9 @@ ISIS_SETTINGS: dict[str, Any] = {
     "edge_window_m": CELL_M,
     "dispersion_correction": False,
     "trace_end": False,
+    # the start support of 27 December 2026 was designed and tested on simulated scenes only (no ISIS data); the real-data
+    # results keep the earlier start check
+    "start_support": False,
 }
 
 
