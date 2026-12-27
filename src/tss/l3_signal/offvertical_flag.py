@@ -12,6 +12,11 @@ physical and none tuned on a result.
     The ordinary trace steps by more than 45 km and more than three times the local median step
     (:func:`tss.l3_signal.ox_jumps.find_jumps`).  Two echoes at one frequency, one of which is not the vertical one, make
     a tracker hop between them.
+    Revision 2: a jump whose later sample is one of the last ``CUSP_SAMPLES`` traced samples is ignored.  The group
+    range of a vertical echo rises steeply as the frequency approaches the layer's critical frequency, so a step there is
+    the cusp of the ordinary trace.  Revision 1 had no such exclusion and fired on 9 of 18 level cases, all at the cusp
+    (study ``oblique_a3``, 26 December 2026, 23:00 UTC run), so the false-alarm rate of revision 1 is not a measure of
+    revision 2.  Revision 2 is scored on seeds the revision was not made from.
 ``falling``
     The ordinary trace's virtual range falls by more than ``fall_m`` over ``fall_samples`` successive traced samples as the
     frequency rises.  The group range of a vertical echo from a monotone profile never falls with frequency, but the
@@ -34,8 +39,10 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["FALL_M", "FALL_SAMPLES", "off_vertical_flag"]
+__all__ = ["CUSP_SAMPLES", "FALL_M", "FALL_SAMPLES", "off_vertical_flag"]
 
+#: Last traced samples, at the layer's critical frequency, where a step in range is the cusp of the ordinary trace.
+CUSP_SAMPLES = 3
 #: Fall of virtual range that counts as a falling trace: three of the tracker's 15 km cells.
 FALL_M = 45.0e3
 #: Successive traced samples over which the fall is taken.
@@ -49,6 +56,7 @@ def off_vertical_flag(
     profile_flags: Mapping[str, Any] | None = None,
     fall_m: float = FALL_M,
     fall_samples: int = FALL_SAMPLES,
+    cusp_samples: int = CUSP_SAMPLES,
 ) -> dict[str, Any]:
     """The INS-16 flag for one ionogram and its retrieved profile.
 
@@ -66,7 +74,11 @@ def off_vertical_flag(
     fired: list[str] = []
     first: list[float] = []
 
-    jumps = find_jumps(r)
+    if int(cusp_samples) <= 0 or idx.size == 0:
+        cusp_start = f.size
+    else:
+        cusp_start = idx[-min(int(cusp_samples), idx.size)]
+    jumps = [j for j in find_jumps(r) if j[1] < cusp_start]
     if jumps:
         fired.append("jump")
         first.append(float(f[jumps[0][1]]))
