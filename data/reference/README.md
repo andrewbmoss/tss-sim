@@ -232,7 +232,7 @@ kept as a record: 18 cases per cell is too few for a rate and the two disagree. 
 finished pin is an uncommitted folder.  The summaries of `oblique_a3` and `oblique_a3_dev` say "the flag's rules were fixed before the run", which holds for
 revision 1 of the flag only; the pinned flag is revision 2 and the later summaries say so.
 
-`oblique_a3_by_distance` is derived from the cases of `oblique_a3_rates` by `scripts/oblique_a3_by_distance.py` (no run repeated): the rates by wall distance and for the near walls, 20 and 50 km, together.  Cite it for the headline.
+**The headline of case A is `oblique_a3_confirmed`** (with `oblique_a3_confirmed_by_distance` and its input `oblique_a2_all`): the same 756-run design and frozen flag, but A1 wall rows are kept only where PHaRLAP confirms an echo.  `oblique_a3_rates` is the comparison.  `oblique_a3_by_distance` is derived from the cases of `oblique_a3_rates` by `scripts/oblique_a3_by_distance.py` (no run repeated): the rates by wall distance and for the near walls, 20 and 50 km, together.  Cite it for the headline.
 
 `chartier2022_b1` is a run of the authors' vendored Fig. 2 script (PHaRLAP 4.7.4, IRI-2020), not a tss-sim study and not `--strict`: 98 of 273 closed on the paper's three links, 126 of 364 with the reverse oblique link, against the paper's 129.  Its README and `run_fig02_b1.diff` list the edits to the script.
 

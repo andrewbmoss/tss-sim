@@ -2701,6 +2701,10 @@ preceding pin commit, because a finished pin is an uncommitted folder and `--str
 
 * **A3:** the wall echo is visible in all 630 wall cases and contaminates the profile in 124 (20 %, 17 to 23 %), none at 400 km,
   raising the height error by a median of 12.4 km (4.6 to 14.3 km) in those.  A tilt of 10 deg changes it by 0.3 km.
+* **Rescore with only PHaRLAP-confirmed echoes (the headline; `oblique_a2_all`, `oblique_a3_confirmed`, `oblique_a3_confirmed_by_distance`, strict 27 Dec, 20.5 min on 10 workers):**
+  same seeds, design and flag, but an A1 wall row is kept only where the PHaRLAP fan returned at the nearest traced frequency (27 % of wall rows dropped).  Near walls (20 and
+  50 km): contaminated 36 of 252, 14 % (11 to 19 %); median height-error change 47 km (17.5 to 57.7); flag detection 23 of 36, 64 % (48 to 78 %).  All distances: contaminated
+  42 of 630, 7 % (5 to 9 %), 48.2 km, detection 24 of 42, 57 %.  27 of 36 near contaminated profiles are high-night.  The unconfirmed numbers below are the comparison.
 * **By wall distance (`oblique_a3_by_distance`, derived from the pinned cases, `scripts/oblique_a3_by_distance.py`):** the headline is the near walls, where A1
   agrees best with PHaRLAP.  At 20 and 50 km: contaminated 46 of 252, 18 % (14 to 23 %); median height-error change 54 km (49 to 60 km); flagged 18 of 46, 39 % (26 to 54 %).
   The pooled 20 %, 12.4 km and 49 % are not an upper bound (the median is lower and the detection higher), and 33 of the 46 near contaminated profiles are high-night.

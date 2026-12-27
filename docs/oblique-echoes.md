@@ -45,6 +45,21 @@ from the pin `oblique_a3_rates`.
   is the same, the pooled median error is lower (12.4 km) because 55 of the 124 contaminated profiles are walls at 200 km, where the
   change is 0.6 km and A2 finds no PHaRLAP echo for about half of the rows, and the pooled detection is higher (49 %).  33 of the 46
   near contaminated profiles are in the high-night class (79 % of its near walls), against 0 to 17 % in the other five.
+* **Rescored with only the echoes that ray tracing confirms (the headline, `oblique_a3_confirmed`, `oblique_a3_confirmed_by_distance`).**
+  A1 gives an echo where PHaRLAP finds none in 1803 of 5580 A2 rows (`oblique_a2_all`, 90 structures at 62 frequencies, agreement 93, 73,
+  53, 29 and 18 % at 20, 50, 100, 200 and 400 km), so the 756 chain runs were repeated with the same seeds, design and frozen flag
+  and one change: an A1 wall row is kept only where the PHaRLAP fan of the same structure returned at the nearest traced frequency (the
+  A1 range is kept, and the 72 rows that only ray tracing finds are not added).  This drops 27 % of the wall rows (8 % at 20 km, 9 % at
+  50 km, 20 % at 100 km, 35 % at 200 km, 61 % at 400 km), and the echo is visible in 509 of 630 cases.  Walls at 20 and 50 km together:
+  contaminated 36 of 252, 14 % (11 to 19 %); median height-error change 47 km (bootstrap 17.5 to 57.7 km); flag detection 23 of 36,
+  64 % (48 to 78 %); other near walls flagged 23 of 216, 11 % (7 to 15 %).  All distances: contaminated 42 of 630, 7 % (5 to 9 %), median
+  48.2 km (23.7 to 57.7 km), detection 24 of 42, 57 % (42 to 71 %), other walls 58 of 588, 10 % (8 to 13 %), clean cases flagged 10 of 108
+  (unchanged).  By distance: 20 km 15 contaminated (65 km), 50 km 21 (17.5 km), 100 km 5, 200 km 1, 400 km 0.  27 of the 36 near
+  contaminated profiles are the high-night class (the others are 5 equatorial-evening and 4 mid-night minimum), so these describe
+  six profile classes.  The 50 km median (17.5 km against 47 km unconfirmed) rests on 21 cases, and the 100 and 200 km rows
+  have too few cases to read.  The unconfirmed rates above are the comparison.  Confirmation removes the echoes A1 invents, but it
+  also compares one A1 range with a ray that leaves 8 degrees below the horizontal, so a kept row is a row where an echo exists and
+  not one whose A1 range is exact.
 * A tilted layer of 2, 5 and 10 degrees changes the height error by -0.5 to 0.3 km (6 cases each).  This agrees with the 1.5 %
   range change of cos(10 degrees), and it means that tilt alone is not the INS-16 problem.
 
@@ -93,6 +108,9 @@ Only the V6 option separates a wall echo at 15 to 30 degrees at a plausible SNR.
 tables and does not model a receive chain.
 
 ### A2: PHaRLAP fan check of the A1 wall echo
+
+`oblique_a2_all` (d7b72fe, 3.7 min) repeats the fan for every A3 wall structure (six profiles, walls to 400 km, 62 frequencies,
+agreement 62 % over 5580 rows, 1803 only in A1 and 72 only in PHaRLAP) and feeds the rescore of A3 below.
 
 Pins `oblique_a2` (commit c3071cf, 40.9 s on the PC) and `oblique_a2_uniform` (a0cb4f1, 45.7 s), both strict from a clean
 tree at 7728690.  A vertical wall in a Chapman profile at 500 km (profiles mid_day_max, mid_night_min, high_night), wall

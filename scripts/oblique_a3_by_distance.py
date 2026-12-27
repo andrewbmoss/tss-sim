@@ -41,7 +41,7 @@ def main() -> None:
     (OUT / "by_distance.json").write_text(json.dumps(res, indent=1))
     man = json.loads((PIN / "manifest.json").read_text())
     lines = ["# oblique_a3_by_distance", "",
-             "Derived from the pinned cases of `oblique_a3_rates` (756 runs, manifest commit "
+             f"Derived from the pinned cases of `{PIN.name}` ({len(_load())} runs, manifest commit "
              f"{man.get('git', {}).get('commit', man.get('commit', 'see manifest.json'))}).  No run is repeated.  "
              "Wilson 95 % intervals for the rates, a seeded bootstrap interval for the median.", "",
              "| Walls | contaminated | median height-error change, contaminated (km) | flagged, contaminated | flagged, other walls |",

@@ -1,6 +1,6 @@
 # oblique_a3_by_distance
 
-Derived from the pinned cases of `oblique_a3_rates` (756 runs, manifest commit d7b72fe25e900b491467314b6201beb87f6c6713).  No run is repeated.  Wilson 95 % intervals for the rates, a seeded bootstrap interval for the median.
+Derived from the pinned cases of `oblique_a3_confirmed` (756 runs, manifest commit d7b72fe25e900b491467314b6201beb87f6c6713).  No run is repeated.  Wilson 95 % intervals for the rates, a seeded bootstrap interval for the median.
 
 | Walls | contaminated | median height-error change, contaminated (km) | flagged, contaminated | flagged, other walls |
 |---|---|---|---|---|
