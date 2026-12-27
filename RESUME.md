@@ -418,6 +418,14 @@ Branch `claude/wp7-p3-prep-1798327781`, stacked on the P2 pilot (merged as PR 13
 * **Smoke.**  `trade_space.pilot.scene_dir` and `max_scenes` run the stored scenes of a pinned pilot without MATLAB (cost and option checks only).
 * **Cost and the sweep.**  Peak on, 128 runs at full concurrency: 25.3 CPU-s at 500 km and 28.8 at 900 km; the pilot measured 25.17 over all four cells.  The PC was about 7 % slower today.  Sweep, 7,800 IRI and 960 Chapman runs: 61.3 CPU-h on the pilot's per-run cost, 65.4 on today's; at 87 % worker efficiency 4.4 h (4.7 h today) on 16 workers, 3.9 h (4.2 h) on 18; plus 16 scene draws of 1.9 min (30 min).  Total 4.9 h (5.2 h today) on 16 workers, 4.4 h (4.7 h) on 18: it fits the 5 h cap on 18 workers either way and on 16 only on the pilot's cost.  Not built yet: the power and dwell slices (the dwell slice is roughly neutral, 0.0134 s against 0.0402 s about the governing 0.0268 s), the 1400 km set, the O2 and solar-maximum sets.  The 900 km C3 check does not use the peak step: about 75 min (80 min on today's cost), scaled, not measured.
 
+### WP7: the start rule for the false low start at 40 m (2026-12-27, branch `claude/wp7-start-rule-1798356187`, off by default)
+
+`TrackerSettings.start_support` (and `start_support_columns`, 12): `check_start` keeps a resonance or trace-floor start that lies at
+or above the lowest O sample when the trace floor is more than 12 columns above that sample, and the O samples under the start leave
+the trace (`Q_BELOW_START`).  Held-out test on simulated scenes of `wp7_p3_sweep`: of 57 stored false starts at 40 m, 100 % start low
+off and 18 % on; SCI-05 passes 0 % to 79 %, SCI-07 0 % to 70 %; 138 other scenes (40 m, 5, 10, 20 m) unchanged.  No default, pin or
+cited number moves; the 40 m cells are not rerun (about 45 min on 18 workers, Andrew's decision).  `docs/tracker.md`, last section.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

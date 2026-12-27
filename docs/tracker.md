@@ -1565,4 +1565,4 @@ estimate, not a rerun): SCI-05 share at threshold 0.89 to 0.99 (500 km, O2, min)
 12 columns of the floor, or a wrong resonance start (scene 3: the resonance at 3.04 MHz against f_N of 2.48 MHz); they are not touched.
 
 **Not done.**  The default is not switched, the 40 m cells are not rerun and no pin moves (Andrew's decision).  A rerun of the
-40 m cells with `tiers.l3.tracker.start_support=true` is about 16 cells and 1,600 chain runs, about 60 min on 18 workers.
+40 m cells with `tiers.l3.tracker.start_support=true` is about 16 cells and 1,600 chain runs, about 45 min on 18 workers (30 CPU-s a run).
