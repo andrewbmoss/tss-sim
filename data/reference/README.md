@@ -229,7 +229,17 @@ Volume gives their values only as the "before" of the corrections.
 
 ## Oblique echoes, A3 to A5 (27 December 2026)
 
-Strict pins of the oblique-echo studies (`docs/oblique-echoes.md`), from a clean tree on the PC: `oblique_a5` (seconds; closed form on `aoa_options_credit`),
-`oblique_a3` (126 chain runs, test seeds 21 to 23, 5.9 min) and `oblique_a3_dev` (the same with the development seeds 11 to 13, 6.4 min).  The manifest of an
-A3 pin records the preceding pin commit, because a finished pin is an uncommitted folder.  The summaries say "the flag's rules were fixed before the run", which holds for
-revision 1 of the flag only; the pinned flag is revision 2.
+Strict pins of the oblique-echo studies (`docs/oblique-echoes.md`), from a clean tree on the PC.  **The numbers to cite are `oblique_a3_rates`**
+(756 chain runs, 36.9 min, seeds 31 to 37 for the walls and 31 to 48 for the clean cases, flag revision 2 frozen, Wilson and bootstrap intervals) and
+`oblique_a5` (closed form on `aoa_options_credit`).  `oblique_a3` (seeds 21 to 23) and `oblique_a3_dev` (seeds 11 to 13) are the first 126-run pins,
+kept as a record: 18 cases per cell is too few for a rate and the two disagree.  The manifest of a pin records the preceding pin commit, because a
+finished pin is an uncommitted folder.  The summaries of `oblique_a3` and `oblique_a3_dev` say "the flag's rules were fixed before the run", which holds for
+revision 1 of the flag only; the pinned flag is revision 2 and the later summaries say so.
+
+**The headline of case A is `oblique_a3_confirmed`** (with `oblique_a3_confirmed_by_distance` and its input `oblique_a2_all`): the same 756-run design and frozen flag, but A1 wall rows are kept only where PHaRLAP confirms an echo.  `oblique_a3_rates` is the comparison.  `oblique_a3_by_distance` is derived from the cases of `oblique_a3_rates` by `scripts/oblique_a3_by_distance.py` (no run repeated): the rates by wall distance and for the near walls, 20 and 50 km, together.  Cite it for the headline.
+
+`chartier2022_b1` is a run of the authors' vendored Fig. 2 script (PHaRLAP 4.7.4, IRI-2020), not a tss-sim study and not `--strict`: 98 of 273 closed on the paper's three links, 126 of 364 with the reverse oblique link, against the paper's 129.  Its README and `run_fig02_b1.diff` list the edits to the script.
+
+A2 pins, strict at 7728690: `oblique_a2` (936 structure-frequency rows, PHaRLAP against A1 with a vertical gradient, 40.9 s) and `oblique_a2_uniform` (the same walls with no vertical
+gradient, the control, 45.7 s, `--set oblique_a2.uniform_profile=true`).  Cite both.  Pins made earlier on branches `claude/oblique-pins3` and `claude/oblique-pins4` have
+a longitude-scale error (wall 7.9 % too far) and are not to be merged.

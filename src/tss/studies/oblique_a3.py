@@ -74,7 +74,7 @@ CONTAMINATED_SAMPLES = 3
 
 DEFAULTS: dict[str, Any] = {"workers": None, "profiles": list(PROFILES), "distances_km": list(DISTANCES_KM),
                             "ratios": list(RATIOS), "tilts_deg": list(TILTS_DEG), "seeds": list(SEEDS),
-            "pair_all": False, "extra_level_seeds": []}
+            "pair_all": False, "extra_level_seeds": [], "confirmed_by": None}
 
 
 def draw_cases(opts: dict[str, Any]) -> list[dict[str, Any]]:
@@ -98,6 +98,31 @@ def draw_cases(opts: dict[str, Any]) -> list[dict[str, Any]]:
         for tilt in opts["tilts_deg"]:
             cases.append({"kind": "tilt", "profile": p, "seed": seeds[0], "seed_index": 0, "tilt_deg": float(tilt)})
     return cases
+
+
+def confirmed_mask(rows_csv: str | Path, case: dict[str, Any]) -> Any:
+    """A ``keep`` function for the wall of ``case``: true where ray tracing returned an echo at the nearest traced frequency.
+
+    ``rows_csv`` is the ``oblique_a2_rows.csv`` of an ``oblique_a2`` run that covers the wall's profile, distance and density
+    ratio.  A wall row of A1 is kept when the PHaRLAP fan of the same structure found a returning ray at the traced frequency
+    nearest to it (in the logarithm of the frequency).  The A1 range is kept, rows are only dropped, and an echo that only
+    ray tracing finds is not added.
+    """
+    import csv
+
+    sid = f"{case['profile']}_d{case['distance_km']:g}_r{case['ratio']:g}"
+    pts = sorted((float(r["freq_mhz"]), int(float(r["pharlap_status"])) == 0)
+                 for r in csv.DictReader(open(rows_csv, newline="", encoding="utf-8")) if r["structure_id"] == sid)
+    if not pts:
+        raise KeyError(f"{sid} is not in {rows_csv}")
+    lf = np.log(np.array([p[0] for p in pts]) * 1e6)
+    ok = np.array([p[1] for p in pts])
+
+    def keep(freq_hz: np.ndarray) -> np.ndarray:
+        k = np.abs(np.log(np.asarray(freq_hz, dtype=float))[:, None] - lf[None, :]).argmin(axis=1)
+        return ok[k]
+
+    return keep
 
 
 def _structure(case: dict[str, Any]) -> Any:
@@ -136,7 +161,9 @@ def run_case(case: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
 
     tiers = build_tiers({k: config["tiers"][k] for k in ("l1", "l3", "l4")})
     l2 = build_instrument(config["tiers"]["l2"], config, conf)
-    injector = ov.OffVerticalInjector(_structure(case), w._clutter_for(dict(config), "on"))
+    confirmed = (config.get("oblique_a3", {}) or {}).get("confirmed_by")
+    keep = confirmed_mask(confirmed, case) if (confirmed and case["kind"] == "wall") else None
+    injector = ov.OffVerticalInjector(_structure(case), w._clutter_for(dict(config), "on"), keep=keep)
     seed = int(case["seed"])
     echoes = tiers["l1"].echoes(state, platform, freq_hz, np.random.default_rng([seed, 0]))
     echoes = injector.augment(echoes, state, platform, freq_hz, np.random.default_rng([seed, 1]))
@@ -220,6 +247,38 @@ def _rates(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+NEAR_KM = (20.0, 50.0)
+
+
+def _wall_rates(ws: list[dict[str, Any]]) -> dict[str, Any]:
+    """Contamination, flag detection and the median height-error change of a set of wall cases, with intervals."""
+    con = [r for r in ws if r["contaminated"]]
+    oth = [r for r in ws if not r["contaminated"]]
+    ci = bootstrap_median_ci([r["error_change_m"] for r in con])
+    return {
+        "contaminated": _rate(len(con), len(ws)),
+        "detected_contaminated": _rate(sum(bool(r["flag"]) for r in con), len(con)),
+        "flagged_other_walls": _rate(sum(bool(r["flag"]) for r in oth), len(oth)),
+        "median_error_change_contaminated_m": {"n": len(con), "median": _med([r["error_change_m"] for r in con]),
+                                                "lo": ci[0], "hi": ci[1]},
+    }
+
+
+def rates_by_distance(rows: list[dict[str, Any]], near_km: tuple[float, ...] = NEAR_KM) -> dict[str, Any]:
+    """The wall rates split by wall distance, and for the near walls together.
+
+    A1 holds up best for the near walls (A2: 92 % and 74 % agreement at 20 and 50 km, against 28 % at 200 km), so the near
+    group is the headline and the pooled rates are the upper-bound reading.
+    """
+    walls = [r for r in rows if r["kind"] == "wall"]
+    out: dict[str, Any] = {f"{d:g} km": _wall_rates([r for r in walls if r["distance_km"] == d])
+                           for d in sorted({r["distance_km"] for r in walls})}
+    near = [r for r in walls if r["distance_km"] in near_km]
+    out["near " + " and ".join(f"{d:g}" for d in near_km) + " km"] = _wall_rates(near)
+    out["all"] = _wall_rates(walls)
+    return out
+
+
 def _med(v: list[float]) -> float:
     a = np.asarray([x for x in v if np.isfinite(x)], dtype=float)
     return float(np.median(a)) if a.size else float("nan")
@@ -250,6 +309,7 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
                                 "flag": _share([r for r in tilts if r["tilt_deg"] == t])}
                  for t in sorted({r["tilt_deg"] for r in tilts})},
         "rates": _rates(rows),
+        "rates_by_distance": rates_by_distance(rows),
     }
     return out
 
@@ -303,7 +363,9 @@ def _text(res: dict[str, Any]) -> str:
     w = s["wall_all"]
     lines = ["# oblique_a3: wall and tilt through the chain, and the single-antenna flag", "",
              f"{len(res['rows'])} chain runs on {res['workers']} workers, {res['wall_s'] / 60:.1f} min.  The wall is an infinite "
-             "smooth plane (a specular upper bound); the flag is revision 2 (docs/oblique-echoes.md).", "",
+             "smooth plane (a specular upper bound); the flag is revision 2 (docs/oblique-echoes.md)." + (
+                 f"  **Wall echoes are kept only where ray tracing confirms them** ({res['options']['confirmed_by']})."
+                 if res["options"].get("confirmed_by") else ""), "",
              f"**Level cases** ({s['level']['n']}): flag false alarm {pc(s['level']['false_alarm'])}, median height error "
              f"{km(s['level']['median_error_m'])} km, rules that fired {s['level']['signatures']}.", "",
              f"**Walls** ({w['n']}): echo visible in {w['visible']}, profile contaminated in {w['contaminated']}; flag on all "
@@ -345,6 +407,8 @@ def _text(res: dict[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    if res["options"].get("confirmed_by"):
+        manifest.add_input(Path(res["options"]["confirmed_by"]), role="ray-traced echo confirmation (oblique_a2 rows)")
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "oblique_a3": res["options"]["seeds"]}
     rows = res["rows"]
     cols = sorted({k for r in rows for k in r}, key=lambda k: ["kind", "profile", "seed", "seed_index"].index(k)

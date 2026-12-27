@@ -1,0 +1,342 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "oblique_a2": {
+      "distances_km": [
+        20,
+        50,
+        100,
+        200,
+        400
+      ],
+      "generate": true,
+      "n_band": 60,
+      "profiles": [
+        "mid_day_max",
+        "mid_day_min",
+        "mid_night_min",
+        "eq_evening_max",
+        "high_night",
+        "smoke"
+      ]
+    },
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "1b6c6699a339d8d4541f9e37c261a2f3fa57608bd073efd4391ede9c7a49c3ae",
+  "configuration": "",
+  "created_utc": "2026-12-27T07:22:22+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "HEAD",
+    "commit": "76d1d96e56367bb2e5314a7f4ca69c02a2e839d2",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "21408",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_2d067d49.csv",
+      "role": "PHaRLAP fan, mid_day_max, ratio 3",
+      "sha256": "47bff55efd0e6c66d68b7f542e973488e32a3cc051c390a3bf25a7489d972d6c"
+    },
+    {
+      "bytes": "24843",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_35ed6071.csv",
+      "role": "PHaRLAP fan, mid_day_max, ratio 10",
+      "sha256": "39543c4371e0ef67535888731be7d07c4c9620ddcfd35ebaedddb2ddc8724866"
+    },
+    {
+      "bytes": "27353",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_01dffb7b.csv",
+      "role": "PHaRLAP fan, mid_day_max, ratio 100",
+      "sha256": "c8d4c4599951b7e556b8fd8c343cd601bb7b44531c4b45fcdcb81f37d639adcf"
+    },
+    {
+      "bytes": "19959",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_10297db8.csv",
+      "role": "PHaRLAP fan, mid_day_min, ratio 3",
+      "sha256": "6d2d337186387c1042f3c70f2e4d240b3effc9b5b7421504e0d39dbeb0003d18"
+    },
+    {
+      "bytes": "23086",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_d08222ae.csv",
+      "role": "PHaRLAP fan, mid_day_min, ratio 10",
+      "sha256": "4d2ddac6fdc1fad63e294cdf299ad592f719128088de7e8b490794b7065dd94c"
+    },
+    {
+      "bytes": "26559",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_cb37d4a8.csv",
+      "role": "PHaRLAP fan, mid_day_min, ratio 100",
+      "sha256": "44a3836f3817d3f4d801f876493fb7f684d772c5d39b1fe6790ba4668ebe80d4"
+    },
+    {
+      "bytes": "22533",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_6311f7f4.csv",
+      "role": "PHaRLAP fan, mid_night_min, ratio 3",
+      "sha256": "811d9b9092f4177b887812321bce11e825617aa8cff35e0293c68bd1a55c6ec3"
+    },
+    {
+      "bytes": "25945",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_b453e7f5.csv",
+      "role": "PHaRLAP fan, mid_night_min, ratio 10",
+      "sha256": "f0a90780e801f92aa212eabbd10135fd0ee515f2dc624784529b765121e16b70"
+    },
+    {
+      "bytes": "28020",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_37fb8017.csv",
+      "role": "PHaRLAP fan, mid_night_min, ratio 100",
+      "sha256": "cd2da05ca4f77d8c24db6a8b7e8654d9d660f05a42bc91d685dc1d9fe4f9cb9f"
+    },
+    {
+      "bytes": "26582",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_d992c227.csv",
+      "role": "PHaRLAP fan, eq_evening_max, ratio 3",
+      "sha256": "51df245e1b7b377420e2d03e7bdb3552d4d89cadbc0e6d6b63e627206e68bd15"
+    },
+    {
+      "bytes": "28095",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_1ac3e8b7.csv",
+      "role": "PHaRLAP fan, eq_evening_max, ratio 10",
+      "sha256": "092c30280a448c7b38f62cc24527a4203970a0a6a44fa23041d9f4a4b39fe95c"
+    },
+    {
+      "bytes": "28760",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_7bed42c0.csv",
+      "role": "PHaRLAP fan, eq_evening_max, ratio 100",
+      "sha256": "73b3b968e210068d541f4d2528607e5cf7b8644b5b4814191a3fdf7b59856420"
+    },
+    {
+      "bytes": "20634",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_eda13a14.csv",
+      "role": "PHaRLAP fan, high_night, ratio 3",
+      "sha256": "188f64c40d7c34f4dead6fb0d87cc074dfb73a307c0cf8fe91cbb52451ab30b3"
+    },
+    {
+      "bytes": "23723",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_47cf428b.csv",
+      "role": "PHaRLAP fan, high_night, ratio 10",
+      "sha256": "57858a9c6ce9874afc9cf78867d8b25ff74f625fa4a044b80d877ad05cd07d82"
+    },
+    {
+      "bytes": "25264",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_24eb9acc.csv",
+      "role": "PHaRLAP fan, high_night, ratio 100",
+      "sha256": "839118b68c6040335de370ee57e54fe988f8dec7944a5d5118883b53e296177f"
+    },
+    {
+      "bytes": "18727",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_aeea1359.csv",
+      "role": "PHaRLAP fan, smoke, ratio 3",
+      "sha256": "d4c470baf0d868ad99698e79092008ce3a4b3a422bcec693d2cbb253b739a25d"
+    },
+    {
+      "bytes": "21929",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_22e0e131.csv",
+      "role": "PHaRLAP fan, smoke, ratio 10",
+      "sha256": "50601aa8f2c0d1a88d4afec5f6830d5f48a853ab35a4c4a84d1fd2425ee692bf"
+    },
+    {
+      "bytes": "25171",
+      "path": "C:\\Users\\Andrew\\PhD\\wt\\oblique_a3c\\data\\bridge\\matlab\\offvertical_fan_53385f8a.csv",
+      "role": "PHaRLAP fan, smoke, ratio 100",
+      "sha256": "4c397e4dcc8e048769379899e2ab11d0e925face59c45db4f8f5253ca60e45be"
+    }
+  ],
+  "notes": "Oblique echoes A2: the wall echo of A1 against a PHaRLAP fan, at the V2 agreement rule  --set created keys absent from the configuration: oblique_a2.generate (no key 'oblique_a2'); oblique_a2.n_band (no key 'oblique_a2'); oblique_a2.profiles (no key 'oblique_a2'); oblique_a2.distances_km (no key 'oblique_a2').",
+  "outputs": [
+    "data\\reference\\oblique_a2_all\\oblique_a2_rows.csv",
+    "data\\reference\\oblique_a2_all\\oblique_a2.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_01dffb7b.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_01dffb7b.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_10297db8.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_10297db8.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_1ac3e8b7.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_1ac3e8b7.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_22e0e131.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_22e0e131.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_24eb9acc.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_24eb9acc.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_2d067d49.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_2d067d49.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_35ed6071.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_35ed6071.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_37fb8017.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_37fb8017.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_47cf428b.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_47cf428b.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_53385f8a.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_53385f8a.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_6311f7f4.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_6311f7f4.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_7bed42c0.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_7bed42c0.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_aeea1359.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_aeea1359.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_b453e7f5.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_b453e7f5.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_cb37d4a8.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_cb37d4a8.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_d08222ae.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_d08222ae.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_d992c227.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_d992c227.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_eda13a14.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_eda13a14.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_01dffb7b.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_10297db8.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_1ac3e8b7.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_22e0e131.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_24eb9acc.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_2d067d49.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_35ed6071.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_37fb8017.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_47cf428b.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_53385f8a.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_6311f7f4.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_7bed42c0.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_aeea1359.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_b453e7f5.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_cb37d4a8.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_d08222ae.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_d992c227.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_profile_eda13a14.csv",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_01dffb7b.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_10297db8.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_1ac3e8b7.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_22e0e131.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_24eb9acc.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_2d067d49.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_35ed6071.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_37fb8017.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_47cf428b.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_53385f8a.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_6311f7f4.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_7bed42c0.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_aeea1359.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_b453e7f5.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_cb37d4a8.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_d08222ae.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_d992c227.json",
+    "data\\reference\\oblique_a2_all\\offvertical_fan_request_eda13a14.json",
+    "data\\reference\\oblique_a2_all\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {},
+  "study": "oblique_a2",
+  "tiers": {
+    "claims": [
+      "C2"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP2",
+      "WP10"
+    ]
+  }
+}

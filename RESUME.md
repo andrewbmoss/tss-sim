@@ -2729,18 +2729,30 @@ choices (analysis only for the vector-receive goal, a parametric wall, case A be
   truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
   thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.
 
-## Oblique echoes, A3 to A5 (2026-12-27, branch `claude/oblique-a3-a5`, PR 135)
+## Oblique echoes, A3 to A5 (2026-12-27, merged in PR 135, rates and A2 pins in PR 139)
 
-Full numbers and limits are in `docs/oblique-echoes.md`.  Pinned strict on the PC from a clean tree: `oblique_a5`, `oblique_a3`
-(test seeds 21 to 23, 5.9 min) and `oblique_a3_dev` (development seeds 11 to 13, 6.4 min).  The manifests of the A3 pins record the
-preceding pin commit (a finished pin is an uncommitted folder, and `--strict` refuses a dirty tree).
+Full numbers and limits are in `docs/oblique-echoes.md`.  The numbers to cite are the strict pins `oblique_a3_rates` (756 chain runs,
+36.9 min, seeds 31 to 37 for walls, 31 to 48 for clean cases, flag frozen at revision 2) and `oblique_a5`; the 126-run pins
+`oblique_a3` and `oblique_a3_dev` are kept and not cited (18 cases per cell, and they disagree).  The manifests record the
+preceding pin commit, because a finished pin is an uncommitted folder and `--strict` refuses a dirty tree.
 
-* **A3:** the wall echo is visible in all 90 wall cases and contaminates the profile in 18 of 90 (zero at 400 km), raising the
-  height error by a median of 12.9 km in those (up to 66 km at 20 km).  A tilt of 10 deg changes it by 0.6 km.
-* **A4 (`tss.l3_signal.offvertical_flag`):** revision 1 (rules fixed in advance) flagged 9 of 18 clean cases in a scratch run, all at the
-  layer cusp.  Revision 2 ignores a jump in the last three traced samples.  Pinned, test seeds: 2 of 18 clean flagged, 10 of 18
-  contaminated walls, 7 of 72 other walls; development seeds: 4, 7 and 7.  Misses are smooth follows of the wall echo.
+* **A3:** the wall echo is visible in all 630 wall cases and contaminates the profile in 124 (20 %, 17 to 23 %), none at 400 km,
+  raising the height error by a median of 12.4 km (4.6 to 14.3 km) in those.  A tilt of 10 deg changes it by 0.3 km.
+* **Rescore with only PHaRLAP-confirmed echoes (the headline; `oblique_a2_all`, `oblique_a3_confirmed`, `oblique_a3_confirmed_by_distance`, strict 27 Dec, 20.5 min on 10 workers):**
+  same seeds, design and flag, but an A1 wall row is kept only where the PHaRLAP fan returned at the nearest traced frequency (27 % of wall rows dropped).  Near walls (20 and
+  50 km): contaminated 36 of 252, 14 % (11 to 19 %); median height-error change 47 km (17.5 to 57.7); flag detection 23 of 36, 64 % (48 to 78 %).  All distances: contaminated
+  42 of 630, 7 % (5 to 9 %), 48.2 km, detection 24 of 42, 57 %.  27 of 36 near contaminated profiles are high-night.  The unconfirmed numbers below are the comparison.
+* **By wall distance (`oblique_a3_by_distance`, derived from the pinned cases, `scripts/oblique_a3_by_distance.py`):** the headline is the near walls, where A1
+  agrees best with PHaRLAP.  At 20 and 50 km: contaminated 46 of 252, 18 % (14 to 23 %); median height-error change 54 km (49 to 60 km); flagged 18 of 46, 39 % (26 to 54 %).
+  The pooled 20 %, 12.4 km and 49 % are not an upper bound (the median is lower and the detection higher), and 33 of the 46 near contaminated profiles are high-night.
+* **Case B, B1 (27 Dec, `data/reference/chartier2022_b1`, not a study):** the authors' Fig. 2 script through PHaRLAP 4.7.4 and IRI-2020 closes 98 of 273 on the paper's three links and 126 of 364 with the reverse oblique link (paper: 129; nisc-verify's Chapman tracer: 100).  Vertical links close from 2.0 MHz, the oblique link from 5.0 MHz, foF2 is 9.08 and 8.82 MHz.  See `docs/oblique-echoes.md`.
+* **A4 (`tss.l3_signal.offvertical_flag`):** revision 2 flags 10 of 108 clean cases (9 %, 5 to 16 %), 61 of 124 contaminated walls
+  (49 %, 41 to 58 %) and 50 of 506 other walls (10 %).  The detection ranges from 26 % (50 km) to 67 % (20 km) with wall distance and
+  differs a lot between profiles.  Misses are smooth follows of the wall echo.
 * **A5 (`oblique_a5`):** the V6 option needs 7 to 31 dB per sweep for echoes at 90 to 15 deg; V3E, V3H and WW are held by their
   calibration rms at small angles.
-* **A2:** smoke only (0.1 ms per ray, homing at -8 to -9 deg).  Study to write, then the Technical Volume section.
-* `OffVerticalInjector` and `tilt_vertical_echoes` put the A1 rows into the chain through the clutter hook.
+* **A2 (`oblique_a2`, `oblique_a2_uniform`, strict 27 Dec, 41 s and 46 s):** PHaRLAP agrees with A1 at the V2 rule in 68 % of 643 rows with an echo in
+  both (median signed range difference -0.3 %), and in 94 % with no vertical gradient (control, +0.3 %).  Agreement falls with wall distance (92 % at 20 km, 28 % at
+  200 km).  A1 has an echo that PHaRLAP lacks in 221 rows (5 in the control), so the vertical gradient removes distant wall echoes and A1 is a loose upper bound
+  there.  **The first A2 pins (branches `claude/oblique-pins3`, `-pins4`) carry a bug and are not to be merged or cited:** `tss_offvertical_fan.m` converted longitude at
+  the ground radius, putting the wall 7.9 % too far.  The uniform control found it; run that control first in any later ray-trace comparison.

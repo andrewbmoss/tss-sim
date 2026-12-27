@@ -1,0 +1,102 @@
+{
+  "summary": {
+    "n": 936,
+    "both": 643,
+    "only_a1": 221,
+    "only_pharlap": 34,
+    "neither": 38,
+    "agree_of_both": 0.6842923794712286,
+    "within_cell_of_both": 0.5505443234836703,
+    "median_abs_diff_km": 0.7345211384433696,
+    "p95_abs_diff_km": 23.923611449732103,
+    "max_abs_diff_km": 46.32816047410142,
+    "median_signed_relative": -0.0031575797957578253,
+    "median_pharlap_aoa_from_nadir_deg": 82.175,
+    "by_distance": {
+      "20 km": {
+        "n": 234,
+        "both": 207,
+        "only_a1": 9,
+        "only_pharlap": 9,
+        "agree_of_both": 0.9227053140096618,
+        "median_signed_relative": -0.00982357742708888,
+        "median_abs_diff_km": 0.33864282810905877
+      },
+      "50 km": {
+        "n": 234,
+        "both": 183,
+        "only_a1": 33,
+        "only_pharlap": 9,
+        "agree_of_both": 0.7377049180327869,
+        "median_signed_relative": -0.0029096333971131948,
+        "median_abs_diff_km": 0.781060079032116
+      },
+      "100 km": {
+        "n": 234,
+        "both": 147,
+        "only_a1": 69,
+        "only_pharlap": 9,
+        "agree_of_both": 0.5714285714285714,
+        "median_signed_relative": -0.0014911663133320193,
+        "median_abs_diff_km": 1.359983884936554
+      },
+      "200 km": {
+        "n": 234,
+        "both": 106,
+        "only_a1": 110,
+        "only_pharlap": 7,
+        "agree_of_both": 0.2830188679245283,
+        "median_signed_relative": 0.0016945513519092455,
+        "median_abs_diff_km": 3.0473644140606098
+      }
+    },
+    "by_ratio": {
+      "3": {
+        "n": 312,
+        "both": 139,
+        "only_a1": 149,
+        "only_pharlap": 10,
+        "agree_of_both": 0.7410071942446043,
+        "median_signed_relative": -0.012165058682697983,
+        "median_abs_diff_km": 1.7186649754392676
+      },
+      "10": {
+        "n": 312,
+        "both": 234,
+        "only_a1": 54,
+        "only_pharlap": 12,
+        "agree_of_both": 0.6324786324786325,
+        "median_signed_relative": -0.002680419320630955,
+        "median_abs_diff_km": 1.0264581414646585
+      },
+      "100": {
+        "n": 312,
+        "both": 270,
+        "only_a1": 18,
+        "only_pharlap": 12,
+        "agree_of_both": 0.7,
+        "median_signed_relative": -0.0014748664238065949,
+        "median_abs_diff_km": 0.3680479557930414
+      }
+    }
+  },
+  "options": {
+    "profiles": [
+      "mid_day_max",
+      "mid_night_min",
+      "high_night"
+    ],
+    "distances_km": [
+      20.0,
+      50.0,
+      100.0,
+      200.0
+    ],
+    "ratios": [
+      3.0,
+      10.0,
+      100.0
+    ],
+    "uniform_profile": false
+  }
+}

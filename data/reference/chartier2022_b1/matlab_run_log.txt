@@ -1,0 +1,419 @@
+
+	Prerelease License -- for engineering feedback and testing
+	purposes only. Not for sale.
+
+
+  tss-sim MATLAB side, version 0.1.0
+  repo root     C:\Users\Andrew\PhD\wt\oblique_a2c
+  on the path   matlab\tss, matlab\bridge, C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4
+  bridge out    data\bridge\matlab
+  results out   results
+  PHaRLAP       C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4
+                iri2020 called successfully, so the IRI tiers will run.
+                raytrace_3d is visible on the path (not called, see tss_raytrace_vertical).
+
+
+  Figure 2 reproduction
+    date      21-Sep-2019 UT
+    R12       100   <- archived value
+    OX_mode   0   <- no magnetic field
+    freqs     2:0.2:20 MHz  (91 steps)
+    sats      2 at 890 km
+
+Generating ionospheric and geomag grids... Starting parallel pool (parpool) using the 'Processes' profile ...
+Connected to parallel pool with 20 workers.
+Elapsed time is 25.255414 seconds.
+
+TIMING grid generation 25.3 s
+Optimized to 7.5e-07 km from receive location
+Optimized to 5.9e-06 km from receive location
+Optimized to 3.2e-05 km from receive location
+Optimized to 1.3e-05 km from receive location
+Optimized to 9.8e-06 km from receive location
+Optimized to 1.1e-05 km from receive location
+Optimized to 1.7e-05 km from receive location
+Optimized to 1.7e-05 km from receive location
+Optimized to 2.1e-05 km from receive location
+Optimized to 1.9e-05 km from receive location
+Optimized to 2.3e-05 km from receive location
+Optimized to 2.0e-05 km from receive location
+Optimized to 3.0e-05 km from receive location
+Optimized to 2.4e-05 km from receive location
+Optimized to 3.4e-05 km from receive location
+Optimized to 3.1e-05 km from receive location
+Optimized to 4.6e-05 km from receive location
+Optimized to 2.5e-05 km from receive location
+Optimized to 1.2e-05 km from receive location
+Optimized to 2.0e-05 km from receive location
+Optimized to 3.1e-05 km from receive location
+Optimized to 3.2e-05 km from receive location
+Optimized to 2.3e-05 km from receive location
+Optimized to 3.0e-05 km from receive location
+Optimized to 5.9e-05 km from receive location
+Optimized to 9.7e-03 km from receive location
+Optimized to 1.7e-05 km from receive location
+Optimized to 2.2e-05 km from receive location
+Optimized to 2.8e-05 km from receive location
+Optimized to 1.8e-05 km from receive location
+Optimized to 3.4e-05 km from receive location
+Optimized to 3.8e-05 km from receive location
+Optimized to 4.8e-05 km from receive location
+Optimized to 5.5e-05 km from receive location
+Optimized to 6.9e-05 km from receive location
+Optimized to 7.5e-05 km from receive location
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+  link 1-1: 36 links closed of 91 frequencies
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+Failed to home
+Optimized to 1.7e-04 km from receive location
+Optimized to 6.4e-04 km from receive location
+Optimized to 3.9e-04 km from receive location
+Optimized to 3.5e-04 km from receive location
+Optimized to 3.9e-04 km from receive location
+Optimized to 1.5e-04 km from receive location
+Optimized to 7.2e-04 km from receive location
+Optimized to 7.3e-04 km from receive location
+Optimized to 6.0e-04 km from receive location
+Optimized to 6.0e-04 km from receive location
+Optimized to 6.7e-04 km from receive location
+Optimized to 8.5e-04 km from receive location
+Optimized to 7.3e-04 km from receive location
+Optimized to 6.3e-04 km from receive location
+Optimized to 9.5e-04 km from receive location
+Optimized to 9.3e-04 km from receive location
+Optimized to 9.8e-04 km from receive location
+Optimized to 1.1e-03 km from receive location
+Optimized to 3.1e-04 km from receive location
+Optimized to 9.4e-04 km from receive location
+Optimized to 1.0e-03 km from receive location
+Optimized to 5.6e-04 km from receive location
+Optimized to 7.7e-04 km from receive location
+Optimized to 8.4e-04 km from receive location
+Optimized to 1.1e-03 km from receive location
+Optimized to 6.9e-04 km from receive location
+Optimized to 5.2e-04 km from receive location
+Optimized to 3.5e-04 km from receive location
+Failed to home
+Failed to home
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+  link 1-2: 64 links closed of 91 frequencies
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+Failed to home
+Optimized to 2.4e-04 km from receive location
+Optimized to 3.6e-04 km from receive location
+Optimized to 8.1e-04 km from receive location
+Optimized to 9.3e-04 km from receive location
+Optimized to 5.7e-04 km from receive location
+Optimized to 6.9e-04 km from receive location
+Optimized to 8.5e-04 km from receive location
+Optimized to 1.2e-03 km from receive location
+Optimized to 1.2e-03 km from receive location
+Optimized to 9.6e-04 km from receive location
+Optimized to 8.6e-04 km from receive location
+Optimized to 1.0e-03 km from receive location
+Optimized to 6.5e-04 km from receive location
+Optimized to 8.6e-04 km from receive location
+Optimized to 1.1e-03 km from receive location
+Optimized to 6.4e-04 km from receive location
+Optimized to 9.0e-04 km from receive location
+Optimized to 3.5e-04 km from receive location
+Optimized to 4.4e-04 km from receive location
+Optimized to 7.4e-04 km from receive location
+Optimized to 1.0e-03 km from receive location
+Optimized to 8.4e-04 km from receive location
+Optimized to 8.3e-04 km from receive location
+Optimized to 8.8e-04 km from receive location
+Optimized to 6.7e-04 km from receive location
+Optimized to 1.2e-03 km from receive location
+Optimized to 6.4e-04 km from receive location
+Optimized to 5.0e-04 km from receive location
+Failed to home
+Failed to home
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+  link 2-1: 92 links closed of 91 frequencies
+Optimized to 1.2e-06 km from receive location
+Optimized to 1.1e-05 km from receive location
+Optimized to 1.1e-05 km from receive location
+Optimized to 2.1e-05 km from receive location
+Optimized to 1.1e-05 km from receive location
+Optimized to 1.3e-05 km from receive location
+Optimized to 4.0e-05 km from receive location
+Optimized to 1.5e-05 km from receive location
+Optimized to 2.2e-05 km from receive location
+Optimized to 2.9e-05 km from receive location
+Optimized to 2.6e-05 km from receive location
+Optimized to 3.3e-05 km from receive location
+Failed to home
+Optimized to 4.5e-05 km from receive location
+Optimized to 4.2e-05 km from receive location
+Optimized to 1.2e-05 km from receive location
+Optimized to 1.7e-02 km from receive location
+Optimized to 1.6e-05 km from receive location
+Optimized to 3.3e-05 km from receive location
+Optimized to 1.9e-05 km from receive location
+Optimized to 5.5e-05 km from receive location
+Optimized to 3.0e-05 km from receive location
+Optimized to 3.8e-05 km from receive location
+Optimized to 3.2e-05 km from receive location
+Optimized to 2.2e-05 km from receive location
+Optimized to 2.5e-01 km from receive location
+Optimized to 6.7e-05 km from receive location
+Optimized to 4.6e-05 km from receive location
+Optimized to 3.7e-05 km from receive location
+Optimized to 4.1e-03 km from receive location
+Optimized to 5.2e-05 km from receive location
+Optimized to 9.3e-06 km from receive location
+Optimized to 4.1e-05 km from receive location
+Optimized to 1.3e-04 km from receive location
+Optimized to 1.1e-04 km from receive location
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+No valid rays
+  link 2-2: 126 links closed of 91 frequencies
+TIMING homing and bookkeeping, all links 34.7 s
+                      matlab_release: '2026a'
+                            date_run: '2026-12-27 00:18:00'
+                                 R12: 100
+                             OX_mode: 0
+                           freqs_MHz: [2 20 91]
+                         time_grid_s: 25.2681
+                       time_homing_s: 34.6748
+                                sat1: [1×1 struct]
+                                sat2: [1×1 struct]
+                            link_1_1: [1×1 struct]
+                            link_1_2: [1×1 struct]
+                            link_2_2: [1×1 struct]
+                            link_2_1: [1×1 struct]
+    total_closed_3_links_1_1_1_2_2_2: 98
+       total_closed_4_links_with_2_1: 126
+                 upper_bound_3_links: 273
+                 upper_bound_4_links: 364
+
+
+  total frequency-links closed: 126  (upper bound 273)
+  paper reports 129 for this configuration
+  wrote C:\Users\Andrew\PhD\wt\oblique_a2c\results\b1_full\out
+
