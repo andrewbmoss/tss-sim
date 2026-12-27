@@ -254,6 +254,22 @@ def requirement_records(runs: list[dict[str, Any]], cell: fe.CellSpec, *, bar_th
     return out
 
 
+def _peak_columns(started: list[dict[str, Any]]) -> dict[str, Any]:
+    """What the peak step delivered over the scenes where the retrieval starts (SCI-01 is logged, not scored)."""
+    w = np.array([float(r.get("scene_weight", 1.0)) for r in started], dtype=float)
+
+    def col(key: str) -> np.ndarray:
+        return np.array([float(r.get(key, float("nan"))) if r.get(key) not in (None, "") else float("nan") for r in started])
+
+    deliv = np.array([str(r.get("peak_estimate_delivered")) == "True" for r in started], dtype=bool)
+    nm, hm = col("nmf2_error_fractional"), col("hmf2_error_m")
+    return {
+        "sci01_delivered_share": float(w[deliv].sum() / w.sum()) if started and w.sum() > 0 else float("nan"),
+        "nmf2_error_median_abs_frac": float(np.nanmedian(np.abs(nm))) if np.isfinite(nm).any() else float("nan"),
+        "hmf2_error_median_abs_m": float(np.nanmedian(np.abs(hm))) if np.isfinite(hm).any() else float("nan"),
+    }
+
+
 # -- the tilt axis --------------------------------------------------------------------------------
 
 TILTS_DEG: tuple[float, ...] = (0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)
@@ -501,12 +517,31 @@ BUDGET_COLUMNS = ("n_runs", "n_points", "share_sci05_threshold", "share_sci07_th
 
 
 def pilot_cells(block: dict[str, Any]) -> list[dict[str, Any]]:
-    """The cells of the pilot: its altitudes by antenna lengths, in one orbit class and one solar level."""
+    """The cells of the pilot: its altitudes by antenna lengths, in one orbit class and one solar level.
+
+    ``pilot.sky_k`` (default ``[null]``) crosses them with sky levels at the band edge, K: ``null`` is the
+    instrument's own sky model, a number sets ``sky_edge_k`` of L2 and adds ``_sky<level>k`` to the cell's
+    name, as :func:`tss.l5_assessment.feasibility.cell_name` does.  The scenes of a cell do not depend on it.
+    """
     pil = block["pilot"]
     cls, solar = str(pil["orbit_class"]), str(pil["solar"])
-    return [{"altitude_km": int(h), "antenna_length_m": int(a), "orbit_class": cls, "solar": solar,
-             "configuration": f"wp7_a1_{int(h)}km_{int(a)}m_{cls.lower()}"}
-            for h in pil["altitudes_km"] for a in pil["antenna_lengths_m"]]
+    skies = list(pil.get("sky_k") or [None])
+    out = []
+    for h in pil["altitudes_km"]:
+        for a in pil["antenna_lengths_m"]:
+            for k in skies:
+                conf = f"wp7_a1_{int(h)}km_{int(a)}m_{cls.lower()}"
+                suffix = "" if k is None else f"_sky{float(k):.0e}k".replace("+", "")
+                out.append({"altitude_km": int(h), "antenna_length_m": int(a), "orbit_class": cls, "solar": solar,
+                            "configuration": conf, "cell": conf + suffix, "sky_k": None if k is None else float(k)})
+    return out
+
+
+def _scene_indices(n: int, max_scenes: int | None) -> list[int]:
+    """All the scenes of a set, or ``max_scenes`` of them evenly spaced (a smoke run, for cost only)."""
+    if not max_scenes or int(max_scenes) >= n:
+        return list(range(n))
+    return sorted({int(round(x)) for x in np.linspace(0, n - 1, int(max_scenes))})
 
 
 def _scene_runs(results: dict[str, dict[str, Any]], jobs: list[tuple[Any, ...]], wc: Any, name: str) -> list[dict[str, Any]]:
@@ -538,21 +573,30 @@ def run_pilot(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
     sc_dir = out_dir / "scene_sets"
     sc_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. the scene sets: one batched IRI call per altitude (the sampler is the band-edge study's)
+    # 1. the scene sets: one batched IRI call per altitude (the sampler is the band-edge study's).  A smoke run may name
+    #    ``pilot.scene_dir``, the scene_sets folder of a pinned pilot, and read those sets instead (no MATLAB); with
+    #    ``pilot.max_scenes`` it keeps that many scenes, evenly spaced, which breaks the weights, so it is for cost only.
     plan = {"backend": str(pil.get("backend", "pharlap")), "timeout_s": float(pil.get("timeout_s", 14400)),
             "matlab": str(pil.get("matlab", "matlab"))}
     solar_case = {"name": str(pil["solar"]), "mode": "r12", "r12": solar_r12(str(pil["solar"]))}
-    try:
-        backend = mf.build_backend(plan, str(pil.get("topside", "NeQuick")), solar_case, Path(out_dir).resolve() / "iri_work", probe=True)
-    except (ImportError, RuntimeError, FileNotFoundError) as exc:
-        raise StudyInputMissing(f"the IRI backend could not be built: {exc}") from exc
+    backend = None
+    if not pil.get("scene_dir"):
+        try:
+            backend = mf.build_backend(plan, str(pil.get("topside", "NeQuick")), solar_case, Path(out_dir).resolve() / "iri_work", probe=True)
+        except (ImportError, RuntimeError, FileNotFoundError) as exc:
+            raise StudyInputMissing(f"the IRI backend could not be built: {exc}") from exc
     sets: dict[tuple[int, str], SceneSet] = {}
     draw_s: dict[str, float] = {}
     for h in pil["altitudes_km"]:
         t1 = time.perf_counter()
-        sc = draw_scene_set(backend, altitude_km=float(h), orbit_class=str(pil["orbit_class"]), solar=str(pil["solar"]),
-                            alt_grid_m=alt_m, n_draw=int(pil["n_draw"]), per_band=int(pil["per_band"]), seed=seed,
-                            epoch0=str(pil["epoch0"]), chunk=int(pil.get("chunk", 20000)))
+        if pil.get("scene_dir"):
+            sc = SceneSet.load(Path(str(pil["scene_dir"])) / f"{str(pil['orbit_class']).lower()}_{int(h)}km_{pil['solar']}.npz")
+        else:
+            sc = draw_scene_set(backend, altitude_km=float(h), orbit_class=str(pil["orbit_class"]), solar=str(pil["solar"]),
+                                alt_grid_m=alt_m, n_draw=int(pil["n_draw"]), per_band=int(pil["per_band"]), seed=seed,
+                                epoch0=str(pil["epoch0"]), chunk=int(pil.get("chunk", 20000)),
+                                allocation=str(pil.get("allocation", "equal")), total=int(pil.get("total", 100)),
+                                floor=int(pil.get("floor", 5)))
         sc.save(sc_dir / f"{sc.name()}.npz")
         sets[(int(h), str(pil["orbit_class"]))] = sc
         draw_s[sc.name()] = time.perf_counter() - t1
@@ -566,20 +610,29 @@ def run_pilot(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
     level_rows: list[list[Any]] = []
     per_cell: dict[str, Any] = {}
     level_cols: list[str] | None = None
+    pk = dict(pil.get("peak") or {})
+    peak_on = bool(pk.get("enabled", False))
     for c in cells:
-        name = c["configuration"]
+        name = c["cell"]
         sc = sets[(c["altitude_km"], c["orbit_class"])]
         scene_file = sc_dir / f"{sc.name()}.npz"
-        opts = {**wc.DEFAULTS, "configuration": name, "isis_sample": 0, "profiles": [], "seeds": [1],
+        opts = {**wc.DEFAULTS, "configuration": c["configuration"], "isis_sample": 0, "profiles": [], "seeds": [1],
                 "clutter": list(pil["clutter"]), "uncertainty": unc, "keep_assessment": True,
-                "scene_file": str(scene_file), "scene_indices": list(range(sc.n_scenes)),
+                "scene_file": str(scene_file), "scene_indices": _scene_indices(sc.n_scenes, pil.get("max_scenes")),
                 "levels_hook": "tss.studies.wp6_budget:extra_levels"}
-        wc._init(config, opts)
+        if peak_on:
+            opts["peak"] = pk          # the peak step after L4, so that SCI-01 is evaluated (``wp6_peak``)
+        cfg = config
+        if c["sky_k"] is not None:
+            l2 = config["tiers"]["l2"]
+            l2 = {"name": l2} if isinstance(l2, str) else dict(l2)
+            cfg = {**config, "tiers": {**config["tiers"], "l2": {**l2, "sky_edge_k": float(c["sky_k"])}}}
+        wc._init(cfg, opts)
         jobs = wc.job_list(opts, 0)
         t1 = time.perf_counter()
         results: dict[str, dict[str, Any]] = {}
         with ProcessPoolExecutor(max_workers=max(1, min(workers, len(jobs))), initializer=wc._init,
-                                 initargs=(config, opts)) as ex:
+                                 initargs=(cfg, opts)) as ex:
             futs = {ex.submit(wc.run_job, j): j for j in jobs}
             for fut in as_completed(futs):
                 results[wc.run_id(futs[fut])] = fut.result()
@@ -589,7 +642,7 @@ def run_pilot(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
         good_ids = {r["run_id"] for r in good}
         lev = {wc.run_id(j): {k: np.asarray(v, dtype=float) for k, v in results[wc.run_id(j)]["levels"].items()}
                for j in jobs if results[wc.run_id(j)]["levels"] is not None and wc.run_id(j) in good_ids}
-        cell = fe.CellSpec(c["altitude_km"], c["antenna_length_m"], c["orbit_class"], c["solar"])
+        cell = fe.CellSpec(c["altitude_km"], c["antenna_length_m"], c["orbit_class"], c["solar"], sky_k=c["sky_k"])
         records = requirement_records(good, cell, covered=(sc.covered, sc.n_finite), **bars)
         lab = fe.cell_label(records)
 
@@ -623,7 +676,9 @@ def run_pilot(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
             "sci05_product": r05.get("product"), "sci07_product": r07.get("product"),
             **{kk: bud.get(kk) for kk in BUDGET_COLUMNS},
             "wall_s": wall, "workers": min(workers, len(jobs)), "cpu_s_mean": float(np.mean(cpu)) if cpu else float("nan"),
-            "cpu_s_total": float(np.sum(cpu)) if cpu else float("nan")})
+            "cpu_s_total": float(np.sum(cpu)) if cpu else float("nan"),
+            **({"sky_k": c["sky_k"]} if any(x["sky_k"] is not None for x in cells) else {}),
+            **(_peak_columns(started) if peak_on else {})})
         for rec in records.values():
             record_rows.append({"cell": name, **{k: v for k, v in rec.items() if not isinstance(v, dict)}})
         all_runs += runs

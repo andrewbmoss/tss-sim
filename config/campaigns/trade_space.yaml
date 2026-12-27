@@ -53,12 +53,20 @@ trade_space:
     antenna_lengths_m: [5, 20]
     n_draw: 20000
     per_band: 20
+    allocation: equal              # `equal`: per_band scenes in each band (the pilot).  `proportional`: `total` scenes shared by band
+    total: 100                     # probability with at least `floor` in each band that has scenes (Andrew, 26 Dec 2026; the P3 rule,
+    floor: 5                       # see docs/sky-edge-level.md).  `total` and `floor` are read by `proportional` only.
     sample_seed: 17
     epoch0: "2015-01-01T00:00:00"  # only sets the season with a user R12
     topside: NeQuick
     clutter: ["on"]                # quoted: YAML reads a bare on as true
     tilts_deg: [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
     workers: null                  # default: the logical processors less two; set it lower when the PC is busy
+    # WP7 P3 preparation.  Both are off by default, so the pinned pilot is reproduced.
+    peak:                          # the F2 peak step after L4 (`wp6_peak`), which SCI-01 is scored on; its other keys are the
+      enabled: false               # settings of `tss.l4_retrieval.peak` (none here: the defaults)
+    sky_k: [null]                  # sky brightness at the 0.33 MHz band edge, K, one cell per entry; null is the L2 model as it is.
+                                   # A number sets `sky_edge_k` of the baseline L2 (WP12 bracket 1e7 to 4e7 K, docs/sky-edge-level.md)
   # The P1 smoke grid: two cells that reproduce rows of the pinned `wp6_budget` (the control and a grid cell).
   smoke:
     cells: [leo_500km_single, wp7_a1_900km_20m]

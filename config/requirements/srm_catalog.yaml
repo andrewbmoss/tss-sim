@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: b1cf7ec8a13e4a0162c12ff513c7e1d5a210dd75a384c06220f6f2a12cc44a25
+source_sha256: 3661fdddf049eca7c71935b38069411981634575c647e0785de0fbfb35cbae1b
 revision: H
 counts:
   SCI: 28
@@ -908,8 +908,10 @@ requirements:
       met by the documented primary design at block level (one AD9959 die and one REFCLK for the chirp
       and the de-chirp reference), resting on a datasheet property that the documents do not cite; the
       AD9910 fallback puts the two on two dies and cannot be decided. Open: Andrew''s schematic review
-      is not done, and no schematic exists in either repository. The independent review covered the documents
-      only.'
+      is not done. An initial, not production-ready set of concept sheets exists (Dissertation PR 108,
+      Technical Volume Appendix C). An independent review of those sheets on 26 December 2026 found INS-21
+      met at block level, resting on the one-die and one-REFCLK property of the AD9959, which the project
+      documents state and the review could not check against the data sheet.'
     verification_methods:
     - I
   INS-22:
@@ -1185,10 +1187,12 @@ requirements:
       in neither the BOM nor the bench specification. Andrew decided the same day that the digitiser is
       to be clocked from the synthesiser reference. BOM Rev 1 and the WP9 bench specification Rev A were
       amended in place: A19 now requires an external clock input (HR-20), and WP9-10 and test T0.6 check
-      the sample clock on the bench. Open: Andrew''s schematic review is not done, and no schematic exists
-      in either repository (an initial set is to be drawn, not production ready). The digitiser model
-      is not chosen, and T0.6 (limit 0.1 ppm, agreed by Andrew on 26 December 2026) has not been run on
-      the bench.'
+      the sample clock on the bench. Open: Andrew''s schematic review is not done. The independent review
+      of the concept sheets on 26 December 2026 found INS-33 not decidable yet: the A19 clock input is
+      undefined until the unit is chosen, the A2 digitiser (B04) is not established as clocked, and the
+      start-up path of the A02 sequencer clock is to be stated. The AD9959 multiplier is x16 (SYSCLK 160
+      MHz, SYNC_CLK 40 MHz), not x20. T0.6 (limit 0.1 ppm, agreed by Andrew on 26 December 2026) has not
+      been run on the bench.'
     verification_methods:
     - I
     - S

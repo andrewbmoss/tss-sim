@@ -130,7 +130,12 @@ T0_REF = T0_K
 # ===========================================================================
 # 1.  Sky noise
 # ===========================================================================
-def sky_temperature(f_mhz, model: str = "franklin"):
+#: Where the Franklin and MacLean measurement stops, MHz, and the band edge the WP12 bracket is about, MHz.
+SKY_ANCHOR_MHZ = 0.6
+SKY_EDGE_MHZ = 0.33
+
+
+def sky_temperature(f_mhz, model: str = "franklin", *, edge_k: float | None = None):
     """
     Brightness temperature of the HF sky, in kelvin.
 
@@ -151,6 +156,13 @@ def sky_temperature(f_mhz, model: str = "franklin"):
         ``"legacy_sni"`` Flat 250 K raised by 15 dB, i.e. ~7900 K -- the effective
                          assumption in snr_ionosonde.m.
 
+    edge_k : float, optional
+        The sky level at the band edge, 0.33 MHz, K.  Only with ``model="franklin"``.  The WP12 bracket
+        (1e7 to 4e7 K) is about this point, where the reference noise is an extrapolation.  Above 0.6 MHz,
+        where Franklin and MacLean measured, the curve is unchanged.  From 0.6 MHz down to 0.33 MHz and
+        below, the temperature is the straight line in log-log through (0.6 MHz, the Franklin value) and
+        (0.33 MHz, ``edge_k``).  ``None`` (the default) is the model as it was.
+
     Notes
     -----
     Solar radio bursts add more than 30 dB sporadically, and bands of ionospheric
@@ -162,11 +174,21 @@ def sky_temperature(f_mhz, model: str = "franklin"):
     measurement.  See :mod:`tss.l2_instrument.noise` and WP12.
     """
     f = np.asarray(f_mhz, dtype=float)
+    if edge_k is not None:
+        if model != "franklin":
+            raise ValueError("edge_k applies to the Franklin and MacLean curve only")
+        if not float(edge_k) > 0.0:
+            raise ValueError("edge_k must be positive")
     if model == "franklin":
         f1, t1 = 0.6, 2.0e7
         f2, t2 = 12.0, 4.0e5
         slope = math.log10(t2 / t1) / math.log10(f2 / f1)     # ~ -1.306
-        return t1 * (f / f1) ** slope
+        t = t1 * (f / f1) ** slope
+        if edge_k is None:
+            return t
+        low = math.log10(t1 / float(edge_k)) / math.log10(SKY_ANCHOR_MHZ / SKY_EDGE_MHZ)   # rise per decade of f
+        t_low = t1 * (f / f1) ** low
+        return np.where(f < f1, t_low, t)
     if model == "itu":
         fa_db = 52.0 - 23.0 * np.log10(f)
         return T0_REF * undb(fa_db)
