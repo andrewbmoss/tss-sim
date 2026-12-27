@@ -22,6 +22,14 @@ Added on 27 December 2026, after ``start_support`` became the tracker default:
     python scripts/wp7_p3_run.py                    # sweep, walls and route, in that order
     python scripts/wp7_p3_run.py --stages s40,walls10,route10,walls20,route20
     python scripts/wp7_p3_run.py --stages walls     # one of them
+
+Added on 27 December 2026, diagnostics of the larger scatter at 900 km (not pins of the chain as it flies):
+
+``walls5_rule``, ``route5_rule``   the 5 m C3 check at 900 km again, with the start rule on (default), into
+            ``wp7_p3_c3_*_900km_5m_rule``: removes the start confound from the 5 m row.
+``walls10_truth``   the walls run at 10 m, 40 cases, noise-free, in which ``second`` screens the true O trace.
+``route5_truth``, ``route10_truth``, ``route20_truth``, ``route500_truth``   route two, noise-free passes inverting the
+            true O and X ranges (900 km at 5, 10 and 20 m; 500 km at 5 m), one noisy seed because the study needs one.
     python scripts/wp7_p3_run.py --workers 16       # fewer workers when the PC is busy
 
 RESUMING.  Run the same command again.  A stage that finished (its folder holds ``DONE``) is skipped.  A stage that stopped
@@ -79,6 +87,28 @@ def c3_command(kind: str, workers: int, configuration: str, tag: str) -> tuple[s
                  "--set", f'wp5_route_two.checkpoint="results/{out}/checkpoint.pkl"']
 
 
+def walls_truth_command(workers: int, configuration: str, tag: str) -> tuple[str, list[str]]:
+    """The noise-free walls run in which ``second`` screens the TRUE O trace (a diagnostic, not a pin of the chain)."""
+    out = f"wp7_p3_diag_walls_900km{tag}_truth"
+    return out, ["study", "wp5_route_two_walls", "--out", f"results/{out}", "--strict",
+                 "--set", f'wp5_route_two_walls.configuration="{configuration}"',
+                 "--set", 'wp5_route_two_walls.profiles=["eq_evening_max"]',
+                 "--set", "wp5_route_two_walls.seeds=40", "--set", "wp5_route_two_walls.headline_seeds=40",
+                 "--set", "wp5_route_two_walls.noise=false", "--set", 'wp5_route_two_walls.reading="truth"',
+                 "--set", f"wp5_route_two_walls.processes={workers}",
+                 "--set", f'wp5_route_two_walls.checkpoint="results/{out}/checkpoint.jsonl"']
+
+
+def route_truth_command(workers: int, configuration: str, tag: str) -> tuple[str, list[str]]:
+    """Route two with the noise-free passes inverting the TRUE O and X ranges (one noisy seed: the study needs one)."""
+    out = f"wp7_p3_diag_route_two_{tag}_truth"
+    return out, ["study", "wp5_route_two", "--out", f"results/{out}", "--strict",
+                 "--set", f'wp5_route_two.configuration="{configuration}"',
+                 "--set", "wp5_route_two.seeds=[1]", "--set", "wp5_route_two.truth_trace=true",
+                 "--set", f"wp5_route_two.workers={workers}",
+                 "--set", f'wp5_route_two.checkpoint="results/{out}/checkpoint.pkl"']
+
+
 def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
     """The folder name and the ``tss`` arguments of a stage."""
     if stage == "sweep":
@@ -93,6 +123,17 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
                      "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
     if stage in ("walls", "route"):
         return c3_command(stage, workers, CONFIGURATION_900, "")
+    if stage == "walls5_rule":      # the 5 m check again with the start rule on (the 5 m pins ran with it off)
+        return c3_command("walls", workers, CONFIGURATION_900, "_5m_rule")
+    if stage == "route5_rule":
+        return c3_command("route", workers, CONFIGURATION_900, "_5m_rule")
+    if stage == "walls10_truth":
+        return walls_truth_command(workers, "wp7_a1_900km_10m", "_10m")
+    for m in (5, 10, 20):
+        if stage == f"route{m}_truth":
+            return route_truth_command(workers, f"wp7_a1_900km_{m}m", f"900km_{m}m")
+    if stage == "route500_truth":
+        return route_truth_command(workers, "leo_500km_single", "500km_5m")
     for kind in ("walls", "route"):
         for m in (10, 20):
             if stage == f"{kind}{m}":
