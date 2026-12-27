@@ -1595,8 +1595,8 @@ What moves with the default (27 December 2026, on this PC):
 **What was wrong.**  After `start_support`, the 40 m cells still start wrongly in 6.7 % of the scenes at 900 km and 23.7 % at 1400 km
 (below 0.8 or above 1.1 of the true f_N; 20 m: 2.7 and 6.7 %).  An audit of the 24 wrong starts that this reading first gave
 (19 of them "on a gyro harmonic") was itself wrong: it matched f0 to lines within 5 %.  Dumping the columns that `streak_columns`
-returns shows that 17 of the 24 starts are the first columns of the O trace above the cut-off, 4 to 7 columns above f_N (f0 / f_N 1.18 to
-1.44).  With the 40 m antenna the echo and the spread F behind it are hot in 25 to 43 % of such a column, which the whole-column
+returns shows that the 13 high starts are the first columns of the O trace above the cut-off, 4 to 7 columns above f_N (f0 / f_N 1.16 to
+1.44; three more are `resonance_uh` starts under the sweep).  With the 40 m antenna the echo and the spread F behind it are hot in 25 to 43 % of such a column, which the whole-column
 rule calls ringing, and the start takes the highest streak column under the trace floor.  The true resonance is hot from the first
 range cells (60 dB and more, peak at 60 to 150 km); a column that starts at 24 km or beyond is a trace, not a resonance.  The other 7 wrong
 starts are `lowest_o_offset`: the onboard f_N was right (1.0 f_N, agreeing with the floor) and `check_start` moved it down onto a rising string
@@ -1640,12 +1640,11 @@ held-out pass the window was widened (above); the 29 scenes that had got worse w
 | Held-out 40 m 900 / 1400 km, `ring_zero` + `start_agree` | 97 / 96 | 4 to 1 / 22 to 3 | 91 to 93 / 73 to 91 | 82 to 85 / 58 to 78 | 1 |
 | Held-out 40 m 500 and 700 km, `ring_zero` | 40 | 0 to 0 | 39 to 40 | 39 to 40 | 0 |
 | Held-out 20 m (700, 900, 1400 km), `ring_zero` + `start_agree` | 55 | 3 to 2 | 51 to 52 | 49 to 50 | 0 |
-| Held-out 5, 10 m, `ring_zero` | 60 | 5 to 3 | 54 to 55 | 53 to 54 | 0 |
+| Held-out 5 m (900 km) and 10 m (900, 1400 km), `ring_zero` | 55 | 3 to 2 | 49 to 50 | 47 to 48 | 0 |
 | `start_agree` alone, 40 m 1400 km (first version of `ring_zero` not in) | 96 | 22 to 18 | 73 to 78 | 58 to 64 | 2 |
 
 Worse by more than 1 km (SCI-07) or 0.01 (SCI-05): one scene, `wp7_a1_900km_40m_o1_max` index 73, 7.5 to 10.7 km (a `lowest_o_offset` start replaced by an upper-hybrid start at 0.995
-f_N; still within 20 km).  What does not move: at 1400 km 3 of 96 40 m scenes still start wrongly (a start under the sweep with no resonance in the band, and
-two starts 16 to 18 % above f_N); a 40 m scene at 900 km still fails SCI-07 in 12 of 97 (the right-start excess over 20 m was 12.3 against 4.6 %
+f_N; still within 20 km).  What does not move: at 1400 km 3 of 96 40 m scenes still start wrongly (not examined one by one); a 40 m scene at 900 km still fails SCI-07 in 12 of 97 (the right-start excess over 20 m was 12.3 against 4.6 %
 before; the clutter-off test below puts it at 5.1 against 5.1 %).  Tests: `tests/unit/test_tracker_ring_start.py`, `test_tracker_start_agree.py`,
 `test_tracker_start_support.py` (defaults off or as before, not recorded in the settings while off).
 
