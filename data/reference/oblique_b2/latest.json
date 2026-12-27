@@ -1,0 +1,24 @@
+{
+  "study": "oblique_b2",
+  "status": "implemented",
+  "run_directory": "data\\reference\\oblique_b2",
+  "manifest": "data\\reference\\oblique_b2\\manifest.json",
+  "outputs": [
+    "data\\reference\\oblique_b2\\oblique_b2_snapshots.csv",
+    "data\\reference\\oblique_b2\\oblique_b2.json",
+    "data\\reference\\oblique_b2\\summary.md"
+  ],
+  "metrics": {
+    "oblique_closed_chapman": 21,
+    "share_pairs_any_mean": 0.02958152958152958
+  },
+  "work_packages": [
+    "WP2",
+    "WP5",
+    "WP7"
+  ],
+  "claims": [
+    "C3",
+    "C5"
+  ]
+}
