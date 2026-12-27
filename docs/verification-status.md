@@ -90,7 +90,7 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | MIS-03 | A | Declared | A.  Nodal precession through 24 h of local time. | tests platform. | - |
 | MIS-04 | I | Declared | I.  Mission design. | None. | - |
 | MIS-05 | A | Declared | A.  Constellation sizing (Open Item 6). | None. | - |
-| MIS-06 | A, S | Declared | A, S.  Oblique ray tracing between nodes (Chartier project). | route_two_network; the Chartier count of 129 of 273 raypaths. | Open Item 14. |
+| MIS-06 | A, S | Declared | A, S.  Oblique ray tracing between nodes (Chartier project). | route_two_network; the Chartier count of 129 of 273 raypaths; oblique_b2 and oblique_b2_128 (closure of the links between spacecraft, geometry only); chartier2022_b1 (the authors' script through PHaRLAP, 98 of 273). | Open Item 14.  The link results hold no noise or interference and are the demand side input for SCI-28, which stays TBD until WP12 gives the interference rates. |
 | MIS-07 | A | Declared | A.  Local-time coverage. | None. | - |
 | MIS-08 | I | Declared | I.  Declaration review. | None. | - |
 | MIS-09 | I, A | Declared | I, A.  Declaration review and antenna model. | antenna_scale study. | - |
