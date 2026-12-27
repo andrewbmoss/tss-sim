@@ -198,3 +198,20 @@ def test_a_logged_record_is_left_out_of_the_label_and_listed_beside_it():
     assert lab["label"] == "closes at threshold" and lab["failing"] == [] and lab["n_in_scope"] == 1
     assert lab["logged"] == ["B", "C"]
     assert fe.is_scored("SCI-05") and not fe.is_scored("INS-10")
+
+
+def test_a_label_says_when_sci05_and_sci07_could_not_be_scored_for_want_of_a_coverage_step():
+    """The Chapman cells of the P3 sweep read "closes at threshold where evaluated (9 of 21)" with SCI-05 and SCI-07 unscored."""
+    no_cov = {"verdict": "not_evaluated", "margin": None, "threshold": 0.1, "scope": "in",
+              "reason": "coverage of the orbit class's samples by the sweep comes from the IRI scene sets, P2"}
+    recs = {"INS-05": _rec("goal"), "SCI-05": dict(no_cov), "SCI-07": dict(no_cov)}
+    lab = fe.cell_label(recs, altitude_km=900)
+    assert lab["label"] == "closes at goal where evaluated (1 of 3); not scored for SCI-05/SCI-07: no coverage step"
+    assert lab["not_evaluated"] == ["SCI-05", "SCI-07"]
+    # a cell that does score them is labelled as before, and a failure still reads as a failure
+    assert fe.cell_label({"SCI-05": _rec("goal"), "SCI-07": _rec("goal")})["label"] == "closes at goal"
+    failing = fe.cell_label({"INS-05": _rec("fail", margin=-1.0), "SCI-05": dict(no_cov)})
+    assert failing["label"] == "does not close"
+    # an unevaluated SCI-05 for another reason is not called a coverage problem
+    other = {"verdict": "not_evaluated", "margin": None, "scope": "in", "reason": "no chapman value without a chain result"}
+    assert "coverage" not in fe.cell_label({"INS-05": _rec("goal"), "SCI-05": other})["label"]
