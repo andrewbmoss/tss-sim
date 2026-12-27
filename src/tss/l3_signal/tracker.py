@@ -159,8 +159,9 @@ EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroi
 #: tracker with the ledge falls and the downward extension on.
 TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix", "pre_freeze")
 
-#: The fields ``preset="pre_freeze"`` sets: the low start off.  ``legacy`` and ``start_fix`` set them too.
-PRE_FREEZE_TRACKER: dict[str, Any] = {"ledge_down_m": 0.0, "extend_low": False}
+#: The fields ``preset="pre_freeze"`` sets: the low start off, and the start support (27 December 2026) off.  ``legacy`` and
+#: ``start_fix`` set them too, so that a configuration that names one of them keeps the start check it was run with.
+PRE_FREEZE_TRACKER: dict[str, Any] = {"ledge_down_m": 0.0, "extend_low": False, "start_support": False}
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
@@ -306,7 +307,7 @@ class TrackerSettings:
     f0_check: bool = True
     f0_check_steps: float = 12.0
     f0_offset_steps: float = 0.65
-    # ``start_support`` (WP7, 27 December 2026; off): :func:`check_start` no longer sets the start under a lowest O sample that
+    # ``start_support`` (WP7, 27 December 2026; on by default since 27 December 2026, Andrew): :func:`check_start` no longer sets the start under a lowest O sample that
     # the trace does not support.  With a sensitive antenna the clutter (plasma-resonance rows, spread F) puts weak O samples far
     # below the trace; the check read "a start above the lowest O sample is wrong" and moved a correct resonance start (or the
     # trace floor) down to the first of them.  With the option on, a resonance or trace-floor start at or above the lowest O
@@ -314,7 +315,7 @@ class TrackerSettings:
     # ``start_support_columns`` columns above that sample and the start is not above the floor by more than two columns.  The
     # samples under a kept start are removed from the O trace (``Q_BELOW_START``): no echo returns below the plasma frequency,
     # and the inversion would otherwise start from the lowest of them.
-    start_support: bool = False
+    start_support: bool = True
     start_support_columns: float = 12.0
     preset: str = "current"
     # The WP6 follow-on (the low end of the O trace), on by default since the freeze of 15 December 2026
