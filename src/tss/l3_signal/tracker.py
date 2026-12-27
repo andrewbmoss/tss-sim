@@ -105,7 +105,7 @@ __all__ = [
     "TrackerSettings",
     "TrackResult",
     "Q_TRACK_ONLY", "Q_BLENDED", "Q_SPREAD", "Q_CUSP", "Q_OVER_SPAN", "Q_LOW_CONFIDENCE", "Q_REJECTED",
-    "Q_STOPPED", "stop_at_loss", "trace_end", "peak_stop", "longest_echo_run",
+    "Q_STOPPED", "Q_BELOW_START", "stop_at_loss", "trace_end", "peak_stop", "longest_echo_run",
     "track_traces",
     "predict_x_range_m",
     "viterbi_path",
@@ -141,6 +141,7 @@ Q_OVER_SPAN = 16      # compressed at the edge of the rate-search span (N > span
 Q_LOW_CONFIDENCE = 32  # labelling confidence under 0.5
 Q_REJECTED = 64       # removed by the G4 policy
 Q_STOPPED = 128       # beyond where the O trace was lost (stop_at_loss, trace_end, peak_stop), or no_echo_reject
+Q_BELOW_START = 256   # an O sample under a start that start_support kept (no echo returns below the local plasma frequency)
 
 FieldModel = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]
 
@@ -305,6 +306,16 @@ class TrackerSettings:
     f0_check: bool = True
     f0_check_steps: float = 12.0
     f0_offset_steps: float = 0.65
+    # ``start_support`` (WP7, 27 December 2026; off): :func:`check_start` no longer sets the start under a lowest O sample that
+    # the trace does not support.  With a sensitive antenna the clutter (plasma-resonance rows, spread F) puts weak O samples far
+    # below the trace; the check read "a start above the lowest O sample is wrong" and moved a correct resonance start (or the
+    # trace floor) down to the first of them.  With the option on, a resonance or trace-floor start at or above the lowest O
+    # sample is kept when the trace floor, the lowest frequency where a strong persistent trace begins, lies more than
+    # ``start_support_columns`` columns above that sample and the start is not above the floor by more than two columns.  The
+    # samples under a kept start are removed from the O trace (``Q_BELOW_START``): no echo returns below the plasma frequency,
+    # and the inversion would otherwise start from the lowest of them.
+    start_support: bool = False
+    start_support_columns: float = 12.0
     preset: str = "current"
     # The WP6 follow-on (the low end of the O trace), on by default since the freeze of 15 December 2026
     # (:data:`LOW_START_TRACKER`); ``preset="pre_freeze"`` turns it off.  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
@@ -435,6 +446,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off |= {"ox_switch_cost", "ox_switch_cells"}
     if not s.peak_stop:
         off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
+    if not s.start_support:
+        off |= {"start_support", "start_support_columns"}
     if not s.no_echo_reject:
         off |= {"no_echo_reject", "no_echo_run", "no_echo_snr_db", "no_echo_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
@@ -1288,6 +1301,17 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
         k = int(np.argmin(np.abs(f - floor)))
         bound = min(bound, float(floor + half[k]))
     replace_with = None
+    supported = False
+    if s.start_support and np.isfinite(f_n) and f_n >= f_lo and np.isfinite(floor) and floor > f_lo \
+            and method in ("resonance", "resonance_pair", "trace_floor"):
+        # the columns between the lowest O sample and the floor, and between the floor and the start
+        below_floor = int(np.count_nonzero((f > f_lo) & (f <= floor + half[int(np.argmin(np.abs(f - floor)))])))
+        above_floor = int(np.count_nonzero((f > floor) & (f <= f_n)))
+        supported = below_floor > s.start_support_columns and above_floor <= 2
+    if supported:
+        out["start_support_lowest_o_hz"] = f_lo
+        out["f0_check"] = "kept_floor_supported"
+        return out
     if not np.isfinite(f_n) or f_n >= f_lo:
         replace_with, why = f_lo - s.f0_offset_steps * step, "above_lowest_o"
     elif method in ("resonance", "trace_start") and (bound - f_n) / step > s.f0_check_steps:
@@ -1910,6 +1934,13 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     out_rng[rej] = np.nan
     if s.f0_check:
         pri = check_start(pri, freq, out_rng[:, 0], s)
+        if pri.get("f0_check") == "kept_floor_supported":
+            # the start was kept against the lowest O sample: the samples under it are not echoes of the profile, and the
+            # inversion would take the lowest of them as its start (it falls back on the lowest O sample), so they go
+            under = np.isfinite(out_rng[:, 0]) & (freq < float(pri["f_n_hz"]))
+            qual[under, 0] |= Q_BELOW_START | Q_REJECTED
+            out_rng[under, 0] = np.nan
+            pri["start_support_dropped"] = int(np.count_nonzero(under))
     info = {
         "priors": pri,
         "ground": {"branches": ground_branches, "fo_from_ground_hz": fo_ground,

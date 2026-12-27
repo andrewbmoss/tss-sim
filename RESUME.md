@@ -447,6 +447,14 @@ From the stored `wp7_p3_sweep` only (`data/reference/wp7_p3_sweep_CAVEATS.md` ca
 * **Dwell, 20 m: an O/X mislabel.**  Resolved on scene 47 (and checked on five more): at 40.2 ms the trace follows the X echo past a gap in the O trace (from 1.39 MHz it sits at 881 km where the O echo is 670 km), the retrieval inverts it as O and the lowest levels come out 37 to 76 km low; with the true O trace the same inversion gives 4.1 km RMS.  18 of 100 scenes exceed 20 km at 40.2 ms against 6 at 13.4 ms.  SNR is not the issue (6 to 17 dB).
 * **Chapman labels.**  `cell_label` now ends "; not scored for SCI-05/SCI-07: no coverage step" where those two have no coverage step; test in `tests/unit/test_feasibility.py`.
 
+### WP7: the start rule for the false low start at 40 m (2026-12-27, branch `claude/wp7-start-rule-1798356187`, off by default)
+
+`TrackerSettings.start_support` (and `start_support_columns`, 12): `check_start` keeps a resonance or trace-floor start that lies at
+or above the lowest O sample when the trace floor is more than 12 columns above that sample, and the O samples under the start leave
+the trace (`Q_BELOW_START`).  Held-out test on simulated scenes of `wp7_p3_sweep`: of 57 stored false starts at 40 m, 100 % start low
+off and 18 % on; SCI-05 passes 0 % to 79 %, SCI-07 0 % to 70 %; 138 other scenes (40 m, 5, 10, 20 m) unchanged.  No default, pin or
+cited number moves; the 40 m cells are not rerun (about 45 min on 18 workers, Andrew's decision).  `docs/tracker.md`, last section.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

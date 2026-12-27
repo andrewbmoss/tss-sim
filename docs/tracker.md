@@ -1524,3 +1524,45 @@ Reproduce: `python scripts/path_cleanup_score.py --out <dir> --variant f4 pair` 
 `python scripts/path_cleanup_proto.py <dir> --variant pair --rules none xpred:50 oracle_all --set topist --n-fit 8 [--use-x] --fo cusp|topist|radar`;
 `python scripts/path_cleanup_figure.py <dir> --variant pair --files <os2 names> --out <png>` draws the overlays.
 Inputs are the PC copies of the SCI-01 thread (`mcp_code_executor\storage`), not in git.
+
+## A start the trace does not support: `start_support` (27 December 2026, branch `claude/wp7-start-rule-1798356187`, off by default)
+
+**The fault.**  In the WP7 P3 sweep (`wp7_p3_sweep`, `wp7_p3_sweep_CAVEATS.md`) the 40 m antenna did worse than the 20 m.  It is
+8 to 11 dB more sensitive at 0.65 to 2 MHz, so the plasma-resonance and spread-F clutter rises above the detector and puts weak O
+samples far under the trace (scene 23 at 500 km: 0.99 MHz at 64 km and five more, with the true f_N at 2.53 MHz).  The onboard start
+was right (a resonance pair at 2.50 MHz), but `check_start` takes "a start at or above the lowest O sample" to be wrong and moved it
+to the first clutter sample less 0.65 step; L4 then also fell back on that sample.  15.7 % of the 40 m scenes with f_N of 1 MHz or
+more started more than 20 % below f_N, against 0.1 % at 5, 10 and 20 m.
+
+**The option.**  `TrackerSettings.start_support=True` (default `False`; `start_support_columns`, default 12, the same figure as
+`f0_check_steps`).  In `check_start`, a start from a resonance, a resonance pair or the trace floor that is at or above the lowest O
+sample is kept (`f0_check="kept_floor_supported"`, `start_support_lowest_o_hz`) when the trace floor (the lowest frequency where a
+strong persistent trace begins, which does not use the weak clutter samples) lies more than `start_support_columns` columns above that
+sample and the start is not more than two columns above the floor.  The O samples under the kept start are then removed from the trace
+(`Q_REJECTED | Q_BELOW_START`, counted in `priors["start_support_dropped"]`), because no echo returns below the plasma frequency and the
+inversion would otherwise start from the lowest of them.  A near-range `trace_start`, and a lowest sample within 12 columns of the
+floor, are not covered.  With the option off nothing changes: the keys are written to the settings record only when it is on.
+
+**First design, dropped.**  A rule on the O trace alone (split the samples where the range falls by more than 10 km, take the longest
+chain) changed nothing: the clutter samples and the trace form one rising sequence, so there is no break.  The floor is the evidence
+that separates them.
+
+**Evidence** (simulated scenes only; no ISIS data).  Designed on `wp7_a1_500km_40m_o1_min` (the 7 false starts and 5 other scenes).
+Tested on scenes not used for the design, from the stored scene sets of `wp7_p3_sweep`: eight other 40 m cells (500 to 1400 km, O1 and
+O2, solar minimum and maximum), 57 scenes whose stored start was more than 20 % below f_N and 48 others, and 90 scenes of 5, 10 and
+20 m cells (500, 900 and 1400 km).  The stored values are the rule-off values (the 12 design scenes rerun with the rule off reproduce
+them exactly).
+
+| Scenes | n | Start more than 20 % below f_N, off to on | SCI-05 at 15 % or better | SCI-07 at 20 km or better | Runs changed |
+|---|---|---|---|---|---|
+| 40 m, stored false start | 57 | 100 % to 18 % | 0 % to 79 % | 0 % to 70 % | 47, none worse |
+| 40 m, other scenes | 48 | 0 % to 0 % | 92 % to 92 % | 85 % to 85 % | 0 |
+| 5, 10 and 20 m, 10 scenes in each of 9 cells | 90 | 0 % to 0 % | 82 % to 82 % | 80 % to 80 % | 0 |
+
+Projected to the whole cells (the stored false-start count of a cell times the change on its sampled false starts, unweighted; an
+estimate, not a rerun): SCI-05 share at threshold 0.89 to 0.99 (500 km, O2, min), 0.86 to 0.97 (700 km, O2, max), 0.82 to 0.95
+(900 km, O1, max), 0.73 to 0.83 (1400 km, O1, max).  The remaining false starts (18 % of the sampled ones) are lowest samples within
+12 columns of the floor, or a wrong resonance start (scene 3: the resonance at 3.04 MHz against f_N of 2.48 MHz); they are not touched.
+
+**Not done.**  The default is not switched, the 40 m cells are not rerun and no pin moves (Andrew's decision).  A rerun of the
+40 m cells with `tiers.l3.tracker.start_support=true` is about 16 cells and 1,600 chain runs, about 45 min on 18 workers (30 CPU-s a run).
