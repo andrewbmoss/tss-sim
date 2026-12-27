@@ -1,0 +1,206 @@
+{
+  "options": {
+    "profiles": [
+      "mid_day_max",
+      "mid_day_min",
+      "mid_night_min",
+      "eq_evening_max",
+      "high_night",
+      "smoke"
+    ],
+    "distances_km": [
+      20.0,
+      50.0,
+      100.0,
+      200.0,
+      400.0
+    ],
+    "ratios": [
+      3.0,
+      10.0,
+      100.0
+    ],
+    "tilts_deg": [
+      2.0,
+      5.0,
+      10.0
+    ],
+    "seeds": [
+      21,
+      22,
+      23
+    ]
+  },
+  "workers": 4,
+  "wall_s": 356.77002239995636,
+  "summary": {
+    "level": {
+      "n": 18,
+      "false_alarm": 0.1111111111111111,
+      "median_error_m": 655.720049324882,
+      "signatures": {
+        "jump": 2
+      }
+    },
+    "wall_all": {
+      "n": 90,
+      "visible": 90,
+      "contaminated": 18,
+      "flag_all": 0.18888888888888888,
+      "flag_visible": 0.18888888888888888,
+      "flag_contaminated": 0.5555555555555556,
+      "flag_visible_not_contaminated": 0.09722222222222222,
+      "median_error_change_m_all": 136.74901167448843,
+      "median_error_change_m_contaminated": 12878.694337388995,
+      "median_on_wall": 0.0,
+      "signatures": {
+        "jump": 17,
+        "falling": 1,
+        "nonpositive": 1
+      }
+    },
+    "wall_by_distance": {
+      "20 km": {
+        "n": 18,
+        "visible": 18,
+        "contaminated": 2,
+        "flag_all": 0.16666666666666666,
+        "flag_visible": 0.16666666666666666,
+        "flag_contaminated": 1.0,
+        "flag_visible_not_contaminated": 0.0625,
+        "median_error_change_m_all": 42.68166797736194,
+        "median_error_change_m_contaminated": 66321.29034305812,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 3
+        }
+      },
+      "50 km": {
+        "n": 18,
+        "visible": 18,
+        "contaminated": 5,
+        "flag_all": 0.2222222222222222,
+        "flag_visible": 0.2222222222222222,
+        "flag_contaminated": 0.6,
+        "flag_visible_not_contaminated": 0.07692307692307693,
+        "median_error_change_m_all": 4926.306295898205,
+        "median_error_change_m_contaminated": 51815.01123585834,
+        "median_on_wall": 0.5,
+        "signatures": {
+          "jump": 4,
+          "nonpositive": 1
+        }
+      },
+      "100 km": {
+        "n": 18,
+        "visible": 18,
+        "contaminated": 3,
+        "flag_all": 0.1111111111111111,
+        "flag_visible": 0.1111111111111111,
+        "flag_contaminated": 0.0,
+        "flag_visible_not_contaminated": 0.13333333333333333,
+        "median_error_change_m_all": 151.8665033691359,
+        "median_error_change_m_contaminated": 21150.23102681717,
+        "median_on_wall": 1.0,
+        "signatures": {
+          "jump": 2
+        }
+      },
+      "200 km": {
+        "n": 18,
+        "visible": 18,
+        "contaminated": 8,
+        "flag_all": 0.4444444444444444,
+        "flag_visible": 0.4444444444444444,
+        "flag_contaminated": 0.625,
+        "flag_visible_not_contaminated": 0.3,
+        "median_error_change_m_all": 69.34479902072053,
+        "median_error_change_m_contaminated": 198.75495994898665,
+        "median_on_wall": 1.5,
+        "signatures": {
+          "jump": 8,
+          "falling": 1
+        }
+      },
+      "400 km": {
+        "n": 18,
+        "visible": 18,
+        "contaminated": 0,
+        "flag_all": 0.0,
+        "flag_visible": 0.0,
+        "flag_contaminated": NaN,
+        "flag_visible_not_contaminated": 0.0,
+        "median_error_change_m_all": 136.74901167448843,
+        "median_error_change_m_contaminated": NaN,
+        "median_on_wall": 0.0,
+        "signatures": {}
+      }
+    },
+    "wall_by_ratio": {
+      "3": {
+        "n": 30,
+        "visible": 30,
+        "contaminated": 5,
+        "flag_all": 0.2,
+        "flag_visible": 0.2,
+        "flag_contaminated": 0.6,
+        "flag_visible_not_contaminated": 0.12,
+        "median_error_change_m_all": 282.66727146776975,
+        "median_error_change_m_contaminated": 12243.376153500896,
+        "median_on_wall": 0.5,
+        "signatures": {
+          "jump": 6
+        }
+      },
+      "10": {
+        "n": 30,
+        "visible": 30,
+        "contaminated": 8,
+        "flag_all": 0.16666666666666666,
+        "flag_visible": 0.16666666666666666,
+        "flag_contaminated": 0.5,
+        "flag_visible_not_contaminated": 0.045454545454545456,
+        "median_error_change_m_all": 63.242649794963654,
+        "median_error_change_m_contaminated": 9124.646806786666,
+        "median_on_wall": 0.5,
+        "signatures": {
+          "jump": 5,
+          "nonpositive": 1
+        }
+      },
+      "100": {
+        "n": 30,
+        "visible": 30,
+        "contaminated": 5,
+        "flag_all": 0.2,
+        "flag_visible": 0.2,
+        "flag_contaminated": 0.6,
+        "flag_visible_not_contaminated": 0.12,
+        "median_error_change_m_all": 185.97681544380612,
+        "median_error_change_m_contaminated": 13821.25263941774,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 6,
+          "falling": 1
+        }
+      }
+    },
+    "tilt": {
+      "2 deg": {
+        "n": 6,
+        "median_error_change_m": 120.24446557101328,
+        "flag": 0.16666666666666666
+      },
+      "5 deg": {
+        "n": 6,
+        "median_error_change_m": 36.521088880253956,
+        "flag": 0.0
+      },
+      "10 deg": {
+        "n": 6,
+        "median_error_change_m": 593.3783159734594,
+        "flag": 0.16666666666666666
+      }
+    }
+  }
+}
