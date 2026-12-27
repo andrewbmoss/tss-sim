@@ -247,5 +247,5 @@ a longitude-scale error (wall 7.9 % too far) and are not to be merged.
 ## Oblique links, case B2 (27 December 2026)
 
 `oblique_b2` (strict, 43 s, no randomness): the closure test of oblique inter-satellite links in a spherically stratified ionosphere, checked against the
-nisc-verify tracer and the PHaRLAP-IRI result of Chartier Fig. 2, the reach by altitude and profile class, and Walker constellations of 12 and 36.
+nisc-verify tracer and the PHaRLAP-IRI result of Chartier Fig. 2, the reach by altitude and profile class, and Walker constellations of 12 and 36.  `oblique_b2_128` is the same study for 128 spacecraft on 8 planes at 500, 900 and 1400 km.
 `oblique_b2_iri_profiles` holds the three IRI-2020 profiles it reads (R12 = 100, 21 September 2019 0 UT; the MATLAB script that made them is not in the repository).

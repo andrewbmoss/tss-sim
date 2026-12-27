@@ -242,13 +242,26 @@ with 1.4 to 4.8 partners each.  A spherically symmetric ionosphere that is the s
 constellation, so a class says what a constellation sees if the whole of it were in that ionosphere.  The pair evaluation of a
 128-spacecraft snapshot over the whole scan took 0.01 s, and the closure table 4 to 5 s per profile and altitude.
 
-**The 128-sensor run** is therefore not the hours that the ray-trace estimate gave: in this model it is seconds, and the one
-thing it needs is Andrew's yes (the plan holds it) and a definition of the 128-sensor pattern.
+**The 128-sensor run** (`data/reference/oblique_b2_128`, strict, 43 s, manifest commit 3612a2e; coordinator's call, 27 December 2026):
+128 spacecraft on 8 planes at 80 degrees, 8 snapshots, the median nearest neighbour 996 km (9 degrees).  The pair evaluation of a
+snapshot is not measurable (0.00 s) and the closure tables are 4 s per profile and altitude.  Share of spacecraft with at least
+one partner in the scan, then partners per spacecraft, by profile class (mid_day_max, mid_day_min, mid_night_min,
+eq_evening_max, high_night):
+
+| Altitude | Spacecraft with a partner | Partners per spacecraft | Pairs with a link |
+|---|---|---|---|
+| 500 km | 6, 6, 0, 0, 6 % | 0.1, 0.1, 0, 0, 0.1 | 0 % |
+| 900 km | 97, 100, 75, 34, 97 % | 2.1, 8.8, 1.1, 0.3, 2.4 | 0 to 7 % |
+| 1400 km | 100 % in all five | 12.1, 22.9, 12.0, 7.5, 17.3 | 6 to 18 % |
+
+At 500 km almost nothing links.  At 900 km it depends strongly on the ionosphere and at 1400 km every spacecraft of the pattern
+has a partner in every class.  Each class is one uniform ionosphere, which is a bound on neither extreme.
 
 **SCI-28, a proposal for Andrew and not a decision.**  SCI-28 asks for a fraction of ionograms that deliver a valid profile in
 the natural interference, by band segment and region, and sets its threshold from Open Item 14.  B2 can supply only the closure
 part: the largest fraction of spacecraft that can have an oblique partner at all, with no noise or interference in it.  A
-threshold written on that would be "at least 90 % of spacecraft have at least one closed oblique link in a scan at the
-operating altitude", and by the table above that is met only by 36 spacecraft at 1400 km, and at 900 km only by 36 spacecraft
-in the mid-day-minimum ionosphere (92 %).  The fraction of valid vertical profiles under interference is set by the WP12 noise work
-and the detection chain, not by B2, and is a separate number.  Both are for Andrew to choose.
+threshold written on that would be "at least 90 % of spacecraft have at least one closed oblique link in a scan at the operating
+altitude".  By the tables above that is met by 128 spacecraft at 1400 km in all five classes, by 128 spacecraft at 900 km in three
+of the five (97, 100 and 97 %), by 36 spacecraft only at 1400 km, and by no pattern at 500 km.  The fraction of valid vertical
+profiles under interference is set by the WP12 noise work and the detection chain, not by B2, and is a separate number.  Both
+are for Andrew to choose.
