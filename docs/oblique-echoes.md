@@ -94,5 +94,10 @@ The full study (grid build, homing, comparison with A1 at the V2 agreement rule)
 
 ## Case B: oblique links between spacecraft
 
-MIS-06, SCI-28 and Open Item 14 (Chartier 2022, 129 of 273 raypaths).  Not started.  Before it starts, the
-`nisc-verify` folder in `Chartier Verification` is to be read to see what it already covers.
+MIS-06, SCI-28 and Open Item 14.  Chartier (2022) counts 129 unique vertical and oblique raypaths of 273 (two vertical and one
+oblique link at 91 frequencies), with no split, so the count is not an oblique count.  The folder `nisc-verify` in
+`Chartier Verification` was read (27 December 2026, read only): it reproduces Fig. 2 with its own ray tracer and a Chapman
+ionosphere and finds 100 (39 + 40 vertical, 21 oblique), has never run the authors' vendored MATLAB, and has no availability
+over time or constellation-scale run.  The plan is `case_B_plan_2026-12-27.md` (project files and `Dissertation\Plans\`):
+B1 runs the authors' scripts through PHaRLAP and IRI on the PC beside the tracer's 100, and B2 builds a closure test on the
+A2 ray-trace code and runs a small constellation first.  Not started.  The 128-sensor run needs Andrew's yes.
