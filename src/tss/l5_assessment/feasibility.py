@@ -341,8 +341,17 @@ def relative_margin(record: Mapping[str, Any]) -> float:
     return float(m)
 
 
-def cell_label(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+#: The altitude of SCI-02's goal and the note its cells carry (design note, section 5): 45 to 65 per cent coverage at a deep
+#: minimum is already a stated result, so the exceedance is expected and is not read as a finding.
+GOAL_ALTITUDE_KM = 1400
+GOAL_ALTITUDE_NOTE = "goal altitude, expected exceedance"
+
+
+def cell_label(records: Mapping[str, Mapping[str, Any]], *, altitude_km: int | None = None) -> dict[str, Any]:
     """The label of a cell from its requirement records (``verdict``, ``scope``, ``margin``, ``marginal``).
+
+    With ``altitude_km`` at :data:`GOAL_ALTITUDE_KM` the label ends with :data:`GOAL_ALTITUDE_NOTE` and the result
+    carries it as ``note``.
 
     Records whose scope is ``out`` are not counted, and neither are the logged ones (``scored`` false),
     which are listed under ``logged``.  The label is the list of failing requirements, worst first, when any
@@ -362,8 +371,10 @@ def cell_label(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     else:
         level = "goal" if all(v == "goal" for k, v in ver.items() if v != "not_evaluated") and n_eval else "threshold"
         label = f"closes at {level}" if not unevaluated else f"closes at {level} where evaluated ({n_eval} of {n_in})"
-    return {"label": label, "failing": failing, "binding": failing[0] if failing else "", "n_in_scope": n_in,
-            "n_evaluated": n_eval, "not_evaluated": unevaluated, "logged": logged,
+    note = GOAL_ALTITUDE_NOTE if altitude_km is not None and int(altitude_km) == GOAL_ALTITUDE_KM else ""
+    return {"label": f"{label}; {note}" if note else label, "failing": failing,
+            "binding": failing[0] if failing else "", "n_in_scope": n_in, "n_evaluated": n_eval,
+            "not_evaluated": unevaluated, "logged": logged, "note": note,
             "marginal": sorted(k for k, v in inside.items() if v.get("marginal"))}
 
 
