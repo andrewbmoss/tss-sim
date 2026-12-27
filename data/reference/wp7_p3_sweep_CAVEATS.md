@@ -21,6 +21,10 @@ Fixed in code (`tss.l5_assessment.feasibility.cell_label`): a future run labels 
   sensitive 40 m antenna detects at 0.65 to 2 MHz.  16 % of 40 m scenes (fN of 1 MHz or more) start more than 20 % below the
   true plasma frequency, against 0.1 % at 5, 10 and 20 m.  It is a start-selection weakness of the processing at high
   sensitivity, not a property of the antenna.  See the WP7 design note, section 11.
-* **Dwell effect at 20 m.**  The SCI-07 rise from 13.4 to 40.2 ms at 20 m is the retrieval reaching deeper (to 269 km rather
-  than 286 km, 24 to 28 levels) where the error is larger, which an RMS over the span scores as worse.  Above 500 km the RMS is
-  the same (5.1 and 5.6 km).  At 5 m the dwell effect is SNR (INS-10 median -0.5, 2.8, 5.4 dB at 13.4, 26.8, 40.2 ms).
+* **Dwell effect at 20 m.**  The SCI-07 rise from 13.4 to 40.2 ms at 20 m is an O/X mislabel, resolved by a one-scene check (27 December
+  2026).  At 40.2 ms the trace, past a gap in the O trace at 1.04 to 1.39 MHz, follows the strong X echo instead (scene 47: from 1.39 MHz
+  the measured range is 881 km where the O echo is 670 km), so the retrieval inverts an X trace as O and the lowest nine levels (224 to
+  406 km) come out 37 to 76 km low; fed the true O trace at the same frequencies the same inversion gives 4.1 km RMS.  Six scenes show
+  it (samples on the X echo: 6 to 8 at 40.2 ms, 0 or 1 at 13.4 ms); 18 of 100 scenes have SCI-07 above 20 km at 40.2 ms against 6 at
+  13.4 ms.  At 5 m the dwell effect is SNR (INS-10 median -0.5, 2.8, 5.4 dB at 13.4, 26.8, 40.2 ms).  The 20 m dwell result belongs to
+  the O/X labelling of the tracker (INS-08), not to the dwell.
