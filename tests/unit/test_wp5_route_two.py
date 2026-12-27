@@ -183,3 +183,27 @@ def test_a_subset_of_cases_draws_the_same_tilt_rows_as_the_full_run():
     a = [r for r in alone if r["case"] == pick]
     f = [r for r in full if r["case"] == pick]
     assert a and a == f
+
+
+def test_a_checkpoint_keeps_finished_passes_drops_a_cut_record_and_refuses_another_run(tmp_path):
+    import pickle
+
+    path = tmp_path / "ck.pkl"
+    with path.open("wb") as fh:
+        pickle.dump({"key": "k1"}, fh)
+        pickle.dump((0, {"a": np.arange(3)}), fh)
+        pickle.dump((2, {"a": 5}), fh)
+        fh.write(pickle.dumps((3, {"a": 6}))[:-4])          # cut short, as when the PC is switched off
+    got = s._read_checkpoint(path, "k1")
+    assert sorted(got) == [0, 2] and got[0]["a"].tolist() == [0, 1, 2]
+    with pytest.raises(ValueError, match="different run"):
+        s._read_checkpoint(path, "k2")
+    assert s._read_checkpoint(tmp_path / "none.pkl", "k1") == {}
+
+
+def test_the_checkpoint_key_ignores_workers_and_the_path_but_not_the_settings():
+    base = {**s.DEFAULTS, "seeds": [1, 2]}
+    key = s._checkpoint_key({}, base, 10)
+    assert key == s._checkpoint_key({}, {**base, "workers": 4, "checkpoint": "x.pkl"}, 10)
+    assert key != s._checkpoint_key({}, {**base, "configuration": "wp7_a1_900km_5m"}, 10)
+    assert key != s._checkpoint_key({}, base, 11)
