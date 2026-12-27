@@ -1,0 +1,60 @@
+{
+  "study": "oblique_a2",
+  "status": "implemented",
+  "run_directory": "data\\reference\\oblique_a2_uniform",
+  "manifest": "data\\reference\\oblique_a2_uniform\\manifest.json",
+  "outputs": [
+    "data\\reference\\oblique_a2_uniform\\oblique_a2_rows.csv",
+    "data\\reference\\oblique_a2_uniform\\oblique_a2.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_09913c01.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_09913c01.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_0f6b09b1.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_0f6b09b1.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_2d272c2f.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_2d272c2f.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_374672aa.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_374672aa.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_6695d5e9.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_6695d5e9.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_8364f7b9.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_8364f7b9.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_933f7889.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_933f7889.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_c269f0f1.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_c269f0f1.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_e533f0b2.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_e533f0b2.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_09913c01.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_0f6b09b1.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_2d272c2f.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_374672aa.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_6695d5e9.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_8364f7b9.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_933f7889.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_c269f0f1.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_profile_e533f0b2.csv",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_09913c01.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_0f6b09b1.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_2d272c2f.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_374672aa.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_6695d5e9.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_8364f7b9.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_933f7889.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_c269f0f1.json",
+    "data\\reference\\oblique_a2_uniform\\offvertical_fan_request_e533f0b2.json",
+    "data\\reference\\oblique_a2_uniform\\summary.md"
+  ],
+  "metrics": {
+    "agree_of_both": 0.940628637951106,
+    "median_abs_diff_km": 0.4645424671051259,
+    "only_a1": 5,
+    "only_pharlap": 0
+  },
+  "work_packages": [
+    "WP2",
+    "WP10"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "profile": "mid_day_max",
+  "lat_deg": 40.0,
+  "lon_deg": 0.0,
+  "platform_alt_km": 500.0,
+  "freq_mhz": [
+    5.930981,
+    6.721778,
+    6.91587,
+    7.109962,
+    7.304055,
+    7.498147,
+    7.692239,
+    7.886331,
+    8.080423,
+    8.274515,
+    8.468607,
+    8.662699,
+    8.856791,
+    9.050883,
+    9.244975,
+    9.439067,
+    9.633159,
+    9.827251,
+    10.021343,
+    10.215435,
+    10.409527,
+    10.603619,
+    10.797711,
+    10.991803,
+    11.185895,
+    11.984887
+  ],
+  "tol": [
+    1e-07,
+    0.01,
+    10.0
+  ],
+  "el_min_deg": -30.0,
+  "el_max_deg": 10.0,
+  "el_step_deg": 0.2,
+  "grid_step_km": 5.0,
+  "headroom_km": 400.0,
+  "beyond_km": 300.0,
+  "structures": [
+    {
+      "id": "mid_day_max_d20_r3",
+      "distance_km": 20.0,
+      "scale_length_km": 10.0,
+      "ratio": 3.0
+    },
+    {
+      "id": "mid_day_max_d50_r3",
+      "distance_km": 50.0,
+      "scale_length_km": 10.0,
+      "ratio": 3.0
+    },
+    {
+      "id": "mid_day_max_d100_r3",
+      "distance_km": 100.0,
+      "scale_length_km": 10.0,
+      "ratio": 3.0
+    },
+    {
+      "id": "mid_day_max_d200_r3",
+      "distance_km": 200.0,
+      "scale_length_km": 10.0,
+      "ratio": 3.0
+    }
+  ],
+  "tag": "9d5d6f87",
+  "profile_file": "offvertical_fan_profile_9d5d6f87.csv"
+}

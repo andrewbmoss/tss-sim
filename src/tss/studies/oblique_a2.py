@@ -21,11 +21,15 @@ at 500 km, a vertical wall east of the spacecraft at 20, 50, 100 or 200 km (``di
 10 or 100 and a scale length of 10 km.  Frequencies are 24 values across A1's echo band, one below it and one above it, so
 that the edges are tested.
 
+``uniform_profile=true`` is the control: the density is the spacecraft's at every height, so PHaRLAP has no vertical gradient and
+the difference from A1 that remains is the curved Earth and the tracer.
+
 WHAT IS NOT
 -----------
 No field and no collisions (the ordinary mode of a cold plasma), so group path only and no absorption; a planar wall;
 a curved Earth in PHaRLAP against a flat one in A1 (a horizontal ray 50 km out sits 0.2 km above a straight line, 12.5 km
-at 400 km).  The ray's launch elevation is recorded and converted to an angle from the nadir, to compare with the arrival
+at 400 km).  The wall is a plane of constant longitude, so D is its distance at the spacecraft's height; it is farther
+above and nearer below.  The ray's launch elevation is recorded and converted to an angle from the nadir, to compare with the arrival
 angle A1 assigns (90 deg for a vertical wall).
 
 HOW IT RUNS
@@ -37,9 +41,11 @@ otherwise it raises StudyInputMissing with the command.  Tracing is about 0.1 ms
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import math
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -63,7 +69,8 @@ RANGE_CELL_KM = 1.0
 CELL_KNEE_MHZ = 3.0
 LON_DEG = 0.0
 DEFAULTS: dict[str, Any] = {"profiles": ["mid_day_max", "mid_night_min", "high_night"], "distances_km": list(DISTANCES_KM),
-                            "ratios": list(RATIOS), "generate": False, "bridge_dir": None}
+                            "ratios": list(RATIOS), "generate": False, "bridge_dir": None,
+                            "uniform_profile": False}
 
 
 def cell_km(freq_mhz: float) -> float:
@@ -233,6 +240,11 @@ def _jobs(opts: dict[str, Any]) -> list[dict[str, Any]]:
     for p in opts["profiles"]:
         lat = float(w.PROFILES[p][0])
         state = w._l0_for(p).state_at(lat, LON_DEG, w.EPOCH, np.arange(100e3, 1000e3 + 1.0, 5e3))
+        if opts.get("uniform_profile"):
+            # The control: the density at every height is the spacecraft's, so there is no vertical gradient to bend the rays
+            # and the only differences left between A1 and PHaRLAP are the curved Earth and the tracer itself.
+            n_sat = float(np.interp(PLATFORM_ALT_KM * 1e3, np.asarray(state.alt_m), np.asarray(state.ne)))
+            state = dataclasses.replace(state, ne=np.full_like(np.asarray(state.ne, dtype=float), n_sat))
         from tss.interfaces import PlatformState
 
         platform = PlatformState(alt_m=PLATFORM_ALT_KM * 1e3, lat_deg=lat, lon_deg=LON_DEG, epoch=w.EPOCH)
@@ -295,9 +307,14 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         tag = j["request"]["tag"]
         fan = read_fan(mt / f"offvertical_fan_{tag}.csv")
         manifest.add_input(mt / f"offvertical_fan_{tag}.csv", role=f"PHaRLAP fan, {j['profile']}, ratio {j['ratio']:g}")
+        for src in (mt / f"offvertical_fan_{tag}.csv", mt / f"offvertical_fan_{tag}.json",
+                    py / f"offvertical_fan_request_{tag}.json", py / j["request"]["profile_file"]):
+            if src.is_file() and not (out_dir / src.name).is_file():
+                shutil.copy2(src, out_dir / src.name)
         for s in j["structs"]:
             rows += compare(j["profile"], j["state"], j["platform"], s, [r for r in fan if r["structure_id"] == s["id"]])
-    res = {"summary": summarise(rows), "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios")}}
+    res = {"summary": summarise(rows),
+           "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios", "uniform_profile")}}
     cols = list(rows[0])
     csv_path = out_dir / "oblique_a2_rows.csv"
     csv_path.write_text(",".join(cols) + "\n" + "".join(
@@ -305,7 +322,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     js = out_dir / "oblique_a2.json"
     js.write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     s = res["summary"]
-    return StudyResult(outputs=[csv_path, js], summary=_text(res),
+    copied = sorted(p for p in out_dir.glob("offvertical_fan_*") if p.is_file())
+    return StudyResult(outputs=[csv_path, js, *copied], summary=_text(res),
                        metrics={"agree_of_both": s["agree_of_both"], "median_abs_diff_km": s["median_abs_diff_km"],
                                 "only_a1": s["only_a1"], "only_pharlap": s["only_pharlap"]})
 
