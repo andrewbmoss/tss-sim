@@ -2609,6 +2609,7 @@ skipped, and map every Rev H requirement to a verification status.  Done; nothin
   A19 is a digitiser with an external clock input, model not chosen (the M4 quote is a flagged placeholder), HR-20 and WP9-10 added, test T0.6
   with a 0.1 ppm criterion, agreed by Andrew on 26 Dec 2026 (about 0.07 m/s by the unsimulated INS-33 estimate of 0.7 m/s per ppm).  INS-33 stays `open` for the schematic review (an initial, not production-ready set is to be drawn)
   and the bench run.
+* **Clock tree (26 Dec 2026, Dissertation PR for the BOM and bench specification):** the AD9959 multiplier is x16 (SYSCLK 160 MHz, SYNC_CLK 40 MHz, 1,072,000 cycles per 26.8 ms dwell) because the on-chip VCO does not cover 200 MHz.  No tss-sim code, study or pin uses the DDS clock rate: the only AD9959 constants are the 65 dB channel isolation and the 0 dBm channel level in `wp9_bench`, so no pinned result moves.  The A2 digitiser is under the INS-33 condition too, and B04 is not established as clocked.  The ADS127L11 gives at most 400 kSPS with its wideband filter, so 625 kS/s for A2 is not reached from the 10 MHz reference alone.
 * **For Andrew:** the schematic reviews of INS-21 and INS-33, and whether the status goes into the SRM Rev H
   verification column in place (a Rev H amendment) or stays in the TV table.
 * **Follow-up (same day, branch `claude/wp8-wire-checks`):** the V3 checks for Barry, Poole, and Poole and Evans and the V4
