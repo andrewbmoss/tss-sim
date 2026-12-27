@@ -940,6 +940,7 @@ from tss.studies import (  # noqa: E402,F401
     oblique_a2,
     oblique_a3,
     oblique_a5,
+    oblique_b2,
     ox_jump_sort,
     reference_echo,
     route_one,
