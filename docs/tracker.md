@@ -1589,3 +1589,68 @@ What moves with the default (27 December 2026, on this PC):
 * Not rerun here, so not checked to the value: the walls and route-two studies at 500 km (`wp6_p6c_walls`, `wp6_p6c_route_two`) and the
   900 km 5 m pins of WP7 (`wp7_p3_c3_walls_900km`, `wp7_p3_c3_route_two_900km`).  They track at 5 m with clutter on, where the probes saw no
   firing; the 10 m and 20 m reruns at 900 km (`wp7_p3_c3_*_10m`, `_20m`) are made with the new default.
+
+## Three start rules for the 40 m antenna: `ring_zero`, `start_agree`, `start_support_floor` (27 December 2026; all off by default)
+
+**What was wrong.**  After `start_support`, the 40 m cells still start wrongly in 6.7 % of the scenes at 900 km and 23.7 % at 1400 km
+(below 0.8 or above 1.1 of the true f_N; 20 m: 2.7 and 6.7 %).  An audit of the 24 wrong starts that this reading first gave
+(19 of them "on a gyro harmonic") was itself wrong: it matched f0 to lines within 5 %.  Dumping the columns that `streak_columns`
+returns shows that 17 of the 24 starts are the first columns of the O trace above the cut-off, 4 to 7 columns above f_N (f0 / f_N 1.18 to
+1.44).  With the 40 m antenna the echo and the spread F behind it are hot in 25 to 43 % of such a column, which the whole-column
+rule calls ringing, and the start takes the highest streak column under the trace floor.  The true resonance is hot from the first
+range cells (60 dB and more, peak at 60 to 150 km); a column that starts at 24 km or beyond is a trace, not a resonance.  The other 7 wrong
+starts are `lowest_o_offset`: the onboard f_N was right (1.0 f_N, agreeing with the floor) and `check_start` moved it down onto a rising string
+of clutter samples that begins just above 1 f_H (0.5 to 0.82 f_N, 4 to 14 columns under the floor).
+
+**`ring_zero`** (`TrackerSettings.ring_zero`, `ring_zero_m` 22 km, `ring_zero_fraction` 0.09 = one hot cell of 11).  The candidates for
+the resonance start and the upper-hybrid reading are limited to streak columns that are also hot in the first `ring_zero_m`
+(`ring_columns`, from the raw image before `_flatten_background`).  The floor, the trace start, the gyro mask and the streak output are
+unchanged, and the partner check of `uh_reading` still sees every streak column (a real upper hybrid can ring from 12 km out).  Physical reason: a resonance is
+excited at the spacecraft and rings outward from range zero; an echo cannot return from a range below the satellite's distance to the
+reflecting layer.  The window is not 16 km with half the cells hot, which was the first design, because the resonance of a 5 or 10 m antenna
+is weaker and first clears the 6 dB cut at 14 to 22 km: that version moved 29 starts at 5, 10 and 20 m.  Two alternatives
+were considered and not built: widening the gyro mask by a column (the f_H of the field model has an error, so a ring can sit a
+column off, but the false columns are not on a harmonic, so this would not touch them) and a test against the lowest strong trace
+sample (it agrees with `start_agree`, below, but cannot tell a trace column from a resonance).
+
+**`start_agree`** (`start_agree_columns` 3).  In `check_start`, a start from a resonance, a pair or an upper-hybrid reading that is within two
+columns of the trace floor and more than three columns above the lowest O sample is kept (`f0_check="kept_floor_agreed"`), and the samples under it are dropped
+as with `start_support`.  It is the one case `start_support` leaves out: it needs the floor more than 12 columns above the lowest sample and does not cover an
+upper-hybrid start.  Two independent observables (the resonance line and the lowest persistent trace) agree on f_N; the clutter string is
+not persistent.  It is a separate rule: it was tested alone and with `ring_zero`.
+
+**`start_support_floor`** (default `True` = the rule as it was).  In route two at 900 km with a 5 m antenna and f_N under the sweep, the floor is
+2 to 6 times f_N, the samples under it are the real (weak) trace, and `start_support` keeps the floor start and drops them: `high_night`
+coverage 0.98 to 0.70 and median height error 30 to 146 km, `mid_day_min` 6 to 58 km on some passes.  `start_support_floor=False` limits the rule to
+resonance starts: the 12 passes checked return to 14 to 30 km (high_night) and 2 to 11 km (mid_day_min) with all 25 profiles finite.  Of the 159 changed 40 m
+runs of the rerun only one used a floor start, so the 40 m gain is kept.  The default is not changed: the 10 m and 20 m 900 km pins were made with
+the rule as it is, the 5 m pin without it (Andrew decides).
+
+**Evidence** (simulated scenes only; `wp7_p3_sweep` scene sets, rule-off values are the pinned rows, and a rerun with everything off reproduces them).  Design: the 24
+wrong 40 m starts at 900 and 1400 km.  Held-out: scenes not used in the design (every fourth 40 m scene at 900 and 1400 km that is not a design
+scene, five scenes of each 40 m cell at 500 and 700 km, five of each 20 m cell at 700, 900 and 1400 km, 10 m at 900 and 1400 km, 5 m at 900 km).  After the first
+held-out pass the window was widened (above); the 29 scenes that had got worse were the only ones that informed that change, and the whole held-out set was run again.
+
+| Set | n | Wrong starts, off to on | SCI-05 ≤ 0.15 | SCI-07 ≤ 20 km | Runs worse |
+|---|---|---|---|---|---|
+| Design, `ring_zero` + `start_agree` | 24 | 24 to 5 | 1 to 19 | 0 to 16 | |
+| Design, `ring_zero` alone | 24 | 24 to 12 | | 0 to 10 | |
+| Held-out 40 m 900 km, `ring_zero` | 97 | 4 to 2 | 91 to 92 | 82 to 84 | 1 |
+| Held-out 40 m 1400 km, `ring_zero` | 96 | 22 to 9 | 73 to 85 | 58 to 72 | 0 |
+| Held-out 40 m 900 / 1400 km, `ring_zero` + `start_agree` | 97 / 96 | 4 to 1 / 22 to 3 | 91 to 93 / 73 to 91 | 82 to 85 / 58 to 78 | 1 |
+| Held-out 40 m 500 and 700 km, `ring_zero` | 40 | 0 to 0 | 39 to 40 | 39 to 40 | 0 |
+| Held-out 20 m (700, 900, 1400 km), `ring_zero` + `start_agree` | 55 | 3 to 2 | 51 to 52 | 49 to 50 | 0 |
+| Held-out 5, 10 m, `ring_zero` | 60 | 5 to 3 | 54 to 55 | 53 to 54 | 0 |
+| `start_agree` alone, 40 m 1400 km (first version of `ring_zero` not in) | 96 | 22 to 18 | 73 to 78 | 58 to 64 | 2 |
+
+Worse by more than 1 km (SCI-07) or 0.01 (SCI-05): one scene, `wp7_a1_900km_40m_o1_max` index 73, 7.5 to 10.7 km (a `lowest_o_offset` start replaced by an upper-hybrid start at 0.995
+f_N; still within 20 km).  What does not move: at 1400 km 3 of 96 40 m scenes still start wrongly (a start under the sweep with no resonance in the band, and
+two starts 16 to 18 % above f_N); a 40 m scene at 900 km still fails SCI-07 in 12 of 97 (the right-start excess over 20 m was 12.3 against 4.6 %
+before; the clutter-off test below puts it at 5.1 against 5.1 %).  Tests: `tests/unit/test_tracker_ring_start.py`, `test_tracker_start_agree.py`,
+`test_tracker_start_support.py` (defaults off or as before, not recorded in the settings while off).
+
+**What this says about the 40 m (clutter-off test, exploratory, 400 runs, 7.8 min on 17 workers, same scenes as the sweep).**  With clutter off the 40 m deficit at 900 km
+does not survive (SCI-07 at 20 km: 0.93 at 40 m and at 20 m; wrong starts 0.02 and 0.01), at 1400 km the 40 m is no longer worse (0.77 against 0.73).  With clutter on
+(the stored rerun) they were 0.86 against 0.95 and 0.61 against 0.73.  So the 40 m shortfall is the clutter reaching the detector through the
+antenna gain, in the start finder, not a fault of the antenna model.  Whether the clutter amplitude (a fixed -70 dB path gain, "representative, not measured") is realistic
+is not testable from the repository: the OS2 amplitude is an 8-bit film-digitised count.

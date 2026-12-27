@@ -2766,3 +2766,17 @@ preceding pin commit, because a finished pin is an uncommitted folder and `--str
   200 km).  A1 has an echo that PHaRLAP lacks in 221 rows (5 in the control), so the vertical gradient removes distant wall echoes and A1 is a loose upper bound
   there.  **The first A2 pins (branches `claude/oblique-pins3`, `-pins4`) carry a bug and are not to be merged or cited:** `tss_offvertical_fan.m` converted longitude at
   the ground radius, putting the wall 7.9 % too far.  The uniform control found it; run that control first in any later ray-trace comparison.
+
+## WP7 start rules for the 40 m antenna (2026-12-27, branch `claude/wp7-start-finder-1798401000`)
+
+Three options, all off (or as before) by default; `docs/tracker.md`, "Three start rules for the 40 m antenna".
+
+* `ring_zero` (22 km window): the resonance start and the upper-hybrid reading take only columns that ring from the first range cells.  `start_agree`: keep a
+  resonance start that agrees with the trace floor (`kept_floor_agreed`).  `start_support_floor=False`: `start_support` covers resonance starts only.
+* Held-out 40 m, both rules: wrong starts 22 to 3 of 96 at 1400 km, 4 to 1 of 97 at 900 km; SCI-07 within 20 km 58 to 78 and 82 to 85; SCI-05 73 to 91 and 91 to 93.  One scene
+  worse of 248 (7.5 to 10.7 km).  No change on 20, 10 and 5 m beyond 6 scenes better.  The first window (16 km, half the cells) moved 29 starts at 5 to 20 m; it is replaced.
+* The audit that blamed gyro harmonics was wrong (it matched lines within 5 %): the false starts are the first O-trace columns above the cut-off, and 7 are the clutter string above 1 f_H.
+* Clutter-off 400 runs (exploratory): the 40 m deficit at 900 km does not survive without clutter (SCI-07 0.93 against 0.93); at 1400 km 0.77 against 0.73.
+* `start_support` keeps a trace-floor start in route two at 900 km, 5 m, and drops the real weak trace: high_night coverage 0.98 to 0.70.  `start_support_floor=False` removes it.
+  Defaults not changed; the 5 m 900 km route-two pin is rule-off, the 10 m and 20 m pins rule-on (not like for like).
+* Nothing pinned.  A rerun of the 40 m cells with the options on (about 45 min) and a decision on the defaults are Andrew's.
