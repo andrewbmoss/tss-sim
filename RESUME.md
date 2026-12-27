@@ -2774,7 +2774,7 @@ Three options, all off (or as before) by default; `docs/tracker.md`, "Three star
 * `ring_zero` (22 km window): the resonance start and the upper-hybrid reading take only columns that ring from the first range cells.  `start_agree`: keep a
   resonance start that agrees with the trace floor (`kept_floor_agreed`).  `start_support_floor=False`: `start_support` covers resonance starts only.
 * Held-out 40 m, both rules: wrong starts 22 to 3 of 96 at 1400 km, 4 to 1 of 97 at 900 km; SCI-07 within 20 km 58 to 78 and 82 to 85; SCI-05 73 to 91 and 91 to 93.  One scene
-  worse of 248 (7.5 to 10.7 km).  At 5, 10 and 20 m no scene is worse; 3 are better.  The first window (16 km, half the cells) moved 29 starts at 5 to 20 m; it is replaced.
+  worse of 248 (7.5 to 10.7 km).  At 5, 10 and 20 m no scene is worse; 2 are better.  The first window (16 km, half the cells) moved 29 starts at 5 to 20 m; it is replaced.
 * The audit that blamed gyro harmonics was wrong (it matched lines within 5 %): the false starts are the first O-trace columns above the cut-off, and 7 are the clutter string above 1 f_H.
 * Clutter-off 400 runs (exploratory): the 40 m deficit at 900 km does not survive without clutter (SCI-07 0.93 against 0.93); at 1400 km 0.77 against 0.73.
 * `start_support` keeps a trace-floor start in route two at 900 km, 5 m, and drops the real weak trace: high_night coverage 0.98 to 0.70.  `start_support_floor=False` removes it.
