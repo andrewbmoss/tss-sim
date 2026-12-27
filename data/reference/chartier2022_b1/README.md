@@ -1,0 +1,5 @@
+# chartier2022_b1: the authors' Fig. 2 script, run once on this machine (not a tss-sim study, not run with --strict)
+This is a run of Chartier's vendored script (commit c8fac6c, via nisc-verify's runners/run_fig02.m) with the edits listed in `run_fig02_b1.diff`: YAML config read disabled, output moved, timing and a per-attempt table added, and the reverse oblique link 2-1 traced as twosat_synth.m does.
+Inputs are the authors' own: 21 Sep 2019 0 UT, 890 km, 26 N 80 W and 70 W, 2 to 20 MHz in 0.2 MHz steps (91), R12 = 100, OX_mode = 0, elevations -90:5:-20, azimuths -180:5:180, maxdist 100 km, blind range 30 km; PHaRLAP 4.7.4 with IRI-2020 (see PROVENANCE.txt).
+`b1_all_attempts.csv` has every link and frequency (closed or not, elevation, bearing, group range, absorption, miss distance, reflection height, time); `b1_counts.json` has the counts, the foF2 of the IRI grid at both satellites and the timings; `homed_rays.csv` is the unmodified runner's own output (all four links).
+Counts: 3 links (1-1, 1-2, 2-2) 98 of 273 closed; with the reverse link 2-1, 126 of 364; the paper reports 129. Nothing here has been pinned for the dissertation.

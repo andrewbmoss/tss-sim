@@ -1,0 +1,63 @@
+{
+  "matlab_release": "2026a",
+  "date_run": "2026-12-27 00:18:00",
+  "R12": 100,
+  "OX_mode": 0,
+  "freqs_MHz": [
+    2,
+    20,
+    91
+  ],
+  "time_grid_s": 25.2681127,
+  "time_homing_s": 34.6747803,
+  "sat1": {
+    "lat": 26,
+    "lon": -80,
+    "foF2_MHz": 9.0768929402741865,
+    "hmF2_km": 292,
+    "fN_at_sat_MHz": 1.9802127946044281
+  },
+  "sat2": {
+    "lat": 26,
+    "lon": -70,
+    "foF2_MHz": 8.8173498743290786,
+    "hmF2_km": 312,
+    "fN_at_sat_MHz": 1.9666338845895832
+  },
+  "link_1_1": {
+    "attempted": 91,
+    "closed": 36,
+    "skipped_below_plasma_freq": 0,
+    "fmin_closed_MHz": 2,
+    "fmax_closed_MHz": 9,
+    "time_s": 9.3242568
+  },
+  "link_1_2": {
+    "attempted": 91,
+    "closed": 28,
+    "skipped_below_plasma_freq": 0,
+    "fmin_closed_MHz": 5,
+    "fmax_closed_MHz": 10.4,
+    "time_s": 7.8204687
+  },
+  "link_2_2": {
+    "attempted": 91,
+    "closed": 34,
+    "skipped_below_plasma_freq": 0,
+    "fmin_closed_MHz": 2,
+    "fmax_closed_MHz": 8.8,
+    "time_s": 9.1578046
+  },
+  "link_2_1": {
+    "attempted": 91,
+    "closed": 28,
+    "skipped_below_plasma_freq": 0,
+    "fmin_closed_MHz": 5,
+    "fmax_closed_MHz": 10.4,
+    "time_s": 7.7611193
+  },
+  "total_closed_3_links_1_1_1_2_2_2": 98,
+  "total_closed_4_links_with_2_1": 126,
+  "upper_bound_3_links": 273,
+  "upper_bound_4_links": 364
+}
