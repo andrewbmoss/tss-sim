@@ -1589,3 +1589,60 @@ What moves with the default (27 December 2026, on this PC):
 * Not rerun here, so not checked to the value: the walls and route-two studies at 500 km (`wp6_p6c_walls`, `wp6_p6c_route_two`) and the
   900 km 5 m pins of WP7 (`wp7_p3_c3_walls_900km`, `wp7_p3_c3_route_two_900km`).  They track at 5 m with clutter on, where the probes saw no
   firing; the 10 m and 20 m reruns at 900 km (`wp7_p3_c3_*_10m`, `_20m`) are made with the new default.
+
+**Not done.**  The default is not switched, the 40 m cells are not rerun and no pin moves (Andrew's decision).  A rerun of the
+40 m cells with `tiers.l3.tracker.start_support=true` is about 16 cells and 1,600 chain runs, about 45 min on 18 workers (30 CPU-s a run).
+
+## A run of the O path that follows a hop onto X: `ox_gap` (27 December 2026, off by default)
+
+**The fault.**  At the long dwell (40.2 ms) the 20 m antenna loses the O echo over a stretch of frequency while the X echo stays strong
+(scene 47 of `o1_900km_min`, `wp7_a1_900km_20m_o1_min_d40.2ms`: the O echo is 637 to 670 km at 1.15 to 1.39 MHz, the X echo 810 to 880 km).
+The tracker finds the X path first, with nothing to tell it from O, then the O path beyond it.  The O path hops onto the X echo, in one
+step (here 655 to 787 km at 1.26 MHz, under `up_cap_m`) or over a gap, and rides on or just beyond X for the next 5 to 20 columns.
+The retrieval inverts that as O and the lowest levels come out tens of kilometres low (scene 47: 39.4 km SCI-07 error, 4.1 km with the true
+O trace at the same frequencies).  The sorting of jumps and the pair switch of 23 December (`ox_jumps`, `ox_pair`, `ox_switch_cost`)
+look at the ionogram or at hops with no skipped column; neither decides from the O samples before the hop.
+
+**The option.**  `TrackerSettings.ox_gap=True` (default `False`; `ox_gap_hop_m` 50 km, `ox_gap_gate_frac` 0.06, `ox_gap_min_cols` 3).
+:func:`tss.l3_signal.tracker.drop_gap_x` works on the finished O path, before `ox_pair`.  It cuts the path into runs at a column without a
+sample and at a rise of more than `ox_gap_hop_m` between neighbouring samples.  For a run that begins more than `ox_gap_hop_m` above the last
+sample kept (with at least `ox_gap_min_cols` kept), it predicts the X range implied by the kept O samples (`predict_x_range_m`) at the
+run's frequencies.  Where that exists for at least `ox_gap_min_cols` columns and the first `ox_gap_min_cols` of them are all within
+`ox_gap_gate_frac` of the range of the prediction (not less than `x_gate_m`), the run began on the X echo: all of it leaves the O path and
+goes to the X path where that has no sample.  A run that begins with a hop and has too few predicted columns waits and is judged
+together with the next run that also begins with a hop over the same kept samples.  The record carries `ox_gap` (the number of runs and
+columns dropped); the settings record carries the four keys only while the option is on.  Tests: `tests/unit/test_tracker_ox_gap.py`.
+
+**Design** (simulated scenes only; no ISIS data).  The 100 scenes of `wp7_a1_900km_20m_o1_min` at 40.2 ms, 18 of them over 20 km SCI-07
+error with the option off (they reproduce the stored sweep): scene 47 first, then scenes 25 and 6 read by hand, which showed three
+things.  (1) The hop is often one step with no missing column, so the first version (gaps only) did nothing.  (2) A run that is too short
+to judge has to wait for the next one: the profile that predicts X reaches only as far as the O samples before the hop do (1.2 MHz here,
+so about 1.8 MHz for X).  (3) The O path rides 0 to 5 % beyond the predicted X (spread behind the X echo), so the gate is 6 % of the
+range, twice `x_gate_frac`.  The leading three predicted columns decide: a fraction of the whole run did not, because the later columns
+have no prediction.
+
+**Held-out test** (scenes not used for the design: even-numbered scenes of cells of the stored sweep that were not read during the design;
+50 scenes each, rule off against on, 800 chain runs, 25 min on 16 workers).  `SCI-07` is the retrieval error at the tilt of the sweep
+(10 deg), as scored in `wp7_p3_sweep`.
+
+| Cell (20 m unless stated) | Dwell | SCI-07 within 20 km, off to on | Scenes over 20 km | Runs changed (worse, better) | O-column samples on the X echo |
+|---|---|---|---|---|---|
+| 900 km, O2, min | 40.2 ms | 88 % to 94 % | 6 to 3 | 10 (0, 10) | 14.1 % to 12.6 % |
+| 700 km, O1, min | 40.2 ms | 94 % to 94 % | 3 to 3 | 2 (0, 1) | 5.6 % to 5.5 % |
+| 900 km, 10 m, O1, min | 40.2 ms | 90 % to 92 % | 5 to 4 | 5 (0, 4) | 9.3 % to 8.4 % |
+| 900 km, O1, max | 40.2 ms | 98 % to 98 % | 1 to 1 | 0 | 3.6 % to 3.6 % |
+| 900 km, 5 m, O1, min | 40.2 ms | 82 % to 82 % | 9 to 9 | 4 (0, 4) | 10.7 % to 9.9 % |
+| 900 km, 5 m, O1, min | 26.8 ms | 71 % to 71 % | 14 to 14 | 3 (0, 1) | 9.6 % to 9.5 % |
+| 500 km, O1, min | 26.8 ms | 100 % to 100 % | 0 to 0 | 0 | 1.0 % to 1.0 % |
+| 500 km, 40 m, O1, min | 26.8 ms | 96 % to 96 % | 2 to 2 | 0 | 0.5 % to 0.5 % |
+| **Held-out total** | | | **40 to 36** | **24 changed, 0 worse, 20 better** | |
+| Design cell, 100 scenes | 40.2 ms | 82 % to 86 % | 18 to 14 | 12 (0 worse) | 15.9 % to 15.8 % |
+
+A run counts as better or worse when its SCI-07 error moves by more than 0.5 km.  The "on the X echo" share is the share of the traced O
+samples that lie within 5 km of the truth X echo and not of the truth O echo (it is a check on the labelling, not a requirement).
+
+**What it does not do.**  It fixes the hop it can judge and leaves the rest.  In the design cell 6 of the 18 scenes over 20 km have no
+O sample on X at all (their error has another cause), and of the 12 that do, 8 stay over 20 km: in scene 6 the O path stays on X from
+1.46 MHz to above 3.3 MHz, far above the part of the profile the O samples before the hop can predict (X is predicted only up to about
+1.8 MHz there), so the later columns remain.  A chain of predictions (the dropped run, read as X, implying the next) would reach them;
+it is not built.  The share of O samples on X falls by about a tenth, not to nothing.  No default, pin or cited number moves.

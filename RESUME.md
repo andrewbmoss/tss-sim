@@ -464,6 +464,15 @@ none of 240 Chapman and 400 simulated ISIS-1 runs of the default tracker, so no 
 `wp7_p3_sweep` are the ones that do (rerun into `wp7_p3_sweep_40m_startrule`, the old pin stays).  The driver `scripts/wp7_p3_run.py` has the
 new stages `s40`, `walls10`, `route10`, `walls20`, `route20`.  `docs/tracker.md`, the section on `start_support`.
 
+### WP7: the O/X gap rule (2026-12-27, branch `claude/wp7-ox-gap-1798381470`, off by default)
+
+`TrackerSettings.ox_gap` (and `ox_gap_hop_m` 50 km, `ox_gap_gate_frac` 0.06, `ox_gap_min_cols` 3): a run of the O path that begins with a gap or
+a rise of more than 50 km and lies on the X echo that the O samples before it imply is taken off the O path (`tss.l3_signal.tracker.drop_gap_x`).
+Designed on the 100 scenes of the 20 m, 900 km, O1, solar-minimum cell at 40.2 ms (scene 47 first: SCI-07 39.4 to 12.9 km), tested on 400
+runs of other cells (20 m O2, 700 km, 10 m, solar maximum, 5 m, 500 km, 40 m) each off and on: scenes over 20 km 40 to 36, 24 runs changed,
+none worse, 20 better.  The design cell: scenes over 20 km 18 to 14, SCI-07 within 20 km 82 to 86 %.  It does not reach the later columns of a long
+run on X (no prediction there) and 6 of the 18 bad scenes have no X samples.  No default, pin or cited number moves.  `docs/tracker.md`, the last section.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
@@ -2754,7 +2763,7 @@ preceding pin commit, because a finished pin is an uncommitted folder and `--str
 * **By wall distance (`oblique_a3_by_distance`, derived from the pinned cases, `scripts/oblique_a3_by_distance.py`):** the headline is the near walls, where A1
   agrees best with PHaRLAP.  At 20 and 50 km: contaminated 46 of 252, 18 % (14 to 23 %); median height-error change 54 km (49 to 60 km); flagged 18 of 46, 39 % (26 to 54 %).
   The pooled 20 %, 12.4 km and 49 % are not an upper bound (the median is lower and the detection higher), and 33 of the 46 near contaminated profiles are high-night.
-* **Case B, B2 (27 Dec, `oblique_b2`, `tss.l1_propagation.oblique_links`):** the stratified closure test reproduces the nisc-verify oblique link exactly (21 frequencies, 7.8 to 11.8 MHz, Chapman) and PHaRLAP's with IRI-2020 profiles (28, 5.0 to 10.4 MHz); four-link totals 127 and 126 against the paper's 129.  Oblique reach is 100 to 500 km at 500 km altitude, 0.9 to 3.3 Mm at 900 km and 2.8 to 5.2 Mm at 1400 km, so a 12 or 36 spacecraft Walker constellation has no links at 500 km and gives every spacecraft a partner only at 1400 km with 36.  The 128-spacecraft pattern (8 planes, `oblique_b2_128`, coordinator's call) gives every spacecraft a partner at 1400 km in all five classes, 34 to 100 % at 900 km and almost none at 500 km.  SCI-28 proposal in `docs/oblique-echoes.md`.
+* **Case B, B2 (27 Dec, `oblique_b2`, `tss.l1_propagation.oblique_links`):** the stratified closure test reproduces the nisc-verify oblique link exactly (21 frequencies, 7.8 to 11.8 MHz, Chapman) and PHaRLAP's with IRI-2020 profiles (28, 5.0 to 10.4 MHz); four-link totals 127 and 126 against the paper's 129.  Oblique reach is 100 to 500 km at 500 km altitude, 0.9 to 3.3 Mm at 900 km and 2.8 to 5.2 Mm at 1400 km, so a 12 or 36 spacecraft Walker constellation has no links at 500 km and gives every spacecraft a partner only at 1400 km with 36.  The 128-spacecraft pattern (8 planes, `oblique_b2_128`, coordinator's call) gives every spacecraft a partner at 1400 km in all five classes, 34 to 100 % at 900 km and almost none at 500 km.  Andrew decided on 27 December 2026 to record these link results under MIS-06 (geometry only, no interference); SCI-28 stays TBD until WP12 gives the interference rates, and the 90 % candidate is withdrawn (`docs/oblique-echoes.md`).
 * **Case B, B1 (27 Dec, `data/reference/chartier2022_b1`, not a study):** the authors' Fig. 2 script through PHaRLAP 4.7.4 and IRI-2020 closes 98 of 273 on the paper's three links and 126 of 364 with the reverse oblique link (paper: 129; nisc-verify's Chapman tracer: 100).  Vertical links close from 2.0 MHz, the oblique link from 5.0 MHz, foF2 is 9.08 and 8.82 MHz.  See `docs/oblique-echoes.md`.
 * **A4 (`tss.l3_signal.offvertical_flag`):** revision 2 flags 10 of 108 clean cases (9 %, 5 to 16 %), 61 of 124 contaminated walls
   (49 %, 41 to 58 %) and 50 of 506 other walls (10 %).  The detection ranges from 26 % (50 km) to 67 % (20 km) with wall distance and
