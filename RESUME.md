@@ -455,6 +455,15 @@ the trace (`Q_BELOW_START`).  Held-out test on simulated scenes of `wp7_p3_sweep
 off and 18 % on; SCI-05 passes 0 % to 79 %, SCI-07 0 % to 70 %; 138 other scenes (40 m, 5, 10, 20 m) unchanged.  No default, pin or
 cited number moves; the 40 m cells are not rerun (about 45 min on 18 workers, Andrew's decision).  `docs/tracker.md`, last section.
 
+### WP7: the O/X gap rule (2026-12-27, branch `claude/wp7-ox-gap-1798381470`, off by default)
+
+`TrackerSettings.ox_gap` (and `ox_gap_hop_m` 50 km, `ox_gap_gate_frac` 0.06, `ox_gap_min_cols` 3): a run of the O path that begins with a gap or
+a rise of more than 50 km and lies on the X echo that the O samples before it imply is taken off the O path (`tss.l3_signal.tracker.drop_gap_x`).
+Designed on the 100 scenes of the 20 m, 900 km, O1, solar-minimum cell at 40.2 ms (scene 47 first: SCI-07 39.4 to 12.9 km), tested on 400
+runs of other cells (20 m O2, 700 km, 10 m, solar maximum, 5 m, 500 km, 40 m) each off and on: scenes over 20 km 40 to 36, 24 runs changed,
+none worse, 20 better.  The design cell: scenes over 20 km 18 to 14, SCI-07 within 20 km 82 to 86 %.  It does not reach the later columns of a long
+run on X (no prediction there) and 6 of the 18 bad scenes have no X samples.  No default, pin or cited number moves.  `docs/tracker.md`, the last section.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
