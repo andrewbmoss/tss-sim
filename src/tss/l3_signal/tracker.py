@@ -317,6 +317,11 @@ class TrackerSettings:
     # and the inversion would otherwise start from the lowest of them.
     start_support: bool = True
     start_support_columns: float = 12.0
+    # ``start_support_floor`` (WP7, 27 December 2026): True keeps the rule as it was, which also keeps a trace-floor start.  A floor start
+    # is the lowest persistent trace, so it cannot show that the weaker samples under it are clutter: in route two at 900 km with a 5 m
+    # antenna and f_N under the sweep the floor lies 2 to 6 times f_N, the samples under it are the real trace, and the rule dropped
+    # them (median height error 30 to 146 km on two of six profiles).  False limits the rule to the resonance starts.
+    start_support_floor: bool = True
     # ``ring_zero`` (WP7, 27 December 2026; off by default): a column may give the onboard plasma frequency only if it rings from zero
     # range (:func:`ring_columns`).  A resonance is excited at the spacecraft and rings outward from the first range cell.  With a
     # sensitive antenna the first columns of the O trace above the cut-off are hot over a third of the column (the echo and the spread
@@ -466,9 +471,11 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
     if not s.peak_stop:
         off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
     if not s.start_support:
-        off |= {"start_support", "start_support_columns"}
+        off |= {"start_support", "start_support_columns", "start_support_floor"}
     if not s.ring_zero:
         off |= {"ring_zero", "ring_zero_m", "ring_zero_fraction"}
+    if s.start_support_floor:
+        off.add("start_support_floor")
     if not s.start_agree:
         off |= {"start_agree", "start_agree_columns"}
     if not s.no_echo_reject:
@@ -1345,7 +1352,7 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
     replace_with = None
     supported = False
     if s.start_support and np.isfinite(f_n) and f_n >= f_lo and np.isfinite(floor) and floor > f_lo \
-            and method in ("resonance", "resonance_pair", "trace_floor"):
+            and method in (("resonance", "resonance_pair", "trace_floor") if s.start_support_floor else ("resonance", "resonance_pair")):
         # the columns between the lowest O sample and the floor, and between the floor and the start
         below_floor = int(np.count_nonzero((f > f_lo) & (f <= floor + half[int(np.argmin(np.abs(f - floor)))])))
         above_floor = int(np.count_nonzero((f > floor) & (f <= f_n)))

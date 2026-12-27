@@ -109,3 +109,27 @@ def test_the_columns_are_a_setting_and_the_samples_under_a_kept_start_leave_the_
     assert tr.check_start(pri, FREQ, r, _on(start_support_columns=4.0))["f0_check"] == "kept_floor_supported"
     assert tr.check_start(pri, FREQ, r, _on())["f0_check"] == "above_lowest_o"
     assert tr.Q_BELOW_START == 256 and tr.Q_BELOW_START & tr.Q_REJECTED == 0
+
+
+def test_a_floor_start_is_not_its_own_witness_when_start_support_floor_is_off():
+    """A trace-floor start is the lowest persistent trace; it cannot say that the weaker samples under it are clutter.
+
+    In route two at 900 km with a 5 m antenna and f_N under the sweep, the floor lies 2 to 6 times f_N, the weak samples
+    under it are the real trace, and keeping the floor start drops them.  ``start_support_floor=False`` leaves that start
+    to the old check; the default (True) is the rule as it was.
+    """
+    j = 30
+    floor = FREQ[j] - HALF[j]
+    r = _o([2, 5], j)
+    pri = _pri(floor, "trace_floor", floor)
+    assert tr.check_start(pri, FREQ, r, _on())["f0_check"] == "kept_floor_supported"
+    off = tr.check_start(pri, FREQ, r, _on(start_support_floor=False))
+    assert off["f0_check"] != "kept_floor_supported"
+    res = tr.check_start(_pri(FREQ[j - 2], "resonance_pair", floor), FREQ, r, _on(start_support_floor=False))
+    assert res["f0_check"] == "kept_floor_supported"          # a resonance start still is
+
+
+def test_start_support_floor_is_recorded_only_when_off():
+    assert tr.TrackerSettings().start_support_floor is True
+    assert "start_support_floor" not in tr.settings_record(tr.TrackerSettings())
+    assert tr.settings_record(tr.TrackerSettings(start_support_floor=False))["start_support_floor"] is False
