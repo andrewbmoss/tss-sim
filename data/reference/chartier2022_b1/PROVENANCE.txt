@@ -1,0 +1,10 @@
+Script:    Chartier Verification/nisc-verify/matlab/runners/run_fig02.m (a copy of twosat_synth.m with declared changes),
+           vendored paper code matlab/paper_v2022 at authors' commit c8fac6ccad1c932221f88fcde3888432ad819010 (2022-03-09)
+Edits:     run_fig02_b1.diff (unified diff of run_fig02_b1.m against runners/run_fig02.m); nothing under Chartier Verification was edited
+PHaRLAP:   release V4.7.4 (2025-07-14), C:\Users\Andrew\PhD\Chartier Verification\pharlap_4.7.4, Windows MEX built against MATLAB R2024a
+IRI:       IRI-2020 (iri2020.mexw64, "latest version released 20 March 2025" per RELEASE_NOTES.txt); geomagnetic field IGRF-2020 (igrf2020.mexw64); no IRI-2016 in this install
+MATLAB:    R2026a (Windows), run with matlab -batch after startup_tss from the tss-sim worktree; Prerelease licence banner in matlab_run_log.txt
+Run date:  2026-12-27 00:18 local; worktree origin/claude/oblique-a2-fix at 7728690 (only matlab\startup_tss.m and the PHaRLAP path were used from it)
+Settings:  R12 = 100, OX_mode = 0, 91 frequencies 2:0.2:20, 20-worker parallel pool started by gen_iono_grid_3d
+Timing:    whole batch 68.6 s; IRI grid generation 25.3 s; homing and bookkeeping 34.7 s (all four links)
+Status:    not a tss-sim study, not --strict, not pinned for citation

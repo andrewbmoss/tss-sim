@@ -1,0 +1,121 @@
+--- runners/run_fig02.m (nisc-verify)
++++ run_fig02_b1.m
+@@ -16,7 +16,7 @@
+ 
+ clear
+ 
+-cfg = nisc_config('fig02_twosat');
++% cfg = nisc_config('fig02_twosat');   % EDIT 1: disabled; readstruct on R2026a rejects FileType yaml and cfg is not used below
+ 
+ %% ---- inputs -------------------------------------------------------------
+ time     = datenum(2019, 9, 21, 0, 0, 0);
+@@ -47,8 +47,8 @@
+ tol = [1e-7 0.01 25];
+ 
+ %% ---- output location ----------------------------------------------------
+-proj = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+-outdir = fullfile(proj, 'results', 'fig02_twosat_matlab');
++proj = 'C:\Users\Andrew\PhD\wt\oblique_a2c';   % EDIT 2: output moved out of nisc-verify
++outdir = fullfile(proj, 'results', 'b1_full', 'out');
+ if ~isfolder(outdir); mkdir(outdir); end
+ 
+ %% ---- geometry -----------------------------------------------------------
+@@ -68,19 +68,22 @@
+ fprintf('    sats      %d at %g km\n\n', size(satlocs,1), sat_alt);
+ 
+ %% ---- ionosphere ---------------------------------------------------------
++t0_grid = tic;   % EDIT 3: timing
+ [iono_en_grid, iono_en_grid_5, collision_freq, iono_grid_parms, ...
+  Bx, By, Bz, geomag_grid_parms] = ...
+     gen_iono_geomag_grids(alts, lats, lons, UT, R12);
++t_grid = toc(t0_grid); fprintf('TIMING grid generation %.1f s\n', t_grid);
+ 
+ save(fullfile(outdir, 'iri_grid.mat'), 'iono_en_grid', 'lats', 'lons', 'alts', ...
+      'R12', 'UT', '-v7.3');
+ 
+ %% ---- raytrace -----------------------------------------------------------
+ clear homed_rays
++att = {}; t0_all = tic;   % EDIT 4: every attempt is recorded
+ rows = {};
+ for s1 = 1:size(satlocs, 1)
+     txloc = satlocs(s1, :);
+-    for s2 = s1:size(satlocs, 1)
++    for s2 = 1:size(satlocs, 1)   % EDIT 5: was s1:N; 2-1 is traced as in twosat_synth.m
+         rxloc = satlocs(s2, :);
+ 
+         iono_pf_grid = sqrt(80.6 * iono_en_grid ./ 1E6);
+@@ -88,13 +91,22 @@
+             squeeze(iono_pf_grid(:, :, alts == sat_alt))', txloc(1), txloc(2));
+ 
+         for f = 1:length(freqs)
+-            if plasmafreq > freqs(f); continue; end
++            if plasmafreq > freqs(f); att(end+1,:) = {s1, s2, freqs(f), 0, 0, NaN, NaN, NaN, NaN, NaN, NaN, 0}; continue; end
+             refractive_ind = sqrt(1 - plasmafreq.^2 ./ freqs(f).^2);
+ 
++            t0_h = tic;
+             homed_ray = raytrace_itsi(freqs(f), OX_mode, txloc, rxloc, ...
+                 iono_en_grid, iono_en_grid_5, collision_freq, iono_grid_parms, ...
+                 Bx, By, Bz, geomag_grid_parms, elvarr, azarr, maxdist, tol, ...
+                 refractive_ind, blind_range);
++            t_att = toc(t0_h);
++            closed_ = isstruct(homed_ray) && isfield(homed_ray, 'home') && homed_ray.home;
++            if closed_
++                att(end+1,:) = {s1, s2, freqs(f), 1, 1, homed_ray.initial_elev, homed_ray.initial_bearing, ...
++                    homed_ray.group_range_to_rx, homed_ray.absorption(end), homed_ray.min_dist, min(homed_ray.height), t_att};
++            else
++                att(end+1,:) = {s1, s2, freqs(f), 1, 0, NaN, NaN, NaN, NaN, NaN, NaN, t_att};
++            end
+ 
+             if isstruct(homed_ray) && isfield(homed_ray, 'home') && homed_ray.home
+                 homed_rays(s1, s2, f) = homed_ray;
+@@ -117,6 +129,50 @@
+ save(fullfile(outdir, 'homed_rays.mat'), 'homed_rays', 'freqs', 'satlocs', ...
+      'R12', 'OX_mode', 'blind_range', '-v7.3');
+ 
++t_hom = toc(t0_all);
++fprintf('TIMING homing and bookkeeping, all links %.1f s\n', t_hom);
++A = cell2table(att, 'VariableNames', {'tx_sat','rx_sat','frequency_MHz','attempted','closed', ...
++    'initial_elev_deg','initial_bearing_deg','group_range_km','absorption_dB','miss_distance_m', ...
++    'reflection_height_km','elapsed_s'});
++A.link = strcat(string(A.tx_sat), '-', string(A.rx_sat));
++A = movevars(A, 'link', 'Before', 1);
++writetable(A, fullfile(outdir, 'b1_all_attempts.csv'));
++S = struct();
++S.matlab_release = version('-release');
++S.date_run = datestr(now, 31);
++S.R12 = R12; S.OX_mode = OX_mode;
++S.freqs_MHz = [freqs(1) freqs(end) numel(freqs)];
++S.time_grid_s = t_grid; S.time_homing_s = t_hom;
++pfg = sqrt(80.6164e-6 * iono_en_grid);
++[~, jlat] = min(abs(lats - satlocs(1,1)));
++for q = 1:size(satlocs, 1)
++    [~, ilon] = min(abs(lons - satlocs(q,2)));
++    prof = squeeze(pfg(jlat, ilon, :));
++    [mx, kx] = max(prof);
++    S.(sprintf('sat%d', q)) = struct('lat', satlocs(q,1), 'lon', satlocs(q,2), 'foF2_MHz', mx, ...
++        'hmF2_km', alts(kx), 'fN_at_sat_MHz', prof(alts == sat_alt));
++end
++names = {'1-1', '1-2', '2-2', '2-1'};
++tot3 = 0; tot4 = 0;
++for q = 1:numel(names)
++    m = A.link == string(names{q});
++    c = m & A.closed == 1;
++    L = struct('attempted', sum(A.attempted(m)), 'closed', sum(c), 'skipped_below_plasma_freq', sum(m & A.attempted == 0), ...
++        'fmin_closed_MHz', NaN, 'fmax_closed_MHz', NaN, 'time_s', sum(A.elapsed_s(m)));
++    if any(c)
++        L.fmin_closed_MHz = min(A.frequency_MHz(c));
++        L.fmax_closed_MHz = max(A.frequency_MHz(c));
++    end
++    S.(['link_' strrep(names{q}, '-', '_')]) = L;
++    if q <= 3, tot3 = tot3 + L.closed; end
++    tot4 = tot4 + L.closed;
++end
++S.total_closed_3_links_1_1_1_2_2_2 = tot3;
++S.total_closed_4_links_with_2_1 = tot4;
++S.upper_bound_3_links = 3 * numel(freqs);
++S.upper_bound_4_links = 4 * numel(freqs);
++fid = fopen(fullfile(outdir, 'b1_counts.json'), 'w'); fprintf(fid, '%s', jsonencode(S, 'PrettyPrint', true)); fclose(fid);
++disp(S)
+ fprintf('\n  total frequency-links closed: %d  (upper bound %d)\n', ...
+         height(T), 3 * numel(freqs));
+ fprintf('  paper reports 129 for this configuration\n');
