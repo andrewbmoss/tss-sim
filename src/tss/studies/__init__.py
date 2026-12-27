@@ -937,6 +937,7 @@ from tss.studies import (  # noqa: E402,F401
     leakage_residual,
     link_budget,
     min_frequency,
+    oblique_a2,
     oblique_a3,
     oblique_a5,
     ox_jump_sort,
