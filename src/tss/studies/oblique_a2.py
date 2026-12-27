@@ -21,6 +21,9 @@ at 500 km, a vertical wall east of the spacecraft at 20, 50, 100 or 200 km (``di
 10 or 100 and a scale length of 10 km.  Frequencies are 24 values across A1's echo band, one below it and one above it, so
 that the edges are tested.
 
+``uniform_profile=true`` is the control: the density is the spacecraft's at every height, so PHaRLAP has no vertical gradient and
+the difference from A1 that remains is the curved Earth and the tracer.
+
 WHAT IS NOT
 -----------
 No field and no collisions (the ordinary mode of a cold plasma), so group path only and no absorption; a planar wall;
@@ -37,6 +40,7 @@ otherwise it raises StudyInputMissing with the command.  Tracing is about 0.1 ms
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import math
@@ -64,7 +68,8 @@ RANGE_CELL_KM = 1.0
 CELL_KNEE_MHZ = 3.0
 LON_DEG = 0.0
 DEFAULTS: dict[str, Any] = {"profiles": ["mid_day_max", "mid_night_min", "high_night"], "distances_km": list(DISTANCES_KM),
-                            "ratios": list(RATIOS), "generate": False, "bridge_dir": None}
+                            "ratios": list(RATIOS), "generate": False, "bridge_dir": None,
+                            "uniform_profile": False}
 
 
 def cell_km(freq_mhz: float) -> float:
@@ -234,6 +239,11 @@ def _jobs(opts: dict[str, Any]) -> list[dict[str, Any]]:
     for p in opts["profiles"]:
         lat = float(w.PROFILES[p][0])
         state = w._l0_for(p).state_at(lat, LON_DEG, w.EPOCH, np.arange(100e3, 1000e3 + 1.0, 5e3))
+        if opts.get("uniform_profile"):
+            # The control: the density at every height is the spacecraft's, so there is no vertical gradient to bend the rays
+            # and the only differences left between A1 and PHaRLAP are the curved Earth and the tracer itself.
+            n_sat = float(np.interp(PLATFORM_ALT_KM * 1e3, np.asarray(state.alt_m), np.asarray(state.ne)))
+            state = dataclasses.replace(state, ne=np.full_like(np.asarray(state.ne, dtype=float), n_sat))
         from tss.interfaces import PlatformState
 
         platform = PlatformState(alt_m=PLATFORM_ALT_KM * 1e3, lat_deg=lat, lon_deg=LON_DEG, epoch=w.EPOCH)
@@ -302,7 +312,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                 shutil.copy2(src, out_dir / src.name)
         for s in j["structs"]:
             rows += compare(j["profile"], j["state"], j["platform"], s, [r for r in fan if r["structure_id"] == s["id"]])
-    res = {"summary": summarise(rows), "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios")}}
+    res = {"summary": summarise(rows),
+           "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios", "uniform_profile")}}
     cols = list(rows[0])
     csv_path = out_dir / "oblique_a2_rows.csv"
     csv_path.write_text(",".join(cols) + "\n" + "".join(
