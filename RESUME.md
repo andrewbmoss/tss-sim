@@ -2681,7 +2681,7 @@ choices (analysis only for the vector-receive goal, a parametric wall, case A be
   truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
   thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.
 
-## Oblique echoes, A3 to A5 (2026-12-27, merged in PR 135, rates pin in PR 136)
+## Oblique echoes, A3 to A5 (2026-12-27, merged in PR 135, rates pin in PR 139)
 
 Full numbers and limits are in `docs/oblique-echoes.md`.  The numbers to cite are the strict pins `oblique_a3_rates` (756 chain runs,
 36.9 min, seeds 31 to 37 for walls, 31 to 48 for clean cases, flag frozen at revision 2) and `oblique_a5`; the 126-run pins
