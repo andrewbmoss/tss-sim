@@ -161,7 +161,8 @@ oblique link at 91 frequencies), with no split, so the count is not an oblique c
 ionosphere and finds 100 (39 + 40 vertical, 21 oblique), has never run the authors' vendored MATLAB, and has no availability
 over time or constellation-scale run.  The plan is `case_B_plan_2026-12-27.md` (project files and `Dissertation\Plans\`):
 B1 runs the authors' scripts through PHaRLAP and IRI on the PC beside the tracer's 100, and B2 builds a closure test on the
-A2 ray-trace code and runs a small constellation first.  The 128-sensor run needs Andrew's yes.
+A2 ray-trace code and runs a small constellation first.  The 128-sensor run needs Andrew's yes.  (B2 below built the closure test on
+the stratified link code of WP5 instead, which is exact for a symmetric ionosphere and was checked against both tracers.)
 
 **B1 result (27 December 2026, PC, `data/reference/chartier2022_b1`; a run of the authors' vendored script, not a tss-sim study
 and not `--strict`).**  `runners\run_fig02.m` with PHaRLAP 4.7.4, IRI-2020, R12 = 100, 21 September 2019 0 UT, the authors' 91
@@ -185,3 +186,82 @@ within 1 km of the forward link.  The count of 129 is closest to the four-link t
 entries of `twosat_synth.m`, which traces both directions, but the IRI version differs from the authors' (they ran IRI-2016) and
 this is consistent with that reading and no stronger.  One closed vertical entry at 2.0 MHz has a reflection height of 884 km,
 an echo from just above the plasma frequency at the spacecraft, which the script counts as closed.
+
+### B2: the closure test, and what a constellation can link (27 December 2026)
+
+`tss.l1_propagation.oblique_links` and the study `oblique_b2` (pin `data/reference/oblique_b2`, strict, 43 s, manifest commit
+1ac289b, no randomness; IRI profiles in `data/reference/oblique_b2_iri_profiles`).  Two spacecraft at one radius in a spherically
+stratified ionosphere are joined by a reflected ray at a frequency only when their central angle lies on the reflected branch of
+that frequency (`link_table._branch`).  The branch depends on the profile, the radius and the frequency and not on the pair, so
+one table per frequency serves every pair of a constellation, and the flat-mirror prefilter and the homing search of a ray
+tracer are not needed.  It does not hold for a horizontal gradient, the field, a wall or pairs at different radii.
+
+**Check on Chartier Fig. 2** (two spacecraft at 890 km, 26 N, 80 W and 70 W, central angle 8.99 deg, 999 km on the ground, 91
+frequencies).  Closed frequencies (vertical sat 1, oblique, vertical sat 2, total on three links):
+
+| Source | Vertical 1 | Oblique | Vertical 2 | Total, 3 links | Total, 4 links |
+|---|---|---|---|---|---|
+| stratified closure, Chapman | 40 (2.6 to 10.4 MHz) | 21 (7.8 to 11.8) | 40 (2.6 to 10.4) | 101 | 122 |
+| nisc-verify tracer, Chapman | 39 (2.6 to 10.2) | 21 (7.8 to 11.8) | 40 (2.8 to 10.6) | 100 | n/a |
+| stratified closure, IRI-2020 profiles | 36 (2.0 to 9.0) | 28 (5.0 to 10.4) | 35 (2.0 to 8.8) | 99 | 127 |
+| PHaRLAP with IRI-2020 (B1) | 36 (2.0 to 9.0) | 28 (5.0 to 10.4) | 34 (2.0 to 8.8) | 98 | 126 |
+
+On the same Chapman ionosphere the closure test reproduces the oblique link of the tracer exactly, and with three IRI profiles
+(at the two spacecraft and their midpoint, from `gen_iono_grid_3d`, R12 = 100) it reproduces the oblique link of PHaRLAP, 28
+frequencies from 5.0 to 10.4 MHz, so the horizontal gradient across 10 degrees of longitude does not change closure for this
+geometry.  Sat 2 differs by one frequency.  This is one geometry, in the quiet ionosphere that the paper used, and not a
+statement about the gradient in general.  Both four-link totals, 127 and 126, are within 2 % of the paper's 129.
+
+**Reach** (the largest central angle that closes at any frequency of 2 to 20 MHz, uniform ionosphere of a WP4 profile class):
+
+| Altitude | mid_day_max | mid_day_min | mid_night_min | eq_evening_max | high_night |
+|---|---|---|---|---|---|
+| 500 km | 290 km | 513 km | 210 km | 101 km | 291 km |
+| 900 km | 1752 km | 3259 km | 1393 km | 909 km | 2086 km |
+| 1400 km | 3775 km | 5163 km | 3913 km | 2801 km | 4782 km |
+
+Oblique links need spacecraft well above the F peak.  At 500 km the reach is 100 to 500 km, shorter than the nearest-neighbour
+distance of any constellation here, so none close.
+
+**Constellations** (Walker delta, 80 deg, 8 snapshots over one orbit, a uniform ionosphere of each class; mean over the
+snapshots):
+
+| Constellation | Pairs with a link | Spacecraft with a partner | (Pair, frequency) closed |
+|---|---|---|---|
+| 12 on 3 planes, 500 km | 0 % | 0 % | 0 % |
+| 36 on 6 planes, 500 km | 0 % | 0 to 6 % | 0 % |
+| 12 on 3 planes, 900 km | 0 to 2 % | 0 to 17 % | 0 % |
+| 36 on 6 planes, 900 km | 0 to 5 % | 11 to 92 % | 0 to 1 % |
+| 12 on 3 planes, 1400 km | 2 to 9 % | 17 to 58 % | 0 to 3 % |
+| 36 on 6 planes, 1400 km | 4 to 14 % | 92 to 100 % | 0 to 5 % |
+
+The ranges are over the five profile classes, and `summary.md` has each class.  The shares of pairs are small because most
+pairs of a global constellation are thousands of kilometres apart; the useful measure is the share of spacecraft with at least
+one partner.  At 1400 km with 36 spacecraft every class gives every spacecraft a partner except the equatorial-evening class (92 %),
+with 1.4 to 4.8 partners each.  A spherically symmetric ionosphere that is the same everywhere is not a day-night
+constellation, so a class says what a constellation sees if the whole of it were in that ionosphere.  The pair evaluation of a
+128-spacecraft snapshot over the whole scan took 0.01 s, and the closure table 4 to 5 s per profile and altitude.
+
+**The 128-sensor run** (`data/reference/oblique_b2_128`, strict, 43 s, manifest commit 3612a2e; coordinator's call, 27 December 2026):
+128 spacecraft on 8 planes at 80 degrees, 8 snapshots, the median nearest neighbour 996 km (9 degrees).  The pair evaluation of a
+snapshot is not measurable (0.00 s) and the closure tables are 4 s per profile and altitude.  Share of spacecraft with at least
+one partner in the scan, then partners per spacecraft, by profile class (mid_day_max, mid_day_min, mid_night_min,
+eq_evening_max, high_night):
+
+| Altitude | Spacecraft with a partner | Partners per spacecraft | Pairs with a link |
+|---|---|---|---|
+| 500 km | 6, 6, 0, 0, 6 % | 0.1, 0.1, 0, 0, 0.1 | 0 % |
+| 900 km | 97, 100, 75, 34, 97 % | 2.1, 8.8, 1.1, 0.3, 2.4 | 0 to 7 % |
+| 1400 km | 100 % in all five | 12.1, 22.9, 12.0, 7.5, 17.3 | 6 to 18 % |
+
+At 500 km almost nothing links.  At 900 km it depends strongly on the ionosphere and at 1400 km every spacecraft of the pattern
+has a partner in every class.  Each class is one uniform ionosphere, which is a bound on neither extreme.
+
+**SCI-28, a proposal for Andrew and not a decision.**  SCI-28 asks for a fraction of ionograms that deliver a valid profile in
+the natural interference, by band segment and region, and sets its threshold from Open Item 14.  B2 can supply only the closure
+part: the largest fraction of spacecraft that can have an oblique partner at all, with no noise or interference in it.  A
+threshold written on that would be "at least 90 % of spacecraft have at least one closed oblique link in a scan at the operating
+altitude".  By the tables above that is met by 128 spacecraft at 1400 km in all five classes, by 128 spacecraft at 900 km in three
+of the five (97, 100 and 97 %), by 36 spacecraft only at 1400 km, and by no pattern at 500 km.  The fraction of valid vertical
+profiles under interference is set by the WP12 noise work and the detection chain, not by B2, and is a separate number.  Both
+are for Andrew to choose.
