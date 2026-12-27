@@ -243,3 +243,9 @@ revision 1 of the flag only; the pinned flag is revision 2 and the later summari
 A2 pins, strict at 7728690: `oblique_a2` (936 structure-frequency rows, PHaRLAP against A1 with a vertical gradient, 40.9 s) and `oblique_a2_uniform` (the same walls with no vertical
 gradient, the control, 45.7 s, `--set oblique_a2.uniform_profile=true`).  Cite both.  Pins made earlier on branches `claude/oblique-pins3` and `claude/oblique-pins4` have
 a longitude-scale error (wall 7.9 % too far) and are not to be merged.
+
+## Oblique links, case B2 (27 December 2026)
+
+`oblique_b2` (strict, 43 s, no randomness): the closure test of oblique inter-satellite links in a spherically stratified ionosphere, checked against the
+nisc-verify tracer and the PHaRLAP-IRI result of Chartier Fig. 2, the reach by altitude and profile class, and Walker constellations of 12 and 36.
+`oblique_b2_iri_profiles` holds the three IRI-2020 profiles it reads (R12 = 100, 21 September 2019 0 UT; the MATLAB script that made them is not in the repository).
