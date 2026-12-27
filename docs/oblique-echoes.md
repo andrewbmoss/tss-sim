@@ -143,4 +143,27 @@ oblique link at 91 frequencies), with no split, so the count is not an oblique c
 ionosphere and finds 100 (39 + 40 vertical, 21 oblique), has never run the authors' vendored MATLAB, and has no availability
 over time or constellation-scale run.  The plan is `case_B_plan_2026-12-27.md` (project files and `Dissertation\Plans\`):
 B1 runs the authors' scripts through PHaRLAP and IRI on the PC beside the tracer's 100, and B2 builds a closure test on the
-A2 ray-trace code and runs a small constellation first.  Not started.  The 128-sensor run needs Andrew's yes.
+A2 ray-trace code and runs a small constellation first.  The 128-sensor run needs Andrew's yes.
+
+**B1 result (27 December 2026, PC, `data/reference/chartier2022_b1`; a run of the authors' vendored script, not a tss-sim study
+and not `--strict`).**  `runners\run_fig02.m` with PHaRLAP 4.7.4, IRI-2020, R12 = 100, 21 September 2019 0 UT, the authors' 91
+frequencies from 2 to 20 MHz, in 68.6 s (25 s for the IRI grid, 35 s for homing).  Edits to the script are in `run_fig02_b1.diff`:
+an unused YAML configuration call that MATLAB R2026a rejects, the output folder, timing and a per-attempt record, and the loop
+`s2 = s1:N` changed to `1:N` so that the reverse oblique link 2 to 1 is traced as `twosat_synth.m` does.
+
+| Link | Closed of 91 | Frequency range (MHz) |
+|---|---|---|
+| Sat 1 vertical | 36 | 2.0 to 9.0 |
+| Sat 1 to Sat 2 oblique | 28 | 5.0 to 10.4 |
+| Sat 2 vertical | 34 | 2.0 to 8.8 |
+| Sat 2 to Sat 1 oblique (reverse) | 28 | 5.0 to 10.4 |
+
+The three links of the paper's plot close 98 of 273 (36 %), and all four 126 of 364 (35 %), against the paper's 129.  The
+nisc-verify tracer with a Chapman ionosphere finds 39, 21 and 40 (100).  PHaRLAP with IRI-2020 has a foF2 about 1 MHz lower
+(9.08 MHz at 80 W, 8.82 MHz at 70 W, against 10.2 and 10.6 MHz for the Chapman profile), closes the vertical links down to
+2.0 MHz, and starts the oblique link at 5.0 MHz where the Chapman run starts at 7.8 MHz.  The 5.0 MHz start agrees with the
+paper's statement that no oblique path exists below 5 MHz.  The reverse link closes at the same frequencies and with ranges
+within 1 km of the forward link.  The count of 129 is closest to the four-link total (2 %), so it plausibly counts the homed
+entries of `twosat_synth.m`, which traces both directions, but the IRI version differs from the authors' (they ran IRI-2016) and
+this is consistent with that reading and no stronger.  One closed vertical entry at 2.0 MHz has a reflection height of 884 km,
+an echo from just above the plasma frequency at the spacecraft, which the script counts as closed.

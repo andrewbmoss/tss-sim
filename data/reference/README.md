@@ -234,6 +234,8 @@ revision 1 of the flag only; the pinned flag is revision 2 and the later summari
 
 `oblique_a3_by_distance` is derived from the cases of `oblique_a3_rates` by `scripts/oblique_a3_by_distance.py` (no run repeated): the rates by wall distance and for the near walls, 20 and 50 km, together.  Cite it for the headline.
 
+`chartier2022_b1` is a run of the authors' vendored Fig. 2 script (PHaRLAP 4.7.4, IRI-2020), not a tss-sim study and not `--strict`: 98 of 273 closed on the paper's three links, 126 of 364 with the reverse oblique link, against the paper's 129.  Its README and `run_fig02_b1.diff` list the edits to the script.
+
 A2 pins, strict at 7728690: `oblique_a2` (936 structure-frequency rows, PHaRLAP against A1 with a vertical gradient, 40.9 s) and `oblique_a2_uniform` (the same walls with no vertical
 gradient, the control, 45.7 s, `--set oblique_a2.uniform_profile=true`).  Cite both.  Pins made earlier on branches `claude/oblique-pins3` and `claude/oblique-pins4` have
 a longitude-scale error (wall 7.9 % too far) and are not to be merged.

@@ -2704,6 +2704,7 @@ preceding pin commit, because a finished pin is an uncommitted folder and `--str
 * **By wall distance (`oblique_a3_by_distance`, derived from the pinned cases, `scripts/oblique_a3_by_distance.py`):** the headline is the near walls, where A1
   agrees best with PHaRLAP.  At 20 and 50 km: contaminated 46 of 252, 18 % (14 to 23 %); median height-error change 54 km (49 to 60 km); flagged 18 of 46, 39 % (26 to 54 %).
   The pooled 20 %, 12.4 km and 49 % are not an upper bound (the median is lower and the detection higher), and 33 of the 46 near contaminated profiles are high-night.
+* **Case B, B1 (27 Dec, `data/reference/chartier2022_b1`, not a study):** the authors' Fig. 2 script through PHaRLAP 4.7.4 and IRI-2020 closes 98 of 273 on the paper's three links and 126 of 364 with the reverse oblique link (paper: 129; nisc-verify's Chapman tracer: 100).  Vertical links close from 2.0 MHz, the oblique link from 5.0 MHz, foF2 is 9.08 and 8.82 MHz.  See `docs/oblique-echoes.md`.
 * **A4 (`tss.l3_signal.offvertical_flag`):** revision 2 flags 10 of 108 clean cases (9 %, 5 to 16 %), 61 of 124 contaminated walls
   (49 %, 41 to 58 %) and 50 of 506 other walls (10 %).  The detection ranges from 26 % (50 km) to 67 % (20 km) with wall distance and
   differs a lot between profiles.  Misses are smooth follows of the wall echo.
