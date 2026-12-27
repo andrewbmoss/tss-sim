@@ -59,6 +59,7 @@ CONFIGURATION
     configuration: leo_500km_single
     noise_free: true
     workers: null                     # default: cores less two
+    checkpoint: null                  # a path: each finished pass is kept there and a rerun skips it
 
 RUNNING
 -------
@@ -86,7 +87,7 @@ from tss.studies.jobs import record_seeds
 DEFAULTS: dict[str, Any] = {
     "seeds": list(range(1, 31)), "profiles": None, "dts_s": [60.0, 120.0, 264.0, 522.0], "cases": None,
     "w_mps": 25.0, "rate_noise_mps": 10.0, "n_freq": 25, "configuration": "leo_500km_single",
-    "noise_free": True, "workers": None,
+    "noise_free": True, "workers": None, "checkpoint": None,
 }
 STARTS = ("truth", "tracker")
 """The starting plasma frequency at the spacecraft: the true one, or the tracker's."""
@@ -439,6 +440,46 @@ def _worker(args: tuple) -> dict[str, Any]:
     return run_pass(job, config, opts, noise=noise)
 
 
+def _checkpoint_key(config: Mapping[str, Any], opts: Mapping[str, Any], n_jobs: int) -> str:
+    """What decides the passes: the settings, the configuration, the commit and its dirty files.  Where the file is
+    kept and how many workers run do not change a pass."""
+    import json
+    import zlib
+
+    from tss.provenance import git_state
+
+    state = git_state()
+    code = {"commit": state.get("commit"), "dirty": state.get("dirty"), "dirty_files": sorted(state.get("dirty_files") or [])}
+    given = {k: v for k, v in opts.items() if k not in ("checkpoint", "workers")}
+    cfg = {k: v for k, v in config.items() if k != "wp5_route_two"}
+    blob = json.dumps({"opts": given, "config": cfg, "jobs": n_jobs, "code": code}, sort_keys=True, default=str)
+    return f"{zlib.crc32(blob.encode()):08x}-{len(blob)}"
+
+
+def _read_checkpoint(path: Path, key: str) -> dict[int, dict[str, Any]]:
+    """The passes kept in ``path``; refuses a file another run wrote.  A record cut short when the run stopped is dropped."""
+    import pickle
+
+    done: dict[int, dict[str, Any]] = {}
+    if not path.exists() or path.stat().st_size == 0:
+        return done
+    with path.open("rb") as fh:
+        try:
+            head = pickle.load(fh)
+        except (EOFError, pickle.UnpicklingError):
+            return done
+        if head != {"key": key}:
+            raise ValueError(f"{path} was written by a different run (settings, configuration or commit changed);"
+                             " move it aside or delete it")
+        while True:
+            try:
+                i, res = pickle.load(fh)
+            except (EOFError, pickle.UnpicklingError):
+                break
+            done[int(i)] = res
+    return done
+
+
 def compute(config: dict[str, Any]) -> dict[str, Any]:
     from tss.studies import wp4_campaign as w
 
@@ -453,16 +494,49 @@ def compute(config: dict[str, Any]) -> dict[str, Any]:
     workers = max(1, min(workers, len(jobs)))
     t0 = time.perf_counter()
     done: dict[tuple, dict[str, Any]] = {}
-    if workers == 1:
-        for job, noise in jobs:
-            done[(job, noise)] = run_pass(job, config, opts, noise=noise)
-    else:
-        with ProcessPoolExecutor(max_workers=workers) as ex:
-            futures = {ex.submit(_worker, (job, config, opts, noise)): (job, noise) for job, noise in jobs}
-            for i, fut in enumerate(as_completed(futures), 1):
-                done[futures[fut]] = fut.result()
-                if i % 200 == 0:
-                    print(f"wp5_route_two: {i}/{len(jobs)} passes, {(time.perf_counter() - t0) / 60:.1f} min", flush=True)
+    path = Path(str(opts["checkpoint"])) if opts.get("checkpoint") else None
+    key = _checkpoint_key(config, opts, len(jobs))
+    kept = _read_checkpoint(path, key) if path else {}
+    out_fh = None
+    if path:
+        import pickle
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        out_fh = path.open("wb")           # the header and the passes kept: a record cut short at the end is dropped
+        pickle.dump({"key": key}, out_fh)
+        for i, res in kept.items():
+            pickle.dump((i, res), out_fh)
+        out_fh.flush()
+    for i, (job, noise) in enumerate(jobs):
+        if i in kept:
+            done[(job, noise)] = kept[i]
+    if kept:
+        print(f"wp5_route_two: {len(kept)}/{len(jobs)} passes taken from the checkpoint", flush=True)
+    todo = [i for i, (job, noise) in enumerate(jobs) if (job, noise) not in done]
+
+    def keep(i: int, res: dict[str, Any]) -> None:
+        done[jobs[i]] = res
+        if out_fh:
+            import pickle
+
+            pickle.dump((i, res), out_fh)
+            out_fh.flush()
+
+    try:
+        if workers == 1:
+            for i in todo:
+                keep(i, run_pass(jobs[i][0], config, opts, noise=jobs[i][1]))
+        else:
+            with ProcessPoolExecutor(max_workers=workers) as ex:
+                futures = {ex.submit(_worker, (jobs[i][0], config, opts, jobs[i][1])): i for i in todo}
+                for n, fut in enumerate(as_completed(futures), 1):
+                    keep(futures[fut], fut.result())
+                    if n % 200 == 0:
+                        print(f"wp5_route_two: {len(done)}/{len(jobs)} passes, {(time.perf_counter() - t0) / 60:.1f} min",
+                              flush=True)
+    finally:
+        if out_fh:
+            out_fh.close()
     wall = time.perf_counter() - t0
     records = {job: done[(job, True)] for job, noise in jobs if noise}
     free = {job: done[(job, False)] for job, noise in jobs if not noise}

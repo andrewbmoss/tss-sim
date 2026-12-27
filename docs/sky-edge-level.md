@@ -80,3 +80,26 @@ draws of the pilot (20,000 samples, seed 17):
 | O1, 900 km, solar minimum | 20, 20, 20, 0, 0 (60, 40 start) | 24.1 | 5, 86, 9, 0, 0 (100, 95 start) | 95.0 |
 
 A set saved before the option (every pilot file) loads as `equal`.
+
+## The full sweep (`trade_space.mode="full"`)
+
+The `full` block of `config/campaigns/trade_space.yaml` runs the 64 crossed cells and the 14 slice cells of the design note
+on 16 scene sets, with proportional allocation, the peak step and the sky curve as above.  The slices are about the
+governing cell (900 km, O1, solar minimum) at 5 and 20 m:
+
+| Slice | Values | Reaches the chain through |
+|---|---|---|
+| power | 0.1, 0.25, 0.5 W (1.0 W governing) | `instrument_overrides.transmit.power_w` |
+| dwell | 13.4, 40.2 ms (26.8 ms governing) | `sweep.step_dwell_s` (the active sweep is 2.13, 4.26 and 6.39 s) |
+| sky | 1e7, 4e7 K at 0.33 MHz | the `l2` entry, `sky_edge_k` |
+
+Cell names carry the slice (`_p0.5w`, `_d13.4ms`, `_sky1e07k`).  The 1400 km cells carry the note "goal altitude, expected
+exceedance"; SCI-23 is scored in O2 cells only; `trade_space_o3.csv` pairs each O1 cell with its O2 cell.  Cost per run does
+not change with power, dwell or sky level (23 to 27 CPU-s on the smoke cells).
+
+The sky curve is an assumption: a log-log line from the Franklin value at 0.6 MHz to K at 0.33 MHz, Franklin above.  Its effect
+is limited to scenes with a start below 0.6 MHz; the pilot's scenes show the median sigma moving 1 to 9 % with no trend.
+
+Run it with `python scripts/wp7_p3_run.py` (sweep, then the 900 km C3 check).  A stopped run is resumed by running the same
+command: finished cells are in `cells_done`, and the walls and route two studies keep their finished ionograms and passes in
+`checkpoint.jsonl` and `checkpoint.pkl`.

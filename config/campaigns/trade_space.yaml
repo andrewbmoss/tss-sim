@@ -40,7 +40,7 @@ trade_space:
   verdict:
     bar_threshold: 0.95
     bar_goal: 0.99
-  # `smoke` (P1, the Chapman set) or `pilot` (P2, the IRI scene sets of the pilot block).
+  # `smoke` (P1, the Chapman set), `pilot` (P2, the IRI scene sets of the pilot block) or `full` (P3, the sweep of the `full` block).
   mode: smoke
   # The P2 pilot (design note section 8): one orbit class at two altitudes and two antenna lengths, 100 IRI scenes per cell.
   # The scenes are drawn once per altitude (20,000 samples of the orbit class with the band-edge sampler, seed 17, one batched
@@ -67,6 +67,28 @@ trade_space:
       enabled: false               # settings of `tss.l4_retrieval.peak` (none here: the defaults)
     sky_k: [null]                  # sky brightness at the 0.33 MHz band edge, K, one cell per entry; null is the L2 model as it is.
                                    # A number sets `sky_edge_k` of the baseline L2 (WP12 bracket 1e7 to 4e7 K, docs/sky-edge-level.md)
+  # The P3 full sweep (`trade_space.mode="full"`): the 64 crossed cells and the 14 slice cells of `grid` on IRI scene sets (one per
+  # altitude, orbit class and solar level: 16), the Chapman set, 8,760 chain runs.  Started with
+  #   tss study trade_space --out results/wp7_p3_sweep --strict --set 'trade_space.mode="full"'
+  # from a clean committed tree.  A stopped sweep resumes in the same --out folder (`cells_done`).
+  full:
+    n_draw: 20000                  # orbit samples per set, as in the pilot
+    sample_seed: 17
+    epoch0: "2015-01-01T00:00:00"
+    topside: NeQuick
+    allocation: proportional       # Andrew, 26 Dec 2026: `total` scenes by band probability, `floor` at least in each band
+    total: 100
+    floor: 5
+    peak: {enabled: true}          # the F2 peak step, so that SCI-01 is logged
+    clutter: ["on"]
+    tilts_deg: [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
+    workers: 18                    # the PC has 20 logical processors; lower it when it is busy
+    chapman:                       # the structural cases at each altitude and antenna length: 6 profiles x 5 seeds x clutter on and off
+      profiles: null               # null: the six of `wp4_campaign`
+      seeds: [1, 2, 3, 4, 5]
+      clutter: ["on", "off"]
+      altitudes_km: null           # null: those of `grid`
+      antenna_lengths_m: null
   # The P1 smoke grid: two cells that reproduce rows of the pinned `wp6_budget` (the control and a grid cell).
   smoke:
     cells: [leo_500km_single, wp7_a1_900km_20m]
