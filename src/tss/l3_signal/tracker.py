@@ -317,6 +317,24 @@ class TrackerSettings:
     # and the inversion would otherwise start from the lowest of them.
     start_support: bool = True
     start_support_columns: float = 12.0
+    # ``ring_zero`` (WP7, 27 December 2026; off by default): a column may give the onboard plasma frequency only if it rings from zero
+    # range (:func:`ring_columns`).  A resonance is excited at the spacecraft and rings outward from the first range cell.  With a
+    # sensitive antenna the first columns of the O trace above the cut-off are hot over a third of the column (the echo and the spread
+    # F behind it), which the whole-column rule of :func:`streak_columns` also calls ringing, and the start took the highest of them
+    # below the trace floor: 4 to 7 columns above f_N.  A column counts as ringing from zero range when at least ``ring_zero_fraction``
+    # of its first ``ring_zero_m`` is hot.  The streak columns themselves (and so the trace search and the floor) are not changed.
+    ring_zero: bool = False
+    ring_zero_m: float = 16.0e3
+    ring_zero_fraction: float = 0.5
+    # ``start_agree`` (WP7, 27 December 2026; off by default): the second corroboration of a resonance start.  ``start_support`` keeps
+    # a start above the lowest O sample only where the trace floor is more than ``start_support_columns`` columns above that sample,
+    # a margin taken from the ISIS cases.  Under a 1 f_H ring of a sensitive antenna the clutter makes a rising string of O samples
+    # 4 to 14 columns below the start and the floor, and the check moved a correct start down onto the first of them.  With the option
+    # on, a resonance, pair or upper-hybrid start that the floor corroborates (no more than two columns under the floor and not above
+    # it by more than two) is kept when the lowest O sample is more than ``start_agree_columns`` columns under the floor.  Two
+    # independent observables, the ringing column and the first persistent trace, then agree, and no echo returns below f_N.
+    start_agree: bool = False
+    start_agree_columns: float = 3.0
     preset: str = "current"
     # The WP6 follow-on (the low end of the O trace), on by default since the freeze of 15 December 2026
     # (:data:`LOW_START_TRACKER`); ``preset="pre_freeze"`` turns it off.  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
@@ -449,6 +467,10 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
     if not s.start_support:
         off |= {"start_support", "start_support_columns"}
+    if not s.ring_zero:
+        off |= {"ring_zero", "ring_zero_m", "ring_zero_fraction"}
+    if not s.start_agree:
+        off |= {"start_agree", "start_agree_columns"}
     if not s.no_echo_reject:
         off |= {"no_echo_reject", "no_echo_run", "no_echo_snr_db", "no_echo_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
@@ -545,6 +567,16 @@ def streak_columns(img_db: np.ndarray, grid_m: float, s: TrackerSettings) -> np.
     return (np.mean(hot[:, :near], axis=1) >= s.streak_near_fraction) | (np.mean(hot, axis=1) > s.streak_fraction)
 
 
+def ring_columns(img_db: np.ndarray, grid_m: float, s: TrackerSettings) -> np.ndarray:
+    """Columns hot from zero range: at least ``ring_zero_fraction`` of the first ``ring_zero_m`` is over ``streak_snr_db``.
+
+    A resonance rings outward from the first range cell, so its column is hot there.  The first columns of an O trace above the
+    cut-off are hot too (the echo and its spread F), but from the echo's range, not from zero.
+    """
+    n = max(int(round(s.ring_zero_m / grid_m)), 1)
+    return np.mean(img_db[:, :n] > s.streak_snr_db, axis=1) >= s.ring_zero_fraction
+
+
 def step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
     """Half the sweep step at each frequency: half the gap to each neighbour, averaged inside the sweep."""
     f = np.asarray(freq_hz, dtype=float)
@@ -555,9 +587,18 @@ def step_halfwidths(freq_hz: np.ndarray) -> np.ndarray:
 
 
 def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, f_h_hz: float,
-                   grid_m: float, s: TrackerSettings) -> dict[str, Any]:
-    """Local plasma frequency from the resonances or the trace start; f_x from it and f_H."""
+                   grid_m: float, s: TrackerSettings, ring: np.ndarray | None = None) -> dict[str, Any]:
+    """Local plasma frequency from the resonances or the trace start; f_x from it and f_H.
+
+    ``ring`` (:func:`ring_columns`) is used only with ``s.ring_zero``: a resonance reading then comes from a streak column that
+    also rings from zero range.  The trace floor and the trace start still leave out every streak column.
+    """
     f = np.asarray(freq_hz, dtype=float)
+    streak_all = np.asarray(streak, dtype=bool)
+    if s.ring_zero and ring is not None:
+        streak = streak_all & np.asarray(ring, dtype=bool)
+    else:
+        streak = streak_all
     half = step_halfwidths(f)
     gyro = np.zeros(f.size, dtype=bool)
     gyro_wide = np.zeros(f.size, dtype=bool)
@@ -576,7 +617,7 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         # Columns at or next to a gyroharmonic are left out: the resonance
         # there can ring in two or three adjacent columns and look like a
         # trace start.
-        strong = np.any(img_db > s.design_snr_db + 2.0, axis=1) & ~streak & ~gyro_wide
+        strong = np.any(img_db > s.design_snr_db + 2.0, axis=1) & ~streak_all & ~gyro_wide
         for i in range(f.size - 1):
             if strong[i] and np.count_nonzero(strong[i + 1: i + 4]) >= s.floor_persist:
                 floor = float(f[i] - half[i])
@@ -609,8 +650,8 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         # (any echo in the next three columns): near f_N the trace rises
         # steeply, so the next point may already be far out.
         near = max(int(s.start_max_m / grid_m), 1)
-        hit_near = np.any(img_db[:, :near] > s.design_snr_db + 2.0, axis=1) & ~streak
-        hit_any = np.any(img_db > s.design_snr_db, axis=1) & ~streak
+        hit_near = np.any(img_db[:, :near] > s.design_snr_db + 2.0, axis=1) & ~streak_all
+        hit_any = np.any(img_db > s.design_snr_db, axis=1) & ~streak_all
         for i in range(f.size - 1):
             if hit_near[i] and np.any(hit_any[i + 1: i + 4]):
                 f_n, method = float(f[i] - half[i]), "trace_start"
@@ -623,14 +664,14 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         if reading is not None:
             f_n, method = reading, "resonance_uh"
     if s.fn_prior == "moving_trace":
-        i = moving_start_index(img_db, ~streak & ~gyro_wide, grid_m, s)
+        i = moving_start_index(img_db, ~streak_all & ~gyro_wide, grid_m, s)
         if i is not None:
             f_n, method = float(f[i] - half[i]), "moving_trace"
     f_x = float(0.5 * f_h_hz + math.sqrt(0.25 * f_h_hz**2 + f_n**2)) if np.isfinite(f_n) else float("nan")
     return {"f_n_hz": f_n, "f_h_hz": float(f_h_hz), "f_x_hz": f_x, "f_n_method": method,
             "f_n_near_rule_hz": near_rule, "trace_floor_hz": floor,
-            "gyro_columns": [float(v) for v in f[gyro & streak]],
-            "streak_columns": [float(v) for v in f[streak]]}
+            "gyro_columns": [float(v) for v in f[gyro & streak_all]],
+            "streak_columns": [float(v) for v in f[streak_all]]}
 
 
 def moving_start_index(img_db: np.ndarray, ok_col: np.ndarray, grid_m: float, s: TrackerSettings) -> int | None:
@@ -1313,6 +1354,16 @@ def check_start(pri: dict[str, Any], freq_hz: np.ndarray, range_o_m: np.ndarray,
         out["start_support_lowest_o_hz"] = f_lo
         out["f0_check"] = "kept_floor_supported"
         return out
+    if s.start_agree and np.isfinite(f_n) and f_n >= f_lo and np.isfinite(floor) and floor > f_lo \
+            and method in ("resonance", "resonance_pair", "resonance_uh"):
+        k = int(np.argmin(np.abs(f - floor)))
+        below_floor = int(np.count_nonzero((f > f_lo) & (f <= floor + half[k])))
+        above_floor = int(np.count_nonzero((f > floor) & (f <= f_n)))
+        under_floor = int(np.count_nonzero((f > f_n) & (f <= floor)))
+        if below_floor > s.start_agree_columns and above_floor <= 2 and under_floor <= 2:
+            out["start_support_lowest_o_hz"] = f_lo
+            out["f0_check"] = "kept_floor_agreed"
+            return out
     if not np.isfinite(f_n) or f_n >= f_lo:
         replace_with, why = f_lo - s.f0_offset_steps * step, "above_lowest_o"
     elif method in ("resonance", "trace_start") and (bound - f_n) / step > s.f0_check_steps:
@@ -1589,9 +1640,10 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     n_r = img.shape[1]
     r_grid = (np.arange(n_r) + 0.5) * s.grid_m
     streak = streak_columns(img, s.grid_m, s)
+    ring = ring_columns(img, s.grid_m, s) if s.ring_zero else None
     img = _flatten_background(img, streak)
     f_h_sat = float(np.asarray(fld(np.array([h_sat_m]))[0])[0])
-    pri = onboard_priors(freq, img, streak, f_h_sat, s.grid_m, s)
+    pri = onboard_priors(freq, img, streak, f_h_sat, s.grid_m, s, ring=ring)
     shadowed = _shadow_suppress(img, s.grid_m, s)
     score = _llr(shadowed, s)
     half = step_halfwidths(freq)
@@ -1935,7 +1987,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     out_rng[rej] = np.nan
     if s.f0_check:
         pri = check_start(pri, freq, out_rng[:, 0], s)
-        if pri.get("f0_check") == "kept_floor_supported":
+        if pri.get("f0_check") in ("kept_floor_supported", "kept_floor_agreed"):
             # the start was kept against the lowest O sample: the samples under it are not echoes of the profile, and the
             # inversion would take the lowest of them as its start (it falls back on the lowest O sample), so they go
             under = np.isfinite(out_rng[:, 0]) & (freq < float(pri["f_n_hz"]))
