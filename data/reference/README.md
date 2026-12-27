@@ -222,3 +222,10 @@ pull request 29.
 `wp6_baseline`, `wp6_sigma_calibration`, `wp6_f0`, `wp6_bias`, `wp6_coverage`,
 `wp6_mc`, `field_inversion_current`.  Do not cite them as current; the Technical
 Volume gives their values only as the "before" of the corrections.
+
+## Oblique echoes, A3 to A5 (27 December 2026)
+
+Strict pins of the oblique-echo studies (`docs/oblique-echoes.md`), from a clean tree on the PC: `oblique_a5` (seconds; closed form on `aoa_options_credit`),
+`oblique_a3` (126 chain runs, test seeds 21 to 23, 5.9 min) and `oblique_a3_dev` (the same with the development seeds 11 to 13, 6.4 min).  The manifest of an
+A3 pin records the preceding pin commit, because a finished pin is an uncommitted folder.  The summaries say "the flag's rules were fixed before the run", which holds for
+revision 1 of the flag only; the pinned flag is revision 2.

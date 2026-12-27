@@ -60,7 +60,12 @@ PROFILES = ("mid_day_max", "mid_day_min", "mid_night_min", "eq_evening_max", "hi
 DISTANCES_KM = (20.0, 50.0, 100.0, 200.0, 400.0)
 RATIOS = (3.0, 10.0, 100.0)
 TILTS_DEG = (2.0, 5.0, 10.0)
-SEEDS = (11, 12, 13)
+#: Test seeds: the flag's revision 2 was made after seeing seeds 11 to 13 (``DEV_SEEDS``), so the pinned run that is cited
+#: for it uses these.
+SEEDS = (21, 22, 23)
+#: Development seeds, on which revision 1 of the flag was scored and revision 2 was made.  Pinned separately as
+#: ``oblique_a3_dev`` (``--set oblique_a3.seeds=[11,12,13]``).
+DEV_SEEDS = (11, 12, 13)
 SCALE_LENGTH_KM = 10.0
 VISIBLE_SNR_DB = 10.0
 VISIBLE_COLUMNS = 3
@@ -68,22 +73,27 @@ ON_ECHO_M = 15.0e3
 CONTAMINATED_SAMPLES = 3
 
 DEFAULTS: dict[str, Any] = {"workers": None, "profiles": list(PROFILES), "distances_km": list(DISTANCES_KM),
-                            "ratios": list(RATIOS), "tilts_deg": list(TILTS_DEG), "seeds": list(SEEDS)}
+                            "ratios": list(RATIOS), "tilts_deg": list(TILTS_DEG), "seeds": list(SEEDS),
+            "pair_all": False, "extra_level_seeds": []}
 
 
 def draw_cases(opts: dict[str, Any]) -> list[dict[str, Any]]:
+    """The cases.  By default each wall of a profile takes one of the seeds in turn.  With ``pair_all`` every wall is run
+    with every seed, and ``extra_level_seeds`` adds clean cases on further seeds (more false-alarm cases for the same
+    cost as one chain run each)."""
     seeds = [int(s) for s in opts["seeds"]]
+    extra = [int(s) for s in (opts.get("extra_level_seeds") or [])]
     cases: list[dict[str, Any]] = []
     for p in opts["profiles"]:
-        for k, s in enumerate(seeds):
+        for k, s in enumerate(seeds + extra):
             cases.append({"kind": "level", "profile": p, "seed": s, "seed_index": k})
     for p in opts["profiles"]:
         n = 0
         for d in opts["distances_km"]:
             for ratio in opts["ratios"]:
-                k = n % len(seeds)
-                cases.append({"kind": "wall", "profile": p, "seed": seeds[k], "seed_index": k,
-                              "distance_km": float(d), "ratio": float(ratio)})
+                for k in (range(len(seeds)) if opts.get("pair_all") else [n % len(seeds)]):
+                    cases.append({"kind": "wall", "profile": p, "seed": seeds[k], "seed_index": k,
+                                  "distance_km": float(d), "ratio": float(ratio)})
                 n += 1
         for tilt in opts["tilts_deg"]:
             cases.append({"kind": "tilt", "profile": p, "seed": seeds[0], "seed_index": 0, "tilt_deg": float(tilt)})
@@ -167,6 +177,49 @@ def run_case(case: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
             "flag": bool(verdict["flag"]), "signatures": "+".join(verdict["signatures"])}
 
 
+def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """Wilson score interval (95 %) for k successes in n trials."""
+    if n <= 0:
+        return (float("nan"), float("nan"))
+    p = k / n
+    d = 1.0 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * float(np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d
+    return (max(c - h, 0.0), min(c + h, 1.0))
+
+
+def bootstrap_median_ci(v: list[float], n_boot: int = 2000, seed: int = 20261227) -> tuple[float, float]:
+    """Percentile bootstrap 95 % interval of the median (a fixed seed, so the interval reproduces)."""
+    a = np.asarray([x for x in v if np.isfinite(x)], dtype=float)
+    if a.size == 0:
+        return (float("nan"), float("nan"))
+    rng = np.random.default_rng(seed)
+    meds = np.median(a[rng.integers(0, a.size, size=(n_boot, a.size))], axis=1)
+    return (float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5)))
+
+
+def _rate(k: int, n: int) -> dict[str, Any]:
+    lo, hi = wilson(k, n)
+    return {"k": int(k), "n": int(n), "rate": (k / n if n else float("nan")), "lo": lo, "hi": hi}
+
+
+def _rates(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The rates the flag is judged on, with Wilson intervals, and the median height-error change with a bootstrap one."""
+    lv = [r for r in rows if r["kind"] == "level"]
+    w = [r for r in rows if r["kind"] == "wall"]
+    con = [r for r in w if r["contaminated"]]
+    oth = [r for r in w if not r["contaminated"]]
+    ci = bootstrap_median_ci([r["error_change_m"] for r in con])
+    return {
+        "false_alarm_clean": _rate(sum(bool(r["flag"]) for r in lv), len(lv)),
+        "detected_contaminated": _rate(sum(bool(r["flag"]) for r in con), len(con)),
+        "flagged_other_walls": _rate(sum(bool(r["flag"]) for r in oth), len(oth)),
+        "contaminated_walls": _rate(len(con), len(w)),
+        "median_error_change_contaminated_m": {"n": len(con), "median": _med([r["error_change_m"] for r in con]),
+                                                "lo": ci[0], "hi": ci[1]},
+    }
+
+
 def _med(v: list[float]) -> float:
     a = np.asarray([x for x in v if np.isfinite(x)], dtype=float)
     return float(np.median(a)) if a.size else float("nan")
@@ -177,9 +230,9 @@ def _share(rows: list[dict[str, Any]], key: str = "flag") -> float:
 
 
 def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    level = {(r["profile"], r["seed_index"]): r for r in rows if r["kind"] == "level"}
+    level = {(r["profile"], r["seed"]): r for r in rows if r["kind"] == "level"}
     for r in rows:
-        ref = level.get((r["profile"], r["seed_index"]))
+        ref = level.get((r["profile"], r["seed"]))
         r["error_change_m"] = (r["error_m"] - ref["error_m"]) if ref is not None else float("nan")
     walls = [r for r in rows if r["kind"] == "wall"]
     tilts = [r for r in rows if r["kind"] == "tilt"]
@@ -196,6 +249,7 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
                                 "median_error_change_m": _med([r["error_change_m"] for r in tilts if r["tilt_deg"] == t]),
                                 "flag": _share([r for r in tilts if r["tilt_deg"] == t])}
                  for t in sorted({r["tilt_deg"] for r in tilts})},
+        "rates": _rates(rows),
     }
     return out
 
@@ -249,15 +303,24 @@ def _text(res: dict[str, Any]) -> str:
     w = s["wall_all"]
     lines = ["# oblique_a3: wall and tilt through the chain, and the single-antenna flag", "",
              f"{len(res['rows'])} chain runs on {res['workers']} workers, {res['wall_s'] / 60:.1f} min.  The wall is an infinite "
-             "smooth plane (a specular upper bound); the flag's rules were fixed before the run.", "",
+             "smooth plane (a specular upper bound); the flag is revision 2 (docs/oblique-echoes.md).", "",
              f"**Level cases** ({s['level']['n']}): flag false alarm {pc(s['level']['false_alarm'])}, median height error "
              f"{km(s['level']['median_error_m'])} km, rules that fired {s['level']['signatures']}.", "",
              f"**Walls** ({w['n']}): echo visible in {w['visible']}, profile contaminated in {w['contaminated']}; flag on all "
              f"{pc(w['flag_all'])}, on visible {pc(w['flag_visible'])}, on contaminated {pc(w['flag_contaminated'])}; median "
              f"height-error change {km(w['median_error_change_m_all'])} km (contaminated "
              f"{km(w['median_error_change_m_contaminated'])} km).", "",
-             "| Wall distance | n | visible | contaminated | flag, contaminated | flag, all | error change, contaminated (km) |",
-             "|---|---|---|---|---|---|---|"]
+             "**Rates with 95 % Wilson intervals** (the median change with a bootstrap interval):", ""]
+    rt = s["rates"]
+    for key, label in (("false_alarm_clean", "clean cases flagged"), ("detected_contaminated", "contaminated walls flagged"),
+                       ("flagged_other_walls", "other walls flagged"), ("contaminated_walls", "walls that contaminate")):
+        r = rt[key]
+        lines.append(f"* {label}: {r['k']} of {r['n']}, {100 * r['rate']:.0f} % ({100 * r['lo']:.0f} to {100 * r['hi']:.0f} %)")
+    m = rt["median_error_change_contaminated_m"]
+    lines += [f"* median height-error change, contaminated walls: {km(m['median'])} km, n = {m['n']} "
+              f"({km(m['lo'])} to {km(m['hi'])} km)", "",
+              "| Wall distance | n | visible | contaminated | flag, contaminated | flag, all | error change, contaminated (km) |",
+              "|---|---|---|---|---|---|---|"]
     for k, b in s["wall_by_distance"].items():
         lines.append(f"| {k} | {b['n']} | {b['visible']} | {b['contaminated']} | {pc(b['flag_contaminated'])} | "
                      f"{pc(b['flag_all'])} | {km(b['median_error_change_m_contaminated'])} |")

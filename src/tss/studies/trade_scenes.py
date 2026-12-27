@@ -111,6 +111,11 @@ class SceneSet:
     extra: np.ndarray
     extra_columns: tuple[str, ...] = field(default_factory=tuple)
     label: str = ""
+    #: How the scenes were shared among the bands: ``equal`` (``per_band`` each, the pilot's rule) or ``proportional``
+    #: (``total`` scenes shared by band probability with at least ``floor`` in each band that has scenes).
+    allocation: str = "equal"
+    total: int = 0
+    floor: int = 0
 
     @property
     def n_scenes(self) -> int:
@@ -136,7 +141,9 @@ class SceneSet:
                 "covered": self.covered, "coverage": self.coverage, "per_band": self.per_band,
                 "band_prob": [float(x) for x in self.band_prob], "band_available": [int(x) for x in self.band_available],
                 "scenes_per_band": [int(np.sum(self.band == k)) for k in range(len(self.band_prob))],
-                "n_scenes": self.n_scenes, "label": self.label}
+                "n_scenes": self.n_scenes, "label": self.label,
+                **({"allocation": self.allocation, "total": self.total, "floor": self.floor}
+                   if self.allocation != "equal" else {})}
 
     def save(self, path: str | Path) -> None:
         np.savez_compressed(
@@ -145,7 +152,8 @@ class SceneSet:
             alt_grid_m=self.alt_grid_m, band_prob=self.band_prob, band_available=self.band_available,
             lat_deg=self.lat_deg, lon_deg=self.lon_deg, epoch=np.array(self.epoch), fn_sat_hz=self.fn_sat_hz,
             band=self.band, weight=self.weight, ne=self.ne, extra=self.extra,
-            extra_columns=np.array(self.extra_columns), label=self.label)
+            extra_columns=np.array(self.extra_columns), label=self.label,
+            allocation=self.allocation, total=self.total, floor=self.floor)
 
     @classmethod
     def load(cls, path: str | Path) -> SceneSet:
@@ -156,17 +164,92 @@ class SceneSet:
             covered=int(z["covered"]), per_band=int(z["per_band"]), alt_grid_m=z["alt_grid_m"], band_prob=z["band_prob"],
             band_available=z["band_available"], lat_deg=z["lat_deg"], lon_deg=z["lon_deg"],
             epoch=[str(e) for e in z["epoch"]], fn_sat_hz=z["fn_sat_hz"], band=z["band"], weight=z["weight"], ne=z["ne"],
-            extra=z["extra"], extra_columns=tuple(str(c) for c in z["extra_columns"]), label=str(z["label"]))
+            extra=z["extra"], extra_columns=tuple(str(c) for c in z["extra_columns"]), label=str(z["label"]),
+            allocation=str(z["allocation"]) if "allocation" in z else "equal",
+            total=int(z["total"]) if "total" in z else 0, floor=int(z["floor"]) if "floor" in z else 0)
 
 
 def _iso(when: dt.datetime) -> str:
     return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def allocate_counts(available: Any, prob: Any, *, rule: str = "equal", per_band: int = 20, total: int = 100,
+                    floor: int = 5) -> np.ndarray:
+    """How many scenes each band gets.
+
+    ``equal``: ``min(per_band, available)`` in every band, the rule of the P2 pilot.
+
+    ``proportional``: ``total`` scenes shared by the band probabilities ``prob``, with at least ``min(floor, available)``
+    in every band that has scenes and at most ``available``.  A band whose proportional share is below the floor is held
+    at the floor and the rest share what remains (so the weights, which are the band probability over its scenes, are
+    equal outside the floor bands).  Fractions go by the largest remainder.  Where the floors alone come to more than
+    ``total`` every band gets its floor, and the set is larger than ``total``.
+    """
+    avail = np.asarray(available, dtype=int)
+    p = np.asarray(prob, dtype=float)
+    if rule == "equal":
+        return np.minimum(avail, int(per_band))
+    if rule != "proportional":
+        raise ValueError(f"allocation rule must be 'equal' or 'proportional', got {rule!r}")
+    nb = avail.size
+    lo = np.minimum(int(floor), avail)
+    n = np.zeros(nb, dtype=int)
+    fixed = avail <= 0
+    free = ~fixed
+    for _ in range(nb + 1):
+        left = int(total) - int(n[fixed].sum())
+        pf = p[free].sum()
+        if not free.any() or pf <= 0.0:
+            break
+        ideal = np.where(free, p / pf * left, 0.0)
+        low = free & (ideal < lo)
+        high = free & (ideal > avail)
+        if not (low.any() or high.any()):
+            break
+        n[low], n[high & ~low] = lo[low], avail[high & ~low]
+        fixed = fixed | low | high
+        free = ~fixed
+    left = int(total) - int(n[fixed].sum())
+    if free.any() and left > 0 and p[free].sum() > 0.0:
+        ideal = np.where(free, p / p[free].sum() * left, 0.0)
+        base = np.floor(ideal).astype(int)
+        base = np.where(free, np.minimum(np.maximum(base, lo), avail), n)
+        order = np.argsort(-(ideal - np.floor(ideal)))
+        n = np.where(free, base, n)
+        short = int(total) - int(n.sum())
+        for k in order:
+            if short <= 0:
+                break
+            if free[k] and n[k] < avail[k]:
+                n[k] += 1
+                short -= 1
+    elif free.any():
+        n = np.where(free, lo, n)
+    return n
+
+
+def effective_size(prob: Any, counts: Any, *, started_from: int = 1) -> float:
+    """Kish's effective size ``(sum w)^2 / sum w^2`` of the scenes of bands ``started_from`` upward.
+
+    The weight of a scene is its band probability over the scenes taken in that band (bands 1 to 4 are where the
+    retrieval starts).  It is what the share verdict of a cell has to work with.
+    """
+    p = np.asarray(prob, dtype=float)[started_from:]
+    n = np.asarray(counts, dtype=float)[started_from:]
+    ok = n > 0
+    sw = float(np.sum(p[ok]))
+    sw2 = float(np.sum(n[ok] * (p[ok] / n[ok]) ** 2))
+    return sw * sw / sw2 if sw2 > 0.0 else 0.0
+
+
 def draw_scene_set(backend: Any, *, altitude_km: float, orbit_class: str, solar: str, alt_grid_m: np.ndarray,
                    n_draw: int = 20000, per_band: int = 20, seed: int = 17, epoch0: str = EPOCH0,
-                   duration_days: float = 365.25, chunk: int = 20000) -> SceneSet:
+                   duration_days: float = 365.25, chunk: int = 20000, allocation: str = "equal", total: int = 100,
+                   floor: int = 5) -> SceneSet:
     """Draw the orbit class's samples, run ``backend`` over them in batches and keep ``per_band`` scenes per band.
+
+    ``allocation="proportional"`` shares ``total`` scenes by band probability with ``floor`` at least in each band
+    (:func:`allocate_counts`) instead; ``per_band`` is then not used.
 
     ``backend`` is an L0 backend with ``profiles(lat, lon, when, alt_grid_m)`` and, optionally, ``extra`` (the per-point
     IRI quantities of the last call; collected chunk by chunk).  The orbit sample is the band-edge sampler's, so a draw at
@@ -211,12 +294,14 @@ def draw_scene_set(backend: Any, *, altitude_km: float, orbit_class: str, solar:
     prob = np.zeros(nb)
     weight_of: dict[int, float] = {}
     for k in range(nb):
+        avail[k] = int(np.sum(band == k))
+        prob[k] = avail[k] / n_finite if n_finite else 0.0
+    counts = allocate_counts(avail, prob, rule=allocation, per_band=int(per_band), total=int(total), floor=int(floor))
+    for k in range(nb):
         members = np.flatnonzero(band == k)
-        avail[k] = members.size
-        prob[k] = members.size / n_finite if n_finite else 0.0
         if not members.size:
             continue
-        take = np.sort(rng.choice(members, size=min(int(per_band), members.size), replace=False))
+        take = np.sort(rng.choice(members, size=int(counts[k]), replace=False))
         pick += [int(i) for i in take]
         for i in take:
             weight_of[int(i)] = prob[k] / take.size
@@ -227,7 +312,8 @@ def draw_scene_set(backend: Any, *, altitude_km: float, orbit_class: str, solar:
         n_draw=n, n_finite=n_finite, covered=covered, per_band=int(per_band), alt_grid_m=alt, band_prob=prob,
         band_available=avail, lat_deg=np.asarray(s["lat_deg"], dtype=float)[idx], lon_deg=np.asarray(s["lon_deg"], dtype=float)[idx],
         epoch=[_iso(when[i]) for i in idx], fn_sat_hz=fn[idx], band=band[idx], weight=np.array([weight_of[int(i)] for i in idx]),
-        ne=ne[idx], extra=extra[idx], extra_columns=tuple(EXTRA_COLUMNS), label=str(getattr(backend, "label", "")))
+        ne=ne[idx], extra=extra[idx], extra_columns=tuple(EXTRA_COLUMNS), label=str(getattr(backend, "label", "")),
+        allocation=str(allocation), total=int(total) if allocation != "equal" else 0, floor=int(floor) if allocation != "equal" else 0)
 
 
 # -- the replay tier ------------------------------------------------------------------------------
