@@ -254,7 +254,7 @@ def _text(res: dict[str, Any]) -> str:
     w = s["wall_all"]
     lines = ["# oblique_a3: wall and tilt through the chain, and the single-antenna flag", "",
              f"{len(res['rows'])} chain runs on {res['workers']} workers, {res['wall_s'] / 60:.1f} min.  The wall is an infinite "
-             "smooth plane (a specular upper bound); the flag's rules were fixed before the run.", "",
+             "smooth plane (a specular upper bound); the flag is revision 2 (docs/oblique-echoes.md).", "",
              f"**Level cases** ({s['level']['n']}): flag false alarm {pc(s['level']['false_alarm'])}, median height error "
              f"{km(s['level']['median_error_m'])} km, rules that fired {s['level']['signatures']}.", "",
              f"**Walls** ({w['n']}): echo visible in {w['visible']}, profile contaminated in {w['contaminated']}; flag on all "

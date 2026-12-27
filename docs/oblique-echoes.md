@@ -4,9 +4,11 @@ Andrew decided on 26 December 2026 that oblique echoes are inside the dissertati
 characterized.  This page records the cases, what each phase measured, and what the numbers do not say.  The plan is
 `oblique_echo_plan_2026-12-26.md` (project files and `Dissertation\Plans\`).
 
-**Status of every number below:** exploratory.  The runs were made in a cloud scratch environment, not with `--strict` from a
-clean tree, and no reference output is pinned.  None may be cited in the Technical Volume until the studies are re-run
-with `--strict` on the PC (about 10 min each on four workers) and pinned.
+**Status of the numbers below:** A3, A4 and A5 are pinned (strict, clean tree, on the PC, 27 December 2026):
+`data/reference/oblique_a5`, `oblique_a3` (test seeds 21 to 23) and `oblique_a3_dev` (development seeds 11 to 13).  The
+first scratch runs of 26 December, made in a cloud container, gave slightly different counts on the same seeds (for
+example 17 contaminated walls where the pin has 18), so the pins, not the scratch figures, are the ones to cite.  The
+A2 smoke result is not pinned.  The Technical Volume section waits for the A2 study.
 
 ## Case A: an off-vertical echo back to the same spacecraft
 
@@ -14,22 +16,23 @@ with `--strict` on the PC (about 10 min each on four workers) and pinned.
 |---|---|---|
 | A1 truth echoes | `tss.l1_propagation.offvertical` (`TiltedLayer`, `BubbleWall`) | Done, merged (PR 130) |
 | A2 PHaRLAP fan check of A1 | not yet a study | Smoke run only (below) |
-| A3 profile bias and visibility | study `oblique_a3`, injector `OffVerticalInjector` | Run, not pinned |
-| A4 INS-16 flag against truth | `tss.l3_signal.offvertical_flag`, study `oblique_a3` | Run, not pinned |
-| A5 arrival angle for the SCI-25 goal | study `oblique_a5` | Run, closed form on pinned tables |
+| A3 profile bias and visibility | study `oblique_a3`, injector `OffVerticalInjector` | Pinned |
+| A4 INS-16 flag against truth | `tss.l3_signal.offvertical_flag`, study `oblique_a3` | Pinned |
+| A5 arrival angle for the SCI-25 goal | study `oblique_a5` | Pinned, closed form on pinned tables |
 
 ### A3: what a wall does to the retrieved profile
 
-126 chain runs per seed set (6 Chapman profiles, a clean control, 5 wall distances, 3 density ratios, 3 tilts), 14 s each.
-The wall is an infinite smooth plane, so the echo strength is an upper bound.
+126 chain runs per seed set (6 Chapman profiles, a clean control, 5 wall distances, 3 density ratios, 3 tilts), about 6 min
+on the PC.  The wall is an infinite smooth plane, so the echo strength is an upper bound.  Numbers are from the pin
+`oblique_a3` (seeds 21 to 23); the development seeds `oblique_a3_dev` agree in kind.
 
 * The wall echo is visible (SNR of 10 dB or more at three or more frequencies) in all 90 wall cases.
-* The tracker follows it for three or more samples in 17 to 18 of the 90 cases (19 to 20 %).  Those profiles are
+* The tracker follows it for three or more samples in 18 of the 90 cases (20 %) on both seed sets.  Those profiles are
   called contaminated.  Contamination is zero for a wall at 400 km, and is largest for walls at 50 to 200 km.
-* In a contaminated profile the matched-density height error grows by a median of 25 km (14.6 km on the first seed set,
-  25.4 km on the second), up to 62 km for a wall at 20 km.  Over all wall cases the median change is 0.0 to 0.1 km, so
+* In a contaminated profile the matched-density height error grows by a median of 12.9 km on the test seeds (8.5 km on
+  the development seeds), up to 66 km for a wall at 20 km and 52 km at 50 km.  Over all wall cases the median change is 0.1 km, so
   the effect is confined to the contaminated cases.
-* A tilted layer of 2, 5 and 10 degrees changes the height error by less than 1 km.  This agrees with the 1.5 % range
+* A tilted layer of 2, 5 and 10 degrees changes the height error by 0.0 to 0.8 km.  This agrees with the 1.5 % range
   change of cos(10 degrees), and it means that tilt alone is not the INS-16 problem.
 
 ### A4: the single-antenna INS-16 flag
@@ -38,19 +41,23 @@ The flag uses only the traced ordinary range and the lamination's non-positive-l
 non-positive layer.  It is a stand-in for "range discontinuities and shape anomalies" of Rev H, and it sees only what the
 tracker passes on.
 
-| | Seeds | Clean control, flagged | Contaminated walls, flagged | Other walls, flagged |
-|---|---|---|---|---|
-| Revision 1 (rules fixed before the run) | 11, 12, 13 | 9 of 18 (50 %) | 12 of 18 (67 %) | 25 of 72 (35 %) |
-| Revision 2 (cusp excluded) | 21, 22, 23 | 2 of 18 (11 %) | 11 of 17 (65 %) | 11 of 73 (15 %) |
+| Pin (flag revision, seeds) | Clean control, flagged | Contaminated walls, flagged | Other walls, flagged |
+|---|---|---|---|
+| `oblique_a3`, revision 2, test seeds 21 to 23 | 2 of 18 (11 %) | 10 of 18 (56 %) | 7 of 72 (10 %) |
+| `oblique_a3_dev`, revision 2, development seeds 11 to 13 | 4 of 18 (22 %) | 7 of 18 (39 %) | 7 of 72 (10 %) |
+| Scratch run, revision 1, seeds 11 to 13 (not pinned) | 9 of 18 (50 %) | 12 of 18 (67 %) | 25 of 72 (35 %) |
 
-Revision 1 fired on half of the clean cases.  All of them were the jump rule, at the steep rise of the group range as the
-frequency approaches the layer's critical frequency, which is the ordinary trace and not an off-vertical echo.
-Revision 2 ignores a jump among the last three traced samples.  The revision was made after seeing the revision-1
-control cases, so its numbers are scored on seeds it was not made from (21 to 23).  Seeds 21 to 23 use the same six profiles.  The false-alarm
-rate on other profiles is not known.
+Revision 1 (rules fixed before the run) fired on half of the clean cases in the scratch run.  All of them were the jump
+rule, at the steep rise of the group range as the frequency approaches the layer's critical frequency, which is the
+ordinary trace and not an off-vertical echo.  Revision 2 ignores a jump among the last three traced samples.  It was made
+after seeing the revision-1 control cases, so the cited run is on seeds it was not made from (21 to 23, same six
+profiles; the false-alarm rate on other profiles is not known).  The shares rest on 18 clean cases and 2 to 8
+contaminated cases per wall distance, so the difference between the two seed sets (56 % against 39 % detected) is about
+what the sample size allows.  The pinned summaries still say "rules fixed before the run", which is true of revision 1
+only.
 
-What this shows: with one antenna and a trace-only flag, about two thirds of the contaminated profiles are caught at a
-false-alarm rate of about one in ten on clean profiles and 15 % on walls that did not contaminate.  What it does not
+What this shows: with one antenna and a trace-only flag, between 40 and 55 % of the contaminated profiles are caught at a
+false-alarm rate of 10 to 20 % on clean profiles and about 10 % on walls that did not contaminate.  What it does not
 show: the misses are contaminations where the tracker follows the wall echo smoothly, which no trace-only rule can see.
 The goal of SCI-25, discrimination by arrival angle, needs the vector receive of WP11.
 
