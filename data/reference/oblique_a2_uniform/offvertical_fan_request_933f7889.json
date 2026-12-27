@@ -1,0 +1,73 @@
+{
+  "profile": "high_night",
+  "lat_deg": 70.0,
+  "lon_deg": 0.0,
+  "platform_alt_km": 500.0,
+  "freq_mhz": [
+    1.387739,
+    1.57277,
+    1.71215,
+    1.851529,
+    1.990909,
+    2.130288,
+    2.269667,
+    2.409047,
+    2.548426,
+    2.687805,
+    2.827185,
+    2.966564,
+    3.105944,
+    3.245323,
+    3.384702,
+    3.524082,
+    3.663461,
+    3.80284,
+    3.94222,
+    4.081599,
+    4.220979,
+    4.360358,
+    4.499737,
+    4.639117,
+    4.778496,
+    5.119817
+  ],
+  "tol": [
+    1e-07,
+    0.01,
+    10.0
+  ],
+  "el_min_deg": -30.0,
+  "el_max_deg": 10.0,
+  "el_step_deg": 0.2,
+  "grid_step_km": 5.0,
+  "headroom_km": 400.0,
+  "beyond_km": 300.0,
+  "structures": [
+    {
+      "id": "high_night_d20_r10",
+      "distance_km": 20.0,
+      "scale_length_km": 10.0,
+      "ratio": 10.0
+    },
+    {
+      "id": "high_night_d50_r10",
+      "distance_km": 50.0,
+      "scale_length_km": 10.0,
+      "ratio": 10.0
+    },
+    {
+      "id": "high_night_d100_r10",
+      "distance_km": 100.0,
+      "scale_length_km": 10.0,
+      "ratio": 10.0
+    },
+    {
+      "id": "high_night_d200_r10",
+      "distance_km": 200.0,
+      "scale_length_km": 10.0,
+      "ratio": 10.0
+    }
+  ],
+  "tag": "933f7889",
+  "profile_file": "offvertical_fan_profile_933f7889.csv"
+}
