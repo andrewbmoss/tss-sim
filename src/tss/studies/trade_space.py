@@ -823,12 +823,16 @@ def _plan_cell(c: fe.CellSpec, is_slice: bool) -> dict[str, Any]:
 
 def sweep_plan(block: dict[str, Any]) -> SweepPlan:
     """What the full sweep runs.  Slices are about the governing cell and use its scene set; the Chapman cells are one per
-    altitude and antenna length, in the first orbit class (the profiles carry their own position, so the class changes nothing)."""
+    altitude and antenna length, in the first orbit class (the profiles carry their own position, so the class changes nothing).
+
+    ``full.only`` (a list of cell names) keeps those cells only, and the scene sets they need: for a smoke run of some of them."""
     from tss.studies import wp4_campaign as w
 
     grid, full = block["grid"], block.get("full") or {}
-    crossed = [_plan_cell(c, False) for c in fe.grid_cells(grid)]
-    slices = [_plan_cell(c, True) for c in fe.grid_slices(grid)]
+    only = set(full.get("only") or [])
+    keep = (lambda c: c["cell"] in only) if only else (lambda c: True)  # noqa: E731
+    crossed = [c for c in (_plan_cell(c, False) for c in fe.grid_cells(grid)) if keep(c)]
+    slices = [c for c in (_plan_cell(c, True) for c in fe.grid_slices(grid)) if keep(c)]
     sets = sorted({c["set"] for c in [*crossed, *slices]})
     ch = dict(full.get("chapman") or {})
     alts = [int(h) for h in (ch.get("altitudes_km") or grid["altitudes_km"])]
@@ -837,6 +841,7 @@ def sweep_plan(block: dict[str, Any]) -> SweepPlan:
     chapman = [{"altitude_km": h, "antenna_length_m": a, "orbit_class": cls, "solar": "chapman",
                 "configuration": f"wp7_a1_{h}km_{a}m_{cls.lower()}", "cell": f"wp7_a1_{h}km_{a}m_{cls.lower()}_chapman"}
                for h in alts for a in ants]
+    chapman = [c for c in chapman if keep(c)]
     n_prof = len(ch.get("profiles") or list(w.PROFILES))
     per = n_prof * len(ch.get("seeds") or [1]) * len(ch.get("clutter") or ["on"])
     return SweepPlan(crossed, slices, chapman, sets, per)
@@ -889,8 +894,6 @@ def _draw_sets(plan: SweepPlan, full: dict[str, Any], out_dir: Path, alt_m: Any,
         if (src_dir / fname).exists():
             sc = SceneSet.load(src_dir / fname)
         else:
-            if full.get("scene_dir"):
-                raise StudyInputMissing(f"full.scene_dir has no {fname}")
             if solar not in backends:
                 case = {"name": solar, "mode": "r12", "r12": solar_r12(solar)}
                 try:

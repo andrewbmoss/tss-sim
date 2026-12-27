@@ -148,3 +148,11 @@ def test_a_reduced_sweep_runs_every_kind_of_cell_through_the_chain(tmp_path):
     assert scope[("wp7_a1_900km_20m_o1_min", "SCI-23")] == "out" and scope[("wp7_a1_900km_20m_o2_min", "SCI-23")] == "in"
     assert (out / "trade_space_chapman.csv").exists() and (out / "trade_space_o3.csv").exists()
     assert all(c["scenes_failed"] == "0" for c in cells)
+
+
+def test_only_keeps_the_named_cells_and_the_scene_sets_they_need():
+    names = ["wp7_a1_1400km_20m_o1_min", "wp7_a1_900km_20m_o1_min_p0.25w"]
+    plan = ts.sweep_plan(ts.load_grid({"trade_space": {"full": {"only": names}}}))
+    assert [c["cell"] for c in plan.cells] == names and plan.chapman == []
+    assert plan.sets == [(900, "O1", "min"), (1400, "O1", "min")]
+    assert plan.run_counts(10) == {"crossed_iri": 10, "slices": 10, "chapman": 0, "total": 20}

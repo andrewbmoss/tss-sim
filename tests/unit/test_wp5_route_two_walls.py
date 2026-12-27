@@ -237,3 +237,17 @@ def test_the_spread_is_the_sample_standard_deviation():
     e = np.array([1.0, 2.0, 4.0, 8.0, np.nan])
     assert w._spread(e)["std"] == pytest.approx(np.std([1.0, 2.0, 4.0, 8.0], ddof=1))
     assert math.isnan(w._spread(np.array([3.0]))["std"])
+
+
+def test_configuration_and_profiles_default_to_the_pinned_runs_and_can_move_the_check_to_900_km():
+    default = w.settings({})
+    assert default.configuration == "leo_500km_single" and default.profiles is None
+    s = w.settings({"wp5_route_two_walls": {"configuration": "wp7_a1_900km_5m", "profiles": ["eq_evening_max"],
+                                             "seeds": 2, "headline_seeds": 2}})
+    assert s.configuration == "wp7_a1_900km_5m" and s.profiles == ("eq_evening_max",)
+    assert {c["profile"] for c, _, _ in w.jobs(s)} == {"eq_evening_max"}
+    assert len(w.jobs(w.settings({"wp5_route_two_walls": {"seeds": 1, "headline_seeds": 1}}))) == len(
+        w.jobs(w.settings({"wp5_route_two_walls": {"seeds": 1, "headline_seeds": 1, "profiles": None}})))
+    with pytest.raises(ValueError, match="profiles"):
+        w.settings({"wp5_route_two_walls": {"profiles": ["nowhere"]}})
+

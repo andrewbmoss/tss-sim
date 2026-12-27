@@ -53,6 +53,10 @@ RUNNING
 ``tss study wp5_route_two_walls --out results/wp5_route_two_walls --strict``.  A
 ``wp5_route_two_walls`` configuration block sets :class:`Settings`' fields.
 
+``configuration`` names the orbit and antenna (default ``leo_500km_single``, the pinned runs) and ``profiles`` the
+Chapman profiles to run (default all six).  The 900 km check of WP7 uses ``wp7_a1_900km_5m`` and the equatorial
+evening alone.
+
 A long run can be stopped and resumed: set ``checkpoint`` in the configuration block to a JSON-lines path,
 and each finished ionogram is kept there.  A rerun with the same settings skips them and gives the rows of an
 uninterrupted run.  A checkpoint written under other settings is refused.
@@ -114,6 +118,8 @@ class Settings:
     shift_mps: float = 250.0          # the fastest of SCI-23's drifts
     shift_dt_min: float = 10.0
     checkpoint: str | None = None     # JSON-lines file: finished ionograms are kept here and not run again
+    configuration: str = "leo_500km_single"   # the orbit and antenna; WP7 runs the check at 900 km (wp7_a1_900km_5m)
+    profiles: tuple[str, ...] | None = None   # the Chapman profiles to run; None is all six
 
 
 def settings(config: Mapping[str, Any]) -> Settings:
@@ -126,6 +132,10 @@ def settings(config: Mapping[str, Any]) -> Settings:
         if isinstance(value, list):
             given[key] = tuple(value)
     out = Settings(**given)
+    from tss.studies import wp4_campaign as w4
+
+    if out.profiles is not None and not set(out.profiles) <= set(w4.PROFILES):
+        raise ValueError(f"unknown profiles {sorted(set(out.profiles) - set(w4.PROFILES))}")
     if out.sweeps < 3 or out.sweeps % 2 == 0:
         raise ValueError("sweeps must be odd and at least 3")
     if not 0 <= out.jitter < (out.sweeps - 1) // 2:
@@ -307,7 +317,7 @@ def run_sweep(case: Mapping[str, Any], pas: Mapping[str, Any], k: int, s: Settin
     from tss.studies import wp4_campaign as w
     from tss.studies.wp6_depletion import drop_unbounded_delays
 
-    conf = load_yaml(resolve_path("leo_500km_single", subdir="configurations"))
+    conf = load_yaml(resolve_path(s.configuration, subdir="configurations"))
     lat, lt, fo = w.PROFILES[case["profile"]][:3]
     edge_lon = w._lon_for_local_time(lt)
     platform = dataclasses.replace(platform_for(conf, w.EPOCH), lat_deg=float(lat), lon_deg=edge_lon)
@@ -520,7 +530,7 @@ def jobs(s: Settings) -> list[tuple[dict[str, Any], dict[str, Any], int]]:
     from tss.studies import wp4_campaign as w
 
     out = []
-    for profile in w.PROFILES:
+    for profile in (s.profiles or w.PROFILES):
         for n in range(s.headline_seeds if profile == s.headline_profile else s.seeds):
             case = draw_case(profile, n, s)
             for pas in passes_of(case, n, s):
