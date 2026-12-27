@@ -93,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stages", default="sweep,walls,route", help="comma-separated, run in the order given")
     ap.add_argument("--workers", type=int, default=18)
     args = ap.parse_args(argv)
-    tss = [str(Path(sys.executable).with_name("tss.exe" if sys.platform == "win32" else "tss"))]
+    tss = [sys.executable, "-c", "import sys; from tss.cli import main; sys.exit(main())"]
     keep_awake(True)
     try:
         for stage in [s.strip() for s in args.stages.split(",") if s.strip()]:
