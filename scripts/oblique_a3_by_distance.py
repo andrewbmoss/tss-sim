@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 from tss.studies.oblique_a3 import rates_by_distance
 
-PIN = Path("data/reference/oblique_a3_rates")
-OUT = Path("data/reference/oblique_a3_by_distance")
+#: ``python scripts/oblique_a3_by_distance.py [pin_dir [out_dir]]``; the defaults are the 756-run pin and its by-distance folder.
+PIN = Path(sys.argv[1] if len(sys.argv) > 1 else "data/reference/oblique_a3_rates")
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "data/reference/oblique_a3_by_distance")
 
 
 def _load() -> list[dict]:

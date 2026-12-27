@@ -171,3 +171,15 @@ def test_no_echo_set_when_nothing_reflects():
     state, plat = _state(), _platform()
     e = ov.off_vertical_echoes(state, plat, np.array([0.5e6, 0.8e6]), structure=ov.BubbleWall(distance_m=50e3))
     assert e.freq_hz.size == 0 and e.group_delay_s.size == 0
+
+
+def test_the_injector_keep_function_drops_wall_rows_and_changes_nothing_else():
+    import numpy as np
+
+    from tss.l1_propagation import offvertical as ov
+
+    e = ov.EchoSet(freq_hz=np.array([1e6, 2e6, 3e6]), mode=np.array(["O"] * 3, dtype=object),
+                   group_delay_s=np.array([1e-3, 2e-3, 3e-3]), amplitude_db=np.zeros(3), absorption_db=np.zeros(3),
+                   flags=np.array(["clutter:offvertical:wall"] * 3, dtype=object))
+    cut = ov.subset_echoes(e, np.array([True, False, True]))
+    assert list(cut.freq_hz) == [1e6, 3e6] and list(cut.group_delay_s) == [1e-3, 3e-3] and cut.doppler_hz is None

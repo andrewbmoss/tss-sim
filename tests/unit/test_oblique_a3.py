@@ -66,3 +66,18 @@ def test_rates_by_distance_splits_the_walls_and_groups_the_near_ones():
     assert near["contaminated"]["k"] == 2 and near["contaminated"]["n"] == 3
     assert near["median_error_change_contaminated_m"]["median"] == 50e3
     assert r["all"]["contaminated"]["n"] == 6 and r["200 km"]["detected_contaminated"]["rate"] == 1.0
+
+
+def test_confirmed_mask_keeps_a1_rows_where_the_nearest_traced_frequency_returned(tmp_path):
+    f = tmp_path / "oblique_a2_rows.csv"
+    f.write_text("structure_id,freq_mhz,pharlap_status\n"
+                 "smoke_d50_r10,2.0,0\nsmoke_d50_r10,3.0,2\nsmoke_d50_r10,4.0,0\nsmoke_d20_r10,2.0,2\n", encoding="utf-8")
+    case = {"profile": "smoke", "distance_km": 50.0, "ratio": 10.0}
+    keep = o.confirmed_mask(f, case)
+    assert list(keep(np.array([2.1e6, 2.9e6, 3.1e6, 4.5e6]))) == [True, False, False, True]
+    try:
+        o.confirmed_mask(f, {**case, "distance_km": 100.0})
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("an uncovered structure must not pass silently")

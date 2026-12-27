@@ -437,6 +437,19 @@ def tilt_vertical_echoes(echoes: EchoSet, tilt_deg: float, azimuth_deg: float = 
                    source=f"{echoes.source} + tilted layer ({tilt_deg:g} deg toward {azimuth_deg:g} deg)")
 
 
+def subset_echoes(e: EchoSet, mask: np.ndarray) -> EchoSet:
+    """The rows of ``e`` where ``mask`` is true (every per-row array is cut, ``interference`` is kept)."""
+    m = np.asarray(mask, dtype=bool)
+
+    def cut(a: Any) -> Any:
+        return None if a is None else np.asarray(a)[m]
+
+    return replace(e, freq_hz=cut(e.freq_hz), mode=cut(e.mode), group_delay_s=cut(e.group_delay_s),
+                   amplitude_db=cut(e.amplitude_db), absorption_db=cut(e.absorption_db), doppler_hz=cut(e.doppler_hz),
+                   aoa_deg=cut(e.aoa_deg), reflection_alt_m=cut(e.reflection_alt_m), flags=cut(e.flags),
+                   phase_delay_s=cut(e.phase_delay_s))
+
+
 class OffVerticalInjector:
     """A clutter-hook object that adds the off-vertical rows of one structure to the echo set.
 
@@ -447,10 +460,15 @@ class OffVerticalInjector:
     off-vertical rows are added after it, so the clutter generator never sees them: its spread-F rows and its ground
     echo follow the vertical trace.  ``structure=None`` passes the inner generator's output through unchanged, which makes
     the level case of a comparison the same code path.
+
+    ``keep`` (a wall only) is a function of the wall rows' frequencies in hertz that returns a boolean array; the rows where it
+    is false are dropped before the merge.  It is how a study keeps only the wall echoes that ray tracing confirms
+    (``oblique_a3`` with ``confirmed_by``).
     """
 
     def __init__(self, structure: Structure | None, inner: Any = None, *, dipole_azimuth_deg: float | None = None,
-                 interp: str = "linear") -> None:
+                 interp: str = "linear", keep: Any = None) -> None:
+        self.keep = keep
         self.structure = structure
         self.inner = inner
         self.dipole_azimuth_deg = dipole_azimuth_deg
@@ -470,5 +488,7 @@ class OffVerticalInjector:
             return tilted
         extra = off_vertical_echoes(state, platform, freq_hz, structure=self.structure,
                                     dipole_azimuth_deg=self.dipole_azimuth_deg, interp=self.interp)
+        if self.keep is not None and np.size(extra.freq_hz):
+            extra = subset_echoes(extra, np.asarray(self.keep(np.asarray(extra.freq_hz, dtype=float)), dtype=bool))
         self.last_report["offvertical_rows"] = int(np.size(extra.freq_hz))
         return merge_off_vertical(out, extra)

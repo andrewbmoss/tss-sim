@@ -74,7 +74,7 @@ CONTAMINATED_SAMPLES = 3
 
 DEFAULTS: dict[str, Any] = {"workers": None, "profiles": list(PROFILES), "distances_km": list(DISTANCES_KM),
                             "ratios": list(RATIOS), "tilts_deg": list(TILTS_DEG), "seeds": list(SEEDS),
-            "pair_all": False, "extra_level_seeds": []}
+            "pair_all": False, "extra_level_seeds": [], "confirmed_by": None}
 
 
 def draw_cases(opts: dict[str, Any]) -> list[dict[str, Any]]:
@@ -98,6 +98,31 @@ def draw_cases(opts: dict[str, Any]) -> list[dict[str, Any]]:
         for tilt in opts["tilts_deg"]:
             cases.append({"kind": "tilt", "profile": p, "seed": seeds[0], "seed_index": 0, "tilt_deg": float(tilt)})
     return cases
+
+
+def confirmed_mask(rows_csv: str | Path, case: dict[str, Any]) -> Any:
+    """A ``keep`` function for the wall of ``case``: true where ray tracing returned an echo at the nearest traced frequency.
+
+    ``rows_csv`` is the ``oblique_a2_rows.csv`` of an ``oblique_a2`` run that covers the wall's profile, distance and density
+    ratio.  A wall row of A1 is kept when the PHaRLAP fan of the same structure found a returning ray at the traced frequency
+    nearest to it (in the logarithm of the frequency).  The A1 range is kept, rows are only dropped, and an echo that only
+    ray tracing finds is not added.
+    """
+    import csv
+
+    sid = f"{case['profile']}_d{case['distance_km']:g}_r{case['ratio']:g}"
+    pts = sorted((float(r["freq_mhz"]), int(float(r["pharlap_status"])) == 0)
+                 for r in csv.DictReader(open(rows_csv, newline="", encoding="utf-8")) if r["structure_id"] == sid)
+    if not pts:
+        raise KeyError(f"{sid} is not in {rows_csv}")
+    lf = np.log(np.array([p[0] for p in pts]) * 1e6)
+    ok = np.array([p[1] for p in pts])
+
+    def keep(freq_hz: np.ndarray) -> np.ndarray:
+        k = np.abs(np.log(np.asarray(freq_hz, dtype=float))[:, None] - lf[None, :]).argmin(axis=1)
+        return ok[k]
+
+    return keep
 
 
 def _structure(case: dict[str, Any]) -> Any:
@@ -136,7 +161,9 @@ def run_case(case: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
 
     tiers = build_tiers({k: config["tiers"][k] for k in ("l1", "l3", "l4")})
     l2 = build_instrument(config["tiers"]["l2"], config, conf)
-    injector = ov.OffVerticalInjector(_structure(case), w._clutter_for(dict(config), "on"))
+    confirmed = (config.get("oblique_a3", {}) or {}).get("confirmed_by")
+    keep = confirmed_mask(confirmed, case) if (confirmed and case["kind"] == "wall") else None
+    injector = ov.OffVerticalInjector(_structure(case), w._clutter_for(dict(config), "on"), keep=keep)
     seed = int(case["seed"])
     echoes = tiers["l1"].echoes(state, platform, freq_hz, np.random.default_rng([seed, 0]))
     echoes = injector.augment(echoes, state, platform, freq_hz, np.random.default_rng([seed, 1]))
@@ -336,7 +363,9 @@ def _text(res: dict[str, Any]) -> str:
     w = s["wall_all"]
     lines = ["# oblique_a3: wall and tilt through the chain, and the single-antenna flag", "",
              f"{len(res['rows'])} chain runs on {res['workers']} workers, {res['wall_s'] / 60:.1f} min.  The wall is an infinite "
-             "smooth plane (a specular upper bound); the flag is revision 2 (docs/oblique-echoes.md).", "",
+             "smooth plane (a specular upper bound); the flag is revision 2 (docs/oblique-echoes.md)." + (
+                 f"  **Wall echoes are kept only where ray tracing confirms them** ({res['options']['confirmed_by']})."
+                 if res["options"].get("confirmed_by") else ""), "",
              f"**Level cases** ({s['level']['n']}): flag false alarm {pc(s['level']['false_alarm'])}, median height error "
              f"{km(s['level']['median_error_m'])} km, rules that fired {s['level']['signatures']}.", "",
              f"**Walls** ({w['n']}): echo visible in {w['visible']}, profile contaminated in {w['contaminated']}; flag on all "
@@ -378,6 +407,8 @@ def _text(res: dict[str, Any]) -> str:
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     res = compute(dict(config))
+    if res["options"].get("confirmed_by"):
+        manifest.add_input(Path(res["options"]["confirmed_by"]), role="ray-traced echo confirmation (oblique_a2 rows)")
     manifest.seeds = {**dict(getattr(manifest, "seeds", {}) or {}), "oblique_a3": res["options"]["seeds"]}
     rows = res["rows"]
     cols = sorted({k for r in rows for k in r}, key=lambda k: ["kind", "profile", "seed", "seed_index"].index(k)

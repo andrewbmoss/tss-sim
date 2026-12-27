@@ -70,7 +70,7 @@ CELL_KNEE_MHZ = 3.0
 LON_DEG = 0.0
 DEFAULTS: dict[str, Any] = {"profiles": ["mid_day_max", "mid_night_min", "high_night"], "distances_km": list(DISTANCES_KM),
                             "ratios": list(RATIOS), "generate": False, "bridge_dir": None,
-                            "uniform_profile": False}
+                            "uniform_profile": False, "n_band": N_BAND}
 
 
 def cell_km(freq_mhz: float) -> float:
@@ -252,7 +252,7 @@ def _jobs(opts: dict[str, Any]) -> list[dict[str, Any]]:
 
         f_n_mhz = float(plasma_frequency_at(state, PLATFORM_ALT_KM * 1e3)) / 1e6
         for ratio in opts["ratios"]:
-            freqs = band_frequencies_mhz(f_n_mhz, ratio)
+            freqs = band_frequencies_mhz(f_n_mhz, ratio, int(opts.get("n_band", N_BAND)))
             structs = [{"id": structure_id(p, d, ratio), "distance_km": float(d), "scale_length_km": SCALE_LENGTH_KM,
                         "ratio": float(ratio)} for d in opts["distances_km"]]
             req, csv = build_request(p, structs, list(freqs), state, lat)
@@ -314,7 +314,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         for s in j["structs"]:
             rows += compare(j["profile"], j["state"], j["platform"], s, [r for r in fan if r["structure_id"] == s["id"]])
     res = {"summary": summarise(rows),
-           "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios", "uniform_profile")}}
+           "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios", "uniform_profile", "n_band")}}
     cols = list(rows[0])
     csv_path = out_dir / "oblique_a2_rows.csv"
     csv_path.write_text(",".join(cols) + "\n" + "".join(
