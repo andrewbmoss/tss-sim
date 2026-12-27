@@ -225,7 +225,9 @@ Volume gives their values only as the "before" of the corrections.
 
 ## Oblique echoes, A3 to A5 (27 December 2026)
 
-Strict pins of the oblique-echo studies (`docs/oblique-echoes.md`), from a clean tree on the PC: `oblique_a5` (seconds; closed form on `aoa_options_credit`),
-`oblique_a3` (126 chain runs, test seeds 21 to 23, 5.9 min) and `oblique_a3_dev` (the same with the development seeds 11 to 13, 6.4 min).  The manifest of an
-A3 pin records the preceding pin commit, because a finished pin is an uncommitted folder.  The summaries say "the flag's rules were fixed before the run", which holds for
-revision 1 of the flag only; the pinned flag is revision 2.
+Strict pins of the oblique-echo studies (`docs/oblique-echoes.md`), from a clean tree on the PC.  **The numbers to cite are `oblique_a3_rates`**
+(756 chain runs, 36.9 min, seeds 31 to 37 for the walls and 31 to 48 for the clean cases, flag revision 2 frozen, Wilson and bootstrap intervals) and
+`oblique_a5` (closed form on `aoa_options_credit`).  `oblique_a3` (seeds 21 to 23) and `oblique_a3_dev` (seeds 11 to 13) are the first 126-run pins,
+kept as a record: 18 cases per cell is too few for a rate and the two disagree.  The manifest of a pin records the preceding pin commit, because a
+finished pin is an uncommitted folder.  The summaries of `oblique_a3` and `oblique_a3_dev` say "the flag's rules were fixed before the run", which holds for
+revision 1 of the flag only; the pinned flag is revision 2 and the later summaries say so.

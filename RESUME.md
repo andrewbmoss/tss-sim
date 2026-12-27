@@ -2681,18 +2681,19 @@ choices (analysis only for the vector-receive goal, a parametric wall, case A be
   truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
   thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.
 
-## Oblique echoes, A3 to A5 (2026-12-27, branch `claude/oblique-a3-a5`, PR 135)
+## Oblique echoes, A3 to A5 (2026-12-27, merged in PR 135, rates pin in PR 136)
 
-Full numbers and limits are in `docs/oblique-echoes.md`.  Pinned strict on the PC from a clean tree: `oblique_a5`, `oblique_a3`
-(test seeds 21 to 23, 5.9 min) and `oblique_a3_dev` (development seeds 11 to 13, 6.4 min).  The manifests of the A3 pins record the
-preceding pin commit (a finished pin is an uncommitted folder, and `--strict` refuses a dirty tree).
+Full numbers and limits are in `docs/oblique-echoes.md`.  The numbers to cite are the strict pins `oblique_a3_rates` (756 chain runs,
+36.9 min, seeds 31 to 37 for walls, 31 to 48 for clean cases, flag frozen at revision 2) and `oblique_a5`; the 126-run pins
+`oblique_a3` and `oblique_a3_dev` are kept and not cited (18 cases per cell, and they disagree).  The manifests record the
+preceding pin commit, because a finished pin is an uncommitted folder and `--strict` refuses a dirty tree.
 
-* **A3:** the wall echo is visible in all 90 wall cases and contaminates the profile in 18 of 90 (zero at 400 km), raising the
-  height error by a median of 12.9 km in those (up to 66 km at 20 km).  A tilt of 10 deg changes it by 0.6 km.
-* **A4 (`tss.l3_signal.offvertical_flag`):** revision 1 (rules fixed in advance) flagged 9 of 18 clean cases in a scratch run, all at the
-  layer cusp.  Revision 2 ignores a jump in the last three traced samples.  Pinned, test seeds: 2 of 18 clean flagged, 10 of 18
-  contaminated walls, 7 of 72 other walls; development seeds: 4, 7 and 7.  Misses are smooth follows of the wall echo.
+* **A3:** the wall echo is visible in all 630 wall cases and contaminates the profile in 124 (20 %, 17 to 23 %), none at 400 km,
+  raising the height error by a median of 12.4 km (4.6 to 14.3 km) in those.  A tilt of 10 deg changes it by 0.3 km.
+* **A4 (`tss.l3_signal.offvertical_flag`):** revision 2 flags 10 of 108 clean cases (9 %, 5 to 16 %), 61 of 124 contaminated walls
+  (49 %, 41 to 58 %) and 50 of 506 other walls (10 %).  The detection ranges from 26 % (50 km) to 67 % (20 km) with wall distance and
+  differs a lot between profiles.  Misses are smooth follows of the wall echo.
 * **A5 (`oblique_a5`):** the V6 option needs 7 to 31 dB per sweep for echoes at 90 to 15 deg; V3E, V3H and WW are held by their
   calibration rms at small angles.
-* **A2:** smoke only (0.1 ms per ray, homing at -8 to -9 deg).  Study to write, then the Technical Volume section.
-* `OffVerticalInjector` and `tilt_vertical_echoes` put the A1 rows into the chain through the clutter hook.
+* **A2:** the study `oblique_a2` and `matlab/tss/tss_offvertical_fan.m` are written and unit-tested, not run.  Smoke on the PC
+  (26 Dec): 0.1 ms per ray, homing at -8 to -9 deg.  Run it after the WP7 sweep (`--set oblique_a2.generate=true`, minutes).
