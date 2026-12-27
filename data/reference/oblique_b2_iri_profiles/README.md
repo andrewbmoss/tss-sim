@@ -1,0 +1,4 @@
+Electron density profiles (m^-3, 100 to 1000 km every 5 km, header `alt_km,ne_m3`) at 26 N 80 W (`iri_sat1.csv`), 26 N 75 W (`iri_mid.csv`) and 26 N 70 W (`iri_sat2.csv`), for the ionosphere of the Chartier et al. 2022 Fig. 2 run: 21 Sep 2019 0 UT, R12 = 100.
+Made with PHaRLAP `gen_iono_grid_3d(UT = [2019 9 21 0 0], R12 = 100, iono_grid_parms = [26 1 1 lon 1 1 100 5 181], geomag_grid_parms = [26 2 2 lon 2 2 100 10 91], doppler_flag = 0)` (profile_type default 'iri', IRI-2020, one single-point grid per site, no interpolation); density = plasma frequency (MHz)^2 / 80.6164e-6 cm^-3, times 1e6.
+The same call chain as `gen_iono_geomag_grids.m` of the authors' paper_v2022 code, called for the single point; foF2 / hmF2 (on the 5 km grid): 9.076 MHz / 290 km (80 W), 8.921 MHz / 300 km (75 W), 8.815 MHz / 310 km (70 W).
+PHaRLAP 4.7.4 (iri2020.mexw64, IGRF-2020), MATLAB R2026a Prerelease Update 3 (26.1.0.3133997), 2026-12-27; generating script is not kept in the repository.
