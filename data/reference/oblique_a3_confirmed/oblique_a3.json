@@ -1,0 +1,474 @@
+{
+  "options": {
+    "profiles": [
+      "mid_day_max",
+      "mid_day_min",
+      "mid_night_min",
+      "eq_evening_max",
+      "high_night",
+      "smoke"
+    ],
+    "distances_km": [
+      20.0,
+      50.0,
+      100.0,
+      200.0,
+      400.0
+    ],
+    "ratios": [
+      3.0,
+      10.0,
+      100.0
+    ],
+    "tilts_deg": [
+      2.0,
+      5.0,
+      10.0
+    ],
+    "seeds": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "pair_all": true,
+    "extra_level_seeds": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "confirmed_by": "data/reference/oblique_a2_all/oblique_a2_rows.csv"
+  },
+  "workers": 10,
+  "wall_s": 1232.1669139000587,
+  "summary": {
+    "level": {
+      "n": 108,
+      "false_alarm": 0.09259259259259259,
+      "median_error_m": 801.8387803173682,
+      "signatures": {
+        "jump": 10
+      }
+    },
+    "wall_all": {
+      "n": 630,
+      "visible": 509,
+      "contaminated": 42,
+      "flag_all": 0.13015873015873017,
+      "flag_visible": 0.137524557956778,
+      "flag_contaminated": 0.5714285714285714,
+      "flag_visible_not_contaminated": 0.09850107066381156,
+      "median_error_change_m_all": 0.0,
+      "median_error_change_m_contaminated": 48191.67084881253,
+      "median_on_wall": 0.0,
+      "signatures": {
+        "jump": 80,
+        "falling": 14,
+        "nonpositive": 14
+      }
+    },
+    "wall_by_distance": {
+      "20 km": {
+        "n": 126,
+        "visible": 126,
+        "contaminated": 15,
+        "flag_all": 0.14285714285714285,
+        "flag_visible": 0.14285714285714285,
+        "flag_contaminated": 0.6666666666666666,
+        "flag_visible_not_contaminated": 0.07207207207207207,
+        "median_error_change_m_all": 0.10612771622254513,
+        "median_error_change_m_contaminated": 64696.85326882644,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 18
+        }
+      },
+      "50 km": {
+        "n": 126,
+        "visible": 126,
+        "contaminated": 21,
+        "flag_all": 0.2222222222222222,
+        "flag_visible": 0.2222222222222222,
+        "flag_contaminated": 0.6190476190476191,
+        "flag_visible_not_contaminated": 0.14285714285714285,
+        "median_error_change_m_all": 62.158016800531186,
+        "median_error_change_m_contaminated": 17521.233540684392,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 28,
+          "falling": 12,
+          "nonpositive": 12
+        }
+      },
+      "100 km": {
+        "n": 126,
+        "visible": 105,
+        "contaminated": 5,
+        "flag_all": 0.11904761904761904,
+        "flag_visible": 0.11428571428571428,
+        "flag_contaminated": 0.0,
+        "flag_visible_not_contaminated": 0.12,
+        "median_error_change_m_all": 5.692204259059508,
+        "median_error_change_m_contaminated": 49788.000969103276,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 14,
+          "falling": 1,
+          "nonpositive": 2
+        }
+      },
+      "200 km": {
+        "n": 126,
+        "visible": 91,
+        "contaminated": 1,
+        "flag_all": 0.0873015873015873,
+        "flag_visible": 0.08791208791208792,
+        "flag_contaminated": 1.0,
+        "flag_visible_not_contaminated": 0.07777777777777778,
+        "median_error_change_m_all": 0.0,
+        "median_error_change_m_contaminated": 65.36475677473936,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "falling": 1,
+          "jump": 10
+        }
+      },
+      "400 km": {
+        "n": 126,
+        "visible": 61,
+        "contaminated": 0,
+        "flag_all": 0.07936507936507936,
+        "flag_visible": 0.06557377049180328,
+        "flag_contaminated": NaN,
+        "flag_visible_not_contaminated": 0.06557377049180328,
+        "median_error_change_m_all": 0.0,
+        "median_error_change_m_contaminated": NaN,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 10
+        }
+      }
+    },
+    "wall_by_ratio": {
+      "3": {
+        "n": 210,
+        "visible": 119,
+        "contaminated": 14,
+        "flag_all": 0.11904761904761904,
+        "flag_visible": 0.13445378151260504,
+        "flag_contaminated": 0.5,
+        "flag_visible_not_contaminated": 0.08571428571428572,
+        "median_error_change_m_all": 0.0,
+        "median_error_change_m_contaminated": 37601.442023432566,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 25,
+          "falling": 4,
+          "nonpositive": 4
+        }
+      },
+      "10": {
+        "n": 210,
+        "visible": 187,
+        "contaminated": 17,
+        "flag_all": 0.14761904761904762,
+        "flag_visible": 0.1497326203208556,
+        "flag_contaminated": 0.8235294117647058,
+        "flag_visible_not_contaminated": 0.08235294117647059,
+        "median_error_change_m_all": 0.0,
+        "median_error_change_m_contaminated": 40876.230227427004,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 30,
+          "falling": 10,
+          "nonpositive": 9
+        }
+      },
+      "100": {
+        "n": 210,
+        "visible": 203,
+        "contaminated": 11,
+        "flag_all": 0.12380952380952381,
+        "flag_visible": 0.12807881773399016,
+        "flag_contaminated": 0.2727272727272727,
+        "flag_visible_not_contaminated": 0.11979166666666667,
+        "median_error_change_m_all": 0.0,
+        "median_error_change_m_contaminated": 49371.32362482237,
+        "median_on_wall": 0.0,
+        "signatures": {
+          "jump": 25,
+          "nonpositive": 1
+        }
+      }
+    },
+    "tilt": {
+      "2 deg": {
+        "n": 6,
+        "median_error_change_m": -349.5008857474022,
+        "flag": 0.16666666666666666
+      },
+      "5 deg": {
+        "n": 6,
+        "median_error_change_m": -463.25679352876614,
+        "flag": 0.0
+      },
+      "10 deg": {
+        "n": 6,
+        "median_error_change_m": 277.30731638817815,
+        "flag": 0.0
+      }
+    },
+    "rates": {
+      "false_alarm_clean": {
+        "k": 10,
+        "n": 108,
+        "rate": 0.09259259259259259,
+        "lo": 0.051073330067687155,
+        "hi": 0.16209859311511357
+      },
+      "detected_contaminated": {
+        "k": 24,
+        "n": 42,
+        "rate": 0.5714285714285714,
+        "lo": 0.4220623976565314,
+        "hi": 0.7088234891896241
+      },
+      "flagged_other_walls": {
+        "k": 58,
+        "n": 588,
+        "rate": 0.09863945578231292,
+        "lo": 0.07708112119751293,
+        "hi": 0.12540800335253363
+      },
+      "contaminated_walls": {
+        "k": 42,
+        "n": 630,
+        "rate": 0.06666666666666667,
+        "lo": 0.049696978315498304,
+        "hi": 0.08888887410938498
+      },
+      "median_error_change_contaminated_m": {
+        "n": 42,
+        "median": 48191.67084881253,
+        "lo": 23676.06292314196,
+        "hi": 57691.29121656713
+      }
+    },
+    "rates_by_distance": {
+      "20 km": {
+        "contaminated": {
+          "k": 15,
+          "n": 126,
+          "rate": 0.11904761904761904,
+          "lo": 0.07348665531406959,
+          "hi": 0.18715011796983674
+        },
+        "detected_contaminated": {
+          "k": 10,
+          "n": 15,
+          "rate": 0.6666666666666666,
+          "lo": 0.4171354755711991,
+          "hi": 0.8482367565633053
+        },
+        "flagged_other_walls": {
+          "k": 8,
+          "n": 111,
+          "rate": 0.07207207207207207,
+          "lo": 0.03697008407542919,
+          "hi": 0.13580252848607444
+        },
+        "median_error_change_contaminated_m": {
+          "n": 15,
+          "median": 64696.85326882644,
+          "lo": 57702.659614253294,
+          "hi": 67766.41073711848
+        }
+      },
+      "50 km": {
+        "contaminated": {
+          "k": 21,
+          "n": 126,
+          "rate": 0.16666666666666666,
+          "lo": 0.11167188844731094,
+          "hi": 0.24138528817610708
+        },
+        "detected_contaminated": {
+          "k": 13,
+          "n": 21,
+          "rate": 0.6190476190476191,
+          "lo": 0.4087865362145808,
+          "hi": 0.7924898873599089
+        },
+        "flagged_other_walls": {
+          "k": 15,
+          "n": 105,
+          "rate": 0.14285714285714285,
+          "lo": 0.08852480805806057,
+          "hi": 0.22239953298926002
+        },
+        "median_error_change_contaminated_m": {
+          "n": 21,
+          "median": 17521.233540684392,
+          "lo": 15938.598560143146,
+          "hi": 46989.7007704869
+        }
+      },
+      "100 km": {
+        "contaminated": {
+          "k": 5,
+          "n": 126,
+          "rate": 0.03968253968253968,
+          "lo": 0.017067112972124043,
+          "hi": 0.0895356547459295
+        },
+        "detected_contaminated": {
+          "k": 0,
+          "n": 5,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.43448246865939283
+        },
+        "flagged_other_walls": {
+          "k": 15,
+          "n": 121,
+          "rate": 0.12396694214876033,
+          "lo": 0.07658390599810141,
+          "hi": 0.19449157793607583
+        },
+        "median_error_change_contaminated_m": {
+          "n": 5,
+          "median": 49788.000969103276,
+          "lo": 40876.230227427004,
+          "hi": 61488.09669747684
+        }
+      },
+      "200 km": {
+        "contaminated": {
+          "k": 1,
+          "n": 126,
+          "rate": 0.007936507936507936,
+          "lo": 0.0014023650453180124,
+          "hi": 0.043586800446394416
+        },
+        "detected_contaminated": {
+          "k": 1,
+          "n": 1,
+          "rate": 1.0,
+          "lo": 0.2065493117918027,
+          "hi": 1.0
+        },
+        "flagged_other_walls": {
+          "k": 10,
+          "n": 125,
+          "rate": 0.08,
+          "lo": 0.04403303212342088,
+          "hi": 0.14101189897489563
+        },
+        "median_error_change_contaminated_m": {
+          "n": 1,
+          "median": 65.36475677473936,
+          "lo": 65.36475677473936,
+          "hi": 65.36475677473936
+        }
+      },
+      "400 km": {
+        "contaminated": {
+          "k": 0,
+          "n": 126,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.029585764935127143
+        },
+        "detected_contaminated": {
+          "k": 0,
+          "n": 0,
+          "rate": NaN,
+          "lo": NaN,
+          "hi": NaN
+        },
+        "flagged_other_walls": {
+          "k": 10,
+          "n": 126,
+          "rate": 0.07936507936507936,
+          "lo": 0.043678871430078446,
+          "hi": 0.1399408990709015
+        },
+        "median_error_change_contaminated_m": {
+          "n": 0,
+          "median": NaN,
+          "lo": NaN,
+          "hi": NaN
+        }
+      },
+      "near 20 and 50 km": {
+        "contaminated": {
+          "k": 36,
+          "n": 252,
+          "rate": 0.14285714285714285,
+          "lo": 0.10500705670241556,
+          "hi": 0.1914322272702596
+        },
+        "detected_contaminated": {
+          "k": 23,
+          "n": 36,
+          "rate": 0.6388888888888888,
+          "lo": 0.4757507535888593,
+          "hi": 0.7752440714197851
+        },
+        "flagged_other_walls": {
+          "k": 23,
+          "n": 216,
+          "rate": 0.10648148148148148,
+          "lo": 0.0720080933526262,
+          "hi": 0.15470737303357548
+        },
+        "median_error_change_contaminated_m": {
+          "n": 36,
+          "median": 47008.19479756785,
+          "lo": 17521.820272004785,
+          "hi": 57691.29121656713
+        }
+      },
+      "all": {
+        "contaminated": {
+          "k": 42,
+          "n": 630,
+          "rate": 0.06666666666666667,
+          "lo": 0.049696978315498304,
+          "hi": 0.08888887410938498
+        },
+        "detected_contaminated": {
+          "k": 24,
+          "n": 42,
+          "rate": 0.5714285714285714,
+          "lo": 0.4220623976565314,
+          "hi": 0.7088234891896241
+        },
+        "flagged_other_walls": {
+          "k": 58,
+          "n": 588,
+          "rate": 0.09863945578231292,
+          "lo": 0.07708112119751293,
+          "hi": 0.12540800335253363
+        },
+        "median_error_change_contaminated_m": {
+          "n": 42,
+          "median": 48191.67084881253,
+          "lo": 23676.06292314196,
+          "hi": 57691.29121656713
+        }
+      }
+    }
+  }
+}
