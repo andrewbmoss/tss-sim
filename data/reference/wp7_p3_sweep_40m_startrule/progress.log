@@ -1,0 +1,18 @@
+08:32:18 scene sets ready (0.0 min)
+08:34:53 [1/16] wp7_a1_500km_40m_o1_min: 100 scenes, 0 failed, 155 s, 23.4 CPU-s per run, closes at threshold where evaluated (11 of 21)
+08:37:31 [2/16] wp7_a1_700km_40m_o1_min: 100 scenes, 0 failed, 157 s, 24.1 CPU-s per run, does not close
+08:40:27 [3/16] wp7_a1_900km_40m_o1_min: 100 scenes, 0 failed, 176 s, 26.3 CPU-s per run, does not close
+08:43:17 [4/16] wp7_a1_1400km_40m_o1_min: 100 scenes, 0 failed, 170 s, 26.3 CPU-s per run, does not close; goal altitude, expected exceedance
+08:45:40 [5/16] wp7_a1_500km_40m_o1_max: 100 scenes, 0 failed, 143 s, 22.5 CPU-s per run, closes at threshold where evaluated (11 of 21)
+08:48:36 [6/16] wp7_a1_700km_40m_o1_max: 100 scenes, 0 failed, 176 s, 25.6 CPU-s per run, does not close
+08:51:26 [7/16] wp7_a1_900km_40m_o1_max: 100 scenes, 0 failed, 170 s, 27.0 CPU-s per run, does not close
+08:54:22 [8/16] wp7_a1_1400km_40m_o1_max: 100 scenes, 0 failed, 175 s, 26.9 CPU-s per run, does not close; goal altitude, expected exceedance
+08:56:54 [9/16] wp7_a1_500km_40m_o2_min: 100 scenes, 0 failed, 152 s, 23.3 CPU-s per run, closes at threshold where evaluated (11 of 22)
+08:59:34 [10/16] wp7_a1_700km_40m_o2_min: 100 scenes, 0 failed, 159 s, 24.7 CPU-s per run, does not close
+09:02:27 [11/16] wp7_a1_900km_40m_o2_min: 100 scenes, 0 failed, 174 s, 25.9 CPU-s per run, does not close
+09:05:27 [12/16] wp7_a1_1400km_40m_o2_min: 100 scenes, 0 failed, 179 s, 27.0 CPU-s per run, does not close; goal altitude, expected exceedance
+09:07:54 [13/16] wp7_a1_500km_40m_o2_max: 100 scenes, 0 failed, 147 s, 22.5 CPU-s per run, closes at threshold where evaluated (11 of 22)
+09:10:58 [14/16] wp7_a1_700km_40m_o2_max: 100 scenes, 0 failed, 183 s, 27.1 CPU-s per run, closes at threshold where evaluated (11 of 22)
+09:14:16 [15/16] wp7_a1_900km_40m_o2_max: 100 scenes, 0 failed, 198 s, 28.6 CPU-s per run, does not close
+09:17:20 [16/16] wp7_a1_1400km_40m_o2_max: 100 scenes, 0 failed, 184 s, 27.8 CPU-s per run, does not close; goal altitude, expected exceedance
+09:17:20 done: 1600 runs, 0 failed, 0.75 h

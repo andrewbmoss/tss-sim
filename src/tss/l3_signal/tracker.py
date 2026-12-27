@@ -107,6 +107,7 @@ __all__ = [
     "Q_TRACK_ONLY", "Q_BLENDED", "Q_SPREAD", "Q_CUSP", "Q_OVER_SPAN", "Q_LOW_CONFIDENCE", "Q_REJECTED",
     "Q_STOPPED", "Q_BELOW_START", "stop_at_loss", "trace_end", "peak_stop", "longest_echo_run",
     "track_traces",
+    "drop_gap_x",
     "predict_x_range_m",
     "viterbi_path",
     "column_image",
@@ -342,6 +343,18 @@ class TrackerSettings:
     # independent observables, the ringing column and the first persistent trace, then agree, and no echo returns below f_N.
     start_agree: bool = False
     start_agree_columns: float = 3.0
+    # ``ox_gap`` (WP7, 27 December 2026; off): a run of O samples that begins with a gap or a large rise in the O path and lies on the
+    # X echo that the O samples before it imply is not O.  Under a long dwell the O echo can be weak over a stretch of frequency while
+    # the X echo is strong; the O path then leaves its echo (over a gap, or in one step of up to ``up_cap_m``) and lands on X, and the
+    # retrieval inverts the X echo as O (the lowest levels are tens of kilometres low).  The option looks at the finished O path
+    # (:func:`drop_gap_x`): a run begins at a column without a sample or at a rise of more than ``ox_gap_hop_m``; when it begins more
+    # than ``ox_gap_hop_m`` beyond the last kept sample, at least ``ox_gap_min_cols`` O samples lie before it, and the first
+    # ``ox_gap_min_cols`` columns of the run where the X prediction exists are all within ``ox_gap_gate_frac`` of the range of the
+    # predicted X range, the run is taken off the O path and put on the X path where that has no sample.
+    ox_gap: bool = False
+    ox_gap_hop_m: float = 50.0e3
+    ox_gap_gate_frac: float = 0.06
+    ox_gap_min_cols: int = 3
     preset: str = "current"
     # The WP6 follow-on (the low end of the O trace), on by default since the freeze of 15 December 2026
     # (:data:`LOW_START_TRACKER`); ``preset="pre_freeze"`` turns it off.  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
@@ -480,6 +493,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off.add("start_support_floor")
     if not s.start_agree:
         off |= {"start_agree", "start_agree_columns"}
+    if not s.ox_gap:
+        off |= {"ox_gap", "ox_gap_hop_m", "ox_gap_gate_frac", "ox_gap_min_cols"}
     if not s.no_echo_reject:
         off |= {"no_echo_reject", "no_echo_run", "no_echo_snr_db", "no_echo_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
@@ -1106,6 +1121,59 @@ def predict_x_range_m(freq_o_hz: np.ndarray, range_o_m: np.ndarray, f_start_hz: 
         val = np.where(np.isfinite(mu), mu, 0.0) * 2.0 * sv
         out[k] = float(0.5 * smax * np.sum(wg * val))
     return out
+
+
+def drop_gap_x(p_o: np.ndarray, p_x: np.ndarray, r_grid_m: np.ndarray, freq_hz: np.ndarray, *, f_start_hz: float,
+               h_sat_m: float, fld: FieldModel, s: TrackerSettings) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """The O path without the runs that follow a gap onto the X echo the earlier O samples imply (``ox_gap``).
+
+    A run is the O samples between two breaks, a break being a column without a sample or a rise of more than ``ox_gap_hop_m``
+    from one sample to the next.  For each run after the first, with ``kept`` the O
+    samples already accepted: if the run begins more than ``ox_gap_hop_m`` beyond the last of them and ``kept`` holds at least
+    ``ox_gap_min_cols`` samples, the X range implied by ``kept`` (:func:`predict_x_range_m`) is found at the run's frequencies; where
+    it exists for at least ``ox_gap_min_cols`` columns and the first ``ox_gap_min_cols`` of those are all within ``ox_gap_gate_frac``
+    of the range (``x_gate_m`` at least) of the predicted X range, the run began on the X echo, and all of it leaves the O path (the
+    prediction reaches only as far up the profile as the O samples before the run do, so the later columns of a long run have
+    none).  A run that begins with a hop and has too few predicted columns is left as it is and waits: the next run that also
+    begins with a hop over the same kept samples joins it, and they are judged together.  The samples that leave go to ``p_x``
+    where that has none.  Returns the two paths and a record.
+    """
+    p_o = np.asarray(p_o, dtype=int).copy()
+    p_x = np.asarray(p_x, dtype=int).copy()
+    info: dict[str, Any] = {"dropped_segments": 0, "dropped_columns": 0}
+    cols = np.flatnonzero(p_o >= 0)
+    if cols.size < 2:
+        return p_o, p_x, info
+    rise = np.diff(r_grid_m[p_o[cols]])
+    runs = np.split(cols, np.flatnonzero((np.diff(cols) > 1) | (rise > s.ox_gap_hop_m)) + 1)
+    kept: list[int] = [int(c) for c in runs[0]]
+    pending: np.ndarray | None = None       # runs that began with a hop and that the prediction could not yet judge
+    for run in runs[1:]:
+        hop = float(r_grid_m[p_o[run[0]]] - r_grid_m[p_o[kept[-1]]])
+        if hop > s.ox_gap_hop_m and len(kept) >= s.ox_gap_min_cols:
+            if pending is not None:
+                run = np.concatenate([pending, run])
+            pending = None
+            k = np.asarray(kept)
+            pred = predict_x_range_m(freq_hz[k], r_grid_m[p_o[k]], min(f_start_hz, 0.999 * float(freq_hz[k[0]])), h_sat_m, fld,
+                                     freq_hz[run])
+            seen = np.isfinite(pred)
+            if np.count_nonzero(seen) < s.ox_gap_min_cols:
+                pending = run                          # not enough of the profile to say; it stays on the O path for now
+                continue
+            gate = np.maximum(s.x_gate_m, s.ox_gap_gate_frac * np.where(seen, pred, 0.0))
+            near = seen & (np.abs(r_grid_m[p_o[run]] - np.where(seen, pred, 0.0)) <= gate)
+            if np.all(near[np.flatnonzero(seen)[: s.ox_gap_min_cols]]):
+                free = p_x[run] < 0
+                p_x[run[free]] = p_o[run[free]]
+                p_o[run] = -1
+                info["dropped_segments"] += 1
+                info["dropped_columns"] += int(run.size)
+                continue
+        elif pending is not None:
+            pending = None
+        kept.extend(int(c) for c in run)
+    return p_o, p_x, info
 
 
 # -- the cusp model ---------------------------------------------------------------------
@@ -1855,6 +1923,17 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
             below &= gate_mask(np.where(p_x >= 0, np.nan, x_pred), inside=False)
         p_o = extend_low(p_o, shadowed, below, s.grid_m, s)
 
+    gap_info = None
+    if s.ox_gap and np.any(p_o >= 0):
+        f_first = float(freq[np.flatnonzero(p_o >= 0)[0]])
+        p_o, p_x, gap_info = drop_gap_x(p_o, p_x, r_grid, freq, f_start_hz=min(f_n, 0.999 * f_first), h_sat_m=h_sat_m, fld=fld, s=s)
+        if gap_info["dropped_columns"]:
+            cols_o = np.flatnonzero(p_o >= 0)
+            x_pred = np.full(n, np.nan)
+            if cols_o.size >= 2:
+                x_pred = predict_x_range_m(freq[cols_o], r_grid[p_o[cols_o]], min(f_n, float(freq[cols_o[0]]) * 0.999),
+                                           h_sat_m, fld, freq)
+
     pair_info = None
     if s.ox_pair and np.any(p_o >= 0):
         from tss.l3_signal.ox_pair import pair_paths
@@ -2022,6 +2101,8 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
     if echo_run is not None:
         info["echo_run"] = echo_run
         info["no_echo"] = bool(echo_run < s.no_echo_run)
+    if gap_info is not None:
+        info["ox_gap"] = gap_info
     if pair_info is not None:
         info["ox_pair"] = pair_info
         # two echoes in the ionogram and no profile decides which is O: flag it, the O trace may be the X trace
