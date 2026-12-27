@@ -328,9 +328,11 @@ class TrackerSettings:
     # F behind it), which the whole-column rule of :func:`streak_columns` also calls ringing, and the start took the highest of them
     # below the trace floor: 4 to 7 columns above f_N.  A column counts as ringing from zero range when at least ``ring_zero_fraction``
     # of its first ``ring_zero_m`` is hot.  The streak columns themselves (and so the trace search and the floor) are not changed.
+    # The window is 22 km and one hot cell of 11 is enough: the resonance of a 5 or 10 m antenna is weaker and first clears the 6 dB cut at
+    # 14 to 22 km, a test of 16 km with half the cells hot dropped it, while the false columns (the O trace) first ring at 24 km or more.
     ring_zero: bool = False
-    ring_zero_m: float = 16.0e3
-    ring_zero_fraction: float = 0.5
+    ring_zero_m: float = 22.0e3
+    ring_zero_fraction: float = 0.09
     # ``start_agree`` (WP7, 27 December 2026; off by default): the second corroboration of a resonance start.  ``start_support`` keeps
     # a start above the lowest O sample only where the trace floor is more than ``start_support_columns`` columns above that sample,
     # a margin taken from the ISIS cases.  Under a 1 f_H ring of a sensitive antenna the clutter makes a rising string of O samples

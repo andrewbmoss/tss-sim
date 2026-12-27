@@ -86,7 +86,7 @@ def test_a_ring_with_a_ripple_in_it_still_counts():
 def test_a_partner_column_that_does_not_ring_from_zero_still_leaves_the_upper_hybrid_reading_ambiguous():
     """The partner check asks whether a line sits where f_UH would be; a column that is not a zero-range ring may still be f_UH.
 
-    In a 5 m scene the real upper hybrid first rang 12 km out.  Taking it out of the check read f_N as an upper hybrid and put the start at
+    In a 5 m scene the real upper hybrid first rang 12 km out (with a 16 km window).  Taking it out of the check read f_N as an upper hybrid and put the start at
     0.55 f_N.  The check keeps every streak column; only the candidates for the start are limited to rings.
     """
     import math
@@ -96,7 +96,7 @@ def test_a_partner_column_that_does_not_ring_from_zero_still_leaves_the_upper_hy
     img = _noise()
     i_n, i_u = _col(f_n), _col(f_uh)
     img[i_n, :] = 30.0
-    img[i_u, 6:] = 30.0                                    # rings, but from 12 km: not a zero-range ring
+    img[i_u, 14:] = 30.0                                   # rings, but from 28 km: not a zero-range ring
     s = tr.TrackerSettings(ring_zero=True)
     streak = tr.streak_columns(img, GRID_M, s)
     ring = tr.ring_columns(img, GRID_M, s)
