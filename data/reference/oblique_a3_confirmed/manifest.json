@@ -1,0 +1,209 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "oblique_a3": {
+      "confirmed_by": "data/reference/oblique_a2_all/oblique_a2_rows.csv",
+      "extra_level_seeds": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "pair_all": true,
+      "seeds": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "workers": 10
+    },
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "simulator_preset": "rebaseline",
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "28b786f2def5fefc5c5e0a2fdeef8b987b71c0a80efbae9e0ccec78eea406a1b",
+  "configuration": "",
+  "created_utc": "2026-12-27T07:28:34+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/oblique-pins7",
+    "commit": "d7b72fe25e900b491467314b6201beb87f6c6713",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [
+    {
+      "bytes": "793405",
+      "path": "data\\reference\\oblique_a2_all\\oblique_a2_rows.csv",
+      "role": "ray-traced echo confirmation (oblique_a2 rows)",
+      "sha256": "fdff9dc6f7b55d92928cf20bcfa4e75db720069be92619b8302a537d34f9cdf5"
+    }
+  ],
+  "notes": "Oblique echoes A3 and A4: wall and tilt through the chain, and the single-antenna INS-16 flag  --set created keys absent from the configuration: simulator_preset (no key 'simulator_preset'); oblique_a3.pair_all (no key 'oblique_a3'); oblique_a3.seeds (no key 'oblique_a3'); oblique_a3.extra_level_seeds (no key 'oblique_a3'); oblique_a3.workers (no key 'oblique_a3'); oblique_a3.confirmed_by (no key 'oblique_a3').",
+  "outputs": [
+    "data\\reference\\oblique_a3_confirmed\\oblique_a3_cases.csv",
+    "data\\reference\\oblique_a3_confirmed\\oblique_a3.json",
+    "data\\reference\\oblique_a3_confirmed\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {
+    "oblique_a3": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "settings.extra_level_seeds": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "settings.seeds": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ]
+  },
+  "study": "oblique_a3",
+  "tiers": {
+    "claims": [
+      "C2"
+    ],
+    "status": "implemented",
+    "work_packages": [
+      "WP2",
+      "WP10"
+    ]
+  }
+}
