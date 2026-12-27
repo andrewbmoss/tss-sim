@@ -368,8 +368,8 @@ requirements:
   MIS-06:
     status: declared
     route: "A, S.  Oblique ray tracing between nodes (Chartier project)."
-    evidence: "route_two_network; the Chartier count of 129 of 273 raypaths."
-    open: "Open Item 14."
+    evidence: "route_two_network; the Chartier count of 129 of 273 raypaths; oblique_b2 and oblique_b2_128 (closure of the links between spacecraft, geometry only); chartier2022_b1 (the authors' script through PHaRLAP, 98 of 273)."
+    open: "Open Item 14.  The link results hold no noise or interference and are the demand side input for SCI-28, which stays TBD until WP12 gives the interference rates."
   MIS-07:
     status: declared
     route: "A.  Local-time coverage."
