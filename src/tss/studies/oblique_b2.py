@@ -2,7 +2,7 @@
 WP: WP2, WP5, WP7
 Claims: C3, C5
 Status: implemented
-Requirements: MIS-06, SCI-28
+Requirements: MIS-06
 
 Oblique echoes, case B, phase B2: which oblique links between spacecraft close, and for how large a share of a constellation.
 
@@ -272,7 +272,7 @@ def opts_n(res: dict[str, Any]) -> int:
     work_packages=["WP2", "WP5", "WP7"],
     claims=["C3", "C5"],
     status="implemented",
-    requirements=["MIS-06", "SCI-28"],
+    requirements=["MIS-06"],
 )
 def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     del manifest
