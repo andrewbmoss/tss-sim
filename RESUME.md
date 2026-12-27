@@ -455,6 +455,15 @@ the trace (`Q_BELOW_START`).  Held-out test on simulated scenes of `wp7_p3_sweep
 off and 18 % on; SCI-05 passes 0 % to 79 %, SCI-07 0 % to 70 %; 138 other scenes (40 m, 5, 10, 20 m) unchanged.  No default, pin or
 cited number moves; the 40 m cells are not rerun (about 45 min on 18 workers, Andrew's decision).  `docs/tracker.md`, last section.
 
+### WP7: start_support is the default (2026-12-27, branch `claude/wp7-start-default-1798380175`)
+
+Andrew said yes to turning on the fix for false trace starts and rerunning the 40 m cells.  `TrackerSettings.start_support` is now `True`;
+`start_support=False`, the presets `legacy`, `start_fix`, `pre_freeze` and `isis_tracking.ISIS_SETTINGS` (real ISIS ionograms, never tested
+with the rule) keep the old check.  Fast suite: 2,747 pass, 1 fails (the catalogue-against-workbook test, as before).  The rule fired in
+none of 240 Chapman and 400 simulated ISIS-1 runs of the default tracker, so no pinned Chapman or ISIS-1 result moves; the 40 m cells of
+`wp7_p3_sweep` are the ones that do (rerun into `wp7_p3_sweep_40m_startrule`, the old pin stays).  The driver `scripts/wp7_p3_run.py` has the
+new stages `s40`, `walls10`, `route10`, `walls20`, `route20`.  `docs/tracker.md`, the section on `start_support`.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

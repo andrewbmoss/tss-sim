@@ -6,13 +6,21 @@ Requirements: SCI-02, SCI-05, SCI-07, SCI-15, SCI-23
 
 The WP7 P3 runs, one after the other, resumable, with the PC kept awake.
 
-Three stages, each a ``tss study ... --strict`` run into its own folder under ``results/``:
+Stages, each a ``tss study ... --strict`` run into its own folder under ``results/``:
 
 ``sweep``   the full trade sweep (``trade_space``, mode ``full``): 8,760 chain runs, about 4 to 5 hours on 18 workers.
 ``walls``   the C3 check at 900 km, depletion walls: the 40 equatorial evening cases, ``wp7_a1_900km_5m``.
 ``route``   the C3 check at 900 km, route two: the first 10 seeds of the 30 of the pin, ``wp7_a1_900km_5m``.
 
-    python scripts/wp7_p3_run.py                    # all three, in that order
+Added on 27 December 2026, after ``start_support`` became the tracker default:
+
+``s40``     the 16 crossed 40 m cells of the sweep (100 scenes each, the scene sets of ``data/reference/wp7_p3_sweep``), with the
+            start support on: 1,600 chain runs, about 45 minutes on 18 workers, into ``wp7_p3_sweep_40m_startrule``.
+``walls10``, ``route10``, ``walls20``, ``route20``   the C3 checks at 900 km with the 10 m and the 20 m antenna
+            (``wp7_a1_900km_10m``, ``wp7_a1_900km_20m``): walls about 21 minutes and route two about 38 minutes each.
+
+    python scripts/wp7_p3_run.py                    # sweep, walls and route, in that order
+    python scripts/wp7_p3_run.py --stages s40,walls10,route10,walls20,route20
     python scripts/wp7_p3_run.py --stages walls     # one of them
     python scripts/wp7_p3_run.py --workers 16       # fewer workers when the PC is busy
 
@@ -45,6 +53,30 @@ RESULTS = ROOT / "results"
 ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
 CONFIGURATION_900 = "wp7_a1_900km_5m"
 ROUTE_SEEDS = list(range(1, 11))
+SCENE_DIR = "data/reference/wp7_p3_sweep/scene_sets"
+
+
+def cells_40m() -> list[str]:
+    """The 16 crossed 40 m cells of the sweep."""
+    return [f"wp7_a1_{h}km_40m_{c}_{sol}" for h in (500, 700, 900, 1400) for c in ("o1", "o2") for sol in ("min", "max")]
+
+
+def c3_command(kind: str, workers: int, configuration: str, tag: str) -> tuple[str, list[str]]:
+    """The folder name and arguments of the walls or the route-two check of ``configuration``."""
+    if kind == "walls":
+        out = f"wp7_p3_c3_walls_900km{tag}"
+        return out, ["study", "wp5_route_two_walls", "--out", f"results/{out}", "--strict",
+                     "--set", f'wp5_route_two_walls.configuration="{configuration}"',
+                     "--set", 'wp5_route_two_walls.profiles=["eq_evening_max"]',
+                     "--set", "wp5_route_two_walls.seeds=40", "--set", "wp5_route_two_walls.headline_seeds=40",
+                     "--set", f"wp5_route_two_walls.processes={workers}",
+                     "--set", f'wp5_route_two_walls.checkpoint="results/{out}/checkpoint.jsonl"']
+    out = f"wp7_p3_c3_route_two_900km{tag}"
+    return out, ["study", "wp5_route_two", "--out", f"results/{out}", "--strict",
+                 "--set", f'wp5_route_two.configuration="{configuration}"',
+                 "--set", f"wp5_route_two.seeds={json.dumps(ROUTE_SEEDS)}",
+                 "--set", f"wp5_route_two.workers={workers}",
+                 "--set", f'wp5_route_two.checkpoint="results/{out}/checkpoint.pkl"']
 
 
 def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
@@ -53,21 +85,18 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
         out = "wp7_p3_sweep"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
                      "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}"]
-    if stage == "walls":
-        out = "wp7_p3_c3_walls_900km"
-        return out, ["study", "wp5_route_two_walls", "--out", f"results/{out}", "--strict",
-                     "--set", f'wp5_route_two_walls.configuration="{CONFIGURATION_900}"',
-                     "--set", 'wp5_route_two_walls.profiles=["eq_evening_max"]',
-                     "--set", "wp5_route_two_walls.seeds=40", "--set", "wp5_route_two_walls.headline_seeds=40",
-                     "--set", f"wp5_route_two_walls.processes={workers}",
-                     "--set", f'wp5_route_two_walls.checkpoint="results/{out}/checkpoint.jsonl"']
-    if stage == "route":
-        out = "wp7_p3_c3_route_two_900km"
-        return out, ["study", "wp5_route_two", "--out", f"results/{out}", "--strict",
-                     "--set", f'wp5_route_two.configuration="{CONFIGURATION_900}"',
-                     "--set", f"wp5_route_two.seeds={json.dumps(ROUTE_SEEDS)}",
-                     "--set", f"wp5_route_two.workers={workers}",
-                     "--set", f'wp5_route_two.checkpoint="results/{out}/checkpoint.pkl"']
+    if stage == "s40":
+        out = "wp7_p3_sweep_40m_startrule"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_40m())}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    if stage in ("walls", "route"):
+        return c3_command(stage, workers, CONFIGURATION_900, "")
+    for kind in ("walls", "route"):
+        for m in (10, 20):
+            if stage == f"{kind}{m}":
+                return c3_command(kind, workers, f"wp7_a1_900km_{m}m", f"_{m}m")
     raise ValueError(f"unknown stage {stage!r}")
 
 

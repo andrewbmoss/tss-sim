@@ -1525,7 +1525,7 @@ Reproduce: `python scripts/path_cleanup_score.py --out <dir> --variant f4 pair` 
 `python scripts/path_cleanup_figure.py <dir> --variant pair --files <os2 names> --out <png>` draws the overlays.
 Inputs are the PC copies of the SCI-01 thread (`mcp_code_executor\storage`), not in git.
 
-## A start the trace does not support: `start_support` (27 December 2026, branch `claude/wp7-start-rule-1798356187`, off by default)
+## A start the trace does not support: `start_support` (27 December 2026; on by default since the same day)
 
 **The fault.**  In the WP7 P3 sweep (`wp7_p3_sweep`, `wp7_p3_sweep_CAVEATS.md`) the 40 m antenna did worse than the 20 m.  It is
 8 to 11 dB more sensitive at 0.65 to 2 MHz, so the plasma-resonance and spread-F clutter rises above the detector and puts weak O
@@ -1534,14 +1534,15 @@ was right (a resonance pair at 2.50 MHz), but `check_start` takes "a start at or
 to the first clutter sample less 0.65 step; L4 then also fell back on that sample.  15.7 % of the 40 m scenes with f_N of 1 MHz or
 more started more than 20 % below f_N, against 0.1 % at 5, 10 and 20 m.
 
-**The option.**  `TrackerSettings.start_support=True` (default `False`; `start_support_columns`, default 12, the same figure as
+**The option.**  `TrackerSettings.start_support` (default `True` since 27 December 2026, Andrew; it was `False` when it was built; `start_support_columns`, default 12, the same figure as
 `f0_check_steps`).  In `check_start`, a start from a resonance, a resonance pair or the trace floor that is at or above the lowest O
 sample is kept (`f0_check="kept_floor_supported"`, `start_support_lowest_o_hz`) when the trace floor (the lowest frequency where a
 strong persistent trace begins, which does not use the weak clutter samples) lies more than `start_support_columns` columns above that
 sample and the start is not more than two columns above the floor.  The O samples under the kept start are then removed from the trace
 (`Q_REJECTED | Q_BELOW_START`, counted in `priors["start_support_dropped"]`), because no echo returns below the plasma frequency and the
 inversion would otherwise start from the lowest of them.  A near-range `trace_start`, and a lowest sample within 12 columns of the
-floor, are not covered.  With the option off nothing changes: the keys are written to the settings record only when it is on.
+floor, are not covered.  With the option off nothing changes: the keys are written to the settings record only when it is on (so a result
+of the default tracker now carries `start_support: true` and `start_support_columns: 12.0`, and a run with the option off carries neither).
 
 **First design, dropped.**  A rule on the O trace alone (split the samples where the range falls by more than 10 km, take the longest
 chain) changed nothing: the clutter samples and the trace form one rising sequence, so there is no break.  The floor is the evidence
@@ -1564,5 +1565,27 @@ estimate, not a rerun): SCI-05 share at threshold 0.89 to 0.99 (500 km, O2, min)
 (900 km, O1, max), 0.73 to 0.83 (1400 km, O1, max).  The remaining false starts (18 % of the sampled ones) are lowest samples within
 12 columns of the floor, or a wrong resonance start (scene 3: the resonance at 3.04 MHz against f_N of 2.48 MHz); they are not touched.
 
-**Not done.**  The default is not switched, the 40 m cells are not rerun and no pin moves (Andrew's decision).  A rerun of the
-40 m cells with `tiers.l3.tracker.start_support=true` is about 16 cells and 1,600 chain runs, about 45 min on 18 workers (30 CPU-s a run).
+**On by default (27 December 2026, Andrew: "Yes" to turning on the fix for false trace starts and rerunning the 40 m cells).**
+`start_support=True` is the default of `TrackerSettings`.  It is off, so that what was run before is still reproduced, in four places:
+`start_support=False` (the old check, the same code path); the presets `legacy`, `start_fix` and `pre_freeze`, which set it off with the
+other fields they restore (`PRE_FREEZE_TRACKER`); and `isis_tracking.ISIS_SETTINGS`, the settings of the adapter that tracks real ISIS
+ionograms, because the rule was designed and tested on simulated scenes only (Andrew decided on 24 December to stop tuning the tracker
+and the retrieval on ISIS data).  Tests: `tests/unit/test_tracker_start_support.py` (default on, recorded, presets and the ISIS settings
+off, the old check reached with the option off).
+
+What moves with the default (27 December 2026, on this PC):
+
+* The fast suite (`pytest -m "not slow"`): 2,747 pass, 1 fails, the catalogue-against-workbook test that already failed on this
+  checkout (the Dissertation checkout it reads is not at master).  No test that pins tracker output changed.
+* Probes of the default tracker with clutter on (`baseline` campaign, 5 m): 240 runs of the six Chapman profiles by 40 noise seeds and
+  400 runs of the simulated ISIS-1 development sample (`isis_sample` 400) of `wp6_campaign`: the rule fired in none (`f0_check` is never
+  `kept_floor_supported`), so the Chapman and simulated-ISIS-1 results are those of the old tracker, to the value.  The held-out test above
+  had 90 scenes at 5, 10 and 20 m with the same result.  The rule fires where clutter puts weak O samples far under the trace, which is
+  the 40 m antenna (15.7 % of its scenes with f_N of 1 MHz or more, 0.1 % at 5 to 20 m).
+* What can move, then: results with a 40 m antenna and clutter on (the 16 crossed 40 m cells of `wp7_p3_sweep`; the rerun is
+  `wp7_p3_sweep_40m_startrule`, not a replacement of that pin) and, rarely, a 5 to 20 m scene with a false start.  No pinned Technical
+  Volume number rests on a 40 m run except the WP7 sweep.  Real-ISIS studies (`trk_*`, `isis_*`, `wp5_depletion_isis`, the tracker
+  choice) use `ISIS_SETTINGS` and do not move.
+* Not rerun here, so not checked to the value: the walls and route-two studies at 500 km (`wp6_p6c_walls`, `wp6_p6c_route_two`) and the
+  900 km 5 m pins of WP7 (`wp7_p3_c3_walls_900km`, `wp7_p3_c3_route_two_900km`).  They track at 5 m with clutter on, where the probes saw no
+  firing; the 10 m and 20 m reruns at 900 km (`wp7_p3_c3_*_10m`, `_20m`) are made with the new default.
