@@ -231,3 +231,7 @@ Strict pins of the oblique-echo studies (`docs/oblique-echoes.md`), from a clean
 kept as a record: 18 cases per cell is too few for a rate and the two disagree.  The manifest of a pin records the preceding pin commit, because a
 finished pin is an uncommitted folder.  The summaries of `oblique_a3` and `oblique_a3_dev` say "the flag's rules were fixed before the run", which holds for
 revision 1 of the flag only; the pinned flag is revision 2 and the later summaries say so.
+
+A2 pins, strict at 7728690: `oblique_a2` (936 structure-frequency rows, PHaRLAP against A1 with a vertical gradient, 40.9 s) and `oblique_a2_uniform` (the same walls with no vertical
+gradient, the control, 45.7 s, `--set oblique_a2.uniform_profile=true`).  Cite both.  Pins made earlier on branches `claude/oblique-pins3` and `claude/oblique-pins4` have
+a longitude-scale error (wall 7.9 % too far) and are not to be merged.

@@ -11,14 +11,15 @@ flag frozen at revision 2) and `oblique_a5`.  The two earlier 126-run pins, `obl
 so they are kept as a record and not cited.  The first scratch runs of 26 December, made in a cloud container, gave different
 counts on the same seeds (11 of 126 cases changed contaminated status, which a one-sample change in a count against a
 threshold of three can do), so the chain's case-level calls are not reproducible across machines and only the rates are
-meaningful.  The A2 smoke result is not pinned.  The Technical Volume section waits for the A2 study.
+meaningful.  The A2 is pinned in `data/reference/oblique_a2` and `oblique_a2_uniform` (strict, 27 December 2026, after the longitude-scale
+correction described under A2).
 
 ## Case A: an off-vertical echo back to the same spacecraft
 
 | Phase | Module or study | Status |
 |---|---|---|
 | A1 truth echoes | `tss.l1_propagation.offvertical` (`TiltedLayer`, `BubbleWall`) | Done, merged (PR 130) |
-| A2 PHaRLAP fan check of A1 | not yet a study | Smoke run only (below) |
+| A2 PHaRLAP fan check of A1 | study `oblique_a2`, `matlab/tss/tss_offvertical_fan.m` | Pinned, with a uniform-profile control |
 | A3 profile bias and visibility | study `oblique_a3`, injector `OffVerticalInjector` | Pinned |
 | A4 INS-16 flag against truth | `tss.l3_signal.offvertical_flag`, study `oblique_a3` | Pinned |
 | A5 arrival angle for the SCI-25 goal | study `oblique_a5` | Pinned, closed form on pinned tables |
@@ -84,13 +85,48 @@ error is (angle - 10 degrees) / 3.  Cramer-Rao bounds at 30 dB for one sweep are
 Only the V6 option separates a wall echo at 15 to 30 degrees at a plausible SNR.  This is a closed form on the pinned
 tables and does not model a receive chain.
 
-### A2: PHaRLAP fan check, smoke result (26 December 2026, PC, MATLAB scratch only)
+### A2: PHaRLAP fan check of the A1 wall echo
 
-A vertical wall at 50 km, density ratio 10, scale length 10 km, no field, O mode, spacecraft at 500 km.  `raytrace_3d`
-costs about 0.1 ms per ray.  At 1.5, 2.0 and 2.5 times the local plasma frequency a ray launched 8 to 9 degrees below
-the horizontal returns to 500 km, with a one-way group range of 57, 64 and 73 km.  Rays are bent upward by the vertical
-gradient, which the A1 model neglects.  At 1.2 and 3.0 times, no ray returns, which are the edges of the echo band.
-The full study (grid build, homing, comparison with A1 at the V2 agreement rule) is still to do.
+Pins `oblique_a2` (commit c3071cf, 40.9 s on the PC) and `oblique_a2_uniform` (a0cb4f1, 45.7 s), both strict from a clean
+tree at 7728690.  A vertical wall in a Chapman profile at 500 km (profiles mid_day_max, mid_night_min, high_night), wall
+distance 20, 50, 100 and 200 km, density ratio 3, 10 and 100, scale length 10 km, no field, O mode.  Per structure 26
+frequencies run from 0.9 times the inner plasma frequency across the echo band to 1.05 times sqrt(ratio) times it.  A fan of
+launch elevations from -30 to 10 degrees in 0.2 degree steps is homed by bisection on the signed height miss where the ray
+crosses the spacecraft's longitude westward (0.05 km), and the one-way group range is compared with A1 at the V2 agreement
+rule.  PHaRLAP's `raytrace_3d` costs about 0.1 ms per ray.
+
+**The comparison is only valid after a correction, and the first pins were invalid.**  The first version of
+`tss_offvertical_fan.m` converted longitude to kilometres at the ground radius (111.195 km per degree) while the wall is
+defined at the spacecraft's height, so the wall sat 7.9 % too far (6871 km against 6371 km) and every PHaRLAP range was
+about 8 % long.  The `oblique_a2_uniform` control (the same walls with no vertical gradient, so A1 is exact apart from the
+curved Earth) exposed it: it disagreed by +8.2 % where it should agree.  The study now converts at the spacecraft radius.
+The pins made before the correction (branches `claude/oblique-pins3` and `claude/oblique-pins4`) are not to be merged or
+cited.  The lesson for any later ray-trace comparison is to run the uniform control first.
+
+Result (936 structure-frequency rows per pin):
+
+| | Echo in both | Only in A1 | Only in PHaRLAP | Neither | Agree (V2 rule) | Median signed relative difference |
+|---|---|---|---|---|---|---|
+| `oblique_a2` (vertical gradient) | 643 | 221 | 34 | 38 | 68 % | -0.3 % |
+| `oblique_a2_uniform` (control) | 859 | 5 | 0 | 72 | 94 % | +0.3 % |
+
+* The control agrees: the median absolute difference is 0.46 km, the 95th percentile 2.87 km and the largest 8.01 km.  A1 is
+  therefore a correct model of a wall in a uniform medium, to a few tenths of a percent.
+* With the vertical gradient the median range difference is small (median absolute 0.73 km, signed -0.3 %), but the 95th
+  percentile is 23.9 km and the largest 46.3 km.  The median launch angle is 82.2 degrees from the nadir, so the ray leaves
+  8 degrees below the horizontal and is bent up, where A1 assumes 90 degrees.
+* Agreement falls with wall distance: 92 % at 20 km, 74 % at 50 km, 57 % at 100 km and 28 % at 200 km (median absolute
+  difference 0.34, 0.78, 1.36 and 3.05 km).  By density ratio it is 74 %, 63 % and 70 % for 3, 10 and 100.
+* The disagreement on whether an echo exists is the larger finding.  A1 has an echo and PHaRLAP none in 221 rows, mostly at
+  200 km and ratio 3, and only 5 rows in the control.  The vertical gradient, which A1 neglects, is therefore what removes
+  those echoes: the ray is bent away before it reaches a distant wall.  PHaRLAP has an echo that A1 lacks in 34 rows, 9 for
+  each wall distance up to 100 km, whose cause is not isolated.
+* A1 is therefore an upper bound on how often a wall echo appears, as stated in the plan, and the bound is loose at long
+  wall distance.  The A3 and A4 results use A1 echoes, so they overstate the visibility of distant walls.  A3 already finds
+  no contamination at 400 km.
+
+Limits: no field, O mode only, a smooth vertical wall, a Chapman background.  The 3-D IRI background and the magnetic field
+are not part of this check.
 
 ## Case B: oblique links between spacecraft
 

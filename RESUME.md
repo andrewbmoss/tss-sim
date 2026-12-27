@@ -2692,7 +2692,7 @@ choices (analysis only for the vector-receive goal, a parametric wall, case A be
   truth, A5 arrival-angle analysis, case B.  `verification_status.yaml` rows SCI-25 and INS-16 stay open; the WP8
   thread (branch `claude/wp8-zawdie`) records the boundary answer there, so this branch does not touch the file.
 
-## Oblique echoes, A3 to A5 (2026-12-27, merged in PR 135, rates pin in PR 139)
+## Oblique echoes, A3 to A5 (2026-12-27, merged in PR 135, rates and A2 pins in PR 139)
 
 Full numbers and limits are in `docs/oblique-echoes.md`.  The numbers to cite are the strict pins `oblique_a3_rates` (756 chain runs,
 36.9 min, seeds 31 to 37 for walls, 31 to 48 for clean cases, flag frozen at revision 2) and `oblique_a5`; the 126-run pins
@@ -2706,5 +2706,8 @@ preceding pin commit, because a finished pin is an uncommitted folder and `--str
   differs a lot between profiles.  Misses are smooth follows of the wall echo.
 * **A5 (`oblique_a5`):** the V6 option needs 7 to 31 dB per sweep for echoes at 90 to 15 deg; V3E, V3H and WW are held by their
   calibration rms at small angles.
-* **A2:** the study `oblique_a2` and `matlab/tss/tss_offvertical_fan.m` are written and unit-tested, not run.  Smoke on the PC
-  (26 Dec): 0.1 ms per ray, homing at -8 to -9 deg.  Run it after the WP7 sweep (`--set oblique_a2.generate=true`, minutes).
+* **A2 (`oblique_a2`, `oblique_a2_uniform`, strict 27 Dec, 41 s and 46 s):** PHaRLAP agrees with A1 at the V2 rule in 68 % of 643 rows with an echo in
+  both (median signed range difference -0.3 %), and in 94 % with no vertical gradient (control, +0.3 %).  Agreement falls with wall distance (92 % at 20 km, 28 % at
+  200 km).  A1 has an echo that PHaRLAP lacks in 221 rows (5 in the control), so the vertical gradient removes distant wall echoes and A1 is a loose upper bound
+  there.  **The first A2 pins (branches `claude/oblique-pins3`, `-pins4`) carry a bug and are not to be merged or cited:** `tss_offvertical_fan.m` converted longitude at
+  the ground radius, putting the wall 7.9 % too far.  The uniform control found it; run that control first in any later ray-trace comparison.
