@@ -28,7 +28,8 @@ WHAT IS NOT
 -----------
 No field and no collisions (the ordinary mode of a cold plasma), so group path only and no absorption; a planar wall;
 a curved Earth in PHaRLAP against a flat one in A1 (a horizontal ray 50 km out sits 0.2 km above a straight line, 12.5 km
-at 400 km).  The ray's launch elevation is recorded and converted to an angle from the nadir, to compare with the arrival
+at 400 km).  The wall is a plane of constant longitude, so D is its distance at the spacecraft's height; it is farther
+above and nearer below.  The ray's launch elevation is recorded and converted to an angle from the nadir, to compare with the arrival
 angle A1 assigns (90 deg for a vertical wall).
 
 HOW IT RUNS

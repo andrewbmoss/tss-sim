@@ -11,7 +11,7 @@ function info = tss_offvertical_fan(request_json, out_dir)
 %   WHAT IT READS
 %     data/bridge/python/offvertical_fan_request_<tag>.json   what to trace
 %     data/bridge/python/offvertical_fan_profile_<tag>.csv    alt_km, ne_m3: the L0 profile INSIDE the depletion
-%   Each structure is a vertical wall at distance_km east of the spacecraft: the density at every height is the profile
+%   Each structure is a vertical wall at distance_km east of the spacecraft, measured at the spacecraft's height: the density at every height is the profile
 %   times (1 + (ratio - 1) g(x)), g the normalised tanh step of tss.l1_propagation.offvertical (0 at the spacecraft, 1
 %   far beyond the wall, scale length scale_length_km).  Unlike the A1 model, the density therefore keeps its vertical
 %   gradient, which bends the rays; that difference is what this check measures.  There is no magnetic field and no
@@ -65,8 +65,12 @@ q_e = 1.602176634e-19; m_e = 9.1093837015e-31; eps0 = 8.8541878128e-12;
 fn_sat_mhz = sqrt(ne_sat * q_e^2 / (eps0 * m_e)) / (2*pi) / 1e6;
 
 lat_inc = 0.25; n_lat = 5;
-lon_inc = 0.05 / cosd(lat0);                       % about 5.5 km east-west at the equator
-km_per_deg_lon = 111.195 * cosd(lat0);
+lon_inc = 0.05 / cosd(lat0);                       % about 5.5 km east-west at the equator at the spacecraft's height
+% The wall is a plane of constant longitude, so its distance from the spacecraft grows with height.  D is the distance at
+% the spacecraft's height, which is what tss.l1_propagation.offvertical means by it, so kilometres of longitude are taken
+% at the radius of the spacecraft and not of the ground (an earlier version used 111.195 km per degree, which put the
+% wall 7.9 percent too far at 500 km and made every range 8 percent long).
+km_per_deg_lon = (6371.0 + sat_ht) * pi / 180 * cosd(lat0);
 rows = [];
 for si = 1:numel(structs)
     S = structs(si);
@@ -155,7 +159,7 @@ for k = 1:n
     sv_in(k).dir_x = d(1); sv_in(k).dir_y = d(2); sv_in(k).dir_z = d(3);
 end
 [~, rp, ~] = raytrace_3d(lat0, lon0, sat_ht, el, 90 * ones(1, n), f * ones(1, n), 0, 1, tol, sv_in);
-km_per_deg_lon = 111.195 * cosd(lat0);
+km_per_deg_lon = (6371.0 + sat_ht) * pi / 180 * cosd(lat0);
 for k = 1:n
     lo = rp(k).lon;
     if numel(lo) < 5, continue, end
