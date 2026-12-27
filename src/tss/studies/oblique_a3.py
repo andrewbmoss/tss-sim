@@ -220,6 +220,38 @@ def _rates(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+NEAR_KM = (20.0, 50.0)
+
+
+def _wall_rates(ws: list[dict[str, Any]]) -> dict[str, Any]:
+    """Contamination, flag detection and the median height-error change of a set of wall cases, with intervals."""
+    con = [r for r in ws if r["contaminated"]]
+    oth = [r for r in ws if not r["contaminated"]]
+    ci = bootstrap_median_ci([r["error_change_m"] for r in con])
+    return {
+        "contaminated": _rate(len(con), len(ws)),
+        "detected_contaminated": _rate(sum(bool(r["flag"]) for r in con), len(con)),
+        "flagged_other_walls": _rate(sum(bool(r["flag"]) for r in oth), len(oth)),
+        "median_error_change_contaminated_m": {"n": len(con), "median": _med([r["error_change_m"] for r in con]),
+                                                "lo": ci[0], "hi": ci[1]},
+    }
+
+
+def rates_by_distance(rows: list[dict[str, Any]], near_km: tuple[float, ...] = NEAR_KM) -> dict[str, Any]:
+    """The wall rates split by wall distance, and for the near walls together.
+
+    A1 holds up best for the near walls (A2: 92 % and 74 % agreement at 20 and 50 km, against 28 % at 200 km), so the near
+    group is the headline and the pooled rates are the upper-bound reading.
+    """
+    walls = [r for r in rows if r["kind"] == "wall"]
+    out: dict[str, Any] = {f"{d:g} km": _wall_rates([r for r in walls if r["distance_km"] == d])
+                           for d in sorted({r["distance_km"] for r in walls})}
+    near = [r for r in walls if r["distance_km"] in near_km]
+    out["near " + " and ".join(f"{d:g}" for d in near_km) + " km"] = _wall_rates(near)
+    out["all"] = _wall_rates(walls)
+    return out
+
+
 def _med(v: list[float]) -> float:
     a = np.asarray([x for x in v if np.isfinite(x)], dtype=float)
     return float(np.median(a)) if a.size else float("nan")
@@ -250,6 +282,7 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
                                 "flag": _share([r for r in tilts if r["tilt_deg"] == t])}
                  for t in sorted({r["tilt_deg"] for r in tilts})},
         "rates": _rates(rows),
+        "rates_by_distance": rates_by_distance(rows),
     }
     return out
 

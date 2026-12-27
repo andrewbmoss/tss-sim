@@ -52,3 +52,17 @@ def test_summarise_pairs_a_wall_with_the_clean_case_of_the_same_profile_and_seed
     s = o.summarise(rows)
     assert math.isclose(rows[2]["error_change_m"], 300.0)
     assert s["rates"]["detected_contaminated"]["k"] == 1 and s["rates"]["false_alarm_clean"]["n"] == 2
+
+
+def test_rates_by_distance_splits_the_walls_and_groups_the_near_ones():
+    def w(d, con, flag, err):
+        return {"kind": "wall", "distance_km": d, "contaminated": con, "flag": flag, "error_change_m": err}
+
+    rows = [w(20.0, True, True, 60e3), w(20.0, False, False, 0.0), w(50.0, True, False, 40e3),
+            w(200.0, True, True, 1e3), w(200.0, True, True, 1e3), w(200.0, False, False, 0.0)]
+    r = o.rates_by_distance(rows)
+    assert set(r) == {"20 km", "50 km", "200 km", "near 20 and 50 km", "all"}
+    near = r["near 20 and 50 km"]
+    assert near["contaminated"]["k"] == 2 and near["contaminated"]["n"] == 3
+    assert near["median_error_change_contaminated_m"]["median"] == 50e3
+    assert r["all"]["contaminated"]["n"] == 6 and r["200 km"]["detected_contaminated"]["rate"] == 1.0

@@ -38,6 +38,13 @@ from the pin `oblique_a3_rates`.
   n = 124), 62 km at 20 km, 47 km at 50 km, 15 km at 100 km and 0.6 km at 200 km.  Over all wall cases the median change is 0.1 km,
   so the effect is confined to the contaminated cases.  The scratch run of 26 December gave 25 km on 17 cases, which the interval
   of 4 to 57 km on that run covers.
+* **By wall distance** (`oblique_a3_by_distance`, derived from the pinned cases, no run repeated; `scripts/oblique_a3_by_distance.py`).
+  A1 holds up best for the near walls (A2 agreement 92 % at 20 km and 74 % at 50 km), so the walls at 20 and 50 km are the headline:
+  46 of 252 contaminated, 18 % (14 to 23 %), median height-error change 54 km (bootstrap 49 to 60 km), flag detection 18 of 46,
+  39 % (26 to 54 %), other near walls flagged 18 of 206, 9 % (6 to 13 %).  The pooled figures are not an upper bound on these: the share
+  is the same, the pooled median error is lower (12.4 km) because 55 of the 124 contaminated profiles are walls at 200 km, where the
+  change is 0.6 km and A2 finds no PHaRLAP echo for about half of the rows, and the pooled detection is higher (49 %).  33 of the 46
+  near contaminated profiles are in the high-night class (79 % of its near walls), against 0 to 17 % in the other five.
 * A tilted layer of 2, 5 and 10 degrees changes the height error by -0.5 to 0.3 km (6 cases each).  This agrees with the 1.5 %
   range change of cos(10 degrees), and it means that tilt alone is not the INS-16 problem.
 
