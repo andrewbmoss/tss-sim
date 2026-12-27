@@ -40,6 +40,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -295,6 +296,10 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         tag = j["request"]["tag"]
         fan = read_fan(mt / f"offvertical_fan_{tag}.csv")
         manifest.add_input(mt / f"offvertical_fan_{tag}.csv", role=f"PHaRLAP fan, {j['profile']}, ratio {j['ratio']:g}")
+        for src in (mt / f"offvertical_fan_{tag}.csv", mt / f"offvertical_fan_{tag}.json",
+                    py / f"offvertical_fan_request_{tag}.json", py / j["request"]["profile_file"]):
+            if src.is_file() and not (out_dir / src.name).is_file():
+                shutil.copy2(src, out_dir / src.name)
         for s in j["structs"]:
             rows += compare(j["profile"], j["state"], j["platform"], s, [r for r in fan if r["structure_id"] == s["id"]])
     res = {"summary": summarise(rows), "options": {k: opts[k] for k in ("profiles", "distances_km", "ratios")}}
@@ -305,7 +310,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     js = out_dir / "oblique_a2.json"
     js.write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     s = res["summary"]
-    return StudyResult(outputs=[csv_path, js], summary=_text(res),
+    copied = sorted(p for p in out_dir.glob("offvertical_fan_*") if p.is_file())
+    return StudyResult(outputs=[csv_path, js, *copied], summary=_text(res),
                        metrics={"agree_of_both": s["agree_of_both"], "median_abs_diff_km": s["median_abs_diff_km"],
                                 "only_a1": s["only_a1"], "only_pharlap": s["only_pharlap"]})
 
