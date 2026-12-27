@@ -81,3 +81,26 @@ def test_a_ring_with_a_ripple_in_it_still_counts():
     img[i_n, 0:3] = 0.0
     img[i_n, 5:200:11] = 0.0
     assert tr.ring_columns(img, GRID_M, s)[i_n]
+
+
+def test_a_partner_column_that_does_not_ring_from_zero_still_leaves_the_upper_hybrid_reading_ambiguous():
+    """The partner check asks whether a line sits where f_UH would be; a column that is not a zero-range ring may still be f_UH.
+
+    In a 5 m scene the real upper hybrid first rang 12 km out.  Taking it out of the check read f_N as an upper hybrid and put the start at
+    0.55 f_N.  The check keeps every streak column; only the candidates for the start are limited to rings.
+    """
+    import math
+
+    f_n, f_h = 800e3, 250e3
+    f_uh = math.hypot(f_n, f_h)
+    img = _noise()
+    i_n, i_u = _col(f_n), _col(f_uh)
+    img[i_n, :] = 30.0
+    img[i_u, 6:] = 30.0                                    # rings, but from 12 km: not a zero-range ring
+    s = tr.TrackerSettings(ring_zero=True)
+    streak = tr.streak_columns(img, GRID_M, s)
+    ring = tr.ring_columns(img, GRID_M, s)
+    assert streak[i_u] and not ring[i_u]
+    on = tr.onboard_priors(FREQ, img, streak, f_h, GRID_M, s, ring=ring)
+    off = tr.onboard_priors(FREQ, img, streak, f_h, GRID_M, tr.TrackerSettings(ring_zero=False))
+    assert on["f_n_hz"] == off["f_n_hz"] == FREQ[i_n] and on["f_n_method"] != "resonance_uh"

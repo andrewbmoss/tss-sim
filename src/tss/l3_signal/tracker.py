@@ -667,7 +667,7 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
     if np.isfinite(floor) and (not np.isfinite(f_n) or floor < f_n - half[min(np.searchsorted(f, f_n), f.size - 1)]):
         f_n, method = floor, "trace_floor"
     if s.uh_start and method != "resonance_pair":
-        reading = uh_reading(f, streak, gyro, f_h_hz, floor)
+        reading = uh_reading(f, streak, gyro, f_h_hz, floor, partner_streak=streak_all)
         if reading is not None:
             f_n, method = reading, "resonance_uh"
     if s.fn_prior == "moving_trace":
@@ -723,7 +723,7 @@ def moving_start_index(img_db: np.ndarray, ok_col: np.ndarray, grid_m: float, s:
 
 
 def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz: float,
-               floor_hz: float) -> float | None:
+               floor_hz: float, partner_streak: np.ndarray | None = None) -> float | None:
     """f_N read from the lowest resonance line taken as the upper hybrid, or ``None``.
 
     The upper hybrid rings at ``sqrt(f_N^2 + f_H^2)``, and the resonance at f_N
@@ -740,7 +740,9 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
       resonance of the plasma.
 
     A reading above the trace floor is refused (no echo returns below f_N).
-    Only the instrument's own measurements are used.
+    Only the instrument's own measurements are used.  ``partner_streak`` (default ``streak``) is the set of columns the partner check
+    looks at; with ``ring_zero`` the lines that may be read are the zero-range rings, but any streak column near where the upper
+    hybrid would be leaves the reading open.
     """
     f = np.asarray(freq_hz, dtype=float)
     if not np.isfinite(f_h_hz):
@@ -751,6 +753,7 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
     for n in (2, 3, 4):
         wide |= np.abs(f - n * f_h_hz) <= 2.0 * half + 1.0
     line = np.asarray(streak, dtype=bool) & ~gyro
+    partner_line = (line if partner_streak is None else np.asarray(partner_streak, dtype=bool) & ~gyro)
     lines = np.flatnonzero(line & ~wide)
     if lines.size == 0:
         return None
@@ -763,7 +766,7 @@ def uh_reading(freq_hz: np.ndarray, streak: np.ndarray, gyro: np.ndarray, f_h_hz
     partner = math.hypot(f[c], f_h_hz)
     if partner <= f[-1] + half[-1]:
         k = int(np.argmin(np.abs(f - partner)))
-        if np.any((gyro | wide | line) & (np.abs(f - partner) <= 2.0 * half[k])):
+        if np.any((gyro | wide | partner_line) & (np.abs(f - partner) <= 2.0 * half[k])):
             return None
     return float(f_n)
 
