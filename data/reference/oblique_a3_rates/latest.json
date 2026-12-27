@@ -1,0 +1,22 @@
+{
+  "study": "oblique_a3",
+  "status": "implemented",
+  "run_directory": "data\\reference\\oblique_a3_rates",
+  "manifest": "data\\reference\\oblique_a3_rates\\manifest.json",
+  "outputs": [
+    "data\\reference\\oblique_a3_rates\\oblique_a3_cases.csv",
+    "data\\reference\\oblique_a3_rates\\oblique_a3.json",
+    "data\\reference\\oblique_a3_rates\\summary.md"
+  ],
+  "metrics": {
+    "flag_contaminated": 0.49193548387096775,
+    "false_alarm": 0.09259259259259259
+  },
+  "work_packages": [
+    "WP2",
+    "WP10"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
