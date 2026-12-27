@@ -371,6 +371,12 @@ def cell_label(records: Mapping[str, Mapping[str, Any]], *, altitude_km: int | N
     else:
         level = "goal" if all(v == "goal" for k, v in ver.items() if v != "not_evaluated") and n_eval else "threshold"
         label = f"closes at {level}" if not unevaluated else f"closes at {level} where evaluated ({n_eval} of {n_in})"
+    # SCI-05 and SCI-07 cannot be scored where no coverage step exists (the Chapman cells): say so in the label rather than let
+    # "closes where evaluated" read as if they had passed (the P3 sweep's Chapman labels did; WP7 follow-up, 27 December 2026).
+    no_coverage = sorted(k for k in unevaluated if k in DISTRIBUTION_REQUIREMENTS
+                         and "coverage" in str(inside[k].get("reason", "")))
+    if no_coverage and not failing:
+        label = f"{label}; not scored for {'/'.join(no_coverage)}: no coverage step"
     note = GOAL_ALTITUDE_NOTE if altitude_km is not None and int(altitude_km) == GOAL_ALTITUDE_KM else ""
     return {"label": f"{label}; {note}" if note else label, "failing": failing,
             "binding": failing[0] if failing else "", "n_in_scope": n_in, "n_evaluated": n_eval,
