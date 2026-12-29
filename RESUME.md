@@ -2799,3 +2799,8 @@ Branch `claude/wp7-reruns-pin-*`, stacked on `claude/wp7-start-default-179838017
 
 ### WP7 P3 figures (2026-12-27)
 Branch `claude/wp7-figures-*`, stacked on `claude/wp7-reruns-pin-1798393137`.  Three registered figures drawn from the pins, no new run: `wp7_p3_closing` (cases closing at threshold by altitude and antenna, and the SCI-07 share, with the 40 m cells from `wp7_p3_sweep_40m_startrule`), `wp7_p3_40m_startrule` (SCI-05 and SCI-07 shares of the 16 crossed 40 m cells, before and with the start rule) and `wp7_p3_c3_900km` (route-two and walls drift scatter at 900 km for 5, 10 and 20 m against the 500 km pins).  They feed the new Technical Volume chapter on the WP7 results.  `tests/unit/test_wp7_p3_figures.py` (12 tests).
+
+**Pin: `wp7_p3_sweep_40m_startfinder` (2026-12-28, strict at d158423).**  The 16 crossed 40 m cells with `ring_zero` and `start_agree` on (stage `s40_start`, `trade_space.full.tracker`),
+1,600 runs, 0 failed, 0.75 h.  Against `wp7_p3_sweep_40m_startrule`: wrong starts 4 to 0, 16 to 4, 27 to 3 and 95 to 27 of 400 at 500, 700, 900 and 1400 km; SCI-07 within 20 km 394 to 399, 377 to 390, 327 to 350, 246 to 309;
+137 runs changed, 6 worse (one pass turned fail: 900 km O2 min index 19, 19.2 to 23.2 km); closing crossed cells 35 to 40 of 64.  1400 km O1 min is barely helped.  Defaults are not changed, the TV not edited
+(`tab:wp7closing`, `tab:wp7startrule` would change if Andrew adopts the options).  Details: `data/reference/wp7_p3_sweep_40m_startfinder/README.md`.
