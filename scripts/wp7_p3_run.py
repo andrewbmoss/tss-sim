@@ -16,6 +16,8 @@ Added on 27 December 2026, after ``start_support`` became the tracker default:
 
 ``s40``     the 16 crossed 40 m cells of the sweep (100 scenes each, the scene sets of ``data/reference/wp7_p3_sweep``), with the
             start support on: 1,600 chain runs, about 45 minutes on 18 workers, into ``wp7_p3_sweep_40m_startrule``.
+``s40_start``  the same 16 cells with ``ring_zero`` and ``start_agree`` on (``trade_space.full.tracker``), into
+            ``wp7_p3_sweep_40m_startfinder``; every other setting is that of ``s40``.
 ``walls10``, ``route10``, ``walls20``, ``route20``   the C3 checks at 900 km with the 10 m and the 20 m antenna
             (``wp7_a1_900km_10m``, ``wp7_a1_900km_20m``): walls about 21 minutes and route two about 38 minutes each.
 
@@ -62,6 +64,7 @@ ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
 CONFIGURATION_900 = "wp7_a1_900km_5m"
 ROUTE_SEEDS = list(range(1, 11))
 SCENE_DIR = "data/reference/wp7_p3_sweep/scene_sets"
+START_FINDER = {"ring_zero": True, "start_agree": True}
 
 
 def cells_40m() -> list[str]:
@@ -121,6 +124,13 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
                      "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
                      "--set", f"trade_space.full.only={json.dumps(cells_40m())}",
                      "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    if stage == "s40_start":
+        out = "wp7_p3_sweep_40m_startfinder"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_40m())}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"',
+                     "--set", f"trade_space.full.tracker={json.dumps(START_FINDER)}"]
     if stage in ("walls", "route"):
         return c3_command(stage, workers, CONFIGURATION_900, "")
     if stage == "walls5_rule":      # the 5 m check again with the start rule on (the 5 m pins ran with it off)

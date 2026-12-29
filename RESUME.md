@@ -2776,6 +2776,20 @@ preceding pin commit, because a finished pin is an uncommitted folder and `--str
   there.  **The first A2 pins (branches `claude/oblique-pins3`, `-pins4`) carry a bug and are not to be merged or cited:** `tss_offvertical_fan.m` converted longitude at
   the ground radius, putting the wall 7.9 % too far.  The uniform control found it; run that control first in any later ray-trace comparison.
 
+## WP7 start rules for the 40 m antenna (2026-12-27, branch `claude/wp7-start-finder-1798401000`)
+
+Three options, all off (or as before) by default; `docs/tracker.md`, "Three start rules for the 40 m antenna".
+
+* `ring_zero` (22 km window): the resonance start and the upper-hybrid reading take only columns that ring from the first range cells.  `start_agree`: keep a
+  resonance start that agrees with the trace floor (`kept_floor_agreed`).  `start_support_floor=False`: `start_support` covers resonance starts only.
+* Held-out 40 m, both rules: wrong starts 22 to 3 of 96 at 1400 km, 4 to 1 of 97 at 900 km; SCI-07 within 20 km 58 to 78 and 82 to 85; SCI-05 73 to 91 and 91 to 93.  One scene
+  worse of 248 (7.5 to 10.7 km).  At 5, 10 and 20 m no scene is worse; 2 are better.  The first window (16 km, half the cells) moved 29 starts at 5 to 20 m; it is replaced.
+* The audit that blamed gyro harmonics was wrong (it matched lines within 5 %): the false starts are the first O-trace columns above the cut-off, and 7 are the clutter string above 1 f_H.
+* Clutter-off 400 runs (exploratory): the 40 m deficit at 900 km does not survive without clutter (SCI-07 0.93 against 0.93); at 1400 km 0.77 against 0.73.
+* `start_support` keeps a trace-floor start in route two at 900 km, 5 m, and drops the real weak trace: high_night coverage 0.98 to 0.70.  `start_support_floor=False` removes it.
+  Defaults not changed; the 5 m 900 km route-two pin is rule-off, the 10 m and 20 m pins rule-on (not like for like).
+* Nothing pinned.  A rerun of the 40 m cells with the options on (about 45 min) and a decision on the defaults are Andrew's.
+
 ### WP7 P3 reruns (2026-12-27): 40 m with the start rule, and the 900 km C3 check at 10 and 20 m
 Branch `claude/wp7-reruns-pin-*`, stacked on `claude/wp7-start-default-1798380175` (the start_support default).  Strict at c557f89, clean tree, run by `python scripts/wp7_p3_run.py --stages s40,walls10,route10,walls20,route20` (08:32 to 11:10 MST); comparison of the C3 runs: `scripts/wp7_p3_compare_c3.py`.  Five new pins; no existing pin is touched.
 
@@ -2793,6 +2807,11 @@ Branch `claude/wp7-diag-1798396347` (stacked on `claude/wp7-reruns-pin-179839313
 
 ### WP7 P3 figures (2026-12-27)
 Branch `claude/wp7-figures-*`, stacked on `claude/wp7-reruns-pin-1798393137`.  Three registered figures drawn from the pins, no new run: `wp7_p3_closing` (cases closing at threshold by altitude and antenna, and the SCI-07 share, with the 40 m cells from `wp7_p3_sweep_40m_startrule`), `wp7_p3_40m_startrule` (SCI-05 and SCI-07 shares of the 16 crossed 40 m cells, before and with the start rule) and `wp7_p3_c3_900km` (route-two and walls drift scatter at 900 km for 5, 10 and 20 m against the 500 km pins).  They feed the new Technical Volume chapter on the WP7 results.  `tests/unit/test_wp7_p3_figures.py` (12 tests).
+
+**Pin: `wp7_p3_sweep_40m_startfinder` (2026-12-28, strict at d158423).**  The 16 crossed 40 m cells with `ring_zero` and `start_agree` on (stage `s40_start`, `trade_space.full.tracker`),
+1,600 runs, 0 failed, 0.75 h.  Against `wp7_p3_sweep_40m_startrule`: wrong starts 4 to 0, 16 to 4, 27 to 3 and 95 to 27 of 400 at 500, 700, 900 and 1400 km; SCI-07 within 20 km 394 to 399, 377 to 390, 327 to 350, 246 to 309;
+137 runs changed, 6 worse (one pass turned fail: 900 km O2 min index 19, 19.2 to 23.2 km); closing crossed cells 35 to 40 of 64.  1400 km O1 min is barely helped.  Defaults are not changed, the TV not edited
+(`tab:wp7closing`, `tab:wp7startrule` would change if Andrew adopts the options).  Details: `data/reference/wp7_p3_sweep_40m_startfinder/README.md`.
 
 ### WP7 P3 truth-trace route two (2026-12-28): pinned diagnostics
 Strict at 4ba332e, clean tree, `python scripts/wp7_p3_run.py --stages route5_truth,route10_truth,route20_truth` (22:55 to 23:13 Denver, about 6 min each).  The folders `wp7_p3_diag_route_two_900km_{5,10,20}m_truth`

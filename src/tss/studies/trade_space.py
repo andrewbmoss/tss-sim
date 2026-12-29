@@ -567,6 +567,20 @@ def _scene_runs(results: dict[str, dict[str, Any]], jobs: list[tuple[Any, ...]],
     return runs
 
 
+def with_tracker(config: dict[str, Any], options: dict[str, Any] | None) -> dict[str, Any]:
+    """``config`` with ``options`` set on the L3 tracker (``tiers.l3.tracker``), for every cell; ``config`` is not modified.
+
+    ``full.tracker`` of the sweep block: the 40 m rerun with ``ring_zero`` and ``start_agree`` on.  Without options ``config`` itself
+    is returned, so a sweep that sets none runs exactly as before.
+    """
+    if not options:
+        return config
+    l3 = config["tiers"]["l3"]
+    l3 = {"name": l3} if isinstance(l3, str) else dict(l3)
+    l3["tracker"] = {**dict(l3.get("tracker") or {}), **dict(options)}
+    return {**config, "tiers": {**config["tiers"], "l3": l3}}
+
+
 def cell_config(config: dict[str, Any], c: dict[str, Any]) -> dict[str, Any]:
     """The campaign configuration one cell runs: ``config`` itself unless the cell is a slice.
 
@@ -956,6 +970,7 @@ def run_sweep(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
 
     t0 = time.perf_counter()
     full = dict(block["full"])
+    config = with_tracker(config, full.get("tracker"))
     plan = sweep_plan(block)
     bars = {"bar_threshold": float(block["verdict"]["bar_threshold"]), "bar_goal": float(block["verdict"]["bar_goal"])}
     alt_m, _ = campaign_grids(config)
