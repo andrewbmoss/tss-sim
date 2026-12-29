@@ -2793,3 +2793,9 @@ Branch `claude/wp7-diag-1798396347` (stacked on `claude/wp7-reruns-pin-179839313
 
 ### WP7 P3 figures (2026-12-27)
 Branch `claude/wp7-figures-*`, stacked on `claude/wp7-reruns-pin-1798393137`.  Three registered figures drawn from the pins, no new run: `wp7_p3_closing` (cases closing at threshold by altitude and antenna, and the SCI-07 share, with the 40 m cells from `wp7_p3_sweep_40m_startrule`), `wp7_p3_40m_startrule` (SCI-05 and SCI-07 shares of the 16 crossed 40 m cells, before and with the start rule) and `wp7_p3_c3_900km` (route-two and walls drift scatter at 900 km for 5, 10 and 20 m against the 500 km pins).  They feed the new Technical Volume chapter on the WP7 results.  `tests/unit/test_wp7_p3_figures.py` (12 tests).
+
+### WP7 P3 truth-trace route two (2026-12-28): pinned diagnostics
+Strict at 4ba332e, clean tree, `python scripts/wp7_p3_run.py --stages route5_truth,route10_truth,route20_truth` (22:55 to 23:13 Denver, about 6 min each).  The folders `wp7_p3_diag_route_two_900km_{5,10,20}m_truth`
+are pinned (one seed, 150 pairs; note in `data/reference/wp7_p3_diag_route_two_900km_truth.md`).  With the true O and X ranges inverted, the noise-free height-shift median error at 900 km is 42, 51, 45 and 53 m at 1, 2, 4.4 and 8.7 min at
+every antenna length, against 1.0 to 3.0 km with the tracker's trace (500 km, 5 m: 254, 204, 68 and 132 m), so the 900 km error is the trace the tracker reads.  The drift error improves clearly only at 5 m (median 44 to 23 m/s at 1 min),
+little at 10 m, not at 20 m.  `sigma_w` does not apply to one seed (it is the spread down the seeds, three or more needed).  This replaces the "exploratory, not pinned" bullet above.  The tracker rows inside these runs are not like for like with the pins.
