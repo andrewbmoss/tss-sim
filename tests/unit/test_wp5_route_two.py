@@ -207,3 +207,31 @@ def test_the_checkpoint_key_ignores_workers_and_the_path_but_not_the_settings():
     assert key == s._checkpoint_key({}, {**base, "workers": 4, "checkpoint": "x.pkl"}, 10)
     assert key != s._checkpoint_key({}, {**base, "configuration": "wp7_a1_900km_5m"}, 10)
     assert key != s._checkpoint_key({}, base, 11)
+
+
+# -- the diagnostic option of WP7 (27 December 2026) -----------------------------------------
+
+
+def test_the_true_trace_option_is_off_by_default_and_changes_the_key_when_on():
+    assert s.DEFAULTS["truth_trace"] is False
+    config = {"wp5_route_two": {}}
+    on = {**s.DEFAULTS, "truth_trace": True}
+    off = {**s.DEFAULTS}
+    assert s._checkpoint_key(config, off, 10) != s._checkpoint_key(config, on, 10)
+
+
+def test_the_true_trace_ionogram_keeps_the_frequencies_and_swaps_the_ranges():
+    from tss.interfaces import EchoSet, Ionogram
+
+    freq = np.array([2.0e6, 3.0e6, 4.0e6])
+    iono = Ionogram(freq_hz=freq, virtual_range_m=np.array([[9.0e5, np.nan], [8.0e5, np.nan], [np.nan, np.nan]]),
+                    snr_db=np.zeros((3, 2)), modes=("O", "X"), flags={"tracker": {"priors": {}}})
+    e = EchoSet(freq_hz=np.array([2.0e6, 3.0e6, 4.0e6, 3.0e6]), mode=np.array(["O", "O", "O", "X"]),
+                group_delay_s=np.array([2.0e-3, 3.0e-3, 4.0e-3, 2.5e-3]), amplitude_db=np.zeros(4),
+                absorption_db=np.zeros(4))
+    got = s.true_trace_ionogram(iono, e)
+    np.testing.assert_array_equal(got.freq_hz, freq)
+    assert got.flags == iono.flags and tuple(got.modes) == ("O", "X")
+    c = 299792458.0
+    np.testing.assert_allclose(got.virtual_range_m[:, 0], c * np.array([2.0e-3, 3.0e-3, 4.0e-3]) / 2.0)
+    assert np.isnan(got.virtual_range_m[0, 1]) and got.virtual_range_m[1, 1] == pytest.approx(c * 2.5e-3 / 2.0)

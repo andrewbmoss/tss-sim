@@ -251,3 +251,48 @@ def test_configuration_and_profiles_default_to_the_pinned_runs_and_can_move_the_
     with pytest.raises(ValueError, match="profiles"):
         w.settings({"wp5_route_two_walls": {"profiles": ["nowhere"]}})
 
+
+
+# -- the diagnostic options of WP7 (27 December 2026) ----------------------------------------
+
+
+def test_the_defaults_are_the_pinned_runs_noise_on_and_the_tracker_trace():
+    s = w.settings({})
+    assert s.noise is True and s.reading == "trace"
+    assert w.settings({"wp5_route_two_walls": {"noise": False, "reading": "truth"}}).reading == "truth"
+    with pytest.raises(ValueError, match="reading"):
+        w.settings({"wp5_route_two_walls": {"reading": "perfect"}})
+
+
+def test_a_diagnostic_run_has_its_own_checkpoint_key():
+    base = w.settings({})
+    key = w.checkpoint_key(base, {}, 10)
+    assert key != w.checkpoint_key(w.settings({"wp5_route_two_walls": {"noise": False}}), {}, 10)
+    assert key != w.checkpoint_key(w.settings({"wp5_route_two_walls": {"reading": "truth"}}), {}, 10)
+
+
+def test_the_trace_check_counts_what_the_tracker_read_of_the_true_echoes():
+    truth = np.array([1.0e5, 1.1e5, 1.2e5, np.nan, 1.4e5, 1.5e5])
+    own = np.array([1.0e5 + 100.0, np.nan, 1.2e5 + 5.0e4, 9.9e4, np.nan, 1.5e5 - 200.0])
+    got = w.trace_check(own, truth)
+    assert got["n_truth"] == 5 and got["n_read"] == 3
+    assert got["read_share"] == pytest.approx(3 / 5)
+    assert got["far_share"] == pytest.approx(1 / 3)                  # one of the three is more than 20 km off
+    assert got["median_abs_err_m"] == pytest.approx(200.0)
+    empty = w.trace_check(np.full(3, np.nan), np.full(3, np.nan))
+    assert empty["n_truth"] == 0 and np.isnan(empty["read_share"]) and np.isnan(empty["median_abs_err_m"])
+
+
+@pytest.mark.slow
+def test_a_noise_free_sweep_with_the_true_trace_is_flagged_like_the_depletion():
+    from tss.studies import base_config
+
+    s = w.settings({"wp5_route_two_walls": {"noise": False, "reading": "truth"}})
+    case = w.draw_case("mid_day_max", 0, s)
+    pas = {"pass": "second", "evolve": 0.0, "phase": 0.5}
+    outside, inside = (w.run_sweep(case, pas, k, s, base_config([])) for k in (0, 8))
+    for row in (outside, inside):
+        assert row["n_truth"] > 0 and 0.0 <= row["read_share"] <= 1.0
+        assert "flag_second" in row and row["sig_second"] is not None
+    assert inside["flag_second"]                       # the true trace shows the crossing inside the depletion
+    assert not outside["flag_second"]

@@ -58,6 +58,7 @@ CONFIGURATION
     n_freq: 25
     configuration: leo_500km_single
     noise_free: true
+    truth_trace: false                # WP7 diagnostic: the noise-free passes invert the true O and X ranges
     workers: null                     # default: cores less two
     checkpoint: null                  # a path: each finished pass is kept there and a rerun skips it
 
@@ -88,6 +89,7 @@ DEFAULTS: dict[str, Any] = {
     "seeds": list(range(1, 31)), "profiles": None, "dts_s": [60.0, 120.0, 264.0, 522.0], "cases": None,
     "w_mps": 25.0, "rate_noise_mps": 10.0, "n_freq": 25, "configuration": "leo_500km_single",
     "noise_free": True, "workers": None, "checkpoint": None,
+    "truth_trace": False,     # a WP7 diagnostic: the noise-free passes invert the TRUE O and X ranges, not the tracker's
 }
 STARTS = ("truth", "tracker")
 """The starting plasma frequency at the spacecraft: the true one, or the tracker's."""
@@ -172,6 +174,20 @@ def matched_frequencies_hz(profile: str, *, spacecraft_alt_m: float, n: int = 25
     return np.linspace(lo + 0.1 * span, lo + 0.9 * span, int(n))
 
 
+def true_trace_ionogram(ionogram: Any, echoes: Any) -> Any:
+    """``ionogram`` with the tracker's ranges replaced by the true O and X virtual ranges of the echoes.
+
+    A diagnostic of WP7: the frequencies, the SNR and the tracker's flags (its starting priors) stay as they were, so
+    the retrieval differs from the tracker's by the trace alone.  Where no echo of a mode returns, the range is NaN.
+    """
+    from tss.studies.wp6_depletion import true_range_m
+
+    freq = np.asarray(ionogram.freq_hz, dtype=float)
+    modes = tuple(ionogram.modes)
+    cols = [true_range_m(echoes, freq, m) if m in ("O", "X") else np.full(freq.shape, np.nan) for m in modes]
+    return replace(ionogram, virtual_range_m=np.stack(cols, axis=1))
+
+
 def run_pass(job: tuple[str, int, tuple], config: Mapping[str, Any], opts: Mapping[str, Any], *,
              noise: bool = True) -> dict[str, Any]:
     """One pass of one profile and seed through the chain, both starting values."""
@@ -227,6 +243,8 @@ def run_pass(job: tuple[str, int, tuple], config: Mapping[str, Any], opts: Mappi
             echoes = clutter.augment(echoes, state, platform, freq_hz, np.random.default_rng([*stream, 1]))
         signal = l2.receive(echoes, sweep, np.random.default_rng([*stream, 2]))
         ionogram = tiers["l3"].form_ionogram(signal, platform)
+        if opts.get("truth_trace") and not noise:
+            ionogram = true_trace_ionogram(ionogram, echoes)
         r = np.asarray(ionogram.virtual_range_m, dtype=float)
         rec["range_m"] = r[:, 0] if r.ndim == 2 else r
         rec["freq_hz"] = np.asarray(ionogram.freq_hz, dtype=float)
@@ -550,7 +568,8 @@ def compute(config: dict[str, Any]) -> dict[str, Any]:
             "cases": [c["name"] for c in chosen], "w_mps": float(opts["w_mps"]),
             "rate_noise_mps": float(opts["rate_noise_mps"]), "workers": workers, "n_passes": len(jobs),
             "wall_s": wall, "chain_s": float(sum(r.get("run_s", 0.0) for r in done.values())),
-            "errors": errors, "summary": summary, "records": {**records, **free}}
+            "errors": errors, "summary": summary, "records": {**records, **free},
+            "truth_trace": bool(opts["truth_trace"])}
 
 
 def _text(res: dict[str, Any]) -> str:
@@ -562,6 +581,10 @@ def _text(res: dict[str, Any]) -> str:
         f" {len(res['errors'])} failed; {res['workers']} workers, {res['wall_s'] / 60:.1f} min wall,"
         f" {res['chain_s'] / res['n_passes']:.1f} s per pass.  Drift {res['w_mps']:g} m/s.",
         "",
+        *(["**Diagnostic run**, not a result of the chain as it flies: the noise-free passes invert the TRUE O and X"
+           " ranges of the echoes (starting priors and sample flags as the tracker left them).  Their noise-free rows"
+           " are the retrieval's own error with a perfect trace; the noisy rows are the chain as it flies.", ""]
+          if res.get("truth_trace") else []),
         "## Vertical drift error, (z2 - z1) less the truth, over dt",
         "",
         "| Case | dt (min) | start | covered | mean | median | median abs | 95 % | 99 % | sigma_w | robust | / formula |"
