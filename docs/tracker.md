@@ -1590,7 +1590,13 @@ What moves with the default (27 December 2026, on this PC):
   900 km 5 m pins of WP7 (`wp7_p3_c3_walls_900km`, `wp7_p3_c3_route_two_900km`).  They track at 5 m with clutter on, where the probes saw no
   firing; the 10 m and 20 m reruns at 900 km (`wp7_p3_c3_*_10m`, `_20m`) are made with the new default.
 
-## Three start rules for the 40 m antenna: `ring_zero`, `start_agree`, `start_support_floor` (27 December 2026; all off by default)
+## Three start rules for the 40 m antenna: `ring_zero`, `start_agree`, `start_support_floor` (27 December 2026; defaults since 29 December 2026)
+
+**Defaults (29 December 2026, Andrew: "ring_zero, start_agree, floor off").**  `TrackerSettings` now has `ring_zero=True`, `start_agree=True` and `start_support_floor=False`.
+The settings record of a default tracker carries `ring_zero`, `ring_zero_m`, `ring_zero_fraction`, `start_agree`, `start_agree_columns` and `start_support_floor: false`; with the rules off (`ring_zero=False`,
+`start_agree=False`, `start_support_floor=True`) none of them is written, as before.  The earlier presets `legacy`, `start_fix` and `pre_freeze` (`PRE_FREEZE_TRACKER`) and `isis_tracking.ISIS_SETTINGS` (real ISIS ionograms;
+the rules were designed on simulated scenes only, and Andrew stopped tuning the tracker on ISIS data on 24 December) set the earlier values, so what they reproduce is unchanged.  `ox_gap` stays off.  The text below was written
+when the rules were options ("off by default" there means before 29 December).
 
 **What was wrong.**  After `start_support`, the 40 m cells still start wrongly in 6.7 % of the scenes at 900 km and 23.7 % at 1400 km
 (below 0.8 or above 1.1 of the true f_N; 20 m: 2.7 and 6.7 %).  An audit of the 24 wrong starts that this reading first gave

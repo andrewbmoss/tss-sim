@@ -1,4 +1,4 @@
-"""The ``start_support`` option: a correct start is not moved under a lowest O sample the trace does not support (off by default)."""
+"""The ``start_support`` option: a correct start is not moved under a lowest O sample the trace does not support (on by default since 27 December 2026)."""
 
 from __future__ import annotations
 
@@ -23,8 +23,17 @@ def _o(first_columns, j_trace):
     return r
 
 
+# the start rules of 29 December 2026 (ring_zero, start_agree, start_support_floor False) are the defaults; these tests are about
+# ``start_support`` as it was, so they set the earlier values (the rules have their own tests)
+EARLIER = {"ring_zero": False, "start_agree": False, "start_support_floor": True}
+
+
 def _on(**kw):
-    return tr.TrackerSettings(f0_check=True, start_support=True, **kw)
+    return tr.TrackerSettings(f0_check=True, start_support=True, **{**EARLIER, **kw})
+
+
+def _off():
+    return tr.TrackerSettings(f0_check=True, start_support=False, **EARLIER)
 
 
 def test_a_resonance_start_under_the_floor_survives_a_clutter_sample_far_below_it():
@@ -32,7 +41,7 @@ def test_a_resonance_start_under_the_floor_survives_a_clutter_sample_far_below_i
     floor = FREQ[j] - HALF[j]
     r = _o([2, 5, 9, 14], j)                                    # the first of them 28 columns under the floor
     pri = _pri(FREQ[j - 2], "resonance_pair", floor)
-    off = tr.check_start(pri, FREQ, r, tr.TrackerSettings(f0_check=True, start_support=False))
+    off = tr.check_start(pri, FREQ, r, _off())
     on = tr.check_start(pri, FREQ, r, _on())
     assert off["f0_check"] == "above_lowest_o" and off["f_n_hz"] < FREQ[2]            # the start taken from the clutter sample
     assert on["f0_check"] == "kept_floor_supported" and on["f_n_hz"] == pri["f_n_hz"]
@@ -54,7 +63,7 @@ def test_a_lowest_sample_close_under_the_floor_is_still_believed():
     floor = FREQ[j] - HALF[j]
     r = _o([j - 6], j)                                          # six columns under the floor: inside the 12 of start_support_columns
     pri = _pri(FREQ[j - 2], "resonance_pair", floor)
-    assert tr.check_start(pri, FREQ, r, _on()) == tr.check_start(pri, FREQ, r, tr.TrackerSettings(f0_check=True, start_support=False))
+    assert tr.check_start(pri, FREQ, r, _on()) == tr.check_start(pri, FREQ, r, _off())
     assert tr.check_start(pri, FREQ, r, _on())["f0_check"] == "above_lowest_o"
 
 
@@ -72,7 +81,7 @@ def test_with_no_floor_or_a_clean_trace_the_option_changes_nothing():
     clean = _o([], j)
     for pri, r in ((_pri(FREQ[j - 2], "resonance_pair", floor), clean), (_pri(FREQ[j - 2], "resonance_pair"), _o([2], j)),
                    (_pri(float("nan"), "trace_start", floor), _o([2], j)), (_pri(FREQ[j + 1], "trace_floor", floor), clean)):
-        assert tr.check_start(pri, FREQ, r, _on()) == tr.check_start(pri, FREQ, r, tr.TrackerSettings(f0_check=True, start_support=False))
+        assert tr.check_start(pri, FREQ, r, _on()) == tr.check_start(pri, FREQ, r, _off())
 
 
 def test_the_option_is_on_by_default_and_recorded_only_when_on():
@@ -97,7 +106,7 @@ def test_with_the_option_off_the_start_is_checked_as_before():
     floor = FREQ[j] - HALF[j]
     r = _o([2, 5, 9, 14], j)
     pri = _pri(FREQ[j - 2], "resonance_pair", floor)
-    out = tr.check_start(pri, FREQ, r, tr.TrackerSettings(f0_check=True, start_support=False))
+    out = tr.check_start(pri, FREQ, r, _off())
     assert out["f0_check"] == "above_lowest_o" and "start_support_lowest_o_hz" not in out
 
 
@@ -116,20 +125,20 @@ def test_a_floor_start_is_not_its_own_witness_when_start_support_floor_is_off():
 
     In route two at 900 km with a 5 m antenna and f_N under the sweep, the floor lies 2 to 6 times f_N, the weak samples
     under it are the real trace, and keeping the floor start drops them.  ``start_support_floor=False`` leaves that start
-    to the old check; the default (True) is the rule as it was.
+    to the old check; ``True`` is the rule as it was (the default since 29 December 2026 is False).
     """
     j = 30
     floor = FREQ[j] - HALF[j]
     r = _o([2, 5], j)
     pri = _pri(floor, "trace_floor", floor)
-    assert tr.check_start(pri, FREQ, r, _on())["f0_check"] == "kept_floor_supported"
+    assert tr.check_start(pri, FREQ, r, _on(start_support_floor=True))["f0_check"] == "kept_floor_supported"
     off = tr.check_start(pri, FREQ, r, _on(start_support_floor=False))
     assert off["f0_check"] != "kept_floor_supported"
     res = tr.check_start(_pri(FREQ[j - 2], "resonance_pair", floor), FREQ, r, _on(start_support_floor=False))
     assert res["f0_check"] == "kept_floor_supported"          # a resonance start still is
 
 
-def test_start_support_floor_is_recorded_only_when_off():
-    assert tr.TrackerSettings().start_support_floor is True
-    assert "start_support_floor" not in tr.settings_record(tr.TrackerSettings())
-    assert tr.settings_record(tr.TrackerSettings(start_support_floor=False))["start_support_floor"] is False
+def test_start_support_floor_is_off_by_default_and_recorded_while_off():
+    assert tr.TrackerSettings().start_support_floor is False
+    assert tr.settings_record(tr.TrackerSettings())["start_support_floor"] is False
+    assert "start_support_floor" not in tr.settings_record(tr.TrackerSettings(start_support_floor=True))

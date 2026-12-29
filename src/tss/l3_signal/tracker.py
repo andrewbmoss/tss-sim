@@ -160,9 +160,11 @@ EDGE_POLICIES: tuple[str, ...] = ("leading_edge", "half_power", "peak", "centroi
 #: tracker with the ledge falls and the downward extension on.
 TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix", "pre_freeze")
 
-#: The fields ``preset="pre_freeze"`` sets: the low start off, and the start support (27 December 2026) off.  ``legacy`` and
-#: ``start_fix`` set them too, so that a configuration that names one of them keeps the start check it was run with.
-PRE_FREEZE_TRACKER: dict[str, Any] = {"ledge_down_m": 0.0, "extend_low": False, "start_support": False}
+#: The fields ``preset="pre_freeze"`` sets: the low start off, the start support (27 December 2026) off, and the start rules of
+#: 29 December 2026 (``ring_zero``, ``start_agree``) off with ``start_support_floor`` as it was.  ``legacy`` and ``start_fix`` set
+#: them too, so that a configuration that names one of them keeps the start check it was run with.
+PRE_FREEZE_TRACKER: dict[str, Any] = {"ledge_down_m": 0.0, "extend_low": False, "start_support": False,
+                                      "ring_zero": False, "start_agree": False, "start_support_floor": True}
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
@@ -318,12 +320,13 @@ class TrackerSettings:
     # and the inversion would otherwise start from the lowest of them.
     start_support: bool = True
     start_support_columns: float = 12.0
-    # ``start_support_floor`` (WP7, 27 December 2026): True keeps the rule as it was, which also keeps a trace-floor start.  A floor start
+    # ``start_support_floor`` (WP7, 27 December 2026; False by default since 29 December 2026, Andrew): True keeps the rule as it was, which
+    # also keeps a trace-floor start.  A floor start
     # is the lowest persistent trace, so it cannot show that the weaker samples under it are clutter: in route two at 900 km with a 5 m
     # antenna and f_N under the sweep the floor lies 2 to 6 times f_N, the samples under it are the real trace, and the rule dropped
     # them (median height error 30 to 146 km on two of six profiles).  False limits the rule to the resonance starts.
-    start_support_floor: bool = True
-    # ``ring_zero`` (WP7, 27 December 2026; off by default): a column may give the onboard plasma frequency only if it rings from zero
+    start_support_floor: bool = False
+    # ``ring_zero`` (WP7, 27 December 2026; on by default since 29 December 2026, Andrew): a column may give the onboard plasma frequency only if it rings from zero
     # range (:func:`ring_columns`).  A resonance is excited at the spacecraft and rings outward from the first range cell.  With a
     # sensitive antenna the first columns of the O trace above the cut-off are hot over a third of the column (the echo and the spread
     # F behind it), which the whole-column rule of :func:`streak_columns` also calls ringing, and the start took the highest of them
@@ -331,17 +334,17 @@ class TrackerSettings:
     # of its first ``ring_zero_m`` is hot.  The streak columns themselves (and so the trace search and the floor) are not changed.
     # The window is 22 km and one hot cell of 11 is enough: the resonance of a 5 or 10 m antenna is weaker and first clears the 6 dB cut at
     # 14 to 22 km, a test of 16 km with half the cells hot dropped it, while the false columns (the O trace) first ring at 24 km or more.
-    ring_zero: bool = False
+    ring_zero: bool = True
     ring_zero_m: float = 22.0e3
     ring_zero_fraction: float = 0.09
-    # ``start_agree`` (WP7, 27 December 2026; off by default): the second corroboration of a resonance start.  ``start_support`` keeps
+    # ``start_agree`` (WP7, 27 December 2026; on by default since 29 December 2026, Andrew): the second corroboration of a resonance start.  ``start_support`` keeps
     # a start above the lowest O sample only where the trace floor is more than ``start_support_columns`` columns above that sample,
     # a margin taken from the ISIS cases.  Under a 1 f_H ring of a sensitive antenna the clutter makes a rising string of O samples
     # 4 to 14 columns below the start and the floor, and the check moved a correct start down onto the first of them.  With the option
     # on, a resonance, pair or upper-hybrid start that the floor corroborates (no more than two columns under the floor and not above
     # it by more than two) is kept when the lowest O sample is more than ``start_agree_columns`` columns under the floor.  Two
     # independent observables, the ringing column and the first persistent trace, then agree, and no echo returns below f_N.
-    start_agree: bool = False
+    start_agree: bool = True
     start_agree_columns: float = 3.0
     # ``ox_gap`` (WP7, 27 December 2026; off): a run of O samples that begins with a gap or a large rise in the O path and lies on the
     # X echo that the O samples before it imply is not O.  Under a long dwell the O echo can be weak over a stretch of frequency while
