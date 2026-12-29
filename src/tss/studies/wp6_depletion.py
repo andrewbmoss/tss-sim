@@ -176,17 +176,22 @@ TRUE_READING_M = 2.0e4
 """A reading within this of the true O echo's virtual range counts as a reading of that echo."""
 
 
-def true_o_range_m(echoes: Any, freq_hz: np.ndarray) -> np.ndarray:
-    """The shortest true O virtual range at each sounding, NaN where no O echo returns."""
+def true_range_m(echoes: Any, freq_hz: np.ndarray, mode: str = "O") -> np.ndarray:
+    """The shortest true virtual range of ``mode`` ("O" or "X") at each sounding, NaN where none returns."""
     ef = np.asarray(echoes.freq_hz, dtype=float)
     delay = np.asarray(echoes.group_delay_s, dtype=float)
-    o = np.asarray(echoes.mode).astype(str) == "O"
+    of_mode = np.asarray(echoes.mode).astype(str) == str(mode)
     out = np.full(np.shape(freq_hz), np.nan)
     for i, f in enumerate(np.asarray(freq_hz, dtype=float)):
-        sel = o & (np.abs(ef - f) < 2.0e3)
+        sel = of_mode & (np.abs(ef - f) < 2.0e3)
         if sel.any():
             out[i] = C_LIGHT * float(delay[sel].min()) / 2.0
     return out
+
+
+def true_o_range_m(echoes: Any, freq_hz: np.ndarray) -> np.ndarray:
+    """The shortest true O virtual range at each sounding, NaN where no O echo returns."""
+    return true_range_m(echoes, freq_hz, "O")
 
 
 def is_crossing(f_n_hz: np.ndarray, *, tolerance_hz: float = 1.0e3) -> bool:

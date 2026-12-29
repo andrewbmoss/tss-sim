@@ -168,3 +168,16 @@ def test_the_reader_figure_reads_its_pinned_run(tmp_path):
     paths = record.draw(tmp_path)
     assert {q.suffix for q in paths} == {".pdf", ".png"} and all(q.stat().st_size > 1000 for q in paths)
 
+
+
+def test_the_true_range_of_a_mode_is_the_shortest_echo_of_that_mode():
+    from tss.constants import C_LIGHT
+    from tss.interfaces import EchoSet
+
+    e = EchoSet(freq_hz=np.array([2.0e6, 2.0e6, 2.0e6, 3.0e6]), mode=np.array(["O", "O", "X", "X"]),
+                group_delay_s=np.array([2.0e-3, 1.0e-3, 0.5e-3, 3.0e-3]), amplitude_db=np.zeros(4),
+                absorption_db=np.zeros(4))
+    x = s.true_range_m(e, np.array([2.0e6, 3.0e6]), "X")
+    assert x[0] == pytest.approx(C_LIGHT * 0.5e-3 / 2.0) and x[1] == pytest.approx(C_LIGHT * 3.0e-3 / 2.0)
+    np.testing.assert_array_equal(s.true_range_m(e, np.array([2.0e6, 3.0e6]), "O"),
+                                  s.true_o_range_m(e, np.array([2.0e6, 3.0e6])))
