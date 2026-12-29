@@ -1710,3 +1710,6 @@ O sample on X at all (their error has another cause), and of the 12 that do, 8 s
 1.46 MHz to above 3.3 MHz, far above the part of the profile the O samples before the hop can predict (X is predicted only up to about
 1.8 MHz there), so the later columns remain.  A chain of predictions (the dropped run, read as X, implying the next) would reach them;
 it is not built.  The share of O samples on X falls by about a tenth, not to nothing.  No default, pin or cited number moves.
+
+The 40 m rerun with the start rules on is the stage `s40_start` of `scripts/wp7_p3_run.py` (`trade_space.full.tracker` sets tracker options for every cell of
+the sweep; none set, the sweep is unchanged): `ring_zero` and `start_agree` on, `start_support_floor` at its default, `ox_gap` off; folder `wp7_p3_sweep_40m_startfinder`.
