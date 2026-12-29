@@ -31,6 +31,18 @@ def test_the_five_metre_checks_with_the_start_rule_have_new_folders(run):
         assert _setting(cmd, f"{study}.configuration") == '"wp7_a1_900km_5m"'
 
 
+def test_the_default_start_rule_stages_set_no_tracker_option(run):
+    """After 29 December 2026 the start rules are the defaults, so these stages differ from the earlier ones only in the folder."""
+    out, cmd = run.stage_command("s40_defaults", 18)
+    assert out == "wp7_p3_sweep_40m_startdefaults" and "--strict" in cmd
+    assert not any("full.tracker" in c for c in cmd)
+    assert json.loads(_setting(cmd, "trade_space.full.only")) == run.cells_40m()
+    out, cmd = run.stage_command("route5_defaults", 18)
+    assert out == "wp7_p3_c3_route_two_900km_5m_defaults" and cmd[:2] == ["study", "wp5_route_two"] and "--strict" in cmd
+    assert _setting(cmd, "wp5_route_two.configuration") == '"wp7_a1_900km_5m"'
+    assert json.loads(_setting(cmd, "wp5_route_two.seeds")) == run.ROUTE_SEEDS
+
+
 def test_the_pinned_stages_keep_their_folders_and_settings(run):
     assert run.stage_command("walls", 18)[0] == "wp7_p3_c3_walls_900km"
     assert run.stage_command("route10", 18)[0] == "wp7_p3_c3_route_two_900km_10m"
