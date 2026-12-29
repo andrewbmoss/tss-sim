@@ -203,6 +203,8 @@ def pin(step: Step, work: Path) -> None:
         body += f"  Installs config/uncertainty/{step.install}."
     body += ("\n\nThe TV is not edited here; what it cites from this study is listed for step 9 of the plan.\n\n"
              "Refs: WP5, C2, C3\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>")
+    if os.environ.get("TSS_PIN_SESSION"):                    # a trailer for the session that ran it, when the caller names one
+        body += f"\nClaude-Session: {os.environ['TSS_PIN_SESSION']}"
     git("commit", "-q", "-m", f"data: pin {PREFIX}{step.name}", "-m", body)
     pushed = subprocess.run(["git", "push", "-u", "origin", "HEAD"], cwd=REPO, capture_output=True, text=True,
                             timeout=300)
