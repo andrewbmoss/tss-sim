@@ -1,0 +1,62 @@
+"""The stage list of ``scripts/wp7_p3_run.py``: which study, which folder, which settings."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def run():
+    spec = importlib.util.spec_from_file_location("wp7_p3_run", REPO / "scripts" / "wp7_p3_run.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _setting(cmd, key):
+    return next(c.split("=", 1)[1] for c in cmd if c.startswith(key + "="))
+
+
+def test_the_five_metre_checks_with_the_start_rule_have_new_folders(run):
+    for stage, study in (("walls5_rule", "wp5_route_two_walls"), ("route5_rule", "wp5_route_two")):
+        out, cmd = run.stage_command(stage, 18)
+        assert cmd[:2] == ["study", study] and "--strict" in cmd
+        assert out.endswith("_5m_rule") and out not in ("wp7_p3_c3_walls_900km", "wp7_p3_c3_route_two_900km")
+        assert _setting(cmd, f"{study}.configuration") == '"wp7_a1_900km_5m"'
+
+
+def test_the_pinned_stages_keep_their_folders_and_settings(run):
+    assert run.stage_command("walls", 18)[0] == "wp7_p3_c3_walls_900km"
+    assert run.stage_command("route10", 18)[0] == "wp7_p3_c3_route_two_900km_10m"
+
+
+def test_the_true_trace_walls_run_is_noise_free_and_reads_the_truth(run):
+    out, cmd = run.stage_command("walls10_truth", 4)
+    assert out == "wp7_p3_diag_walls_900km_10m_truth"
+    assert _setting(cmd, "wp5_route_two_walls.noise") == "false"
+    assert _setting(cmd, "wp5_route_two_walls.reading") == '"truth"'
+    assert _setting(cmd, "wp5_route_two_walls.configuration") == '"wp7_a1_900km_10m"'
+    assert _setting(cmd, "wp5_route_two_walls.seeds") == "40" and _setting(cmd, "wp5_route_two_walls.processes") == "4"
+
+
+def test_the_true_trace_route_two_runs_are_noise_free_only_and_cover_each_antenna(run):
+    seen = {}
+    for stage in ("route5_truth", "route10_truth", "route20_truth", "route500_truth"):
+        out, cmd = run.stage_command(stage, 18)
+        assert out.startswith("wp7_p3_diag_route_two_") and out.endswith("_truth")
+        assert _setting(cmd, "wp5_route_two.truth_trace") == "true"
+        assert json.loads(_setting(cmd, "wp5_route_two.seeds")) == [1]        # one noisy seed: the study needs one
+        seen[stage] = _setting(cmd, "wp5_route_two.configuration")
+    assert seen["route500_truth"] == '"leo_500km_single"'
+    assert seen["route10_truth"] == '"wp7_a1_900km_10m"'
+
+
+def test_an_unknown_stage_is_refused(run):
+    with pytest.raises(ValueError, match="unknown stage"):
+        run.stage_command("walls99", 18)

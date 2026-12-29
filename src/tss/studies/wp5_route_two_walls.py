@@ -86,6 +86,8 @@ from tss.studies.jobs import record_seeds
 
 CONFIGS = ("trace", "second")
 """The screen on the tracker's trace (the default) and on the second reading."""
+READINGS = ("trace", "truth")
+"""What the ``second`` setting judges: the second reading of the trace (the default), or, as a diagnostic, the true O trace."""
 RULES = ("first", "two", "change", "blind")
 """The edge from the flags: first flagged sweep, first of two in a row, change point; ``blind`` ignores them."""
 VERDICT_RULE = "change"
@@ -120,6 +122,8 @@ class Settings:
     checkpoint: str | None = None     # JSON-lines file: finished ionograms are kept here and not run again
     configuration: str = "leo_500km_single"   # the orbit and antenna; WP7 runs the check at 900 km (wp7_a1_900km_5m)
     profiles: tuple[str, ...] | None = None   # the Chapman profiles to run; None is all six
+    noise: bool = True                # False: no thermal noise and no clutter (a WP7 diagnostic, 27 December 2026)
+    reading: str = "trace"            # "truth": ``second`` is the screen on the true O trace, not the second reading
 
 
 def settings(config: Mapping[str, Any]) -> Settings:
@@ -136,6 +140,8 @@ def settings(config: Mapping[str, Any]) -> Settings:
 
     if out.profiles is not None and not set(out.profiles) <= set(w4.PROFILES):
         raise ValueError(f"unknown profiles {sorted(set(out.profiles) - set(w4.PROFILES))}")
+    if out.reading not in READINGS:
+        raise ValueError(f"reading must be one of {READINGS}, not {out.reading!r}")
     if out.sweeps < 3 or out.sweeps % 2 == 0:
         raise ValueError("sweeps must be odd and at least 3")
     if not 0 <= out.jitter < (out.sweeps - 1) // 2:
@@ -304,6 +310,25 @@ def sweep_echoes(l1: Any, l0: Any, platform: Any, freq_hz: np.ndarray, sweep: An
     return _join_echoes(out)
 
 
+def trace_check(own_m: Any, truth_m: Any) -> dict[str, Any]:
+    """How much of the true O trace the tracker read, and how well, at the soundings of one ionogram.
+
+    ``read_share`` is the share of the soundings with a true O echo at which the tracker has an O range;
+    ``far_share`` the share of those readings more than 20 km from the true range (the limit of ``wp6_depletion``).
+    """
+    from tss.studies.wp6_depletion import TRUE_READING_M
+
+    own, truth = np.asarray(own_m, dtype=float), np.asarray(truth_m, dtype=float)
+    has = np.isfinite(truth)
+    both = has & np.isfinite(own)
+    err = np.abs(own[both] - truth[both])
+    n_truth, n_read = int(np.count_nonzero(has)), int(np.count_nonzero(both))
+    return {"n_truth": n_truth, "n_read": n_read,
+            "read_share": n_read / n_truth if n_truth else float("nan"),
+            "far_share": float(np.mean(err > TRUE_READING_M)) if n_read else float("nan"),
+            "median_abs_err_m": float(np.median(err)) if n_read else float("nan")}
+
+
 def run_sweep(case: Mapping[str, Any], pas: Mapping[str, Any], k: int, s: Settings,
               config: Mapping[str, Any]) -> dict[str, Any]:
     """One ionogram of one pass, screened both ways: one row."""
@@ -340,7 +365,9 @@ def run_sweep(case: Mapping[str, Any], pas: Mapping[str, Any], k: int, s: Settin
 
     tiers = build_tiers({key: config["tiers"][key] for key in ("l1", "l3", "l4")})
     l2 = build_instrument(config["tiers"]["l2"], config, conf)
-    clutter = w._clutter_for(dict(config), "on")
+    clutter = w._clutter_for(dict(config), "on") if s.noise else None
+    if not s.noise:
+        l2.thermal_noise = False
     # the noise of an evolved or a shifted pass is that of the second pass
     name = "first" if pas["pass"] == "first" else "second"
     stream = _seed(s, "noise", case["profile"], case["seed"], name, k)
@@ -349,6 +376,7 @@ def run_sweep(case: Mapping[str, Any], pas: Mapping[str, Any], k: int, s: Settin
     echoes = sweep_echoes(tiers["l1"], l0, platform, freq_hz, sweep, x_mid_m=moved + x_mid, speed_mps=s.speed_mps,
                           chunks=s.position_chunks, epoch=w.EPOCH, alt_m=alt_m, edge_lon_deg=edge_lon,
                           rng=np.random.default_rng([stream, 0]))
+    truth_echoes = drop_unbounded_delays(echoes)      # before the clutter: the true O echo of each sounding
     if clutter is not None:
         echoes = clutter.augment(echoes, state, here, freq_hz, np.random.default_rng([stream, 1]))
     echoes = drop_unbounded_delays(echoes)
@@ -361,7 +389,18 @@ def run_sweep(case: Mapping[str, Any], pas: Mapping[str, Any], k: int, s: Settin
     got_trace = (first.flags or {}).get("depletion") or {}
     flag_trace = bool(got_trace.get("detected"))
     flag_second, got_second = flag_trace, got_trace
-    if not (profile.flags or {}).get("no_trace"):
+    extra: dict[str, Any] = {}
+    if s.reading == "truth":
+        # A diagnostic: ``second`` is the same screen on the true O trace, everything else (the levels inverted from
+        # the tracker's trace, the starting value, the geometry) as it was.  The rows say how well the tracker read it.
+        from tss.studies.wp6_depletion import true_o_range_m
+
+        truth = true_o_range_m(truth_echoes, ionogram.freq_hz)
+        extra = trace_check(np.asarray(ionogram.virtual_range_m, dtype=float)[:, 0], truth)
+        if not (profile.flags or {}).get("no_trace"):
+            got_second = (screen_depletion(profile, ionogram, reading=truth).flags or {}).get("depletion") or {}
+            flag_second = bool(got_second.get("detected"))
+    elif not (profile.flags or {}).get("no_trace"):
         model = second_reading.load_model()
         f0 = (profile.flags or {}).get("start_plasma_hz")
         judged = second_reading.second_reading(tiers["l3"], signal, here, ionogram, f0_hz=f0, model=model)
@@ -374,7 +413,7 @@ def run_sweep(case: Mapping[str, Any], pas: Mapping[str, Any], k: int, s: Settin
             "share": float(wall_share(x_mid - edge, width, wall)), "wall_m": case["wall_m"],
             "decades": case["decades"], "n_trace": traced, "flag_trace": flag_trace, "flag_second": flag_second,
             "sig_trace": "+".join(got_trace.get("signatures", [])),
-            "sig_second": "+".join(got_second.get("signatures", []))}
+            "sig_second": "+".join(got_second.get("signatures", [])), **extra}
 
 
 # -- the edge ------------------------------------------------------------------------------
@@ -519,7 +558,27 @@ def summarise(rows: Sequence[Mapping[str, Any]], s: Settings, spacing_m: float) 
                             "within_threshold_of_all": float(np.mean(np.nan_to_num(np.abs(u), nan=np.inf)
                                                                      <= THRESHOLD_MPS)),
                             "within_goal_of_all": float(np.mean(np.nan_to_num(np.abs(u), nan=np.inf) <= GOAL_MPS))})
-    return {"sweeps": per_sweep, "passes": per_pass, "pairs": per_pair, "shift_check": shift_check(rows, spacing_m)}
+    out = {"sweeps": per_sweep, "passes": per_pass, "pairs": per_pair, "shift_check": shift_check(rows, spacing_m)}
+    if any("n_truth" in r for r in rows):        # a true-trace diagnostic: how well the tracker read the true echoes
+        out["trace_check"] = trace_check_table(rows)
+    return out
+
+
+def trace_check_table(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The tracker's reading of the true O trace, by place of the sweep against the edge (pooled over cases)."""
+    out = []
+    for rel in sorted({r["rel"] for r in rows if "n_truth" in r}):
+        at = [r for r in rows if "n_truth" in r and r["rel"] == rel and r["pass"] in ("first", "second")]
+        if not at:
+            continue
+        n_truth = float(sum(r["n_truth"] for r in at))
+        n_read = float(sum(r["n_read"] for r in at))
+        err = [r["median_abs_err_m"] for r in at if np.isfinite(r["median_abs_err_m"])]
+        out.append({"offset": rel, "n": len(at), "read_share": n_read / n_truth if n_truth else float("nan"),
+                    "median_of_median_abs_err_m": float(np.median(err)) if err else float("nan"),
+                    "flag_trace": float(np.mean([r["flag_trace"] for r in at])),
+                    "flag_truth": float(np.mean([r["flag_second"] for r in at]))})
+    return out
 
 
 # -- the study -----------------------------------------------------------------------------
@@ -713,6 +772,19 @@ def _group_tables(summary: Mapping[str, Sequence[Mapping[str, Any]]], group: str
     return [*lines, ""]
 
 
+def _diagnostic_note(s: Mapping[str, Any]) -> list[str]:
+    """The lines that say a run is a WP7 diagnostic and not the chain as it flies (none for the default run)."""
+    if s["noise"] and s["reading"] == "trace":
+        return []
+    out = ["**Diagnostic run**, not a result of the chain as it flies.  "
+           + ("No thermal noise and no clutter.  " if not s["noise"] else "")]
+    if s["reading"] == "truth":
+        out[0] += ("`second` is the same screen on the TRUE O trace, not the second reading; the levels are still"
+                   " inverted from the tracker's trace.  `trace` is the screen on the tracker's trace.  The"
+                   " `trace_check` table says how much of the true O trace the tracker read.")
+    return [out[0], ""]
+
+
 def _text(res: Mapping[str, Any]) -> str:
     summary, s = res["summary"], res["settings"]
     lines = [
@@ -726,6 +798,7 @@ def _text(res: Mapping[str, Any]) -> str:
         "network trained on simulated cases of the same kind, and its result on other ionospheres or recorded",
         "data is not shown.  Each window holds the true edge: finding the depletion along the track is not scored,",
         "only placing its edge.  `blind` takes the middle of the window whatever the flags say.", "",
+        *_diagnostic_note(s),
         "For a rigid depletion the drift speed does not enter, so the drift errors below hold at 75, 150 and",
         "250 m/s alike.", "",
     ]
@@ -741,6 +814,13 @@ def _text(res: Mapping[str, Any]) -> str:
     for r in summary["shift_check"]:
         lines.append(f"* `{r['config']}`: the same flag in {r['same_flag']:.2f} of {r['n_sweeps']} ionograms,"
                      f" the same edge in {r['same_edge']:.2f} of {r['n_passes']} passes.")
+    if summary.get("trace_check"):
+        lines += ["", "## How much of the true O trace the tracker read (by sweep place against the edge)", "",
+                  "| place | ionograms | read share | median error (m) | `trace` flagged | truth flagged |",
+                  "|" + "---|" * 6]
+        for r in summary["trace_check"]:
+            lines.append(f"| {r['offset']:+d} | {r['n']} | {r['read_share']:.2f}"
+                         f" | {r['median_of_median_abs_err_m']:.0f} | {r['flag_trace']:.2f} | {r['flag_truth']:.2f} |")
     return "\n".join(lines)
 
 
