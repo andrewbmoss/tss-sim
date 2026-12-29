@@ -75,6 +75,7 @@ ISIS_SETTINGS: dict[str, Any] = {
     "ring_zero": False,
     "start_agree": False,
     "start_support_floor": True,
+    "ox_gap": False,
 }
 
 

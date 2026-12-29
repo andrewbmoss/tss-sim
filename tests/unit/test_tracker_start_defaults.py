@@ -19,17 +19,17 @@ NEW = {"ring_zero": True, "start_agree": True, "start_support_floor": False}
 EARLIER = {"ring_zero": False, "start_agree": False, "start_support_floor": True}
 
 
-def test_the_defaults_are_the_new_start_rules_and_ox_gap_stays_off():
+def test_the_defaults_are_the_new_start_rules_and_the_ox_gap_rule():
     s = tr.TrackerSettings()
     assert {k: getattr(s, k) for k in NEW} == NEW
-    assert s.start_support is True and s.ox_gap is False
+    assert s.start_support is True and s.ox_gap is True       # the O-to-X gap rule is a default too (29 December 2026)
 
 
 def test_the_default_record_carries_the_new_rules():
     rec = tr.settings_record(tr.TrackerSettings())
     assert rec["ring_zero"] is True and rec["start_agree"] is True and rec["start_support_floor"] is False
     assert rec["ring_zero_m"] == 22.0e3 and rec["start_agree_columns"] == 3.0
-    assert "ox_gap" not in rec
+    assert rec["ox_gap"] is True
 
 
 @pytest.mark.parametrize("preset", ["legacy", "start_fix", "pre_freeze"])

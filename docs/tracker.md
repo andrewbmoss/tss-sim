@@ -1595,7 +1595,7 @@ What moves with the default (27 December 2026, on this PC):
 **Defaults (29 December 2026, Andrew: "ring_zero, start_agree, floor off").**  `TrackerSettings` now has `ring_zero=True`, `start_agree=True` and `start_support_floor=False`.
 The settings record of a default tracker carries `ring_zero`, `ring_zero_m`, `ring_zero_fraction`, `start_agree`, `start_agree_columns` and `start_support_floor: false`; with the rules off (`ring_zero=False`,
 `start_agree=False`, `start_support_floor=True`) none of them is written, as before.  The earlier presets `legacy`, `start_fix` and `pre_freeze` (`PRE_FREEZE_TRACKER`) and `isis_tracking.ISIS_SETTINGS` (real ISIS ionograms;
-the rules were designed on simulated scenes only, and Andrew stopped tuning the tracker on ISIS data on 24 December) set the earlier values, so what they reproduce is unchanged.  `ox_gap` stays off.  The text below was written
+the rules were designed on simulated scenes only, and Andrew stopped tuning the tracker on ISIS data on 24 December) set the earlier values, so what they reproduce is unchanged.  `ox_gap` is a default too (Andrew, 29 December 2026, "O-to-X gap rule should become default"; the settings record then carries `ox_gap`, `ox_gap_hop_m`, `ox_gap_gate_frac` and `ox_gap_min_cols`).  The text below was written
 when the rules were options ("off by default" there means before 29 December).
 
 **What was wrong.**  After `start_support`, the 40 m cells still start wrongly in 6.7 % of the scenes at 900 km and 23.7 % at 1400 km
@@ -1663,7 +1663,7 @@ is not testable from the repository: the OS2 amplitude is an 8-bit film-digitise
 **Not done.**  The default is not switched, the 40 m cells are not rerun and no pin moves (Andrew's decision).  A rerun of the
 40 m cells with `tiers.l3.tracker.start_support=true` is about 16 cells and 1,600 chain runs, about 45 min on 18 workers (30 CPU-s a run).
 
-## A run of the O path that follows a hop onto X: `ox_gap` (27 December 2026, off by default)
+## A run of the O path that follows a hop onto X: `ox_gap` (27 December 2026; default since 29 December 2026)
 
 **The fault.**  At the long dwell (40.2 ms) the 20 m antenna loses the O echo over a stretch of frequency while the X echo stays strong
 (scene 47 of `o1_900km_min`, `wp7_a1_900km_20m_o1_min_d40.2ms`: the O echo is 637 to 670 km at 1.15 to 1.39 MHz, the X echo 810 to 880 km).
@@ -1673,7 +1673,7 @@ The retrieval inverts that as O and the lowest levels come out tens of kilometre
 O trace at the same frequencies).  The sorting of jumps and the pair switch of 23 December (`ox_jumps`, `ox_pair`, `ox_switch_cost`)
 look at the ionogram or at hops with no skipped column; neither decides from the O samples before the hop.
 
-**The option.**  `TrackerSettings.ox_gap=True` (default `False`; `ox_gap_hop_m` 50 km, `ox_gap_gate_frac` 0.06, `ox_gap_min_cols` 3).
+**The option.**  `TrackerSettings.ox_gap=True` (the default since 29 December 2026, Andrew; `False` for `legacy`, `start_fix`, `pre_freeze` and the real-ISIS settings; `ox_gap_hop_m` 50 km, `ox_gap_gate_frac` 0.06, `ox_gap_min_cols` 3).
 :func:`tss.l3_signal.tracker.drop_gap_x` works on the finished O path, before `ox_pair`.  It cuts the path into runs at a column without a
 sample and at a rise of more than `ox_gap_hop_m` between neighbouring samples.  For a run that begins more than `ox_gap_hop_m` above the last
 sample kept (with at least `ox_gap_min_cols` kept), it predicts the X range implied by the kept O samples (`predict_x_range_m`) at the

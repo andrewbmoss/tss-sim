@@ -164,7 +164,7 @@ TRACKER_PRESETS: tuple[str, ...] = ("current", "legacy", "low_start", "start_fix
 #: 29 December 2026 (``ring_zero``, ``start_agree``) off with ``start_support_floor`` as it was.  ``legacy`` and ``start_fix`` set
 #: them too, so that a configuration that names one of them keeps the start check it was run with.
 PRE_FREEZE_TRACKER: dict[str, Any] = {"ledge_down_m": 0.0, "extend_low": False, "start_support": False,
-                                      "ring_zero": False, "start_agree": False, "start_support_floor": True}
+                                      "ring_zero": False, "start_agree": False, "start_support_floor": True, "ox_gap": False}
 
 #: The fields ``preset="legacy"`` sets: the P4 reading (leading edge, no
 #: dispersion correction, no start check).
@@ -346,7 +346,7 @@ class TrackerSettings:
     # independent observables, the ringing column and the first persistent trace, then agree, and no echo returns below f_N.
     start_agree: bool = True
     start_agree_columns: float = 3.0
-    # ``ox_gap`` (WP7, 27 December 2026; off): a run of O samples that begins with a gap or a large rise in the O path and lies on the
+    # ``ox_gap`` (WP7, 27 December 2026; on by default since 29 December 2026, Andrew): a run of O samples that begins with a gap or a large rise in the O path and lies on the
     # X echo that the O samples before it imply is not O.  Under a long dwell the O echo can be weak over a stretch of frequency while
     # the X echo is strong; the O path then leaves its echo (over a gap, or in one step of up to ``up_cap_m``) and lands on X, and the
     # retrieval inverts the X echo as O (the lowest levels are tens of kilometres low).  The option looks at the finished O path
@@ -354,7 +354,7 @@ class TrackerSettings:
     # than ``ox_gap_hop_m`` beyond the last kept sample, at least ``ox_gap_min_cols`` O samples lie before it, and the first
     # ``ox_gap_min_cols`` columns of the run where the X prediction exists are all within ``ox_gap_gate_frac`` of the range of the
     # predicted X range, the run is taken off the O path and put on the X path where that has no sample.
-    ox_gap: bool = False
+    ox_gap: bool = True
     ox_gap_hop_m: float = 50.0e3
     ox_gap_gate_frac: float = 0.06
     ox_gap_min_cols: int = 3
