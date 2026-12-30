@@ -19,6 +19,14 @@ it back.  The rerun is `scripts/pin_p6b.py`, which pins to `wp6_p6b_<step>` besi
 fit, `trace_end`, Jackson's law).  Nothing under `wp5_rebaseline_*` is replaced.  The per-law tables of `config/uncertainty/`
 (`bias_laws.yaml`, `first_lamina_laws.yaml`, `field_model_laws.yaml`) are remade by its first steps (`law_*`) from strict runs.
 
+## The start-defaults rerun, `wp6_startdefaults_*` (29 December 2026)
+
+`scripts/pin_p6b.py` with `TSS_PIN_TAG=startdefaults` reran the 15 steps of the `wp6_p6c_*` set (the list above) with the tracker defaults of 29 December 2026 (`start_support`,
+`ring_zero`, `start_agree`, `ox_gap` on; `start_support_floor` False), strict on `claude/wp7-start-defaults-1798550457`, 09:09 to 22:42 Denver, none failed (`walls_exit` was restarted once
+from scratch after the app restarted, then ran 309 min with a checkpoint).  **The `wp6_p6c_*` folders remain the references the Technical Volume cites**; these are new folders and
+nothing is replaced.  `m2_isis1`, the depletion, `ins09`, field-inversion and law pins are not rerun (the real-ISIS settings keep the old rules).  Old against new, with the caveat that
+`budget` also carries the tilt change of master: `wp6_startdefaults_vs_p6c.md` in this folder.
+
 ## The starting-value cut-off rerun, `wp6_p6c_*` (25 and 26 December 2026)
 
 The starting frequency is cut off at (1 - 1e-3) of the first sounding in the quadrature and in the Monte Carlo (`error_budget.F0_TRUNCATION_EPS`, tss-sim PR 120),

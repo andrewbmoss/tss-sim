@@ -72,3 +72,18 @@ def test_the_true_trace_route_two_runs_are_noise_free_only_and_cover_each_antenn
 def test_an_unknown_stage_is_refused(run):
     with pytest.raises(ValueError, match="unknown stage"):
         run.stage_command("walls99", 18)
+
+
+def test_the_defaults_stages_cover_the_c3_checks_at_every_antenna(run):
+    """The C3 numbers of WP7 are rerun with the defaults of 29 December 2026, one folder each, nothing pinned replaced."""
+    pinned = {run.stage_command(s, 18)[0] for s in ("walls", "route", "walls10", "route10", "walls20", "route20")}
+    for stage, study, folder, config in (
+            ("walls5_defaults", "wp5_route_two_walls", "wp7_p3_c3_walls_900km_5m_defaults", "wp7_a1_900km_5m"),
+            ("walls10_defaults", "wp5_route_two_walls", "wp7_p3_c3_walls_900km_10m_defaults", "wp7_a1_900km_10m"),
+            ("walls20_defaults", "wp5_route_two_walls", "wp7_p3_c3_walls_900km_20m_defaults", "wp7_a1_900km_20m"),
+            ("route10_defaults", "wp5_route_two", "wp7_p3_c3_route_two_900km_10m_defaults", "wp7_a1_900km_10m"),
+            ("route20_defaults", "wp5_route_two", "wp7_p3_c3_route_two_900km_20m_defaults", "wp7_a1_900km_20m")):
+        out, cmd = run.stage_command(stage, 18)
+        assert out == folder and out not in pinned and cmd[:2] == ["study", study] and "--strict" in cmd
+        assert _setting(cmd, f"{study}.configuration") == f'"{config}"'
+        assert not any("tracker" in c for c in cmd)
