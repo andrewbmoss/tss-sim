@@ -1,0 +1,29 @@
+{
+  "study": "wp5_route_two",
+  "status": "implemented",
+  "run_directory": "results\\wp7_p3_c3_route_two_900km_20m_defaults",
+  "manifest": "results\\wp7_p3_c3_route_two_900km_20m_defaults\\manifest.json",
+  "outputs": [
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\wp5_route_two_levels.npz",
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\wp5_route_two_pairs.csv",
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\wp5_route_two_by_profile.csv",
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\wp5_route_two_noise_free.csv",
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\wp5_route_two_tilt.csv",
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\wp5_route_two.json",
+    "results\\wp7_p3_c3_route_two_900km_20m_defaults\\summary.md"
+  ],
+  "metrics": {
+    "n_passes": 1518,
+    "n_failed": 0,
+    "sigma_w_truth_mps": 36.45599960601584,
+    "ratio_formula_truth": 0.989182904073884,
+    "sigma_w_tracker_mps": 36.342983876995916,
+    "ratio_formula_tracker": 1.026288533843082
+  },
+  "work_packages": [
+    "WP5"
+  ],
+  "claims": [
+    "C3"
+  ]
+}

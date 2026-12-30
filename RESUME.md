@@ -484,6 +484,13 @@ crossed cells 40 of 64 before and after) and `wp7_p3_c3_route_two_900km_5m_defau
 and 0.991 to 0.998 with the rule off; `high_night` at 2 min 0.86 against 0.70 and 0.98).  The 40 m Technical Volume rows (`tab:wp7closing`, `tab:wp7startrule`) and the 5 m route-two
 row take these numbers; the Dissertation repo is not edited here, the mismatch is for Andrew.  `docs/tracker.md`, "Three start rules".
 
+The other C3 checks at 900 km are rerun on the defaults (strict, e506d76, 29 to 30 December): walls at 5, 10 and 20 m are identical, value for value, to the pins
+`wp7_p3_c3_walls_900km`, `_10m` and `_20m` (144 pair cells, 16 pass rows, 52 sweep cells, none changed), so the walls rows of the Technical Volume stand.  Route two at 20 m is better or
+equal everywhere (sigma_w at 1, 2, 4.4, 8.7 min 72.7, 39.9, 17.5, 8.9 to 70.6, 36.3, 16.6, 8.5 m/s; coverage 1.000; `high_night` at 2 min median abs 27.3 to 11.1).  Route two at 10 m
+is mixed: sigma_w 59.6, 28.7, 14.8, 6.4 to 58.6, 29.7, 13.6, 6.5 m/s, coverage at 8.7 min 0.993 to 0.986, and at 2 min the p95 of `high_night` rises 103 to 138 m/s and of
+`mid_night_min` 37 to 50 m/s.  Pins: `wp7_p3_c3_walls_900km_{5m,10m,20m}_defaults`, `wp7_p3_c3_route_two_900km_{10m,20m}_defaults`.  The 10 m and 20 m route-two rows of the
+Technical Volume take these numbers; the mismatch is for Andrew.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
