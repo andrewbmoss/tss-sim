@@ -22,6 +22,6 @@ old rules, so it cannot move.  The numbers come from `scripts/compare_pins.py` (
 | `sigma_calibration` | spread, SNR below 15 dB: scale 23.2 to 28.9 (+24 %, calibrated sigma wider); blended 25 to 35: rms_z 56.9 to 43.3 | one class wider, one better |
 | `budget` | wall time -3.3 % and the tilt change (see the caveat) | not isolated |
 | `scaled_f2`, `bias` | no moved numbers | none |
-| `walls_exit` | rigid-shift scatter, trace, mean over entry and exit: 4.4 min 75 to 69 m/s (p95 145 to 138), 8.7 min 38 to 35 (74 to 70), 10 min 33 to 30 (64 to 61); edge errors: trace entry -6.4 to -6.8 m/s mean, exit 2.1 to 2.4; the small width cases (few records) swing by up to 100 % | better in the large cases; the width cases are noise |
+| `walls_exit` | rigid-shift scatter, trace, mean over entry and exit: 4.4 min 75 to 69 m/s (p95 145 to 138), 8.7 min 38 to 35 (74 to 70), 10 min 33 to 30 (64 to 61); the edge-error table moves by 0.1 to 0.4 in its first columns; the small width cases (few records) swing by up to 100 % | better in the large cases; the width cases are noise |
 
 Every pin that moved is still a separate folder; the `wp6_p6c_*` pins are untouched and remain the ones the Technical Volume cites until Andrew decides to move it.
