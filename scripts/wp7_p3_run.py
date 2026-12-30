@@ -138,6 +138,11 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
                      "--set", f"trade_space.full.only={json.dumps(cells_40m())}",
                      "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"',
                      "--set", f"trade_space.full.tracker={json.dumps(START_FINDER)}"]
+    if stage == "sweep_defaults":      # the whole sweep again on the defaults of 29 Dec 2026, on the stored scene sets and seeds of wp7_p3_sweep
+        out = "wp7_p3_sweep_defaults"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
     if stage == "s40_defaults":
         out = "wp7_p3_sweep_40m_startdefaults"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",

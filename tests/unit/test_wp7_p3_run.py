@@ -57,6 +57,13 @@ def test_the_true_trace_walls_run_is_noise_free_and_reads_the_truth(run):
     assert _setting(cmd, "wp5_route_two_walls.seeds") == "40" and _setting(cmd, "wp5_route_two_walls.processes") == "4"
 
 
+def test_the_whole_sweep_on_the_defaults_reads_the_stored_scene_sets_and_covers_every_cell(run):
+    out, cmd = run.stage_command("sweep_defaults", 18)
+    assert out == "wp7_p3_sweep_defaults" and out != run.stage_command("sweep", 18)[0] and "--strict" in cmd
+    assert _setting(cmd, "trade_space.full.scene_dir") == '"data/reference/wp7_p3_sweep/scene_sets"'
+    assert not any("full.only" in c or "full.tracker" in c for c in cmd)      # every cell, the defaults of the tracker
+
+
 def test_the_true_trace_route_two_runs_are_noise_free_only_and_cover_each_antenna(run):
     seen = {}
     for stage in ("route5_truth", "route10_truth", "route20_truth", "route500_truth"):
