@@ -123,7 +123,8 @@ STEPS: tuple[Step, ...] = (
          small=("wp5_route_two.seeds=[1]", 'wp5_route_two.profiles=["smoke"]', "wp5_route_two.dts_s=[60.0]")),
     Step("walls", "wp5_route_two_walls", 9, 170, (), ("sigma_calibration", "bias"),
          small=tuple(f"wp5_route_two_walls.{k}" for k in ONE_CASE)),
-    Step("walls_exit", "wp5_route_two_walls_exit", 16, 310, (), ("sigma_calibration", "bias"),
+    Step("walls_exit", "wp5_route_two_walls_exit", 16, 310,
+         ("wp5_route_two_walls_exit.checkpoint={work}/walls_exit_rows.jsonl",), ("sigma_calibration", "bias"),
          small=tuple(f"wp5_route_two_walls_exit.{k}" for k in ONE_CASE)),
 )
 

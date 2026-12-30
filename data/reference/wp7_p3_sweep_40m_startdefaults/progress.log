@@ -1,0 +1,18 @@
+07:44:52 scene sets ready (0.0 min)
+07:47:22 [1/16] wp7_a1_500km_40m_o1_min: 100 scenes, 0 failed, 151 s, 24.4 CPU-s per run, closes at threshold where evaluated (11 of 21)
+07:49:58 [2/16] wp7_a1_700km_40m_o1_min: 100 scenes, 0 failed, 156 s, 25.5 CPU-s per run, closes at threshold where evaluated (11 of 21)
+07:52:50 [3/16] wp7_a1_900km_40m_o1_min: 100 scenes, 0 failed, 172 s, 26.9 CPU-s per run, does not close
+07:55:36 [4/16] wp7_a1_1400km_40m_o1_min: 100 scenes, 0 failed, 166 s, 26.9 CPU-s per run, does not close; goal altitude, expected exceedance
+07:58:02 [5/16] wp7_a1_500km_40m_o1_max: 100 scenes, 0 failed, 146 s, 24.0 CPU-s per run, closes at threshold where evaluated (11 of 21)
+08:00:55 [6/16] wp7_a1_700km_40m_o1_max: 100 scenes, 0 failed, 172 s, 26.1 CPU-s per run, closes at threshold where evaluated (11 of 21)
+08:03:38 [7/16] wp7_a1_900km_40m_o1_max: 100 scenes, 0 failed, 163 s, 27.1 CPU-s per run, closes at threshold where evaluated (11 of 21)
+08:06:35 [8/16] wp7_a1_1400km_40m_o1_max: 100 scenes, 0 failed, 177 s, 28.7 CPU-s per run, does not close; goal altitude, expected exceedance
+08:08:58 [9/16] wp7_a1_500km_40m_o2_min: 100 scenes, 0 failed, 143 s, 23.1 CPU-s per run, closes at threshold where evaluated (11 of 22)
+08:11:32 [10/16] wp7_a1_700km_40m_o2_min: 100 scenes, 0 failed, 154 s, 25.4 CPU-s per run, closes at threshold where evaluated (11 of 22)
+08:14:27 [11/16] wp7_a1_900km_40m_o2_min: 100 scenes, 0 failed, 175 s, 27.4 CPU-s per run, does not close
+08:17:21 [12/16] wp7_a1_1400km_40m_o2_min: 100 scenes, 0 failed, 174 s, 28.4 CPU-s per run, does not close; goal altitude, expected exceedance
+08:19:50 [13/16] wp7_a1_500km_40m_o2_max: 100 scenes, 0 failed, 148 s, 24.0 CPU-s per run, closes at threshold where evaluated (11 of 22)
+08:22:50 [14/16] wp7_a1_700km_40m_o2_max: 100 scenes, 0 failed, 180 s, 28.2 CPU-s per run, closes at threshold where evaluated (11 of 22)
+08:26:00 [15/16] wp7_a1_900km_40m_o2_max: 100 scenes, 0 failed, 189 s, 29.4 CPU-s per run, closes at threshold where evaluated (11 of 22)
+08:29:05 [16/16] wp7_a1_1400km_40m_o2_max: 100 scenes, 0 failed, 185 s, 29.5 CPU-s per run, does not close; goal altitude, expected exceedance
+08:29:05 done: 1600 runs, 0 failed, 0.74 h

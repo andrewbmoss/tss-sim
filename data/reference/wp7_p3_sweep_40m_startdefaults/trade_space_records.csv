@@ -1,0 +1,433 @@
+cell,requirement,achieved_max,achieved_median,achieved_min,achieved_p05,achieved_p95,ci_goal,ci_threshold,coverage,group,margin,margin_max,margin_median,margin_min,margin_p05,margin_p95,marginal,n,n_effective,n_fail,n_goal,n_runs,n_scenes,n_scenes_started,n_threshold,product,reason,scene_dependent,scope,scope_reason,scored,share_goal,share_threshold,source,step1_verdict,step2_verdict,threshold,verdict
+wp7_a1_500km_40m_o1_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_500km_40m_o1_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_500km_40m_o1_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_500km_40m_o1_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_500km_40m_o1_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_500km_40m_o1_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_500km_40m_o1_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_500km_40m_o1_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-10,37.462992633714435,19.33395232736283,0.7312637815940235,13.871834064374656,32.14741520714809,"[0.0, 0.03699480747600191]","[0.915479219195973, 0.9897456617765851]",,A,9.33395232736283,27.462992633714435,9.33395232736283,-9.268736218405977,3.8718340643746556,22.147415207148093,False,100,,3,0,100,100,100,97,,,,in,,False,0.0,0.97,run,,,10.0,logged
+wp7_a1_500km_40m_o1_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_500km_40m_o1_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o1_min,SCI-05,,0.01789682091991984,,,,,"[0.9629903894623616, 0.9999999999999999]",1.0,A,0.08210317908008016,,,,,,True,,99.9584655557597,,,100,100,100,,1.0,,,in,,True,1.0,1.0,run,goal,goal,0.15,goal
+wp7_a1_500km_40m_o1_min,SCI-07,,2764.2168728709025,,,,,"[0.9629903894623616, 0.9999999999999999]",1.0,A,7263.110802005764,,,,,,True,,99.9584655557597,,,100,100,100,,1.0,,,in,,True,0.9898951612903226,1.0,run,goal,threshold,20000.0,threshold
+wp7_a1_500km_40m_o1_min,SCI-09,,32135.861100065085,,,,,,,A,17864.138899934915,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_500km_40m_o1_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o1_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_700km_40m_o1_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_700km_40m_o1_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_700km_40m_o1_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_700km_40m_o1_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_700km_40m_o1_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_700km_40m_o1_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_700km_40m_o1_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-10,25.169869631114636,16.737440284375367,-7.552679593311396,3.8459004681231628,22.663321587990808,"[0.0, 0.038866226366226365]","[0.7920768455041922, 0.9262441853168388]",,A,6.737440284375367,15.169869631114636,6.737440284375367,-17.552679593311396,-6.154099531876837,12.66332158799081,False,95,,12,0,95,100,95,83,,,,in,,False,0.0,0.8736842105263158,run,,,10.0,logged
+wp7_a1_700km_40m_o1_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_700km_40m_o1_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_700km_40m_o1_min,SCI-05,,0.048252158343791825,,,,,"[0.9611144235342155, 1.0]",0.99765,A,0.05174784165620818,,,,,,False,,94.95081480141722,,,95,100,95,,0.99765,,,in,,True,0.9261485023533993,1.0,run,goal,threshold,0.15,threshold
+wp7_a1_700km_40m_o1_min,SCI-07,,8233.86272529252,,,,,"[0.9260083634402226, 0.9940842096512384]",0.99765,A,3853.3558793361535,,,,,,True,,94.95081480141722,,,95,100,95,,0.9763593773165309,,,in,,True,0.7150961542426778,0.978659226498803,run,goal,threshold,20000.0,threshold
+wp7_a1_700km_40m_o1_min,SCI-09,,31668.725648117263,,,,,,,A,18331.274351882737,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_700km_40m_o1_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_700km_40m_o1_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_900km_40m_o1_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_900km_40m_o1_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_900km_40m_o1_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_900km_40m_o1_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_900km_40m_o1_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_900km_40m_o1_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_900km_40m_o1_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-10,23.14198536356112,12.979706789386,-7.29878689030852,1.3085955396672606,19.59761620636354,"[0.0, 0.038866226366226365]","[0.6741727429904585, 0.84180433548662]",,A,2.9797067893860003,13.141985363561119,2.9797067893860003,-17.29878689030852,-8.69140446033274,9.597616206363542,False,95,,22,0,95,100,95,73,,,,in,,False,0.0,0.7684210526315789,run,,,10.0,logged
+wp7_a1_900km_40m_o1_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_900km_40m_o1_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,SCI-01,1.0,1.0,0.0,1.0,1.0,"[0.9264573686165072, 0.9942076145484762]","[0.9264573686165072, 0.9942076145484762]",,A,,,,,,,False,95,,2,93,95,100,95,0,,,,in,,False,0.9789473684210527,0.9789473684210527,run,,,True,logged
+wp7_a1_900km_40m_o1_min,SCI-05,,0.07403703456222799,,,,,"[0.8825375612805362, 0.977261085692418]",0.953,A,0.032307067747362916,,,,,,True,,94.9976631132524,,,95,100,95,,0.9027616279069767,,,in,,True,0.673160643256302,0.9472839747187584,run,threshold,fail,0.15,fail
+wp7_a1_900km_40m_o1_min,SCI-07,,12223.1950972176,,,,,"[0.7316617437732251, 0.8849348046361774]",0.953,A,3728.7583412926033,,,,,,True,,94.9976631132524,,,95,100,95,,0.7821895348837209,,,in,,True,0.3259479787750365,0.8207655140437785,run,threshold,fail,20000.0,fail
+wp7_a1_900km_40m_o1_min,SCI-09,,31220.96777734519,,,,,,,A,18779.03222265481,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_900km_40m_o1_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_900km_40m_o1_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_1400km_40m_o1_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_1400km_40m_o1_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_1400km_40m_o1_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_1400km_40m_o1_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_1400km_40m_o1_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_1400km_40m_o1_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_1400km_40m_o1_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-10,22.460536714413124,6.911368830252584,-1.4360987051665717,1.7643553910074274,18.16158613384151,"[0.0, 0.05132974174790491]","[0.17852666541700807, 0.38054208778976467]",,A,-3.0886311697474156,12.460536714413124,-3.0886311697474156,-11.436098705166572,-8.235644608992573,8.16158613384151,False,71,,52,0,71,100,71,19,,,,in,,False,0.0,0.2676056338028169,run,,,10.0,logged
+wp7_a1_1400km_40m_o1_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_1400km_40m_o1_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9486702582520953, 1.0]","[0.9486702582520953, 1.0]",,A,,,,,,,False,71,,0,71,71,100,71,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o1_min,SCI-05,,0.027718237604544567,,,,,"[0.924437691520617, 0.9975094608652219]",0.70635,A,0.07228176239545545,,,,,,True,,70.99999999999994,,,71,100,71,,0.6964014084507043,,,in,,True,0.9859154929577465,0.9859154929577465,run,fail,threshold,0.15,fail
+wp7_a1_1400km_40m_o1_min,SCI-07,,9378.677007464206,,,,,"[0.6802480275046754, 0.8675756427535772]",0.70635,A,2959.71553719696,,,,,,False,,70.99999999999994,,,71,100,71,,0.5571211267605636,,,in,,True,0.5211267605633806,0.7887323943661975,run,fail,fail,20000.0,fail
+wp7_a1_1400km_40m_o1_min,SCI-09,,30178.202096715235,,,,,,,A,19821.797903284765,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_1400km_40m_o1_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9486702582520953, 1.0]","[0.9486702582520953, 1.0]",,A,,,,,,,False,71,,0,71,71,100,71,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o1_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_500km_40m_o1_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_500km_40m_o1_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_500km_40m_o1_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_500km_40m_o1_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_500km_40m_o1_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_500km_40m_o1_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_500km_40m_o1_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-10,33.824152000229276,20.228890581235767,-8.978252209954448,10.960265754698234,31.473137884669313,"[0.0, 0.03699480747600191]","[0.8882480347279118, 0.9784566385436864]",,A,10.228890581235767,23.824152000229276,10.228890581235767,-18.978252209954448,0.9602657546982345,21.473137884669313,False,100,,5,0,100,100,100,95,,,,in,,False,0.0,0.95,run,,,10.0,logged
+wp7_a1_500km_40m_o1_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_500km_40m_o1_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o1_max,SCI-05,,0.008947909038787595,,,,,"[0.9615398606541786, 0.9999999999999999]",1.0,A,0.09105209096121242,,,,,,True,,96.0436335260038,,,100,100,100,,1.0,,,in,,True,1.0,1.0,run,goal,goal,0.15,goal
+wp7_a1_500km_40m_o1_max,SCI-07,,1454.6432370757193,,,,,"[0.9615398606541786, 0.9999999999999999]",1.0,A,8545.35676292428,,,,,,True,,96.0436335260038,,,100,100,100,,1.0,,,in,,True,1.0,1.0,run,goal,goal,20000.0,goal
+wp7_a1_500km_40m_o1_max,SCI-09,,32135.861100065085,,,,,,,A,17864.138899934915,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_500km_40m_o1_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o1_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o1_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_700km_40m_o1_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_700km_40m_o1_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_700km_40m_o1_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_700km_40m_o1_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_700km_40m_o1_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_700km_40m_o1_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_700km_40m_o1_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-10,23.18309094839188,14.55405688975447,-16.988894466587595,-2.3080167181812468,21.38153651153175,"[0.0, 0.03699480747600191]","[0.7445181876635703, 0.8910652394022684]",,A,4.55405688975447,13.183090948391879,4.55405688975447,-26.988894466587595,-12.308016718181246,11.38153651153175,False,100,,17,0,100,100,100,83,,,,in,,False,0.0,0.83,run,,,10.0,logged
+wp7_a1_700km_40m_o1_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_700km_40m_o1_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_700km_40m_o1_max,SCI-05,,0.021717010434812216,,,,,"[0.9629887489875107, 0.9999999999999999]",1.0,A,0.07828298956518778,,,,,,True,,99.95386475485742,,,100,100,100,,1.0,,,in,,True,0.9904999999999999,1.0,run,goal,goal,0.15,goal
+wp7_a1_700km_40m_o1_max,SCI-07,,3992.721040579193,,,,,"[0.9463107166144213, 0.9983812461423265]",1.0,A,6007.278959420807,,,,,,True,,99.95386475485742,,,100,100,100,,0.9904999999999999,,,in,,True,0.9904999999999999,0.9904999999999999,run,goal,goal,20000.0,goal
+wp7_a1_700km_40m_o1_max,SCI-09,,31668.725648117263,,,,,,,A,18331.274351882737,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_700km_40m_o1_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o1_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_700km_40m_o1_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_900km_40m_o1_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_900km_40m_o1_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_900km_40m_o1_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_900km_40m_o1_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_900km_40m_o1_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_900km_40m_o1_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_900km_40m_o1_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-10,20.79167870293965,10.837771873032835,-16.405456884578825,-7.731880328285785,14.986869176512439,"[0.0, 0.03809538920445529]","[0.46771404416848805, 0.6612010067628736]",,A,0.8377718730328354,10.791678702939649,0.8377718730328354,-26.405456884578825,-17.731880328285783,4.986869176512439,False,97,,42,0,97,100,97,55,,,,in,,False,0.0,0.5670103092783505,run,,,10.0,logged
+wp7_a1_900km_40m_o1_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_900km_40m_o1_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,SCI-01,1.0,1.0,0.0,1.0,1.0,"[0.9279110074824457, 0.9943274337957568]","[0.9279110074824457, 0.9943274337957568]",,A,,,,,,,False,97,,2,95,97,100,97,0,,,,in,,False,0.979381443298969,0.979381443298969,run,,,True,logged
+wp7_a1_900km_40m_o1_max,SCI-05,,0.03904751010279938,,,,,"[0.9439547981809173, 0.9981899353227688]",0.99985,A,0.060952489897200625,,,,,,True,,96.9912424519666,,,97,100,97,,0.9895820000000001,,,in,,True,0.9794664199629942,0.9897304595689354,run,goal,threshold,0.15,threshold
+wp7_a1_900km_40m_o1_max,SCI-07,,7424.0036239961455,,,,,"[0.9280342690276019, 0.9943644783519571]",0.99985,A,3574.7334040105197,,,,,,True,,96.9912424519666,,,97,100,97,,0.9793194999999998,,,in,,True,0.8149345735193609,0.9794664199629942,run,goal,threshold,20000.0,threshold
+wp7_a1_900km_40m_o1_max,SCI-09,,31220.96777734519,,,,,,,A,18779.03222265481,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_900km_40m_o1_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o1_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9619046107955446, 0.9999999999999999]","[0.9619046107955446, 0.9999999999999999]",,A,,,,,,,False,97,,0,97,97,100,97,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_900km_40m_o1_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_1400km_40m_o1_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_1400km_40m_o1_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_1400km_40m_o1_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_1400km_40m_o1_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_1400km_40m_o1_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_1400km_40m_o1_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_1400km_40m_o1_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-10,22.55194744776273,9.939483485719748,-2.2980680402393574,1.817964432889525,20.146837562491168,"[0.0, 0.038866226366226365]","[0.3963740546246646, 0.5935087477581378]",,A,-0.060516514280251954,12.551947447762728,-0.060516514280251954,-12.298068040239357,-8.182035567110475,10.14683756249117,False,95,,48,0,95,100,95,47,,,,in,,False,0.0,0.49473684210526314,run,,,10.0,logged
+wp7_a1_1400km_40m_o1_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_1400km_40m_o1_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o1_max,SCI-05,,0.024439520814017922,,,,,"[0.9427042419361851, 0.9981302269351626]",0.9938,A,0.07556047918598208,,,,,,True,,94.98756120766683,,,95,100,95,,0.9833078651685394,,,in,,True,0.9683272242962547,0.9894424080987516,run,goal,threshold,0.15,threshold
+wp7_a1_1400km_40m_o1_max,SCI-07,,9187.082237986733,,,,,"[0.8299213866831283, 0.9495096900537239]",0.9938,A,4593.670874349656,,,,,,False,,94.98756120766683,,,95,100,95,,0.8998629213483146,,,in,,True,0.5691195524612146,0.9054768779918642,run,goal,fail,20000.0,fail
+wp7_a1_1400km_40m_o1_max,SCI-09,,30178.202096715235,,,,,,,A,19821.797903284765,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_1400km_40m_o1_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o1_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o1_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,,,out,"SCI-23 is stated for O2 and O3, the zonal drift is cross-track in O1 (Rev H 5.5)",True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_500km_40m_o2_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_500km_40m_o2_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_500km_40m_o2_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_500km_40m_o2_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_500km_40m_o2_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_500km_40m_o2_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_500km_40m_o2_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-10,38.22152987811563,22.702426422742178,-4.613125473216087,5.773963752011377,30.9887064505823,"[0.0, 0.03699480747600191]","[0.8500173312059693, 0.9589070305141891]",,A,12.702426422742178,28.221529878115632,12.702426422742178,-14.613125473216087,-4.226036247988623,20.9887064505823,False,100,,8,0,100,100,100,92,,,,in,,False,0.0,0.92,run,,,10.0,logged
+wp7_a1_500km_40m_o2_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_500km_40m_o2_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o2_min,SCI-05,,0.022105999173493374,,,,,"[0.9629995116015886, 1.0]",1.0,A,0.07789400082650663,,,,,,True,,99.98405653281871,,,100,100,100,,1.0,,,in,,True,0.9899562500000001,1.0,run,goal,threshold,0.15,threshold
+wp7_a1_500km_40m_o2_min,SCI-07,,3367.5411557466077,,,,,"[0.9629995116015886, 1.0]",1.0,A,6632.458844253391,,,,,,True,,99.98405653281871,,,100,100,100,,1.0,,,in,,True,0.9899562500000001,1.0,run,goal,threshold,20000.0,threshold
+wp7_a1_500km_40m_o2_min,SCI-09,,30573.329163149276,,,,,,,A,19426.670836850724,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_500km_40m_o2_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9630051925239981, 0.9999999999999999]","[0.9630051925239981, 0.9999999999999999]",,A,,,,,,,False,100,,0,100,100,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o2_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_700km_40m_o2_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_700km_40m_o2_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_700km_40m_o2_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_700km_40m_o2_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_700km_40m_o2_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_700km_40m_o2_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_700km_40m_o2_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-10,31.3739154465772,18.439751214995198,-6.915383291632452,6.016827001744719,27.25134878628295,"[0.0, 0.03735453357396229]","[0.8119092356335661, 0.9368150160311298]",,A,8.439751214995198,21.3739154465772,8.439751214995198,-16.915383291632452,-3.983172998255281,17.25134878628295,False,99,,11,0,99,100,99,88,,,,in,,False,0.0,0.8888888888888888,run,,,10.0,logged
+wp7_a1_700km_40m_o2_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_700km_40m_o2_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,SCI-01,1.0,1.0,0.0,1.0,1.0,"[0.9146617688347427, 0.9896415481109291]","[0.9146617688347427, 0.9896415481109291]",,A,,,,,,,False,99,,3,96,99,100,99,0,,,,in,,False,0.9696969696969697,0.9696969696969697,run,,,True,logged
+wp7_a1_700km_40m_o2_min,SCI-05,,0.0500635553445299,,,,,"[0.9448383544274318, 0.9981891720369761]",0.99995,A,0.049936444655470105,,,,,,True,,98.98329243106045,,,99,100,99,,0.989764,,,in,,True,0.969440472023601,0.9898134906745337,run,goal,threshold,0.15,threshold
+wp7_a1_700km_40m_o2_min,SCI-07,,8217.8586179739,,,,,"[0.9290468814465288, 0.9943687746317199]",0.99995,A,3223.3104886230194,,,,,,True,,98.98329243106045,,,99,100,99,,0.979578,,,in,,True,0.7055671522314856,0.9796269813490674,run,goal,threshold,20000.0,threshold
+wp7_a1_700km_40m_o2_min,SCI-09,,30061.698918543985,,,,,,,A,19938.301081456015,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_700km_40m_o2_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9626454664260378, 1.0]","[0.9626454664260378, 1.0]",,A,,,,,,,False,99,,0,99,99,100,99,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_700km_40m_o2_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_900km_40m_o2_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_900km_40m_o2_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_900km_40m_o2_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_900km_40m_o2_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_900km_40m_o2_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_900km_40m_o2_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_900km_40m_o2_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-10,22.822499526913717,13.615711485353984,-18.971002792804654,-2.45708158350084,20.548427850089627,"[0.0, 0.038866226366226365]","[0.629183776326649, 0.8058557212128485]",,A,3.615711485353984,12.822499526913717,3.615711485353984,-28.971002792804654,-12.457081583500841,10.548427850089627,False,95,,26,0,95,100,95,69,,,,in,,False,0.0,0.7263157894736842,run,,,10.0,logged
+wp7_a1_900km_40m_o2_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_900km_40m_o2_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,SCI-01,1.0,1.0,0.0,0.0,1.0,"[0.8689918917654831, 0.9707355104619193]","[0.8689918917654831, 0.9707355104619193]",,A,,,,,,,False,95,,6,89,95,100,95,0,,,,in,,False,0.9368421052631579,0.9368421052631579,run,,,True,logged
+wp7_a1_900km_40m_o2_min,SCI-05,,0.07477219870312271,,,,,"[0.8822476166870322, 0.9771295779161023]",0.99055,A,0.03495526368295916,,,,,,True,,94.98827386969135,,,95,100,95,,0.9381166666666668,,,in,,True,0.7462058115861558,0.9470664445678328,run,goal,fail,0.15,fail
+wp7_a1_900km_40m_o2_min,SCI-07,,12003.206456902592,,,,,"[0.7915591067817173, 0.9259167861996161]",0.99055,A,3166.0585860177052,,,,,,True,,94.98827386969135,,,95,100,95,,0.8649941666666668,,,in,,True,0.4188784008883953,0.8732463446233575,run,goal,fail,20000.0,fail
+wp7_a1_900km_40m_o2_min,SCI-09,,29569.07643319918,,,,,,,A,20430.92356680082,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_900km_40m_o2_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_900km_40m_o2_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_1400km_40m_o2_min,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_1400km_40m_o2_min,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_1400km_40m_o2_min,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_1400km_40m_o2_min,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_1400km_40m_o2_min,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_1400km_40m_o2_min,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_1400km_40m_o2_min,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-10,23.984419274260517,12.507194560076215,0.33611641114514157,4.012236270115039,19.834393295516136,"[0.0, 0.04527967412212876]","[0.508410467539316, 0.7155362755678389]",,A,2.507194560076215,13.984419274260517,2.507194560076215,-9.663883588854858,-5.987763729884961,9.834393295516136,False,81,,31,0,81,100,81,50,,,,in,,False,0.0,0.6172839506172839,run,,,10.0,logged
+wp7_a1_1400km_40m_o2_min,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_1400km_40m_o2_min,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.954720325877871, 0.9999999999999999]","[0.954720325877871, 0.9999999999999999]",,A,,,,,,,False,81,,0,81,81,100,81,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o2_min,SCI-05,,0.023101039687241923,,,,,"[0.8966751861973176, 0.9873251155414512]",0.81065,A,0.07689896031275809,,,,,,True,,81.0,,,81,100,81,,0.7806259259259256,,,in,,True,0.9382716049382712,0.9629629629629626,run,fail,threshold,0.15,fail
+wp7_a1_1400km_40m_o2_min,SCI-07,,9224.00322570867,,,,,"[0.8170331024146833, 0.9491004924255833]",0.81065,A,2783.6414029489133,,,,,,False,,81.0,,,81,100,81,,0.7305858024691356,,,in,,True,0.6049382716049382,0.9012345679012344,run,fail,fail,20000.0,fail
+wp7_a1_1400km_40m_o2_min,SCI-09,,28412.67491895384,,,,,,,A,21587.32508104616,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_1400km_40m_o2_min,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_min,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.954720325877871, 0.9999999999999999]","[0.954720325877871, 0.9999999999999999]",,A,,,,,,,False,81,,0,81,81,100,81,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o2_min,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_500km_40m_o2_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_500km_40m_o2_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_500km_40m_o2_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_500km_40m_o2_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_500km_40m_o2_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_500km_40m_o2_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_500km_40m_o2_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-10,34.98076081329393,21.359000584525816,-2.4450291516490665,10.873024355199448,30.941803185698895,"[0.0, 0.03735453357396229]","[0.9006783167602219, 0.9841776170253278]",,A,11.359000584525816,24.980760813293927,11.359000584525816,-12.445029151649067,0.8730243551994479,20.941803185698895,False,99,,4,0,99,100,100,95,,,,in,,False,0.0,0.9595959595959596,run,,,10.0,logged
+wp7_a1_500km_40m_o2_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_500km_40m_o2_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,SCI-01,1.0,1.0,0.0,1.0,1.0,"[0.9455124752390653, 0.9982326134344526]","[0.9455124752390653, 0.9982326134344526]",,A,,,,,,,False,100,,1,99,100,100,100,0,,,,in,,False,0.99,0.99,run,,,True,logged
+wp7_a1_500km_40m_o2_max,SCI-05,,0.009323556547125883,,,,,"[0.960573359864505, 1.0]",1.0,A,0.09067644345287412,,,,,,True,,93.5950567071863,,,99,100,100,,1.0,,,in,,True,1.0,1.0,run,goal,goal,0.15,goal
+wp7_a1_500km_40m_o2_max,SCI-07,,1647.235004461338,,,,,"[0.960573359864505, 1.0]",1.0,A,8352.764995538662,,,,,,True,,93.5950567071863,,,99,100,100,,1.0,,,in,,True,1.0,1.0,run,goal,goal,20000.0,goal
+wp7_a1_500km_40m_o2_max,SCI-09,,30573.329163149276,,,,,,,A,19426.670836850724,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_500km_40m_o2_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_500km_40m_o2_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9626454664260378, 1.0]","[0.9626454664260378, 1.0]",,A,,,,,,,False,99,,0,99,99,100,100,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_500km_40m_o2_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_700km_40m_o2_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_700km_40m_o2_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_700km_40m_o2_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_700km_40m_o2_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_700km_40m_o2_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_700km_40m_o2_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_700km_40m_o2_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-10,28.224283630085623,16.484960688207778,-8.797765255993653,0.9812971308980182,24.135892002327495,"[0.0, 0.037721324095458045]","[0.751132386961264, 0.8969328437499582]",,A,6.484960688207778,18.224283630085623,6.484960688207778,-18.797765255993653,-9.018702869101983,14.135892002327497,False,98,,16,0,98,100,98,82,,,,in,,False,0.0,0.8367346938775511,run,,,10.0,logged
+wp7_a1_700km_40m_o2_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_700km_40m_o2_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,SCI-01,1.0,1.0,0.0,1.0,1.0,"[0.9286164917311492, 0.9943855035242277]","[0.9286164917311492, 0.9943855035242277]",,A,,,,,,,False,98,,2,96,98,100,98,0,,,,in,,False,0.9795918367346939,0.9795918367346939,run,,,True,logged
+wp7_a1_700km_40m_o2_max,SCI-05,,0.027967403465559263,,,,,"[0.9479265005592395, 0.9988083145673473]",0.9999,A,0.07203259653444075,,,,,,True,,97.75877997831596,,,98,100,98,,0.99187,,,in,,True,0.9815328591682698,0.991969196919692,run,goal,threshold,0.15,threshold
+wp7_a1_700km_40m_o2_max,SCI-07,,4509.439390397093,,,,,"[0.9314373479569258, 0.9952140059416925]",0.9999,A,5934.762293961617,,,,,,True,,97.75877997831596,,,98,100,98,,0.981434705882353,,,in,,True,0.9342923385475804,0.9815328591682698,run,goal,threshold,20000.0,threshold
+wp7_a1_700km_40m_o2_max,SCI-09,,30061.698918543985,,,,,,,A,19938.301081456015,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_700km_40m_o2_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_700km_40m_o2_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9622786759045421, 1.0]","[0.9622786759045421, 1.0]",,A,,,,,,,False,98,,0,98,98,100,98,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_700km_40m_o2_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_900km_40m_o2_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_900km_40m_o2_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_900km_40m_o2_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_900km_40m_o2_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_900km_40m_o2_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_900km_40m_o2_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_900km_40m_o2_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-10,20.161354934093083,10.274222169439412,-14.707598260411615,-6.504906609770162,17.10526101507989,"[0.0, 0.038866226366226365]","[0.43709512538632533, 0.633725257934058]",,A,0.2742221694394118,10.161354934093083,0.2742221694394118,-24.707598260411615,-16.504906609770163,7.105261015079892,False,95,,44,0,95,100,95,51,,,,in,,False,0.0,0.5368421052631579,run,,,10.0,logged
+wp7_a1_900km_40m_o2_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_900km_40m_o2_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,SCI-01,1.0,1.0,0.0,0.7000000000000002,1.0,"[0.8826495759419216, 0.9773122215198758]","[0.8826495759419216, 0.9773122215198758]",,A,,,,,,,False,95,,5,90,95,100,95,0,,,,in,,False,0.9473684210526315,0.9473684210526315,run,,,True,logged
+wp7_a1_900km_40m_o2_max,SCI-05,,0.04735924895129654,,,,,"[0.961132789773304, 1.0]",0.99945,A,0.052640751048703464,,,,,,True,,94.99749798500012,,,95,100,95,,0.99945,,,in,,True,0.989535673191684,1.0,run,goal,threshold,0.15,threshold
+wp7_a1_900km_40m_o2_max,SCI-07,,8663.080999012604,,,,,"[0.961132789773304, 1.0]",0.99945,A,3568.7325881850784,,,,,,False,,94.99749798500012,,,95,100,95,,0.99945,,,in,,True,0.6735941275638109,1.0,run,goal,threshold,20000.0,threshold
+wp7_a1_900km_40m_o2_max,SCI-09,,29569.07643319918,,,,,,,A,20430.92356680082,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_900km_40m_o2_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_900km_40m_o2_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_900km_40m_o2_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-01a,,330000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,330000.0,threshold
+wp7_a1_1400km_40m_o2_max,INS-01b,,20000000.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,20000000.0,threshold
+wp7_a1_1400km_40m_o2_max,INS-02,,0.05,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,0.05,threshold
+wp7_a1_1400km_40m_o2_max,INS-03,,159.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,159,threshold
+wp7_a1_1400km_40m_o2_max,INS-04,,1050000.00105,,,,,,,A,0.0010500000789761543,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1050000.0,threshold
+wp7_a1_1400km_40m_o2_max,INS-05,,13636.363650000045,,,,,,,A,1363.6363499999552,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,15000.0,threshold
+wp7_a1_1400km_40m_o2_max,INS-07,,4.2612000000000005,,,,,,,A,2.4387999999999996,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,6.7,threshold
+wp7_a1_1400km_40m_o2_max,INS-08,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-09,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-10,24.08887416781519,17.186210428189412,2.3673473356959533,6.0577253038336805,21.054379644145584,"[0.0, 0.038866226366226365]","[0.80445332370189, 0.9341021023535361]",,A,7.186210428189412,14.088874167815192,7.186210428189412,-7.632652664304047,-3.9422746961663195,11.054379644145584,False,95,,11,0,95,100,95,84,,,,in,,False,0.0,0.8842105263157894,run,,,10.0,logged
+wp7_a1_1400km_40m_o2_max,INS-11,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-14,,1.0,,,,,,,A,0.0,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,1.0,threshold
+wp7_a1_1400km_40m_o2_max,INS-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-18,,,,,,,,,E,,,,,,,False,,,,,0,,,,,,,out,"goal-level C5 requirement, WP11, outside the dissertation boundary",True,,,out,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-23,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-24,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-26,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-29,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-30,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,INS-31,,,,,,,,,D,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,SCI-01,1.0,1.0,1.0,1.0,1.0,"[0.9607365374237544, 1.0]","[0.9607365374237544, 1.0]",,A,,,,,,,False,94,,0,94,94,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o2_max,SCI-05,,0.03776119131356048,,,,,"[0.8966306514731768, 0.9834819441171341]",0.9963,A,0.06223880868643952,,,,,,True,,94.99936424252644,,,95,100,95,,0.9543073170731706,,,in,,True,0.9367770506973362,0.9578513671315574,run,goal,threshold,0.15,threshold
+wp7_a1_1400km_40m_o2_max,SCI-07,,10903.848768812712,,,,,"[0.7437778505157892, 0.8935765753720878]",0.9963,A,3294.027322464435,,,,,,False,,94.99936424252644,,,95,100,95,,0.828487148217636,,,in,,True,0.43178578752641805,0.8315639347763084,run,goal,fail,20000.0,fail
+wp7_a1_1400km_40m_o2_max,SCI-09,,28412.67491895384,,,,,,,A,21587.32508104616,,,,,,False,,,,,100,,,,,,False,in,,True,,,run,,,50000.0,threshold
+wp7_a1_1400km_40m_o2_max,SCI-15,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated
+wp7_a1_1400km_40m_o2_max,SCI-18,1.0,1.0,1.0,1.0,1.0,"[0.9611337736337738, 1.0]","[0.9611337736337738, 1.0]",,A,,,,,,,False,95,,0,95,95,100,95,0,,,,in,,False,1.0,1.0,run,,,True,logged
+wp7_a1_1400km_40m_o2_max,SCI-23,,,,,,,,,C,,,,,,,False,,,,,0,,,,,the carry table of the WP5 and WP3 results is loaded in P2,,in,,True,,,carried,,,,not_evaluated

@@ -1,4 +1,4 @@
-"""The ``start_agree`` option: a resonance start that the trace floor corroborates is not moved under a clutter sample (off by default)."""
+"""The ``start_agree`` option: a resonance start that the trace floor corroborates is not moved under a clutter sample (on by default since 29 December 2026)."""
 
 from __future__ import annotations
 
@@ -25,14 +25,16 @@ def _o(first_columns):
 
 
 def _s(**kw):
-    return tr.TrackerSettings(f0_check=True, start_support=True, **kw)
+    # ``start_agree`` is off unless a test asks for it, so that each test names the rule it is about
+    return tr.TrackerSettings(f0_check=True, start_support=True, **{"start_agree": False, "ring_zero": False, "start_support_floor": True, **kw})
 
 
-def test_off_by_default_and_recorded_only_when_on():
-    assert tr.TrackerSettings().start_agree is False
-    assert not any(k.startswith("start_agree") for k in tr.settings_record(tr.TrackerSettings()))
-    rec = tr.settings_record(tr.TrackerSettings(start_agree=True, start_agree_columns=4.0))
-    assert rec["start_agree"] is True and rec["start_agree_columns"] == 4.0
+def test_on_by_default_and_recorded_only_when_on():
+    assert tr.TrackerSettings().start_agree is True
+    rec = tr.settings_record(tr.TrackerSettings())
+    assert rec["start_agree"] is True and rec["start_agree_columns"] == 3.0
+    assert not any(k.startswith("start_agree") for k in tr.settings_record(tr.TrackerSettings(start_agree=False)))
+    assert tr.settings_record(tr.TrackerSettings(start_agree=True, start_agree_columns=4.0))["start_agree_columns"] == 4.0
 
 
 def test_a_resonance_start_on_the_floor_survives_a_sample_a_few_columns_below_it():

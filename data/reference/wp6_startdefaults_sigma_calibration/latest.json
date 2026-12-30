@@ -1,0 +1,45 @@
+{
+  "study": "wp6_sigma_calibration",
+  "status": "implemented",
+  "run_directory": "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration",
+  "manifest": "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration\\manifest.json",
+  "outputs": [
+    "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration\\range_sigma.yaml",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration\\wp6_sigma_calibration.json",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration\\wp6_sigma_calibration_hist.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration\\wp6_sigma_calibration_classes.csv",
+    "C:\\Users\\Andrew\\PhD\\tss-sim-wp7-defaults\\results\\startdefaults\\sigma_calibration\\summary.md"
+  ],
+  "metrics": {
+    "n_samples": 23584,
+    "scale_global": 2.9425073593439834,
+    "rho": 0.0,
+    "rho_needed": false,
+    "lag1": 0.13272611926490135,
+    "scale_by_group": {
+      "blended": 3.6586008850433713,
+      "clean": 1.3440356273171135,
+      "cusp": 17.101202454025387,
+      "low_confidence": 8.93345442840739,
+      "over_span": 9.470690992174942,
+      "spread": 2.1121876852311234,
+      "track_only": 87.28456945733659
+    },
+    "bias_by_group": {
+      "blended": -279.01412772224285,
+      "clean": -90.83534242521273,
+      "cusp": -4388.141454414523,
+      "low_confidence": 38.824807700002566,
+      "over_span": -2690.4269060270453,
+      "spread": -85.09726584301097,
+      "track_only": -17376.604013927485
+    },
+    "pooled_within_1_sigma": 0.5875593622795116
+  },
+  "work_packages": [
+    "WP6"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

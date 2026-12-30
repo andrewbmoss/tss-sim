@@ -1,4 +1,4 @@
-"""The ``ring_zero`` start rule: a resonance column has to ring from zero range (off by default)."""
+"""The ``ring_zero`` start rule: a resonance column has to ring from zero range (on by default since 29 December 2026)."""
 
 from __future__ import annotations
 
@@ -40,12 +40,13 @@ def _priors(s: tr.TrackerSettings):
     return tr.onboard_priors(FREQ, img, streak, 0.13e6, GRID_M, s, ring=ring), i_n, i_t, streak, ring
 
 
-def test_the_option_is_off_by_default_and_not_recorded_while_off():
+def test_the_option_is_on_by_default_and_not_recorded_while_off():
     s = tr.TrackerSettings()
-    assert s.ring_zero is False
+    assert s.ring_zero is True
     rec = tr.settings_record(s)
-    assert not any(k.startswith("ring_zero") for k in rec)
-    assert tr.settings_record(tr.TrackerSettings(ring_zero=True, uh_start=False))["ring_zero"] is True
+    assert rec["ring_zero"] is True and rec["ring_zero_m"] == 22.0e3 and rec["ring_zero_fraction"] == 0.09
+    off = tr.settings_record(tr.TrackerSettings(ring_zero=False))
+    assert not any(k.startswith("ring_zero") for k in off)
 
 
 def test_a_column_that_rings_from_zero_range_is_a_ring_and_an_echo_column_is_not():

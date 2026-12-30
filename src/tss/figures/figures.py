@@ -2290,6 +2290,7 @@ def _fig_offvertical_truth(out: Path, *, source: str | Path | None = None) -> li
 
 _WP7_SWEEP = "data/reference/wp7_p3_sweep/trade_space_cells.csv"
 _WP7_40M = "data/reference/wp7_p3_sweep_40m_startrule/trade_space_cells.csv"
+_WP7_DEFAULTS = "data/reference/wp7_p3_sweep_defaults/trade_space_cells.csv"
 _WP7_ANTENNAS = (5, 10, 20, 40)
 _WP7_ALTITUDES = (500, 700, 900, 1400)
 
@@ -2317,20 +2318,21 @@ def wp7_closing_counts(cells: dict[tuple[int, int, str, str], dict[str, str]]) -
 
 @register_figure(
     "wp7_p3_closing",
-    description="WP7 P3: how many of the four orbit and solar cases close at threshold, by altitude and antenna, and the SCI-07 share at threshold (40 m cells from the start-rule rerun).",
-    inputs=(_WP7_SWEEP, _WP7_40M),
+    description="WP7 P3: how many of the four orbit and solar cases close at threshold, by altitude and antenna, and the SCI-07 share at threshold, on the tracker defaults of 29 December 2026 (the stored sweep dotted).",
+    inputs=(_WP7_DEFAULTS, _WP7_SWEEP),
     status="implemented",
-    produced_by="tss study trade_space (references wp7_p3_sweep, wp7_p3_sweep_40m_startrule)",
+    produced_by="tss study trade_space (references wp7_p3_sweep_defaults, wp7_p3_sweep)",
 )
 def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Number of the four cases (O1 and O2, solar minimum and maximum) whose cell closes at threshold, altitude against antenna
-    length.  (b) The SCI-07 share at threshold, mean of the four cases, against antenna length, one line per altitude."""
+    length, on the whole sweep rerun with the tracker defaults (`wp7_p3_sweep_defaults`).  (b) The SCI-07 share at threshold, mean of the
+    four cases, against antenna length, one line per altitude: solid for the defaults, dotted for the stored sweep (`wp7_p3_sweep`)."""
     from tss.config import repo_root
     from tss.figures import style
 
     root = repo_root()
-    sweep = read_table(root / _WP7_SWEEP if source is None else source)
-    cells = wp7_crossed_cells(sweep, read_table(root / _WP7_40M))
+    cells = wp7_crossed_cells(read_table(root / _WP7_DEFAULTS if source is None else source), [])
+    stored = wp7_crossed_cells(read_table(root / _WP7_SWEEP), [])
     counts = wp7_closing_counts(cells)
     style.use()
     fig, (a, b) = style.figure(1, 2, figsize=(7.2, 3.3), gridspec_kw={"wspace": 0.35})
@@ -2345,10 +2347,13 @@ def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[
     a.set_ylabel("antenna length (m)")
     a.set_title("(a) cases that close at threshold", loc="left", fontsize=9.5)
     for k, alt in enumerate(_WP7_ALTITUDES):
-        ys = []
+        ys, ys0 = [], []
         for ant in _WP7_ANTENNAS:
             vals = [float(r["sci07_share_threshold"]) for (al, an, _c, _s), r in cells.items() if al == alt and an == ant]
             ys.append(sum(vals) / len(vals))
+            vals0 = [float(r["sci07_share_threshold"]) for (al, an, _c, _s), r in stored.items() if al == alt and an == ant]
+            ys0.append(sum(vals0) / len(vals0))
+        b.plot(_WP7_ANTENNAS, ys0, ":", color=style.SERIES[k], linewidth=1.0, zorder=2)
         b.plot(_WP7_ANTENNAS, ys, "-o", color=style.SERIES[k], markersize=3.5, label=f"{alt} km", zorder=3)
     b.axhline(0.95, color=style.INK_MUTED, linestyle="--", linewidth=1.0, zorder=2)
     b.set_xscale("log")
@@ -2357,7 +2362,7 @@ def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[
     b.set_ylim(0.3, 1.02)
     b.set_xlabel("antenna length (m)")
     b.set_ylabel("SCI-07 share at threshold")
-    b.set_title("(b) share, mean of four cases", loc="left", fontsize=9.5)
+    b.set_title("(b) share, mean of four cases (dotted: stored sweep)", loc="left", fontsize=9.5)
     b.legend(frameon=False, fontsize=8, loc="lower left")
     style.grid(b)
     return style.savefig(fig, Path(out) / "wp7_p3_closing", formats=("pdf", "png"))
@@ -2365,27 +2370,30 @@ def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[
 
 @register_figure(
     "wp7_p3_40m_startrule",
-    description="WP7 P3: the SCI-05 and SCI-07 shares at threshold of the 16 crossed 40 m cells, stored sweep against the rerun with start_support on.",
-    inputs=(_WP7_SWEEP, _WP7_40M),
+    description="WP7 P3: the SCI-05 and SCI-07 shares at threshold of the 16 crossed 40 m cells in three states: the stored sweep (start rule off), the rerun with start_support on, and the sweep on the tracker defaults.",
+    inputs=(_WP7_SWEEP, _WP7_40M, _WP7_DEFAULTS),
     status="implemented",
-    produced_by="tss study trade_space (references wp7_p3_sweep, wp7_p3_sweep_40m_startrule)",
+    produced_by="tss study trade_space (references wp7_p3_sweep, wp7_p3_sweep_40m_startrule, wp7_p3_sweep_defaults)",
 )
 def _fig_wp7_p3_40m_startrule(out: Path, *, source: str | Path | None = None) -> list[Path]:
-    """Paired bars for each of the 16 crossed 40 m cells: the share before (grey) and with the start rule on (blue), SCI-05 left and
-    SCI-07 right, the 0.95 bar dashed.  Same scenes and seeds in both."""
+    """Three bars for each of the 16 crossed 40 m cells: the share in the stored sweep (grey, start rule off), with `start_support` on
+    (light blue) and on the tracker defaults of 29 December 2026 (blue), SCI-05 left and SCI-07 right, the 0.95 bar dashed.  Same
+    scenes and seeds in all three."""
     from tss.config import repo_root
     from tss.figures import style
 
     root = repo_root()
     old = {r["cell"]: r for r in read_table(root / _WP7_SWEEP if source is None else source)}
-    new = {r["cell"]: r for r in read_table(root / _WP7_40M)}
+    mid = {r["cell"]: r for r in read_table(root / _WP7_40M)}
+    new = {r["cell"]: r for r in read_table(root / _WP7_DEFAULTS) if r["cell"] in mid}
     names = sorted(new, key=lambda c: (int(new[c]["altitude_km"]), new[c]["orbit_class"], new[c]["solar"]))
     style.use()
     fig, axes = style.figure(1, 2, figsize=(7.2, 3.6), sharey=True, gridspec_kw={"wspace": 0.08})
     x = list(range(len(names)))
     for ax, key, title in ((axes[0], "sci05_share_threshold", "(a) SCI-05"), (axes[1], "sci07_share_threshold", "(b) SCI-07")):
-        ax.bar([i - 0.2 for i in x], [float(old[c][key]) for c in names], 0.4, color=style.INK_MUTED, label="stored sweep", zorder=3)
-        ax.bar([i + 0.2 for i in x], [float(new[c][key]) for c in names], 0.4, color=style.SERIES[0], label="start rule on", zorder=3)
+        ax.bar([i - 0.27 for i in x], [float(old[c][key]) for c in names], 0.27, color=style.INK_MUTED, label="stored sweep (rule off)", zorder=3)
+        ax.bar(x, [float(mid[c][key]) for c in names], 0.27, color=style.sequential("blue")(0.45), label="start_support on", zorder=3)
+        ax.bar([i + 0.27 for i in x], [float(new[c][key]) for c in names], 0.27, color=style.SERIES[0], label="defaults of 29 Dec", zorder=3)
         ax.axhline(0.95, color=style.INK, linestyle="--", linewidth=0.9, zorder=4)
         ax.set_xticks(x, [f"{new[c]['altitude_km']} {new[c]['orbit_class']} {new[c]['solar']}" for c in names], rotation=70, ha="right", fontsize=7)
         ax.set_ylim(0.3, 1.02)
@@ -2393,15 +2401,15 @@ def _fig_wp7_p3_40m_startrule(out: Path, *, source: str | Path | None = None) ->
         style.grid(ax, "y")
     axes[0].set_ylabel("share at threshold")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, frameon=False, fontsize=8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.02))
+    fig.legend(handles, labels, frameon=False, fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.02))
     return style.savefig(fig, Path(out) / "wp7_p3_40m_startrule", formats=("pdf", "png"))
 
 
 _WP7_C3 = (
     ("500 km, 5 m", "data/reference/wp6_p6c_walls", "data/reference/wp6_p6c_route_two"),
-    ("900 km, 5 m", "data/reference/wp7_p3_c3_walls_900km", "data/reference/wp7_p3_c3_route_two_900km"),
-    ("900 km, 10 m", "data/reference/wp7_p3_c3_walls_900km_10m", "data/reference/wp7_p3_c3_route_two_900km_10m"),
-    ("900 km, 20 m", "data/reference/wp7_p3_c3_walls_900km_20m", "data/reference/wp7_p3_c3_route_two_900km_20m"),
+    ("900 km, 5 m", "data/reference/wp7_p3_c3_walls_900km_5m_defaults", "data/reference/wp7_p3_c3_route_two_900km_5m_defaults"),
+    ("900 km, 10 m", "data/reference/wp7_p3_c3_walls_900km_10m_defaults", "data/reference/wp7_p3_c3_route_two_900km_10m_defaults"),
+    ("900 km, 20 m", "data/reference/wp7_p3_c3_walls_900km_20m_defaults", "data/reference/wp7_p3_c3_route_two_900km_20m_defaults"),
 )
 
 
@@ -2425,12 +2433,13 @@ def wp7_walls_drift(summary: dict[str, Any], rule: str, dt_min: float) -> float:
     description="WP7 P3: the C3 checks at 900 km with the 5, 10 and 20 m antennas against the 500 km pins: route-two drift scatter and the walls entry-edge drift scatter.",
     inputs=tuple(f"{d}/{name}" for _, w, r in _WP7_C3 for d, name in ((w, "wp5_route_two_walls.json"), (r, "wp5_route_two.json"))),
     status="implemented",
-    produced_by="tss study wp5_route_two_walls and wp5_route_two (references wp6_p6c_*, wp7_p3_c3_*)",
+    produced_by="tss study wp5_route_two_walls and wp5_route_two (references wp6_p6c_*, wp7_p3_c3_*_defaults)",
 )
 def _fig_wp7_p3_c3_900km(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Route two, shift case: robust scatter of the vertical drift (m/s) against the interval, tracker start (solid) and true start
     (dotted).  (b) Depletion walls, rule change: standard deviation of the pair drift (m/s) at 4.4, 8.7 and 10 min, with the blind
-    rule of the 900 km runs as a dashed line.  The 900 km 5 m pins ran with the start rule off, the 10 and 20 m runs with it on."""
+    rule of the 900 km runs as a dashed line.  The three 900 km antennas are the `_defaults` pins (tracker defaults of 29 December 2026); the
+    500 km pin is the `wp6_p6c_*` one, which ran before the start rules were defaults."""
     from tss.config import repo_root
     from tss.figures import style
 

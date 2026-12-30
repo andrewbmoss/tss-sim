@@ -31,6 +31,18 @@ def test_the_five_metre_checks_with_the_start_rule_have_new_folders(run):
         assert _setting(cmd, f"{study}.configuration") == '"wp7_a1_900km_5m"'
 
 
+def test_the_default_start_rule_stages_set_no_tracker_option(run):
+    """After 29 December 2026 the start rules are the defaults, so these stages differ from the earlier ones only in the folder."""
+    out, cmd = run.stage_command("s40_defaults", 18)
+    assert out == "wp7_p3_sweep_40m_startdefaults" and "--strict" in cmd
+    assert not any("full.tracker" in c for c in cmd)
+    assert json.loads(_setting(cmd, "trade_space.full.only")) == run.cells_40m()
+    out, cmd = run.stage_command("route5_defaults", 18)
+    assert out == "wp7_p3_c3_route_two_900km_5m_defaults" and cmd[:2] == ["study", "wp5_route_two"] and "--strict" in cmd
+    assert _setting(cmd, "wp5_route_two.configuration") == '"wp7_a1_900km_5m"'
+    assert json.loads(_setting(cmd, "wp5_route_two.seeds")) == run.ROUTE_SEEDS
+
+
 def test_the_pinned_stages_keep_their_folders_and_settings(run):
     assert run.stage_command("walls", 18)[0] == "wp7_p3_c3_walls_900km"
     assert run.stage_command("route10", 18)[0] == "wp7_p3_c3_route_two_900km_10m"
@@ -43,6 +55,13 @@ def test_the_true_trace_walls_run_is_noise_free_and_reads_the_truth(run):
     assert _setting(cmd, "wp5_route_two_walls.reading") == '"truth"'
     assert _setting(cmd, "wp5_route_two_walls.configuration") == '"wp7_a1_900km_10m"'
     assert _setting(cmd, "wp5_route_two_walls.seeds") == "40" and _setting(cmd, "wp5_route_two_walls.processes") == "4"
+
+
+def test_the_whole_sweep_on_the_defaults_reads_the_stored_scene_sets_and_covers_every_cell(run):
+    out, cmd = run.stage_command("sweep_defaults", 18)
+    assert out == "wp7_p3_sweep_defaults" and out != run.stage_command("sweep", 18)[0] and "--strict" in cmd
+    assert _setting(cmd, "trade_space.full.scene_dir") == '"data/reference/wp7_p3_sweep/scene_sets"'
+    assert not any("full.only" in c or "full.tracker" in c for c in cmd)      # every cell, the defaults of the tracker
 
 
 def test_the_true_trace_route_two_runs_are_noise_free_only_and_cover_each_antenna(run):
@@ -60,3 +79,18 @@ def test_the_true_trace_route_two_runs_are_noise_free_only_and_cover_each_antenn
 def test_an_unknown_stage_is_refused(run):
     with pytest.raises(ValueError, match="unknown stage"):
         run.stage_command("walls99", 18)
+
+
+def test_the_defaults_stages_cover_the_c3_checks_at_every_antenna(run):
+    """The C3 numbers of WP7 are rerun with the defaults of 29 December 2026, one folder each, nothing pinned replaced."""
+    pinned = {run.stage_command(s, 18)[0] for s in ("walls", "route", "walls10", "route10", "walls20", "route20")}
+    for stage, study, folder, config in (
+            ("walls5_defaults", "wp5_route_two_walls", "wp7_p3_c3_walls_900km_5m_defaults", "wp7_a1_900km_5m"),
+            ("walls10_defaults", "wp5_route_two_walls", "wp7_p3_c3_walls_900km_10m_defaults", "wp7_a1_900km_10m"),
+            ("walls20_defaults", "wp5_route_two_walls", "wp7_p3_c3_walls_900km_20m_defaults", "wp7_a1_900km_20m"),
+            ("route10_defaults", "wp5_route_two", "wp7_p3_c3_route_two_900km_10m_defaults", "wp7_a1_900km_10m"),
+            ("route20_defaults", "wp5_route_two", "wp7_p3_c3_route_two_900km_20m_defaults", "wp7_a1_900km_20m")):
+        out, cmd = run.stage_command(stage, 18)
+        assert out == folder and out not in pinned and cmd[:2] == ["study", study] and "--strict" in cmd
+        assert _setting(cmd, f"{study}.configuration") == f'"{config}"'
+        assert not any("tracker" in c for c in cmd)

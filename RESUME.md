@@ -473,6 +473,30 @@ runs of other cells (20 m O2, 700 km, 10 m, solar maximum, 5 m, 500 km, 40 m) ea
 none worse, 20 better.  The design cell: scenes over 20 km 18 to 14, SCI-07 within 20 km 82 to 86 %.  It does not reach the later columns of a long
 run on X (no prediction there) and 6 of the 18 bad scenes have no X samples.  No default, pin or cited number moves.  `docs/tracker.md`, the last section.
 
+### WP7: the start rules are defaults and the 40 m and 5 m rows are rerun (2026-12-29, branch `claude/wp7-start-defaults-1798550457`)
+
+Andrew's decision: `ring_zero`, `start_agree` and `ox_gap` on, `start_support_floor` False are the `TrackerSettings` defaults (with `start_support`, on since
+27 Dec).  The presets `legacy`, `start_fix`, `pre_freeze` and `isis_tracking.ISIS_SETTINGS` keep the old check.  Fast suite on the final defaults: 2,801 pass, 2 skipped, 1 fails
+(the catalogue-against-workbook test, as on master), 37.6 min.  Probe at 500 km, clutter on, old against new defaults (exploratory, not citable): Chapman 240 runs, none changed;
+simulated ISIS-1, 14 of 200 changed (`ox_gap` 10, `ring_zero` 4), mostly better, 4 worse.  Strict reruns on 5b1cbe0:
+`wp7_p3_sweep_40m_startdefaults` (against `startfinder`: 54 of 1,600 runs changed, 8 worse, one new wrong start at 900 km; SCI-07 within 20 km 350 to 358 of 400 at 900 km; closing
+crossed cells 40 of 64 before and after) and `wp7_p3_c3_route_two_900km_5m_defaults` (tracker coverage 0.973 to 0.985 against 0.939 to 0.947 with the rule on and the floor True
+and 0.991 to 0.998 with the rule off; `high_night` at 2 min 0.86 against 0.70 and 0.98).  The 40 m Technical Volume rows (`tab:wp7closing`, `tab:wp7startrule`) and the 5 m route-two
+row take these numbers; the Dissertation repo is not edited here, the mismatch is for Andrew.  `docs/tracker.md`, "Three start rules".
+
+The other C3 checks at 900 km are rerun on the defaults (strict, e506d76, 29 to 30 December): walls at 5, 10 and 20 m are identical, value for value, to the pins
+`wp7_p3_c3_walls_900km`, `_10m` and `_20m` (144 pair cells, 16 pass rows, 52 sweep cells, none changed), so the walls rows of the Technical Volume stand.  Route two at 20 m is better or
+equal everywhere (sigma_w at 1, 2, 4.4, 8.7 min 72.7, 39.9, 17.5, 8.9 to 70.6, 36.3, 16.6, 8.5 m/s; coverage 1.000; `high_night` at 2 min median abs 27.3 to 11.1).  Route two at 10 m
+is mixed: sigma_w 59.6, 28.7, 14.8, 6.4 to 58.6, 29.7, 13.6, 6.5 m/s, coverage at 8.7 min 0.993 to 0.986, and at 2 min the p95 of `high_night` rises 103 to 138 m/s and of
+`mid_night_min` 37 to 50 m/s.  Pins: `wp7_p3_c3_walls_900km_{5m,10m,20m}_defaults`, `wp7_p3_c3_route_two_900km_{10m,20m}_defaults`.  The 10 m and 20 m route-two rows of the
+Technical Volume take these numbers; the mismatch is for Andrew.
+
+The whole sweep is rerun on the defaults (`wp7_p3_sweep_defaults`, strict at 40c5028, 8,760 runs, 4.22 h, the scenes and seeds of `wp7_p3_sweep`): crossed cells closing at
+threshold 32 to 42 of 64 (20 m 9 to 11, 40 m 2 to 10, 5 m and 10 m unchanged, none at 1400 km); SCI-05 and SCI-07 verdicts 40 up, 2 down (500 km 5 m O2 min, goal to threshold, one run);
+wrong starts 399 to 154 over the 7,800 runs outside the Chapman cells.  The 5 m antenna is worse: 92 of the 132 worse runs, wrong starts 41 to 73, mostly starts above the true value in the
+900 km low-power cells (SCI-05 0.43 to 0.35 at 0.1 W); not investigated.  The regenerated uncertainty tables do not move SCI-05 or SCI-07 (the 40 m cells equal `wp7_p3_sweep_40m_startdefaults`).
+`tab:wp7closing`, `tab:wp7startrule` and the closing figure (`wp7_p3_closing`) take these numbers; the Dissertation repo is not edited here.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

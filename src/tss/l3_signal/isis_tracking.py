@@ -71,6 +71,11 @@ ISIS_SETTINGS: dict[str, Any] = {
     # the start support of 27 December 2026 was designed and tested on simulated scenes only (no ISIS data); the real-data
     # results keep the earlier start check
     "start_support": False,
+    # the start rules of 29 December 2026 are the same: designed and tested on simulated scenes only
+    "ring_zero": False,
+    "start_agree": False,
+    "start_support_floor": True,
+    "ox_gap": False,
 }
 
 

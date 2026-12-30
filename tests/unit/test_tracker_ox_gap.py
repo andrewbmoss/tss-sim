@@ -4,7 +4,7 @@ Claims: C2
 Status: implemented
 Requirements: SCI-07, INS-08
 
-The ``ox_gap`` option of the tracker (off by default): an O path that crosses a gap and lands on the X echo the O samples before
+The ``ox_gap`` option of the tracker (on by default since 29 December 2026): an O path that crosses a gap and lands on the X echo the O samples before
 the gap imply does not keep those samples as O.  Built on the synthetic two-mode scene of ``test_tracker_xo_order``.
 """
 
@@ -33,17 +33,19 @@ def _call(ion, f_img, r_grid, p_o, p_x, **kw):
     return trk.drop_gap_x(p_o, p_x, r_grid, f_img, f_start_hz=1.0e6, h_sat_m=float(ion.alt_km) * 1e3, fld=ion.dipole_field, s=s)
 
 
-def test_the_option_is_off_by_default_and_recorded_only_when_on():
+def test_the_option_is_on_by_default_and_recorded_only_when_on():
     s = trk.TrackerSettings()
-    assert s.ox_gap is False
-    assert not any(k.startswith("ox_gap") for k in trk.settings_record(s))
-    rec = trk.settings_record(trk.TrackerSettings(ox_gap=True))
+    assert s.ox_gap is True
+    rec = trk.settings_record(s)
     assert rec["ox_gap"] is True and rec["ox_gap_hop_m"] == 50.0e3 and rec["ox_gap_min_cols"] == 3
+    assert not any(k.startswith("ox_gap") for k in trk.settings_record(trk.TrackerSettings(ox_gap=False)))
 
 
 def test_the_real_isis_settings_and_the_old_presets_leave_it_off():
-    for preset in ("legacy", "start_fix", "pre_freeze", "low_start", "current"):
+    for preset in ("legacy", "start_fix", "pre_freeze"):
         assert trk.TrackerSettings(preset=preset).ox_gap is False
+    for preset in ("low_start", "current"):
+        assert trk.TrackerSettings(preset=preset).ox_gap is True
     assert trk.settings_from(**it.ISIS_SETTINGS).ox_gap is False
 
 

@@ -18,6 +18,11 @@ Added on 27 December 2026, after ``start_support`` became the tracker default:
             start support on: 1,600 chain runs, about 45 minutes on 18 workers, into ``wp7_p3_sweep_40m_startrule``.
 ``s40_start``  the same 16 cells with ``ring_zero`` and ``start_agree`` on (``trade_space.full.tracker``), into
             ``wp7_p3_sweep_40m_startfinder``; every other setting is that of ``s40``.
+Added on 29 December 2026, after ``ring_zero``, ``start_agree`` and ``start_support_floor=False`` became the tracker defaults:
+
+``s40_defaults``   the 16 cells again with the defaults (no tracker option set), into ``wp7_p3_sweep_40m_startdefaults``.
+``route5_defaults``   route two at 900 km, 5 m (the 5 m pin ran with the start rule off), into ``wp7_p3_c3_route_two_900km_5m_defaults``.
+
 ``walls10``, ``route10``, ``walls20``, ``route20``   the C3 checks at 900 km with the 10 m and the 20 m antenna
             (``wp7_a1_900km_10m``, ``wp7_a1_900km_20m``): walls about 21 minutes and route two about 38 minutes each.
 
@@ -27,6 +32,8 @@ Added on 27 December 2026, after ``start_support`` became the tracker default:
 
 Added on 27 December 2026, diagnostics of the larger scatter at 900 km (not pins of the chain as it flies):
 
+``walls5_defaults``, ``walls10_defaults``, ``walls20_defaults``, ``route10_defaults``, ``route20_defaults``   the C3 checks again with the defaults of 29 December 2026,
+   each into a new folder with the suffix ``_defaults`` (``route5_defaults`` is above)
 ``walls5_rule``, ``route5_rule``   the 5 m C3 check at 900 km again, with the start rule on (default), into
             ``wp7_p3_c3_*_900km_5m_rule``: removes the start confound from the 5 m row.
 ``walls10_truth``   the walls run at 10 m, 40 cases, noise-free, in which ``second`` screens the true O trace.
@@ -131,6 +138,23 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
                      "--set", f"trade_space.full.only={json.dumps(cells_40m())}",
                      "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"',
                      "--set", f"trade_space.full.tracker={json.dumps(START_FINDER)}"]
+    if stage == "sweep_defaults":      # the whole sweep again on the defaults of 29 Dec 2026, on the stored scene sets and seeds of wp7_p3_sweep
+        out = "wp7_p3_sweep_defaults"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    if stage == "s40_defaults":
+        out = "wp7_p3_sweep_40m_startdefaults"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_40m())}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    if stage == "route5_defaults":
+        return c3_command("route", workers, CONFIGURATION_900, "_5m_defaults")
+    for kind in ("walls", "route"):      # the C3 checks again with the defaults of 29 Dec 2026 (the older pins ran with the start rule off or on and the floor True)
+        for m in (5, 10, 20):
+            if stage == f"{kind}{m}_defaults" and (kind, m) != ("route", 5):
+                return c3_command(kind, workers, f"wp7_a1_900km_{m}m", f"_{m}m_defaults")
     if stage in ("walls", "route"):
         return c3_command(stage, workers, CONFIGURATION_900, "")
     if stage == "walls5_rule":      # the 5 m check again with the start rule on (the 5 m pins ran with it off)

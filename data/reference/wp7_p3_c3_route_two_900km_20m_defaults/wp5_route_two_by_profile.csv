@@ -1,0 +1,13 @@
+case,dt_s,profile,start,coverage,median_error_mps,median_abs_mps,p95_abs_mps
+shift,120,mid_day_max,truth,1,2.49254,15.188,57.4192
+shift,120,mid_day_max,tracker,1,1.62617,15.5628,56.0006
+shift,120,mid_day_min,truth,1,-5.5358,24.4329,65.8326
+shift,120,mid_day_min,tracker,1,-8.64927,25.7067,67.2408
+shift,120,mid_night_min,truth,1,2.14349,14.0896,52.6752
+shift,120,mid_night_min,tracker,1,-0.299194,12.2431,52.9223
+shift,120,eq_evening_max,truth,1,-1.56425,18.1472,101.11
+shift,120,eq_evening_max,tracker,1,-2.96259,18.7707,101.221
+shift,120,high_night,truth,1,1.20169,8.96107,82.2814
+shift,120,high_night,tracker,1,-7.07655,11.1279,86.8685
+shift,120,smoke,truth,1,-0.585196,31.0588,83.7624
+shift,120,smoke,tracker,1,-2.05829,30.2269,79.6449
