@@ -23,6 +23,11 @@ Added on 29 December 2026, after ``ring_zero``, ``start_agree`` and ``start_supp
 ``s40_defaults``   the 16 cells again with the defaults (no tracker option set), into ``wp7_p3_sweep_40m_startdefaults``.
 ``route5_defaults``   route two at 900 km, 5 m (the 5 m pin ran with the start rule off), into ``wp7_p3_c3_route_two_900km_5m_defaults``.
 
+Added on 30 December 2026, after ``ring_partner`` became a tracker default (the 5 m start loss of the 29 December defaults):
+
+``sweep_defaults2``   the whole sweep again on the stored scene sets, into ``wp7_p3_sweep_defaults2``.
+``route5_defaults2``, ``route10_defaults2``, ``route20_defaults2``   route two at 900 km again, into ``wp7_p3_c3_route_two_900km_<m>m_defaults2``.
+
 ``walls10``, ``route10``, ``walls20``, ``route20``   the C3 checks at 900 km with the 10 m and the 20 m antenna
             (``wp7_a1_900km_10m``, ``wp7_a1_900km_20m``): walls about 21 minutes and route two about 38 minutes each.
 
@@ -143,6 +148,14 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
                      "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
                      "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    if stage == "sweep_defaults2":     # the whole sweep again with ring_partner (30 Dec 2026), on the same scene sets and seeds
+        out = "wp7_p3_sweep_defaults2"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    for m in (5, 10, 20):
+        if stage == f"route{m}_defaults2":
+            return c3_command("route", workers, f"wp7_a1_900km_{m}m", f"_{m}m_defaults2")
     if stage == "s40_defaults":
         out = "wp7_p3_sweep_40m_startdefaults"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",

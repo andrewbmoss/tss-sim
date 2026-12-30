@@ -1619,6 +1619,22 @@ were considered and not built: widening the gyro mask by a column (the f_H of th
 column off, but the false columns are not on a harmonic, so this would not touch them) and a test against the lowest strong trace
 sample (it agrees with `start_agree`, below, but cannot tell a trace column from a resonance).
 
+**`ring_partner`** (`TrackerSettings.ring_partner`, on by default since 30 December 2026; only with `ring_zero`).  The 29 December defaults lost
+ground at 5 m: of the 2,300 5 m runs of `wp7_p3_sweep`, 92 got worse (wrong starts 41 to 73, SCI-07 within 20 km 1,738 to 1,718, SCI-05 1,794 to 1,780).  Rerunning
+the 92 and 92 matched unchanged runs with each switch back one at a time reproduced both pins exactly and put the loss on `ring_zero` alone (wrong starts
+35 on the defaults, 8 with the old rules, 12 with `ring_zero` off; `start_agree`, `ox_gap` and `start_support_floor` moved nothing or 9 starts).  Cause: at
+5 m and 0.1 to 0.5 W the resonance at f_N is weak and its column is hot from 22 to 30 km outward, none of it in the 22 km window, while the upper hybrid beside it
+(f_UH^2 = f_N^2 + f_H^2) still rings from zero.  `ring_zero` drops f_N and the start reads f_UH as f_N, 1.16 to 1.27 times too high, or, where the upper hybrid
+is lost too, falls to the lowest O sample at 1.5 times f_N and above.  With `ring_partner` the pair test of `onboard_priors` looks at every streak column below
+a ringing candidate, so a column at the partner position is read as f_N whether or not it rings from zero.  Only a column at that position is let in.  A longer
+window (32 km, one hot cell of 16) recovers every 5 m run `ring_zero` off does but gives back 40, 20 and 10 m runs (5, 10 and 6 worse than the defaults,
+wrong starts 35 to 40, 32 to 38, 14 to 17): the false columns and the weak f_N columns first ring at the same 22 to 30 km and have the same hot fraction, so
+neither the window nor the fraction can tell them apart.  Held-out cells (1,122 runs): 40 m 0 worse, 1 better, wrong starts 35 to 35; 20 m unchanged; 10 m 1 worse;
+450 unchanged runs unchanged; 5 m better runs 6 of 51 worse with the pass counts unchanged.  On the 92 worse 5 m runs: wrong starts 35 to 21, SCI-07 within 20 km
+34 to 49 (old rules 55), SCI-05 within 0.15 44 to 56 (old 60).  What it leaves: 20 runs whose upper hybrid does not ring from zero either, where `ring_zero`
+keeps a higher ringing column (1.4 to 2.7 times f_N); a fallback to the unfiltered columns when none rings recovered one more run and was not kept.
+`ring_partner=False` is the start of 29 December 2026.
+
 **`start_agree`** (`start_agree_columns` 3).  In `check_start`, a start from a resonance, a pair or an upper-hybrid reading that is within two
 columns of the trace floor and more than three columns above the lowest O sample is kept (`f0_check="kept_floor_agreed"`), and the samples under it are dropped
 as with `start_support`.  It is the one case `start_support` leaves out: it needs the floor more than 12 columns above the lowest sample and does not cover an

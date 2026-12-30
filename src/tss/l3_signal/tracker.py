@@ -337,6 +337,15 @@ class TrackerSettings:
     ring_zero: bool = True
     ring_zero_m: float = 22.0e3
     ring_zero_fraction: float = 0.09
+    # ``ring_partner`` (WP7, 30 December 2026; on by default): the f_N partner of a ringing upper hybrid need not ring from zero range.
+    # At 5 m and 0.1 to 0.5 W the resonance at f_N is weak and first clears the cut at 22 to 30 km, past the ``ring_zero_m`` window,
+    # while the upper hybrid beside it (f_UH^2 = f_N^2 + f_H^2) still rings from zero; ``ring_zero`` then drops f_N, and the start reads
+    # the upper hybrid as f_N, 1.16 to 1.27 times too high (92 worse 5 m runs of the 29 December defaults).  A column that passes the
+    # ring test and has a streak column where its f_N would be (the pair test of :func:`onboard_priors`) is read as the pair, whether
+    # or not the lower column rings from zero.  Only a column at the partner position is let in, so the false columns of a strong
+    # antenna (the O trace, first ringing at 24 to 30 km) stay out: a longer window that admits every column recovered more 5 m
+    # runs but gave back 40, 20 and 10 m runs.  Only with ``ring_zero``; ``ring_partner=False`` gives the start of 29 December 2026.
+    ring_partner: bool = True
     # ``start_agree`` (WP7, 27 December 2026; on by default since 29 December 2026, Andrew): the second corroboration of a resonance start.  ``start_support`` keeps
     # a start above the lowest O sample only where the trace floor is more than ``start_support_columns`` columns above that sample,
     # a margin taken from the ISIS cases.  Under a 1 f_H ring of a sensitive antenna the clutter makes a rising string of O samples
@@ -492,6 +501,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off |= {"start_support", "start_support_columns", "start_support_floor"}
     if not s.ring_zero:
         off |= {"ring_zero", "ring_zero_m", "ring_zero_fraction"}
+    if not (s.ring_zero and s.ring_partner):
+        off.add("ring_partner")
     if s.start_support_floor:
         off.add("start_support_floor")
     if not s.start_agree:
@@ -664,7 +675,10 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         c1 = f[cand[0]]
         f_n, method = float(c1), "resonance"
         if np.isfinite(floor):
-            for c in cand[1:]:
+            below = cand[1:]
+            if s.ring_zero and s.ring_partner:
+                below = np.flatnonzero(streak_all & ~gyro & (f < f[cand[0]]))[::-1]
+            for c in below:
                 if abs(c1 - math.sqrt(f[c] ** 2 + f_h_hz**2)) <= 2.0 * half[cand[0]]:
                     f_n, method = float(f[c]), "resonance_pair"
                     break
@@ -672,6 +686,11 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
             c2 = f[cand[1]]
             if abs(c2 - math.sqrt(c1**2 + f_h_hz**2)) <= 2.0 * half[cand[1]]:
                 method = "resonance_pair"
+        if s.ring_zero and s.ring_partner and not np.isfinite(floor) and method == "resonance":
+            for c in np.flatnonzero(streak_all & ~gyro & (f < c1))[::-1]:
+                if abs(c1 - math.sqrt(f[c] ** 2 + f_h_hz**2)) <= 2.0 * half[cand[0]]:
+                    f_n, method = float(f[c]), "resonance_pair"
+                    break
     if not np.isfinite(f_n):
         # The lowest column with a strong near-range echo that a trace follows
         # (any echo in the next three columns): near f_N the trace rises
