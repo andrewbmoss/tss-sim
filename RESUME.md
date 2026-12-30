@@ -491,6 +491,12 @@ is mixed: sigma_w 59.6, 28.7, 14.8, 6.4 to 58.6, 29.7, 13.6, 6.5 m/s, coverage a
 `mid_night_min` 37 to 50 m/s.  Pins: `wp7_p3_c3_walls_900km_{5m,10m,20m}_defaults`, `wp7_p3_c3_route_two_900km_{10m,20m}_defaults`.  The 10 m and 20 m route-two rows of the
 Technical Volume take these numbers; the mismatch is for Andrew.
 
+The whole sweep is rerun on the defaults (`wp7_p3_sweep_defaults`, strict at 40c5028, 8,760 runs, 4.22 h, the scenes and seeds of `wp7_p3_sweep`): crossed cells closing at
+threshold 32 to 42 of 64 (20 m 9 to 11, 40 m 2 to 10, 5 m and 10 m unchanged, none at 1400 km); SCI-05 and SCI-07 verdicts 40 up, 2 down (500 km 5 m O2 min, goal to threshold, one run);
+wrong starts 399 to 154 over the 7,800 runs outside the Chapman cells.  The 5 m antenna is worse: 92 of the 132 worse runs, wrong starts 41 to 73, mostly starts above the true value in the
+900 km low-power cells (SCI-05 0.43 to 0.35 at 0.1 W); not investigated.  The regenerated uncertainty tables do not move SCI-05 or SCI-07 (the 40 m cells equal `wp7_p3_sweep_40m_startdefaults`).
+`tab:wp7closing`, `tab:wp7startrule` and the closing figure (`wp7_p3_closing`) take these numbers; the Dissertation repo is not edited here.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
