@@ -79,6 +79,8 @@ trade_space:
     allocation: proportional       # Andrew, 26 Dec 2026: `total` scenes by band probability, `floor` at least in each band
     total: 100
     floor: 5
+    extend_total: 0                # >0: the sets are supersets of the sets drawn at this `total` and the same seed (the same scenes first, then more per band)
+    extends_dir: null              # a folder of stored scene sets that a drawn set must contain (checked), for `extend_total`
     peak: {enabled: true}          # the F2 peak step, so that SCI-01 is logged
     clutter: ["on"]
     tilts_deg: [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]

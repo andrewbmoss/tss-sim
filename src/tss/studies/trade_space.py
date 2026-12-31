@@ -887,6 +887,15 @@ def _safe(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.+-]", "_", name)
 
 
+def _check_superset(new: Any, stored: Any) -> None:
+    """Refuse a drawn set that does not hold every scene of the stored set it extends (position, epoch and profile)."""
+    have = {(round(float(la), 9), round(float(lo), 9), ep): i for i, (la, lo, ep) in enumerate(zip(new.lat_deg, new.lon_deg, new.epoch, strict=True))}
+    for j, (la, lo, ep) in enumerate(zip(stored.lat_deg, stored.lon_deg, stored.epoch, strict=True)):
+        i = have.get((round(float(la), 9), round(float(lo), 9), ep))
+        if i is None or not np.allclose(new.ne[i], stored.ne[j], rtol=1.0e-9, atol=0.0):
+            raise RuntimeError(f"scene {j} of the stored set {stored.name()} is not in the drawn set: the draw does not extend it")
+
+
 def _draw_sets(plan: SweepPlan, full: dict[str, Any], out_dir: Path, alt_m: Any, seed: int) -> tuple[dict[Any, Any], dict[str, float]]:
     """The 16 scene sets: read where a file is already there (a resumed sweep, or ``full.scene_dir``), else drawn."""
     from tss.studies import StudyInputMissing
@@ -919,7 +928,9 @@ def _draw_sets(plan: SweepPlan, full: dict[str, Any], out_dir: Path, alt_m: Any,
                                 n_draw=int(full["n_draw"]), per_band=int(full.get("per_band", 20)), seed=seed,
                                 epoch0=str(full["epoch0"]), chunk=int(full.get("chunk", 20000)),
                                 allocation=str(full.get("allocation", "proportional")), total=int(full.get("total", 100)),
-                                floor=int(full.get("floor", 5)))
+                                floor=int(full.get("floor", 5)), extend_total=int(full.get("extend_total", 0)))
+            if full.get("extends_dir") and (Path(str(full["extends_dir"])) / fname).exists():
+                _check_superset(sc, SceneSet.load(Path(str(full["extends_dir"])) / fname))
         if not (sc_dir / fname).exists():
             sc.save(sc_dir / fname)
         sets[key] = sc
