@@ -52,7 +52,7 @@ requirements:
     status: partial
     updated: 2026-12-31
     route: "S, R, O.  L5 density error against truth from the magnetoionic inversion (SW-01)."
-    evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes."
+    evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes.  Rerun on the final defaults (wp6_startdefaults_m2_isis1, 31 Dec 2026, strict, 7,790 records, 0 failed): 93.2 % at threshold or better for SCI-05 with clutter on (91.8 % with clutter off), within 0.2 points of the first run; the gate passes with clutter on and off."
     open: "In-situ comparison (DMSP, ISIS-1 probes), and flight are not done.  The mode-mislabel injection (SW-03) is done on simulated scenes only (X read as O: +32 % density).  The ISIS-1 figures are agreement with IRI."
   SCI-06:
     status: partial
@@ -63,7 +63,7 @@ requirements:
     status: partial
     updated: 2026-12-31
     route: "S, R.  L5 height error against truth from the magnetoionic inversion (SW-01)."
-    evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter radar echo census (isr_echo_census)."
+    evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter radar echo census (isr_echo_census).  Rerun on the final defaults (wp6_startdefaults_m2_isis1, 31 Dec 2026, strict, 7,790 records, 0 failed): 95.3 % at threshold or better for SCI-07 with clutter on (94.6 % with clutter off), within 0.2 points of the first run; the gate passes with clutter on and off."
     open: "Incoherent scatter profiles as truth were tried and the archive is inadequate (23 Dec 2026).  The ISIS-1 figures are agreement with IRI."
   SCI-08:
     status: partial
@@ -416,8 +416,9 @@ requirements:
     open: ""
   SW-02:
     status: partial
+    updated: 2026-12-31
     route: "T, D, R.  Fixture test on ISIS-1 and Madrigal records; archived-trace comparison."
-    evidence: "isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1)."
+    evidence: "isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1; rerun on the final defaults as wp6_startdefaults_m2_isis1, which V4 reads, gate passes with clutter on and off)."
     open: "Madrigal records were not used.  Incoherent scatter radar truth found inadequate (23 Dec 2026)."
   SW-03:
     status: partial
