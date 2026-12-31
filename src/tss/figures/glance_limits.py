@@ -30,6 +30,7 @@ from tss.figures.glance_perf import (
     _SD_ROUTE_TWO,
     _SD_TILT,
     _WP7_DEFAULTS2,
+    _WP7_REFINE,
     C4_CONFIGS,
     REF,
     _csv,
@@ -492,7 +493,7 @@ def scorecard_rows(root: Path | None = None) -> list[dict[str, str]]:
     walls_900 = dict(walls_scatter(_csv(_WALLS_900[0][1]), rule="change"))
     band = band_edge_curves(_csv(_BAND), _csv(_BAND_ENS), "min")
     gov = dict(band["O1"]["95"]).get(900.0, float("nan"))
-    cmap = closing_map(_wp7_cells(root / _WP7_DEFAULTS2))
+    cmap = closing_map(_wp7_final_cells(root))
     n_close = sum(1 for m in cmap.values() for c in m.values() if c["state"] == "closes")
     n_all = sum(len(m) for m in cmap.values())
     obl = oblique_near_totals(oblique_distance_rows(_json(_OBL_DIST)))
@@ -515,7 +516,7 @@ def scorecard_rows(root: Path | None = None) -> list[dict[str, str]]:
         {"id": "INS-16", "mark": "off-vertical flag", "value": f"{obl['rate_c'] * 100:.0f} % corrupted near walls; flag catches {obl['rate_d'] * 100:.0f} %; false alarms {fa['rate'] * 100:.0f} %",
          "verdict": "characterised", "note": "oblique echoes modelled and characterised"},
         {"id": "WP7", "mark": "trade-space closure", "value": f"{n_close} of {n_all} crossed cells close at threshold", "verdict": "conditional",
-         "note": "no cell at 1400 km closes; 5 m costs of the start rules"},
+         "note": "no cell at 1400 km closes; 17 borderline cells at 400 scenes"},
     ]
 
 
@@ -525,10 +526,17 @@ def _wp7_cells(path: Path) -> dict[tuple[int, int, str, str], dict[str, str]]:
     return wp7_crossed_cells(read_table(path), [])
 
 
+def _wp7_final_cells(root: Path) -> dict[tuple[int, int, str, str], dict[str, str]]:
+    """The 64 crossed cells of the final state: `wp7_p3_sweep_defaults2` with the 17 borderline cells at their 400-scene rows."""
+    from tss.figures.figures import wp7_crossed_cells, wp7_final_cells
+
+    return wp7_crossed_cells(wp7_final_cells(root), [])
+
+
 @register_figure(
     "glance_scorecard",
     description="At a glance, C1: the requirement scorecard, the verification status of all 78 requirements by family and the headline marks (SCI-05, SCI-07, SCI-01, SCI-18, SCI-15, SCI-23, INS-01a, INS-16 and the WP7 closing map) with the value read from the pins and a verdict.",
-    inputs=(_STATUS, _SD_CAMPAIGN, _SD_COVERAGE, _R1_BUDGET, _SD_ROUTE_TWO, _WALLS_EXIT_500, _BAND, _BAND_ENS, _OBL_DIST, _WP7_DEFAULTS2),
+    inputs=(_STATUS, _SD_CAMPAIGN, _SD_COVERAGE, _R1_BUDGET, _SD_ROUTE_TWO, _WALLS_EXIT_500, _BAND, _BAND_ENS, _OBL_DIST, _WP7_DEFAULTS2, _WP7_REFINE),
     status="implemented",
     produced_by="the verification-status file and the pins named in the inputs",
 )
@@ -583,8 +591,8 @@ def _fig_glance_scorecard(out: Path, *, source: str | Path | None = None) -> lis
         b.add_patch(FancyBboxPatch((85.5, i - 0.26), 13.5, 0.52, boxstyle="round,pad=0,rounding_size=0.25", facecolor=chip[r["verdict"]], edgecolor="none"))
         b.text(92.25, i, r["verdict"], fontsize=6.6, color=style.INK if r["verdict"] == "conditional" else "white", ha="center", va="center", weight="bold")
     b.set_title("(b) headline marks", loc="left", fontsize=9, pad=10)
-    foot(fig, [_STATUS, _SD_CAMPAIGN, _SD_COVERAGE, _R1_BUDGET, _SD_ROUTE_TWO, _WALLS_EXIT_500, _BAND, _OBL_DIST, _WP7_DEFAULTS2],
-         "Rev H, the SRM and srm_catalog.yaml still quote older WP6 numbers.", y=0.015)
+    foot(fig, [_STATUS, _SD_CAMPAIGN, _SD_COVERAGE, _R1_BUDGET, _SD_ROUTE_TWO, _WALLS_EXIT_500, _BAND, _OBL_DIST, _WP7_DEFAULTS2, _WP7_REFINE],
+         "WP7 closure: wp7_p3_sweep_defaults2 with the 17 borderline cells at 400 scenes.", y=0.015)
     return style.savefig(fig, Path(out) / "glance_scorecard", formats=("pdf", "png"))
 
 
@@ -592,12 +600,15 @@ def _fig_glance_scorecard(out: Path, *, source: str | Path | None = None) -> lis
 
 
 def wp7_closing_counts(root: Path | None = None) -> dict[str, tuple[int, int]]:
-    """``{pin: (cells that close, crossed cells)}`` for the three WP7 sweeps."""
+    """``{pin: (cells that close, crossed cells)}`` for the three WP7 sweeps, and ``"final"`` for `wp7_p3_sweep_defaults2` with the 17
+    borderline cells at their 400-scene rows (`wp7_p3_refine_borderline`)."""
     root = root or _root()
     out = {}
     for pin in ("wp7_p3_sweep", "wp7_p3_sweep_defaults", "wp7_p3_sweep_defaults2"):
         cm = closing_map(_wp7_cells(root / REF / pin / "trade_space_cells.csv"))
         out[pin] = (sum(1 for m in cm.values() for c in m.values() if c["state"] == "closes"), sum(len(m) for m in cm.values()))
+    cm = closing_map(_wp7_final_cells(root))
+    out["final"] = (sum(1 for m in cm.values() for c in m.values() if c["state"] == "closes"), sum(len(m) for m in cm.values()))
     return out
 
 
@@ -637,13 +648,15 @@ def timeline_rows(root: Path | None = None) -> list[dict[str, str]]:
                    f"SCI-07 {pair('wp6_p6c_campaign', 'wp6_startdefaults_campaign', 'sci07')} on the 400 records"},
         {"date": "30 Dec", "default": "ring_partner on",
          "effect": f"closing cells {w7['wp7_p3_sweep_defaults'][0]} to {w7['wp7_p3_sweep_defaults2'][0]}; ox_gap costs the 5 m route-two coverage (0.86 against 0.98 at 2 min, one profile)"},
+        {"date": "31 Dec", "default": "no new default: 17 borderline cells rerun at 400 scenes (wp7_p3_refine_borderline)",
+         "effect": f"closing cells {w7['wp7_p3_sweep_defaults2'][0]} to {w7['final'][0]} of {w7['final'][1]}, the final WP7 state; the three label changes are within 0.01 of the 0.95 threshold"},
     ]
 
 
 @register_figure(
     "glance_defaults_timeline",
     description="At a glance, B2: the timeline of when each default was adopted, from the first tracker on 5 December to ring_partner on 30 December 2026, with the effect measured on the pins where a like-for-like comparison exists.",
-    inputs=(*(f"{REF}/{pin}/trade_space_cells.csv" for pin in ("wp7_p3_sweep", "wp7_p3_sweep_defaults", "wp7_p3_sweep_defaults2")), _SD_TILT,
+    inputs=(*(f"{REF}/{pin}/trade_space_cells.csv" for pin in ("wp7_p3_sweep", "wp7_p3_sweep_defaults", "wp7_p3_sweep_defaults2", "wp7_p3_refine_borderline")), _SD_TILT,
             f"{REF}/wp6_startdefaults_campaign/wp6_campaign_runs.csv"),
     status="implemented",
     produced_by="the pins of the retrieval chain (see glance_defaults_effect) and the WP7 sweeps",
@@ -669,5 +682,5 @@ def _fig_glance_defaults_timeline(out: Path, *, source: str | Path | None = None
     ax.text(0, n - 0.35, "Steps are cumulative: from the re-baseline on, the simulator changed together with the tracker, so a step is not a single-default ablation.  "
             "Not defaults: ox_gap_bridge and start_support_floor stay off; the depletion screen stays off (77 % false alarms on ISIS-1).",
             fontsize=6.8, color=style.INK_MUTED, va="top", wrap=True)
-    foot(fig, [f"{REF}/wp6_startdefaults_campaign/", f"{REF}/wp6_p6c_campaign/", f"{REF}/wp6_p6b_m2_isis1/", f"{REF}/wp7_p3_sweep_defaults2/", _SD_TILT], "", y=0.0)
+    foot(fig, [f"{REF}/wp6_startdefaults_campaign/", f"{REF}/wp6_p6c_campaign/", f"{REF}/wp6_p6b_m2_isis1/", f"{REF}/wp7_p3_sweep_defaults2/", _WP7_REFINE, _SD_TILT], "", y=0.0)
     return style.savefig(fig, Path(out) / "glance_defaults_timeline", formats=("pdf", "png"))
