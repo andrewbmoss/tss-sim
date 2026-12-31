@@ -395,6 +395,14 @@ class Antenna:
     (negative).  The default reproduces the gain assumption used in the ECE 6930
     paper and the TISC proposal -- about -10 dBi at 1 MHz rising to -4 dBi at
     20 MHz -- for a small loop of 1.76 dBi directivity.
+
+    The table is interpolated in log frequency between its two reference points and held at the end values
+    outside them, so the efficiency is -11.76 dB at every frequency below 1 MHz.  This class is the legacy
+    model of the inherited budget (``SounderConfig`` defaults, ``link_budget`` study, ``legacy_echo_db``) and is
+    not what the instrument uses: the baseline tier and the WP7 and WP12 studies take the efficiency from
+    :class:`tss.l2_instrument.antenna.ShortDipole`, which gives -46.1 dB at 0.33 MHz for 5 m.  The default
+    ionosphere of the inherited budget does not reflect below 1 MHz, so no pinned result depends on the held
+    value.  See ``docs/antenna-efficiency-check.md``.
     """
     directivity_dbi: float = 1.76                # small loop / short dipole
     eff_ref_mhz: Sequence[float] = (1.0, 20.0)
