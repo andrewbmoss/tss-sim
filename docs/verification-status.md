@@ -94,7 +94,7 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | MIS-07 | A | Declared | A.  Local-time coverage. | None. | - |
 | MIS-08 | I | Declared | I.  Declaration review. | None. | - |
 | MIS-09 | I, A | Declared | I, A.  Declaration review and antenna model. | antenna_scale study. | - |
-| MIS-10 | A | Verified | A.  Orbit propagation of the phased pair. | route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026). | - |
+| MIS-10 | A | Verified | A.  Orbit propagation of the phased pair. | route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026), kept on 31 Dec 2026 (Andrew) against an analysed limit of 6.09 minutes at 50 m/s (wp6_startdefaults_walls_exit). | - |
 | MIS-11 | I | Declared | I.  Declaration review against the INS-13 arithmetic. | Strict pinned run wp0_data_volume (INS-13 arithmetic). | - |
 | SW-01 | T, D | Verified | T, D.  Unit tests with an injected retrieval error; WP4 campaign. | tests l5_assessment, l5_peak_metrics; M2 campaign. | - |
 | SW-02 | T, D, R | Partial | T, D, R.  Fixture test on ISIS-1 and Madrigal records; archived-trace comparison. | isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1). | Madrigal records were not used.  Incoherent scatter radar truth found inadequate (23 Dec 2026). |

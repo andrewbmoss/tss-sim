@@ -635,7 +635,7 @@ requirements:
       (numbers of 2026-12-31 from wp6_startdefaults_walls and
       wp6_startdefaults_walls_exit, which rerun wp5_rebaseline_walls and
       wp5_rebaseline_walls_exit; the equatorial evening needs 6.1 minutes, and the
-      MIS-10 lower bound stays at 6.6).  A nadir Doppler sees
+      MIS-10 lower bound is kept at 6.6, Andrew, 2026-12-31).  A nadir Doppler sees
       horizontal drift only through a layer tilt, so this is not a Doppler
       resolution, and INS-15 and INS-26 no longer derive from it.  The mapped
       metric drift_resolution_mps should be renamed for accuracy when WP5
