@@ -115,3 +115,42 @@ def test_a_one_step_rise_onto_the_x_echo_with_no_gap_is_taken_off_the_o_path_too
     new_o, new_x, info = _call(ion, f_img, r_grid, p_o, np.full_like(p_o, -1))
     assert np.all(new_o[on_x] == -1) and np.all(new_x[on_x] == x_truth[on_x])
     assert info["dropped_columns"] == int(on_x.sum())
+
+
+def _bridged_scene():
+    """The O path crosses a gap onto X and goes on over X after a second gap: a run that the next run continues."""
+    ion, f_img, r_grid, truth, x_truth = _scene()
+    gap = (f_img > 2.9e6) & (f_img < 3.5e6) & (truth >= 0)
+    on_x = (f_img >= 3.5e6) & (f_img < 4.3e6) & (x_truth >= 0) & (truth >= 0)
+    gap2 = (f_img >= 4.3e6) & (f_img < 4.6e6) & (truth >= 0)
+    cont = (f_img >= 4.6e6) & (f_img < 5.2e6) & (x_truth >= 0) & (truth >= 0)
+    assert on_x.sum() >= 5 and cont.sum() >= 3
+    p_o = np.where(gap | gap2, -1, truth)
+    p_o = np.where(on_x | cont, x_truth, p_o)
+    return ion, f_img, r_grid, p_o, on_x, cont
+
+
+def test_the_bridge_option_is_off_by_default_and_recorded_only_when_on():
+    assert trk.TrackerSettings().ox_gap_bridge is False
+    assert "ox_gap_bridge" not in trk.settings_record(trk.TrackerSettings())
+    assert trk.settings_record(trk.TrackerSettings(ox_gap_bridge=True))["ox_gap_bridge"] is True
+    assert "ox_gap_bridge" not in trk.settings_record(trk.TrackerSettings(ox_gap=False, ox_gap_bridge=True))
+
+
+def test_a_run_that_the_next_run_continues_is_kept_with_the_bridge_and_dropped_without():
+    ion, f_img, r_grid, p_o, on_x, cont = _bridged_scene()
+    p_x = np.full_like(p_o, -1)
+    plain, _, info = _call(ion, f_img, r_grid, p_o, p_x)
+    assert info["dropped_columns"] >= int(on_x.sum()) and np.all(plain[on_x] == -1)
+    bridged, _, info = _call(ion, f_img, r_grid, p_o, p_x, ox_gap_bridge=True)
+    assert info["dropped_columns"] == 0 and np.array_equal(bridged, p_o)
+
+
+def test_the_bridge_leaves_a_run_that_the_o_path_leaves_again_to_the_rule():
+    ion, f_img, r_grid, truth, x_truth = _scene()
+    gap = (f_img > 2.9e6) & (f_img < 3.5e6) & (truth >= 0)
+    on_x = (f_img >= 3.5e6) & (f_img < 4.3e6) & (x_truth >= 0) & (truth >= 0)
+    back = (f_img >= 4.3e6) & (f_img < 4.6e6) & (truth >= 0)
+    p_o = np.where(on_x, x_truth, np.where(gap | back, -1, truth))
+    new_o, _, info = _call(ion, f_img, r_grid, p_o, np.full_like(p_o, -1), ox_gap_bridge=True)
+    assert np.all(new_o[on_x] == -1) and info["dropped_columns"] == int(on_x.sum())
