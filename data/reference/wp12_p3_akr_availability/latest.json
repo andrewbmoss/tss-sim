@@ -1,0 +1,117 @@
+{
+  "study": "wp12_akr_availability",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp12_p3_akr_availability",
+  "manifest": "data\\reference\\wp12_p3_akr_availability\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp12_p3_akr_availability\\wp12_akr_conversion.csv",
+    "data\\reference\\wp12_p3_akr_availability\\wp12_akr_availability.csv",
+    "data\\reference\\wp12_p3_akr_availability\\wp12_akr_availability.png",
+    "data\\reference\\wp12_p3_akr_availability\\summary.md"
+  ],
+  "metrics": {
+    "source": "Parrot, Nemec and Santolik (2022), JGR Space Physics 127, e2022JA030495, doi 10.1029/2022JA030495",
+    "fetched_data": false,
+    "reason_no_fetch": "DEMETER data are served by CDPP/CNES behind a login; this work does not register.  The CASSIOPE RRI mirrors could not be reached from this machine (name resolution).",
+    "working_bracket_k": [
+      11000000.0,
+      14500000.0,
+      33000000.0
+    ],
+    "working_bracket_is": "the coordinator's choice from the Wind/WAVES result, not Andrew's decision",
+    "event_rate_per_crossing": {
+      "both": 0.02186596492442998,
+      "north": 0.024878378144422706,
+      "south": 0.01885355170443725
+    },
+    "event_rate_night_crossing": 0.03498554387908797,
+    "event_rate_day_crossing": 0.008746385969771989,
+    "events_total": 2526,
+    "crossings_total": 115522,
+    "invariant_latitude_of_65_geomagnetic_at_660km_deg": 66.2783364153172,
+    "peak_share_0.33_to_0.6_mhz": 0.4701195219123506,
+    "peak_share_0.6_to_1.04_mhz": 0.08366533864541832,
+    "peak_share_below_0.33_mhz": 0.44621513944223107,
+    "floor_psd_uv2_m2_hz_at_0.33_central": 7.65573568493868e-07,
+    "event_excess_over_floor_db_at_0.33_mhz": {
+      "low": [
+        47.13109640830417,
+        76.33928394782791
+      ],
+      "central": [
+        45.931343237536666,
+        75.13953077706041
+      ],
+      "high": [
+        42.35988386110754,
+        71.56807140063128
+      ]
+    },
+    "event_excess_over_cane_db_at_0.4_mhz": [
+      42.12265615442387,
+      71.33084369394763
+    ],
+    "memo_event_excess_over_cane_db_at_0.4_mhz": [
+      37.0,
+      67.0
+    ],
+    "event_brightness_k_at_0.4_mhz": [
+      386732101504.58765,
+      322276751253823.06
+    ],
+    "rri": {
+      "5_khz": {
+        "floor_uv_m": 0.061869765172249847,
+        "blind_by_db": 24.170430646979852,
+        "weakest_event_uv_m": 12.24744871391589,
+        "strongest_event_uv_m": 353.5533905932738
+      },
+      "30_khz": {
+        "floor_uv_m": 0.15154935517782991,
+        "blind_by_db": 16.388918143143417,
+        "weakest_event_uv_m": 30.0,
+        "strongest_event_uv_m": 866.0254037844387
+      }
+    },
+    "rri_min_field_uv_m_source": "e-POP project page via search summary; James et al. 2015 not read",
+    "echo_lost_threshold_db": {
+      "5": 18.16431800787845,
+      "10": 29.928123498228388,
+      "20": 39.23226096198621,
+      "40": 47.928682512102284
+    },
+    "o1_900km_0.33_0.6_mhz_10db": {
+      "crossings_per_orbit": 4,
+      "per_crossing_probability": 0.01027961697642525,
+      "orbit_time_loss_1_to_4_min": [
+        0.00039983975915769084,
+        0.0015993590366307634
+      ]
+    },
+    "o1_900km_any_event_0.2_1.04_mhz_10db_orbit_time_loss": [
+      0.0006760002707793162,
+      0.002704001083117265
+    ],
+    "o2_900km_crossings_per_orbit": 0,
+    "o2_events_below_55deg_bound_per_crossing_95pc": 5.193815896539187e-05,
+    "auroral_band": {
+      "O1 900 km": {
+        "time_share_ilat_60_70": 0.1311816672061621,
+        "time_share_ilat_ge_60": 0.3428789974299219,
+        "orbit_period_min": 102.83736662987657
+      },
+      "O1 1400 km": {
+        "time_share_ilat_60_70": 0.13605212843163172,
+        "time_share_ilat_ge_60": 0.3573321528584703,
+        "orbit_period_min": 113.62531325702267
+      }
+    },
+    "settled": false
+  },
+  "work_packages": [
+    "WP12"
+  ],
+  "claims": [
+    "C1"
+  ]
+}

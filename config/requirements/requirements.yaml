@@ -767,7 +767,10 @@ not_scored:
     category: analysis
     reason: >-
       The noise reference L2 uses (Franklin and MacLean 1969).  Checked by the
-      V3 replication franklin_maclean_1969_sky_noise and by WP12, not per run.
+      V3 replication franklin_maclean_1969_sky_noise and by WP12 (the pins
+      wp12_wind_sky_floor, wp12_p3_akr_availability and
+      wp12_p5_band_edge_working), not per run.  Below 0.6 MHz a named level
+      (sky_reference in L2) is available and off by default.
   INS-13:
     category: analysis
     work_packages: [WP0]

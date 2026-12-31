@@ -23,10 +23,10 @@ def test_the_penalty_agrees_with_the_budget():
     """The closed-form penalty is the SNR the budget loses against a sky-limited receiver."""
     length, t_sky, hot = 5.0, 2.0e7, 1.0e12
     eta = float(np.asarray(ant.short_dipole_efficiency(0.33e6, length)[0]).ravel()[0])
-    snr, status = sb._budget_snr_db(length, t_sky)
+    snr, status = sb.budget_snr_db(length, t_sky)
     assert status == "ok"
     # A sky hot enough that receiver noise is negligible gives the sky-limited SNR, which scales as 1/T.
-    snr_hot, _ = sb._budget_snr_db(length, hot)
+    snr_hot, _ = sb.budget_snr_db(length, hot)
     sky_limited = snr_hot + 10.0 * math.log10(hot / t_sky) + sb.receive_penalty_db(eta, hot)
     assert snr == pytest.approx(sky_limited - sb.receive_penalty_db(eta, t_sky), abs=1e-3)
 
@@ -41,7 +41,7 @@ def test_lower_sky_costs_the_small_antenna_more_than_the_large_one():
 
 def test_the_reference_geometry_reflects_at_the_band_edge():
     for length in sb.LENGTHS_M:
-        snr, status = sb._budget_snr_db(length, 2.0e7)
+        snr, status = sb.budget_snr_db(length, 2.0e7)
         assert status == "ok"
         assert np.isfinite(snr)
 

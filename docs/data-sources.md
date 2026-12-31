@@ -229,6 +229,23 @@ synthetic arrays.
 effective length on 4 August 2000 and 25 September 2002, so the chain is absolute only before the first date.  The 1997-05-06 L2 file
 (Manning and Dulk's day) is empty.
 
+## DEMETER ICE and CASSIOPE e-POP RRI: not fetched (WP12 P3)
+
+No module.  The AKR availability study (`wp12_akr_availability`) uses the statistics published by Parrot, Nemec and Santolik (2022, JGR
+Space Physics 127, e2022JA030495) and fetches nothing.
+
+* **DEMETER ICE.**  The archive (CDPP, CNES, `cdpp-archive.cnes.fr`) serves the data after a login, and a programmatic route needs a token
+  from the archive's team.  Registering is not done for this project, so the route stops here.  The paper's data statement names the same
+  archive.  `cdpp-archive.cnes.fr` also failed the TLS handshake from this PC on 30 December 2026.
+* **e-POP RRI.**  A no-login date-driven mirror exists (`epop-data.phys.ucalgary.ca`, listed in the e-POP data handbook as read through a
+  search summary), but the names `epop.phys.ucalgary.ca` and `epop-data.phys.ucalgary.ca` did not resolve from this PC on 30 December
+  2026, and the instrument paper (James et al. 2015, Space Sci. Rev. 189, 79) could not be read, so its sensitivity was not checked.  RRI's
+  minimum field of about 1 uV/m is the e-POP project page's figure, seen in a search summary.  Whether RRI sees the quiet floor
+  at 0.33 MHz (about 0.06 uV/m in 5 kHz) is answered from that figure: it does not.  It sees the events.
+* **If a route is opened later:** an RRI event census would be a new source module on the `wind_waves` pattern (`polite_get`, 3 s apart,
+  generic User-Agent, sidecars, fixtures, no network in tests).  It would replace the lower bounds of the study with measured rates for
+  the sounder's altitude.
+
 ## wspr.live
 
 Registered as **`wspr_live`**.  Module `src/tss/data/wspr.py`.

@@ -115,7 +115,7 @@ def lowest_clearing_frequency_mhz(
     return float(f[int(np.argmax(ok))]) if bool(ok.any()) else None
 
 
-def _budget_snr_db(length_m: float, t_sky_k: float) -> tuple[float, str]:
+def budget_snr_db(length_m: float, t_sky_k: float) -> tuple[float, str]:
     """Whole-budget SNR at the band edge for one dipole on both ends, dB, and the budget status."""
     from tss.l2_instrument import linkbudget as lb
     from tss.l2_instrument.antenna import ShortDipole
@@ -167,12 +167,12 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         eta = float(np.asarray(ant.short_dipole_efficiency(BAND_EDGE_MHZ * 1.0e6, length)[0]).ravel()[0])
         eta_db = 10.0 * float(np.log10(eta))
         # SNR at the Cane polar sky is the reference for the change across the bracket.
-        snr_ref, _ = _budget_snr_db(length, skies["cane_polar"])
+        snr_ref, _ = budget_snr_db(length, skies["cane_polar"])
         entry: dict[str, Any] = {"efficiency_db": eta_db}
         for name, t_sky in skies.items():
             margin = float(np.asarray(ant.sky_dominance_margin_db(eta, t_sky)).ravel()[0])
             penalty = receive_penalty_db(eta, t_sky)
-            snr, status = _budget_snr_db(length, t_sky)
+            snr, status = budget_snr_db(length, t_sky)
             status_seen.add(status)
             rows.append([length, t_sky, eta_db, margin, penalty, snr, snr - snr_ref])
             entry[name] = {"margin_db": margin, "receive_penalty_db": penalty, "snr_db": snr}
