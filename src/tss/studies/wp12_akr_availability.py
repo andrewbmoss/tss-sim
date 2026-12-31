@@ -96,9 +96,9 @@ def _sky_k(f_mhz: float, edge_k: float) -> float:
 
 def _echo_loss_threshold_db(length_m: float, sky_k: float) -> float:
     """Noise rise over the floor that takes the reference-geometry echo to 0 dB SNR, dB (= its SNR)."""
-    from tss.studies.sky_noise_bracket import _budget_snr_db
+    from tss.studies.sky_noise_bracket import budget_snr_db
 
-    snr, _ = _budget_snr_db(length_m, sky_k)
+    snr, _ = budget_snr_db(length_m, sky_k)
     return float(snr)
 
 

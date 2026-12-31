@@ -113,7 +113,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     from tss.l2_instrument import sky_reference as sr
     from tss.studies.sky_noise_bracket import (
         REFERENCE_GEOMETRY,
-        _budget_snr_db,
+        budget_snr_db,
         receive_penalty_db,
         tolerable_sky_k,
     )
@@ -132,14 +132,14 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     for length in LENGTHS_M:
         eta = float(_eta(length, BAND_EDGE_MHZ).ravel()[0])
         eta_db = 10.0 * float(np.log10(eta))
-        snr_central, _ = _budget_snr_db(length, levels["wp12_working_central"])
+        snr_central, _ = budget_snr_db(length, levels["wp12_working_central"])
         entry: dict[str, Any] = {"efficiency_db": eta_db, "levels": {}}
         from tss.l2_instrument import antenna as ant
 
         for name, t_sky in levels.items():
             margin = float(np.asarray(ant.sky_dominance_margin_db(eta, t_sky)).ravel()[0])
             penalty = receive_penalty_db(eta, t_sky)
-            snr, status = _budget_snr_db(length, t_sky)
+            snr, status = budget_snr_db(length, t_sky)
             rows.append([length, t_sky, eta_db, margin, penalty, snr, snr - snr_central])
             entry["levels"][name] = {"edge_k": t_sky, "margin_db": margin, "receive_penalty_db": penalty,
                                      "snr_db": snr, "snr_change_vs_working_central_db": snr - snr_central,
