@@ -21,7 +21,7 @@ limit at 65 degrees geomagnetic latitude, visual detection, solar minimum), so t
 |---|---|---|---|
 | Share of the orbit's soundings with an AKR-like event above the floor, 0.33 to 0.6 MHz (1 to 4 min per event) | 0.04 to 0.16 % | 0.04 to 0.14 % | 0 (none below about 55 degrees invariant latitude; at most 5.2e-5 per crossing at 95 %) |
 | The same, 0.33 to 1.04 MHz | 0.05 to 0.19 % | 0.04 to 0.17 % | 0 |
-| The same, inside the auroral zone only (invariant latitude 55 degrees and above, 10.5 min per crossing at 900 km, 12.1 at 1400 km), 0.33 to 0.6 MHz | 0.10 to 0.39 % | 0.09 to 0.34 % | not entered |
+| The same, inside the auroral zone only (invariant latitude 55 degrees and above, 10.5 min per crossing at 900 km, 12.1 at 1400 km), 0.33 to 0.6 MHz | 0.10 to 0.39 % (computed with the module, not in the pin) | 0.09 to 0.34 % | not entered |
 
 Night crossings carry 1.6 times the average rate (3.5 % against 2.19 % of crossings) and day crossings 0.4 times.  The
 per-segment shares are from the Parrot histogram of the frequency of maximum intensity: 47 % of events peak at 0.33 to
