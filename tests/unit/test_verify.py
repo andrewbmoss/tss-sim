@@ -183,13 +183,19 @@ def test_every_not_run_and_skipped_check_carries_a_reason():
                 assert record.reason, f"{record.level}/{record.name} has no reason"
 
 
-def test_missing_external_dependency_is_skipped_not_not_run():
+def test_missing_external_dependency_is_skipped_not_not_run(monkeypatch):
     """The two are different and the difference is the point.
 
     A skipped check might pass on another machine.  A not-run check will not
     pass anywhere until its work package lands.  Collapsing them would let the
     codebase's real coverage hide behind an absent MATLAB install.
+
+    The MATLAB output is taken away for the test: once ``data/reference/wp8_transcription`` is pinned, or when
+    MATLAB has written its working file on this machine, the check runs.
     """
+    from tss.studies import transcription as tr
+
+    monkeypatch.setattr(tr, "load_matlab_output", lambda: None)
     by_name = {r.name: r for r in run_level("V2")}
     assert by_name["python_matlab_transcription"].verdict == "skipped"
     assert "MATLAB" in by_name["python_matlab_transcription"].reason
