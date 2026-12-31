@@ -1,0 +1,25 @@
+{
+  "study": "transcription",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp8_transcription",
+  "manifest": "data\\reference\\wp8_transcription\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp8_transcription\\transcription.json",
+    "data\\reference\\wp8_transcription\\transcription.md",
+    "data\\reference\\wp8_transcription\\transcription_matlab.json",
+    "data\\reference\\wp8_transcription\\summary.md"
+  ],
+  "metrics": {
+    "quantities": 257,
+    "agree": 257,
+    "differ": 0,
+    "differing_fields": {},
+    "fixture_stale": false
+  },
+  "work_packages": [
+    "WP8"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
