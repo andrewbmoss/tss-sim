@@ -22,13 +22,13 @@ def test_every_level_has_a_source_and_a_kind():
     for name in sr.names():
         lv = sr.LEVELS[name]
         assert lv.edge_k > 0.0 and lv.source.strip()
-        assert lv.kind in {"working", "measured", "model", "published", "previous"}
+        assert lv.kind in {"adopted", "measured", "model", "published", "previous"}
 
 
-def test_a_working_level_carries_the_caveats_and_says_it_is_not_andrews_decision():
+def test_a_working_level_carries_the_caveats_and_says_andrew_adopted_it():
     d = sr.describe("wp12_working_central")
-    assert d["sky_edge_k"] == 1.45e7 and d["kind"] == "working"
-    assert any("not Andrew's decision" in c for c in d["caveats"])
+    assert d["sky_edge_k"] == 1.45e7 and d["kind"] == "adopted"
+    assert any("adopted by Andrew on 31 December 2026" in c and "default model is unchanged" in c for c in d["caveats"])
     assert any("era A" in c for c in d["caveats"])
     assert "caveats" not in sr.describe("p1_low")
 
