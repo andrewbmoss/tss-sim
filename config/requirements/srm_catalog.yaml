@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: e79c0463947213be88c2d235baa8375cd22d824a1d22314ab4618726bb7aecf3
+source_sha256: 65ffef0d67eea027aab3d7c1a069f913d976e89afc7397d7d673d4e6a2e9626a
 revision: H
 counts:
   SCI: 28
@@ -383,11 +383,15 @@ requirements:
       0.98 MHz interval, 21 % of auroral, 40 % of mid-latitude and 5 % of equatorial ISIS-2 ionograms
       of 1975 to 1978 show a band at 0.33 to 0.6 MHz. An upper bound on natural bands, read as enhanced
       receiver output on film of unknown transfer curve: not a level, not a loss share, and not valid
-      at 900 km (mostly ISIS-2 at 1,360 to 1,430 km); the 1979 film difference is untraced. Open: The
-      Franklin and MacLean replication (V3) has not run. Wind/WAVES gives upper limits only after 4 Aug
-      2000. ISIS-1 AGC reduction (P4): no-go for an absolute level, which Andrew agreed on 31 Dec 2026;
-      the census gives an occurrence only, and a census of natural bands would need a plasma-frequency
-      mask, hand checks and about 100 to 150 MB of ionograms.'
+      at 900 km (mostly ISIS-2 at 1,360 to 1,430 km); the 1979 film difference is untraced. Hartz (1969,
+      read 31 Dec 2026): his Alouette II galactic curve (Fig. 4, read by eye) is 2.4e7 K at 0.62 MHz and
+      1.7e7 K at 1.04 MHz, 1.3 dB above and equal to the Wind central floor, with no galactic value below
+      0.56 MHz; it confirms the no-go below 0.6 MHz and does not contradict the adopted range. Open: The
+      Franklin and MacLean replication (V3) has not run, and the L2 default law is 2.4 dB below Hartz
+      and the Wind floor at 1.04 MHz. Wind/WAVES gives upper limits only after 4 Aug 2000. ISIS-1 AGC
+      reduction (P4): no-go for an absolute level, which Andrew agreed on 31 Dec 2026; the census gives
+      an occurrence only, and a census of natural bands would need a plasma-frequency mask, hand checks
+      and about 100 to 150 MB of ionograms.'
     verification_methods:
     - A
     - R
@@ -450,7 +454,8 @@ requirements:
       and band segment, with the interference model applied, has not been built. The demand side (Open
       Item 14, ray-path modelling of the constellation) has no number, so the value stands until the oblique-link
       demand is known. Only AKR is quantified as a loss on the supply side; the census gives an occurrence
-      bound and not a loss share.'
+      bound and not a loss share, and Hartz (1969) names a further natural polar band below the gyrofrequency
+      (relative intensities only) that is not quantified as a loss.'
     verification_methods:
     - A
     - S

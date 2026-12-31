@@ -8,7 +8,7 @@ only: nothing was downloaded, no ionogram was reduced, and no study was written.
 **No-go on the full T4 as written** (an absolute brightness temperature from the background of digitised ionograms).  **A smaller
 go is open, and it is Andrew's call:** a census of intense noise bands on ISIS ionograms (proposed on ISIS-1 between 900 and 1400 km; run on ISIS-2 mostly, see the update at the end), which would give a
 measured occurrence at the sounder's own altitude (the supply side of SCI-28) and needs no calibration.  It would need about 20 MB of
-ISIS-1 files (permission to be asked first) and Hartz (1969) read first.  Reasons follow.
+ISIS-1 files (permission to be asked first) and Hartz (1969) read first (read on 31 December 2026: see the update at the end).  Reasons follow.
 
 ## What was checked, and what each source says
 
@@ -42,10 +42,10 @@ ISIS-1 files (permission to be asked first) and Hartz (1969) read first.  Reason
      spread between files (10th to 90th percentile) of about +/- 10 counts.  The median file differs by 4 counts between 0.3-0.6 and 1-2 MHz.  A
      sky that changes by 10 dB or more between those bands (the Franklin law) would show nothing here, as the AGC says.  This is ISIS-2, not
      ISIS-1, and is a check on the format only.
-4. **Hartz (1969, Proc. IEEE 57, 1042-1050, doi 10.1109/PROC.1969.7150).**  Not read: it is behind the IEEE paywall, and Utah State's access
-   (the Franklin and MacLean copy carries that licence stamp) is Andrew's to use.  A search summary of the abstract says it reports the
-   Alouette background noise experiment, with galactic spectrum values between 0.6 and 12 MHz.  That would match the 0.6 MHz limit above,
-   and says nothing about whether it was done below.  **Please save Hartz1969.pdf to `References`** before any go decision.
+4. **Hartz (1969, Proc. IEEE 57, 1042-1050, doi 10.1109/PROC.1969.7150).**  Not read when this note was written (the written-at-the-time text
+   said a search summary gave galactic values between 0.6 and 12 MHz).  Andrew saved it to `References` on 31 December 2026 and it was read
+   in full the same day: the abstract says 0.8 to 12 MHz, the plotted curve begins near 0.56 MHz, and there is nothing below it.  See the
+   section at the end.
 5. **Prior work on noise *bands* in the ionograms.**  Benson (NASA TM 86091, April 1984; local copy `Benson1984.pdf`) scaled "all observed
    noise bands" on nearly 200 Alouette 2 perigee ionograms (about 500 km, Quito, Ottawa and Resolute Bay) with the minimum and maximum
    frequency of each band, "in a manner similar to the recent investigation of auroral kilometric radiation (AKR) using nighttime auroral
@@ -76,3 +76,56 @@ most of what SCI-28 needs, and it cannot move the quiet floor.
 ## Update, 31 December 2026: the census was run
 
 Andrew approved the census on 31 December 2026 (answer 4 of the card that day).  It was run on ISIS-2 mostly (146 ionograms at 1,362 to 1,432 km, already held) and on 18 usable ISIS-1 ionograms of 1969, because the ISIS-1 passes at 900 to 1,400 km are in 1969 and a listing of that year could be read only after repeated failures, within the 20 MB approved.  The method, the numbers and the limits are in `docs/wp12-isis1-census.md` (study `wp12_isis_noise_bands`, pin `data/reference/wp12_p4_isis_census`).  The no-go on an absolute level stands: the census is an occurrence, an upper bound on natural bands, not a level.
+
+## Hartz (1969) read, 31 December 2026
+
+`Dissertation\References\Hartz1969.pdf` (T. R. Hartz, Radio noise levels within and above the ionosphere, Proc. IEEE 57(6), 1042-1050,
+doi 10.1109/PROC.1969.7150; the BibTeX entry `Hartz1969` was checked against the document and Crossref: authors, title, volume, issue,
+pages and year agree).  Read in full (11 pages).  The TV subsection is `sec:hartz`.
+
+**What it contains.**  Alouette II receiver (0.1 to 15 MHz, 40 kHz bandwidth, dipoles of 23 and 73 m tip to tip, AGC time constants 0.50 s
+and 0.11 s below 2 MHz, p. 1042).  The galactic spectrum of his Fig. 4 (p. 1046) is an antenna noise temperature from passes near the north
+galactic pole, at low local density (below 100 cm^-3, upper hybrid frequency below about 0.5 MHz), preflight calibration only, scaling
+uncertainty below +-1.5 dB and +-2.0 dB below about 0.9 MHz, an aperture of about 2 pi sr (p. 1045).  The abstract says 0.8 to 12 MHz; the
+curve begins near 0.56 MHz.  For the noise bands below the upper hybrid frequency only relative intensities are given, because of antenna
+impedance uncertainties (p. 1047).
+
+**Fig. 4 read by eye.**  400 dpi render, axes calibrated on the printed ticks (x: 0.2 to 20 MHz at 808 px per decade; y: 1e5 to 1e9 K at
+400 px per decade), curve centre read in the pixel column of each frequency: 2.5e7 K at 0.56 MHz, 2.4e7 K at 0.62 MHz, 1.8e7 K at 1.0 MHz,
+1.7e7 K at 1.04 MHz (error about +-8 %, +-0.35 dB, against his own +-1.5 to +-2.0 dB).
+
+| f (MHz) | Hartz (K) | Wind central (K) | Franklin and MacLean law (L2 default, K) | Hartz / Wind | Hartz / F and M |
+|---|---|---|---|---|---|
+| 0.28, 0.33, 0.43 | no data | 1.54e7, 1.43e7, 1.45e7 | 5.41e7, 4.33e7, 3.11e7 | | |
+| 0.62 | 2.4e7 | 1.80e7 (budget 1.34e7 to 5.58e7) | 1.90e7 | +1.3 dB | +1.0 dB |
+| 1.04 | 1.7e7 | 1.69e7 (budget 1.27e7 to 5.21e7) | 9.75e6 | +0.0 dB | +2.4 dB |
+
+No unit conversion is needed for the table: both are in kelvin.  The identification of his antenna noise temperature with the equivalent
+sky temperature of the Wind chain is an assumption (the paper defines it no further).  My extrapolation of his curve to 0.33 MHz (slopes
+-0.42 to -0.58 in log T over log f from 2.5e7 K at 0.56 MHz) gives 3.1e7 to 3.4e7 K: the upper edge of the adopted range, above the Wind
+central floor of 1.43e7 K, and below the 4.33e7 K of the L2 default.
+
+**Noise bands.**  (1) A smooth band from about 0.1 MHz up to just below the gyrofrequency, up to 80 dB above receiver threshold, strongest
+near 55 and 75 degrees invariant latitude at 0.2 MHz and low at low latitudes (pp. 1047 and 1048, Fig. 6); cyclotron emission of electrons
+of a few keV.  One absolute estimate, about 1e-17 W m^-2 Hz^-1 at 0.2 MHz, probably not exceeded more than 10 % of the time at polar latitudes
+(p. 1048).  As an equivalent temperature, T = S lambda^2 / (2 k Omega) with lambda = 1499 m, k = 1.381e-23 J/K, Omega = 2 pi sr (unpolarised,
+filling the aperture): 1.3e11 K, 36 to 41 dB above 1.1e7 to 3.3e7 K and 39 dB above the Wind floor at 0.28 MHz; an order of magnitude only
+(my conversion, his galactic aperture, 0.2 and not 0.33 MHz).  (2) A band that peaks between 1.0 and 1.5 MHz at all latitudes and times, up to
+60 dB above threshold, tracking the local density, possibly a spacecraft interaction, not above 2 MHz (p. 1048).  (3, 4) Bands at the plasma and
+upper hybrid frequencies, up to 80 dB (pp. 1048 and 1049).  Sporadic narrow signals above the upper hybrid frequency, including the second
+harmonic of the gyrofrequency without the sounder transmitting (Fig. 3(c), p. 1049).
+
+**What it changes and confirms.**
+* The no-go on an absolute level below 0.6 MHz stands: no galactic value below 0.56 MHz, and no absolute level for the bands but the one
+  estimate above.
+* The adopted range of 1.1e7 to 3.3e7 K at 0.33 MHz is not contradicted; his curve points to its upper half (5 m dipole risk side).
+* At 1.04 MHz the L2 default (Franklin and MacLean law as coded) is 2.4 dB below both Hartz and the Wind central floor, a little outside the
+  +-2 dB Franklin and MacLean quote for 0.6 to 14 MHz.  The V3 replication has not run and is the place to resolve it.  It does not touch the
+  band edge; a noise budget at 1 MHz from the default is about 2.4 dB optimistic.
+* A natural polar emission below the gyrofrequency (band 1) is a further supply of loss at the bottom of the band that the sky range does
+  not cover, and it is not in the AKR numbers.  Not quantified as a loss; for SCI-28.
+* The census tag "on the gyro ladder" cannot be read as "sounder stimulated": Hartz sees the second harmonic of the gyrofrequency without
+  the sounder.  The off-ladder count is not affected.
+* The fixed 0.90 to 0.98 MHz interval resembles his band (2) in being present at all latitudes, but his maximum is at 1.0 to 1.5 MHz, on
+  another satellite and receiver: a lead, not an identification; the test needs the plasma frequency of each ionogram.
+* AKR is not mentioned (identified later) and no occurrence rate is given, so nothing to set against `wp12_p3_akr_availability`.

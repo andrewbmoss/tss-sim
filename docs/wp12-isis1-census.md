@@ -46,7 +46,7 @@ For each swept row between 0.1 and 1.2 MHz, less the frequency-marker rows and t
 over 45 to 80 % of the usable range scale.  The background is the median level over every swept row of the ionogram, so the film density
 of the frame cancels.  A band is a run of at least 3 rows 15 or more counts above the background (one missing row is bridged), and its
 class is 1, 2 or 3 from the peak excess (15, 30 and 60 counts).  Counts scatter by about +/- 10 between ionograms (feasibility note),
-so class 1 is near the noise.  A band is **on the gyro ladder** when its centre is within 15 % of n times the gyro-frequency of the
+so class 1 is near the noise.  (Hartz 1969, read afterwards, sees natural emission at the second harmonic of the gyrofrequency without the sounder, so "on the ladder" is a location and not a proof of origin; see `docs/wp12-p4-isis-feasibility.md`.)  A band is **on the gyro ladder** when its centre is within 15 % of n times the gyro-frequency of the
 header, n = 1 to 5 (these windows cover 17 % of the 0.1 to 1.2 MHz range on average, so a band is on the ladder by chance about one time
 in six); and **fixed** when its centre lies in an interval that carries a band in at least half of the ionograms of its year group.
 Regions use the invariant latitude (a centred dipole from the header, the same cut as SCI-28: auroral at or above 55 degrees; the
