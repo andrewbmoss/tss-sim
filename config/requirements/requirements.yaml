@@ -770,7 +770,7 @@ not_scored:
       The noise reference L2 uses (Franklin and MacLean 1969).  Checked by the
       V3 replication franklin_maclean_1969_sky_noise and by WP12 (the pins
       wp12_wind_sky_floor, wp12_p3_akr_availability and
-      wp12_p5_band_edge_working), not per run.  Below 0.6 MHz a named level
+      wp12_p4_isis_census and wp12_p5_band_edge_working), not per run.  Below 0.6 MHz a named level
       (sky_reference in L2) is available and off by default.
   INS-13:
     category: analysis
@@ -960,5 +960,6 @@ not_scored:
       at threshold in the auroral zone below 1.04 MHz.  The metric is the share of ionograms
       that deliver a valid profile (SCI-05 and SCI-07 at threshold), tabulated by region and
       band segment.  No run produces it yet: it needs the interference model applied to the
-      WP7 scenes.  The demand side (Open Item 14) stays open and the value stands until the
+      WP7 scenes.  The ISIS census (wp12_p4_isis_census) gives an occurrence bound at about
+      1,400 km, not a share of lost ionograms.  The demand side (Open Item 14) stays open and the value stands until the
       oblique-link demand is known.
