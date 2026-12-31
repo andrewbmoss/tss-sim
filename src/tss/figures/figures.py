@@ -1839,7 +1839,7 @@ def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path
     return style.savefig(fig, Path(out) / "wp6_budget", formats=("pdf", "png"))
 
 
-_TILT_SWEEP = "data/reference/wp6_tilt_sweep/wp6_tilt_sweep.csv"
+_TILT_SWEEP = "data/reference/wp6_startdefaults_tilt_sweep/wp6_tilt_sweep.csv"
 
 
 def tilt_series(rows: list[dict[str, str]], clutter: str = "on") -> dict[str, list[tuple[float, float, float]]]:
@@ -1859,7 +1859,7 @@ def tilt_series(rows: list[dict[str, str]], clutter: str = "on") -> dict[str, li
     description="WP6 close-out: total height sigma and the share of points within 1 sigma against the tilt of the isodensity surfaces, 0 to 10 deg.",
     inputs=(_TILT_SWEEP,),
     status="implemented",
-    produced_by="tss study wp6_tilt_sweep (reference wp6_tilt_sweep)",
+    produced_by="tss study wp6_tilt_sweep (reference wp6_startdefaults_tilt_sweep)",
 )
 def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Median total height sigma, lateral bound included, and (b) the share of height errors within 1 sigma, against the tilt, for
