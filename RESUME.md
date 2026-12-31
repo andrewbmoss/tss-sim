@@ -3004,3 +3004,11 @@ Andrew, 31 December 2026, 3:44 PM Denver: "Close M4 gate."  It answered a post t
 * **Stated limit.**  The drift checks (SCI-23 walls and route two) were run at 500 and 900 km, not at 700 km.
 * **Record.**  Dissertation `Plans/WP7_P4_closure_and_M4_review.md` section 5, the Technical Volume (`tv_wp7.tex`, `tv_architecture.tex`), `Plans/README.md` and `CLAUDE.md`.
 * **Next.**  Paper 1, the sensitivity model.
+
+## Topside-to-bottomside link for skywave HF (2026-12-31, Andrew: "Can our models show any correlation between the topside and bottomside where OTH and geolocation is more direct?")
+Branch `claude/project-thread-g9fse4`, from master (300b251).  Exploratory until the strict pins are cited; `docs/topside-bottomside-link.md` has the whole account.
+
+* **Built.**  `l1_propagation/oblique_ground.py` (one-hop ground-to-ground tracer; against PHaRLAP `raytrace_3d` within 0.13 % in ground range), `matlab/tss/tss_oblique_ground.m` and `tss_link_profiles.m`, studies `topside_bottomside_link` (1536 simulated truths) and `topside_bottomside_link_isr` (30 radar windows, 22 paired ISIS-2 cases), figures `link_peak_share`, `link_update_dose`, `link_isr_check`, tests `tests/unit/test_topside_bottomside_link.py`.  No default, pin or feature changed.
+* **Result.**  A perfect (foF2, hmF2) update removes 96 to 97 % of the reference's MUF and skip squared error and 60 to 73 % of the registration and pointing error at 1000 to 3000 km; the topside model option and the F1 layer change nothing below the peak.  An update helps only if its error is below the reference's own (2000 km: 12.0 % MUF and 234 km registration for IRI; 10 % foF2 with 15 km hmF2 gives 11.4 % and 215 km; hmF2 40 km is worse than IRI).
+* **On measured radar profiles** the radar peak lowers the MUF error (8.8 to 5.0 % on the 22 paired cases) but not the registration error (the measured bottomside thickness varies about twice as much as IRI's); the TOPIST and layered peaks make MUF worse (20.5 and 30.8 %), consistent with SCI-01 not verified on ISIS data.  Bottomside and topside half thickness are not significantly correlated in the radar profiles (Pearson 0.20, n = 28).
+* **Not done.**  The TEC and assimilation route; satellite coverage; a hand check of the radar-truth construction (30 windows, 24 at Millstone).

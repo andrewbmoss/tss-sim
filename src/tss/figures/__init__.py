@@ -45,6 +45,7 @@ from tss.figures import (  # noqa: F401
     glance_limits,
     glance_perf,
     glance_train,
+    link_figures,
     style,
     wp7_fn_limit,
 )
