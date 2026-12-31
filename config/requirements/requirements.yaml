@@ -494,10 +494,11 @@ requirements:
       function of height is not claimed.  Scored only when the inversion is field-consistent, as SCI-05,
       SCI-07 and SCI-18, and not evaluated without a peak estimate (the peak switch of the pipeline).  The
       completed segment is model-derived and never enters SCI-05, SCI-07 or SCI-18.
-      Status at the close of WP6 (2026-12-26, final pins wp6_p6c_peak_chapman and wp6_p6c_peak_isis1): the
+      Status at the close of WP6 (2026-12-26, numbers moved 2026-12-31 to the final pins wp6_startdefaults_peak_chapman
+      and wp6_startdefaults_peak_isis1): the
       capability is delivered.  Chapman, clutter on, 30 runs: hmF2 median error 2.9 km and NmF2 0.8 per cent (targets
       20 km and 15 per cent, met; the equatorial evening misses, 150 km).  ISIS-1, 400 records, clutter on: hmF2 median
-      error 46.6 km and NmF2 14.0 per cent against IRI's peak, so the hmF2 target is not met on measured data.  SCI-01 is
+      error 46.1 km and NmF2 13.9 per cent against IRI's peak, so the hmF2 target is not met on measured data.  SCI-01 is
       not verified on ISIS data and is carried as an open risk (gates G3 and G4, Andrew, 24 December 2026).
 
   SCI-05:
@@ -567,9 +568,9 @@ requirements:
       density_coverage_1sigma).  The campaign statement is the wp6_coverage study
       (data/reference/trk_both_coverage).  Scored only when the inversion is field-consistent, as
       SCI-05 and SCI-07.  No threshold, goal or sense changed in Rev H, so no result is rescored.
-      Status at the close of WP6 (2026-12-26, pin wp6_p6c_coverage, starting value cut off at (1 - 1e-3) of the first
+      Status at the close of WP6 (2026-12-26, numbers moved 2026-12-31 to the pin wp6_startdefaults_coverage, starting value cut off at (1 - 1e-3) of the first
       sounding): a sigma is delivered for every point.  Within 1 sigma, within 2 sigma and beyond 3 sigma: Chapman clutter
-      off 0.76, 0.96, 0.009; Chapman on 0.54, 0.86, 0.036; ISIS-1 off 0.63, 0.80, 0.126; ISIS-1 on 0.44, 0.66, 0.201; a
+      off 0.76, 0.96, 0.009; Chapman on 0.54, 0.86, 0.036; ISIS-1 off 0.63, 0.80, 0.124; ISIS-1 on 0.44, 0.66, 0.202; a
       normal error gives 0.003 beyond 3 sigma.  Not scored (G1); the tails are trace errors, not the starting value, and
       the sigma is optimistic on the measured records.  Andrew, 24 December 2026: SCI-18 logs a statistic and carries no
       pass or fail.
@@ -626,12 +627,15 @@ requirements:
       between a first and a second look (route two of Technical Volume Ch. 8):
       sigma_u = sqrt(2) sigma_x / dt.  Rev H, amended 2026-12-18, states the
       verdict estimator as the mean of the shifts of both depletion edges and
-      the simulated edge error (14 km both edges, 24 km entry edge alone, on the
+      the simulated edge error (13 km both edges, 23 km entry edge alone, on the
       equatorial evening, against the 9.2 km sampling floor), so the threshold
       needs a following node 6.6 to 10 minutes behind (MIS-10); the pooled
-      profiles need about 10.3 minutes with the tracker trace and 7.3 with the
+      profiles need about 10.0 minutes with the tracker trace and 7.3 with the
       second reading, and the 25 m/s goal is not supported in ionogram mode
-      (wp5_rebaseline_walls, wp5_rebaseline_walls_exit).  A nadir Doppler sees
+      (numbers of 2026-12-31 from wp6_startdefaults_walls and
+      wp6_startdefaults_walls_exit, which rerun wp5_rebaseline_walls and
+      wp5_rebaseline_walls_exit; the equatorial evening needs 6.1 minutes, and the
+      MIS-10 lower bound stays at 6.6).  A nadir Doppler sees
       horizontal drift only through a layer tilt, so this is not a Doppler
       resolution, and INS-15 and INS-26 no longer derive from it.  The mapped
       metric drift_resolution_mps should be renamed for accuracy when WP5
