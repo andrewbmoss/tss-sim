@@ -17,8 +17,8 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | SCI | 1 | 16 | 2 | 2 | 5 | 2 | 28 |
 | INS | 13 | 15 | 1 | 2 | 0 | 4 | 35 |
 | MIS | 2 | 0 | 0 | 0 | 9 | 0 | 11 |
-| SW | 1 | 1 | 0 | 2 | 0 | 0 | 4 |
-| All | 17 | 32 | 3 | 6 | 14 | 6 | 78 |
+| SW | 1 | 2 | 0 | 1 | 0 | 0 | 4 |
+| All | 17 | 33 | 3 | 5 | 14 | 6 | 78 |
 
 | ID | Methods | Status | Route | Evidence | Open |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | SCI-02 | A | Partial | A.  hmF2 distribution against MIS-01 from the band-edge run. | sci02_threshold, sci02_margin study; WP0 closure of 20 Oct 2026. | Storm-time hmF2 is not verified (Open Item 17).  The goal at 1400 km is an expected exceedance. |
 | SCI-03 | A, S | Through parent | INS-01a and INS-01b set the band through f_N = 8.98 sqrt(Ne). | Scored as INS-01a and INS-01b. | The interior of a depletion rests on SCI-22, which is partial. |
 | SCI-04 | A, S | Through parent | INS-02, the step law dNe/Ne = 2 df/f. | L5 metric frequency_step_fraction_max. | - |
-| SCI-05 | S, R, O | Partial | S, R, O.  L5 density error against truth from the magnetoionic inversion (SW-01). | M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes. | In-situ comparison (DMSP, ISIS-1 probes), the mode-mislabel injection (SW-03) and flight are not done.  The ISIS-1 figures are agreement with IRI. |
+| SCI-05 | S, R, O | Partial | S, R, O.  L5 density error against truth from the magnetoionic inversion (SW-01). | M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes. | In-situ comparison (DMSP, ISIS-1 probes), and flight are not done.  The mode-mislabel injection (SW-03) is done on simulated scenes only (X read as O: +32 % density).  The ISIS-1 figures are agreement with IRI. |
 | SCI-06 | A, S | Partial | A, S.  Virtual range resolution through INS-05. | Scored per band as INS-05. | The height-sampling part (20 km, 10 km goal) is not a metric. |
 | SCI-07 | S, R | Partial | S, R.  L5 height error against truth from the magnetoionic inversion (SW-01). | M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter radar echo census (isr_echo_census). | Incoherent scatter profiles as truth were tried and the archive is inadequate (23 Dec 2026).  The ISIS-1 figures are agreement with IRI. |
 | SCI-08 | A | Partial | A.  Apparent range of 1.5 times the true range through INS-04. | L5 metric unambiguous_range_m; goal_knockons. | Ray tracing of Z-trace and ducted echoes is not done. |
@@ -60,7 +60,7 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | INS-07 | A, S | Verified | A, S.  Metric ionogram_period_s. | Scored; the goal needs A2. | - |
 | INS-08 | S | Verified | S.  Boolean mode_discrimination above f_x. | Scored in every campaign; tracker O and X labelling on 7,790 ISIS-1 profiles. | - |
 | INS-09 | S, B | Partial | S, B.  Doppler-mode simulation and bench injection; ionogram-mode residual range bias. | wp5_rebaseline_ins09, wp6_p6b_ins09 (ionogram mode); wp5_rebaseline_campaign (drift mode). | Bench Doppler injection is outside the boundary. |
-| INS-10 | A, S, B | Partial | A, S, B.  Link budget and metric snr_db_min_at_truth_echoes. | wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter. | Availability clause waits on SCI-28.  Band-edge noise is a bracket (Open Item 1).  Bench is outside the boundary. |
+| INS-10 | A, S, B | Partial | A, S, B.  Link budget and metric snr_db_min_at_truth_echoes. | wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp8_transcription (MATLAB transcription of the link budget against the Python reference, 257 of 257 quantities agree at a relative tolerance of 1e-12), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter. | Availability clause waits on SCI-28.  Band-edge noise is a bracket (Open Item 1).  Bench is outside the boundary. |
 | INS-11 | A, B | Partial | A, B.  Analog chain and high-pass filter analysis; bench two-tone and blocking tests. | wp3_receive_chain, scored from the configured chain. | Bench is outside the boundary. |
 | INS-12 | B | Outside boundary | B.  PPS against GNSS timing. | None. | Bench (WP9). |
 | INS-13 | A, I | Verified | A, I.  Data-volume arithmetic and product definitions. | Strict pinned run wp0_data_volume (docs/data-volume.md); 12 cases, threshold product set 109 MB/day at A1, 900 km. | - |
@@ -98,5 +98,5 @@ The status says whether the way Rev H verifies a requirement has been carried ou
 | MIS-11 | I | Declared | I.  Declaration review against the INS-13 arithmetic. | Strict pinned run wp0_data_volume (INS-13 arithmetic). | - |
 | SW-01 | T, D | Verified | T, D.  Unit tests with an injected retrieval error; WP4 campaign. | tests l5_assessment, l5_peak_metrics; M2 campaign. | - |
 | SW-02 | T, D, R | Partial | T, D, R.  Fixture test on ISIS-1 and Madrigal records; archived-trace comparison. | isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1). | Madrigal records were not used.  Incoherent scatter radar truth found inadequate (23 Dec 2026). |
-| SW-03 | T, D, R | Open | T, D, R.  Mislabel-injection unit test; DMSP conjunction campaign. | None. | Injection test not written.  DMSP conjunction is outside the boundary. |
+| SW-03 | T, D, R | Partial | T, D, R.  Mislabel-injection unit test; DMSP conjunction campaign. | Strict pinned run wp8_sw03_mislabel (study sw03_mislabel, 12 noise-free scenes): an X trace read as O gives a median density error of +31.9 % (scene medians +17.3 to +39.3 %, largest +356 %) and a median height error of +47.7 km, against +0.9 % and +1.7 km for a correct label.  Random swaps of 10, 25 and 50 % of the points leave a median error of +0.2 to +0.4 %. | Simulated scenes without noise or tracker, so the figures bound the effect and are not a retrieval result.  DMSP conjunction is outside the boundary. |
 | SW-04 | T, D | Open | T, D.  IRTAM storm-day fixture; campaign scored by Kp class. | IRTAM map tier and fixture test. | No storm-day campaign (see SCI-13).  Characterise by Kp class and report; no pass or fail (Andrew, 26 December 2026). |

@@ -53,7 +53,7 @@ requirements:
     updated: 2026-12-31
     route: "S, R, O.  L5 density error against truth from the magnetoionic inversion (SW-01)."
     evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes."
-    open: "In-situ comparison (DMSP, ISIS-1 probes), the mode-mislabel injection (SW-03) and flight are not done.  The ISIS-1 figures are agreement with IRI."
+    open: "In-situ comparison (DMSP, ISIS-1 probes), and flight are not done.  The mode-mislabel injection (SW-03) is done on simulated scenes only (X read as O: +32 % density).  The ISIS-1 figures are agreement with IRI."
   SCI-06:
     status: partial
     route: "A, S.  Virtual range resolution through INS-05."
@@ -226,8 +226,9 @@ requirements:
     open: "Bench Doppler injection is outside the boundary."
   INS-10:
     status: partial
+    updated: 2026-12-31
     route: "A, S, B.  Link budget and metric snr_db_min_at_truth_echoes."
-    evidence: "wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter."
+    evidence: "wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp8_transcription (MATLAB transcription of the link budget against the Python reference, 257 of 257 quantities agree at a relative tolerance of 1e-12), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter."
     open: "Availability clause waits on SCI-28.  Band-edge noise is a bracket (Open Item 1).  Bench is outside the boundary."
   INS-11:
     status: partial
@@ -419,10 +420,11 @@ requirements:
     evidence: "isis1_retrieval on 7,790 ISIS-1 profiles (wp6_p6b_m2_isis1)."
     open: "Madrigal records were not used.  Incoherent scatter radar truth found inadequate (23 Dec 2026)."
   SW-03:
-    status: open
+    status: partial
+    updated: 2026-12-31
     route: "T, D, R.  Mislabel-injection unit test; DMSP conjunction campaign."
-    evidence: "None."
-    open: "Injection test not written.  DMSP conjunction is outside the boundary."
+    evidence: "Strict pinned run wp8_sw03_mislabel (study sw03_mislabel, 12 noise-free scenes): an X trace read as O gives a median density error of +31.9 % (scene medians +17.3 to +39.3 %, largest +356 %) and a median height error of +47.7 km, against +0.9 % and +1.7 km for a correct label.  Random swaps of 10, 25 and 50 % of the points leave a median error of +0.2 to +0.4 %."
+    open: "Simulated scenes without noise or tracker, so the figures bound the effect and are not a retrieval result.  DMSP conjunction is outside the boundary."
   SW-04:
     status: open
     route: "T, D.  IRTAM storm-day fixture; campaign scored by Kp class."
