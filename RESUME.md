@@ -1,6 +1,6 @@
 # tss-sim: where things stand
 
-Updated 2026-12-26 (WP7 P3 preparation: peak step, sky level, scene allocation; the section after "WP7 phase P2"); 2026-12-26 (WP7 P2, the pilot grid, the section after "WP7 phase P1"); 2026-12-26 (WP6 close-out: complete, the lateral bound's default tilt is 10 deg, the section "WP6 close-out"); 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
+Updated 2026-12-31 (WP6 numbers in Rev H, the SRM and the requirement files; the last section); 2026-12-26 (WP7 P3 preparation: peak step, sky level, scene allocation; the section after "WP7 phase P2"); 2026-12-26 (WP7 P2, the pilot grid, the section after "WP7 phase P1"); 2026-12-26 (WP6 close-out: complete, the lateral bound's default tilt is 10 deg, the section "WP6 close-out"); 2026-12-26 (WP8 P1, the verification audit; the last section); 2026-12-25 (the lateral offset is report-only, Andrew's decision; the section "WP6 Phase 4"); 2026-12-25 (WP2 P1, the PHaRLAP tier and the V2 check, last section); 2026-12-24 (WP5 gates G3 and G4 closed, SCI-01 recorded as an open risk; the section "WP5 close-out"); 2026-12-24 (WP7 phase P1, the section before "Next, in order"); 2026-12-22 (WP6 Phase 6a, the budget tables, and the F4 diagnosis, last two sections); 2026-12-22 (WP6 Phase 4, the lateral ray deviation); 2026-12-21 (WP5 close-out, last section: complete, gates G3 and G4 closed 21 December 2026); 2026-12-11 (WP6 follow-on tracker, the low end of the trace, last section); 2026-12-07 (WP6 Phase 3, the field-model error; SW-01 amended); 2026-12-06 (WP6 Phase 2); 2026-12-05 (tracker fixes on by default, last section); 2026-12-03 (tracker fixes 1 and 2); 2026-12-02 (WP6 Phase 1b; WP5 P4 group B before it); earlier: 2026-12-01 (WP6 Phase 1a); earlier: 2026-11-27, during WP5 Phase 3 (curved-Earth facets, the sheet wrap,
 the drift tier, the onboard prior, the windowed detector with its rate per
 sequence, the Cramer-Rao harness, the joint estimators, the power-cut
 experiment, the diffuse halo and Poole's comparator done; the study next; the
@@ -497,6 +497,16 @@ wrong starts 399 to 154 over the 7,800 runs outside the Chapman cells.  The 5 m 
 900 km low-power cells (SCI-05 0.43 to 0.35 at 0.1 W); not investigated.  The regenerated uncertainty tables do not move SCI-05 or SCI-07 (the 40 m cells equal `wp7_p3_sweep_40m_startdefaults`).
 `tab:wp7closing`, `tab:wp7startrule` and the closing figure (`wp7_p3_closing`) take these numbers; the Dissertation repo is not edited here.
 
+### WP6: code and figures read the `wp6_startdefaults_*` pins (2026-12-30, branch `claude/wp6-startdefaults-figures-*`)
+
+The tests that compare the installed `range_sigma.yaml` and `bias.yaml` with a pin failed on master (installed = `wp6_startdefaults_*`, tests named `wp6_p6c_*`); they now name the startdefaults pins.  Repointed to the
+`wp6_startdefaults_*` twins: the figure functions (`wp5_route_two`, `wp5_route_two_walls`, `wp6_peak_errors`, `wp6_budget`, the 500 km row of `wp7_p3_c3_900km`), `budget_tables.PINNED_FOLDERS` (first: `default_folder()`, `budget_table()`
+and so the WP7 `trade_space` sigma columns read `wp6_startdefaults_budget`), `tilt_sweep.sweep_folder()` and the figure `wp6_tilt_sweep` (new pin `wp6_startdefaults_tilt_sweep`, closed form on the new budget levels).  One pinned
+number in a test moved: the 900 km 5 m random sigma_h of the budget figure, 3575 to 3531 m.  Not moved (not rerun): `wp6_p6b_ins09`, `wp6_p6b_depletion_*`, `m2_*`, `field_inversion`, `first_lamina*`, `law_*`; `wp6_p6d_budget` stays the pin of the
+tilt sweep of 26 December.  Redrawn into `figures_out/`: the five registered figures and the nine uncertainty figures of the Technical Volume (`wp6_sigma`, `linear`, `calib`, `f0err`, `f0fix`, `cover`, `route`, `steady`, `resid`) by
+`scripts/redraw_wp6_uncertainty_figs.py`, plus `wp6_tilt_sweep`.  Bootstrap intervals of the walls verdict on the new pins (`scripts/walls_bootstrap.py`; 5,000 resamples, seed 20261217; the method gives the TV's 45 to 81, 30 to 45 and 26 to 39 on
+the p6c pins): entry scatter at 8.7 min 61.9 m/s (43.3 to 79.1), mean of both edges 35.0 (28.3 to 41.4) at 8.7 min and 30.4 (24.6 to 36.0) at 10 min.  The `wp6_p6c_*` pins are untouched and still the ones the Technical Volume cites until Andrew moves it.
+
 ### WP7: the 5 m start loss of the defaults, `ring_partner`, and what `ox_gap` costs at 5 m (2026-12-30, branch `claude/wp7-5m-start-1798639736`)
 
 The defaults of 29 December cost the 5 m antenna (92 of 132 worse runs, wrong starts 41 to 73).  Ablation of the 92 worse runs and 92 matched unchanged ones, each switch back alone: **`ring_zero`
@@ -526,6 +536,13 @@ closers 8 are now sure, 2 stay point-share only (700 km 40 m O2 min, 900 km 20 m
 closes.  The label changes are statistical (the 100-scene shares were within 0.01 of 0.95).  The stored scenes keep their profiles but get new noise draws (noise seed = scene index + 1 and the indices shift); the reduced case on
 the stored set reproduced `wp7_p3_sweep_defaults2` run for run.  No Technical Volume number is changed; `wp7_p3_surfaces` and `wp7_p3_slices` still read `defaults2` (revise them to take the 17 rows of the new pin if
 Andrew adopts it).  `wp7_p3_sweep_defaults2` is unchanged.
+
+### WP7 close-out figures (2026-12-31, branch `claude/wp7-p3-close-figs-*`)
+
+Three registered figures drawn from `data/reference/wp7_p3_sweep_defaults2` only (`trade_space_cells.csv`, `trade_space_records.csv`), 6.8 in wide, pdf and png in `figures_out/`: `wp7_p3_surfaces` (four panels, O1 and O2 at solar minimum and
+maximum, altitude across and antenna down, the 64 crossed cells; colour and printed value are the lower of the SCI-05 and SCI-07 shares at threshold, 0.6 to 1.0; a heavy outline for a label that starts with `closes`: 42 of 64; a dot where the Wilson 95 %
+lower bound of both shares is at or above 0.95: 30 of the 42; 1400 km marked "goal" and drawn), `wp7_p3_slices` (900 km, O1, solar minimum, 5 and 20 m: SCI-07 share against power and against dwell with Wilson bars, 0.95 dashed; 5 m at 0.1 and 0.25 W 0.337 and
+0.535) and `wp7_p3_ins10` (median INS-10 level and share at or above 10 dB against altitude, O1 at solar minimum, "logged, not scored"; 900 km 10 m 8.3 dB).  `tests/unit/test_wp7_p3_close_figures.py` checks these numbers against the pin.  No run, no pin written.
 
 ## Next, in order
 
@@ -2872,3 +2889,31 @@ Strict at 4ba332e, clean tree, `python scripts/wp7_p3_run.py --stages route5_tru
 are pinned (one seed, 150 pairs; note in `data/reference/wp7_p3_diag_route_two_900km_truth.md`).  With the true O and X ranges inverted, the noise-free height-shift median error at 900 km is 42, 51, 45 and 53 m at 1, 2, 4.4 and 8.7 min at
 every antenna length, against 1.0 to 3.0 km with the tracker's trace (500 km, 5 m: 254, 204, 68 and 132 m), so the 900 km error is the trace the tracker reads.  The drift error improves clearly only at 5 m (median 44 to 23 m/s at 1 min),
 little at 10 m, not at 20 m.  `sigma_w` does not apply to one seed (it is the spread down the seeds, three or more needed).  This replaces the "exploratory, not pinned" bullet above.  The tracker rows inside these runs are not like for like with the pins.
+
+## At-a-glance figure set (2026-12-31): the processing train, the defaults and the performance
+Branch `claude/figure-set-1798680417`, from master (ae2679c).  Sixteen registered figures drawn from the pins and the live code, no study run; the data and the notes are in `src/tss/figures/glance_{train,perf,limits}.py`, the tests in `tests/unit/test_glance_figures.py`, the PDF and PNG in `figures_out/glance_*`.
+The Technical Volume chapter that uses them is `tv_glance.tex` in the Dissertation repository (branch `claude/figure-set-tv-1798680417`).
+
+| Figure | What it shows | Reads |
+|---|---|---|
+| `glance_chain` (A1) | L0 to L5 and the drift branch, with the live tier names | `config/default.yaml`, the tier classes |
+| `glance_case_chain` (A2) | one Chapman case through every layer | `data/reference/glance_case` |
+| `glance_tracker`, `glance_retrieval` (A3, A4) | the tracker and the retrieval step by step, same case | `glance_case` |
+| `glance_instrument` (A5) | step law, sweep time, dipole efficiency | `default.yaml`, `wp3_antenna_scale` |
+| `glance_switchboard` (B1) | every default on or off, read from the code, with the reason for each off | `TrackerSettings`, `peak.DEFAULTS`, the tier classes |
+| `glance_defaults_timeline`, `glance_defaults_effect` (B2, B3) | the defaults by date with the measured effect, cumulative on the same 400 ISIS-1 records | the WP4 to WP6 M2 pins, `wp7_p3_sweep*` |
+| `glance_scorecard` (C1) | verification status of the 78 requirements and the headline marks | `verification_status.yaml`, the WP6 and WP7 pins |
+| `glance_m2_gate`, `glance_height_budget`, `glance_wp7_map` (C2, C4, C5) | gate shares by segment, height-error terms and tilt sweep, WP7 closing map and the 900 km C3 check | `wp6_startdefaults_*`, `wp6_p6b_m2_isis1`, `wp7_p3_sweep_defaults2`, `wp7_p3_c3_*` |
+| `glance_sci01_isis`, `glance_c3_drift`, `glance_oblique`, `glance_band_edge` (C3, C6, C7, C8) | the open SCI-01 limit, drift routes one and two and the walls, oblique echoes, band edge and sky bracket | the pins named in each figure's footer |
+
+* **Pin carried from PR 151.**  `data/reference/wp6_startdefaults_tilt_sweep` (strict at c50be54) is copied unchanged from open PR 151 (head 23f34a2) so the height-budget figure can read it; if PR 151 merges first, the copy is identical.
+* **`data/reference/glance_case`** is an illustration, not a cited result: one Chapman `mid_day_min` case, seed 1, clutter on, the live defaults, made by `scripts/glance_case.py` in 15 to 25 s from a working tree (its `case.json` records the commit and whether the tree was dirty).
+* **Dropped.**  The A5 link budget at 500, 900 and 1400 km: no pin holds an altitude-by-altitude link budget for the current instrument (`wp3_link_budget` is the inherited point design); the sky bracket (C8) and the WP7 map (C5) carry that content.
+* **Limits the figures state.**  SCI-01 is not verified on ISIS data (the ISIS-1 "truth" peak is a Chapman cap, 363 of 400 runs); SCI-15 and SCI-23 open at 900 km; ox_gap costs 5 m route-two coverage (0.86 against 0.98 at 2 min, one profile); Rev H, the SRM and `srm_catalog.yaml` were moved to the final WP6 numbers on 2026-12-31 (section below); `verification_status.yaml` is older than the pins (the scorecard draws its counts as stored).
+
+## WP6 numbers in Rev H, the SRM and the requirement files (2026-12-31, Andrew: "Update the WP6 numbers")
+Branch `claude/wp6-numbers-reqs-*`, from master (1db8fb8); the Dissertation side is `claude/wp6-numbers-revh-*` (`Plans/amend_revh_2026-12-31.py`, `Plans/amend_srm_status_2026-12-31.py`).  No study run.
+
+* **What moved.**  The numbers quoted in Rev H and the SRM (SW-01 status line, SCI-01, SCI-23 and the section 5.5 table, MIS-10 explanation, status lines of SCI-05, SCI-07, SCI-15, SCI-18 and SCI-23) now come from `wp6_startdefaults_*`: entry edge 122, 62, 54 m/s (was 127, 64, 56), mean of both edges 69, 35, 30 (was 74, 38, 33), pooled 114, 58, 50 (was 117, 59, 51), ISIS-1 hmF2 46.1 km and NmF2 13.9 % (was 46.6, 14.0), beyond 3 sigma 0.124 and 0.202 (was 0.126, 0.201).  The M2 gate (93.1 % and 95.3 %) stays on `wp6_p6b_m2_isis1`, which keeps the earlier start rules.
+* **Not changed.**  No requirement, threshold, goal or sense.  The MIS-10 lower bound stays at 6.6 minutes, although the final pins give 6.09 minutes at 50 m/s on the equatorial evening (the share within 50 m/s at 6.6 minutes is 65 %, was 64 %): Andrew kept it (31 December 2026: "keep the MIS-10 but note the new analyzed limit"), and the analysed limit is noted in Rev H, the SRM and `verification_status.yaml`.
+* **Generated files.**  `srm_catalog.yaml` regenerated from the amended workbook; `docs/verification-status.md` and `tv_vv_status.tex` from `verification_status.yaml`, whose SCI-01, SCI-05, SCI-07, SCI-15, SCI-18 and SCI-23 entries carry `updated: 2026-12-31`.  `make_verification_table.py` now turns `(TV sec:label)` into a section reference, so the 900 km sentences that PR 119 had typed into `tv_vv_status.tex` by hand are in `verification_status.yaml` and survive a regeneration.

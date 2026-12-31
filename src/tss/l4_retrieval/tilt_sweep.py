@@ -127,12 +127,17 @@ def tilt_for_ratio(rows: Sequence[Mapping[str, float]], ratio: float = 1.1) -> f
 
 
 def sweep_folder() -> Any:
-    """``data/reference/wp6_tilt_sweep``, the pinned sweep WP7 reads."""
+    """The newest pinned sweep that exists under ``data/reference``, the one WP7 reads: ``wp6_startdefaults_tilt_sweep`` (30 December 2026, the
+    levels of ``wp6_startdefaults_budget``), else ``wp6_tilt_sweep`` (26 December 2026, ``wp6_p6d_budget``)."""
     from pathlib import Path
 
     from tss.config import repo_root
 
-    return Path(repo_root()) / "data" / "reference" / "wp6_tilt_sweep"
+    ref = Path(repo_root()) / "data" / "reference"
+    for name in ("wp6_startdefaults_tilt_sweep", "wp6_tilt_sweep"):
+        if (ref / name / "wp6_tilt_sweep.csv").exists():
+            return ref / name
+    return ref / "wp6_tilt_sweep"
 
 
 def tilt_table(config: Mapping[str, Any] | str, *, folder: Any = None, clutter: str = "on") -> Any:

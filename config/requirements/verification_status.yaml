@@ -19,6 +19,8 @@
 #
 # status_basis records what the entry was read from, so that a later audit can tell what was checked.
 # SCI-01, SCI-05, SCI-07 and SCI-18 carry the WP6 close-out of 26 December 2026 (tss-sim PR 124, Dissertation PR 98).
+# An entry with `updated:` has had its numbers or pins moved since the audit date (2026-12-31: the final wp6_startdefaults_* pins,
+# Andrew, "Update the WP6 numbers"); the SRM status line of that requirement carries that date.
 
 revision: H
 audited: 2026-12-26
@@ -27,9 +29,10 @@ vocabulary: [verified, partial, through, open, declared, outside]
 requirements:
   SCI-01:
     status: partial
+    updated: 2026-12-31
     route: "S, R.  L4 against L0 truth through the peak fit (SW-01); measured ionospheres as truth."
-    evidence: "Verified in simulation against Chapman truth: hmF2 median error 2.9 km and NmF2 0.8 % on six profiles, clutter on (wp6_p6c_peak_chapman).  foF2 ceiling test (TV sec:wp6isrlimit)."
-    open: "Not verified on measured ionospheres: hmF2 46.6 km against 20 km on 400 ISIS-1 records, scored against IRI's peak (wp6_p6c_peak_isis1).  Carried as an open risk (G3 and G4, 24 Dec 2026)."
+    evidence: "Verified in simulation against Chapman truth: hmF2 median error 2.9 km and NmF2 0.8 % on six profiles, clutter on (wp6_startdefaults_peak_chapman).  foF2 ceiling test (TV sec:wp6isrlimit)."
+    open: "Not verified on measured ionospheres: hmF2 46.1 km against 20 km on 400 ISIS-1 records, scored against IRI's peak (wp6_startdefaults_peak_isis1).  Carried as an open risk (G3 and G4, 24 Dec 2026)."
   SCI-02:
     status: partial
     route: "A.  hmF2 distribution against MIS-01 from the band-edge run."
@@ -47,8 +50,9 @@ requirements:
     open: ""
   SCI-05:
     status: partial
+    updated: 2026-12-31
     route: "S, R, O.  L5 density error against truth from the magnetoionic inversion (SW-01)."
-    evidence: "M2 campaign (wp6_p6c_campaign): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes."
+    evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records, clutter on; the gate of SW-02 passes."
     open: "In-situ comparison (DMSP, ISIS-1 probes), the mode-mislabel injection (SW-03) and flight are not done.  The ISIS-1 figures are agreement with IRI."
   SCI-06:
     status: partial
@@ -57,8 +61,9 @@ requirements:
     open: "The height-sampling part (20 km, 10 km goal) is not a metric."
   SCI-07:
     status: partial
+    updated: 2026-12-31
     route: "S, R.  L5 height error against truth from the magnetoionic inversion (SW-01)."
-    evidence: "M2 campaign (wp6_p6c_campaign): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter radar echo census (isr_echo_census)."
+    evidence: "M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec 2026): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter radar echo census (isr_echo_census)."
     open: "Incoherent scatter profiles as truth were tried and the archive is inadequate (23 Dec 2026).  The ISIS-1 figures are agreement with IRI."
   SCI-08:
     status: partial
@@ -97,9 +102,10 @@ requirements:
     open: "The Z trace below f_x is not modelled (no Z branch in L1)."
   SCI-15:
     status: partial
+    updated: 2026-12-31
     route: "S, B.  Doppler-mode simulation against a known truth drift."
     evidence: "WP5 route one at signal level (wp5_rebaseline_campaign); wp5_null_scan; V1 check c3_estimator_recovers_truth_velocity (wp5_route_one, 58 of 58 untilted and budget scenes within 1 m/s)."
-    open: "Bench Doppler injection is outside the boundary."
+    open: "Bench Doppler injection is outside the boundary.  The route-two check at 900 km does not carry the 500 km result (TV sec:wp7c3)."
   SCI-16:
     status: partial
     route: "A, S.  Residual range bias through INS-09."
@@ -112,9 +118,10 @@ requirements:
     open: "Bench (WP9)."
   SCI-18:
     status: partial
+    updated: 2026-12-31
     route: "S.  An uncertainty for every retrieved point, with its coverage stated."
-    evidence: "wp6_p6c_coverage, wp6_p6c_sigma_calibration: a sigma for every retrieved point; within 1 sigma 0.76 and 0.54 (Chapman, clutter off and on), 0.63 and 0.44 (ISIS-1)."
-    open: "Coverage is stated and not scored (G1).  Beyond 3 sigma it is 0.126 and 0.201 on ISIS-1 against 0.003 for a normal error, from trace errors the budget does not describe."
+    evidence: "wp6_startdefaults_coverage, wp6_startdefaults_sigma_calibration: a sigma for every retrieved point; within 1 sigma 0.76 and 0.54 (Chapman, clutter off and on), 0.63 and 0.44 (ISIS-1)."
+    open: "Coverage is stated and not scored (G1).  Beyond 3 sigma it is 0.124 and 0.202 on ISIS-1 against 0.003 for a normal error, from trace errors the budget does not describe."
   SCI-19:
     status: partial
     route: "A, S, B.  The 10 dB threshold through INS-10."
@@ -137,9 +144,10 @@ requirements:
     open: "Generator and wall echoes are WP10 (outside).  The detector exit of 90 % was not met."
   SCI-23:
     status: verified
+    updated: 2026-12-31
     route: "S, A.  Route two, two-node following pass, mean of both edge shifts."
-    evidence: "wp6_p6c_route_two, wp5_rebaseline_route_two; verdict closed at G4 (21 Dec 2026)."
-    open: ""
+    evidence: "wp6_startdefaults_route_two, wp5_rebaseline_route_two; verdict closed at G4 (21 Dec 2026), at 500 km."
+    open: "Not carried to 800 to 900 km: the 900 km check at 5, 10 and 20 m does not reproduce the 500 km result (TV sec:wp7c3)."
   SCI-24:
     status: declared
     route: "A.  Constellation coverage in 18:00 to 03:00 LT (Open Item 6)."
@@ -387,8 +395,9 @@ requirements:
     open: ""
   MIS-10:
     status: verified
+    updated: 2026-12-31
     route: "A.  Orbit propagation of the phased pair."
-    evidence: "route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026)."
+    evidence: "route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026), kept on 31 Dec 2026 (Andrew) against an analysed limit of 6.09 minutes at 50 m/s (wp6_startdefaults_walls_exit)."
     open: ""
   MIS-11:
     status: declared

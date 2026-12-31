@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 3661fdddf049eca7c71935b38069411981634575c647e0785de0fbfb35cbae1b
+source_sha256: 895e746542ab307f119614136a857b885b9043ee125b76ba9d4fcc5b03b21db9
 revision: H
 counts:
   SCI: 28
@@ -32,8 +32,9 @@ requirements:
     verification: 'S, R. L4 against L0 truth (SW-01); ISIS-1 and ISR profiles used as truth (SW-02); GIRO
       hmF2 at conjunctions. Verified in simulation against measured ionospheres. Status (2026-12-26):
       verified in simulation against Chapman truth. Not verified against measured ionospheres, since the
-      hmF2 error on ISIS-1 is 46.6 km against the 20 km target and the archive carries no scaled F2 peak;
-      carried as an open risk (gates G3 and G4, 24 December 2026; SW-01).'
+      hmF2 error on ISIS-1 is 46.1 km against the 20 km target and the archive carries no scaled F2 peak;
+      carried as an open risk (gates G3 and G4, 24 December 2026; SW-01). Number from wp6_startdefaults_peak_isis1
+      (updated 2026-12-31).'
     verification_methods:
     - S
     - R
@@ -101,10 +102,11 @@ requirements:
       at the spacecraft.
     verification: 'S, R, O. L5 density error against truth from the magnetoionic inversion, scored in
       requirements.yaml (SW-01); mode-mislabel injection and DMSP or ISIS-1 in-situ comparison (SW-03);
-      in flight, ISR or in-situ conjunctions and the resonance-derived f_N at the spacecraft. Status (2026-12-26):
-      partial. Evidence: M2 campaign (wp6_p6c_campaign): at threshold or better for 93.1 % of 7,790 ISIS-1
-      records, clutter on; the gate of SW-02 passes. Open: In-situ comparison (DMSP, ISIS-1 probes), the
-      mode-mislabel injection (SW-03) and flight are not done. The ISIS-1 figures are agreement with IRI.'
+      in flight, ISR or in-situ conjunctions and the resonance-derived f_N at the spacecraft. Status (2026-12-31):
+      partial. Evidence: M2 campaign (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep
+      the start rules of before 29 Dec 2026): at threshold or better for 93.1 % of 7,790 ISIS-1 records,
+      clutter on; the gate of SW-02 passes. Open: In-situ comparison (DMSP, ISIS-1 probes), the mode-mislabel
+      injection (SW-03) and flight are not done. The ISIS-1 figures are agreement with IRI.'
     verification_methods:
     - S
     - R
@@ -138,10 +140,11 @@ requirements:
       SW-02). The retrieval includes the magnetic field, without which the error is itself of the size
       of this requirement.
     verification: 'S, R. L5 height error against truth from the magnetoionic inversion, scored in requirements.yaml
-      (SW-01); ISR profiles used as truth (SW-02). Status (2026-12-26): partial. Evidence: M2 campaign
-      (wp6_p6c_campaign): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent
-      scatter radar echo census (isr_echo_census). Open: Incoherent scatter profiles as truth were tried
-      and the archive is inadequate (23 Dec 2026). The ISIS-1 figures are agreement with IRI.'
+      (SW-01); ISR profiles used as truth (SW-02). Status (2026-12-31): partial. Evidence: M2 campaign
+      (wp6_p6b_m2_isis1, the recorded-ISIS tracker settings, which keep the start rules of before 29 Dec
+      2026): at threshold or better for 95.3 % of the ISIS-1 records, median 4.2 km; incoherent scatter
+      radar echo census (isr_echo_census). Open: Incoherent scatter profiles as truth were tried and the
+      archive is inadequate (23 Dec 2026). The ISIS-1 figures are agreement with IRI.'
     verification_methods:
     - S
     - R
@@ -275,9 +278,10 @@ requirements:
       two scatterers in one range cell shows finer structure inside a bubble. Where more than one scatterer
       shares a cell, the threshold accuracy holds only once they are separated.'
     verification: 'S, B. Doppler-mode simulation against a known truth drift; bench Doppler injection
-      on the prototype. Status (2026-12-26): partial. Evidence: WP5 route one at signal level (wp5_rebaseline_campaign);
+      on the prototype. Status (2026-12-31): partial. Evidence: WP5 route one at signal level (wp5_rebaseline_campaign);
       wp5_null_scan; V1 check c3_estimator_recovers_truth_velocity (wp5_route_one, 58 of 58 untilted and
-      budget scenes within 1 m/s). Open: Bench Doppler injection is outside the boundary.'
+      budget scenes within 1 m/s). Open: Bench Doppler injection is outside the boundary. The route-two
+      check at 900 km does not carry the 500 km result (TV sec:wp7c3).'
     verification_methods:
     - S
     - B
@@ -325,10 +329,11 @@ requirements:
       coverage is stated with its tails and is not scored: the fraction of points whose height error at
       matched density is within 1σ and within 2σ of the reported uncertainty, the fraction beyond 3σ,
       and the fraction of those outside 1σ that lie too high, for each truth set and clutter state (SW-01;
-      gate G1, amended 2026-12-04). Status (2026-12-26): partial. Evidence: wp6_p6c_coverage, wp6_p6c_sigma_calibration:
-      a sigma for every retrieved point; within 1 sigma 0.76 and 0.54 (Chapman, clutter off and on), 0.63
-      and 0.44 (ISIS-1). Open: Coverage is stated and not scored (G1). Beyond 3 sigma it is 0.126 and
-      0.201 on ISIS-1 against 0.003 for a normal error, from trace errors the budget does not describe.'
+      gate G1, amended 2026-12-04). Status (2026-12-31): partial. Evidence: wp6_startdefaults_coverage,
+      wp6_startdefaults_sigma_calibration: a sigma for every retrieved point; within 1 sigma 0.76 and
+      0.54 (Chapman, clutter off and on), 0.63 and 0.44 (ISIS-1). Open: Coverage is stated and not scored
+      (G1). Beyond 3 sigma it is 0.124 and 0.202 on ISIS-1 against 0.003 for a normal error, from trace
+      errors the budget does not describe.'
     verification_methods:
     - S
   SCI-19:
@@ -435,21 +440,24 @@ requirements:
       so SCI-23 is met from the displacement of the same structure seen by a second node Δt later (route
       two of TV Chapter 8). MIS-10 sets the phasing and SCI-24 the revisit. SCI-09 sets the along-track
       sampling, which is the floor on the wall-position accuracy (σ_x = d/√12, 9.2 km for the A1 sweep);
-      the detector that places the edge sets the simulated error, 14 km for the mean of both edges and
-      24 km for the entry edge alone on the equatorial evening (§5.5).
+      the detector that places the edge sets the simulated error, 13 km for the mean of both edges and
+      23 km for the entry edge alone on the equatorial evening (§5.5).
     verification: 'S, A. Two-node following pass over a drifting simulated depletion (route two, WP5 and
       WP10), scored as the one-sigma drift error of the mean of the shifts of the depletion entry and
       exit edges (the verdict estimator, fixed before the study; the entry edge alone is reported beside
       it); phasing by orbit propagation (MIS-10). The edge error is set by the detector that places the
       edge and not by the sweep sampling (§5.5). On the equatorial evening, 120 pairs, the mean of both
-      edges scatters by 74, 38 and 33 m/s and the entry edge alone by 127, 64 and 56 m/s at 4.4, 8.7 and
-      10 minutes; on six profiles pooled, 240 pairs, the mean scatters by 117, 59 and 51 m/s (tss-sim
-      wp5_route_two_walls and wp5_route_two_walls_exit, strict, 17 December 2026; amended 2026-12-18).
-      The scatter is over the 86 % of equatorial pairs in which both edges were found; the share of all
-      pairs within 50 m/s is 52, 73 and 76 % at 4.4, 8.7 and 10 minutes. The drift error at each interval
-      is one sample of shift errors divided by the interval (amended 2026-12-19). L5 metric to be renamed
-      from drift_resolution_mps. Status (2026-12-26): verified. Evidence: wp6_p6c_route_two, wp5_rebaseline_route_two;
-      verdict closed at G4 (21 Dec 2026).'
+      edges scatters by 69, 35 and 30 m/s and the entry edge alone by 122, 62 and 54 m/s at 4.4, 8.7 and
+      10 minutes; on six profiles pooled, 240 pairs, the mean scatters by 114, 58 and 50 m/s (tss-sim
+      wp6_startdefaults_walls and wp6_startdefaults_walls_exit, strict, 30 December 2026, which rerun
+      wp5_route_two_walls and wp5_route_two_walls_exit of 17 December 2026 with the start rules of 29
+      December 2026; amended 2026-12-18 and 2026-12-31). The scatter is over the 86 % of equatorial pairs
+      in which both edges were found; the share of all pairs within 50 m/s is 53, 74 and 77 % at 4.4,
+      8.7 and 10 minutes. The drift error at each interval is one sample of shift errors divided by the
+      interval (amended 2026-12-19). L5 metric to be renamed from drift_resolution_mps. Status (2026-12-31):
+      verified. Evidence: wp6_startdefaults_route_two, wp5_rebaseline_route_two; verdict closed at G4
+      (21 Dec 2026), at 500 km. Open: Not carried to 800 to 900 km: the 900 km check at 5, 10 and 20 m
+      does not reproduce the 500 km result (TV sec:wp7c3).'
     verification_methods:
     - S
     - A
@@ -1350,19 +1358,24 @@ requirements:
       track of the first 6.6 to 10 minutes later (threshold, with the A1 sweep, on the equatorial evening
       with both edges of the depletion used; amended 2026-12-18), with a cross-track ground-track offset
       of no more than 140 km at the magnetic equator. On the six profiles pooled the 50 m/s of SCI-23
-      needs about 10.3 minutes with the tracker trace and about 7.3 minutes with the second reading. The
-      goal accuracy of SCI-23 needs about 13 minutes on the equatorial evening, beyond the 10 minute bound
+      needs about 10.0 minutes with the tracker trace and about 7.3 minutes with the second reading. The
+      goal accuracy of SCI-23 needs about 12 minutes on the equatorial evening, beyond the 10 minute bound
       of SCI-24, so it is not supported in ionogram mode; the A2 sweep was not simulated for the edge
       error (§5.5). Earth rotation moves a following node's track by about 28 km per minute at the equator,
       so near 10 minutes in the ≤30° class the planes may need an offset in right ascension rather than
       sharing one plane (§5.5). The lower bound is the interval at which the one-sigma drift error of
-      the mean of both edges reaches 50 m/s, 6.53 minutes, rounded up to 6.6 (amended 2026-12-19). At
-      6.6 minutes 64 % of all pairs are within 50 m/s, because 14 % of pairs lose an edge.
+      the mean of both edges reaches 50 m/s, 6.53 minutes with the pins of 17 December 2026, rounded up
+      to 6.6 (amended 2026-12-19). With the final start rules (tss-sim wp6_startdefaults_walls_exit, 30
+      December 2026) the interval is 6.09 minutes, and the analysed limit is therefore 6.09 minutes. The
+      lower bound is kept at 6.6 minutes (Andrew, 2026-12-31), with the analysed limit noted here. At
+      6.6 minutes 65 % of all pairs are within 50 m/s (64 % on the earlier pins), because 14 % of pairs
+      lose an edge.
     flows_from: SCI-23, SCI-24, SCI-09; §5.5
     status: New in Rev G. Not considered in any baseline document.
     verification: 'A. Orbit propagation of the phased pair: Δt and cross-track offset over the mission.
-      Mission level. Status (2026-12-26): verified. Evidence: route_two study; lower bound of 6.6 minutes
-      (Rev H, 18 Dec 2026).'
+      Mission level. Status (2026-12-31): verified. Evidence: route_two study; lower bound of 6.6 minutes
+      (Rev H, 18 Dec 2026), kept on 31 Dec 2026 (Andrew) against an analysed limit of 6.09 minutes at
+      50 m/s (wp6_startdefaults_walls_exit).'
     verification_methods:
     - A
   MIS-11:
@@ -1399,17 +1412,19 @@ requirements:
       the span scores. Against Chapman truth the errors are against the truth peak. Against ISIS-1 they
       are against IRI''s peak, because the archive carries no scaled F2 parameter, so the ISIS-1 figures
       are agreement with IRI. Status (2026-12-26): WP6 is complete. The retrieval was rerun with Jackson''s
-      lamina law, the 8-level peak fit and the cut-off of the starting value (tss-sim data/reference/wp6_p6b_*
-      and wp6_p6c_*, strict). SCI-05 and SCI-07 on the 7,790 ISIS-1 records with clutter on, scored over
+      lamina law, the 8-level peak fit and the cut-off of the starting value (tss-sim data/reference/wp6_startdefaults_*,
+      strict, with the start rules of 29 December 2026; the ISIS-1 gate of SW-02 is wp6_p6b_m2_isis1,
+      whose recorded-ISIS tracker settings keep the earlier start rules; the numbers were updated to these
+      pins on 2026-12-31). SCI-05 and SCI-07 on the 7,790 ISIS-1 records with clutter on, scored over
       the span the measured profile covers, are at threshold or better for 93.1 % and 95.3 % of the records
       (SCI-07 median 4.2 km), and the gate of SW-02 passes with clutter on and off. SCI-01 on the six
       Chapman profiles with clutter on gives an hmF2 median error of 2.9 km and an NmF2 median error of
-      0.8 % (30 runs, targets 20 km and 15 %). On 400 ISIS-1 records the hmF2 median error is 46.6 km
-      and the NmF2 median error 14.0 %, against IRI''s peak, so SCI-01 is not verified on measured ionospheres
+      0.8 % (30 runs, targets 20 km and 15 %). On 400 ISIS-1 records the hmF2 median error is 46.1 km
+      and the NmF2 median error 13.9 %, against IRI''s peak, so SCI-01 is not verified on measured ionospheres
       and is carried as an open risk (gates G3 and G4, 24 December 2026). SCI-18 delivers a sigma for
       every retrieved point. The coverage is stated and not scored: within 1 sigma it is 0.76 and 0.54
       for the Chapman set (clutter off and on) and 0.63 and 0.44 for ISIS-1, and beyond 3 sigma 0.009,
-      0.036, 0.126 and 0.201, against 0.003 for a normal error. The delivered sigma is therefore optimistic
+      0.036, 0.124 and 0.202, against 0.003 for a normal error. The delivered sigma is therefore optimistic
       on the measured records, and the tails come from trace errors that the budget does not describe.
       The density and height errors are scored against SCI-05 and SCI-07 only when the echoes were made
       with the magnetoionic group index and the inversion corrected for the magnetic field; a field-free

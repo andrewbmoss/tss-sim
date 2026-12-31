@@ -160,7 +160,7 @@ def test_the_route_two_figure_reads_the_pinned_run(tmp_path):
     from tss.figures import figures
 
     record = figures.FIGURES["wp5_route_two"]
-    assert record.inputs == ("data/reference/wp6_p6c_route_two/wp5_route_two_pairs.csv",)
+    assert record.inputs == ("data/reference/wp6_startdefaults_route_two/wp5_route_two_pairs.csv",)
     rows = figures.read_table(repo_root() / record.inputs[0])
     got = figures.route_two_series(rows, "truth")
     assert got["dt_s"] == [60.0, 120.0, 264.0, 522.0]
