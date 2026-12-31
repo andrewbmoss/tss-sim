@@ -497,6 +497,25 @@ wrong starts 399 to 154 over the 7,800 runs outside the Chapman cells.  The 5 m 
 900 km low-power cells (SCI-05 0.43 to 0.35 at 0.1 W); not investigated.  The regenerated uncertainty tables do not move SCI-05 or SCI-07 (the 40 m cells equal `wp7_p3_sweep_40m_startdefaults`).
 `tab:wp7closing`, `tab:wp7startrule` and the closing figure (`wp7_p3_closing`) take these numbers; the Dissertation repo is not edited here.
 
+### WP7: the 5 m start loss of the defaults, `ring_partner`, and what `ox_gap` costs at 5 m (2026-12-30, branch `claude/wp7-5m-start-1798639736`)
+
+The defaults of 29 December cost the 5 m antenna (92 of 132 worse runs, wrong starts 41 to 73).  Ablation of the 92 worse runs and 92 matched unchanged ones, each switch back alone: **`ring_zero`
+is the cause** (wrong starts 35 on the defaults, 8 with all rules off, 12 with `ring_zero` off; `start_agree`, `ox_gap` and `start_support_floor` move none or 1).  At 5 m and low power the f_N resonance first clears the
+6 dB cut at 22 to 30 km, outside the 22 km window, while the upper-hybrid ring still rings from zero; the start then reads f_UH (1.16 to 1.27 times) or the trace floor (1.5 times or more).  New option
+**`TrackerSettings.ring_partner`**, on by default (`True`, moot where `ring_zero` is off): a weak f_N column that satisfies the pair test with a ringing upper hybrid is its partner.  Held-out (not used to find it): 40 m 335
+runs 0 worse, 1 better; 20 m 212 unchanged; 10 m 74, 1 worse; 450 unchanged controls untouched.  A 32 km window recovers more at 5 m but moves 10, 20 and 40 m the wrong way, so it is not kept.
+
+Strict reruns (clean 383a3a7): **`wp7_p3_sweep_defaults2`** (8,760 runs, 3.95 h) and **`wp7_p3_c3_route_two_900km_5m_defaults2`** (0.61 h), new folders; nothing repinned.  Against `wp7_p3_sweep_defaults`: no cell changes its closing label (42 of 64),
+60 runs change (39 better, 7 worse), 5 m wrong starts 73 to 59 (stored sweep 41), 5 m SCI-05 within 0.15 1780 to 1792 and SCI-07 within 20 km 1718 to 1733, 10 m one run worse, 20 m and 40 m unchanged (40 m wrong starts stay 35);
+verdicts 2 up (500 km 5 m O2 min back to goal).  Against the stored sweep: 40 verdict moves up, none down.  9 cells differ (`cells_vs_sweep_defaults.csv`); the `tab:wp7closing` rows of the 5 m 900 km power and dwell slices and
+1400 km 5 m rows take the new shares.  The 500 km probe (240 Chapman, 200 simulated ISIS-1) moves no run, so the `wp6_startdefaults_*` pins stay.
+
+**The 5 m route-two coverage loss is `ox_gap`, not the start.**  `high_night` at 2 min is 0.86 (true start 0.868) against 0.976 (0.984) with the rule off; only `ox_gap` off restores it.  The 5 m O trace of that profile has an
+80 km ledge (573 km at 1.53 MHz, 647 to 653 km at 1.61 to 1.78 MHz) that the X range implied by the samples below reaches, so 3 to 7 real O samples leave the O path; 3 of 20 passes keep 13 to 20 of 25 columns.  `ox_gap_bridge`
+(off by default, new option, kept): 0.936 / 0.928, but it undoes the 20 m long-dwell gain (design cell 86 to 82 within 20 km), so it is not a default.  The decision to keep `ox_gap` on is the coordinator's (Andrew may change it);
+the Technical Volume states the 5 m `high_night` cost as a limit.  Not rerun: the 5 m walls pin (`wp7_p3_c3_walls_900km_5m_defaults`, `eq_evening_max`), the 10 and 20 m route two (the sweep moves 1 run at 10 m and none at 20 m).
+Figures `wp7_p3_closing`, `wp7_p3_40m_startrule`, `wp7_p3_c3_900km` now read the `defaults2` pins.  `docs/tracker.md` has the `ring_partner` and `ox_gap_bridge` paragraphs.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
