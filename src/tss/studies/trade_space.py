@@ -581,6 +581,21 @@ def with_tracker(config: dict[str, Any], options: dict[str, Any] | None) -> dict
     return {**config, "tiers": {**config["tiers"], "l3": l3}}
 
 
+def with_sky_offset(config: dict[str, Any], offset_db: float | None) -> dict[str, Any]:
+    """``config`` with ``sky_offset_db`` set in the ``l2`` entry of ``tiers``, for every cell; ``config`` is not modified.
+
+    ``full.sky_offset_db`` of the sweep block: the sky-noise sensitivity run of 31 December 2026 (the second sky of Hartz 1969, about
+    2.4 dB above the L2 default near 1 MHz).  Without an offset ``config`` itself is returned, so a sweep that sets none runs exactly as before.
+    """
+    if offset_db is None:
+        return config
+    if not math.isfinite(float(offset_db)):
+        raise ValueError("full.sky_offset_db must be finite")
+    l2 = config["tiers"]["l2"]
+    l2 = {"name": l2} if isinstance(l2, str) else dict(l2)
+    return {**config, "tiers": {**config["tiers"], "l2": {**l2, "sky_offset_db": float(offset_db)}}}
+
+
 def cell_config(config: dict[str, Any], c: dict[str, Any]) -> dict[str, Any]:
     """The campaign configuration one cell runs: ``config`` itself unless the cell is a slice.
 
@@ -982,6 +997,7 @@ def run_sweep(out_dir: Path, *, config: dict[str, Any], manifest: Any, block: di
     t0 = time.perf_counter()
     full = dict(block["full"])
     config = with_tracker(config, full.get("tracker"))
+    config = with_sky_offset(config, full.get("sky_offset_db"))
     plan = sweep_plan(block)
     bars = {"bar_threshold": float(block["verdict"]["bar_threshold"]), "bar_goal": float(block["verdict"]["bar_goal"])}
     alt_m, _ = campaign_grids(config)

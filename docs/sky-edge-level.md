@@ -32,6 +32,16 @@ tiers:
 
 The record of the sweep (`describe()`) carries `sky_edge_k` only when it is set.
 
+## Sky offset (`sky_offset_db`, 31 December 2026)
+
+`BaselineInstrument(sky_offset_db=...)` adds a level in dB to the sky temperature at every frequency, `T_sky * 10**(offset / 10)`, on
+whichever sky the other options give (the default curve, `sky_edge_k` or `sky_reference`).  The default, `None`, leaves the sky as it was and
+the record without the key; the value must be finite.  It is the sensitivity run for the second sky of Hartz (1969), about 2.4 dB above the
+L2 default near 1 MHz, and the sweep block sets it for every cell with `trade_space.full.sky_offset_db`.  The stages `sky_offset` (the 32 crossed
+cells at 700 and 900 km, 100 scenes, the scenes and seeds of `wp7_p3_sweep_defaults2`, folder `wp7_p3_sky_plus2p4db`) and `sky_offset_400`
+(the 17 borderline cells at 400 scenes, `wp7_p3_sky_plus2p4db_400`) of `scripts/wp7_p3_run.py` run it.  The L2 default and every existing pin
+are unchanged.
+
 In the trade study the pilot block crosses its cells with levels: `trade_space.pilot.sky_k: [null, 1.0e7, 4.0e7]`.  `null`
 is the model as it is; a number adds `_sky1e07k` or `_sky4e07k` to the cell's name (the name
 `feasibility.cell_name` gives a slice cell).  The scenes of a cell do not depend on the sky, so a slice reuses the scene

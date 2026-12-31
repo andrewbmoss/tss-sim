@@ -495,6 +495,11 @@ class BaselineInstrument:
         The name of a WP12 sky level (:mod:`tss.l2_instrument.sky_reference`), or ``None`` (the default) for the model as
         it is.  It resolves to ``sky_edge_k`` and cannot be given together with it.  ``wp12_working_*`` is the
         range Andrew adopted on 31 December 2026; the default stays ``None``.  The record carries the name when it is set.
+    sky_offset_db
+        A level in dB added to the sky temperature at every frequency (``T_sky * 10**(sky_offset_db / 10)``), or ``None`` (the
+        default) for the sky as it is.  It applies to whichever sky the other options give and must be finite.  It is the
+        sensitivity run of 31 December 2026 for the second sky of Hartz (1969), about 2.4 dB above the L2 default near 1 MHz.
+        The record carries it only when it is set, so every other record is as it was.
     quantise
         Whether to run the quantiser.  Off is useful for isolating whether an
         effect is quantisation or something else.
@@ -522,6 +527,7 @@ class BaselineInstrument:
         sky_model: str = "franklin",
         sky_edge_k: float | None = None,
         sky_reference: str | None = None,
+        sky_offset_db: float | None = None,
         quantise: bool = True,
         in_dwell_dispersion: bool = True,
         isolation: Mapping[str, Any] | None = None,
@@ -576,6 +582,9 @@ class BaselineInstrument:
             if not float(sky_edge_k) > 0.0:
                 raise ValueError("sky_edge_k must be positive")
         self.sky_edge_k = None if sky_edge_k is None else float(sky_edge_k)
+        if sky_offset_db is not None and not math.isfinite(float(sky_offset_db)):
+            raise ValueError("sky_offset_db must be finite")
+        self.sky_offset_db = None if sky_offset_db is None else float(sky_offset_db)
         self.quantise = bool(quantise)
         self.in_dwell_dispersion = bool(in_dwell_dispersion)
         self.isolation = dict(isolation or {})
@@ -708,6 +717,8 @@ class BaselineInstrument:
         """``T_a = eta T_sky + (1-eta) T_phys`` at the given frequencies."""
         eta = undb(self.efficiency_db(f_mhz))
         t_sky = np.asarray(sky_temperature(f_mhz, self.sky_model, edge_k=self.sky_edge_k), dtype=float)
+        if self.sky_offset_db is not None:
+            t_sky = t_sky * 10.0 ** (self.sky_offset_db / 10.0)
         return antenna_noise_temperature_k(eta, t_sky, self.antenna.physical_temperature)
 
     # -- the contract --------------------------------------------------------
@@ -1163,6 +1174,7 @@ class BaselineInstrument:
             "sky_model": self.sky_model,
             **({"sky_edge_k": self.sky_edge_k} if self.sky_edge_k is not None else {}),
             **({"sky_reference": self.sky_reference} if self.sky_reference is not None else {}),
+            **({"sky_offset_db": self.sky_offset_db} if self.sky_offset_db is not None else {}),
             "noise_floor_f_mhz": floor_f_mhz.tolist(),
             "noise_reference_extrapolated": bool(np.any(is_extrapolated(floor_f_mhz))),
             "transmit_impairments": dict(imp.describe()),
@@ -1602,6 +1614,7 @@ class BaselineInstrument:
             "sky_model": self.sky_model,
             **({"sky_edge_k": self.sky_edge_k} if self.sky_edge_k is not None else {}),
             **({"sky_reference": self.sky_reference} if self.sky_reference is not None else {}),
+            **({"sky_offset_db": self.sky_offset_db} if self.sky_offset_db is not None else {}),
             "quantise": self.quantise,
             "in_dwell_dispersion": self.in_dwell_dispersion,
             # both change the samples (code review M-02)
