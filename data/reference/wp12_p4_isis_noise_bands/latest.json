@@ -1,0 +1,173 @@
+{
+  "study": "wp12_isis_noise_bands",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp12_p4_isis_noise_bands",
+  "manifest": "data\\reference\\wp12_p4_isis_noise_bands\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_inputs.csv",
+    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_ionograms.csv",
+    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_bands.csv",
+    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_occurrence.csv",
+    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_noise_bands.png",
+    "data\\reference\\wp12_p4_isis_noise_bands\\summary.md"
+  ],
+  "metrics": {
+    "altitude_window_km": [
+      900.0,
+      1432.0
+    ],
+    "ionograms": 164,
+    "passes": 68,
+    "by_satellite": {
+      "isis1": 18,
+      "isis2": 146
+    },
+    "by_year_group": {
+      "1969 to 1970 (ISIS-1)": 18,
+      "1975 to 1978": 112,
+      "1979": 34
+    },
+    "by_region": {
+      "auroral": 46,
+      "mid-latitude": 52,
+      "equatorial": 66
+    },
+    "skipped": {
+      "unreadable": 0,
+      "outside_altitude": 9,
+      "no_frequency_axis": 7
+    },
+    "bands": 320,
+    "share_of_bands_on_gyro_ladder": 0.521875,
+    "class_counts": [
+      15.0,
+      30.0,
+      60.0
+    ],
+    "min_rows": 3,
+    "ladder_tolerance": 0.15,
+    "fixed_frequency_intervals": {
+      "1969 to 1970 (ISIS-1)": [],
+      "1975 to 1978": [
+        [
+          0.9000000000000001,
+          0.9800000000000001,
+          0.5982142857142857
+        ]
+      ],
+      "1979": []
+    },
+    "residual_share_all_regions": {
+      "1969 to 1970 (ISIS-1)": {
+        "0.1-0.33": {
+          "share": 0.1111111111111111,
+          "ci_lo": 0.031018868453582787,
+          "ci_hi": 0.3280024486660421,
+          "ionograms": 18,
+          "pass_share": 0.13333333333333333,
+          "passes": 15
+        },
+        "0.33-0.6": {
+          "share": 0.16666666666666666,
+          "ci_lo": 0.05836470400465757,
+          "ci_hi": 0.39222499638359243,
+          "ionograms": 18,
+          "pass_share": 0.2,
+          "passes": 15
+        },
+        "0.6-1.04": {
+          "share": 0.1111111111111111,
+          "ci_lo": 0.031018868453582787,
+          "ci_hi": 0.3280024486660421,
+          "ionograms": 18,
+          "pass_share": 0.13333333333333333,
+          "passes": 15
+        },
+        "1.04-1.2": {
+          "share": 0.1111111111111111,
+          "ci_lo": 0.031018868453582787,
+          "ci_hi": 0.3280024486660421,
+          "ionograms": 18,
+          "pass_share": 0.13333333333333333,
+          "passes": 15
+        }
+      },
+      "1975 to 1978": {
+        "0.1-0.33": {
+          "share": 0.09821428571428571,
+          "ci_lo": 0.05572918231381242,
+          "ci_hi": 0.16734784700898697,
+          "ionograms": 112,
+          "pass_share": 0.16666666666666666,
+          "passes": 36
+        },
+        "0.33-0.6": {
+          "share": 0.16964285714285715,
+          "ci_lo": 0.11137815153115602,
+          "ci_hi": 0.24981851702314575,
+          "ionograms": 112,
+          "pass_share": 0.2777777777777778,
+          "passes": 36
+        },
+        "0.6-1.04": {
+          "share": 0.4732142857142857,
+          "ci_lo": 0.383176074674878,
+          "ci_hi": 0.5650290606133086,
+          "ionograms": 112,
+          "pass_share": 0.6944444444444444,
+          "passes": 36
+        },
+        "1.04-1.2": {
+          "share": 0.35714285714285715,
+          "ci_lo": 0.27449449776286317,
+          "ci_hi": 0.44926622377413217,
+          "ionograms": 112,
+          "pass_share": 0.5555555555555556,
+          "passes": 36
+        }
+      },
+      "1979": {
+        "0.1-0.33": {
+          "share": 0.029411764705882353,
+          "ci_lo": 0.00521077192559663,
+          "ci_hi": 0.1491590221634482,
+          "ionograms": 34,
+          "pass_share": 0.058823529411764705,
+          "passes": 17
+        },
+        "0.33-0.6": {
+          "share": 0.029411764705882353,
+          "ci_lo": 0.00521077192559663,
+          "ci_hi": 0.1491590221634482,
+          "ionograms": 34,
+          "pass_share": 0.058823529411764705,
+          "passes": 17
+        },
+        "0.6-1.04": {
+          "share": 0.23529411764705882,
+          "ci_lo": 0.12436838109244344,
+          "ci_hi": 0.3999646280826443,
+          "ionograms": 34,
+          "pass_share": 0.17647058823529413,
+          "passes": 17
+        },
+        "1.04-1.2": {
+          "share": 0.3235294117647059,
+          "ci_lo": 0.19131451326458573,
+          "ci_hi": 0.4915741595188061,
+          "ionograms": 34,
+          "pass_share": 0.23529411764705882,
+          "passes": 17
+        }
+      }
+    },
+    "means": "occurrence is the share of ionograms with enhanced receiver output over the full range scale in a frequency segment; counts are film density of unknown transfer curve; an upper bound on natural bands, not a level",
+    "settled": false
+  },
+  "work_packages": [
+    "WP12"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
