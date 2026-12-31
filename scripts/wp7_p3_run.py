@@ -23,6 +23,13 @@ Added on 29 December 2026, after ``ring_zero``, ``start_agree`` and ``start_supp
 ``s40_defaults``   the 16 cells again with the defaults (no tracker option set), into ``wp7_p3_sweep_40m_startdefaults``.
 ``route5_defaults``   route two at 900 km, 5 m (the 5 m pin ran with the start rule off), into ``wp7_p3_c3_route_two_900km_5m_defaults``.
 
+Added on 31 December 2026, the sky-noise sensitivity of the WP7 grid (Hartz 1969 against the L2 default, 2.4 dB more sky near 1 MHz):
+
+``sky_offset``      the 32 crossed cells at 700 and 900 km, 100 scenes each on the stored scene sets of ``wp7_p3_sweep`` (paired with
+            ``wp7_p3_sweep_defaults2``), with ``trade_space.full.sky_offset_db=2.4``: about 3,200 runs, 1.4 h on 18 workers, into
+            ``wp7_p3_sky_plus2p4db``.
+``sky_offset_400``  the 17 borderline cells again at 400 scenes (``refine_borderline``) with the same offset, into ``wp7_p3_sky_plus2p4db_400``.
+
 Added on 30 December 2026, after ``ring_partner`` became a tracker default (the 5 m start loss of the 29 December defaults):
 
 ``sweep_defaults2``   the whole sweep again on the stored scene sets, into ``wp7_p3_sweep_defaults2``.
@@ -76,12 +83,18 @@ ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
 CONFIGURATION_900 = "wp7_a1_900km_5m"
 ROUTE_SEEDS = list(range(1, 11))
 SCENE_DIR = "data/reference/wp7_p3_sweep/scene_sets"
+SKY_OFFSET_DB = 2.4
 START_FINDER = {"ring_zero": True, "start_agree": True}
 
 
 def cells_40m() -> list[str]:
     """The 16 crossed 40 m cells of the sweep."""
     return [f"wp7_a1_{h}km_40m_{c}_{sol}" for h in (500, 700, 900, 1400) for c in ("o1", "o2") for sol in ("min", "max")]
+
+
+def cells_sky() -> list[str]:
+    """The 32 crossed cells at 700 and 900 km (four antennas, O1 and O2, solar minimum and maximum)."""
+    return [f"wp7_a1_{h}km_{m}m_{c}_{sol}" for h in (700, 900) for m in (5, 10, 20, 40) for c in ("o1", "o2") for sol in ("min", "max")]
 
 
 def cells_borderline(pin: str = "data/reference/wp7_p3_sweep_defaults2") -> list[str]:
@@ -186,6 +199,21 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
                      "--set", f"trade_space.full.only={json.dumps(cells_borderline())}",
                      "--set", "trade_space.full.total=400", "--set", "trade_space.full.extend_total=100",
                      "--set", f'trade_space.full.extends_dir="{SCENE_DIR}"']
+    if stage == "sky_offset":          # 31 Dec 2026: the 32 crossed cells at 700 and 900 km with 2.4 dB more sky, paired with defaults2 (same scenes and seeds)
+        out = "wp7_p3_sky_plus2p4db"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_sky())}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"',
+                     "--set", f"trade_space.full.sky_offset_db={SKY_OFFSET_DB}"]
+    if stage == "sky_offset_400":      # the 17 borderline cells at 400 scenes (as refine_borderline) with the same offset
+        out = "wp7_p3_sky_plus2p4db_400"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_borderline())}",
+                     "--set", "trade_space.full.total=400", "--set", "trade_space.full.extend_total=100",
+                     "--set", f'trade_space.full.extends_dir="{SCENE_DIR}"',
+                     "--set", f"trade_space.full.sky_offset_db={SKY_OFFSET_DB}"]
     if stage == "s40_defaults":
         out = "wp7_p3_sweep_40m_startdefaults"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",

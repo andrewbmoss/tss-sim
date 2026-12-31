@@ -553,6 +553,13 @@ Figures that now read it: `wp7_p3_surfaces`, `wp7_p3_ins10`, `wp7_p3_slices` (th
 (Wilson lower bound at least 0.95 on both SCI-05 and SCI-07) 39; by antenna 9/11/11/10 and 9/11/10/9; by altitude 16/15/10/0 and 16/14/9/0; INS-10 shares and medians of the O1 solar-minimum cells.  **The Technical Volume text
 still says 42 of 64** (`tv_glance.tex`, `tv_wp7.tex` about lines 53, 126, 518) and needs the 41 and 39.  The glance scorecard foot no longer says Rev H and the SRM quote older WP6 numbers (they were updated by PRs 154 and 155).
 
+### WP7: sky-noise sensitivity, `sky_offset_db` (2026-12-31, branch `claude/wp7-sky-offset-*`)
+
+New L2 option `sky_offset_db` (default `None`: bit-identical, absent from the record) multiplies the sky temperature at every frequency by `10**(offset/10)`; `trade_space.full.sky_offset_db` sets it for the cells of a sweep.
+Stages `sky_offset` (32 crossed cells at 700 and 900 km, 100 scenes on the stored scene sets, 2.4 dB, folder `wp7_p3_sky_plus2p4db`, paired with `wp7_p3_sweep_defaults2`) and `sky_offset_400` (the 17 borderline cells at 400 scenes,
+`wp7_p3_sky_plus2p4db_400`).  Tests: `tests/unit/test_sky_offset.py`.  A reduced check (12 scenes of 700 km 5 m O1 minimum) changes 37 of 52 numeric run columns against defaults2, so the option reaches the chain.  Results: see the pin README
+when the run is done (Andrew approved the run on 31 Dec 2026).
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
