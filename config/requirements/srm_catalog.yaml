@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 935804e78123e2be99b1bae163c8a1c07307877333d5fd311cafa2b31bdeec2d
+source_sha256: 2697b32b8d3824ab1f007d09709a0843641e32320bbfc931475302afcc20bab6
 revision: H
 counts:
   SCI: 28
@@ -369,17 +369,18 @@ requirements:
     basis: Franklin & MacLean measured this in situ from Alouette over several years, from 0.6 to 14 MHz,
       and extrapolated it to 2–3×10⁷ K from 0.1 to 0.6 MHz. It is the correct reference for a spaceborne
       HF sounder; see §7, Finding F4.
-    verification: 'A, R. Cane bracket; Wind/WAVES RAD1; ISIS-1 AGC records (WP12). Status (2026-12-31):
-      partial. Evidence: sky_noise_bracket (WP12 P1, 24 Dec 2026): 0.33 MHz bracket per antenna length.
-      wp12_wind_sky_floor (P2, 26 Dec 2026): measured quiet floor of 1.43e7 to 3.21e7 K at 0.33 MHz from
-      Wind/WAVES RAD1, before 4 Aug 2000 only. wp12_p3_akr_availability (P3): AKR-like emission removes
-      0.04 to 0.16 % of polar soundings at 0.33 to 0.6 MHz at 900 km (0.04 to 0.14 % at 1400 km), a lower
-      bound. wp12_p5_band_edge_working (P5): sky-dominance margin at 0.33 MHz for the 5, 10, 20 and 40
-      m dipoles over a working bracket of 1.1e7 to 3.3e7 K (the coordinator''s working choice, not adopted).
-      Open: The Franklin and MacLean replication (V3) has not run. Wind/WAVES gives upper limits only
-      after 4 Aug 2000. ISIS-1 AGC reduction (P4): feasibility checked, recommendation no-go for an absolute
-      level, Andrew''s decision. Adopting the working bracket in the L2 default is Andrew''s decision
-      (P5).'
+    verification: 'A, R. Cane bracket; Wind/WAVES RAD1 (WP12 P2); DEMETER statistics of auroral kilometric
+      radiation (WP12 P3); a census of intense noise bands on ISIS-1 ionograms in place of an AGC reduction
+      (WP12 P4). Status (2026-12-31): partial. Evidence: sky_noise_bracket (WP12 P1, 24 Dec 2026): 0.33
+      MHz bracket per antenna length. wp12_wind_sky_floor (P2, 26 Dec 2026): measured quiet floor of 1.43e7
+      to 3.21e7 K at 0.33 MHz from Wind/WAVES RAD1, before 4 Aug 2000 only. wp12_p3_akr_availability (P3):
+      AKR-like emission removes 0.04 to 0.16 % of polar soundings at 0.33 to 0.6 MHz at 900 km (0.04 to
+      0.14 % at 1400 km), a lower bound. wp12_p5_band_edge_working (P5): sky-dominance margin at 0.33
+      MHz for the 5, 10, 20 and 40 m dipoles over a working bracket of 1.1e7 to 3.3e7 K (the coordinator''s
+      working choice, not adopted). Open: The Franklin and MacLean replication (V3) has not run. Wind/WAVES
+      gives upper limits only after 4 Aug 2000. ISIS-1 AGC reduction (P4): feasibility checked, recommendation
+      no-go for an absolute level, Andrew''s decision. Adopting the working bracket in the L2 default
+      is Andrew''s decision (P5).'
     verification_methods:
     - A
     - R
@@ -406,18 +407,37 @@ requirements:
     family: SCI
     requirement: Deliver a valid profile from a stated fraction of ionograms in the natural interference
       environment, by band segment and by region.
-    threshold: TBD, set by Open Item 14
-    goal: TBD
+    threshold: 95 % of ionograms deliver a valid profile in every cell of region and band segment, except
+      90 % in the auroral zone below 1.04 MHz (Andrew, 2026-12-31)
+    goal: 99 % of ionograms deliver a valid profile in every cell of region and band segment (Andrew,
+      2026-12-31)
     basis: 'The band bottom is the local plasma frequency by construction and is the noisiest part of
       the band: plasma resonances, quasi-thermal noise peaking at f_N, noise bands below f_UH up to +80
       dB, auroral kilometric radiation, solar bursts and ground transmitters (§5.11). Each removes sweeps,
       or parts of a sweep, from use, which is an availability problem rather than a sensitivity one. The
       fraction needed is set by what the constellation science needs, which only ray-path modelling of
-      the constellation can say.'
+      the constellation can say. The form (2026-12-31): the fraction of ionograms that deliver a valid
+      profile (SCI-05 and SCI-07 at threshold), tabulated by three regions (the auroral zone at or above
+      55 degrees invariant latitude, mid-latitude and the equator) and three band segments (0.33 to 0.6
+      MHz, 0.6 to 1.04 MHz and above 1.04 MHz), scored in simulation for the natural interference that
+      exists as a model.'
     verification: 'A, S, R. Environment occurrence from Alouette/ISIS and DEMETER records; constellation
       ray-path modelling (Chartier verification project); availability demonstrated in simulation (WP12).
-      Value TBD (Open Item 14). Status (2026-12-26): open. Evidence: None. Open: The value is TBD (Open
-      Item 14). WP12 gives the supply side.'
+      Value set 2026-12-31 (Andrew): 95 % at threshold and 99 % at goal in every cell of region and band
+      segment, except 90 % at threshold in the auroral zone below 1.04 MHz. Supply side (WP12 P3, tss-sim
+      wp12_p3_akr_availability, from Parrot et al. 2022, a lower bound on the loss): auroral kilometric
+      radiation alone removes 0.04 to 0.16 % of the soundings of a polar orbit at 900 km in 0.33 to 0.6
+      MHz and 0.05 to 0.19 % in 0.33 to 1.04 MHz, and none at 30 degrees inclination. The demand side
+      stays open (Open Item 14): the ray-path modelling of the constellation has not run, and the value
+      stands until the oblique-link demand is known. SCI-28 is not yet scored by any run: scoring it needs
+      the share of scenes that deliver a valid profile by region and band segment, with the interference
+      model applied. Status (2026-12-31): open. Evidence: Supply side only: wp12_p3_akr_availability (AKR
+      alone removes 0.04 to 0.16 % of polar soundings at 900 km in 0.33 to 0.6 MHz and 0.05 to 0.19 %
+      in 0.33 to 1.04 MHz, none at 30 degrees; a lower bound). Open: Not scored by any run: the table
+      of the share of scenes that deliver a valid profile by region and band segment, with the interference
+      model applied, has not been built. The demand side (Open Item 14, ray-path modelling of the constellation)
+      has no number, so the value stands until the oblique-link demand is known. Only AKR is quantified
+      on the supply side.'
     verification_methods:
     - A
     - S
@@ -735,17 +755,18 @@ requirements:
     status: 'tss-sim smoke campaign, A1 on the 5 m dipole with INS-30 and INS-31 at threshold (2026-10-29):
       25.9 dB minimum over the scored echoes; the two cutoff-step echoes reach 18.9 dB. The earlier 38.5
       dB median and 33.1 dB minimum came from the inherited TISC link budget (300 km, legacy antenna).
-      Availability clause waits on SCI-28.'
+      The availability clause refers to SCI-28, which is set (2026-12-31) and not yet scored.'
     verification: 'A, S, B. Link budget; L5 metric snr_db_min_at_truth_echoes, with the cutoff steps reported
-      as snr_db_min_at_cutoff_steps; bench. Availability clause waits on SCI-28. Detector: the stated-P_fa
-      test of tss.l3_signal.detect, 1×10⁻⁴ per range cell (ordered statistic, 9.7 dB over the mean noise),
-      noise reference from the echo-free negative-beat half; SNR against that noise floor, signal to noise
-      plus clutter reported beside it (decision G1; stated 2026-11-06). Status (2026-12-31): partial.
-      Evidence: wp3_reference_echo (V1 and V2 chain check, worst loss 0.99 dB against 1.5 dB), wp8_transcription
-      (MATLAB transcription of the link budget against the Python reference, 257 of 257 quantities agree
-      at a relative tolerance of 1e-12), wp3_link_budget (27.8 dB median per cell at 1050 km, 159 steps),
-      wp4_baseline, wp4_p4_clutter. Open: Availability clause waits on SCI-28. Band-edge noise is a bracket
-      (Open Item 1). Bench is outside the boundary.'
+      as snr_db_min_at_cutoff_steps; bench. The availability clause refers to SCI-28, which is set (2026-12-31)
+      and not yet scored. Detector: the stated-P_fa test of tss.l3_signal.detect, 1×10⁻⁴ per range cell
+      (ordered statistic, 9.7 dB over the mean noise), noise reference from the echo-free negative-beat
+      half; SNR against that noise floor, signal to noise plus clutter reported beside it (decision G1;
+      stated 2026-11-06). Status (2026-12-31): partial. Evidence: wp3_reference_echo (V1 and V2 chain
+      check, worst loss 0.99 dB against 1.5 dB), wp8_transcription (MATLAB transcription of the link budget
+      against the Python reference, 257 of 257 quantities agree at a relative tolerance of 1e-12), wp3_link_budget
+      (27.8 dB median per cell at 1050 km, 159 steps), wp4_baseline, wp4_p4_clutter. Open: The availability
+      clause refers to SCI-28, which is set (2026-12-31) and not yet scored. Band-edge noise is a range
+      of 1.1e7 to 3.3e7 K at 0.33 MHz (adopted 2026-12-31, WP12). Bench is outside the boundary.'
     verification_methods:
     - A
     - S
@@ -1346,8 +1367,11 @@ requirements:
     status: 129 unique raypaths between two co-orbital sounders at 890 km over a 2-20 MHz scan (Chartier
       2022); to be re-checked by constellation ray-path modelling (Open Item 14).
     verification: 'A, S. Oblique ray tracing between nodes (Chartier verification project). Open Item
-      14. Status (2026-12-26): declared. Evidence: route_two_network; the Chartier count of 129 of 273
-      raypaths. Open: Open Item 14.'
+      14. Status (2026-12-31): declared. Evidence: route_two_network; the Chartier count of 129 of 273
+      raypaths; oblique_b2 and oblique_b2_128 (closure of the links between spacecraft, geometry only);
+      chartier2022_b1 (the authors'' script through PHaRLAP, 98 of 273). Open: Open Item 14. The link
+      results hold no noise or interference and are the demand side input for SCI-28, whose value was
+      set on 2026-12-31 with the demand side left open.'
     verification_methods:
     - A
     - S

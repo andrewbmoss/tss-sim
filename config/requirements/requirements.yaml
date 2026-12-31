@@ -277,7 +277,8 @@ requirements:
       reference exists.  Below 0.6 MHz the reference is an extrapolation, which
       is what WP12 exists to close.  Rev G adds an availability clause: the
       10 dB holds in the fraction of sweeps SCI-28 requires, outside declared
-      interference intervals.  SCI-28's value is TBD (Open Item 14), so only
+      interference intervals.  SCI-28's value is set (31 December 2026) and is not
+      yet scored, so only
       the SNR is scored.  INS-10 states no goal in the requirement
       document; the 20 dB previously carried here is SCI-19's goal, which
       applies wherever phase or Doppler is measured, not to trace detection.
@@ -948,7 +949,16 @@ not_scored:
     category: software
     reason: Storm-time L0 states and metrics by Kp class.  Not implemented.
 
-  # -- value not yet set ----------------------------------------------------------------
+  # -- value set, no run scores it yet ------------------------------------------------
   SCI-28:
-    category: tbd
-    reason: Value TBD (Open Item 14).
+    category: pending
+    work_packages: [WP12, WP7]
+    reason: >-
+      Value set on 31 December 2026 (Andrew): 95 % at threshold and 99 % at goal in every
+      cell of region (auroral zone at or above 55 degrees invariant latitude, mid-latitude,
+      equatorial) and band segment (0.33 to 0.6, 0.6 to 1.04, above 1.04 MHz), except 90 %
+      at threshold in the auroral zone below 1.04 MHz.  The metric is the share of ionograms
+      that deliver a valid profile (SCI-05 and SCI-07 at threshold), tabulated by region and
+      band segment.  No run produces it yet: it needs the interference model applied to the
+      WP7 scenes.  The demand side (Open Item 14) stays open and the value stands until the
+      oblique-link demand is known.
