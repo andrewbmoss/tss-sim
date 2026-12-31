@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 5dfaf7eecbd6fd99f0d195c6c0bb592f98a5da6eef273b8ec855d3449dc53c63
+source_sha256: e79c0463947213be88c2d235baa8375cd22d824a1d22314ab4618726bb7aecf3
 revision: H
 counts:
   SCI: 28
@@ -370,24 +370,24 @@ requirements:
       and extrapolated it to 2–3×10⁷ K from 0.1 to 0.6 MHz. It is the correct reference for a spaceborne
       HF sounder; see §7, Finding F4.
     verification: 'A, R. Cane bracket; Wind/WAVES RAD1 (WP12 P2); DEMETER statistics of auroral kilometric
-      radiation (WP12 P3); a census of intense noise bands on ISIS-1 ionograms in place of an AGC reduction
-      (WP12 P4). Status (2026-12-31): partial. Evidence: sky_noise_bracket (WP12 P1, 24 Dec 2026): 0.33
-      MHz bracket per antenna length. wp12_wind_sky_floor (P2, 26 Dec 2026): measured quiet floor of 1.43e7
-      to 3.21e7 K at 0.33 MHz from Wind/WAVES RAD1, before 4 Aug 2000 only. wp12_p3_akr_availability (P3):
-      AKR-like emission removes 0.04 to 0.16 % of polar soundings at 0.33 to 0.6 MHz at 900 km (0.04 to
-      0.14 % at 1400 km), a lower bound. wp12_p5_band_edge_working (P5): sky-dominance margin at 0.33
-      MHz for the 5, 10, 20 and 40 m dipoles over the bracket of 1.1e7 to 3.3e7 K that Andrew adopted
-      on 31 Dec 2026 as the band-edge sky range (the L2 default is unchanged). wp12_p4_isis_census (P4,
-      study wp12_isis_noise_bands, 31 Dec 2026): 164 digitised ISIS ionograms in 68 passes, 146 of them
-      ISIS-2 and 18 ISIS-1 of 1969; off the gyro ladder and the fixed 0.90 to 0.98 MHz interval, 21 %
-      of auroral, 40 % of mid-latitude and 5 % of equatorial ISIS-2 ionograms of 1975 to 1978 show a band
-      at 0.33 to 0.6 MHz. An upper bound on natural bands, read as enhanced receiver output on film of
-      unknown transfer curve: not a level, not a loss share, and not valid at 900 km (mostly ISIS-2 at
-      1,360 to 1,430 km); the 1979 film difference is untraced. Open: The Franklin and MacLean replication
-      (V3) has not run. Wind/WAVES gives upper limits only after 4 Aug 2000. ISIS-1 AGC reduction (P4):
-      no-go for an absolute level, which Andrew agreed on 31 Dec 2026; the census gives an occurrence
-      only, and a census of natural bands would need a plasma-frequency mask, hand checks and about 100
-      to 150 MB of ionograms.'
+      radiation (WP12 P3); a census of intense noise bands on ISIS-1 and ISIS-2 ionograms, mostly ISIS-2,
+      in place of an AGC reduction (WP12 P4). Status (2026-12-31): partial. Evidence: sky_noise_bracket
+      (WP12 P1, 24 Dec 2026): 0.33 MHz bracket per antenna length. wp12_wind_sky_floor (P2, 26 Dec 2026):
+      measured quiet floor of 1.43e7 to 3.21e7 K at 0.33 MHz from Wind/WAVES RAD1, before 4 Aug 2000 only.
+      wp12_p3_akr_availability (P3): AKR-like emission removes 0.04 to 0.16 % of polar soundings at 0.33
+      to 0.6 MHz at 900 km (0.04 to 0.14 % at 1400 km), a lower bound. wp12_p5_band_edge_working (P5):
+      sky-dominance margin at 0.33 MHz for the 5, 10, 20 and 40 m dipoles over the bracket of 1.1e7 to
+      3.3e7 K that Andrew adopted on 31 Dec 2026 as the band-edge sky range (the L2 default is unchanged).
+      wp12_p4_isis_census (P4, study wp12_isis_noise_bands, 31 Dec 2026): 164 digitised ISIS ionograms
+      in 68 passes, 146 of them ISIS-2 and 18 ISIS-1 of 1969; off the gyro ladder and the fixed 0.90 to
+      0.98 MHz interval, 21 % of auroral, 40 % of mid-latitude and 5 % of equatorial ISIS-2 ionograms
+      of 1975 to 1978 show a band at 0.33 to 0.6 MHz. An upper bound on natural bands, read as enhanced
+      receiver output on film of unknown transfer curve: not a level, not a loss share, and not valid
+      at 900 km (mostly ISIS-2 at 1,360 to 1,430 km); the 1979 film difference is untraced. Open: The
+      Franklin and MacLean replication (V3) has not run. Wind/WAVES gives upper limits only after 4 Aug
+      2000. ISIS-1 AGC reduction (P4): no-go for an absolute level, which Andrew agreed on 31 Dec 2026;
+      the census gives an occurrence only, and a census of natural bands would need a plasma-frequency
+      mask, hand checks and about 100 to 150 MB of ionograms.'
     verification_methods:
     - A
     - R

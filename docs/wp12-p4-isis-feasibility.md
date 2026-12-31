@@ -6,7 +6,7 @@ only: nothing was downloaded, no ionogram was reduced, and no study was written.
 ## Recommendation
 
 **No-go on the full T4 as written** (an absolute brightness temperature from the background of digitised ionograms).  **A smaller
-go is open, and it is Andrew's call:** a census of intense noise bands on ISIS-1 ionograms between 900 and 1400 km, which would give a
+go is open, and it is Andrew's call:** a census of intense noise bands on ISIS ionograms (proposed on ISIS-1 between 900 and 1400 km; run on ISIS-2 mostly, see the update at the end), which would give a
 measured occurrence at the sounder's own altitude (the supply side of SCI-28) and needs no calibration.  It would need about 20 MB of
 ISIS-1 files (permission to be asked first) and Hartz (1969) read first.  Reasons follow.
 
@@ -58,7 +58,7 @@ ISIS-1 files (permission to be asked first) and Hartz (1969) read first.  Reason
 |---|---|---|---|
 | Absolute T_sky below 0.6 MHz from the ionogram background | Nothing: the AGC flattens it | The AGC channel, its calibration and film transfer curves for every ionogram | **No-go** |
 | Absolute T_sky from the telemetered AGC voltage | In principle a measurement, limited by receiver noise and mismatch below 0.9 MHz on Alouette II | The raw telemetry or AGC traces, which the SPDF OS2 files do not appear to hold | **No-go with what is in hand**; a sounder-team contact could change it |
-| Noise-band census on ISIS-1 ionograms at 900 to 1400 km, by invariant latitude and local time | A measured occurrence of intense bands, at the right altitude, to put beside the DEMETER lower bounds of P3 | Hartz and Benson read first; about 20 MB of ISIS-1 OS2 files (a handful of passes, hand-picked) | **Open, small, Andrew's call** |
+| Noise-band census on ISIS ionograms near 900 to 1400 km (proposed on ISIS-1; run on ISIS-2 mostly), by invariant latitude and local time | A measured occurrence of intense bands, at the right altitude, to put beside the DEMETER lower bounds of P3 | Hartz and Benson read first; about 20 MB of ISIS-1 OS2 files (a handful of passes, hand-picked) | **Open, small, Andrew's call** |
 
 The census would count bands that rise above the AGC-held background, so it gives an occurrence above an unknown threshold, not a level in
 decibels above the sky.  It supports the *shape* of the availability (where in latitude and local time, and which frequencies), which is the
@@ -72,3 +72,7 @@ most of what SCI-28 needs, and it cannot move the quiet floor.
 * `sky_temperature(..., "franklin")` continues the power law below 0.6 MHz and gives 4.37e7 K at 0.33 MHz.  That is above Franklin and
   MacLean's own range for the extrapolation (2e7 to 3e7 K).
 * The T4 line of the WP12 plan can be closed as "feasibility checked, not pursued" unless Andrew takes the census.
+
+## Update, 31 December 2026: the census was run
+
+Andrew approved the census on 31 December 2026 (answer 4 of the card that day).  It was run on ISIS-2 mostly (146 ionograms at 1,362 to 1,432 km, already held) and on 18 usable ISIS-1 ionograms of 1969, because the ISIS-1 passes at 900 to 1,400 km are in 1969 and a listing of that year could be read only after repeated failures, within the 20 MB approved.  The method, the numbers and the limits are in `docs/wp12-isis1-census.md` (study `wp12_isis_noise_bands`, pin `data/reference/wp12_p4_isis_census`).  The no-go on an absolute level stands: the census is an occurrence, an upper bound on natural bands, not a level.
