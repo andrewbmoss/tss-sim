@@ -48,19 +48,36 @@ Not from what was seen.  RRI is a tuned receiver with a passband of about 36 kHz
 the sessions are experiment modes: the one inspected (17:25:39 to 17:27:32 UT, 733 to 789 km, magnetic latitude 83 to 80 degrees) is
 "Resolute Bay Transmitter" and sits at 3.28 to 3.31 MHz, tuned to a ground transmitter.  Continuous cover of 150 to 600 kHz does
 not exist, and RRI turns on for a few minutes a few times a day for planned experiments.  An AKR count would need sessions that
-were tuned or swept through 150 to 600 kHz, which the sessions' settings (in the Lv1 file or the quick look footer, or the eDEx
-experiment field) would show.  How many such sessions exist is unknown.  Even then the sampling is set by the experiment
-schedule, not by auroral passes, so an occurrence rate would need the schedule modelled as well.
+were tuned or swept through 150 to 600 kHz.  The eDEx metadata query below counted them.  Even then the sampling is set by
+the experiment schedule, not by auroral passes, so an occurrence rate would need the schedule modelled as well.
 
-## What a small event count study would need
+### The eDEx metadata query (31 December 2026, the coordinator's yes)
 
-1. The list of RRI sessions with a tuned or swept range inside 150 to 600 kHz, from eDEx (or from the quick look footers),
-   with the dates and the magnetic latitude of each session.  This is a metadata query, not a bulk download.
-2. For the sessions found, the Lv1 files (20 to 160 MB each), and `h5py` in the `tss` environment (not installed; the
-   environment is not changed without a yes).
-3. An effective length or a stated calibration to turn voltage into field.  Without James et al. (2015) only an order of
-   magnitude is possible.
-4. A schedule model.  Each session is minutes long, so the count is of events seen, not an occurrence per orbit.
+eDEx is a JSON web API (`https://api.edex.phys.ucalgary.ca/api_fetch_data`, a GET with a JSON body that lists file names; no
+login).  Seven listing requests were made, 3 s apart, with a generic client name and none of the optional contact fields, and
+**no file was downloaded**.  The constraint syntax was taken from the API documentation page and its example script (the example
+carries an author's e-mail field, which was not used).
 
-**Recommendation:** this is a modest add to P3 and not a replacement for the published statistics.  Step 1 is cheap and decides
-the rest, so it is the thing to ask Andrew for first.
+| Query (RRI quick look files, 30 September 2013 to 31 December 2026) | Files |
+|---|---|
+| all RRI quick looks (`has-data`) | 8,188 (about 26 GB of PNG): 2013 45, 2014 316, 2015 354, 2016 511, 2017 710, 2018 2,323, 2019 1,491, 2020 1,117, 2021 655, 2022 116, 2023 110, 2024 132, 2025 100, 2026 208 |
+| tuned or swept inside **0.15 to 0.6 MHz** | **14**, in three episodes: 4 November 2013 (2 files, seconds long), 22 to 24 March 2014 (6 files of about 6 min) and 1 to 11 March 2024 (6 files of about 4 to 6 min) |
+| tuned or swept inside 0 to 1.04 MHz | 3,771, dominated by the very low frequency (10 Hz to 10 kHz) sessions, whose tuned frequency is near 0 |
+| planned experiment "rri-noise-survey" (any frequency) | 85: 2018 64, 2019 5, 2020 16; 18 of them also in the 0 to 1.04 MHz window |
+
+Two checks of the frequency filter on 15 January 2019: a window of 3.2 to 3.4 MHz returned the one session that the quick look
+shows at 3.29 MHz (17:25:39 UT), and 0.15 to 0.6 MHz returned none.  **Limits:** how the filter treats a sweep that starts or
+ends outside the window is not documented, so 14 is a count of files whose stored frequency settings lie in the window and may
+miss a wide sweep.  The files are not known to be in the auroral zone or in the 0.33 to 0.6 MHz band that matters for SCI-28.
+
+**Result:** about 14 quick look files, roughly one to two hours of data in three episodes, in the whole mission.  That is too
+few to give an AKR occurrence rate, whatever the calibration.  It could show whether a given event in the Parrot et al. range is
+seen by RRI, but only for those three episodes.  A larger RRI sample at 150 to 600 kHz does not exist.
+
+## What follows
+
+RRI cannot supply an AKR event count: its 150 to 600 kHz data are 14 quick look files.  The published DEMETER statistics
+(Parrot et al. 2022) remain the P3 source, and the SCI-28 supply side stays a lower bound on the loss.  The two options that
+could still add event counts are the DEMETER archive (account needed, not made) and, for a cross check of one event, the
+three RRI episodes above.  Neither is needed for the SCI-28 value Andrew accepted.  If Andrew wants the three episodes
+examined, that needs the Lv1 files (about 20 to 160 MB each) and `h5py`, and a yes for both.
