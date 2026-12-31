@@ -1,0 +1,594 @@
+{
+ "version": 1,
+ "sky": {
+  "models": [
+   "franklin",
+   "itu",
+   "legacy300",
+   "legacy_sni"
+  ],
+  "f_mhz": [
+   0.1,
+   0.33,
+   0.6,
+   1.0,
+   2.0,
+   3.0,
+   5.0,
+   8.0,
+   12.0,
+   20.0,
+   30.0
+  ]
+ },
+ "collision": {
+  "ne": [
+   100000000.0,
+   1000000000.0,
+   10000000000.0,
+   100000000000.0,
+   500000000000.0,
+   1000000000000.0
+  ],
+  "te": [
+   500.0,
+   1000.0,
+   1500.0,
+   3000.0
+  ]
+ },
+ "link": [
+  {
+   "name": "reference",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "python_default_ionosphere",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 500000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "feed_loss_1db",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": -1.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "feed_loss_3db",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": -3.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "integrated_16",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 16,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 10.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "itu_sky",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "itu",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "legacy_sky",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "legacy300",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "legacy_absorption",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": true
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "high_orbit",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 1000000.0,
+    "true_range": 600000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 150000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "hot_topside",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 300000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 2500.0,
+    "te_top": 4500.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "coarse_cell",
+   "cfg": {
+    "sweep_rate": 10000000.0,
+    "range_resolution": 10000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.76,
+    "eff_ref_mhz": [
+     1.0,
+     20.0
+    ],
+    "eff_ref_db": [
+     -11.76,
+     -5.76
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  },
+  {
+   "name": "efficiency_steep",
+   "cfg": {
+    "sweep_rate": 5600000.0,
+    "range_resolution": 1000.0,
+    "coherent_sweeps": 1,
+    "h_sat": 600000.0,
+    "true_range": 300000.0,
+    "tx_power": 1.0,
+    "pol_loss_db": -6.0,
+    "extra_loss_db": 0.0,
+    "rx_noise_fig_db": 3.0,
+    "feed_loss_db": 0.0,
+    "directivity_dbi": 1.5,
+    "eff_ref_mhz": [
+     0.5,
+     10.0
+    ],
+    "eff_ref_db": [
+     -30.0,
+     -6.0
+    ],
+    "ant_phys_temp": 290.0,
+    "sky_model": "franklin",
+    "nmf2": 1000000000000.0,
+    "hmf2": 300000.0,
+    "plasma_scale_ht": 100000.0,
+    "te_peak": 1500.0,
+    "te_top": 3000.0,
+    "absorption_legacy": false
+   },
+   "f_hz": [
+    200000.0,
+    500000.0,
+    1000000.0,
+    2000000.0,
+    3000000.0,
+    5000000.0,
+    7000000.0,
+    9000000.0,
+    10000000.0,
+    12000000.0,
+    15000000.0,
+    20000000.0
+   ]
+  }
+ ]
+}
