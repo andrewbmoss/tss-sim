@@ -84,6 +84,29 @@ def cells_40m() -> list[str]:
     return [f"wp7_a1_{h}km_40m_{c}_{sol}" for h in (500, 700, 900, 1400) for c in ("o1", "o2") for sol in ("min", "max")]
 
 
+def cells_borderline(pin: str = "data/reference/wp7_p3_sweep_defaults2") -> list[str]:
+    """The crossed cells at 500 to 900 km that the refinement run draws more scenes for (30 Dec 2026): those that close at threshold with a Wilson
+    95 per cent lower bound below 0.95 on SCI-05 or SCI-07 (12 in ``wp7_p3_sweep_defaults2``), and those that do not close with either share at
+    threshold at 0.92 or more (5)."""
+    import csv
+
+    with open(ROOT / pin / "trade_space_cells.csv", newline="", encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["slice"] == "False" and int(r["altitude_km"]) <= 900]
+
+    def lower(text: str) -> float:
+        return float(text.strip("[] ").split(",")[0])
+
+    out = []
+    for r in rows:
+        if r["label"].startswith("closes"):
+            keep = min(lower(r["sci05_ci_threshold"]), lower(r["sci07_ci_threshold"])) < 0.95
+        else:
+            keep = max(float(r["sci05_share_threshold"]), float(r["sci07_share_threshold"])) >= 0.92
+        if keep:
+            out.append(r["cell"])
+    return out
+
+
 def c3_command(kind: str, workers: int, configuration: str, tag: str) -> tuple[str, list[str]]:
     """The folder name and arguments of the walls or the route-two check of ``configuration``."""
     if kind == "walls":
@@ -156,6 +179,13 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
     for m in (5, 10, 20):
         if stage == f"route{m}_defaults2":
             return c3_command("route", workers, f"wp7_a1_900km_{m}m", f"_{m}m_defaults2")
+    if stage == "refine_borderline":   # 30 Dec 2026: the borderline cells again on 400 scenes each, the 100 stored scenes among them (same seed and draw)
+        out = "wp7_p3_refine_borderline"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_borderline())}",
+                     "--set", "trade_space.full.total=400", "--set", "trade_space.full.extend_total=100",
+                     "--set", f'trade_space.full.extends_dir="{SCENE_DIR}"']
     if stage == "s40_defaults":
         out = "wp7_p3_sweep_40m_startdefaults"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",

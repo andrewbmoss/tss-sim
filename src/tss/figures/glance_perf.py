@@ -12,7 +12,8 @@ reader returns it and the figure prints it, so a figure never carries a number t
 ``inputs`` (``tss figure list``) and in a small source line at the foot of the drawing, with the commit of the run that made the pin.
 
 The tracker-defaults pins are the final ones of 30 December 2026: ``wp6_startdefaults_*`` for the WP6 steps and ``wp7_p3_sweep_defaults2``
-and ``wp7_p3_c3_route_two_900km_5m_defaults2`` for WP7.  Steps that were not rerun on the defaults (the M2 gate on ISIS-1, the depletion
+and ``wp7_p3_c3_route_two_900km_5m_defaults2`` for WP7; the 17 borderline crossed cells of the WP7 sweep are the 400-scene rows of
+``wp7_p3_refine_borderline`` (the final closing count, 41 of 64).  Steps that were not rerun on the defaults (the M2 gate on ISIS-1, the depletion
 screen, the field inversion, the first-lamina and law tables) stay on the ``wp6_p6b_*`` pins by decision, and the figures say so.
 """
 
@@ -43,6 +44,7 @@ _SD_COVERAGE = f"{REF}/wp6_startdefaults_coverage/wp6_coverage.json"
 _WP7_SWEEP = f"{REF}/wp7_p3_sweep/trade_space_cells.csv"
 _WP7_DEFAULTS = f"{REF}/wp7_p3_sweep_defaults/trade_space_cells.csv"
 _WP7_DEFAULTS2 = f"{REF}/wp7_p3_sweep_defaults2/trade_space_cells.csv"
+_WP7_REFINE = f"{REF}/wp7_p3_refine_borderline/trade_space_cells.csv"
 _STATUS = "config/requirements/verification_status.yaml"
 
 
@@ -520,10 +522,10 @@ def profile_coverage(summary: dict[str, Any], profile: str, dt_s: float, start: 
 
 @register_figure(
     "glance_wp7_map",
-    description="At a glance, C5: the WP7 closing map (altitude by antenna length for each orbit class and solar case; 42 of 64 close at threshold) and the 900 km C3 check, the route-two drift scatter at 5, 10 and 20 m against the 500 km reference and the SCI-15 threshold and goal.",
-    inputs=(_WP7_DEFAULTS2, _WP7_SWEEP, *(p for _, p in _C3_900), f"{REF}/wp7_p3_c3_route_two_900km/wp5_route_two.json"),
+    description="At a glance, C5: the WP7 closing map (altitude by antenna length for each orbit class and solar case; 41 of 64 close at threshold, the 17 borderline cells at 400 scenes) and the 900 km C3 check, the route-two drift scatter at 5, 10 and 20 m against the 500 km reference and the SCI-15 threshold and goal.",
+    inputs=(_WP7_DEFAULTS2, _WP7_REFINE, _WP7_SWEEP, *(p for _, p in _C3_900), f"{REF}/wp7_p3_c3_route_two_900km/wp5_route_two.json"),
     status="implemented",
-    produced_by="tss study trade_space and wp5_route_two (references wp7_p3_sweep_defaults2, wp7_p3_c3_route_two_900km_*_defaults, wp6_startdefaults_route_two)",
+    produced_by="tss study trade_space and wp5_route_two (references wp7_p3_sweep_defaults2, wp7_p3_refine_borderline, wp7_p3_c3_route_two_900km_*_defaults, wp6_startdefaults_route_two)",
 )
 def _fig_glance_wp7_map(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Four panels, one per orbit class and solar case, of altitude (500, 700, 900, 1400 km) by antenna length (5 to 40 m): the cell
@@ -533,10 +535,10 @@ def _fig_glance_wp7_map(out: Path, *, source: str | Path | None = None) -> list[
     from matplotlib.patches import Rectangle
 
     from tss.figures import style
-    from tss.figures.figures import wp7_crossed_cells
+    from tss.figures.figures import wp7_crossed_cells, wp7_final_cells
 
     root = _root()
-    cmap = closing_map(wp7_crossed_cells(read_table(root / _WP7_DEFAULTS2 if source is None else source), []))
+    cmap = closing_map(wp7_crossed_cells(wp7_final_cells(root) if source is None else read_table(source), []))
     n_close = sum(1 for m in cmap.values() for c in m.values() if c["state"] == "closes")
     n_all = sum(len(m) for m in cmap.values())
     style.use()
@@ -598,5 +600,6 @@ def _fig_glance_wp7_map(out: Path, *, source: str | Path | None = None) -> list[
     note = ""
     if cov_new is not None and cov_old is not None:
         note = f"5 m, high_night at 2 min: coverage {cov_new:.2f} with ox_gap on, {cov_old:.2f} with the start rules off."
-    foot(fig, [_WP7_DEFAULTS2, *(p for _, p in _C3_900)], note, y=0.03)
+    note = ("(a) is wp7_p3_sweep_defaults2 with the 17 borderline cells at 400 scenes (wp7_p3_refine_borderline).  " + note).strip()
+    foot(fig, [_WP7_DEFAULTS2, _WP7_REFINE, *(p for _, p in _C3_900)], note, y=0.03)
     return style.savefig(fig, Path(out) / "glance_wp7_map", formats=("pdf", "png"))

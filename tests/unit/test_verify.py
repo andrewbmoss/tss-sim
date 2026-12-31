@@ -162,6 +162,19 @@ def test_the_v4_isis1_check_reads_the_pinned_retrieval_and_says_what_it_does_not
     assert "SCI-01" in record.detail
 
 
+def test_the_v4_peak_check_is_partial_because_hmf2_misses_its_target_on_isis1():
+    """The ISIS-1 truth peak is IRI's, and the hmF2 median is 46 km against a 20 km target (SCI-01, an open risk)."""
+    record = {r.name: r for r in run_level("V4")}["isis1_peak_comparison"]
+    assert record.verdict == "partial"
+    assert 20.0 < record.observed < 100.0
+    assert "not met" in record.detail and "IRI" in record.detail
+
+
+def test_the_v4_profile_check_names_the_pin_it_read():
+    record = {r.name: r for r in run_level("V4")}["isis1_profile_comparison"]
+    assert "Pin: wp6_" in record.detail
+
+
 def test_every_not_run_and_skipped_check_carries_a_reason():
     """A verdict without a reason gives the reader nothing to act on."""
     for records in run_all().values():
@@ -170,13 +183,19 @@ def test_every_not_run_and_skipped_check_carries_a_reason():
                 assert record.reason, f"{record.level}/{record.name} has no reason"
 
 
-def test_missing_external_dependency_is_skipped_not_not_run():
+def test_missing_external_dependency_is_skipped_not_not_run(monkeypatch):
     """The two are different and the difference is the point.
 
     A skipped check might pass on another machine.  A not-run check will not
     pass anywhere until its work package lands.  Collapsing them would let the
     codebase's real coverage hide behind an absent MATLAB install.
+
+    The MATLAB output is taken away for the test: once ``data/reference/wp8_transcription`` is pinned, or when
+    MATLAB has written its working file on this machine, the check runs.
     """
+    from tss.studies import transcription as tr
+
+    monkeypatch.setattr(tr, "load_matlab_output", lambda: None)
     by_name = {r.name: r for r in run_level("V2")}
     assert by_name["python_matlab_transcription"].verdict == "skipped"
     assert "MATLAB" in by_name["python_matlab_transcription"].reason

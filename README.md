@@ -251,7 +251,7 @@ same driver that produces the corresponding table.  Nothing in `results/` is
 checked in; the manifest plus the configuration is what is checked in, and the
 result is rebuilt from those.
 
-The WP7 close-out figures `wp7_p3_surfaces`, `wp7_p3_slices` and `wp7_p3_ins10` read only the pin `data/reference/wp7_p3_sweep_defaults2` (`tss figure <name> --out figures_out`).
+The WP7 close-out figures `wp7_p3_surfaces`, `wp7_p3_slices` and `wp7_p3_ins10` read the final WP7 state: the pin `data/reference/wp7_p3_sweep_defaults2` with its 17 borderline crossed cells replaced by their 400-scene rows of `data/reference/wp7_p3_refine_borderline` (`figures.wp7_final_cells()`; `tss figure <name> --out figures_out`).  `wp7_p3_closing`, `glance_wp7_map` and `glance_scorecard` take the same state (41 of 64 crossed cells close).
 
 ## Licence
 

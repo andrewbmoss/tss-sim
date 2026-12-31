@@ -28,8 +28,10 @@ function r = tss_link_budget(f_hz, cfg)
 %   matlab/tests/TestTranscription.m and by tss verify --level V2.
 %
 %   Migrated into tss-sim from the author's LinkBudget/matlab tree.  The
-%   body below is unchanged; only this header was added.  Original help
-%   text follows.
+%   body below is as migrated except for two changes made when it was
+%   checked against the Python reference (WP8): the antenna efficiency is
+%   held at its end values outside the tabulated frequencies, and the feed
+%   loss noise is referred to the LNA input.  Original help text follows.
 %
 %TSS_LINK_BUDGET  Link budget for a spaceborne HF FMCW topside sounder.
 %
@@ -67,8 +69,12 @@ f_mhz = f_hz / 1e6;
 lam   = c.c_light / f_hz;
 
 % --- antenna: directivity and radiation efficiency kept separate -------------
-eff_db = interp1(log10(cfg.eff_ref_mhz), cfg.eff_ref_db, log10(f_mhz), ...
-                 'linear', 'extrap');
+% The efficiency is held at its end values outside the tabulated frequencies, as
+% numpy.interp does in tss.l2_instrument.linkbudget.Antenna.efficiency_db (the
+% reference).  The earlier 'extrap' continued the line past the end points.
+log_ref = log10(cfg.eff_ref_mhz(:));
+eff_db = interp1(log_ref, cfg.eff_ref_db(:), ...
+                 min(max(log10(f_mhz), log_ref(1)), log_ref(end)), 'linear');
 eta    = 10^(eff_db/10);
 gain   = eff_db + cfg.directivity_dbi;
 
@@ -102,14 +108,19 @@ end
 % --- noise ------------------------------------------------------------------
 t_sky = tss_sky_temperature(f_mhz, cfg.sky_model);
 t_ant = eta*t_sky + (1-eta)*cfg.ant_phys_temp;
+% The signal power pr_dbw is at the LNA input (it includes the feed loss), and so
+% is the receiver noise temperature, so the antenna and feed noise are referred
+% to that plane: L*T_ant + (1-L)*T_phys + T_rx, as in the Python reference
+% (code review M-13).  The earlier form, T_ant + (1/L - 1)*T_phys + T_rx, is
+% referred to the antenna terminals and so disagrees with the signal plane.
 l_feed = 10^(cfg.feed_loss_db/10);
 if l_feed < 1
-    t_feed = (1/l_feed - 1) * cfg.ant_phys_temp;
+    t_ant_lna = l_feed*t_ant + (1 - l_feed)*cfg.ant_phys_temp;
 else
-    t_feed = 0;
+    t_ant_lna = t_ant;
 end
 t_rx  = (10^(cfg.rx_noise_fig_db/10) - 1) * c.t0_ref;
-t_sys = t_ant + t_feed + t_rx;
+t_sys = t_ant_lna + t_rx;
 
 bw    = 2*cfg.sweep_rate*cfg.range_resolution / c.c_light;   % one range cell
 n_dbw = 10*log10(c.k_boltz * t_sys * bw);

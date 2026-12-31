@@ -1,0 +1,85 @@
+{
+  "study": "sw03_mislabel",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp8_sw03_mislabel",
+  "manifest": "data\\reference\\wp8_sw03_mislabel\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp8_sw03_mislabel\\sw03_mislabel.json",
+    "data\\reference\\wp8_sw03_mislabel\\sw03_mislabel.md",
+    "data\\reference\\wp8_sw03_mislabel\\summary.md"
+  ],
+  "metrics": {
+    "threshold": 0.15,
+    "control": {
+      "runs": 12,
+      "density_error_median_of_medians": 0.008676394517798003,
+      "density_error_median_range": [
+        0.007795335252403834,
+        0.009536392682685246
+      ],
+      "density_error_max": 0.012253898544179354,
+      "share_of_runs_median_over_threshold": 0.0,
+      "height_error_median_km": 1.7056933352248742,
+      "levels_median": 77.0,
+      "skipped_median": 0.0
+    },
+    "swap_0.1": {
+      "runs": 60,
+      "density_error_median_of_medians": 0.004393856256131645,
+      "density_error_median_range": [
+        -0.040668677659705166,
+        0.04115545951687394
+      ],
+      "density_error_max": 0.16881473201470265,
+      "share_of_runs_median_over_threshold": 0.0,
+      "height_error_median_km": 1.1174721552375704,
+      "levels_median": 77.0,
+      "skipped_median": 0.0
+    },
+    "swap_0.25": {
+      "runs": 60,
+      "density_error_median_of_medians": 0.003915530259797628,
+      "density_error_median_range": [
+        -0.09017352332471607,
+        0.04787774301217862
+      ],
+      "density_error_max": 0.22410922885950058,
+      "share_of_runs_median_over_threshold": 0.0,
+      "height_error_median_km": 1.1105439295079558,
+      "levels_median": 77.0,
+      "skipped_median": 0.0
+    },
+    "swap_0.5": {
+      "runs": 60,
+      "density_error_median_of_medians": 0.002454115847627447,
+      "density_error_median_range": [
+        -0.17543835987794998,
+        0.07713976830799307
+      ],
+      "density_error_max": 0.23649893162405689,
+      "share_of_runs_median_over_threshold": 0.0,
+      "height_error_median_km": 0.7565088571585947,
+      "levels_median": 77.0,
+      "skipped_median": 0.0
+    },
+    "x_read_as_o": {
+      "runs": 12,
+      "density_error_median_of_medians": 0.31853370478449716,
+      "density_error_median_range": [
+        0.17313213184835008,
+        0.39346489414184616
+      ],
+      "density_error_max": 3.559193253410256,
+      "share_of_runs_median_over_threshold": 1.0,
+      "height_error_median_km": 47.70635769260224,
+      "levels_median": 61.5,
+      "skipped_median": 0.0
+    }
+  },
+  "work_packages": [
+    "WP8"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

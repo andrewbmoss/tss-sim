@@ -105,3 +105,14 @@ def test_the_stages_after_ring_partner_go_to_new_folders(run):
         out, cmd = run.stage_command(f"route{m}_defaults2", 18)
         assert out == f"wp7_p3_c3_route_two_900km_{m}m_defaults2" and "--strict" in cmd
         assert _setting(cmd, "wp5_route_two.configuration") == f'"wp7_a1_900km_{m}m"'
+
+
+def test_the_borderline_refinement_is_the_17_cells_of_the_rule_on_400_scenes_extending_the_stored_100(run):
+    cells = run.cells_borderline()
+    assert len(cells) == 17 and len(set(cells)) == 17 and all(int(c.split("km")[0].rsplit("_", 1)[1]) <= 900 for c in cells)
+    out, cmd = run.stage_command("refine_borderline", 18)
+    assert out == "wp7_p3_refine_borderline" and "--strict" in cmd
+    assert json.loads(_setting(cmd, "trade_space.full.only")) == cells
+    assert _setting(cmd, "trade_space.full.total") == "400" and _setting(cmd, "trade_space.full.extend_total") == "100"
+    assert _setting(cmd, "trade_space.full.extends_dir") == '"data/reference/wp7_p3_sweep/scene_sets"'
+    assert not any("full.tracker" in c for c in cmd)

@@ -16,15 +16,14 @@ import pytest
 from tss.studies import STUDIES, run_study
 
 
-def test_the_transcription_study_is_a_stub_owned_by_wp8():
+def test_the_transcription_study_is_implemented_by_wp8():
     study = STUDIES["transcription"]
-    assert study.status == "stub"
-    assert study.blocked_on == "WP8"
+    assert study.status == "implemented"
+    assert "WP8" in study.work_packages
 
 
 def test_every_stub_names_the_work_package_it_waits_on():
     stubs = [s for s in STUDIES.values() if s.status == "stub"]
-    assert stubs
     for study in stubs:
         assert study.blocked_on, study.name  # its own or another (trade_space waits on WP4)
 

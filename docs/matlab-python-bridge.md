@@ -204,10 +204,13 @@ docstrings say which is which.
 
 ## The transcription verifier
 
-**Status (2026-11-08): designed, not built.**  `matlab/tss_verify_transcription.m`
-and the `tests/fixtures/bridge/` files below are not in the repository yet.  The
-`transcription` study is a WP8 stub and `tss verify --level V2` skips the
-check, saying so (code review F6).  The procedure below is the design.
+**Status (2026-12-31): built, MATLAB side not yet run.**  `matlab/tss/tss_verify_transcription.m` and the Python
+side (`tss.studies.transcription`, `scripts/make_transcription_fixtures.py`, the fixtures in `tests/fixtures/bridge/`)
+are in the repository.  The Python half runs in CI.  The MATLAB half needs MATLAB and is run on the PC, which writes
+`data/bridge/matlab/transcription_matlab.json`; until it has been run, `tss verify --level V2` skips the check and says
+so.  The first comparison is expected to find differences (the Python link budget changed after the MATLAB file was
+migrated: the feed loss noise of code review M-13, and the clamped efficiency interpolation), and those are findings to
+fix on the MATLAB side, not tolerances to widen.
 
 When a function exists on both sides, one is the reference and the other is a
 transcription.  The verifier checks that the transcription agrees with the
@@ -217,18 +220,23 @@ verification level V2.
 The procedure:
 
 1. The Python side generates a set of input cases, chosen to cover the
-   parameter space including the edges: band edges, zero and maximum
-   absorption, the smallest and largest antenna sizes, and the degenerate cases
-   where a term goes to zero.  It writes them to
-   `tests/fixtures/bridge/<function>_inputs.npz`.
+   parameter space including the edges: the band edges of the antenna
+   efficiency, the evanescent and penetrating cases, a feed loss, the legacy
+   models.  It writes them to `tests/fixtures/bridge/transcription_cases.json`.
+   The files are JSON and not `.npz`, because MATLAB reads and writes JSON
+   without a toolbox and cannot read `.npz`.  Every link budget case carries the
+   whole configuration, since the two sides have different defaults.
 2. The Python reference is evaluated over those inputs and the outputs are
-   written to `tests/fixtures/bridge/<function>_python.npz`.  Both files are
+   written to `tests/fixtures/bridge/transcription_python.json`.  Both files are
    checked in.  They are small, and checking them in is what lets the Python
-   half of the comparison run in CI.
-3. `matlab/tss_verify_transcription.m` reads the inputs, evaluates the MATLAB
+   half of the comparison run in CI (a test fails if they no longer match the
+   reference).
+3. `matlab/tss/tss_verify_transcription.m` reads the inputs, evaluates the MATLAB
    transcription, and writes
-   `data/bridge/matlab/<function>_matlab.mat`.
-4. `tss verify --level V2` reads both output sets and compares them.
+   `data/bridge/matlab/transcription_matlab.json`.
+4. `tss verify --level V2` and `tss study transcription` read both output sets
+   and compare them field by field (`tss.studies.transcription.compare`).  A
+   strict run on the PC is pinned as `data/reference/wp8_transcription`.
 
 The comparison standard is floating point round-off, not plotting accuracy.  The
 default tolerances are a relative tolerance of 1e-12 and an absolute tolerance
@@ -258,7 +266,7 @@ Three rules go with it:
 run('matlab/startup_tss.m')
 tss_iri_batch('config/campaigns/bandedge.yaml')          % writes .mat v7.3
 tss_raytrace_vertical('data/bridge/python/raytrace_v2_request_<tag>.json')
-tss_verify_transcription('tss_link_budget')
+tss_verify_transcription
 ```
 
 ```bash

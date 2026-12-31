@@ -272,16 +272,16 @@ dirty working tree records that it was, which is why publication runs use
 
 ## Current coverage
 
-Rewritten at the audit of 26 December 2026 (next section).  A cell says what has been done, and says so
+Rewritten at the audit of 26 December 2026 and refreshed on 31 December 2026 (last section).  A cell says what has been done, and says so
 separately when `tss verify` does not yet report it.
 
 | Layer | V1 | V2 | V3 | V4 |
 | --- | --- | --- | --- | --- |
 | L0 ionosphere | Delivered (tier contracts, Chapman and IRI tiers) | Blocked on the NeQuick 2 tier, WP1 P1 | Not applicable | Delivered through the ISIS-1 comparison of the band edge (5,118 profiles) |
-| L1 propagation | Delivered (absorption, magnetoionic index, lamination) | Analytic tier against PHaRLAP at vertical incidence delivered 25 December 2026, all 2150 rows agree (`wp2_raytrace_v2_rule`); absorption, oblique incidence and gradients not covered | Chartier 2022 not run | Delivered through the ISIS-1 retrieval |
-| L2 instrument | Delivered for the link budget, the leakage model and the receive chain | The MATLAB transcription verifier is not built, and the link budget against the sample receiver is not run | Franklin and MacLean 1969 not run in `tss verify`; WP12 P1 gives the sky bracket | Not reachable |
-| L3 signal processing | Delivered for the transform, detector, tracker and drift tier | None | Barry 1971, Poole 1985 and Poole and Evans 1985 reproduced in WP4 P5 (`wp4_p5_acceptance`), not yet wired to `tss verify` | Delivered through the ISIS-1 retrieval; tracker on ISIS-2 ionograms against TOPIST (`wp6_f4_stage_b`) |
-| L4 retrieval | Delivered for the lamination and for the propagated uncertainty (WP6 P1b: linear against Monte Carlo, L4 level and whole chain) | None | Zawdie 2017 not run | Delivered through the ISIS-1 retrieval and the sigma coverage |
+| L1 propagation | Delivered (absorption, magnetoionic index, lamination) | Analytic tier against PHaRLAP at vertical incidence delivered 25 December 2026, all 2150 rows agree (`wp2_raytrace_v2_rule`); absorption, oblique incidence and gradients not covered | Chartier 2022 vertical links: partial, 3 of 8 items (`wp8_chartier_fig2_vertical`); oblique links not simulated against the paper | Delivered through the ISIS-1 retrieval |
+| L2 instrument | Delivered for the link budget, the leakage model and the receive chain | Delivered 31 December 2026: the MATLAB transcription agrees in 257 of 257 quantities (`wp8_transcription`), and the link budget agrees with the sample receiver to 0.99 dB (`wp3_reference_echo`) | Franklin and MacLean 1969: partial, 3 of 5 items (`wp8_franklin_maclean_check`); WP12 gives the sky bracket | Not reachable |
+| L3 signal processing | Delivered for the transform, detector, tracker and drift tier | None | Barry 1971 and Poole and Evans 1985 pass and Poole 1985 is partial, 6 of 8 items (`wp4_p5_acceptance`) | Delivered through the ISIS-1 retrieval; tracker on ISIS-2 ionograms against TOPIST (`wp6_f4_stage_b`) |
+| L4 retrieval | Delivered for the lamination and for the propagated uncertainty (WP6 P1b: linear against Monte Carlo, L4 level and whole chain) | None | Zawdie 2017 fails, 2 of 18 items, cause not isolated (`wp8_zawdie_absorption`) | Delivered through the ISIS-1 retrieval and the sigma coverage |
 | L5 assessment | Partial (scoring and the not-evaluated rule) | Not applicable | Not applicable | Partial |
 
 ## Audit of 26 December 2026 (WP8 P1)
@@ -413,3 +413,64 @@ L0 tier).  The studies
 `wp3_antenna_scale` and `wp3_link_budget` (each under 2 s on a clean tree at 2df28dc and its two successors;
 tss-sim PR for branch `claude/project-thread-4pyod0`).  Every number that the code and docs already cited
 matches the pins.
+
+## Close-out of 31 December 2026 (WP8 P2 to P4)
+
+`tss verify --level all` now runs 27 checks: 20 pass, 1 fails, 4 are partial and 2 were not run.  The two that were not run
+are the V2 NeQuick 2 comparison and the V4 FMCW half, which cannot be reached from an archive.  Every check that compares
+against a result reads a strict pin.  Where a number moved, the status file `config/requirements/verification_status.yaml`, the SRM status lines
+and Technical Volume Table `tab:vvstatus` were regenerated from it together.
+
+**V1.**  `mode_mislabel_injection_reported` (SW-03) reads `wp8_sw03_mislabel` (study `sw03_mislabel`, 12 noise-free
+scenes).  An X trace read as O gives a median density error of +31.9 % (scene medians +17.3 to +39.3 %, largest +356 %)
+and a median height error of +47.7 km, against +0.9 % and +1.7 km for a correct label.  Random swaps of 10, 25 and 50 %
+of the points leave a median error of +0.2 to +0.4 %.  The scenes have no noise and no tracker, so the figures bound the
+effect and are not a retrieval result.
+
+**V2 transcription.**  The verifier (`tss.studies.transcription`, `matlab/tss/tss_verify_transcription.m`) evaluates 12 link
+configurations at 12 frequencies, the sky models and a collision grid in both languages and compares them at a relative
+tolerance of 1e-12 of each field's scale.  The first run agreed in 169 of 257 quantities.  There were two causes, both on
+the MATLAB side and both now fixed: MATLAB extrapolated the antenna efficiency past the end of its table with `interp1`
+where Python holds the end value, and MATLAB referred the feed-loss noise to the antenna terminals where Python (code
+review item M-13) refers it to the receiver input.  The constants agree, and the MATLAB defaults differ from the Python
+ones (`nmf2` 1e12 against 5e11), which is harmless because every case carries its whole configuration.  The pin
+`wp8_transcription` agrees in 257 of 257 quantities, with a largest relative difference of 6.8e-15 and nothing declared.
+One physical question remains, and it belongs to the Python reference (ADR 0002): the efficiency is held at its value at the
+first table point (1 MHz) below it, so the link budget treats the antenna as no worse than -11.8 dB in the band between 0.33
+and 1 MHz, where a small antenna would keep falling.  This may be optimistic at the lower band edge.
+
+**V2 NeQuick 2.**  Not run.  No `nequick2` L0 tier is registered, and no reference implementation was available.  The
+IRI-2020 option used by the PHaRLAP tier already takes the NeQuick topside, so a comparison would partly compare NeQuick
+with itself.  A reference implementation or its files would have to be supplied by Andrew.
+
+**V3 Zawdie 2017.**  The check still fails on the pinned rule.  Isolation runs of 31 December 2026 on the PC (exploratory,
+not pinned) changed one input at a time from the baseline (IRI-2020 through PHaRLAP, 10 LT, 140.1 km, 19.2 dB round trip).
+IRI-2016 is not available through PHaRLAP 4.7.4 on the PC, so the paper's own IRI version could not be tried.  Three
+bottomside options move the reflection height toward the paper's 178 km: the hmF2 model AMTB (O cutoff 177.0 km, X cutoff
+167.6 km), the B0B1 model Bil-2000 (173.4 km) and the Lay-function profile (200.3 km, which overshoots), so no one input is
+isolated.  None of them raises the total, which falls to 15.8 to 16.3 dB.  The solar and geomagnetic indices for 14 March 2010
+(R12 12.2, F10.7 88.3, Ap 6) have a negligible effect through NRLMSISE-00 (19.1 to 19.2 dB).  The 04 LT night hour never
+reaches 5 MHz in IRI-2020, and of the hours that do reflect only 20 LT is near the paper's night value (254.7 km and
+1.5 dB against 262 km and 2.3 dB), which is a choice after the fact and is only reported.  The magnetic field is the one
+change that moves the total toward the paper.  The pinned study leaves the field out (Andrew, 24 December 2026).  With the
+collisional Appleton-Hartree index for the X wave and the geomagnetic field of `tss.l0_ionosphere.geomag`, the IRI-2020
+total at 10 LT rises from 16.8 to 28.8 dB, a factor of 1.7, and on the paper's own digitised profile from 26.3 dB (band 15.2
+to 44.0) to 39.3 dB (band 21.9 to 67.5), a factor of 1.5.  The paper's 44.7 dB lies inside the band but 5.4 dB above its
+middle.  The paper's density is also 0.17 to 0.36 in log10 above IRI-2020 at 80 to 95 km.  Nothing is explained.  Adding the
+field-included total to the study as a reported column is a possible next step and revisits the 24 December decision, so it
+is left to Andrew.
+
+**V4.**  `isis1_profile_comparison` reads the rerun of the M2 gate on the final defaults, `wp6_startdefaults_m2_isis1`
+(7,790 records, 71.0 CPU hours, 237 min wall, 0 failed).  The gate passes with clutter on and off.  With clutter on, the
+SCI-05 median is 0.030 and 93.2 % of the records are at threshold or better over the measured span (91.8 % with clutter
+off), and the SCI-07 median is 5.0 km with 95.3 % at threshold or better (94.6 % with clutter off).  These agree with the
+run of 25 December 2026 (`wp6_p6b_m2_isis1`) to within 0.2 points, and the Chapman pins are identical.  The recorded-ISIS
+tracker settings keep the start rules of before 29 December 2026 by design.  The Technical Volume tables of the M2 gate still
+quote the run of 25 December, and the 10 runs by which the SCI-05 failure count differs (624 against 614 with clutter on)
+are stated in the verification chapter.  `isis1_peak_comparison` (`wp6_startdefaults_peak_isis1`) is partial: the hmF2
+median error is 46.1 km against 20 km (not met) and the NmF2 error is 13.9 % against 15 % (met).
+
+**Still open.**  SCI-13 and SW-04 (storm-day performance by Kp class, no pass or fail), SCI-28 (needs the interference rates
+of WP12), INS-27 (recommended settings) and INS-34 (phase-drift budget not written).  The schematic review closed INS-21 as
+verified at concept level and INS-33 as partial, in Andrew's words of 30 December 2026: building the prototype is outside the
+dissertation, and the schematics are a rough cut that shows how it could be done.
