@@ -341,8 +341,8 @@ def _fig_glance_defaults_effect(out: Path, *, source: str | Path | None = None) 
     a.plot(x, [c["sci05"] for c in chain], "-o", color=style.SERIES[0], label="SCI-05 within 15 %", zorder=3)
     a.plot(x, [c["sci07"] for c in chain], "-s", color=style.SERIES[1], label="SCI-07 within 20 km", zorder=3)
     for i, c in enumerate(chain):
-        a.annotate(f"{c['sci05'] * 100:.1f}", (i, c["sci05"]), textcoords="offset points", xytext=(0, -11), fontsize=7, color=style.SERIES[0], ha="center")
-        a.annotate(f"{c['sci07'] * 100:.1f}", (i, c["sci07"]), textcoords="offset points", xytext=(0, 5), fontsize=7, color=style.SERIES[1], ha="center")
+        a.annotate(f"{c['sci05'] * 100:.1f}", (i, c["sci05"]), textcoords="offset points", xytext=(7, -11), fontsize=7, color=style.SERIES[0], ha="left")
+        a.annotate(f"{c['sci07'] * 100:.1f}", (i, c["sci07"]), textcoords="offset points", xytext=(-3, 6), fontsize=7, color=style.SERIES[1], ha="right")
     a.set_xticks(x, [c["label"] for c in chain], rotation=35, ha="right", fontsize=7.5)
     a.set_ylabel("share of the 400 records at threshold or better")
     a.set_ylim(0.8, 1.0)
@@ -468,7 +468,7 @@ def _fig_glance_height_budget(out: Path, *, source: str | Path | None = None) ->
     b.text(7.45, b.get_ylim()[1] * 0.93, "IRI gradients\nat 15 deg N", fontsize=7, ha="center", va="top", color=style.INK_2)
     b.set_title("(b) total sigma against tilt (colours as in a)", loc="left", fontsize=8.5)
     style.grid(b)
-    foot(fig, [f"{REF}/wp6_startdefaults_budget/", _SD_TILT], "Control: the 0 deg point equals the budget's total without the lateral term.", y=-0.01)
+    foot(fig, [f"{REF}/wp6_startdefaults_budget/", _SD_TILT], "Control: the 0 deg point equals the budget's total without the lateral term.", y=-0.05)
     return style.savefig(fig, Path(out) / "glance_height_budget", formats=("pdf", "png"))
 
 

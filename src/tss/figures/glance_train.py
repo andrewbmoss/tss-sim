@@ -253,16 +253,16 @@ def _fig_glance_chain(out: Path, *, source: str | Path | None = None) -> list[Pa
     ax.axis("off")
     cols = (style.SERIES[2], style.SERIES[0], style.SERIES[3], style.SERIES[1], style.SERIES[0], style.INK_2)
     lines = {
-        "L0": ["ionosphere", f"tier: {t['l0']}", "alpha-Chapman, or IRI", "through PHaRLAP (iri tier)"],
-        "L1": ["propagation", f"tier: {t['l1']}", "magnetoionic O and X echoes,", "group delay, absorption"],
-        "L2": ["instrument", f"tier: {t['l2']}", f"{n_steps}-step A1 sweep, {sw['step_dwell_s'] * 1e3:g} ms dwell", "clutter on, noise, Doppler"],
-        "L3": ["signal processing", f"tier: {t['l3']}", f"{l3['detector']} detector, {l3['dispersion'].replace('_', ' ')}", f"extractor: {l3['extractor']}, preset {d['preset']}"],
-        "L4": ["retrieval", f"tier: {t['l4']}".replace("lamination_magnetoionic", "lamination (magnetoionic)"), f"{l4['lamina_law'].capitalize()}'s law, {l4['start_policy']} start", f"uncertainty on, peak fit n_fit {d['peak']['n_fit']}"],
-        "L5": ["assessment", f"tier: {t['l5']}", "scores SCI-05, SCI-07, INS-10", "and the other requirements"],
+        "L0": ["ionosphere", f"tier: {t['l0']}", "alpha-Chapman, or IRI", "through PHaRLAP"],
+        "L1": ["propagation", f"tier: {t['l1']}", "O and X echoes, group", "delay and absorption"],
+        "L2": ["instrument", f"tier: {t['l2']}", f"{n_steps} steps, {sw['step_dwell_s'] * 1e3:g} ms dwell", "clutter on, noise, Doppler"],
+        "L3": ["signal processing", f"tier: {t['l3']}", f"{l3['detector']} detector, {l3['dispersion'].replace('_', ' ')}", f"extractor: {l3['extractor']}"],
+        "L4": ["retrieval", f"tier: {t['l4']}".replace("lamination_magnetoionic", "lamination"), f"{l4['lamina_law'].capitalize()}'s law, {l4['start_policy']}", f"peak fit, n_fit {d['peak']['n_fit']}"],
+        "L5": ["assessment", f"tier: {t['l5']}", "scores SCI-05, SCI-07,", "INS-10 and the rest"],
     }
     objs = ("IonosphereState", "EchoSet", "ReceivedSignal", "Ionogram", "DensityProfile")
-    w, h = 0.245, 0.215
-    xc = (0.03, 0.3775, 0.725)
+    w, h = 0.22, 0.215
+    xc = (0.03, 0.39, 0.75)
     pos = [(xc[0], 0.69), (xc[1], 0.69), (xc[2], 0.69), (xc[0], 0.385), (xc[1], 0.385), (xc[2], 0.385)]
     for k, lay in enumerate(("L0", "L1", "L2", "L3", "L4", "L5")):
         x, y = pos[k]
@@ -457,7 +457,7 @@ def _fig_glance_tracker(out: Path, *, source: str | Path | None = None) -> list[
     s = meta["defaults"]["tracker_settings"]
     pri = meta["priors"]
     style.use()
-    fig, axs = style.figure(2, 2, figsize=(7.4, 6.0), gridspec_kw={"hspace": 0.75, "wspace": 0.3})
+    fig, axs = style.figure(2, 2, figsize=(7.4, 6.0), gridspec_kw={"hspace": 0.95, "wspace": 0.3})
     a, b, c, d = axs.ravel()
     freq = case["image_freq_hz"] / 1e6
     # (a)
@@ -490,7 +490,7 @@ def _fig_glance_tracker(out: Path, *, source: str | Path | None = None) -> list[
     b.set_xlabel("frequency (MHz)")
     b.set_ylabel("range (km)")
     b.set_title("(b) start finder", loc="left", fontsize=8.5)
-    b.text(0.0, -0.22, textwrap.fill(f"ring_zero on (rings from zero within {s['ring_zero_m'] / 1e3:g} km, {s['ring_zero_fraction']:.2f} of the columns); start_agree {s['start_agree_columns']:g} columns; "
+    b.text(0.0, -0.3, textwrap.fill(f"ring_zero on (rings from zero within {s['ring_zero_m'] / 1e3:g} km, {s['ring_zero_fraction']:.2f} of the columns); start_agree {s['start_agree_columns']:g} columns; "
                                       f"ring_partner on.  Start from the {pri['f_n_method']}.", 62), transform=b.transAxes, fontsize=6.0, color=style.INK_2, va="top")
     # (c)
     _image_panel(c, case, key="image_flat_db")
@@ -508,7 +508,7 @@ def _fig_glance_tracker(out: Path, *, source: str | Path | None = None) -> list[
     c.set_ylabel("range (km)")
     c.legend(frameon=True, facecolor="#10243f", edgecolor="none", framealpha=0.75, fontsize=6.0, loc="upper left", labelcolor="white")
     c.set_title("(c) O and X labels, gap rule", loc="left", fontsize=8.5)
-    c.text(0.0, -0.22, textwrap.fill(f"ox_gap on (hop {s['ox_gap_hop_m'] / 1e3:g} km, gate {s['ox_gap_gate_frac']:.2f}, {s['ox_gap_min_cols']} columns): "
+    c.text(0.0, -0.3, textwrap.fill(f"ox_gap on (hop {s['ox_gap_hop_m'] / 1e3:g} km, gate {s['ox_gap_gate_frac']:.2f}, {s['ox_gap_min_cols']} columns): "
                                       f"{gap.get('dropped_segments', 0)} X runs dropped in this case.", 62), transform=c.transAxes, fontsize=6.0, color=style.INK_2, va="top")
     # (d)
     cls = quality_classes(case["ion_quality"][:, 0])
@@ -522,7 +522,7 @@ def _fig_glance_tracker(out: Path, *, source: str | Path | None = None) -> list[
     d.set_xscale("log")
     _freq_axis(d)
     d.set_ylim(0, 700)
-    d.text(0.0, -0.22, textwrap.fill(f"trace_end on (from {s['trace_end_from']:g} of the band, run {s['trace_end_run']:g}, at most {s['trace_end_max_cut'] * 100:.0f} % of samples cut): "
+    d.text(0.0, -0.3, textwrap.fill(f"trace_end on (from {s['trace_end_from']:g} of the band, run {s['trace_end_run']:g}, at most {s['trace_end_max_cut'] * 100:.0f} % of samples cut): "
                                       f"{int((fin & cls['cut']).sum())} O samples cut in this case.", 62), transform=d.transAxes, fontsize=6.0, color=style.INK_2, va="top")
     d.set_xlabel("frequency (MHz)")
     d.set_ylabel("O range (km)")
@@ -679,7 +679,7 @@ def _fig_glance_instrument(out: Path, *, source: str | Path | None = None) -> li
     a.set_xlabel("frequency (MHz)")
     a.set_ylabel("step (kHz)")
     a.set_title("(a) step law", loc="left", fontsize=8.5)
-    a.text(0.4, 100, f"min({sw['step_fraction']:g} f, {sw['step_cap_hz'] / 1e3:g} kHz)", fontsize=6.8, color=style.INK_2)
+    a.text(0.97, 0.4, f"min({sw['step_fraction']:g} f, {sw['step_cap_hz'] / 1e3:g} kHz)", fontsize=6.8, color=style.INK_2, ha="right", transform=a.transAxes)
     a.text(3.2, 20, f"{f.size} steps", fontsize=6.8, color=style.INK_2)
     style.grid(a)
     b.plot(f / 1e6, t, "-", color=style.SERIES[1], linewidth=1.6)
@@ -752,7 +752,7 @@ def _fig_glance_switchboard(out: Path, *, source: str | Path | None = None) -> l
         ax.text(2.0, y, r["name"], fontsize=6.8, va="center", color=style.INK if on in (True, None) else style.INK_MUTED)
         ax.add_patch(FancyBboxPatch((30.0, y - 0.36), 22.0, 0.72, boxstyle="round,pad=0,rounding_size=0.25", facecolor=colour, edgecolor=edge, linewidth=0.6))
         ax.text(41.0, y, label, fontsize=6.2, va="center", ha="center", color=txt_colour, weight="bold" if on else "normal")
-        ax.text(54.0, y, r["note"], fontsize=6.0, va="center", color=style.INK_2 if on in (True, None) else style.INK_MUTED)
+        ax.text(54.0, y, textwrap.fill(r["note"], 68), fontsize=5.8, va="center", linespacing=0.95, color=style.INK_2 if on in (True, None) else style.INK_MUTED)
         y += 1.0
     fig.subplots_adjust(top=0.985, bottom=0.04, left=0.02, right=0.99)
     style.caption(fig, f"Source: config/default.yaml and the tier classes, read on this commit.  Tracker preset: {d['preset']}.  ox_pair and use_x read off in the live code.", y=0.03)

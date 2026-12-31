@@ -116,18 +116,17 @@ def _fig_glance_band_edge(out: Path, *, source: str | Path | None = None) -> lis
     a.axhline(INS01A_GOAL_MHZ, color=style.INK_MUTED, linestyle=":", linewidth=1.0)
     a.text(1405, INS01A_THRESHOLD_MHZ * 1.05, "threshold 0.33 MHz", fontsize=7, ha="right", va="bottom")
     a.text(490, INS01A_GOAL_MHZ * 0.93, "goal 0.26 MHz", fontsize=7, ha="left", va="top", color=style.INK_2)
-    a.text(560, 3.1, "solar maximum, 95 % (grey)", fontsize=7, color=style.INK_2)
+    a.text(1050, 1.25, "solar maximum, 95 % (grey)", fontsize=7, color=style.INK_2)
     gov = dict(mn["O1"]["95"]).get(900.0)
     if gov is not None:
-        a.annotate(f"governing: {gov:.3f} MHz\nO1, 900 km", (900, gov), textcoords="offset points", xytext=(52, 52), fontsize=7, color=style.INK_2,
-                   arrowprops={"arrowstyle": "-", "color": style.INK_MUTED, "linewidth": 0.7})
+        a.plot([900], [gov], "o", markersize=9, markerfacecolor="none", markeredgecolor=style.INK, markeredgewidth=1.2, label=f"governing: {gov:.3f} MHz, O1, 900 km", zorder=6)
     a.set_yscale("log")
     a.set_xlim(480, 1420)
-    a.set_ylim(0.12, 4.0)
+    a.set_ylim(0.1, 4.0)
     a.set_xlabel("orbit altitude (km)")
     a.set_ylabel("lowest frequency to reach (MHz)")
     a.set_title("(a) band edge by altitude", loc="left", fontsize=9)
-    a.legend(frameon=False, fontsize=6.8, loc="lower left", bbox_to_anchor=(0.0, 0.0))
+    a.legend(frameon=False, fontsize=6.8, loc="upper right", bbox_to_anchor=(1.0, 0.99))
     style.grid(a)
     for k, (length, pts) in enumerate(sky.items()):
         b.plot([p[0] / 1e7 for p in pts], [p[1] for p in pts], "-o", color=style.SERIES[k], markersize=3, label=f"{length:g} m dipole")
@@ -138,9 +137,10 @@ def _fig_glance_band_edge(out: Path, *, source: str | Path | None = None) -> lis
     b.set_xlabel("sky temperature at 0.33 MHz (1e7 K)")
     b.set_ylabel("whole-budget SNR (dB)")
     b.set_title("(b) sky bracket, 1 W", loc="left", fontsize=9)
-    b.legend(frameon=False, fontsize=6.6, loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.05))
+    b.set_ylim(3.0, 52.0)
+    b.legend(frameon=False, fontsize=6.6, loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.0))
     style.grid(b)
-    foot(fig, [_BAND, _BAND_ENS, _SKY], "The solar-minimum tail is not directly tested and the noise below 0.6 MHz is a bracket, not a measurement (INS-01a, INS-10 open items).", y=-0.01)
+    foot(fig, [_BAND, _BAND_ENS, _SKY], "The solar-minimum tail is not directly tested and the noise below 0.6 MHz is a bracket, not a measurement (INS-01a, INS-10 open items).", y=-0.03)
     return style.savefig(fig, Path(out) / "glance_band_edge", formats=("pdf", "png"))
 
 
@@ -316,7 +316,7 @@ def _fig_glance_sci01_isis(out: Path, *, source: str | Path | None = None) -> li
     r = census["reaching_fof2_vs_radar"]
     extra = (f"Tracker foF2 within 15 % of the radar on {r['within']} of the {census['classes']['reaches']} ionograms where the echo reaches the peak.  "
              "The ISIS-1 truth is a Chapman cap pinned under the lowest scaled height, not a measured peak.  SCI-01 is not verified on measured ionospheres.")
-    foot(fig, [_SD_PEAK_RUNS, _CENSUS], extra, y=-0.02)
+    foot(fig, [_SD_PEAK_RUNS, _CENSUS], extra, y=-0.07)
     return style.savefig(fig, Path(out) / "glance_sci01_isis", formats=("pdf", "png"))
 
 
