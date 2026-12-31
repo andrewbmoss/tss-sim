@@ -40,7 +40,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from tss.figures import figures, glance_limits, glance_perf, glance_train, style  # noqa: F401
+from tss.figures import (  # noqa: F401
+    figures,
+    glance_limits,
+    glance_perf,
+    glance_train,
+    style,
+    wp7_fn_limit,
+)
 from tss.figures.figures import (  # noqa: F401
     FIGURES,
     Figure,
@@ -71,7 +78,7 @@ LATER_PINS = (
 def pin_set(figure: Figure) -> str:
     """Which pins a figure reads: ``rebaselined``, ``earlier``, ``mixed`` or ``none``.
 
-    ``rebaselined`` means every pinned input is a ``data/reference/wp5_rebaseline_*``, ``wp6_p6b_*``, ``wp6_p6c_*`` or ``wp6_startdefaults_*`` folder or one of
+    ``rebaselined`` means every pinned input is a ``data/reference/wp5_rebaseline_*``, ``wp6_p6b_*``, ``wp6_p6c_*`` or ``wp6_startdefaults_*`` or ``wp7_p3_*`` (run on the new defaults) folder or one of
     :data:`LATER_PINS`, made after the re-baseline under its own name.
     ``earlier`` means the pins were made before the WP5 re-baseline (the studies RESUME.md lists
     as not rerun), so figures of the two sets sit side by side only with this label (code review L-13).
@@ -79,7 +86,7 @@ def pin_set(figure: Figure) -> str:
     pinned = [i for i in figure.inputs if "data/reference/" in i]
     if not pinned:
         return "none"
-    current = ("data/reference/wp5_rebaseline_", "data/reference/wp6_p6b_", "data/reference/wp6_p6c_", "data/reference/wp6_startdefaults_", *LATER_PINS)
+    current = ("data/reference/wp5_rebaseline_", "data/reference/wp6_p6b_", "data/reference/wp6_p6c_", "data/reference/wp6_startdefaults_", "data/reference/wp7_p3_", *LATER_PINS)
     new = [i for i in pinned if any(prefix in i for prefix in current)]
     if len(new) == len(pinned):
         return "rebaselined"
