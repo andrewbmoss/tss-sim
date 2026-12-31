@@ -208,6 +208,17 @@ def load_matlab_output() -> tuple[dict[str, Any], str] | None:
     return None
 
 
+def fixture_is_current(fixture: dict[str, Any], python: dict[str, Any]) -> bool:
+    """Whether the checked-in Python reference output is the reference as it evaluates now.
+
+    The comparison is the one used against MATLAB, at the same RTOL, so a change of the last bit or two in a float
+    that comes from another machine's maths library is not "stale" and a change of the reference is.
+    """
+    python = json.loads(json.dumps(python))
+    rows = compare(python, as_matlab_output(fixture))
+    return all(r["outcome"] == "agrees" for r in rows)
+
+
 def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     differs = [r for r in rows if r["outcome"] == "differs"]
     by_field: dict[str, float] = {}
@@ -229,7 +240,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     paths = repo_paths()
     cases = json.loads(paths["cases"].read_text(encoding="utf-8")) if paths["cases"].is_file() else build_cases()
     python = evaluate_reference(cases)
-    stale = paths["python"].is_file() and json.loads(paths["python"].read_text(encoding="utf-8")) != json.loads(json.dumps(python))
+    stale = paths["python"].is_file() and not fixture_is_current(json.loads(paths["python"].read_text(encoding="utf-8")), python)
     loaded = load_matlab_output()
     if loaded is None:
         raise FileNotFoundError(
@@ -245,10 +256,14 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     lines = ["| quantity | max relative difference | tolerance | outcome |", "|---|---|---|---|"]
     lines += [f"| {r['quantity']} | {r['max_relative_difference']:.2e} | {r['tolerance']:.0e} | {r['outcome']} |" for r in rows]
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Keep the MATLAB output that was compared next to the result, so that a pinned run holds what it was compared with.
+    kept = out_dir / "transcription_matlab.json"
+    if Path(source).resolve() != kept.resolve():
+        kept.write_text(json.dumps(matlab, indent=1), encoding="utf-8")
     summary = (f"{summ['agree']} of {summ['quantities']} compared quantities agree to {RTOL:.0e}; {summ['differ']} differ"
                + (f" ({', '.join(f'{k} {v:.1e}' for k, v in sorted(summ['differing_fields'].items()))})" if summ["differ"] else "")
                + f".  MATLAB output: {source}." + ("  The Python fixture is stale." if stale else ""))
-    return StudyResult(outputs=[rows_path, md], summary=summary, metrics={**summ, "fixture_stale": stale})
+    return StudyResult(outputs=[rows_path, md, kept], summary=summary, metrics={**summ, "fixture_stale": stale})
 
 
-__all__ = ["as_matlab_output", "BASE_CFG", "LINK_CASES", "build_cases", "compare", "evaluate_reference", "load_matlab_output", "repo_paths", "run", "summarise"]
+__all__ = ["as_matlab_output", "BASE_CFG", "LINK_CASES", "build_cases", "compare", "evaluate_reference", "fixture_is_current", "load_matlab_output", "repo_paths", "run", "summarise"]

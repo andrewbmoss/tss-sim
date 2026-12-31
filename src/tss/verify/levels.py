@@ -787,7 +787,7 @@ def _v2_transcription() -> Mapping[str, Any]:
     paths = tr.repo_paths()
     cases = json.loads(paths["cases"].read_text(encoding="utf-8"))
     fresh = json.loads(json.dumps(tr.evaluate_reference(cases)))
-    stale = json.loads(paths["python"].read_text(encoding="utf-8")) != fresh
+    stale = not tr.fixture_is_current(json.loads(paths["python"].read_text(encoding="utf-8")), fresh)
     rows = tr.compare(fresh, matlab)
     summ = tr.summarise(rows)
     worst = max(r["max_relative_difference"] for r in rows)
