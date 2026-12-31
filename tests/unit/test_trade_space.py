@@ -307,7 +307,7 @@ def test_the_pilot_runs_scenes_through_the_chain_and_writes_the_levels_for_the_t
 
 
 def test_the_tilt_axis_reproduces_the_pinned_budget_totals_at_0_and_10_degrees():
-    """On the pinned p6d levels the axis gives the table's ``sigma_h_total_no_lateral_m`` at 0 deg and ``sigma_h_total_m`` at 10."""
+    """On the pinned levels (p6d or the startdefaults rerun, both at 10 deg) the axis gives the table's ``sigma_h_total_no_lateral_m`` at 0 deg and ``sigma_h_total_m`` at 10."""
     import gzip
 
     import pandas as pd
@@ -315,7 +315,7 @@ def test_the_tilt_axis_reproduces_the_pinned_budget_totals_at_0_and_10_degrees()
     from tss.l4_retrieval import budget_tables as bt
 
     folder = bt.default_folder()
-    if folder.name != "wp6_p6d_budget":
+    if folder.name not in ("wp6_p6d_budget", "wp6_startdefaults_budget"):
         pytest.skip("the newest budget pin is not the 10 degree one")
     lv = pd.read_csv(gzip.open(folder / "wp6_budget_levels.csv.gz", "rt"))
     tab = pd.read_csv(folder / "wp6_budget_table.csv")

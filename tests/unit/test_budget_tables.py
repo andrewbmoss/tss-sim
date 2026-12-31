@@ -264,7 +264,7 @@ P6D = REPO / "data" / "reference" / "wp6_p6d_budget"
 def test_the_default_folder_is_the_newest_pin_that_exists():
     got = bt.default_folder()
     assert got.name == next(n for n in bt.PINNED_FOLDERS if (REPO / "data" / "reference" / n / "wp6_budget_table.csv").exists())
-    assert bt.PINNED_FOLDERS[0] == "wp6_p6d_budget" and bt.PINNED_FOLDERS[-1] == "wp6_budget"
+    assert bt.PINNED_FOLDERS[0] == "wp6_startdefaults_budget" and bt.PINNED_FOLDERS[-1] == "wp6_budget"
 
 
 @pytest.mark.skipif(not (P6D / "wp6_budget_bias.csv").exists() or not (P6C / "wp6_budget_bias.csv").exists(),

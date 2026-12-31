@@ -17,7 +17,7 @@ import sys
 new_root = sys.argv[1] if len(sys.argv) > 1 else "results"
 ref_root = sys.argv[2] if len(sys.argv) > 2 else "data/reference"
 COLS = [
-    ("500 km 5 m (pin)", f"{ref_root}/wp6_p6c_walls", f"{ref_root}/wp6_p6c_route_two"),
+    ("500 km 5 m (pin)", f"{ref_root}/wp6_startdefaults_walls", f"{ref_root}/wp6_startdefaults_route_two"),
     (
         "900 km 5 m (pin)",
         f"{ref_root}/wp7_p3_c3_walls_900km",

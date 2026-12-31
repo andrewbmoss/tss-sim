@@ -198,10 +198,11 @@ def build_rows(configuration: str, runs: Sequence[Mapping[str, Any]],
 # -- the pinned folder -----------------------------------------------------------------
 
 
-PINNED_FOLDERS: tuple[str, ...] = ("wp6_p6d_budget", "wp6_p6c_budget", "wp6_p6b_budget", "wp6_budget")
+PINNED_FOLDERS: tuple[str, ...] = ("wp6_startdefaults_budget", "wp6_p6d_budget", "wp6_p6c_budget", "wp6_p6b_budget", "wp6_budget")
 """The pinned budget tables, newest first.  ``wp6_budget`` (22 December 2026) is the first pin: the linear lamina law and the
 12-level peak fit.  ``wp6_p6b_budget`` is Jackson's law.  ``wp6_p6c_budget`` adds the starting-value cut-off and ``wp6_p6d_budget``
-the 10 degree tilt of the lateral term (26 December 2026).  A pin is never replaced, so the older ones stay."""
+the 10 degree tilt of the lateral term (26 December 2026).  ``wp6_startdefaults_budget`` is the rerun on the tracker defaults of 29 December 2026
+(30 December 2026) with the tilt at 10 degrees.  A pin is never replaced, so the older ones stay."""
 
 
 def default_folder() -> Path:
