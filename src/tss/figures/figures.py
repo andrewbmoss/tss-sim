@@ -930,7 +930,7 @@ def _fig_c3_multifreq_signal(out: Path, *, source: str | Path | None = None) -> 
     return style.savefig(fig, Path(out) / "c3_multifreq_signal", formats=("pdf", "png"))
 
 
-_ROUTE_TWO_PAIRS = "data/reference/wp6_p6c_route_two/wp5_route_two_pairs.csv"
+_ROUTE_TWO_PAIRS = "data/reference/wp6_startdefaults_route_two/wp5_route_two_pairs.csv"
 _TV_ROUTE_TWO_SIGMA_Z_M = 126.0
 """The height sigma of TV ``tab:wp6routetwo`` (tracker's bound, uniform), a parameter-level figure."""
 
@@ -953,7 +953,7 @@ def route_two_series(rows: list[dict[str, str]], start: str, case: str = "shift"
     ),
     inputs=(_ROUTE_TWO_PAIRS,),
     status="implemented",
-    produced_by="tss study wp5_route_two (reference wp6_p6c_route_two)",
+    produced_by="tss study wp5_route_two (reference wp6_startdefaults_route_two)",
 )
 def _fig_wp5_route_two(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """The rigid-shift case of the study, drift 25 m/s.
@@ -1363,7 +1363,7 @@ def _fig_wp5_route_two_walls_exit_geometry(out: Path, *, source: str | Path | No
     return style.savefig(fig, Path(out) / "wp5_route_two_walls_exit_geometry", formats=("pdf", "png"))
 
 
-_WALLS = "data/reference/wp6_p6c_walls"
+_WALLS = "data/reference/wp6_startdefaults_walls"
 _WALL_TABLES = tuple(f"{_WALLS}/wp5_route_two_walls_{n}.csv" for n in ("sweeps", "pairs"))
 
 
@@ -1375,7 +1375,7 @@ _WALL_TABLES = tuple(f"{_WALLS}/wp5_route_two_walls_{n}.csv" for n in ("sweeps",
     ),
     inputs=_WALL_TABLES,
     status="implemented",
-    produced_by="tss study wp5_route_two_walls (reference wp6_p6c_walls)",
+    produced_by="tss study wp5_route_two_walls (reference wp6_startdefaults_walls)",
 )
 def _fig_wp5_route_two_walls(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """Left column the equatorial evening (the headline), right column the pool of the six profiles.
@@ -1650,7 +1650,7 @@ _declare(
 )
 
 
-_WP6_PEAK_RUNS = "data/reference/wp6_p6c_peak_chapman/wp6_peak_runs.csv"
+_WP6_PEAK_RUNS = "data/reference/wp6_startdefaults_peak_chapman/wp6_peak_runs.csv"
 
 
 @register_figure(
@@ -1661,7 +1661,7 @@ _WP6_PEAK_RUNS = "data/reference/wp6_p6c_peak_chapman/wp6_peak_runs.csv"
     ),
     inputs=(_WP6_PEAK_RUNS,),
     status="implemented",
-    produced_by="tss study wp6_peak (reference wp6_p6c_peak_chapman)",
+    produced_by="tss study wp6_peak (reference wp6_startdefaults_peak_chapman)",
 )
 def _fig_wp6_peak_errors(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """hmF2 and NmF2 error against the gap, per Chapman profile, with the delivered sigma.
@@ -1780,7 +1780,7 @@ def _fig_wp5_ins09(out: Path, *, source: str | Path | None = None) -> list[Path]
     return style.savefig(fig, Path(out) / "wp5_ins09", formats=("pdf", "png"))
 
 
-_BUDGET_TABLE = "data/reference/wp6_p6d_budget/wp6_budget_table.csv"
+_BUDGET_TABLE = "data/reference/wp6_startdefaults_budget/wp6_budget_table.csv"
 
 
 def budget_series(rows: list[dict[str, str]]) -> dict[Any, Any]:
@@ -1807,7 +1807,7 @@ def budget_series(rows: list[dict[str, str]]) -> dict[Any, Any]:
     description="WP7 budget tables: random height sigma and the share of runs at SCI-05 against antenna length.",
     inputs=(_BUDGET_TABLE,),
     status="implemented",
-    produced_by="tss study wp6_budget (reference wp6_p6d_budget)",
+    produced_by="tss study wp6_budget (reference wp6_startdefaults_budget)",
 )
 def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Median random height sigma and (b) the share of runs at or better than SCI-05, against antenna length, for the
@@ -1839,7 +1839,7 @@ def _fig_wp6_budget(out: Path, *, source: str | Path | None = None) -> list[Path
     return style.savefig(fig, Path(out) / "wp6_budget", formats=("pdf", "png"))
 
 
-_TILT_SWEEP = "data/reference/wp6_tilt_sweep/wp6_tilt_sweep.csv"
+_TILT_SWEEP = "data/reference/wp6_startdefaults_tilt_sweep/wp6_tilt_sweep.csv"
 
 
 def tilt_series(rows: list[dict[str, str]], clutter: str = "on") -> dict[str, list[tuple[float, float, float]]]:
@@ -1859,7 +1859,7 @@ def tilt_series(rows: list[dict[str, str]], clutter: str = "on") -> dict[str, li
     description="WP6 close-out: total height sigma and the share of points within 1 sigma against the tilt of the isodensity surfaces, 0 to 10 deg.",
     inputs=(_TILT_SWEEP,),
     status="implemented",
-    produced_by="tss study wp6_tilt_sweep (reference wp6_tilt_sweep)",
+    produced_by="tss study wp6_tilt_sweep (reference wp6_startdefaults_tilt_sweep)",
 )
 def _fig_wp6_tilt_sweep(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Median total height sigma, lateral bound included, and (b) the share of height errors within 1 sigma, against the tilt, for
@@ -2406,7 +2406,7 @@ def _fig_wp7_p3_40m_startrule(out: Path, *, source: str | Path | None = None) ->
 
 
 _WP7_C3 = (
-    ("500 km, 5 m", "data/reference/wp6_p6c_walls", "data/reference/wp6_p6c_route_two"),
+    ("500 km, 5 m", "data/reference/wp6_startdefaults_walls", "data/reference/wp6_startdefaults_route_two"),
     ("900 km, 5 m", "data/reference/wp7_p3_c3_walls_900km_5m_defaults", "data/reference/wp7_p3_c3_route_two_900km_5m_defaults2"),
     ("900 km, 10 m", "data/reference/wp7_p3_c3_walls_900km_10m_defaults", "data/reference/wp7_p3_c3_route_two_900km_10m_defaults"),
     ("900 km, 20 m", "data/reference/wp7_p3_c3_walls_900km_20m_defaults", "data/reference/wp7_p3_c3_route_two_900km_20m_defaults"),
@@ -2433,13 +2433,13 @@ def wp7_walls_drift(summary: dict[str, Any], rule: str, dt_min: float) -> float:
     description="WP7 P3: the C3 checks at 900 km with the 5, 10 and 20 m antennas against the 500 km pins: route-two drift scatter and the walls entry-edge drift scatter.",
     inputs=tuple(f"{d}/{name}" for _, w, r in _WP7_C3 for d, name in ((w, "wp5_route_two_walls.json"), (r, "wp5_route_two.json"))),
     status="implemented",
-    produced_by="tss study wp5_route_two_walls and wp5_route_two (references wp6_p6c_*, wp7_p3_c3_*_defaults, wp7_p3_c3_route_two_900km_5m_defaults2)",
+    produced_by="tss study wp5_route_two_walls and wp5_route_two (references wp6_startdefaults_*, wp7_p3_c3_*_defaults, wp7_p3_c3_route_two_900km_5m_defaults2)",
 )
 def _fig_wp7_p3_c3_900km(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Route two, shift case: robust scatter of the vertical drift (m/s) against the interval, tracker start (solid) and true start
     (dotted).  (b) Depletion walls, rule change: standard deviation of the pair drift (m/s) at 4.4, 8.7 and 10 min, with the blind
     rule of the 900 km runs as a dashed line.  The three 900 km antennas are the `_defaults` pins (tracker defaults of 29 December 2026; the 5 m route two is `_defaults2`, with `ring_partner`); the
-    500 km pin is the `wp6_p6c_*` one, which ran before the start rules were defaults."""
+    500 km pin is the `wp6_startdefaults_*` one (the same tracker defaults, rerun on 29 to 30 December 2026)."""
     from tss.config import repo_root
     from tss.figures import style
 

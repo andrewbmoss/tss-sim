@@ -1647,6 +1647,8 @@ latitudes of `wp2_p1_iri3d_lateral`.  The decision on the offset itself (reporte
 * `tss.l4_retrieval.budget_tables.default_folder()` returns the newest of `wp6_p6d_budget`, `wp6_p6c_budget`, `wp6_p6b_budget` and `wp6_budget`.  Until now it
   returned the first pin (22 December: linear lamina law, 12-level peak fit), so `budget_table()` gave WP7 numbers from before the rerun.  The `wp6_budget` figure
   reads `wp6_p6d_budget`.
+  (30 December 2026: `wp6_startdefaults_budget`, the rerun on the tracker defaults of 29 December with the tilt at 10 degrees, is now first in `PINNED_FOLDERS`,
+  so `default_folder()` and the `wp6_budget` figure read it; `wp6_p6d_budget` stays as the pin the tilt sweep (`wp6_tilt_sweep`, `DEFAULT_PIN`) was made from.)
 * Pins (strict, clean trees, on the PC, a pin is never replaced): `data/reference/wp6_p4_lateral_tilt10` (commit bcd8c5a, the two new columns 5 and 10 deg of the gradient
   table; offsets and PHaRLAP rows equal the 22 December pin) and `data/reference/wp6_p6d_budget` (commit 7b2cdce, 540 chain runs, 0 failed, 13.9 min on 18 workers, control
   against `wp6_p6c_coverage` 1108 of 1108 points, difference 0).

@@ -27,6 +27,10 @@ from scratch after the app restarted, then ran 309 min with a checkpoint).  **Th
 nothing is replaced.  `m2_isis1`, the depletion, `ins09`, field-inversion and law pins are not rerun (the real-ISIS settings keep the old rules).  Old against new, with the caveat that
 `budget` also carries the tilt change of master: `wp6_startdefaults_vs_p6c.md` in this folder.
 
+**Tilt sweep (30 December 2026).**  `wp6_startdefaults_tilt_sweep` is `wp6_tilt_sweep` (closed form, no chain run) on the levels of `wp6_startdefaults_budget`: strict at c50be54, the check against the pinned
+table holds to 4e-12 m, nine configurations in its README.md.  The figure `wp6_tilt_sweep` and `tilt_sweep.sweep_folder()` read it; `wp6_tilt_sweep` is untouched.  The figures and defaults that read the other `wp6_startdefaults_*`
+folders are repointed in the same change (`figures.py`, `budget_tables.PINNED_FOLDERS`); the Dissertation figures that read copies of pin files are redrawn by `scripts/redraw_wp6_uncertainty_figs.py`.
+
 ## The starting-value cut-off rerun, `wp6_p6c_*` (25 and 26 December 2026)
 
 The starting frequency is cut off at (1 - 1e-3) of the first sounding in the quadrature and in the Monte Carlo (`error_budget.F0_TRUNCATION_EPS`, tss-sim PR 120),

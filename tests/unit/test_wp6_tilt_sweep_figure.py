@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-PIN = "data/reference/wp6_tilt_sweep/wp6_tilt_sweep.csv"
+PIN = "data/reference/wp6_startdefaults_tilt_sweep/wp6_tilt_sweep.csv"
 
 
 def test_the_figure_is_registered_against_its_pin():

@@ -497,6 +497,16 @@ wrong starts 399 to 154 over the 7,800 runs outside the Chapman cells.  The 5 m 
 900 km low-power cells (SCI-05 0.43 to 0.35 at 0.1 W); not investigated.  The regenerated uncertainty tables do not move SCI-05 or SCI-07 (the 40 m cells equal `wp7_p3_sweep_40m_startdefaults`).
 `tab:wp7closing`, `tab:wp7startrule` and the closing figure (`wp7_p3_closing`) take these numbers; the Dissertation repo is not edited here.
 
+### WP6: code and figures read the `wp6_startdefaults_*` pins (2026-12-30, branch `claude/wp6-startdefaults-figures-*`)
+
+The tests that compare the installed `range_sigma.yaml` and `bias.yaml` with a pin failed on master (installed = `wp6_startdefaults_*`, tests named `wp6_p6c_*`); they now name the startdefaults pins.  Repointed to the
+`wp6_startdefaults_*` twins: the figure functions (`wp5_route_two`, `wp5_route_two_walls`, `wp6_peak_errors`, `wp6_budget`, the 500 km row of `wp7_p3_c3_900km`), `budget_tables.PINNED_FOLDERS` (first: `default_folder()`, `budget_table()`
+and so the WP7 `trade_space` sigma columns read `wp6_startdefaults_budget`), `tilt_sweep.sweep_folder()` and the figure `wp6_tilt_sweep` (new pin `wp6_startdefaults_tilt_sweep`, closed form on the new budget levels).  One pinned
+number in a test moved: the 900 km 5 m random sigma_h of the budget figure, 3575 to 3531 m.  Not moved (not rerun): `wp6_p6b_ins09`, `wp6_p6b_depletion_*`, `m2_*`, `field_inversion`, `first_lamina*`, `law_*`; `wp6_p6d_budget` stays the pin of the
+tilt sweep of 26 December.  Redrawn into `figures_out/`: the five registered figures and the nine uncertainty figures of the Technical Volume (`wp6_sigma`, `linear`, `calib`, `f0err`, `f0fix`, `cover`, `route`, `steady`, `resid`) by
+`scripts/redraw_wp6_uncertainty_figs.py`, plus `wp6_tilt_sweep`.  Bootstrap intervals of the walls verdict on the new pins (`scripts/walls_bootstrap.py`; 5,000 resamples, seed 20261217; the method gives the TV's 45 to 81, 30 to 45 and 26 to 39 on
+the p6c pins): entry scatter at 8.7 min 61.9 m/s (43.3 to 79.1), mean of both edges 35.0 (28.3 to 41.4) at 8.7 min and 30.4 (24.6 to 36.0) at 10 min.  The `wp6_p6c_*` pins are untouched and still the ones the Technical Volume cites until Andrew moves it.
+
 ### WP7: the 5 m start loss of the defaults, `ring_partner`, and what `ox_gap` costs at 5 m (2026-12-30, branch `claude/wp7-5m-start-1798639736`)
 
 The defaults of 29 December cost the 5 m antenna (92 of 132 worse runs, wrong starts 41 to 73).  Ablation of the 92 worse runs and 92 matched unchanged ones, each switch back alone: **`ring_zero`
