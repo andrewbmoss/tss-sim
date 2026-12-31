@@ -1,0 +1,11 @@
+{
+  "bytes": 309435,
+  "etag": "\"4b8bb-387d123b34dc0-gzip\"",
+  "filename": "1969360T033834_qui_isis1_tops_avg.os2bin",
+  "last_modified": "Thu, 28 Jun 2001 19:40:47 GMT",
+  "retrieved_utc": "2026-12-31T15:35:17+00:00",
+  "sha256": "8cf4bcbefa7f7261f3f432211fd8fd79985885a2bae435d9583868a0e9a4b7dc",
+  "source": "spdf_isis1_os2",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/ionogram_os2bin/QUI_01S_281E/isis1/1969/1969360T033834_qui_isis1_tops_avg.os2bin",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}

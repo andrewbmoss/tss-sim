@@ -229,6 +229,46 @@ synthetic arrays.
 effective length on 4 August 2000 and 25 September 2002, so the chain is absolute only before the first date.  The 1997-05-06 L2 file
 (Manning and Dulk's day) is empty.
 
+## NASA SPDF ISIS-1 ionograms, for the noise-band census (WP12 P4)
+
+Registered as **`spdf_isis1_os2`**.  Module `src/tss/data/spdf_isis1_os2.py` (URLs, listing reader, fetchers), reader
+`src/tss/data/isis_os2.py`, selection script `scripts/fetch_isis1_census_sample.py`, study `wp12_isis_noise_bands`, note
+`docs/wp12-isis1-census.md`.  Added 31 December 2026.
+
+**What it provides.**  The GSFC digitisation of the ISIS-1 topside ionograms (R. F. Benson and colleagues), one `*.os2bin` file of 0.2 to
+0.33 MB per ionogram under `topside_sounder/ionogram_os2bin/<station>/isis1/<year>/`, with the amplitude as an 8-bit count of an unknown
+film transfer curve and no AGC channel.  Some files have no usable frequency vector (all values -1e31): 7 of the 26 census files.
+
+**Where.**  `https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/ionogram_os2bin/`.  Public, no login.  The listing of one
+station-year is 0.1 to 5.4 MB (Ottawa 1969: 29,696 ionograms) and the server may drop the connection on the large ones: fetching
+retries and waits up to four minutes.
+
+**Requests.**  Serial, at least 3 s apart, no retry on a 4xx, a generic User-Agent (`research-data-client/1.0`) with no name, address or
+affiliation.  Cache `data/external/spdf_isis1_os2/` (`listings/`, `os2/`; git-ignored, the `.meta.json` sidecars with URL, date and
+SHA-256 are committed).
+
+**What was downloaded (31 December 2026; about 19 MB).**
+
+| What | Files | MB |
+|---|---|---|
+| Station year listings, 1969 (Ottawa, Quito) and 1970 (Ottawa, Resolute Bay, Santiago) | 5 | 8.4 |
+| Lists of the years of a station (ten stations tried, seven answered) | 7 | 0.01 |
+| Pilot ionograms, 1970 (Ottawa 4, Resolute Bay 4) | 8 | 2.4 |
+| Census ionograms, 1969 (Ottawa 22, Quito 4, chosen by position from the listing and the ISIS-1 profile file) | 26 | 7.8 |
+
+The Ottawa 1969 listing failed on three attempts (read timeout, dropped connection) before it was served, the Quito 1970 listing
+failed and was not retried, and three station year lists (KRU, LIM, ACN) answered with an error.  A few directory pages, the
+archive readmes and the 136 kB description of the improved ISIS-1 files were read to check the layout and are not cached.
+
+**Licence and citation.**  Public domain as a United States Government work, with acknowledgement requested: NASA SPDF and the GSFC
+digitisation (R. F. Benson).  The strings are on the `Source` record.
+
+**Consumed by.**  WP12 (`wp12_isis_noise_bands`), for SCI-20 and SCI-28; the ISIS-2 ionograms of the same study come from `spdf_topist`.
+
+**Known limitations.**  No AGC channel, no calibration.  The frequency vector is missing from some files (the improved ISIS-1
+files of `ionogram_new_i1_cdf` exist for OTT, QUI, SNT and ULA and are the remedy).  Selection by position from the profile file means
+only ionograms near a scaled profile were candidates.
+
 ## DEMETER ICE and CASSIOPE e-POP RRI: not fetched (WP12 P3)
 
 No module.  The AKR availability study (`wp12_akr_availability`) uses the statistics published by Parrot, Nemec and Santolik (2022, JGR

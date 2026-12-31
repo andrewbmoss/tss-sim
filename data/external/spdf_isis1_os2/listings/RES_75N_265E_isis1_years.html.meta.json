@@ -1,0 +1,11 @@
+{
+  "bytes": 1028,
+  "etag": null,
+  "filename": "RES_75N_265E_isis1_years.html",
+  "last_modified": null,
+  "retrieved_utc": "2026-12-31T15:08:13+00:00",
+  "sha256": "4eb62491a63ba7b12dd064abb9400f68994c1523401fbb204396fa5da8370ffb",
+  "source": "spdf_isis1_os2",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/ionogram_os2bin/RES_75N_265E/isis1/",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}

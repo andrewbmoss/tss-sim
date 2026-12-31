@@ -1,0 +1,193 @@
+year_group,region,segment_mhz,kind,ionograms,with_band,share,ci_lo,ci_hi,passes,passes_with_band,pass_share,pass_ci_lo,pass_ci_hi
+1969 to 1970 (ISIS-1),auroral,0.1-0.33,any band,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.1-0.33,off the gyro ladder,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.1-0.33,off the ladder and fixed intervals,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.1-0.33,"off the ladder and fixed intervals, class 3",8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.33-0.6,any band,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.33-0.6,off the gyro ladder,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.33-0.6,off the ladder and fixed intervals,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.33-0.6,"off the ladder and fixed intervals, class 3",8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.6-1.04,any band,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.6-1.04,off the gyro ladder,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.6-1.04,off the ladder and fixed intervals,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,0.6-1.04,"off the ladder and fixed intervals, class 3",8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,1.04-1.2,any band,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,1.04-1.2,off the gyro ladder,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,1.04-1.2,off the ladder and fixed intervals,8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),auroral,1.04-1.2,"off the ladder and fixed intervals, class 3",8,2,0.25,0.0714777,0.59073,7,2,0.285714,0.0822172,0.641071
+1969 to 1970 (ISIS-1),mid-latitude,0.1-0.33,any band,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.1-0.33,off the gyro ladder,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.1-0.33,off the ladder and fixed intervals,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.1-0.33,"off the ladder and fixed intervals, class 3",6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.33-0.6,any band,6,1,0.166667,0.0300526,0.563509,5,1,0.2,0.0362232,0.624472
+1969 to 1970 (ISIS-1),mid-latitude,0.33-0.6,off the gyro ladder,6,1,0.166667,0.0300526,0.563509,5,1,0.2,0.0362232,0.624472
+1969 to 1970 (ISIS-1),mid-latitude,0.33-0.6,off the ladder and fixed intervals,6,1,0.166667,0.0300526,0.563509,5,1,0.2,0.0362232,0.624472
+1969 to 1970 (ISIS-1),mid-latitude,0.33-0.6,"off the ladder and fixed intervals, class 3",6,1,0.166667,0.0300526,0.563509,5,1,0.2,0.0362232,0.624472
+1969 to 1970 (ISIS-1),mid-latitude,0.6-1.04,any band,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.6-1.04,off the gyro ladder,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.6-1.04,off the ladder and fixed intervals,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,0.6-1.04,"off the ladder and fixed intervals, class 3",6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,1.04-1.2,any band,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,1.04-1.2,off the gyro ladder,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,1.04-1.2,off the ladder and fixed intervals,6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),mid-latitude,1.04-1.2,"off the ladder and fixed intervals, class 3",6,0,0,0,0.390343,5,0,0,0,0.434491
+1969 to 1970 (ISIS-1),equatorial,0.1-0.33,any band,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.1-0.33,off the gyro ladder,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.1-0.33,off the ladder and fixed intervals,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.1-0.33,"off the ladder and fixed intervals, class 3",4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.33-0.6,any band,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.33-0.6,off the gyro ladder,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.33-0.6,off the ladder and fixed intervals,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.33-0.6,"off the ladder and fixed intervals, class 3",4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.6-1.04,any band,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.6-1.04,off the gyro ladder,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.6-1.04,off the ladder and fixed intervals,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,0.6-1.04,"off the ladder and fixed intervals, class 3",4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,1.04-1.2,any band,4,2,0.5,0.150036,0.849964,4,2,0.5,0.150036,0.849964
+1969 to 1970 (ISIS-1),equatorial,1.04-1.2,off the gyro ladder,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,1.04-1.2,off the ladder and fixed intervals,4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),equatorial,1.04-1.2,"off the ladder and fixed intervals, class 3",4,0,0,0,0.4899,4,0,0,0,0.4899
+1969 to 1970 (ISIS-1),all,0.1-0.33,any band,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.1-0.33,off the gyro ladder,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.1-0.33,off the ladder and fixed intervals,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.1-0.33,"off the ladder and fixed intervals, class 3",18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.33-0.6,any band,18,3,0.166667,0.0583647,0.392225,15,3,0.2,0.0704742,0.451859
+1969 to 1970 (ISIS-1),all,0.33-0.6,off the gyro ladder,18,3,0.166667,0.0583647,0.392225,15,3,0.2,0.0704742,0.451859
+1969 to 1970 (ISIS-1),all,0.33-0.6,off the ladder and fixed intervals,18,3,0.166667,0.0583647,0.392225,15,3,0.2,0.0704742,0.451859
+1969 to 1970 (ISIS-1),all,0.33-0.6,"off the ladder and fixed intervals, class 3",18,3,0.166667,0.0583647,0.392225,15,3,0.2,0.0704742,0.451859
+1969 to 1970 (ISIS-1),all,0.6-1.04,any band,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.6-1.04,off the gyro ladder,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.6-1.04,off the ladder and fixed intervals,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,0.6-1.04,"off the ladder and fixed intervals, class 3",18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,1.04-1.2,any band,18,4,0.222222,0.0900078,0.45215,15,4,0.266667,0.108973,0.519509
+1969 to 1970 (ISIS-1),all,1.04-1.2,off the gyro ladder,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,1.04-1.2,off the ladder and fixed intervals,18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1969 to 1970 (ISIS-1),all,1.04-1.2,"off the ladder and fixed intervals, class 3",18,2,0.111111,0.0310189,0.328002,15,2,0.133333,0.0373605,0.378825
+1975 to 1978,auroral,0.1-0.33,any band,28,6,0.214286,0.102123,0.395389,12,3,0.25,0.08894,0.53231
+1975 to 1978,auroral,0.1-0.33,off the gyro ladder,28,6,0.214286,0.102123,0.395389,12,3,0.25,0.08894,0.53231
+1975 to 1978,auroral,0.1-0.33,off the ladder and fixed intervals,28,6,0.214286,0.102123,0.395389,12,3,0.25,0.08894,0.53231
+1975 to 1978,auroral,0.1-0.33,"off the ladder and fixed intervals, class 3",28,0,0,0,0.120647,12,0,0,0,0.242501
+1975 to 1978,auroral,0.33-0.6,any band,28,6,0.214286,0.102123,0.395389,12,3,0.25,0.08894,0.53231
+1975 to 1978,auroral,0.33-0.6,off the gyro ladder,28,6,0.214286,0.102123,0.395389,12,3,0.25,0.08894,0.53231
+1975 to 1978,auroral,0.33-0.6,off the ladder and fixed intervals,28,6,0.214286,0.102123,0.395389,12,3,0.25,0.08894,0.53231
+1975 to 1978,auroral,0.33-0.6,"off the ladder and fixed intervals, class 3",28,0,0,0,0.120647,12,0,0,0,0.242501
+1975 to 1978,auroral,0.6-1.04,any band,28,28,1,0.879353,1,12,12,1,0.757499,1
+1975 to 1978,auroral,0.6-1.04,off the gyro ladder,28,11,0.392857,0.235655,0.575913,12,7,0.583333,0.319507,0.806743
+1975 to 1978,auroral,0.6-1.04,off the ladder and fixed intervals,28,11,0.392857,0.235655,0.575913,12,7,0.583333,0.319507,0.806743
+1975 to 1978,auroral,0.6-1.04,"off the ladder and fixed intervals, class 3",28,6,0.214286,0.102123,0.395389,12,5,0.416667,0.193257,0.680493
+1975 to 1978,auroral,1.04-1.2,any band,28,26,0.928571,0.773543,0.980188,12,12,1,0.757499,1
+1975 to 1978,auroral,1.04-1.2,off the gyro ladder,28,16,0.571429,0.390705,0.734917,12,8,0.666667,0.390618,0.861882
+1975 to 1978,auroral,1.04-1.2,off the ladder and fixed intervals,28,16,0.571429,0.390705,0.734917,12,8,0.666667,0.390618,0.861882
+1975 to 1978,auroral,1.04-1.2,"off the ladder and fixed intervals, class 3",28,15,0.535714,0.358124,0.704687,12,8,0.666667,0.390618,0.861882
+1975 to 1978,mid-latitude,0.1-0.33,any band,25,4,0.16,0.0640335,0.34654,8,2,0.25,0.0714777,0.59073
+1975 to 1978,mid-latitude,0.1-0.33,off the gyro ladder,25,4,0.16,0.0640335,0.34654,8,2,0.25,0.0714777,0.59073
+1975 to 1978,mid-latitude,0.1-0.33,off the ladder and fixed intervals,25,4,0.16,0.0640335,0.34654,8,2,0.25,0.0714777,0.59073
+1975 to 1978,mid-latitude,0.1-0.33,"off the ladder and fixed intervals, class 3",25,1,0.04,0.00709605,0.195445,8,1,0.125,0.0224169,0.470895
+1975 to 1978,mid-latitude,0.33-0.6,any band,25,10,0.4,0.234031,0.592609,8,5,0.625,0.305738,0.863158
+1975 to 1978,mid-latitude,0.33-0.6,off the gyro ladder,25,10,0.4,0.234031,0.592609,8,5,0.625,0.305738,0.863158
+1975 to 1978,mid-latitude,0.33-0.6,off the ladder and fixed intervals,25,10,0.4,0.234031,0.592609,8,5,0.625,0.305738,0.863158
+1975 to 1978,mid-latitude,0.33-0.6,"off the ladder and fixed intervals, class 3",25,6,0.24,0.114962,0.434301,8,4,0.5,0.215213,0.784787
+1975 to 1978,mid-latitude,0.6-1.04,any band,25,24,0.96,0.804555,0.992904,8,8,1,0.675584,1
+1975 to 1978,mid-latitude,0.6-1.04,off the gyro ladder,25,18,0.72,0.52423,0.857163,8,7,0.875,0.529105,0.977583
+1975 to 1978,mid-latitude,0.6-1.04,off the ladder and fixed intervals,25,14,0.56,0.37067,0.733346,8,6,0.75,0.40927,0.928522
+1975 to 1978,mid-latitude,0.6-1.04,"off the ladder and fixed intervals, class 3",25,12,0.48,0.30031,0.665018,8,6,0.75,0.40927,0.928522
+1975 to 1978,mid-latitude,1.04-1.2,any band,25,16,0.64,0.445182,0.797523,8,6,0.75,0.40927,0.928522
+1975 to 1978,mid-latitude,1.04-1.2,off the gyro ladder,25,16,0.64,0.445182,0.797523,8,6,0.75,0.40927,0.928522
+1975 to 1978,mid-latitude,1.04-1.2,off the ladder and fixed intervals,25,15,0.6,0.407391,0.765969,8,6,0.75,0.40927,0.928522
+1975 to 1978,mid-latitude,1.04-1.2,"off the ladder and fixed intervals, class 3",25,14,0.56,0.37067,0.733346,8,6,0.75,0.40927,0.928522
+1975 to 1978,equatorial,0.1-0.33,any band,59,1,0.0169492,0.00299816,0.0899594,17,1,0.0588235,0.0104601,0.269825
+1975 to 1978,equatorial,0.1-0.33,off the gyro ladder,59,1,0.0169492,0.00299816,0.0899594,17,1,0.0588235,0.0104601,0.269825
+1975 to 1978,equatorial,0.1-0.33,off the ladder and fixed intervals,59,1,0.0169492,0.00299816,0.0899594,17,1,0.0588235,0.0104601,0.269825
+1975 to 1978,equatorial,0.1-0.33,"off the ladder and fixed intervals, class 3",59,0,0,0,0.0611315,17,0,0,0,0.184324
+1975 to 1978,equatorial,0.33-0.6,any band,59,14,0.237288,0.146945,0.359751,17,9,0.529412,0.309629,0.738352
+1975 to 1978,equatorial,0.33-0.6,off the gyro ladder,59,3,0.0508475,0.0174424,0.139167,17,2,0.117647,0.0328791,0.343368
+1975 to 1978,equatorial,0.33-0.6,off the ladder and fixed intervals,59,3,0.0508475,0.0174424,0.139167,17,2,0.117647,0.0328791,0.343368
+1975 to 1978,equatorial,0.33-0.6,"off the ladder and fixed intervals, class 3",59,3,0.0508475,0.0174424,0.139167,17,2,0.117647,0.0328791,0.343368
+1975 to 1978,equatorial,0.6-1.04,any band,59,56,0.949153,0.860833,0.982558,17,17,1,0.815676,1
+1975 to 1978,equatorial,0.6-1.04,off the gyro ladder,59,29,0.491525,0.368436,0.615651,17,13,0.764706,0.527378,0.904451
+1975 to 1978,equatorial,0.6-1.04,off the ladder and fixed intervals,59,28,0.474576,0.352657,0.599604,17,13,0.764706,0.527378,0.904451
+1975 to 1978,equatorial,0.6-1.04,"off the ladder and fixed intervals, class 3",59,20,0.338983,0.231375,0.466278,17,10,0.588235,0.360051,0.783892
+1975 to 1978,equatorial,1.04-1.2,any band,59,40,0.677966,0.551048,0.783126,17,15,0.882353,0.656632,0.967121
+1975 to 1978,equatorial,1.04-1.2,off the gyro ladder,59,9,0.152542,0.0823837,0.265182,17,6,0.352941,0.173095,0.587
+1975 to 1978,equatorial,1.04-1.2,off the ladder and fixed intervals,59,9,0.152542,0.0823837,0.265182,17,6,0.352941,0.173095,0.587
+1975 to 1978,equatorial,1.04-1.2,"off the ladder and fixed intervals, class 3",59,7,0.118644,0.0586751,0.225239,17,6,0.352941,0.173095,0.587
+1975 to 1978,all,0.1-0.33,any band,112,11,0.0982143,0.0557292,0.167348,36,6,0.166667,0.0787034,0.318911
+1975 to 1978,all,0.1-0.33,off the gyro ladder,112,11,0.0982143,0.0557292,0.167348,36,6,0.166667,0.0787034,0.318911
+1975 to 1978,all,0.1-0.33,off the ladder and fixed intervals,112,11,0.0982143,0.0557292,0.167348,36,6,0.166667,0.0787034,0.318911
+1975 to 1978,all,0.1-0.33,"off the ladder and fixed intervals, class 3",112,1,0.00892857,0.00157781,0.0488497,36,1,0.0277778,0.00492028,0.1417
+1975 to 1978,all,0.33-0.6,any band,112,30,0.267857,0.194545,0.356566,36,17,0.472222,0.319858,0.629943
+1975 to 1978,all,0.33-0.6,off the gyro ladder,112,19,0.169643,0.111378,0.249819,36,10,0.277778,0.158482,0.439928
+1975 to 1978,all,0.33-0.6,off the ladder and fixed intervals,112,19,0.169643,0.111378,0.249819,36,10,0.277778,0.158482,0.439928
+1975 to 1978,all,0.33-0.6,"off the ladder and fixed intervals, class 3",112,9,0.0803571,0.0428501,0.145697,36,6,0.166667,0.0787034,0.318911
+1975 to 1978,all,0.6-1.04,any band,112,108,0.964286,0.911752,0.986026,36,36,1,0.903578,1
+1975 to 1978,all,0.6-1.04,off the gyro ladder,112,58,0.517857,0.426268,0.608262,36,26,0.722222,0.560072,0.841518
+1975 to 1978,all,0.6-1.04,off the ladder and fixed intervals,112,53,0.473214,0.383176,0.565029,36,25,0.694444,0.531434,0.819957
+1975 to 1978,all,0.6-1.04,"off the ladder and fixed intervals, class 3",112,38,0.339286,0.25823,0.431001,36,20,0.555556,0.395808,0.70459
+1975 to 1978,all,1.04-1.2,any band,112,82,0.732143,0.643434,0.805455,36,33,0.916667,0.78173,0.971252
+1975 to 1978,all,1.04-1.2,off the gyro ladder,112,41,0.366071,0.282675,0.458351,36,20,0.555556,0.395808,0.70459
+1975 to 1978,all,1.04-1.2,off the ladder and fixed intervals,112,40,0.357143,0.274494,0.449266,36,20,0.555556,0.395808,0.70459
+1975 to 1978,all,1.04-1.2,"off the ladder and fixed intervals, class 3",112,36,0.321429,0.242097,0.412604,36,20,0.555556,0.395808,0.70459
+1979,auroral,0.1-0.33,any band,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.1-0.33,off the gyro ladder,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.1-0.33,off the ladder and fixed intervals,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.1-0.33,"off the ladder and fixed intervals, class 3",10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.33-0.6,any band,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.33-0.6,off the gyro ladder,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.33-0.6,off the ladder and fixed intervals,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.33-0.6,"off the ladder and fixed intervals, class 3",10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.6-1.04,any band,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.6-1.04,off the gyro ladder,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.6-1.04,off the ladder and fixed intervals,10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,0.6-1.04,"off the ladder and fixed intervals, class 3",10,1,0.1,0.0178757,0.404156,4,1,0.25,0.0455861,0.699364
+1979,auroral,1.04-1.2,any band,10,3,0.3,0.107789,0.603227,4,3,0.75,0.300636,0.954414
+1979,auroral,1.04-1.2,off the gyro ladder,10,3,0.3,0.107789,0.603227,4,3,0.75,0.300636,0.954414
+1979,auroral,1.04-1.2,off the ladder and fixed intervals,10,3,0.3,0.107789,0.603227,4,3,0.75,0.300636,0.954414
+1979,auroral,1.04-1.2,"off the ladder and fixed intervals, class 3",10,3,0.3,0.107789,0.603227,4,3,0.75,0.300636,0.954414
+1979,mid-latitude,0.1-0.33,any band,21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.1-0.33,off the gyro ladder,21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.1-0.33,off the ladder and fixed intervals,21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.1-0.33,"off the ladder and fixed intervals, class 3",21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.33-0.6,any band,21,1,0.047619,0.00845577,0.226698,12,1,0.0833333,0.0148647,0.353886
+1979,mid-latitude,0.33-0.6,off the gyro ladder,21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.33-0.6,off the ladder and fixed intervals,21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.33-0.6,"off the ladder and fixed intervals, class 3",21,0,0,0,0.154644,12,0,0,0,0.242501
+1979,mid-latitude,0.6-1.04,any band,21,9,0.428571,0.244697,0.634538,12,3,0.25,0.08894,0.53231
+1979,mid-latitude,0.6-1.04,off the gyro ladder,21,7,0.333333,0.171945,0.546269,12,2,0.166667,0.0469641,0.448036
+1979,mid-latitude,0.6-1.04,off the ladder and fixed intervals,21,7,0.333333,0.171945,0.546269,12,2,0.166667,0.0469641,0.448036
+1979,mid-latitude,0.6-1.04,"off the ladder and fixed intervals, class 3",21,6,0.285714,0.138137,0.499568,12,2,0.166667,0.0469641,0.448036
+1979,mid-latitude,1.04-1.2,any band,21,8,0.380952,0.207508,0.591217,12,2,0.166667,0.0469641,0.448036
+1979,mid-latitude,1.04-1.2,off the gyro ladder,21,8,0.380952,0.207508,0.591217,12,2,0.166667,0.0469641,0.448036
+1979,mid-latitude,1.04-1.2,off the ladder and fixed intervals,21,8,0.380952,0.207508,0.591217,12,2,0.166667,0.0469641,0.448036
+1979,mid-latitude,1.04-1.2,"off the ladder and fixed intervals, class 3",21,7,0.333333,0.171945,0.546269,12,2,0.166667,0.0469641,0.448036
+1979,equatorial,0.1-0.33,any band,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.1-0.33,off the gyro ladder,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.1-0.33,off the ladder and fixed intervals,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.1-0.33,"off the ladder and fixed intervals, class 3",3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.33-0.6,any band,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.33-0.6,off the gyro ladder,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.33-0.6,off the ladder and fixed intervals,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.33-0.6,"off the ladder and fixed intervals, class 3",3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.6-1.04,any band,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.6-1.04,off the gyro ladder,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.6-1.04,off the ladder and fixed intervals,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,0.6-1.04,"off the ladder and fixed intervals, class 3",3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,1.04-1.2,any band,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,1.04-1.2,off the gyro ladder,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,1.04-1.2,off the ladder and fixed intervals,3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,equatorial,1.04-1.2,"off the ladder and fixed intervals, class 3",3,0,0,0,0.561506,3,0,0,0,0.561506
+1979,all,0.1-0.33,any band,34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.1-0.33,off the gyro ladder,34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.1-0.33,off the ladder and fixed intervals,34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.1-0.33,"off the ladder and fixed intervals, class 3",34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.33-0.6,any band,34,2,0.0588235,0.0162823,0.190939,17,2,0.117647,0.0328791,0.343368
+1979,all,0.33-0.6,off the gyro ladder,34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.33-0.6,off the ladder and fixed intervals,34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.33-0.6,"off the ladder and fixed intervals, class 3",34,1,0.0294118,0.00521077,0.149159,17,1,0.0588235,0.0104601,0.269825
+1979,all,0.6-1.04,any band,34,10,0.294118,0.168345,0.461692,17,4,0.235294,0.0955489,0.472622
+1979,all,0.6-1.04,off the gyro ladder,34,8,0.235294,0.124368,0.399965,17,3,0.176471,0.0619101,0.410299
+1979,all,0.6-1.04,off the ladder and fixed intervals,34,8,0.235294,0.124368,0.399965,17,3,0.176471,0.0619101,0.410299
+1979,all,0.6-1.04,"off the ladder and fixed intervals, class 3",34,7,0.205882,0.103494,0.367987,17,3,0.176471,0.0619101,0.410299
+1979,all,1.04-1.2,any band,34,11,0.323529,0.191315,0.491574,17,4,0.235294,0.0955489,0.472622
+1979,all,1.04-1.2,off the gyro ladder,34,11,0.323529,0.191315,0.491574,17,4,0.235294,0.0955489,0.472622
+1979,all,1.04-1.2,off the ladder and fixed intervals,34,11,0.323529,0.191315,0.491574,17,4,0.235294,0.0955489,0.472622
+1979,all,1.04-1.2,"off the ladder and fixed intervals, class 3",34,10,0.294118,0.168345,0.461692,17,4,0.235294,0.0955489,0.472622
