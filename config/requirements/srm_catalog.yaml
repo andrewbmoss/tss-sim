@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 895e746542ab307f119614136a857b885b9043ee125b76ba9d4fcc5b03b21db9
+source_sha256: 5cf2a887629744901ab885314b33c7808254a1e0064e892ab070ea0533d0b574
 revision: H
 counts:
   SCI: 28
@@ -362,10 +362,16 @@ requirements:
     basis: Franklin & MacLean measured this in situ from Alouette over several years, from 0.6 to 14 MHz,
       and extrapolated it to 2–3×10⁷ K from 0.1 to 0.6 MHz. It is the correct reference for a spaceborne
       HF sounder; see §7, Finding F4.
-    verification: 'A, R. Cane bracket; Wind/WAVES RAD1; ISIS-1 AGC records (WP12). Status (2026-12-26):
+    verification: 'A, R. Cane bracket; Wind/WAVES RAD1; ISIS-1 AGC records (WP12). Status (2026-12-31):
       partial. Evidence: sky_noise_bracket (WP12 P1, 24 Dec 2026): 0.33 MHz bracket per antenna length.
-      Open: Wind/WAVES and ISIS-1 AGC reduction are WP12 P2 to P4. The Franklin and MacLean replication
-      (V3) has not run.'
+      wp12_wind_sky_floor (P2, 26 Dec 2026): measured quiet floor of 1.43e7 to 3.21e7 K at 0.33 MHz from
+      Wind/WAVES RAD1, before 4 Aug 2000 only. wp12_p3_akr_availability (P3): AKR-like emission removes
+      0.07 to 0.27 % of polar soundings at 900 to 1400 km, a lower bound. wp12_p5_band_edge_working (P5):
+      sky-dominance margin at 0.33 MHz for the 5, 10, 20 and 40 m dipoles over a working bracket of 1.1e7
+      to 3.3e7 K (the coordinator''s working choice, not adopted). Open: The Franklin and MacLean replication
+      (V3) has not run. Wind/WAVES gives upper limits only after 4 Aug 2000. ISIS-1 AGC reduction (P4):
+      feasibility checked, recommendation no-go for an absolute level, Andrew''s decision. Adopting the
+      working bracket in the L2 default is Andrew''s decision (P5).'
     verification_methods:
     - A
     - R
