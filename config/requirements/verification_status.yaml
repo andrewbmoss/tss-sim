@@ -395,8 +395,9 @@ requirements:
     open: ""
   MIS-10:
     status: verified
+    updated: 2026-12-31
     route: "A.  Orbit propagation of the phased pair."
-    evidence: "route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026)."
+    evidence: "route_two study; lower bound of 6.6 minutes (Rev H, 18 Dec 2026), kept on 31 Dec 2026 (Andrew) against an analysed limit of 6.09 minutes at 50 m/s (wp6_startdefaults_walls_exit)."
     open: ""
   MIS-11:
     status: declared

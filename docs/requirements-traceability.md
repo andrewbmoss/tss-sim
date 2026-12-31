@@ -256,7 +256,7 @@ as above.
   NmF2 13.9 %, beyond 3 sigma 0.124 and 0.202), the SCI-01 verification, the SCI-23 verification and basis (mean of both
   edges 69, 35 and 30 m/s, entry edge 122, 62 and 54 m/s, pooled 114, 58 and 50 m/s, share within 50 m/s 53, 74 and 77 %,
   edge error 13 and 23 km), the section 5.5 table and the MIS-10 explanation (50 m/s needs 6.09 minutes on the equatorial
-  evening and 10.0 on the pool).  The MIS-10 lower bound stays at 6.6 minutes, and no threshold, goal or sense changes.
+  evening and 10.0 on the pool).  The MIS-10 lower bound is kept at 6.6 minutes (Andrew, 2026-12-31) with the analysed limit of 6.09 minutes noted beside it, and no threshold, goal or sense changes.
   The status lines of SCI-05, SCI-07, SCI-18, SCI-23 and SCI-15 were replaced from `verification_status.yaml` (entries
   with `updated: 2026-12-31`).  Done by `Plans/amend_revh_2026-12-31.py` and `Plans/amend_srm_status_2026-12-31.py` in
   the Dissertation repository, one history row and one sentence in the SRM revision notes, and the catalogue was

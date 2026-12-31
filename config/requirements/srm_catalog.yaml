@@ -10,7 +10,7 @@
 
 generated_by: scripts/import_srm.py
 source_workbook: TSS_SRM_RevH.xlsx
-source_sha256: 31153d7e0ccc0ee69d4434aeec8b7550847fa739fb1036f2655379a2e1a503f2
+source_sha256: 895e746542ab307f119614136a857b885b9043ee125b76ba9d4fcc5b03b21db9
 revision: H
 counts:
   SCI: 28
@@ -1366,14 +1366,16 @@ requirements:
       sharing one plane (§5.5). The lower bound is the interval at which the one-sigma drift error of
       the mean of both edges reaches 50 m/s, 6.53 minutes with the pins of 17 December 2026, rounded up
       to 6.6 (amended 2026-12-19). With the final start rules (tss-sim wp6_startdefaults_walls_exit, 30
-      December 2026) the interval is 6.09 minutes, and the lower bound is left at 6.6 minutes until Andrew
-      decides whether to lower it (2026-12-31). At 6.6 minutes 65 % of all pairs are within 50 m/s (64
-      % on the earlier pins), because 14 % of pairs lose an edge.
+      December 2026) the interval is 6.09 minutes, and the analysed limit is therefore 6.09 minutes. The
+      lower bound is kept at 6.6 minutes (Andrew, 2026-12-31), with the analysed limit noted here. At
+      6.6 minutes 65 % of all pairs are within 50 m/s (64 % on the earlier pins), because 14 % of pairs
+      lose an edge.
     flows_from: SCI-23, SCI-24, SCI-09; §5.5
     status: New in Rev G. Not considered in any baseline document.
     verification: 'A. Orbit propagation of the phased pair: Δt and cross-track offset over the mission.
-      Mission level. Status (2026-12-26): verified. Evidence: route_two study; lower bound of 6.6 minutes
-      (Rev H, 18 Dec 2026).'
+      Mission level. Status (2026-12-31): verified. Evidence: route_two study; lower bound of 6.6 minutes
+      (Rev H, 18 Dec 2026), kept on 31 Dec 2026 (Andrew) against an analysed limit of 6.09 minutes at
+      50 m/s (wp6_startdefaults_walls_exit).'
     verification_methods:
     - A
   MIS-11:
