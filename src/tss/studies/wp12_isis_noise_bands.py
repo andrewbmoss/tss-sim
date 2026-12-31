@@ -577,7 +577,7 @@ def _draw(out_dir: Path, records: list[Record], table: list[dict[str, Any]]) -> 
         import matplotlib.pyplot as plt
     except ImportError:  # pragma: no cover
         return None
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.0, 4.4))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.0, 5.6))
     ratios = [0.5 * (b.f_min_mhz + b.f_max_mhz) / r.gyro_mhz for r in records for b in r.result.bands]
     a1.hist(ratios, bins=np.linspace(0, 3.5, 36), color="#4c78a8")
     for n in range(1, 4):
@@ -593,23 +593,23 @@ def _draw(out_dir: Path, records: list[Record], table: list[dict[str, Any]]) -> 
     for (grp, _, _), colours in zip(YEAR_GROUPS, palette, strict=True):
         for reg, colour in zip(("auroral", "mid-latitude", "equatorial"), colours, strict=True):
             vals, los, his, ns = [], [], [], []
-            for lo, hi in BAND_SEGMENTS_MHZ[:3]:
+            for lo, hi in BAND_SEGMENTS_MHZ:
                 for row in table:
                     if (row["year_group"], row["region"], row["segment_mhz"], row["kind"]) == (grp, reg, f"{lo:g}-{hi:g}", KINDS[2]):
                         vals.append(row["share"])
                         los.append(row["share"] - row["ci_lo"])
                         his.append(row["ci_hi"] - row["share"])
                         ns.append(row["ionograms"])
-            xs = np.arange(3) + (k - (n_bars - 1) / 2) * width
+            xs = np.arange(len(BAND_SEGMENTS_MHZ)) + (k - (n_bars - 1) / 2) * width
             a2.bar(xs, np.nan_to_num(np.array(vals)), width * 0.9, yerr=[np.nan_to_num(los), np.nan_to_num(his)],
-                   color=colour, error_kw={"lw": 0.7}, label=f"{grp}, {reg} (n={ns[0] if ns else 0})")
+                   color=colour, error_kw={"lw": 0.7}, label=f"{grp.split(' (')[0]}, {reg} (n={ns[0] if ns else 0})")
             k += 1
-    a2.set_xticks(range(3))
-    a2.set_xticklabels(labels[:3])
+    a2.set_xticks(range(len(BAND_SEGMENTS_MHZ)))
+    a2.set_xticklabels(labels)
     a2.set_xlabel("band segment, MHz")
     a2.set_ylabel("share with a band off ladder and fixed intervals")
     a2.set_title("Occurrence: an upper bound on natural bands (95 % Wilson)", fontsize=9)
-    a2.legend(fontsize=6.5, loc="upper left")
+    a2.legend(fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, frameon=False)
     a2.set_ylim(0, 1)
     a1.set_xlim(0, 3.5)
     fig.tight_layout()
