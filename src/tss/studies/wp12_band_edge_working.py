@@ -9,8 +9,8 @@ Requirements: INS-01a, INS-01b, SCI-20
 WP12 phase P5.  ``sky_noise_bracket`` (P1) carried the model bracket of 1e7 to 4e7 K at 0.33 MHz through the antenna model
 and the link budget.  ``wp12_wind_sky_floor`` (P2) then measured the quiet floor.  This study repeats the band-edge
 result at the **working bracket**, 1.1e7 to 3.3e7 K with 1.45e7 K as the most likely value, and keeps every P1 row beside
-it.  The working bracket is the coordinator session's choice of 30 December 2026 and is **not Andrew's decision**; the
-names and the provenance are in :mod:`tss.l2_instrument.sky_reference`, and the choice is reversible by not using them.
+it.  The working bracket is the range Andrew **adopted on 31 December 2026**, with the L2 default model left alone; the
+names and the provenance are in :mod:`tss.l2_instrument.sky_reference`.
 
 It computes, for the 5, 10, 20 and 40 m dipoles:
 
@@ -187,7 +187,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     metrics: dict[str, Any] = {
         "band_edge_mhz": BAND_EDGE_MHZ,
         "working_bracket_k": list(sr.WORKING_BRACKET_K),
-        "working_bracket_status": "the coordinator session's choice of 30 December 2026; not Andrew's decision",
+        "working_bracket_status": "adopted by Andrew on 31 December 2026; the L2 default model is unchanged",
         "p1_bracket_k": list(sr.OLD_BRACKET_K),
         "cane_polar_k": cane_k,
         "franklin_continued_k": franklin_k,
@@ -212,7 +212,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         return "none below 1.5 MHz" if v is None else f"{v:.2f} MHz"
 
     lines = [
-        "WORKING BRACKET: the coordinator session's choice of 30 December 2026, not Andrew's decision.  The P1 bracket "
+        "WORKING BRACKET: adopted by Andrew on 31 December 2026; the L2 default model is unchanged.  The P1 bracket "
         "is kept beside it in every row.",
         "",
         f"Band edge {BAND_EDGE_MHZ} MHz.  Working bracket {sr.WORKING_BRACKET_K[0]:.2g} to {sr.WORKING_BRACKET_K[2]:.2g} K, "

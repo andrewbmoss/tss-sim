@@ -6,10 +6,12 @@ default chain changed, and no pin of WP6 or WP7 was touched.
 
 ## The status of the working bracket
 
-The working bracket (1.1e7 to 3.3e7 K at 0.33 MHz, most likely 1.45e7 K) is **the coordinator session's choice of
-30 December 2026, taken from the Wind/WAVES result so that the chain can be run on it.  It is not Andrew's decision.**
-Adopting a level in the noise model and changing the default are phase P5 decisions that Andrew reserved.  Every table
-that carries it also carries the P1 bracket (1.0e7 to 4.0e7 K), and the choice is reversible: stop using the names.
+The working bracket (1.1e7 to 3.3e7 K at 0.33 MHz, most likely 1.45e7 K) was the coordinator session's working choice of
+30 December 2026, taken from the Wind/WAVES result so that the chain could be run on it.  **Andrew adopted it on
+31 December 2026 as the band-edge sky range ("Adopt the new range and leave the default model alone").**  The L2
+default model is unchanged by that decision, so no WP6 or WP7 pin moved.  Every table that carries the range also
+carries the P1 bracket (1.0e7 to 4.0e7 K).  The names keep `working` so that the pin and manifests that cite them still
+resolve.
 
 ## What was added
 
@@ -92,6 +94,17 @@ The exact list of tables is not derivable without the reruns; each rerun gets a 
 one (rule 3 of `CLAUDE.md`).  **Recommendation to Andrew:** keep the default as it is until the WP7 sweep is final, run the
 `sky_reference` name only in new studies, and decide the default once WP8 and the WP7 close-out are known.  The cost of
 waiting is a conservative sky below 0.6 MHz in every pinned number (a higher noise, which makes the result safe).
+
+## Where the older 1e7 and 4e7 K sky slice is still used (listed after the adoption of 31 December 2026)
+
+Andrew adopted the range as the band-edge sky range and left the default alone.  Nothing was rerun, so these results still
+carry the P1 levels (1e7 and 4e7 K at 0.33 MHz) and are listed here so that the mismatch is stated and not hidden:
+
+| Result | Where | What it carries |
+|---|---|---|
+| `sky_noise_bracket` (P1) | pin `data/reference/sky_noise_bracket`; TV `tab:bandedgebracket`, `fig:bracketmargin`, `fig:glancebandedge` | the bracket of the time, kept beside the adopted range in `wp12_band_edge_working` |
+| WP7 sky slice | pins `wp7_p3_sweep`, `wp7_p3_sweep_defaults`, `wp7_p3_sweep_defaults2` (cells named `_sky1e07k`, `_sky4e07k`); TV `tv_wp7.tex` paragraph "Sky level" and `tab:wp7slices` where the slice is quoted | two cells at the P1 levels; not rerun at 1.1e7 to 3.3e7 K |
+| the other WP5, WP6 and WP7 tables | `sky_model="franklin"` continuation, 4.37e7 K at 0.33 MHz | the default, which is above the top of the adopted range; the two differ only below 0.6 MHz |
 
 ## Open items and where they stand
 

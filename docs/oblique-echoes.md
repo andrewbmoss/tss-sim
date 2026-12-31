@@ -155,7 +155,7 @@ are not part of this check.
 
 ## Case B: oblique links between spacecraft
 
-MIS-06 and Open Item 14 (SCI-28 stays TBD until WP12 gives the interference rates).  Chartier (2022) counts 129 unique vertical and oblique raypaths of 273 (two vertical and one
+MIS-06 and Open Item 14 (SCI-28 was set on 31 December 2026 with the demand side left open).  Chartier (2022) counts 129 unique vertical and oblique raypaths of 273 (two vertical and one
 oblique link at 91 frequencies), with no split, so the count is not an oblique count.  The folder `nisc-verify` in
 `Chartier Verification` was read (27 December 2026, read only): it reproduces Fig. 2 with its own ray tracer and a Chapman
 ionosphere and finds 100 (39 + 40 vertical, 21 oblique), has never run the authors' vendored MATLAB, and has no availability
@@ -264,4 +264,4 @@ side, how many valid profiles and oblique paths the constellation science needs,
 spoils a scan.  B2 gives only geometry for the demand side: the share of spacecraft that can have an oblique partner at all,
 with no noise or interference in it, which is the tables above.  A threshold such as "at least 90 % of spacecraft have a
 closed oblique link in a scan" was proposed on 27 December and is withdrawn, because it measures link geometry and not the
-availability that SCI-28 states.  SCI-28 stays TBD until WP12 gives the interference rates.
+availability that SCI-28 states.  SCI-28 was set on 31 December 2026 with the demand side left open.
