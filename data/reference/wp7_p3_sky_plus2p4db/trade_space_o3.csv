@@ -1,0 +1,17 @@
+altitude_km,antenna_length_m,solar,label_o1,label_o2,failing_o1,failing_o2,closes,binding
+700,5,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,5,min,does not close,closes at threshold where evaluated (11 of 22),SCI-07;SCI-05,,False,SCI-07
+700,10,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,10,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,20,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,20,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,40,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,40,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+900,5,max,does not close,closes at threshold where evaluated (11 of 22),SCI-07;SCI-05,,False,SCI-07
+900,5,min,does not close,does not close,SCI-07;SCI-05,SCI-07;SCI-05,False,SCI-07
+900,10,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+900,10,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+900,20,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+900,20,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+900,40,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+900,40,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,

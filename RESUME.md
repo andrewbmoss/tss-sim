@@ -557,8 +557,7 @@ still says 42 of 64** (`tv_glance.tex`, `tv_wp7.tex` about lines 53, 126, 518) a
 
 New L2 option `sky_offset_db` (default `None`: bit-identical, absent from the record) multiplies the sky temperature at every frequency by `10**(offset/10)`; `trade_space.full.sky_offset_db` sets it for the cells of a sweep.
 Stages `sky_offset` (32 crossed cells at 700 and 900 km, 100 scenes on the stored scene sets, 2.4 dB, folder `wp7_p3_sky_plus2p4db`, paired with `wp7_p3_sweep_defaults2`) and `sky_offset_400` (the 17 borderline cells at 400 scenes,
-`wp7_p3_sky_plus2p4db_400`).  Tests: `tests/unit/test_sky_offset.py`.  A reduced check (12 scenes of 700 km 5 m O1 minimum) changes 37 of 52 numeric run columns against defaults2, so the option reaches the chain.  Results: see the pin README
-when the run is done (Andrew approved the run on 31 Dec 2026).
+`wp7_p3_sky_plus2p4db_400`).  Tests: `tests/unit/test_sky_offset.py`.  A reduced check (12 scenes of 700 km 5 m O1 minimum) changes 37 of 52 numeric run columns against defaults2, so the option reaches the chain.  Run done (16:37 to 18:12 UTC, 3,200 runs, 0 failed), pinned as `data/reference/wp7_p3_sky_plus2p4db` with `cells_vs_defaults2.csv`: closing 26 to 28 of 32, firm 14 to 16, four cells change the closing label (700 km 5 m O1 min lost; 900 km 20 m O1 min, 40 m O1 min, 40 m O2 min gained), the largest share moves are SCI-07 +0.137 and -0.042, INS-10 share 0.60 to 0.51 (median margin -1.7 dB).  SCI-05 and SCI-07 do not degrade systematically; the label moves are cells at the 0.95 bar and are within the noise of the draw.  Andrew approved the run on 31 Dec 2026.
 
 ## Next, in order
 

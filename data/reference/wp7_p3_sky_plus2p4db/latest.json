@@ -1,0 +1,32 @@
+{
+  "study": "trade_space",
+  "status": "partial",
+  "run_directory": "results\\wp7_p3_sky_plus2p4db",
+  "manifest": "results\\wp7_p3_sky_plus2p4db\\manifest.json",
+  "outputs": [
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_cells.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_records.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_bands.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_tilt.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_o3.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_chapman.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_runs.csv",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space_levels.csv.gz",
+    "results\\wp7_p3_sky_plus2p4db\\trade_space.json",
+    "results\\wp7_p3_sky_plus2p4db\\summary.md"
+  ],
+  "metrics": {
+    "n_cells": 32,
+    "n_chapman_cells": 0,
+    "n_runs": 3200,
+    "n_runs_failed": 0,
+    "cpu_s_per_run_mean": 28.256416015625,
+    "wall_s": 5709.53571039997
+  },
+  "work_packages": [
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
