@@ -1,0 +1,608 @@
+{
+  "study": "wp12_band_edge_working",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp12_p5_band_edge_working",
+  "manifest": "data\\reference\\wp12_p5_band_edge_working\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp12_p5_band_edge_working\\wp12_band_edge_working.csv",
+    "data\\reference\\wp12_p5_band_edge_working\\wp12_band_edge_clearing.csv",
+    "data\\reference\\wp12_p5_band_edge_working\\wp12_band_edge_working.png",
+    "data\\reference\\wp12_p5_band_edge_working\\summary.md"
+  ],
+  "metrics": {
+    "band_edge_mhz": 0.33,
+    "working_bracket_k": [
+      11000000.0,
+      14500000.0,
+      33000000.0
+    ],
+    "working_bracket_status": "the coordinator session's choice of 30 December 2026; not Andrew's decision",
+    "p1_bracket_k": [
+      10000000.0,
+      40000000.0
+    ],
+    "cane_polar_k": 25717807.973173674,
+    "franklin_continued_k": 43659762.18273106,
+    "levels_k": {
+      "p1_low": 10000000.0,
+      "wp12_working_low": 11000000.0,
+      "wp12_working_central": 14500000.0,
+      "fm_extrapolation_low": 20000000.0,
+      "cane_polar": 25717807.973173674,
+      "fm_extrapolation_high": 30000000.0,
+      "wp12_working_high": 33000000.0,
+      "p1_high": 40000000.0,
+      "franklin_continued": 43659762.18273106
+    },
+    "per_length": {
+      "5": {
+        "efficiency_db": -46.05824118169129,
+        "levels": {
+          "p1_low": {
+            "edge_k": 10000000.0,
+            "margin_db": -3.682167214228407,
+            "receive_penalty_db": 5.230467144877079,
+            "snr_db": 18.714076870043385,
+            "snr_change_vs_working_central_db": 0.5497588621649356,
+            "budget_status": "ok"
+          },
+          "wp12_working_low": {
+            "edge_k": 11000000.0,
+            "margin_db": -3.268240362646157,
+            "receive_penalty_db": 4.944863626460596,
+            "snr_db": 18.585753536877604,
+            "snr_change_vs_working_central_db": 0.4214355289991545,
+            "budget_status": "ok"
+          },
+          "wp12_working_central": {
+            "edge_k": 14500000.0,
+            "margin_db": -2.0684871918786585,
+            "receive_penalty_db": 4.166545984692257,
+            "snr_db": 18.16431800787845,
+            "snr_change_vs_working_central_db": 0.0,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_low": {
+            "edge_k": 20000000.0,
+            "margin_db": -0.6718672575885956,
+            "receive_penalty_db": 3.359213147714511,
+            "snr_db": 17.575030910566113,
+            "snr_change_vs_working_central_db": -0.5892870973123365,
+            "budget_status": "ok"
+          },
+          "cane_polar": {
+            "edge_k": 25717807.973173674,
+            "margin_db": 0.420172278322843,
+            "receive_penalty_db": 2.8052932031163054,
+            "snr_db": 17.03691131925288,
+            "snr_change_vs_working_central_db": -1.1274066886255696,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_high": {
+            "edge_k": 30000000.0,
+            "margin_db": 1.089045332968217,
+            "receive_penalty_db": 2.499824615839696,
+            "snr_db": 16.673506851884127,
+            "snr_change_vs_working_central_db": -1.4908111559943222,
+            "budget_status": "ok"
+          },
+          "wp12_working_high": {
+            "edge_k": 33000000.0,
+            "margin_db": 1.5029721845504673,
+            "receive_penalty_db": 2.323509079267791,
+            "snr_db": 16.4358955368738,
+            "snr_change_vs_working_central_db": -1.7284224710046487,
+            "budget_status": "ok"
+          },
+          "p1_high": {
+            "edge_k": 40000000.0,
+            "margin_db": 2.3384326990512165,
+            "receive_penalty_db": 1.996607678491815,
+            "snr_db": 15.927336423149,
+            "snr_change_vs_working_central_db": -2.236981584729449,
+            "budget_status": "ok"
+          },
+          "franklin_continued": {
+            "edge_k": 43659762.18273106,
+            "margin_db": 2.7186464432937045,
+            "receive_penalty_db": 1.8603226323068445,
+            "snr_db": 15.683407725091485,
+            "snr_change_vs_working_central_db": -2.480910282786965,
+            "budget_status": "ok"
+          }
+        },
+        "verdict_working": "conditional on the bracket",
+        "verdict_p1": "conditional on the bracket",
+        "tolerable_sky_k_3db": 23457361.53044495,
+        "tolerable_sky_below_working_central_db": -2.0891115911616627
+      },
+      "10": {
+        "efficiency_db": -37.5690655730655,
+        "levels": {
+          "p1_low": {
+            "edge_k": 10000000.0,
+            "margin_db": 4.80733542322994,
+            "receive_penalty_db": 1.2403847757208388,
+            "snr_db": 31.19333484782544,
+            "snr_change_vs_working_central_db": 1.2652113495970525,
+            "budget_status": "ok"
+          },
+          "wp12_working_low": {
+            "edge_k": 11000000.0,
+            "margin_db": 5.22126227481219,
+            "receive_penalty_db": 1.141171260285608,
+            "snr_db": 30.878621511678404,
+            "snr_change_vs_working_central_db": 0.9504980134500158,
+            "budget_status": "ok"
+          },
+          "wp12_working_central": {
+            "edge_k": 14500000.0,
+            "margin_db": 6.421015445579689,
+            "receive_penalty_db": 0.8919161029681332,
+            "snr_db": 29.928123498228388,
+            "snr_change_vs_working_central_db": 0.0,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_low": {
+            "edge_k": 20000000.0,
+            "margin_db": 7.817635379869752,
+            "receive_penalty_db": 0.6643258442848063,
+            "snr_db": 28.75909382262165,
+            "snr_change_vs_working_central_db": -1.1690296756067369,
+            "budget_status": "ok"
+          },
+          "cane_polar": {
+            "edge_k": 25717807.973173674,
+            "margin_db": 8.909674915781192,
+            "receive_penalty_db": 0.5251629768191104,
+            "snr_db": 27.806217154175926,
+            "snr_change_vs_working_central_db": -2.121906344052462,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_high": {
+            "edge_k": 30000000.0,
+            "margin_db": 9.578547970426566,
+            "receive_penalty_db": 0.4539761085532944,
+            "snr_db": 27.20853096779635,
+            "snr_change_vs_working_central_db": -2.7195925304320383,
+            "budget_status": "ok"
+          },
+          "wp12_working_high": {
+            "edge_k": 33000000.0,
+            "margin_db": 9.992474822008816,
+            "receive_penalty_db": 0.4146114977348497,
+            "snr_db": 26.833968727032556,
+            "snr_change_vs_working_central_db": -3.094154771195832,
+            "budget_status": "ok"
+          },
+          "p1_high": {
+            "edge_k": 40000000.0,
+            "margin_db": 10.827935336509565,
+            "receive_penalty_db": 0.3448530218941792,
+            "snr_db": 26.06826668837246,
+            "snr_change_vs_working_central_db": -3.859856809855927,
+            "budget_status": "ok"
+          },
+          "franklin_continued": {
+            "edge_k": 43659762.18273106,
+            "margin_db": 11.208149080752053,
+            "receive_penalty_db": 0.31697447351011643,
+            "snr_db": 25.715931492514017,
+            "snr_change_vs_working_central_db": -4.212192005714371,
+            "budget_status": "ok"
+          }
+        },
+        "verdict_working": "closed",
+        "verdict_p1": "closed",
+        "tolerable_sky_k_3db": 3321459.013108429,
+        "tolerable_sky_below_working_central_db": 6.400391046296685
+      },
+      "20": {
+        "efficiency_db": -29.02076365519381,
+        "levels": {
+          "p1_low": {
+            "edge_k": 10000000.0,
+            "margin_db": 13.357984365644818,
+            "receive_penalty_db": 0.19595276595860384,
+            "snr_db": 40.78606877545931,
+            "snr_change_vs_working_central_db": 1.5538078134730995,
+            "budget_status": "ok"
+          },
+          "wp12_working_low": {
+            "edge_k": 11000000.0,
+            "margin_db": 13.771911217227068,
+            "receive_penalty_db": 0.17849975862771283,
+            "snr_db": 40.38959493120797,
+            "snr_change_vs_working_central_db": 1.157333969221753,
+            "budget_status": "ok"
+          },
+          "wp12_working_central": {
+            "edge_k": 14500000.0,
+            "margin_db": 14.971664387994569,
+            "receive_penalty_db": 0.13608055708197145,
+            "snr_db": 39.23226096198621,
+            "snr_change_vs_working_central_db": 0.0,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_low": {
+            "edge_k": 20000000.0,
+            "margin_db": 16.36828432228463,
+            "receive_penalty_db": 0.09908145774621936,
+            "snr_db": 37.87264012703193,
+            "snr_change_vs_working_central_db": -1.3596208349542849,
+            "budget_status": "ok"
+          },
+          "cane_polar": {
+            "edge_k": 25717807.973173674,
+            "margin_db": 17.46032385819607,
+            "receive_penalty_db": 0.07724739289875113,
+            "snr_db": 36.80243465596794,
+            "snr_change_vs_working_central_db": -2.4298263060182705,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_high": {
+            "edge_k": 30000000.0,
+            "margin_db": 18.12919691284144,
+            "receive_penalty_db": 0.06630482920288976,
+            "snr_db": 36.14450416501842,
+            "snr_change_vs_working_central_db": -3.0877567969677955,
+            "budget_status": "ok"
+          },
+          "wp12_working_high": {
+            "edge_k": 33000000.0,
+            "margin_db": 18.543123764423694,
+            "receive_penalty_db": 0.06031877396178885,
+            "snr_db": 35.73656336867725,
+            "snr_change_vs_working_central_db": -3.495697593308961,
+            "budget_status": "ok"
+          },
+          "p1_high": {
+            "edge_k": 40000000.0,
+            "margin_db": 19.378584278924443,
+            "receive_penalty_db": 0.04982328261195199,
+            "snr_db": 34.91159834552636,
+            "snr_change_vs_working_central_db": -4.320662616459856,
+            "budget_status": "ok"
+          },
+          "franklin_continued": {
+            "edge_k": 43659762.18273106,
+            "margin_db": 19.758798023166932,
+            "receive_penalty_db": 0.045668744332136794,
+            "snr_db": 34.535539139563696,
+            "snr_change_vs_working_central_db": -4.696721822422518,
+            "budget_status": "ok"
+          }
+        },
+        "verdict_working": "closed",
+        "verdict_p1": "closed",
+        "tolerable_sky_k_3db": 463728.7302279052,
+        "tolerable_sky_below_working_central_db": 14.951039988711564
+      },
+      "40": {
+        "efficiency_db": -20.44136686591715,
+        "levels": {
+          "p1_low": {
+            "edge_k": 10000000.0,
+            "margin_db": 21.95436070475225,
+            "receive_penalty_db": 0.027603701646613993,
+            "snr_db": 49.53381462904798,
+            "snr_change_vs_working_central_db": 1.605132116945697,
+            "budget_status": "ok"
+          },
+          "wp12_working_low": {
+            "edge_k": 11000000.0,
+            "margin_db": 22.3682875563345,
+            "receive_penalty_db": 0.02510151161841036,
+            "snr_db": 49.122389967493916,
+            "snr_change_vs_working_central_db": 1.1937074553916318,
+            "budget_status": "ok"
+          },
+          "wp12_working_central": {
+            "edge_k": 14500000.0,
+            "margin_db": 23.568040727102,
+            "receive_penalty_db": 0.019055796242569895,
+            "snr_db": 47.928682512102284,
+            "snr_change_vs_working_central_db": 0.0,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_low": {
+            "edge_k": 20000000.0,
+            "margin_db": 24.964660661392063,
+            "receive_penalty_db": 0.013823781883157261,
+            "snr_db": 46.537294592171605,
+            "snr_change_vs_working_central_db": -1.3913879199306791,
+            "budget_status": "ok"
+          },
+          "cane_polar": {
+            "edge_k": 25717807.973173674,
+            "margin_db": 26.056700197303503,
+            "receive_penalty_db": 0.010754159480779069,
+            "snr_db": 45.44832467866257,
+            "snr_change_vs_working_central_db": -2.4803578334397116,
+            "budget_status": "ok"
+          },
+          "fm_extrapolation_high": {
+            "edge_k": 30000000.0,
+            "margin_db": 26.725573251948873,
+            "receive_penalty_db": 0.009220741935803987,
+            "snr_db": 44.78098504156216,
+            "snr_change_vs_working_central_db": -3.1476974705401233,
+            "budget_status": "ok"
+          },
+          "wp12_working_high": {
+            "edge_k": 33000000.0,
+            "margin_db": 27.139500103531127,
+            "receive_penalty_db": 0.008383301169970095,
+            "snr_db": 44.36789563074575,
+            "snr_change_vs_working_central_db": -3.5607868813565346,
+            "budget_status": "ok"
+          },
+          "p1_high": {
+            "edge_k": 40000000.0,
+            "margin_db": 27.974960618031872,
+            "receive_penalty_db": 0.00691739115148352,
+            "snr_db": 43.53390102626349,
+            "snr_change_vs_working_central_db": -4.3947814858387915,
+            "budget_status": "ok"
+          },
+          "franklin_continued": {
+            "edge_k": 43659762.18273106,
+            "margin_db": 28.35517436227436,
+            "receive_penalty_db": 0.006337966483351059,
+            "snr_db": 43.15426670668913,
+            "snr_change_vs_working_central_db": -4.774415805413156,
+            "budget_status": "ok"
+          }
+        },
+        "verdict_working": "closed",
+        "verdict_p1": "closed",
+        "tolerable_sky_k_3db": 64065.817087085525,
+        "tolerable_sky_below_working_central_db": 23.547416327818993
+      }
+    },
+    "lowest_clearing_mhz": {
+      "5": {
+        "p1_low": {
+          "flat_mhz": 0.43822500000000003,
+          "chain_mhz": 0.405075
+        },
+        "wp12_working_low": {
+          "flat_mhz": 0.4240875,
+          "chain_mhz": 0.3987375
+        },
+        "wp12_working_central": {
+          "flat_mhz": 0.38703750000000003,
+          "chain_mhz": 0.377775
+        },
+        "fm_extrapolation_low": {
+          "flat_mhz": 0.34755,
+          "chain_mhz": 0.34755
+        },
+        "cane_polar": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "p1_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "franklin_continued": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        }
+      },
+      "10": {
+        "p1_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_central": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "cane_polar": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "p1_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "franklin_continued": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        }
+      },
+      "20": {
+        "p1_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_central": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "cane_polar": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "p1_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "franklin_continued": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        }
+      },
+      "40": {
+        "p1_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_central": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_low": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "cane_polar": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "fm_extrapolation_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "wp12_working_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "p1_high": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        },
+        "franklin_continued": {
+          "flat_mhz": 0.33,
+          "chain_mhz": 0.33
+        }
+      }
+    },
+    "verdict_working": {
+      "5": "conditional on the bracket",
+      "10": "closed",
+      "20": "closed",
+      "40": "closed"
+    },
+    "verdict_p1": {
+      "5": "conditional on the bracket",
+      "10": "closed",
+      "20": "closed",
+      "40": "closed"
+    },
+    "five_m_margin_db_working": [
+      -3.268240362646157,
+      -2.0684871918786585,
+      1.5029721845504673
+    ],
+    "five_m_receive_penalty_db_working": [
+      4.944863626460596,
+      4.166545984692257,
+      2.323509079267791
+    ],
+    "availability_term_10db_0p33_to_0p6mhz": {
+      "O1_900km": {
+        "crossings_per_orbit": 4,
+        "per_crossing_probability": {
+          "weakest": 0.01027961697642525,
+          "log_uniform": 0.01027961697642525,
+          "strongest": 0.01027961697642525
+        },
+        "orbit_time_loss_fraction": {
+          "weakest": [
+            0.00039983975915769084,
+            0.0015993590366307634
+          ],
+          "log_uniform": [
+            0.00039983975915769084,
+            0.0015993590366307634
+          ],
+          "strongest": [
+            0.00039983975915769084,
+            0.0015993590366307634
+          ]
+        }
+      },
+      "O1_1400km": {
+        "crossings_per_orbit": 4,
+        "per_crossing_probability": {
+          "weakest": 0.01027961697642525,
+          "log_uniform": 0.01027961697642525,
+          "strongest": 0.01027961697642525
+        },
+        "orbit_time_loss_fraction": {
+          "weakest": [
+            0.00036187770776649236,
+            0.0014475108310659695
+          ],
+          "log_uniform": [
+            0.00036187770776649236,
+            0.0014475108310659695
+          ],
+          "strongest": [
+            0.00036187770776649236,
+            0.0014475108310659695
+          ]
+        }
+      }
+    },
+    "caveats": [
+      "The working bracket is the coordinator session's choice of 30 December 2026 and is not Andrew's decision (phase P5).",
+      "The Wind/WAVES floor is era A only (before 4 August 2000); eras B and C below 0.5 MHz are upper limits.",
+      "Era A at 0.28 to 0.43 MHz rests on 6 to 11 days; the 1 sigma terms are the study's own.",
+      "The intermittent AKR-like emission is an availability term (natural_interference), not a level.",
+      "The sky is only seen above the local plasma frequency."
+    ],
+    "reference_geometry": {
+      "h_sat_m": 900000.0,
+      "nmf2_m3": 100000000000.0,
+      "hmf2_m": 300000.0,
+      "plasma_scale_height_m": 100000.0,
+      "tx_power_w": 1.0
+    },
+    "default_chain_changed": false,
+    "settled": false
+  },
+  "work_packages": [
+    "WP12"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
