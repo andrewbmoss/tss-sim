@@ -89,8 +89,9 @@ LADDER_TOLERANCE = 0.15
 LADDER_ORDERS = 5
 #: Two ionograms of one pass are at most this far apart (s); the census counts passes as well as ionograms.
 PASS_GAP_S = 900.0
-#: The years before and from 1979: the ionograms of 1979 behave differently (see the study's summary).
-YEAR_GROUPS = (("1975 to 1978", 1975, 1978), ("1979", 1979, 1979))
+#: The census is stratified by year group because the ionograms behave differently from one group to the next
+#: (ISIS-1 of 1969 and ISIS-2 of 1975 to 1978 and of 1979: see the study's summary).
+YEAR_GROUPS = (("1969 to 1970 (ISIS-1)", 1969, 1970), ("1975 to 1978", 1975, 1978), ("1979", 1979, 1979))
 
 
 @dataclass(frozen=True)
@@ -528,10 +529,14 @@ def _summary(m: dict[str, Any], table: list[dict[str, Any]]) -> list[str]:
         f"{m['altitude_window_km'][1]:g} km (ISIS-1 {m['by_satellite'].get('isis1', 0)}, ISIS-2 "
         f"{m['by_satellite'].get('isis2', 0)}); by year group {m['by_year_group']}; by region {m['by_region']}.  "
         f"Left out: {m['skipped']}.",
-        "Andrew's request named ISIS-1.  Its 900 to 1400 km passes are in 1969, whose station listings fail on the "
-        "server, and the ISIS-1 ionograms fetched for the pilot (1970) are at 1900 to 3500 km.  The census therefore "
-        "rests on ISIS-2 (1362 to 1432 km).  That altitude is inside the 1400 km class of the sounder and above its "
-        "900 km class: it supports the occurrence of bands at 1400 km, and says nothing at 900 km.",
+        "Andrew's request named ISIS-1.  ISIS-1 is at 900 to 1400 km on the legs of its orbit, which in the station "
+        "listings read for this census (Ottawa and Quito) fall in 1969; the listings of 1969 are large (the Ottawa one is "
+        "5.4 MB for 29,696 ionograms) and, with the 20 MB the work was allowed to fetch, only "
+        f"{m['by_satellite'].get('isis1', 0)} ISIS-1 ionograms in the window could be taken, chosen from the listing and the "
+        f"ISIS-1 profile file by position.  The rest of the census, {m['by_satellite'].get('isis2', 0)} ionograms, is "
+        "ISIS-2 (1362 to 1432 km), which was already held for WP6.  An altitude of 1360 to 1430 km is inside the 1400 km "
+        "class of the sounder and above its 900 km class: the census supports the occurrence of bands at about 1400 km "
+        "and says nothing at 900 km.",
         f"{m['bands']} bands; {100 * m['share_of_bands_on_gyro_ladder']:.0f} % of them centred within "
         f"{100 * m['ladder_tolerance']:.0f} % of n times the gyro-frequency (n = 1 to 5): sounder-stimulated resonances.",
         "OCCURRENCE MEANS enhanced receiver output over the full range scale in a frequency segment, on film of "
@@ -540,7 +545,7 @@ def _summary(m: dict[str, Any], table: list[dict[str, Any]]) -> list[str]:
         "Share of ionograms with a band off the gyro ladder and the fixed intervals (class 1 or more), all regions, "
         "Wilson 95 % interval (the share with a band off the ladder alone is in the occurrence table):",
     ]
-    for g in ("1975 to 1978", "1979"):
+    for g, _, _ in YEAR_GROUPS:
         parts = []
         for lo, hi in BAND_SEGMENTS_MHZ:
             for row in table:
@@ -581,9 +586,11 @@ def _draw(out_dir: Path, records: list[Record], table: list[dict[str, Any]]) -> 
     a1.set_ylabel("bands")
     a1.set_title("Bands sit on the gyro-harmonic ladder")
     labels = [f"{lo:g}-{hi:g}" for lo, hi in BAND_SEGMENTS_MHZ]
-    width = 0.13
+    width = 0.095
     k = 0
-    for grp, colours in (("1975 to 1978", ("#08306b", "#2171b5", "#9ecae1")), ("1979", ("#7f2704", "#d94801", "#fdae6b"))):
+    palette = (("#00441b", "#2ca25f", "#99d8c9"), ("#08306b", "#2171b5", "#9ecae1"), ("#7f2704", "#d94801", "#fdae6b"))
+    n_bars = 3 * len(YEAR_GROUPS)
+    for (grp, _, _), colours in zip(YEAR_GROUPS, palette, strict=True):
         for reg, colour in zip(("auroral", "mid-latitude", "equatorial"), colours, strict=True):
             vals, los, his, ns = [], [], [], []
             for lo, hi in BAND_SEGMENTS_MHZ[:3]:
@@ -593,7 +600,7 @@ def _draw(out_dir: Path, records: list[Record], table: list[dict[str, Any]]) -> 
                         los.append(row["share"] - row["ci_lo"])
                         his.append(row["ci_hi"] - row["share"])
                         ns.append(row["ionograms"])
-            xs = np.arange(3) + (k - 2.5) * width
+            xs = np.arange(3) + (k - (n_bars - 1) / 2) * width
             a2.bar(xs, np.nan_to_num(np.array(vals)), width * 0.9, yerr=[np.nan_to_num(los), np.nan_to_num(his)],
                    color=colour, error_kw={"lw": 0.7}, label=f"{grp}, {reg} (n={ns[0] if ns else 0})")
             k += 1

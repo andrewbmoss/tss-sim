@@ -1,0 +1,11 @@
+{
+  "bytes": 1028,
+  "etag": null,
+  "filename": "SNT_33S_298E_isis1_years.html",
+  "last_modified": null,
+  "retrieved_utc": "2026-12-31T15:08:19+00:00",
+  "sha256": "1f77aa78bbf39ccd94494136bd70a5d80ed1a0c5f337fbe6adbee0474bed9764",
+  "source": "spdf_isis1_os2",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/ionogram_os2bin/SNT_33S_298E/isis1/",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}

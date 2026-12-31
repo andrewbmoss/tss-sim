@@ -1,0 +1,11 @@
+{
+  "bytes": 916,
+  "etag": null,
+  "filename": "ULA_65N_212E_isis1_years.html",
+  "last_modified": null,
+  "retrieved_utc": "2026-12-31T15:08:16+00:00",
+  "sha256": "e288cd440c217e6ba95f4c3bf01045028d9780b42ae25e242ac67f53bc10786b",
+  "source": "spdf_isis1_os2",
+  "url": "https://spdf.gsfc.nasa.gov/pub/data/isis/topside_sounder/ionogram_os2bin/ULA_65N_212E/isis1/",
+  "user_agent": "tss-sim/0.1.0 (tss-sim (low-SWaP FMCW topside ionospheric sounder simulator); research use; Utah State University)"
+}

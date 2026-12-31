@@ -120,7 +120,7 @@ def test_the_study_counts_ionograms_in_the_altitude_window(tmp_path):
     m = res.metrics
     assert m["ionograms"] == 4
     assert m["skipped"] == {"unreadable": 1, "outside_altitude": 1, "no_frequency_axis": 0}
-    assert m["by_year_group"] == {"1975 to 1978": 3, "1979": 1}
+    assert m["by_year_group"] == {"1969 to 1970 (ISIS-1)": 0, "1975 to 1978": 3, "1979": 1}
     assert m["bands"] == 2 and m["share_of_bands_on_gyro_ladder"] == 0.0
     names = {p.name for p in res.outputs}
     assert {"wp12_isis_census_inputs.csv", "wp12_isis_census_ionograms.csv", "wp12_isis_census_bands.csv",
