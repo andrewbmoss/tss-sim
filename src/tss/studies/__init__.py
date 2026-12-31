@@ -1002,4 +1002,5 @@ from tss.studies import (  # noqa: E402,F401
     wp12_isis_noise_bands,
     wp12_wind_sky_floor,
     zawdie_absorption,
+    zawdie_absorption_field,
 )

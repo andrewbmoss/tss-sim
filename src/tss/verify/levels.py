@@ -970,11 +970,26 @@ def _v3_zawdie_2017() -> Mapping[str, Any]:
     """
     rows = _read_pin("wp8_zawdie_absorption", "zawdie_absorption.json",
                      "zawdie_absorption --set zawdie_absorption.generate=true")["rows"]
-    return _acceptance_verdict(
+    verdict = dict(_acceptance_verdict(
         rows, "share of Zawdie (2017) Fig. 1 items reproduced",
         "data/reference/wp8_zawdie_absorption (study zawdie_absorption; field-free coefficient, paper values "
         "read from Fig. 1; day hour 10 LT from the title of Fig. 2, night hour not stated)",
+    ))
+    try:
+        with_field = _read_pin("wp8_zawdie_absorption_field", "zawdie_absorption_field.json", "zawdie_absorption_field")
+    except NotRun:
+        return verdict
+    frows = with_field["rows"]
+    n_ok = sum(r["outcome_with_field"] == "reproduced" for r in frows)
+    total = next(r for r in frows if r["period"] == "day" and r["item"].startswith("day total"))
+    diag = with_field["diagnostic_paper_profile_with_field"]
+    verdict["detail"] = (
+        f"{verdict['detail']}  With the geomagnetic field (pin wp8_zawdie_absorption_field, complete collisional X wave, "
+        f"IGRF; reported beside the field-free result and not scored as the verdict): {n_ok} of {len(frows)} items reproduced, "
+        f"day total {total['tss_with_field']:.1f} dB against {total['paper']:g} dB; on the paper's own profile "
+        f"{diag['round_trip_db']:.1f} dB (band {diag['round_trip_db_low']:.1f} to {diag['round_trip_db_high']:.1f} dB)."
     )
+    return verdict
 
 
 @check("V3", "franklin_maclean_1969_sky_noise", quantity="items within tolerance, share",

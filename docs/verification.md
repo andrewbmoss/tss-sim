@@ -453,13 +453,20 @@ isolated.  None of them raises the total, which falls to 15.8 to 16.3 dB.  The s
 (R12 12.2, F10.7 88.3, Ap 6) have a negligible effect through NRLMSISE-00 (19.1 to 19.2 dB).  The 04 LT night hour never
 reaches 5 MHz in IRI-2020, and of the hours that do reflect only 20 LT is near the paper's night value (254.7 km and
 1.5 dB against 262 km and 2.3 dB), which is a choice after the fact and is only reported.  The magnetic field is the one
-change that moves the total toward the paper.  The pinned study leaves the field out (Andrew, 24 December 2026).  With the
-collisional Appleton-Hartree index for the X wave and the geomagnetic field of `tss.l0_ionosphere.geomag`, the IRI-2020
-total at 10 LT rises from 16.8 to 28.8 dB, a factor of 1.7, and on the paper's own digitised profile from 26.3 dB (band 15.2
-to 44.0) to 39.3 dB (band 21.9 to 67.5), a factor of 1.5.  The paper's 44.7 dB lies inside the band but 5.4 dB above its
-middle.  The paper's density is also 0.17 to 0.36 in log10 above IRI-2020 at 80 to 95 km.  Nothing is explained.  Adding the
-field-included total to the study as a reported column is a possible next step and revisits the 24 December decision, so it
-is left to Andrew.
+change that moves the total toward the paper.  The pinned study leaves the field out (Andrew, 24 December 2026), and on 31 December
+2026 he asked for the check with it.  `zawdie_absorption_field` (pin `data/reference/wp8_zawdie_absorption_field`, strict, IGRF
+through ppigrf 2.1.0) reads the profiles of the field-free pin and computes the absorption of the X wave with the complete
+collisional Appleton-Hartree index, the paper's collision frequency, the field along the vertical and a vertical wave normal,
+to the collisionless X cutoff.  The field-free pin is unchanged and is still the verdict.  At 10 LT the field raises the day
+total from 19.2 to 29.0 dB (a factor of 1.5), against the paper's 44.7 dB, which is a factor of 1.54 short and just outside the
+rule's 1.5.  The X wave reflects at 130.5 km (paper 178 km), the E peak is 0.49 dB/km at 96.5 km (paper 1.0 at 95) and the D
+share is 0.16 (paper 0.30).  Three of 18 items are reproduced (D peak value, E peak height, F share) against two field-free.
+On the paper's own digitised profile the field gives 39.1 dB (band 21.8 to 67.2 dB, field-free 26.3 dB, band 15.2 to 43.9), and the
+paper's 44.7 dB is inside the band.  So the field closes most of the gap on the paper's profile, and what remains on IRI-2020 is
+the profile: its X cutoff is at 130 km and not 178 km, and its density is 0.17 to 0.36 in log10 below the paper's at 80 to 95 km.
+The hour sweep with the field gives 14.6, 29.0, 38.8, 24.7, 14.4, 5.4 and 1.5 dB at 08, 10, 12, 14, 16, 18 and 20 LT.  Nothing
+is explained, because no run isolates the profile difference.  A run on a machine without ppigrf would fall back to a centred
+dipole and give 31.3 dB, so the study now requires IGRF.
 
 **V4.**  `isis1_profile_comparison` reads the rerun of the M2 gate on the final defaults, `wp6_startdefaults_m2_isis1`
 (7,790 records, 71.0 CPU hours, 237 min wall, 0 failed).  The gate passes with clutter on and off.  With clutter on, the
