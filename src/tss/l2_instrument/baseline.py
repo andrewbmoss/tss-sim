@@ -491,6 +491,10 @@ class BaselineInstrument:
         model as it is.  Only with ``sky_model="franklin"``.  It is how the WP12 bracket (1e7 to 4e7 K) is
         carried through the chain; see :func:`tss.l2_instrument.linkbudget.sky_temperature` for the curve.
         The sky slice of the WP7 trade study sets it.  It is in the record only when it is set.
+    sky_reference
+        The name of a WP12 sky level (:mod:`tss.l2_instrument.sky_reference`), or ``None`` (the default) for the model as
+        it is.  It resolves to ``sky_edge_k`` and cannot be given together with it.  ``wp12_working_*`` is the
+        coordinator's choice of 30 December 2026 and not Andrew's decision.  The record carries the name when it is set.
     quantise
         Whether to run the quantiser.  Off is useful for isolating whether an
         effect is quantisation or something else.
@@ -517,6 +521,7 @@ class BaselineInstrument:
         max_samples: int = 1 << 20,
         sky_model: str = "franklin",
         sky_edge_k: float | None = None,
+        sky_reference: str | None = None,
         quantise: bool = True,
         in_dwell_dispersion: bool = True,
         isolation: Mapping[str, Any] | None = None,
@@ -558,6 +563,13 @@ class BaselineInstrument:
         self.design_range_m = float(design_range_m)
         self.max_samples = int(max_samples)
         self.sky_model = str(sky_model)
+        self.sky_reference = None if sky_reference is None else str(sky_reference)
+        if self.sky_reference is not None:
+            if sky_edge_k is not None:
+                raise ValueError("give sky_reference or sky_edge_k, not both")
+            from tss.l2_instrument.sky_reference import edge_k as _named_edge_k
+
+            sky_edge_k = _named_edge_k(self.sky_reference)
         if sky_edge_k is not None:
             if self.sky_model != "franklin":
                 raise ValueError("sky_edge_k applies to sky_model 'franklin' only")
@@ -1150,6 +1162,7 @@ class BaselineInstrument:
             "n_bits": self.receiver.n_bits,
             "sky_model": self.sky_model,
             **({"sky_edge_k": self.sky_edge_k} if self.sky_edge_k is not None else {}),
+            **({"sky_reference": self.sky_reference} if self.sky_reference is not None else {}),
             "noise_floor_f_mhz": floor_f_mhz.tolist(),
             "noise_reference_extrapolated": bool(np.any(is_extrapolated(floor_f_mhz))),
             "transmit_impairments": dict(imp.describe()),
@@ -1588,6 +1601,7 @@ class BaselineInstrument:
             "max_samples": self.max_samples,
             "sky_model": self.sky_model,
             **({"sky_edge_k": self.sky_edge_k} if self.sky_edge_k is not None else {}),
+            **({"sky_reference": self.sky_reference} if self.sky_reference is not None else {}),
             "quantise": self.quantise,
             "in_dwell_dispersion": self.in_dwell_dispersion,
             # both change the samples (code review M-02)

@@ -85,7 +85,7 @@ _NO_RANDOMNESS = {
     "wp5_wideband", "wp6_field_model_budget", "wp6_first_lamina_budget", "wp6_sigma_calibration",
     "wp6_start_fix", "wp6_f0_threshold", "wp6_p4_lateral", "isr_echo_census", "isr_no_echo", "ox_jump_sort",
     "wp2_p1_iri3d_lateral", "wp6_tilt_sweep", "wp12_wind_sky_floor",
-    "wp12_akr_availability", "zawdie_absorption", "oblique_a5", "oblique_a2", "oblique_b2",
+    "wp12_akr_availability", "wp12_band_edge_working", "zawdie_absorption", "oblique_a5", "oblique_a2", "oblique_b2",
 }
 
 

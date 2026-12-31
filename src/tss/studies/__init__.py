@@ -997,6 +997,7 @@ from tss.studies import (  # noqa: E402,F401
     wp6_uncertainty,
     wp9_bench,
     wp12_akr_availability,
+    wp12_band_edge_working,
     wp12_wind_sky_floor,
     zawdie_absorption,
 )

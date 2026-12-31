@@ -17,8 +17,8 @@ ISIS-1 files (permission to be asked first) and Hartz (1969) read first.  Reason
    * "Radio noise measurements in Alouette I and II using simple dipole antennas have, over a period of several years, established
      galactic noise levels within the frequency range 0.6 to 14 MHz to an accuracy of +/- 2 dB" (p. 900, pdf p. 4).
    * They did not measure below it: "Extrapolating from the values measured above 0.6 MHz, the galactic noise temperature from 0.1 to
-     0.6 MHz is probably in the range 2 x 10^7 to 3 x 10^7 K" (p. 900).  **That is their own extrapolation, 2e7 to 3e7 K, and it is not
-     the power law the L2 chain continues (4.37e7 K at 0.33 MHz).**  It sits inside the working bracket's upper half and above the
+     0.6 MHz is probably in the range 2 x 10^7 to 3 x 10^7 K" (p. 900).  **That is their own extrapolation, 2e7 to 3e7 K (the TV already
+     quotes it, `tv_instrument.tex`), and it is not the power law the L2 chain continues (4.37e7 K at 0.33 MHz).**  It sits inside the working bracket's upper half and above the
      Wind central value of 1.45e7 K.
    * Why they stopped: the galactic noise exceeds the receiver noise "from 0.9 to 11 MHz" for the Alouette II antenna and bandwidth,
      5 uV rms against about 1 uV (p. 917, pdf p. 21), and "at low frequencies the antenna mismatch loss increases at 12 dB per octave as the
@@ -67,8 +67,8 @@ most of what SCI-28 needs, and it cannot move the quiet floor.
 ## What P4 changes elsewhere
 
 * SCI-20 cites 0.6 MHz as the limit of Franklin and MacLean's noise reference.  That is correct for their measurements.  Their own
-  extrapolation below it, 2e7 to 3e7 K, is a second published value for 0.1 to 0.6 MHz that was not in the memo or the TV, and it is
-  consistent with the Wind result's upper half.
+  extrapolation below it, 2e7 to 3e7 K, is the published value for 0.1 to 0.6 MHz that the TV already quotes (it is an extrapolation of
+  their data and not a measurement), and it is consistent with the upper half of the working bracket.
 * `sky_temperature(..., "franklin")` continues the power law below 0.6 MHz and gives 4.37e7 K at 0.33 MHz.  That is above Franklin and
   MacLean's own range for the extrapolation (2e7 to 3e7 K).
 * The T4 line of the WP12 plan can be closed as "feasibility checked, not pursued" unless Andrew takes the census.
