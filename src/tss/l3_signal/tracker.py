@@ -337,6 +337,15 @@ class TrackerSettings:
     ring_zero: bool = True
     ring_zero_m: float = 22.0e3
     ring_zero_fraction: float = 0.09
+    # ``ring_partner`` (WP7, 30 December 2026; on by default): the f_N partner of a ringing upper hybrid need not ring from zero range.
+    # At 5 m and 0.1 to 0.5 W the resonance at f_N is weak and first clears the cut at 22 to 30 km, past the ``ring_zero_m`` window,
+    # while the upper hybrid beside it (f_UH^2 = f_N^2 + f_H^2) still rings from zero; ``ring_zero`` then drops f_N, and the start reads
+    # the upper hybrid as f_N, 1.16 to 1.27 times too high (92 worse 5 m runs of the 29 December defaults).  A column that passes the
+    # ring test and has a streak column where its f_N would be (the pair test of :func:`onboard_priors`) is read as the pair, whether
+    # or not the lower column rings from zero.  Only a column at the partner position is let in, so the false columns of a strong
+    # antenna (the O trace, first ringing at 24 to 30 km) stay out: a longer window that admits every column recovered more 5 m
+    # runs but gave back 40, 20 and 10 m runs.  Only with ``ring_zero``; ``ring_partner=False`` gives the start of 29 December 2026.
+    ring_partner: bool = True
     # ``start_agree`` (WP7, 27 December 2026; on by default since 29 December 2026, Andrew): the second corroboration of a resonance start.  ``start_support`` keeps
     # a start above the lowest O sample only where the trace floor is more than ``start_support_columns`` columns above that sample,
     # a margin taken from the ISIS cases.  Under a 1 f_H ring of a sensitive antenna the clutter makes a rising string of O samples
@@ -358,6 +367,11 @@ class TrackerSettings:
     ox_gap_hop_m: float = 50.0e3
     ox_gap_gate_frac: float = 0.06
     ox_gap_min_cols: int = 3
+    # ``ox_gap_bridge`` (WP7, 30 December 2026; off): a run that the rule would drop stays on the O path when the next run begins within
+    # ``ox_gap_hop_m`` of the dropped run's last sample, because the O path then goes on from it (a ledge of the real O trace at 650
+    # to 680 km in the high-night profile at 5 m, which the prediction of X from the samples below also reaches); an X run that
+    # the O path leaves again begins its successor a hop below it, or has none.
+    ox_gap_bridge: bool = False
     preset: str = "current"
     # The WP6 follow-on (the low end of the O trace), on by default since the freeze of 15 December 2026
     # (:data:`LOW_START_TRACKER`); ``preset="pre_freeze"`` turns it off.  ``ledge_down_m``: the largest fall of the O path past a ledge, taken at
@@ -492,12 +506,16 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off |= {"start_support", "start_support_columns", "start_support_floor"}
     if not s.ring_zero:
         off |= {"ring_zero", "ring_zero_m", "ring_zero_fraction"}
+    if not (s.ring_zero and s.ring_partner):
+        off.add("ring_partner")
     if s.start_support_floor:
         off.add("start_support_floor")
     if not s.start_agree:
         off |= {"start_agree", "start_agree_columns"}
     if not s.ox_gap:
         off |= {"ox_gap", "ox_gap_hop_m", "ox_gap_gate_frac", "ox_gap_min_cols"}
+    if not (s.ox_gap and s.ox_gap_bridge):
+        off.add("ox_gap_bridge")
     if not s.no_echo_reject:
         off |= {"no_echo_reject", "no_echo_run", "no_echo_snr_db", "no_echo_near_m"}
     return {k: getattr(s, k) for k in s.__dataclass_fields__
@@ -664,7 +682,10 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
         c1 = f[cand[0]]
         f_n, method = float(c1), "resonance"
         if np.isfinite(floor):
-            for c in cand[1:]:
+            below = cand[1:]
+            if s.ring_zero and s.ring_partner:
+                below = np.flatnonzero(streak_all & ~gyro & (f < f[cand[0]]))[::-1]
+            for c in below:
                 if abs(c1 - math.sqrt(f[c] ** 2 + f_h_hz**2)) <= 2.0 * half[cand[0]]:
                     f_n, method = float(f[c]), "resonance_pair"
                     break
@@ -672,6 +693,11 @@ def onboard_priors(freq_hz: np.ndarray, img_db: np.ndarray, streak: np.ndarray, 
             c2 = f[cand[1]]
             if abs(c2 - math.sqrt(c1**2 + f_h_hz**2)) <= 2.0 * half[cand[1]]:
                 method = "resonance_pair"
+        if s.ring_zero and s.ring_partner and not np.isfinite(floor) and method == "resonance":
+            for c in np.flatnonzero(streak_all & ~gyro & (f < c1))[::-1]:
+                if abs(c1 - math.sqrt(f[c] ** 2 + f_h_hz**2)) <= 2.0 * half[cand[0]]:
+                    f_n, method = float(f[c]), "resonance_pair"
+                    break
     if not np.isfinite(f_n):
         # The lowest column with a strong near-range echo that a trace follows
         # (any echo in the next three columns): near f_N the trace rises
@@ -1151,7 +1177,7 @@ def drop_gap_x(p_o: np.ndarray, p_x: np.ndarray, r_grid_m: np.ndarray, freq_hz: 
     runs = np.split(cols, np.flatnonzero((np.diff(cols) > 1) | (rise > s.ox_gap_hop_m)) + 1)
     kept: list[int] = [int(c) for c in runs[0]]
     pending: np.ndarray | None = None       # runs that began with a hop and that the prediction could not yet judge
-    for run in runs[1:]:
+    for i_run, run in enumerate(runs[1:], start=1):
         hop = float(r_grid_m[p_o[run[0]]] - r_grid_m[p_o[kept[-1]]])
         if hop > s.ox_gap_hop_m and len(kept) >= s.ox_gap_min_cols:
             if pending is not None:
@@ -1166,7 +1192,9 @@ def drop_gap_x(p_o: np.ndarray, p_x: np.ndarray, r_grid_m: np.ndarray, freq_hz: 
                 continue
             gate = np.maximum(s.x_gate_m, s.ox_gap_gate_frac * np.where(seen, pred, 0.0))
             near = seen & (np.abs(r_grid_m[p_o[run]] - np.where(seen, pred, 0.0)) <= gate)
-            if np.all(near[np.flatnonzero(seen)[: s.ox_gap_min_cols]]):
+            bridged = (s.ox_gap_bridge and i_run + 1 < len(runs)
+                       and abs(float(r_grid_m[p_o[runs[i_run + 1][0]]] - r_grid_m[p_o[run[-1]]])) <= s.ox_gap_hop_m)
+            if np.all(near[np.flatnonzero(seen)[: s.ox_gap_min_cols]]) and not bridged:
                 free = p_x[run] < 0
                 p_x[run[free]] = p_o[run[free]]
                 p_o[run] = -1
