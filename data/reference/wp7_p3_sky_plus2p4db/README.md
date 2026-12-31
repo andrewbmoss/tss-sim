@@ -25,13 +25,14 @@ Wilson lower bounds, differences).
 (700 km 5 m O1 min).  Over the 32 cells the mean SCI-07 share moves by +0.008; 15 cells have both shares unchanged.
 
 **What it means.**  More sky noise does not degrade SCI-05 or SCI-07 in this design.  Per scene (3,178 scenes with both runs finite) 17 lose and 22 gain SCI-05 at the threshold, 23 lose and 44 gain SCI-07; the
-paired median change of the SCI-07 error is -164 m.  The three cells that move toward closing are not a physical effect of more noise: they are cells whose share sat near the 0.95 bar, where the
-outcome of a few scenes decides the label.  With the same seed a changed noise level changes which marginal detections succeed, so the shifts are of the size of the noise draw (compare
-`wp7_p3_refine_borderline`, where the same cells moved by a similar amount between two noise draws).  The sensitivity answer for the closing labels is therefore "not resolved at 100 scenes
+paired median change of the SCI-07 error is -164 m.  The three cells that move toward closing are not a benefit of more noise: they sit near the 0.95 bar, where a few scenes decide the label, and with the same seed a changed noise level
+changes which marginal detections succeed.  **Update after the 400-scene run** (`wp7_p3_sky_plus2p4db_400`, same 17 borderline cells, 400 scenes, with and without the offset): the two 900 km 40 m
+solar-minimum shifts are reproducible, not draw jitter, and come with a higher lowest retrieved altitude, more scenes without a peak estimate and a larger coverage gap (SCI-07 is scored on what is
+retrieved); `wp7_a1_700km_5m_o1_min` does not close at 400 scenes with or without the offset; only `wp7_a1_900km_20m_o1_min` changes its label at 400 scenes.  The sensitivity answer for the closing labels is therefore "not resolved at 100 scenes
 in the cells near the bar"; the other 28 cells keep their labels.
 
 INS-10 (logged, not scored) does respond: the share of scenes with at least 10 dB falls from 0.60 to 0.51 on average (largest drop 0.23 in one cell), and the median achieved SNR margin
 falls by 1.2 dB on average per run (median 1.7 dB, between +1.0 and -2.7 dB at the 5th and 95th percentile of the paired change).  By group (mean change of the cell medians, dB): 700 km 5, 10, 20, 40 m
 -1.7, -2.2, -1.3, -0.9; 900 km -1.3, -1.6, -1.7, -1.8.  Closing cells by antenna, defaults2 to +2.4 dB: 5 m 5 to 4, 10 m 8 to 8, 20 m 7 to 8, 40 m 6 to 8; by altitude 700 km 16 to 15, 900 km 10 to 13.
 
-Run again the 17 borderline cells at 400 scenes with the same offset to settle the cells near the bar: stage `sky_offset_400`, folder `wp7_p3_sky_plus2p4db_400`.
+The 17 borderline cells were run again at 400 scenes with the same offset (stage `sky_offset_400`): see `data/reference/wp7_p3_sky_plus2p4db_400`.

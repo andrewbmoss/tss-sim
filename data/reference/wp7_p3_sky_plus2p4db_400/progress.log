@@ -1,0 +1,19 @@
+11:30:10 scene sets ready (15.6 min)
+11:40:27 [1/17] wp7_a1_700km_5m_o1_min: 400 scenes, 0 failed, 617 s, 26.0 CPU-s per run, does not close
+11:50:41 [2/17] wp7_a1_700km_40m_o1_min: 400 scenes, 0 failed, 614 s, 25.3 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:01:42 [3/17] wp7_a1_900km_10m_o1_min: 400 scenes, 0 failed, 661 s, 27.5 CPU-s per run, does not close
+12:13:02 [4/17] wp7_a1_900km_20m_o1_min: 400 scenes, 0 failed, 680 s, 28.2 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:23:49 [5/17] wp7_a1_900km_40m_o1_min: 400 scenes, 0 failed, 647 s, 27.5 CPU-s per run, does not close
+12:34:43 [6/17] wp7_a1_700km_5m_o1_max: 400 scenes, 0 failed, 653 s, 27.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:45:44 [7/17] wp7_a1_700km_40m_o1_max: 400 scenes, 0 failed, 661 s, 28.1 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:57:03 [8/17] wp7_a1_900km_5m_o1_max: 400 scenes, 0 failed, 679 s, 29.0 CPU-s per run, closes at threshold where evaluated (11 of 21)
+13:08:23 [9/17] wp7_a1_900km_40m_o1_max: 400 scenes, 0 failed, 680 s, 28.6 CPU-s per run, closes at threshold where evaluated (11 of 21)
+13:18:38 [10/17] wp7_a1_700km_5m_o2_min: 400 scenes, 0 failed, 615 s, 26.1 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:28:57 [11/17] wp7_a1_700km_40m_o2_min: 400 scenes, 0 failed, 619 s, 26.3 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:39:46 [12/17] wp7_a1_900km_5m_o2_min: 400 scenes, 0 failed, 648 s, 27.6 CPU-s per run, does not close
+13:50:51 [13/17] wp7_a1_900km_10m_o2_min: 400 scenes, 0 failed, 665 s, 28.3 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:01:47 [14/17] wp7_a1_900km_20m_o2_min: 400 scenes, 0 failed, 655 s, 27.5 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:12:24 [15/17] wp7_a1_900km_40m_o2_min: 400 scenes, 0 failed, 637 s, 26.9 CPU-s per run, does not close
+14:23:34 [16/17] wp7_a1_700km_40m_o2_max: 400 scenes, 0 failed, 669 s, 28.5 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:35:17 [17/17] wp7_a1_900km_5m_o2_max: 400 scenes, 0 failed, 702 s, 29.1 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:35:17 done: 6800 runs, 0 failed, 3.35 h
