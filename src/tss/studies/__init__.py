@@ -950,6 +950,7 @@ from tss.studies import (  # noqa: E402,F401
     route_two_network,
     sky_noise,
     sky_noise_bracket,
+    sw03_mislabel,
     trade_space,
     transcription,
     wp2_p1_iri3d_lateral,

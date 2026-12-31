@@ -660,6 +660,40 @@ def _v1_leakage_cancellation() -> Mapping[str, Any]:
     }
 
 
+@check("V1", "mode_mislabel_injection_reported", quantity="median density error with the X trace read as O",
+       reference="SW-03 (Rev H): the mislabel case is injected and the systematic density error is reported")
+def _v1_mode_mislabel() -> Mapping[str, Any]:
+    """The mode-mislabel injection of SW-03, from its pinned study.
+
+    Reads ``data/reference/wp8_sw03_mislabel`` (study ``sw03_mislabel``): twelve noise-free synthetic scenes, the
+    X trace labelled O and inverted as the ordinary mode.  The check passes when the injection is reported and the
+    inversion is sound, which means the correctly labelled O trace comes back within 2 % and the injected error has the
+    sign that the physics gives (the X wave reflects below the plasma frequency f, so the density is too high at every
+    level).  The size of the error is the result, and it is reported against the SCI-05 threshold of 15 %.  It is a
+    bound on the inversion's response to a mislabel and not a rate of mislabels.
+    """
+    res = _read_pin("wp8_sw03_mislabel", "sw03_mislabel.json", "sw03_mislabel")
+    agg, rows = res["aggregate"], res["rows"]
+    ctl, inj = agg["control"], agg["x_read_as_o"]
+    lowest = min(r["density_error_min"] for r in rows if r["case"] == "x_read_as_o")
+    sound = abs(ctl["density_error_median_of_medians"]) < 0.02 and lowest > 0.0
+    lo, hi = inj["density_error_median_range"]
+    return {
+        "verdict": "pass" if sound else "fail",
+        "observed": inj["density_error_median_of_medians"],
+        "tolerance": res["threshold"],
+        "detail": (
+            f"X read as O over {res['scenes']} scenes: the density is too high, by a median of "
+            f"{100 * inj['density_error_median_of_medians']:+.0f} % ({100 * lo:+.0f} to {100 * hi:+.0f} % across scenes), "
+            f"by {100 * lowest:+.0f} % at the least affected level and up to {100 * inj['density_error_max']:+.0f} %, with "
+            f"height errors of {inj['height_error_median_km']:+.0f} km (median).  The O trace labelled correctly is "
+            f"inverted to {100 * ctl['density_error_median_of_medians']:+.1f} %.  The SCI-05 threshold is "
+            f"{100 * res['threshold']:.0f} %, so one mislabelled pass breaks it.  Noise-free, no tracker in the loop.  "
+            "Pinned wp8_sw03_mislabel"
+        ),
+    }
+
+
 # ===========================================================================
 # V2  Cross-fidelity
 # ===========================================================================
@@ -723,23 +757,50 @@ def _v2_analytic_vs_raytrace() -> Mapping[str, Any]:
     }
 
 
-@check("V2", "python_matlab_transcription", quantity="relative difference",
-       reference="matlab/tss_verify_transcription.m")
+@check("V2", "python_matlab_transcription", quantity="largest relative difference",
+       reference="matlab/tss/tss_verify_transcription.m")
 def _v2_transcription() -> Mapping[str, Any]:
     """Ported functions match their MATLAB peers to machine precision.
 
-    Not run.  ``docs/verification.md`` calls this the level that most often
-    finds real bugs, because two implementations written at different times by
-    the same author make different mistakes.  It needs MATLAB on the path and
-    the MATLAB-side verifier, which is not yet in the repository (WP8).  Until
-    2026-11-08 the skip reason blamed MATLAB alone (code review F6).
+    The Python link budget, sky temperature and collision frequency are the reference.  The MATLAB
+    transcription (``tss_sky_temperature``, ``tss_collision_frequency``, ``tss_link_budget`` with the reflection
+    height and the absorption) is evaluated over the shared cases by ``matlab/tss/tss_verify_transcription.m``,
+    which writes ``data/bridge/matlab/transcription_matlab.json``, or is read from the pin
+    ``data/reference/wp8_transcription``.  The check compares them field by field to a relative 1e-12 of the scale
+    of the field, except for the fields declared in :data:`tss.studies.transcription.DECLARED`.  It also fails when
+    the checked-in Python fixture no longer matches the reference, because a changed reference has then not been
+    rerun against its transcription.  Skipped when there is no MATLAB output, since that needs MATLAB.
     """
-    raise Skipped(
-        "The MATLAB-side verifier, matlab/tss_verify_transcription.m, is not yet in "
-        "the repository (WP8), so the transcription check cannot run whether or not "
-        "MATLAB is installed.  It is skipped rather than absent; see "
-        "docs/matlab-python-bridge.md for the procedure and the tolerance standard."
+    import json
+
+    from tss.studies import transcription as tr
+
+    loaded = tr.load_matlab_output()
+    if loaded is None:
+        raise Skipped(
+            "No MATLAB output at data/bridge/matlab/transcription_matlab.json and no pin at "
+            "data/reference/wp8_transcription.  Run, from the repository root, "
+            "matlab -batch \"addpath('matlab'); startup_tss; tss_verify_transcription\" on a machine with MATLAB, "
+            "and see docs/matlab-python-bridge.md."
+        )
+    matlab, source = loaded
+    paths = tr.repo_paths()
+    cases = json.loads(paths["cases"].read_text(encoding="utf-8"))
+    fresh = json.loads(json.dumps(tr.evaluate_reference(cases)))
+    stale = not tr.fixture_is_current(json.loads(paths["python"].read_text(encoding="utf-8")), fresh)
+    rows = tr.compare(fresh, matlab)
+    summ = tr.summarise(rows)
+    worst = max(r["max_relative_difference"] for r in rows)
+    ok = summ["differ"] == 0 and not stale
+    detail = (
+        f"{summ['agree']} of {summ['quantities']} compared quantities agree to {tr.RTOL:.0e} "
+        f"(sky temperature, collision frequency and the link budget over {len(cases['link'])} configurations); "
+        f"largest relative difference {worst:.2e}.  "
+        + (f"Differ: {', '.join(f'{k} {v:.1e}' for k, v in sorted(summ['differing_fields'].items()))}.  " if summ["differ"] else "")
+        + ("The checked-in Python fixture is stale: run scripts/make_transcription_fixtures.py and the MATLAB side again.  " if stale else "")
+        + f"MATLAB output: {source}"
     )
+    return {"verdict": "pass" if ok else "fail", "observed": worst, "tolerance": tr.RTOL, "detail": detail}
 
 
 @check("V2", "iri2020_vs_nequick2", quantity="fractional density difference",
@@ -988,8 +1049,10 @@ def _v3_chartier_2022() -> Mapping[str, Any]:
 def _v4_isis1_profiles() -> Mapping[str, Any]:
     """Retrieved profiles against the ISIS-1 profiles, from the pinned study.
 
-    Reads ``data/reference/wp6_p6b_m2_isis1`` (study ``isis1_retrieval``, all 7,790
-    usable records, quality 4 to 9, clutter on and off), so it needs no cached archive.
+    Reads ``data/reference/wp6_startdefaults_m2_isis1`` when it exists (the chain with the
+    defaults of 31 December 2026) and otherwise ``data/reference/wp6_p6b_m2_isis1`` (the chain
+    with the start rules of before 29 December 2026).  Study ``isis1_retrieval``, all 7,790
+    usable records, quality 4 to 9, clutter on and off, so it needs no cached archive.
     The profile of each record is the truth of an L0 tier, the chain forms an FM-CW
     ionogram from it, and the retrieval is scored against that truth over the measured
     span.  The check passes if the M2 rule holds on the pin with clutter on and off:
@@ -1005,7 +1068,12 @@ def _v4_isis1_profiles() -> Mapping[str, Any]:
     import json
 
     from tss.config import repo_root
-    path = repo_root() / "data" / "reference" / "wp6_p6b_m2_isis1" / "isis1_retrieval.json"
+    # The M2 campaign on the final defaults (the start rules of 29 December 2026 and ring_partner of 31 December 2026) is
+    # the first choice.  Until it is pinned the check reads the p6b run, which keeps the earlier start rules, and says so.
+    candidates = ("wp6_startdefaults_m2_isis1", "wp6_p6b_m2_isis1")
+    refs = repo_root() / "data" / "reference"
+    folder = next((c for c in candidates if (refs / c / "isis1_retrieval.json").is_file()), candidates[-1])
+    path = refs / folder / "isis1_retrieval.json"
     if not path.is_file():
         cache = repo_root() / "data" / "external"
         if not (cache.exists() and sorted(cache.glob("**/isis1*"))):
@@ -1027,12 +1095,48 @@ def _v4_isis1_profiles() -> Mapping[str, Any]:
         f"(verdicts: {counts(on, 'sci05_verdicts')}), SCI-07 median {on['sci07_m_median'] / 1000:.1f} km "
         f"(verdicts: {counts(on, 'sci07_verdicts')}).  Clutter off: SCI-05 {counts(off, 'sci05_verdicts')}, "
         f"SCI-07 {counts(off, 'sci07_verdicts')}.  The M2 rule holds on both.  "
-        "Density profile over the measured span only; hmF2 and NmF2 on ISIS-1 are not verified (SCI-01)"
+        "Density profile over the measured span only; hmF2 and NmF2 on ISIS-1 are not verified (SCI-01).  "
+        f"Pin: {folder}"
+        + ("" if folder != "wp6_p6b_m2_isis1" else
+           " (the run before the start rules of 29 December 2026 and ring_partner; the run on the final defaults is not pinned yet)")
     )
     return {
         "verdict": "pass" if on["m2_pass"] and off["m2_pass"] else "fail",
         "observed": on["sci05_median"],
         "tolerance": 0.15,
+        "detail": detail,
+    }
+
+
+@check("V4", "isis1_peak_comparison", quantity="median hmF2 error against the ISIS-1 truth peak (km), clutter on",
+       reference="NASA SPDF ISIS-1 topside profiles, 400-record development sample")
+def _v4_isis1_peak() -> Mapping[str, Any]:
+    """The retrieved peak on ISIS-1 records against SCI-01, from the pin of the final chain.
+
+    Reads ``data/reference/wp6_startdefaults_peak_isis1`` (study ``wp6_peak``, 400 records
+    of the development sample, clutter on, the defaults of 31 December 2026).  The truth peak
+    of a record is IRI's, held to the Chapman cap, because the archive carries no scaled F2
+    peak: so the comparison is agreement with IRI and not with a measured peak.  The target is
+    the SCI-01 goal of 20 km in hmF2 and 15 % in NmF2.  The check passes only if both medians
+    are inside the target, and it is partial when one is not.  The Chapman profiles of the
+    same pin, which have a known peak, are quoted beside it.
+    """
+    pin = _read_pin("wp6_startdefaults_peak_isis1", "wp6_peak.json", "wp6_peak")["table"]
+    isis, chap = pin["isis1/ISIS-1, clutter on"], pin["chapman/all six, clutter on"]
+    hm_km, nm = isis["hmf2_abs_median_m"] / 1000.0, isis["nmf2_abs_median"]
+    ok_h, ok_n = hm_km <= 20.0, nm <= 0.15
+    detail = (
+        f"{isis['n']} ISIS-1 records ({isis['n_estimated']} with a peak estimate), clutter on: hmF2 median error "
+        f"{hm_km:.1f} km against 20 km ({'met' if ok_h else 'not met'}), NmF2 {100 * nm:.1f} % against 15 % "
+        f"({'met' if ok_n else 'not met'}).  Chapman, {chap['n']} runs: hmF2 {chap['hmf2_abs_median_m'] / 1000:.1f} km, "
+        f"NmF2 {100 * chap['nmf2_abs_median']:.1f} %.  The ISIS-1 truth peak is IRI's, held to the Chapman cap, so this is agreement "
+        "with IRI and not with a measured peak.  SCI-01 is carried as an open risk (G3 and G4, 24 December 2026).  "
+        "Pinned wp6_startdefaults_peak_isis1"
+    )
+    return {
+        "verdict": "pass" if ok_h and ok_n else "partial",
+        "observed": hm_km,
+        "tolerance": 20.0,
         "detail": detail,
     }
 
