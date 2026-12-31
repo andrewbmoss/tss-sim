@@ -251,6 +251,8 @@ same driver that produces the corresponding table.  Nothing in `results/` is
 checked in; the manifest plus the configuration is what is checked in, and the
 result is rebuilt from those.
 
+The WP7 close-out figures `wp7_p3_surfaces`, `wp7_p3_slices` and `wp7_p3_ins10` read only the pin `data/reference/wp7_p3_sweep_defaults2` (`tss figure <name> --out figures_out`).
+
 ## Licence
 
 Code in this repository is released under the MIT licence; see `LICENSE`.

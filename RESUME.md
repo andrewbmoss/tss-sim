@@ -516,6 +516,13 @@ verdicts 2 up (500 km 5 m O2 min back to goal).  Against the stored sweep: 40 ve
 the Technical Volume states the 5 m `high_night` cost as a limit.  Not rerun: the 5 m walls pin (`wp7_p3_c3_walls_900km_5m_defaults`, `eq_evening_max`), the 10 and 20 m route two (the sweep moves 1 run at 10 m and none at 20 m).
 Figures `wp7_p3_closing`, `wp7_p3_40m_startrule`, `wp7_p3_c3_900km` now read the `defaults2` pins.  `docs/tracker.md` has the `ring_partner` and `ox_gap_bridge` paragraphs.
 
+### WP7 close-out figures (2026-12-31, branch `claude/wp7-p3-close-figs-*`)
+
+Three registered figures drawn from `data/reference/wp7_p3_sweep_defaults2` only (`trade_space_cells.csv`, `trade_space_records.csv`), 6.8 in wide, pdf and png in `figures_out/`: `wp7_p3_surfaces` (four panels, O1 and O2 at solar minimum and
+maximum, altitude across and antenna down, the 64 crossed cells; colour and printed value are the lower of the SCI-05 and SCI-07 shares at threshold, 0.6 to 1.0; a heavy outline for a label that starts with `closes`: 42 of 64; a dot where the Wilson 95 %
+lower bound of both shares is at or above 0.95: 30 of the 42; 1400 km marked "goal" and drawn), `wp7_p3_slices` (900 km, O1, solar minimum, 5 and 20 m: SCI-07 share against power and against dwell with Wilson bars, 0.95 dashed; 5 m at 0.1 and 0.25 W 0.337 and
+0.535) and `wp7_p3_ins10` (median INS-10 level and share at or above 10 dB against altitude, O1 at solar minimum, "logged, not scored"; 900 km 10 m 8.3 dB).  `tests/unit/test_wp7_p3_close_figures.py` checks these numbers against the pin.  No run, no pin written.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
