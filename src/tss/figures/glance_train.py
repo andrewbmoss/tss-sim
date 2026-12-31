@@ -18,7 +18,6 @@ The figures read stored results and the live defaults; they run no study.  Lazy 
 from __future__ import annotations
 
 import json
-import math
 import textwrap
 from pathlib import Path
 from typing import Any
@@ -346,62 +345,57 @@ def _fig_glance_case_chain(out: Path, *, source: str | Path | None = None) -> li
     a, b, c, d, e, f = axs.ravel()
     rr = meta["run_row"]
     sat_km = meta["sat_alt_m"] / 1e3
+    # one set of scales: (a) and (e) share the altitude and plasma-frequency axes, (b), (c) and (d) share the frequency and range axes
+    e.sharex(a)
+    e.sharey(a)
+    c.sharex(b)
+    d.sharex(b)
+    c.sharey(b)
+    d.sharey(b)
+    alt_lim, freq_lim, range_lim = (90.0, 700.0), (0.33, 20.0), (0.0, 800.0)
+    o_col, x_col, edge = style.SERIES[3], style.SERIES[4], dict(markeredgecolor=style.INK, markeredgewidth=0.35)
     # (a) truth
     h = case["truth_alt_m"] / 1e3
     fn = plasma_hz(case["truth_ne_m3"]) / 1e6
     a.plot(fn, h, color=style.INK, linewidth=1.6)
     a.axhline(sat_km, color=style.INK_MUTED, linestyle=":", linewidth=1.0)
-    a.text(0.2, sat_km + 12, "spacecraft", fontsize=6.6, color=style.INK_2)
-    a.plot([rr["fo_true_hz"] / 1e6], [rr["hmf2_true_m"] / 1e3], "o", color=style.SERIES[1], markersize=5)
-    a.annotate(f"hmF2 {rr['hmf2_true_m'] / 1e3:.0f} km\nfoF2 {rr['fo_true_hz'] / 1e6:.1f} MHz", (rr["fo_true_hz"] / 1e6, rr["hmf2_true_m"] / 1e3), textcoords="offset points",
-               xytext=(8, -4), fontsize=6.6, color=style.INK_2, ha="left", va="top")
-    a.set_ylim(90, 700)
-    a.set_xlim(0, 13)
-    a.set_xlabel("plasma frequency (MHz)")
-    a.set_ylabel("altitude (km)")
+    a.text(0.36, sat_km + 12, "spacecraft", fontsize=6.6, color=style.INK_2)
+    a.plot([rr["fo_true_hz"] / 1e6], [rr["hmf2_true_m"] / 1e3], "o", color=style.SERIES[1], markersize=5, label="true peak (hmF2, foF2)")
+    a.text(0.97, 0.8, f"hmF2 {rr['hmf2_true_m'] / 1e3:.0f} km\nfoF2 {rr['fo_true_hz'] / 1e6:.1f} MHz", transform=a.transAxes, fontsize=6.6, color=style.INK_2, ha="right", va="center")
+    a.legend(frameon=False, fontsize=6.4, loc="lower right", handletextpad=0.3)
     a.set_title("(a) L0 truth", loc="left", fontsize=8.5)
     style.grid(a)
     # (b) echoes
-    for mode, colr, lab in (("O", style.SERIES[0], "O"), ("X", style.SERIES[1], "X")):
+    for mode, colr in (("O", o_col), ("X", x_col)):
         sel = case["echo_mode"] == mode
-        b.plot(case["echo_freq_hz"][sel] / 1e6, case["echo_range_m"][sel] / 1e3, ".", color=colr, markersize=4, label=lab)
-    b.set_xscale("log")
-    _freq_axis(b)
-    b.set_ylim(0, 800)
-    b.set_xlabel("frequency (MHz)")
-    b.set_ylabel("virtual range (km)")
+        b.plot(case["echo_freq_hz"][sel] / 1e6, case["echo_range_m"][sel] / 1e3, "o", color=colr, markersize=3.4, label=mode, **edge)
     b.legend(frameon=False, fontsize=7, loc="upper left")
     b.set_title("(b) L1 echoes", loc="left", fontsize=8.5)
     style.grid(b)
     # (c) ionogram with clutter
     _image_panel(c, case)
-    _freq_axis(c)
-    c.set_ylim(0, 800)
-    c.set_xlabel("frequency (MHz)")
-    c.set_ylabel("range (km)")
-    for fr in case["image_freq_hz"][case["streak_cols"]]:
-        c.plot([fr / 1e6], [790], "v", color=style.SERIES[1], markersize=3.0, clip_on=False)
+    ring_f = case["image_freq_hz"][case["streak_cols"]] / 1e6
+    c.plot(ring_f, np.full(ring_f.size, 790.0), "v", color=style.SERIES[1], markersize=3.2, linestyle="none", label="streak column (masked)", clip_on=False)
+    c.legend(frameon=True, facecolor="#10243f", edgecolor="none", framealpha=0.8, fontsize=6.0, loc="lower right", labelcolor="white")
     c.set_title("(c) L2 and L3 ionogram", loc="left", fontsize=8.5)
     # (d) tracker
     _image_panel(d, case)
     fq = case["ion_freq_hz"] / 1e6
     ro = case["ion_range_m"] / 1e3
-    for k, (colr, lab) in enumerate(((style.SERIES[3], "O"), (style.SERIES[1], "X"))):
+    n_cut = 0
+    for k, (colr, lab) in enumerate(((o_col, "O sample"), (x_col, "X sample"))):
         cls = quality_classes(case["ion_quality"][:, k])
         fin = np.isfinite(ro[:, k])
-        d.plot(fq[fin & cls["kept"]], ro[fin & cls["kept"], k], ".", color=colr, markersize=3.4, label=lab)
-        d.plot(fq[fin & cls["cut"]], ro[fin & cls["cut"], k], "x", color=colr, markersize=3.4)
+        use = fin & ~cls["cut"]
+        d.plot(fq[use], ro[use, k], "o", color=colr, markersize=3.2, label=lab, **edge)
+        d.plot(fq[fin & cls["cut"]], ro[fin & cls["cut"], k], "x", color=colr, markersize=3.6)
+        n_cut += int((fin & cls["cut"]).sum())
+    d.plot([], [], "x", color="white", markersize=3.6, label=f"cut at the trace end ({n_cut})")
     pri = meta["priors"]
-    d.axvline(pri["f_n_hz"] / 1e6, color="white", linestyle="--", linewidth=0.8)
     fo = meta["tracker"]["cusp"]["fo_hz"] / 1e6
-    d.axvline(fo, color=style.SERIES[2], linestyle=":", linewidth=1.0)
-    d.text(pri["f_n_hz"] / 1e6 * 0.97, 760, "start f_N", fontsize=6.2, color="white", ha="right")
-    d.text(fo * 1.02, 760, "cusp foF2", fontsize=6.2, color=style.SERIES[2])
-    _freq_axis(d)
-    d.set_ylim(0, 800)
-    d.set_xlabel("frequency (MHz)")
-    d.set_ylabel("range (km)")
-    d.legend(frameon=True, facecolor="#10243f", edgecolor="none", framealpha=0.75, fontsize=6.4, loc="upper left", labelcolor="white")
+    d.axvline(pri["f_n_hz"] / 1e6, color="white", linestyle="--", linewidth=0.9, label="start f_N")
+    d.axvline(fo, color=style.SERIES[2], linestyle=":", linewidth=1.2, label="cusp foF2")
+    d.legend(frameon=True, facecolor="#10243f", edgecolor="none", framealpha=0.8, fontsize=5.8, loc="upper left", labelcolor="white", handlelength=1.6, labelspacing=0.3)
     d.set_title("(d) L3 tracked path", loc="left", fontsize=8.5)
     # (e) retrieved against truth
     alt = case["ret_alt_m"] / 1e3
@@ -410,15 +404,29 @@ def _fig_glance_case_chain(out: Path, *, source: str | Path | None = None) -> li
     e.plot(fn, h, color=style.INK, linewidth=1.2, label="truth")
     e.fill_between(fr, alt - sig, alt + sig, color=style.SERIES[0], alpha=0.3, linewidth=0, label="retrieved, 1 sigma")
     e.plot(fr, alt, "o-", color=style.SERIES[0], markersize=2.6, linewidth=1.0)
+    e.axhline(sat_km, color=style.INK_MUTED, linestyle=":", linewidth=1.0)
     pk = meta["peak"]
-    e.plot([rr["fo_cusp_hz"] / 1e6 if np.isfinite(rr.get("fo_cusp_hz") or float("nan")) else math.nan], [pk["hmf2_m"] / 1e3], "D", color=style.SERIES[1], markersize=4, label="peak fit")
-    e.set_ylim(min(float(alt.min()), rr["hmf2_true_m"] / 1e3) - 20.0, sat_km + 20.0)
-    e.set_xlim(max(0.0, float(np.nanmin(fr)) - 0.5), rr["fo_true_hz"] / 1e6 + 1.0)
-    e.set_xlabel("plasma frequency (MHz)")
-    e.set_ylabel("altitude (km)")
-    e.legend(frameon=False, fontsize=6.4, loc="upper left")
+    e.plot([plasma_hz(np.array([pk["nmf2"]]))[0] / 1e6], [pk["hmf2_m"] / 1e3], "D", color=style.SERIES[1], markersize=4.5, label="peak fit")
+    e.legend(frameon=False, fontsize=6.0, loc="upper right", handletextpad=0.3, handlelength=1.4)
     e.set_title("(e) L4 retrieved profile", loc="left", fontsize=8.5)
     style.grid(e)
+    # the shared axes
+    for ax in (a, e):
+        ax.set_xscale("log")
+        _freq_axis(ax)
+        ax.set_xlim(*freq_lim)
+        ax.set_ylim(*alt_lim)
+        ax.set_yticks(range(100, 701, 100))
+        ax.set_xlabel("plasma frequency (MHz)")
+        ax.set_ylabel("altitude (km)")
+    for ax in (b, c, d):
+        ax.set_xscale("log")
+        _freq_axis(ax)
+        ax.set_xlim(*freq_lim)
+        ax.set_ylim(*range_lim)
+        ax.set_yticks(range(0, 801, 200))
+        ax.set_xlabel("frequency (MHz)")
+        ax.set_ylabel("range (km)")
     # (f) scores
     f.axis("off")
     lines = [("profile", f"{meta['profile']}, seed {meta['seed']}, clutter {meta['clutter']}"),
@@ -433,7 +441,7 @@ def _fig_glance_case_chain(out: Path, *, source: str | Path | None = None) -> li
         f.text(0.0, 0.92 - k * 0.115, name, fontsize=7.2, color=style.INK_2, transform=f.transAxes, va="center")
         f.text(0.56, 0.92 - k * 0.115, val, fontsize=7.2, color=style.INK, transform=f.transAxes, va="center", weight="bold")
     f.set_title("(f) L5 scores", loc="left", fontsize=8.5)
-    foot(fig, [_CASE_NPZ], CAPTION_NOTE, y=0.0)
+    foot(fig, [_CASE_NPZ], CAPTION_NOTE + "  Altitude is above ground and range is measured from the spacecraft.  Plasma frequency under 0.33 MHz, the foot of the sweep, is off the axis in (a) and (e).", y=0.0)
     return style.savefig(fig, Path(out) / "glance_case_chain", formats=("pdf", "png"))
 
 
