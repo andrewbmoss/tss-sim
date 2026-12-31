@@ -988,8 +988,10 @@ def _v3_chartier_2022() -> Mapping[str, Any]:
 def _v4_isis1_profiles() -> Mapping[str, Any]:
     """Retrieved profiles against the ISIS-1 profiles, from the pinned study.
 
-    Reads ``data/reference/wp6_p6b_m2_isis1`` (study ``isis1_retrieval``, all 7,790
-    usable records, quality 4 to 9, clutter on and off), so it needs no cached archive.
+    Reads ``data/reference/wp6_startdefaults_m2_isis1`` when it exists (the chain with the
+    defaults of 31 December 2026) and otherwise ``data/reference/wp6_p6b_m2_isis1`` (the chain
+    with the start rules of before 29 December 2026).  Study ``isis1_retrieval``, all 7,790
+    usable records, quality 4 to 9, clutter on and off, so it needs no cached archive.
     The profile of each record is the truth of an L0 tier, the chain forms an FM-CW
     ionogram from it, and the retrieval is scored against that truth over the measured
     span.  The check passes if the M2 rule holds on the pin with clutter on and off:
@@ -1005,7 +1007,12 @@ def _v4_isis1_profiles() -> Mapping[str, Any]:
     import json
 
     from tss.config import repo_root
-    path = repo_root() / "data" / "reference" / "wp6_p6b_m2_isis1" / "isis1_retrieval.json"
+    # The M2 campaign on the final defaults (the start rules of 29 December 2026 and ring_partner of 31 December 2026) is
+    # the first choice.  Until it is pinned the check reads the p6b run, which keeps the earlier start rules, and says so.
+    candidates = ("wp6_startdefaults_m2_isis1", "wp6_p6b_m2_isis1")
+    refs = repo_root() / "data" / "reference"
+    folder = next((c for c in candidates if (refs / c / "isis1_retrieval.json").is_file()), candidates[-1])
+    path = refs / folder / "isis1_retrieval.json"
     if not path.is_file():
         cache = repo_root() / "data" / "external"
         if not (cache.exists() and sorted(cache.glob("**/isis1*"))):
@@ -1027,12 +1034,48 @@ def _v4_isis1_profiles() -> Mapping[str, Any]:
         f"(verdicts: {counts(on, 'sci05_verdicts')}), SCI-07 median {on['sci07_m_median'] / 1000:.1f} km "
         f"(verdicts: {counts(on, 'sci07_verdicts')}).  Clutter off: SCI-05 {counts(off, 'sci05_verdicts')}, "
         f"SCI-07 {counts(off, 'sci07_verdicts')}.  The M2 rule holds on both.  "
-        "Density profile over the measured span only; hmF2 and NmF2 on ISIS-1 are not verified (SCI-01)"
+        "Density profile over the measured span only; hmF2 and NmF2 on ISIS-1 are not verified (SCI-01).  "
+        f"Pin: {folder}"
+        + ("" if folder != "wp6_p6b_m2_isis1" else
+           " (the run before the start rules of 29 December 2026 and ring_partner; the run on the final defaults is not pinned yet)")
     )
     return {
         "verdict": "pass" if on["m2_pass"] and off["m2_pass"] else "fail",
         "observed": on["sci05_median"],
         "tolerance": 0.15,
+        "detail": detail,
+    }
+
+
+@check("V4", "isis1_peak_comparison", quantity="median hmF2 error against the ISIS-1 truth peak (km), clutter on",
+       reference="NASA SPDF ISIS-1 topside profiles, 400-record development sample")
+def _v4_isis1_peak() -> Mapping[str, Any]:
+    """The retrieved peak on ISIS-1 records against SCI-01, from the pin of the final chain.
+
+    Reads ``data/reference/wp6_startdefaults_peak_isis1`` (study ``wp6_peak``, 400 records
+    of the development sample, clutter on, the defaults of 31 December 2026).  The truth peak
+    of a record is IRI's, held to the Chapman cap, because the archive carries no scaled F2
+    peak: so the comparison is agreement with IRI and not with a measured peak.  The target is
+    the SCI-01 goal of 20 km in hmF2 and 15 % in NmF2.  The check passes only if both medians
+    are inside the target, and it is partial when one is not.  The Chapman profiles of the
+    same pin, which have a known peak, are quoted beside it.
+    """
+    pin = _read_pin("wp6_startdefaults_peak_isis1", "wp6_peak.json", "wp6_peak")["table"]
+    isis, chap = pin["isis1/ISIS-1, clutter on"], pin["chapman/all six, clutter on"]
+    hm_km, nm = isis["hmf2_abs_median_m"] / 1000.0, isis["nmf2_abs_median"]
+    ok_h, ok_n = hm_km <= 20.0, nm <= 0.15
+    detail = (
+        f"{isis['n']} ISIS-1 records ({isis['n_estimated']} with a peak estimate), clutter on: hmF2 median error "
+        f"{hm_km:.1f} km against 20 km ({'met' if ok_h else 'not met'}), NmF2 {100 * nm:.1f} % against 15 % "
+        f"({'met' if ok_n else 'not met'}).  Chapman, {chap['n']} runs: hmF2 {chap['hmf2_abs_median_m'] / 1000:.1f} km, "
+        f"NmF2 {100 * chap['nmf2_abs_median']:.1f} %.  The ISIS-1 truth peak is IRI's, held to the Chapman cap, so this is agreement "
+        "with IRI and not with a measured peak.  SCI-01 is carried as an open risk (G3 and G4, 24 December 2026).  "
+        "Pinned wp6_startdefaults_peak_isis1"
+    )
+    return {
+        "verdict": "pass" if ok_h and ok_n else "partial",
+        "observed": hm_km,
+        "tolerance": 20.0,
         "detail": detail,
     }
 

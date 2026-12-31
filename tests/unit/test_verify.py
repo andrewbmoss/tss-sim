@@ -162,6 +162,19 @@ def test_the_v4_isis1_check_reads_the_pinned_retrieval_and_says_what_it_does_not
     assert "SCI-01" in record.detail
 
 
+def test_the_v4_peak_check_is_partial_because_hmf2_misses_its_target_on_isis1():
+    """The ISIS-1 truth peak is IRI's, and the hmF2 median is 46 km against a 20 km target (SCI-01, an open risk)."""
+    record = {r.name: r for r in run_level("V4")}["isis1_peak_comparison"]
+    assert record.verdict == "partial"
+    assert 20.0 < record.observed < 100.0
+    assert "not met" in record.detail and "IRI" in record.detail
+
+
+def test_the_v4_profile_check_names_the_pin_it_read():
+    record = {r.name: r for r in run_level("V4")}["isis1_profile_comparison"]
+    assert "Pin: wp6_" in record.detail
+
+
 def test_every_not_run_and_skipped_check_carries_a_reason():
     """A verdict without a reason gives the reader nothing to act on."""
     for records in run_all().values():

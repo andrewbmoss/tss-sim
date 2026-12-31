@@ -143,21 +143,22 @@ requirements:
     evidence: "wp6_depletion (docs/depletion.md): detection 70 % at 7.5 % false alarm on a one-dimensional bite-out."
     open: "Generator and wall echoes are WP10 (outside).  The detector exit of 90 % was not met."
   SCI-23:
-    status: verified
+    status: partial
     updated: 2026-12-31
     route: "S, A.  Route two, two-node following pass, mean of both edge shifts."
-    evidence: "wp6_startdefaults_route_two, wp5_rebaseline_route_two; verdict closed at G4 (21 Dec 2026), at 500 km."
-    open: "Not carried to 800 to 900 km: the 900 km check at 5, 10 and 20 m does not reproduce the 500 km result (TV sec:wp7c3)."
+    evidence: "At 500 km: wp6_startdefaults_route_two and wp6_startdefaults_walls, wp6_startdefaults_walls_exit (the mean of both edges scatters by 69, 35 and 30 m/s at 4.4, 8.7 and 10 minutes on the equatorial evening, the entry edge alone by 122, 62 and 54 m/s); verdict closed at G4 (21 Dec 2026).  At 900 km the same check was run with the 5, 10 and 20 m antennas (wp7_p3_c3_walls_900km_*_defaults, wp7_p3_c3_route_two_900km_*_defaults and the 5 m pin wp7_p3_c3_route_two_900km_5m_defaults2): the entry edge scatters by 373 to 403, 189 to 204 and 164 to 177 m/s at 4.4, 8.7 and 10 minutes."
+    open: "Rev H states the threshold for orbit classes O2 and O3, which are 800 to 900 km.  The check does not reproduce the 500 km result there with any antenna (TV sec:wp7c3, sec:wp7closure), so SCI-23 is open at 900 km.  Most of the 900 km error is the trace the tracker reads, not the drift estimator: with the true trace the noise-free height-shift error is 42 to 53 m (wp7_p3_diag_route_two_900km_*_truth, one seed)."
   SCI-24:
     status: declared
     route: "A.  Constellation coverage in 18:00 to 03:00 LT (Open Item 6)."
     evidence: "None."
     open: ""
   SCI-25:
-    status: open
+    status: partial
+    updated: 2026-12-31
     route: "S.  Off-vertical flag against ray-traced bubble wall."
-    evidence: "wp2_raytrace_v2_rule covers vertical incidence only."
-    open: "Off-vertical echoes are not in the PHaRLAP tier (WP2).  Inside the dissertation boundary (Andrew, 26 December 2026): they are to be modelled and characterized, in the thread \"Model and characterize oblique echoes\"."
+    evidence: "Oblique echoes are inside the dissertation (Andrew, 26 December 2026).  The closed-form wall echoes of L1 were checked against PHaRLAP ray fans (oblique_a2_all: 62 % of echoes agree, 93, 73, 53, 29 and 18 % at wall distances of 20, 50, 100, 200 and 400 km) and the detection and false-alarm rates of the INS-16 flag were scored on the confirmed echoes (oblique_a3_confirmed, 756 runs, flag fixed in advance): for walls at 20 and 50 km, 14 % of profiles are contaminated (11 to 19 %, median height error +47 km), the flag catches 64 % of them (48 to 78 %) and flags 11 % of the other near-wall profiles, and 10 of 108 clean profiles.  The arrival-angle analysis for the goal is oblique_a5."
+    open: "The wall is a parametric tilted layer and wall, not the WP10 bubble generator, and the rates are for simulated traces.  The goal (discriminating off-vertical echoes geometrically) needs the vector receive system and is analysis only (WP11 is outside the boundary).  The closed form is an upper bound at long wall distances, where it holds for under a third of the fan echoes."
   SCI-26:
     status: declared
     route: "A.  Local-time coverage by orbit propagation."
@@ -254,10 +255,11 @@ requirements:
     evidence: "Scored in the WP5 campaign."
     open: ""
   INS-16:
-    status: open
+    status: partial
+    updated: 2026-12-31
     route: "S.  Off-vertical flag against ray-traced truth."
-    evidence: "None."
-    open: "Needs off-vertical rays in the PHaRLAP tier (WP2).  Inside the dissertation boundary (Andrew, 26 December 2026): the oblique echoes are to be modelled and characterized, in the thread \"Model and characterize oblique echoes\"."
+    evidence: "The flag is built and was scored against PHaRLAP-confirmed wall echoes (oblique_a3_confirmed, oblique_a3_confirmed_by_distance; see SCI-25 for the rates).  It is registered as the flag clutter:offvertical:<kind> and is on in every configuration."
+    open: "The rates are for simulated traces and a parametric wall (the WP10 generator is outside the boundary), and no recorded ionogram with a known wall echo was scored.  The flag caught 64 % of contaminated near-wall profiles and flagged 11 % of the other near-wall profiles."
   INS-17:
     status: outside
     route: "A, S.  Depletion crossing with the antenna scale declared."
@@ -279,10 +281,11 @@ requirements:
     evidence: "Strict pinned run wp3_antenna_scale (5 m antenna: efficiency -46.1 dB at 0.33 MHz, sky-dominance margin +0.5 dB against 2.6e7 K); goal_knockons."
     open: "The antenna declaration review (I) is not recorded."
   INS-21:
-    status: open
+    status: verified
+    updated: 2026-12-31
     route: "I.  Schematic and architecture review."
-    evidence: "L2 assumes it (oscillator single_reference).  Independent document review, 26 December 2026 (no schematic exists): met by the documented primary design at block level (one AD9959 die and one REFCLK for the chirp and the de-chirp reference), resting on a datasheet property that the documents do not cite; the AD9910 fallback puts the two on two dies and cannot be decided."
-    open: "Andrew's schematic review is not done.  An initial, not production-ready set of concept sheets exists (Dissertation PR 108, Technical Volume Appendix C).  An independent review of those sheets on 26 December 2026 found INS-21 met at block level, resting on the one-die and one-REFCLK property of the AD9959, which the project documents state and the review could not check against the data sheet."
+    evidence: "L2 assumes it (oscillator single_reference).  The review is done: independent reviews of 26 and 31 December 2026 (document review, concept sheets rev 2) found it met at block level by the primary design, with one AD9959 die and one REFCLK for the chirp and the de-chirp reference; Andrew reviewed the concept sheets (Technical Volume Appendix C, rev 3, Dissertation PR 123) and accepted them.  Andrew, 30 December 2026, 9:44 PM Denver: \"The schematics are acceptable and can be closed, building the prototype is outside the dissertation scope and they are simply a rough cut for demonstration of how it could be accomplished.\""
+    open: "A concept-level result.  The sheets are a rough cut for demonstration and are not a build design, and building the prototype is outside the dissertation.  The one-die and one-REFCLK property is the AD9959 data sheet's (Rev C p. 3), which the project documents cite and the independent reviews could not check; the AD9910 fallback puts the two on two dies and cannot be decided from the sheets."
   INS-22:
     status: partial
     route: "B.  Spectrum analyser on the radiated chirp."
@@ -339,10 +342,11 @@ requirements:
     evidence: "wp4_p3_dispersion, wp4_p5_dispersion_q4to6, wp4_p5_dispersion_q6to10."
     open: ""
   INS-33:
-    status: open
+    status: partial
+    updated: 2026-12-31
     route: "I, S.  Schematic review and shared reference in L2."
-    evidence: "scripts/wp5_oscillator_check.py.  Independent document review, 26 December 2026 (no schematic exists): not met by the documented design, because the Required Phase 1a digitiser (MOTU M4) had no external clock input, and INS-33 appeared in neither the BOM nor the bench specification.  Andrew decided the same day that the digitiser is to be clocked from the synthesiser reference.  BOM Rev 1 and the WP9 bench specification Rev A were amended in place: A19 now requires an external clock input (HR-20), and WP9-10 and test T0.6 check the sample clock on the bench."
-    open: "Andrew's schematic review is not done.  The independent review of the concept sheets on 26 December 2026 found INS-33 not decidable yet: the A19 clock input is undefined until the unit is chosen, the A2 digitiser (B04) is not established as clocked, and the start-up path of the A02 sequencer clock is to be stated.  The AD9959 multiplier is x16 (SYSCLK 160 MHz, SYNC_CLK 40 MHz), not x20.  T0.6 (limit 0.1 ppm, agreed by Andrew on 26 December 2026) has not been run on the bench."
+    evidence: "scripts/wp5_oscillator_check.py.  The review is done at concept level: Andrew reviewed the concept sheets (Technical Volume Appendix C, rev 3, Dissertation PR 123) and accepted them.  Andrew, 30 December 2026, 9:44 PM Denver: \"The schematics are acceptable and can be closed, building the prototype is outside the dissertation scope and they are simply a rough cut for demonstration of how it could be accomplished.\"  Andrew decided on 26 December 2026 that the Phase 1a digitiser is to be clocked from the synthesiser reference, and BOM Rev 1 and the WP9 bench specification Rev A were amended in place (A19 with an external clock input, HR-20, WP9-10, test T0.6 with a limit of 0.1 ppm agreed by Andrew on 26 December 2026).  The independent review of the sheets found the shared source node X01 for the synthesiser reference and the Phase 1a sample clock."
+    open: "Not shown by measurement: T0.6 is a bench test and is outside the dissertation boundary.  The digitiser model is not chosen (O8), so the A19 clock input is a requirement on the unit and not a checked pin.  The A2 echo band is not established as clocked: its only digitiser, B04 (PicoScope), runs on its own clock (O9), so INS-33 is not met for any A2 result unless B04 can take an external clock.  The 0.7 m/s per ppm figure behind the 0.1 ppm limit is an unsimulated estimate."
   INS-34:
     status: open
     route: "A.  Phase-drift budget over the parts of each path."
