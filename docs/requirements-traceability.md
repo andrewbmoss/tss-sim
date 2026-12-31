@@ -251,6 +251,16 @@ as above.
   sense changes, SCI-01's entry is untouched, and the catalogue was regenerated with `scripts/import_srm.py`
   (text changed: SW-01 only).  Edited in the XML as on 2026-12-04; every other paragraph, cell and zip entry
   compares identical, and both files open in Word and Excel.
+* **Rev H, 2026-12-31 (WP6 numbers on the final pins, Andrew: "Update the WP6 numbers").**  The quoted numbers and pin
+  names moved from `wp6_p6b_*` and `wp6_p6c_*` to `wp6_startdefaults_*`: the SW-01 status line (entry edge, hmF2 46.1 km,
+  NmF2 13.9 %, beyond 3 sigma 0.124 and 0.202), the SCI-01 verification, the SCI-23 verification and basis (mean of both
+  edges 69, 35 and 30 m/s, entry edge 122, 62 and 54 m/s, pooled 114, 58 and 50 m/s, share within 50 m/s 53, 74 and 77 %,
+  edge error 13 and 23 km), the section 5.5 table and the MIS-10 explanation (50 m/s needs 6.09 minutes on the equatorial
+  evening and 10.0 on the pool).  The MIS-10 lower bound stays at 6.6 minutes, and no threshold, goal or sense changes.
+  The status lines of SCI-05, SCI-07, SCI-18, SCI-23 and SCI-15 were replaced from `verification_status.yaml` (entries
+  with `updated: 2026-12-31`).  Done by `Plans/amend_revh_2026-12-31.py` and `Plans/amend_srm_status_2026-12-31.py` in
+  the Dissertation repository, one history row and one sentence in the SRM revision notes, and the catalogue was
+  regenerated with `scripts/import_srm.py` (text changed: MIS-10, SCI-01, SCI-05, SCI-07, SCI-15, SCI-18, SCI-23, SW-01).
 
 ## Reading the traceability in the other direction
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import re
 import sys
 from pathlib import Path
 
@@ -60,10 +61,15 @@ def counts(catalog: dict, status: dict) -> dict[str, collections.Counter]:
     return out
 
 
-def _tex(text: str) -> str:
-    """Escape the characters LaTeX reads as commands."""
+def _escape(text: str) -> str:
     table = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_\allowbreak{}", "{": r"\{", "}": r"\}"}
     return "".join(table.get(ch, ch) for ch in text)
+
+
+def _tex(text: str) -> str:
+    """Escape the characters LaTeX reads as commands, and turn ``(TV sec:label)`` into a reference to that section."""
+    parts = re.split(r"\(TV (sec:[A-Za-z0-9]+)\)", text)
+    return "".join(_escape(p) if i % 2 == 0 else f"(Section~\\ref{{{p}}})" for i, p in enumerate(parts))
 
 
 def render_markdown(catalog: dict, status: dict, vocabulary: list[str]) -> str:

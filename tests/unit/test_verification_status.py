@@ -69,6 +69,11 @@ def test_the_latex_escaping_covers_the_characters_the_file_uses():
     assert module._tex("wp6_p6c & 50 % of #1") == r"wp6\_\allowbreak{}p6c \& 50 \% of \#1"
 
 
+def test_a_section_pointer_becomes_a_reference():
+    module = _script()
+    assert module._tex("see (TV sec:wp7c3).") == r"see (Section~\ref{sec:wp7c3})."
+
+
 @pytest.mark.parametrize("status", ["verified", "partial", "through", "open", "declared", "outside"])
 def test_the_script_labels_every_status(status):
     module = _script()
