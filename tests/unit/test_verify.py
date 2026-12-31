@@ -341,3 +341,12 @@ def test_the_zawdie_check_reads_its_pin_when_there_is_one_and_never_passes_a_mis
         assert "wp8_zawdie_absorption" in record.detail
     else:
         assert record.verdict == "not_run"
+
+
+def test_the_zawdie_check_reports_the_field_result_beside_the_field_free_verdict():
+    from tss.verify.levels import _v3_zawdie_2017
+
+    out = _v3_zawdie_2017()
+    assert out["verdict"] == "fail"          # the verdict stays on the field-free pin
+    assert "wp8_zawdie_absorption_field" in out["detail"]
+    assert "day total 29.0 dB" in out["detail"]

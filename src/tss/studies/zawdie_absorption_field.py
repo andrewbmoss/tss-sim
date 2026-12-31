@@ -15,8 +15,9 @@ beside the field-free one.
 WHAT IS COMPUTED
 The absorption coefficient of the X wave is ``(omega/c) (-Im n)`` from the complete collisional Appleton-Hartree index
 (:func:`tss.l1_propagation.magnetoionic.appleton_hartree`, Budden 1961 eq. 6.1), with the collision frequency of the paper
-(electron-ion plus electron-neutral), the gyrofrequency of the geomagnetic field along the vertical
-(:func:`tss.l0_ionosphere.geomag.field_ned_t`) and the angle between the field and a vertical wave normal at every height.  It is
+(electron-ion plus electron-neutral), the gyrofrequency of the IGRF field along the vertical
+(:func:`tss.l0_ionosphere.geomag.field_ned_t`, ``prefer="igrf"``, so a machine without ppigrf stops and does not fall back to
+the centred dipole, which gives 31.3 dB and not 29.0 dB at 10 LT) and the angle between the field and a vertical wave normal at every height.  It is
 integrated from 65 km to the height at which the collisionless X wave reflects (``f_p^2 = f (f - f_H)``).  The wave normal is
 taken vertical, which is the vertical-incidence assumption of the paper; the ray does not bend and the field does not turn it.
 The principal square root of the index is used, which is the right branch for the X wave at 5 MHz because its cutoff is away
@@ -201,7 +202,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         prof = read_profile(path)
         y, mo, d, hh, mi = next(c[1:6] for c in CASES if c[0] == name)
         epochs[name] = f"{y:04d}-{mo:02d}-{d:02d}T{hh:02d}:{mi:02d}:00Z"
-        b_ned, provenance = field_ned_t(LAT_DEG, LON_DEG, prof["alt_km"] * 1e3, epochs[name])
+        b_ned, provenance = field_ned_t(LAT_DEG, LON_DEG, prof["alt_km"] * 1e3, epochs[name], prefer="igrf")
         results[name] = analyse_x_with_field(prof, np.asarray(b_ned, dtype=float))
         manifest.add_input(path, role=f"IRI-2020 and NRLMSISE-00 profile, {name}")
         a_ = results[name]
@@ -257,7 +258,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         })
 
     day_epoch = epochs[PRIMARY["day"]]
-    diag = paper_profile_with_field(lambda h_km: field_ned_t(LAT_DEG, LON_DEG, np.asarray(h_km) * 1e3, day_epoch)[0])
+    diag = paper_profile_with_field(lambda h_km: field_ned_t(LAT_DEG, LON_DEG, np.asarray(h_km) * 1e3, day_epoch, prefer="igrf")[0])
     ff_diag = field_free.get("diagnostic_paper_profile", {})
     result = {"rows": items, "sweep": sweep, "diagnostic_paper_profile_with_field": diag,
               "diagnostic_paper_profile_field_free": ff_diag, "primary": PRIMARY, "field": provenance,
