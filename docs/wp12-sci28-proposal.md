@@ -20,7 +20,7 @@ limit at 65 degrees geomagnetic latitude, visual detection, solar minimum), so t
 | Quantity | O1 (80 degrees), 900 km | O1, 1400 km | O2 (30 degrees) |
 |---|---|---|---|
 | Share of the orbit's soundings with an AKR-like event above the floor, 0.33 to 0.6 MHz (1 to 4 min per event) | 0.04 to 0.16 % | 0.04 to 0.14 % | 0 (none below about 55 degrees invariant latitude; at most 5.2e-5 per crossing at 95 %) |
-| The same, 0.33 to 1.04 MHz (the segments where events peak) | 0.07 to 0.27 % | 0.06 to 0.24 % | 0 |
+| The same, 0.33 to 1.04 MHz | 0.05 to 0.19 % | 0.04 to 0.17 % | 0 |
 | The same, inside the auroral zone only (invariant latitude 55 degrees and above, 10.5 min per crossing at 900 km, 12.1 at 1400 km), 0.33 to 0.6 MHz | 0.10 to 0.39 % | 0.09 to 0.34 % | not entered |
 
 Night crossings carry 1.6 times the average rate (3.5 % against 2.19 % of crossings) and day crossings 0.4 times.  The
@@ -28,7 +28,7 @@ per-segment shares are from the Parrot histogram of the frequency of maximum int
 0.6 MHz, 8 % at 0.6 to 1.04 MHz and 45 % below 0.33 MHz (outside the band).  The echo is lost in every event for the 5, 10 and
 20 m dipoles at the working central floor, and for the 40 m dipole in all events but the weakest.
 
-**So AKR alone removes under 0.3 % of an orbit's ionograms at 900 to 1400 km and under 0.5 % of those inside the auroral zone.**  It
+**So AKR alone removes under 0.2 % of an orbit's ionograms in 0.33 to 1.04 MHz at 900 to 1400 km (0.27 % if events that peak down to 0.2 MHz are counted) and under 0.5 % of those inside the auroral zone.**  It
 is not the driver of SCI-28.  What drives it is unquantified: the plasma-frequency band (WP7's SCI-05 share at threshold is
 0.842 for the 5 m dipole and 0.979 for the 20 m dipole at 900 km, O1, solar minimum, 1 W, `wp7_p3_sweep`), the quasi-thermal noise at f_N and the noise bands below f_UH.
 
