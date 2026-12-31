@@ -516,6 +516,17 @@ verdicts 2 up (500 km 5 m O2 min back to goal).  Against the stored sweep: 40 ve
 the Technical Volume states the 5 m `high_night` cost as a limit.  Not rerun: the 5 m walls pin (`wp7_p3_c3_walls_900km_5m_defaults`, `eq_evening_max`), the 10 and 20 m route two (the sweep moves 1 run at 10 m and none at 20 m).
 Figures `wp7_p3_closing`, `wp7_p3_40m_startrule`, `wp7_p3_c3_900km` now read the `defaults2` pins.  `docs/tracker.md` has the `ring_partner` and `ox_gap_bridge` paragraphs.
 
+### WP7: the 17 borderline crossed cells at 400 scenes (2026-12-30, branch `claude/wp7-p3-refine-borderline-1798680707`)
+
+At 100 scenes a share near 0.97 has a 95 per cent Wilson interval about 0.07 wide: 12 of the 42 closing crossed cells close on the point share only and 5 open cells sit within 0.03 of the threshold.  New option
+`draw_scene_set(..., extend_total)` / `trade_space.full.extend_total` and `full.extends_dir`: the set drawn at N scenes holds the stored smaller set first, in order, and adds per-band extras from the unused orbit-draw
+members (second stream, seed + 2), refusing if a band would shrink; each set is checked against the stored one (position, epoch, profile).  Strict rerun (clean 78833a3, stage `refine_borderline`): **`wp7_p3_refine_borderline`**,
+17 cells x 400 scenes, 6,800 runs, 0 failed, 3.31 h.  Result: closing crossed cells **41 of 64** (was 42), with a Wilson lower bound of at least 0.95 on both SCI-05 and SCI-07 **39 of 64** (was 30).  Of the 12 unsure
+closers 8 are now sure, 2 stay point-share only (700 km 40 m O2 min, 900 km 20 m O2 min) and 2 stop closing (700 km 5 m O1 min, 900 km 10 m O1 min, SCI-07 0.958 to 0.937 and 0.942); of the 5 near-misses 900 km 5 m O1 max
+closes.  The label changes are statistical (the 100-scene shares were within 0.01 of 0.95).  The stored scenes keep their profiles but get new noise draws (noise seed = scene index + 1 and the indices shift); the reduced case on
+the stored set reproduced `wp7_p3_sweep_defaults2` run for run.  No Technical Volume number is changed; `wp7_p3_surfaces` and `wp7_p3_slices` still read `defaults2` (revise them to take the 17 rows of the new pin if
+Andrew adopts it).  `wp7_p3_sweep_defaults2` is unchanged.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
