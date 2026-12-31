@@ -186,7 +186,7 @@ def absorption_profile(h_km: np.ndarray, ne: np.ndarray, nu: np.ndarray, f_hz: f
     return fine, db_per_km, total
 
 
-def _segment(fine: np.ndarray, db_per_km: np.ndarray, lo_km: float, hi_km: float) -> float:
+def segment_db(fine: np.ndarray, db_per_km: np.ndarray, lo_km: float, hi_km: float) -> float:
     """One-way dB between two heights."""
     cum = np.concatenate([[0.0], np.cumsum(0.5 * (db_per_km[1:] + db_per_km[:-1]) * np.diff(fine))])
     return float(np.interp(hi_km, fine, cum) - np.interp(lo_km, fine, cum))
@@ -196,7 +196,7 @@ _NAN_KEYS = ("o_reflection_km", "o_one_way_db", "x_reflection_km", "x_one_way_db
              "d_peak_db_per_km", "d_peak_km", "e_peak_db_per_km", "e_peak_km", "f_peak_db_per_km", "f_peak_km")
 
 
-def _peak(fine: np.ndarray, db_per_km: np.ndarray, lo_km: float, hi_km: float) -> tuple[float, float]:
+def peak_db(fine: np.ndarray, db_per_km: np.ndarray, lo_km: float, hi_km: float) -> tuple[float, float]:
     m = (fine >= lo_km) & (fine <= hi_km)
     if not m.any():
         return math.nan, math.nan
@@ -227,12 +227,12 @@ def analyse(p: dict[str, np.ndarray], b_t: np.ndarray, *, with_en: bool) -> dict
         if label == "o":
             out["height_km"], out["one_way_db_per_km"] = fine, dbkm
             if total > 0:
-                out["share_d"] = _segment(fine, dbkm, fine[0], D_TOP_KM) / total
-                out["share_e"] = _segment(fine, dbkm, D_TOP_KM, E_TOP_KM) / total
-                out["share_f"] = _segment(fine, dbkm, E_TOP_KM, top) / total
-            out["d_peak_db_per_km"], out["d_peak_km"] = _peak(fine, dbkm, fine[0], D_TOP_KM)
-            out["e_peak_db_per_km"], out["e_peak_km"] = _peak(fine, dbkm, 80.0, 130.0)
-            out["f_peak_db_per_km"], out["f_peak_km"] = _peak(fine, dbkm, E_TOP_KM, top)
+                out["share_d"] = segment_db(fine, dbkm, fine[0], D_TOP_KM) / total
+                out["share_e"] = segment_db(fine, dbkm, D_TOP_KM, E_TOP_KM) / total
+                out["share_f"] = segment_db(fine, dbkm, E_TOP_KM, top) / total
+            out["d_peak_db_per_km"], out["d_peak_km"] = peak_db(fine, dbkm, fine[0], D_TOP_KM)
+            out["e_peak_db_per_km"], out["e_peak_km"] = peak_db(fine, dbkm, 80.0, 130.0)
+            out["f_peak_db_per_km"], out["f_peak_km"] = peak_db(fine, dbkm, E_TOP_KM, top)
     return out
 
 
