@@ -570,6 +570,12 @@ no trace (5 m 88 to 77, 61, 45 of 100; 10 m 29 to 19, 15, 12; 20 m 15 to 5, 1, 0
 2 to 6 per cent from 0.6 to 0.9 MHz); the 5 m antenna has no trace in 38 per cent of the in-band scenes.  29 per cent (O1) and 19 per cent (O2) of the orbit samples at solar minimum lie below the 0.33 MHz band edge at 1400 km (0.4 to 0.6 per cent at solar
 maximum).  By interpolation of the median f_N against altitude (an inference), the median reaches the 5 m limit at about 960 km in solar minimum; the other antennas' limits lie above 1400 km.  The pin README and `fn_limit.md` hold the tables.
 
+### Illustrative 3-D figures and movies (2026-12-31, branch `claude/project-thread-e9h6at`)
+
+Andrew asked for 3-D figures and movies that explain the instrument and the route one and route two missions to non-specialists, and a few that show what the profiles are for in HF communications, over-the-horizon radar and RF geolocation.  Eight stills (`ill_sounding`, `ill_route_one`, `ill_route_two`, `ill_route_two_walls`, `ill_orbits`, `ill_app_hf`, `ill_app_oth`, `ill_app_geoloc`) and four movies (`ill_movie_sounding`, `_route_one`, `_route_two`, `_orbits`), registered as `tss figure ill_*`.  New: `src/tss/figures/scene3d.py` (a painter's-algorithm renderer on matplotlib axes, no new dependency) and `src/tss/figures/illustrate/`; `docs/illustrative-figures.md` says what each shows, what is schematic and where its numbers come from.  Tests: `tests/unit/test_illustrative_figures.py`.
+No model, option or pinned result changed.  The printed numbers read the pins (route one worst RMS 16.9 m/s; route two 11.7, 5.0, 2.8, 1.1 m/s; walls 122, 62, 54 and 69, 35, 30 m/s, all at 500 km) or are checked closed forms.  The three application figures show the size of the ionospheric error and the routes by which a topside profile could reach the application; they are labelled "expected benefit, not demonstrated", because nothing in the project or in the literature search shows an improvement.  Movies are encoded through MATLAB `VideoWriter` (no ffmpeg on the PC).
+* **Not done.**  The figures are not yet in the Technical Volume (a chapter or a gallery after `tv_glance.tex` is Andrew's call); the application figures should be read against the full texts of the cited papers before a number from them is quoted.
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against
