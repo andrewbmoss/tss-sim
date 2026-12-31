@@ -221,3 +221,28 @@ def test_a_scene_set_saved_before_the_option_loads_as_equal(tmp_path, scene_set)
     np.savez_compressed(tmp_path / "old.npz", **z)
     assert sc.SceneSet.load(tmp_path / "old.npz").allocation == "equal"
     assert "allocation" not in scene_set.describe(), "the equal rule's record is the pilot's"
+
+
+def test_an_extended_set_holds_the_scenes_of_the_smaller_set_and_adds_to_each_band():
+    backend = build("l0", "analytic", f107=70.0)
+    kw = {"altitude_km": 900.0, "orbit_class": "O1", "solar": "min", "alt_grid_m": ALT, "n_draw": 2000, "allocation": "proportional",
+          "floor": 5, "seed": 17}
+    small = sc.draw_scene_set(backend, total=40, **kw)
+    big = sc.draw_scene_set(backend, total=160, extend_total=40, **kw)
+    plain = sc.draw_scene_set(backend, total=160, **kw)
+    assert big.n_scenes == plain.n_scenes == 160 and big.total == 160
+    key = lambda s: {(float(a), float(b), e) for a, b, e in zip(s.lat_deg, s.lon_deg, s.epoch, strict=True)}  # noqa: E731
+    assert key(small) <= key(big)
+    for k in range(5):
+        n = int(np.sum(big.band == k))
+        assert n == int(np.sum(plain.band == k)) and n >= int(np.sum(small.band == k))
+        assert big.weight[big.band == k].sum() == pytest.approx(big.band_prob[k]) or n == 0
+    assert big.weight.sum() == pytest.approx(1.0)
+    assert len(key(big)) == big.n_scenes
+
+
+def test_an_extension_that_would_take_fewer_scenes_in_a_band_is_refused():
+    backend = build("l0", "analytic", f107=70.0)
+    with pytest.raises(ValueError):
+        sc.draw_scene_set(backend, altitude_km=900.0, orbit_class="O1", solar="min", alt_grid_m=ALT, n_draw=2000,
+                          allocation="proportional", total=40, extend_total=160, floor=5, seed=17)

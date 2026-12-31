@@ -245,11 +245,17 @@ def effective_size(prob: Any, counts: Any, *, started_from: int = 1) -> float:
 def draw_scene_set(backend: Any, *, altitude_km: float, orbit_class: str, solar: str, alt_grid_m: np.ndarray,
                    n_draw: int = 20000, per_band: int = 20, seed: int = 17, epoch0: str = EPOCH0,
                    duration_days: float = 365.25, chunk: int = 20000, allocation: str = "equal", total: int = 100,
-                   floor: int = 5) -> SceneSet:
+                   floor: int = 5, extend_total: int = 0) -> SceneSet:
     """Draw the orbit class's samples, run ``backend`` over them in batches and keep ``per_band`` scenes per band.
 
     ``allocation="proportional"`` shares ``total`` scenes by band probability with ``floor`` at least in each band
     (:func:`allocate_counts`) instead; ``per_band`` is then not used.
+
+    ``extend_total`` (proportional only) makes the set a superset of the set drawn with ``total=extend_total`` at the same seed: the
+    scenes of that smaller set are picked exactly as before (same random stream, so they are the stored ones), and each band's
+    further scenes are drawn without replacement from the members it left, from a second stream (``seed + 2``).  Each band keeps a uniform random
+    sample, so the band weights (band probability over its scenes) stay valid.  A band with fewer scenes in the larger allocation than in the smaller
+    one raises ``ValueError``.
 
     ``backend`` is an L0 backend with ``profiles(lat, lon, when, alt_grid_m)`` and, optionally, ``extra`` (the per-point
     IRI quantities of the last call; collected chunk by chunk).  The orbit sample is the band-edge sampler's, so a draw at
@@ -297,11 +303,22 @@ def draw_scene_set(backend: Any, *, altitude_km: float, orbit_class: str, solar:
         avail[k] = int(np.sum(band == k))
         prob[k] = avail[k] / n_finite if n_finite else 0.0
     counts = allocate_counts(avail, prob, rule=allocation, per_band=int(per_band), total=int(total), floor=int(floor))
+    base = counts
+    rng_more = np.random.default_rng(int(seed) + 2)
+    if extend_total:
+        if allocation != "proportional":
+            raise ValueError("extend_total needs the proportional allocation")
+        base = allocate_counts(avail, prob, rule=allocation, per_band=int(per_band), total=int(extend_total), floor=int(floor))
+        if np.any(base > counts):
+            raise ValueError(f"the allocation of {total} scenes has a band with fewer scenes than that of {extend_total}")
     for k in range(nb):
         members = np.flatnonzero(band == k)
         if not members.size:
             continue
-        take = np.sort(rng.choice(members, size=int(counts[k]), replace=False))
+        take = np.sort(rng.choice(members, size=int(base[k]), replace=False))
+        if counts[k] > base[k]:
+            more = rng_more.choice(np.setdiff1d(members, take), size=int(counts[k] - base[k]), replace=False)
+            take = np.sort(np.concatenate([take, more]))
         pick += [int(i) for i in take]
         for i in take:
             weight_of[int(i)] = prob[k] / take.size
