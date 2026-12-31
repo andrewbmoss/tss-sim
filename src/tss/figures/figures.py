@@ -2290,7 +2290,7 @@ def _fig_offvertical_truth(out: Path, *, source: str | Path | None = None) -> li
 
 _WP7_SWEEP = "data/reference/wp7_p3_sweep/trade_space_cells.csv"
 _WP7_40M = "data/reference/wp7_p3_sweep_40m_startrule/trade_space_cells.csv"
-_WP7_DEFAULTS = "data/reference/wp7_p3_sweep_defaults/trade_space_cells.csv"
+_WP7_DEFAULTS = "data/reference/wp7_p3_sweep_defaults2/trade_space_cells.csv"
 _WP7_ANTENNAS = (5, 10, 20, 40)
 _WP7_ALTITUDES = (500, 700, 900, 1400)
 
@@ -2321,11 +2321,11 @@ def wp7_closing_counts(cells: dict[tuple[int, int, str, str], dict[str, str]]) -
     description="WP7 P3: how many of the four orbit and solar cases close at threshold, by altitude and antenna, and the SCI-07 share at threshold, on the tracker defaults of 29 December 2026 (the stored sweep dotted).",
     inputs=(_WP7_DEFAULTS, _WP7_SWEEP),
     status="implemented",
-    produced_by="tss study trade_space (references wp7_p3_sweep_defaults, wp7_p3_sweep)",
+    produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_sweep)",
 )
 def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Number of the four cases (O1 and O2, solar minimum and maximum) whose cell closes at threshold, altitude against antenna
-    length, on the whole sweep rerun with the tracker defaults (`wp7_p3_sweep_defaults`).  (b) The SCI-07 share at threshold, mean of the
+    length, on the whole sweep rerun with the tracker defaults and `ring_partner` (`wp7_p3_sweep_defaults2`).  (b) The SCI-07 share at threshold, mean of the
     four cases, against antenna length, one line per altitude: solid for the defaults, dotted for the stored sweep (`wp7_p3_sweep`)."""
     from tss.config import repo_root
     from tss.figures import style
@@ -2373,11 +2373,11 @@ def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[
     description="WP7 P3: the SCI-05 and SCI-07 shares at threshold of the 16 crossed 40 m cells in three states: the stored sweep (start rule off), the rerun with start_support on, and the sweep on the tracker defaults.",
     inputs=(_WP7_SWEEP, _WP7_40M, _WP7_DEFAULTS),
     status="implemented",
-    produced_by="tss study trade_space (references wp7_p3_sweep, wp7_p3_sweep_40m_startrule, wp7_p3_sweep_defaults)",
+    produced_by="tss study trade_space (references wp7_p3_sweep, wp7_p3_sweep_40m_startrule, wp7_p3_sweep_defaults2)",
 )
 def _fig_wp7_p3_40m_startrule(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """Three bars for each of the 16 crossed 40 m cells: the share in the stored sweep (grey, start rule off), with `start_support` on
-    (light blue) and on the tracker defaults of 29 December 2026 (blue), SCI-05 left and SCI-07 right, the 0.95 bar dashed.  Same
+    (light blue) and on the tracker defaults of 29 December 2026 with `ring_partner` (blue), SCI-05 left and SCI-07 right, the 0.95 bar dashed.  Same
     scenes and seeds in all three."""
     from tss.config import repo_root
     from tss.figures import style
@@ -2407,7 +2407,7 @@ def _fig_wp7_p3_40m_startrule(out: Path, *, source: str | Path | None = None) ->
 
 _WP7_C3 = (
     ("500 km, 5 m", "data/reference/wp6_startdefaults_walls", "data/reference/wp6_startdefaults_route_two"),
-    ("900 km, 5 m", "data/reference/wp7_p3_c3_walls_900km_5m_defaults", "data/reference/wp7_p3_c3_route_two_900km_5m_defaults"),
+    ("900 km, 5 m", "data/reference/wp7_p3_c3_walls_900km_5m_defaults", "data/reference/wp7_p3_c3_route_two_900km_5m_defaults2"),
     ("900 km, 10 m", "data/reference/wp7_p3_c3_walls_900km_10m_defaults", "data/reference/wp7_p3_c3_route_two_900km_10m_defaults"),
     ("900 km, 20 m", "data/reference/wp7_p3_c3_walls_900km_20m_defaults", "data/reference/wp7_p3_c3_route_two_900km_20m_defaults"),
 )
@@ -2433,12 +2433,12 @@ def wp7_walls_drift(summary: dict[str, Any], rule: str, dt_min: float) -> float:
     description="WP7 P3: the C3 checks at 900 km with the 5, 10 and 20 m antennas against the 500 km pins: route-two drift scatter and the walls entry-edge drift scatter.",
     inputs=tuple(f"{d}/{name}" for _, w, r in _WP7_C3 for d, name in ((w, "wp5_route_two_walls.json"), (r, "wp5_route_two.json"))),
     status="implemented",
-    produced_by="tss study wp5_route_two_walls and wp5_route_two (references wp6_startdefaults_*, wp7_p3_c3_*_defaults)",
+    produced_by="tss study wp5_route_two_walls and wp5_route_two (references wp6_startdefaults_*, wp7_p3_c3_*_defaults, wp7_p3_c3_route_two_900km_5m_defaults2)",
 )
 def _fig_wp7_p3_c3_900km(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Route two, shift case: robust scatter of the vertical drift (m/s) against the interval, tracker start (solid) and true start
     (dotted).  (b) Depletion walls, rule change: standard deviation of the pair drift (m/s) at 4.4, 8.7 and 10 min, with the blind
-    rule of the 900 km runs as a dashed line.  The three 900 km antennas are the `_defaults` pins (tracker defaults of 29 December 2026); the
+    rule of the 900 km runs as a dashed line.  The three 900 km antennas are the `_defaults` pins (tracker defaults of 29 December 2026; the 5 m route two is `_defaults2`, with `ring_partner`); the
     500 km pin is the `wp6_startdefaults_*` one (the same tracker defaults, rerun on 29 to 30 December 2026)."""
     from tss.config import repo_root
     from tss.figures import style

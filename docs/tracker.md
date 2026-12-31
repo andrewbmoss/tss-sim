@@ -1619,6 +1619,22 @@ were considered and not built: widening the gyro mask by a column (the f_H of th
 column off, but the false columns are not on a harmonic, so this would not touch them) and a test against the lowest strong trace
 sample (it agrees with `start_agree`, below, but cannot tell a trace column from a resonance).
 
+**`ring_partner`** (`TrackerSettings.ring_partner`, on by default since 30 December 2026; only with `ring_zero`).  The 29 December defaults lost
+ground at 5 m: of the 2,300 5 m runs of `wp7_p3_sweep`, 92 got worse (wrong starts 41 to 73, SCI-07 within 20 km 1,738 to 1,718, SCI-05 1,794 to 1,780).  Rerunning
+the 92 and 92 matched unchanged runs with each switch back one at a time reproduced both pins exactly and put the loss on `ring_zero` alone (wrong starts
+35 on the defaults, 8 with the old rules, 12 with `ring_zero` off; `start_agree`, `ox_gap` and `start_support_floor` moved nothing or 9 starts).  Cause: at
+5 m and 0.1 to 0.5 W the resonance at f_N is weak and its column is hot from 22 to 30 km outward, none of it in the 22 km window, while the upper hybrid beside it
+(f_UH^2 = f_N^2 + f_H^2) still rings from zero.  `ring_zero` drops f_N and the start reads f_UH as f_N, 1.16 to 1.27 times too high, or, where the upper hybrid
+is lost too, falls to the lowest O sample at 1.5 times f_N and above.  With `ring_partner` the pair test of `onboard_priors` looks at every streak column below
+a ringing candidate, so a column at the partner position is read as f_N whether or not it rings from zero.  Only a column at that position is let in.  A longer
+window (32 km, one hot cell of 16) recovers every 5 m run `ring_zero` off does but gives back 40, 20 and 10 m runs (5, 10 and 6 worse than the defaults,
+wrong starts 35 to 40, 32 to 38, 14 to 17): the false columns and the weak f_N columns first ring at the same 22 to 30 km and have the same hot fraction, so
+neither the window nor the fraction can tell them apart.  Held-out cells (1,122 runs): 40 m 0 worse, 1 better, wrong starts 35 to 35; 20 m unchanged; 10 m 1 worse;
+450 unchanged runs unchanged; 5 m better runs 6 of 51 worse with the pass counts unchanged.  On the 92 worse 5 m runs: wrong starts 35 to 21, SCI-07 within 20 km
+34 to 49 (old rules 55), SCI-05 within 0.15 44 to 56 (old 60).  What it leaves: 20 runs whose upper hybrid does not ring from zero either, where `ring_zero`
+keeps a higher ringing column (1.4 to 2.7 times f_N); a fallback to the unfiltered columns when none rings recovered one more run and was not kept.
+`ring_partner=False` is the start of 29 December 2026.
+
 **`start_agree`** (`start_agree_columns` 3).  In `check_start`, a start from a resonance, a pair or an upper-hybrid reading that is within two
 columns of the trace floor and more than three columns above the lowest O sample is kept (`f0_check="kept_floor_agreed"`), and the samples under it are dropped
 as with `start_support`.  It is the one case `start_support` leaves out: it needs the floor more than 12 columns above the lowest sample and does not cover an
@@ -1716,6 +1732,24 @@ O sample on X at all (their error has another cause), and of the 12 that do, 8 s
 1.46 MHz to above 3.3 MHz, far above the part of the profile the O samples before the hop can predict (X is predicted only up to about
 1.8 MHz there), so the later columns remain.  A chain of predictions (the dropped run, read as X, implying the next) would reach them;
 it is not built.  The share of O samples on X falls by about a tenth, not to nothing.  No default, pin or cited number moves.
+
+**What it costs at 5 m: the ledge (30 December 2026).**  In the 5 m route-two check at 900 km, `high_night` at 2 min loses coverage on the defaults
+(0.868 with the true start, 0.860 with the tracker's start, against 0.984 and 0.976 with `ox_gap` off), and the switch is `ox_gap` alone: of
+`ring_zero`, `ring_partner`, `start_agree`, `start_support` and `ox_gap`, none but `ox_gap` moves it, and `start_support_floor` on makes it worse (0.58).  Ten
+seeds, `shift` at 2 min.  The O trace of that profile has a ledge: it rises smoothly to 573 km at 1.53 MHz, then stands at 647 to 653 km for 1.61 to 1.78 MHz and
+at 675 to 685 km from 2.16 to 2.5 MHz.  The X range that the samples below imply reaches 647 to 691 km at those frequencies, so the three to seven samples of the ledge
+are within the gate, and the rule takes them off the O path.  The same drop happens in the noise-free pass (3 columns at 1.61 to 1.78 MHz), so it is not noise.  In
+3 of 20 noisy passes (seed 3 second pass, seed 4 and seed 9 first pass) the retrieval then keeps 13 to 20 of the 25 columns.  The sweep does not show it: in the ablation of the 92 worse 5 m runs, `ox_gap` off moved no start and no SCI-07 value; the route-two check
+does because it needs the trace across the ledge.
+
+**`ox_gap_bridge` (30 December 2026; off by default, kept as an option).**  A run that the rule would drop stays on the O path when the next run begins within
+`ox_gap_hop_m` of the dropped run's last sample (an X run that the O path leaves again has a successor a hop below it, or none).  Route two, 5 m, 900 km, `high_night` at 2 min:
+0.936 with the true start and 0.928 with the tracker's (0.868 and 0.860 on the defaults), coverage of the other five profiles unchanged at 1.00.  Held-out and design scenes, `ox_gap` on, bridge off against on
+with the bridge (`sf_eval`, SCI-07 within 20 km): 20 m 900 km O1 min 40.2 ms (the 100 design scenes) 86 to 82, scenes over 20 km 14 to 18, 12 runs changed, 11 worse and none
+better; 20 m 900 km O2 min 48 to 48 (2 worse); 10 m 900 km O1 min 46 to 46 (3 worse); 20 m 900 km O1 max 49 to 49 (1 worse); 5 m 900 km O1 min 40.2 ms 41 to 41 (3 worse);
+20 m 700 km O1 min and 40 m 500 km O1 min unchanged.  The bridge gives back the whole design-cell gain of `ox_gap` (82 to 86 with the rule) and recovers about 60 per cent of the 5 m ledge
+loss, so it is not a default: the limit stays, and the Technical Volume states the 5 m `high_night` coverage cost of `ox_gap` (2 min: 0.86 against 0.976).  The
+decision to keep `ox_gap` on is the coordinator's, which Andrew may change.  `ox_gap_bridge` is in the settings record only while on.  Tests: `tests/unit/test_tracker_ox_gap.py`.
 
 The 40 m rerun with the start rules on is the stage `s40_start` of `scripts/wp7_p3_run.py` (`trade_space.full.tracker` sets tracker options for every cell of
 the sweep; none set, the sweep is unchanged): `ring_zero` and `start_agree` on, `start_support_floor` at its default, `ox_gap` off; folder `wp7_p3_sweep_40m_startfinder`.

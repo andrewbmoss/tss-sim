@@ -1,0 +1,19 @@
+# wp7_p3_sweep_defaults2
+
+Stage `sweep_defaults2`, finished 2026-12-30 15:27:06 (3.96 h).  Started 2026-12-30 11:29:47.
+
+Command:
+
+```
+tss study trade_space --out results/wp7_p3_sweep_defaults2 --strict --set trade_space.mode="full" --set trade_space.full.workers=18 --set trade_space.full.scene_dir="data/reference/wp7_p3_sweep/scene_sets"
+```
+
+Resume after a reboot or a stopped session (same tree, same commit, clean):
+
+```
+conda activate tss
+cd C:\Users\Andrew\PhD\tss-sim-wp7-5m
+python scripts/wp7_p3_run.py --stages sweep_defaults2
+```
+
+A finished stage holds the file DONE and is skipped.  Finished work is kept in cells_done (sweep), checkpoint.jsonl (walls) or checkpoint.pkl (route two).

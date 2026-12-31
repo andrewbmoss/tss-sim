@@ -94,3 +94,14 @@ def test_the_defaults_stages_cover_the_c3_checks_at_every_antenna(run):
         assert out == folder and out not in pinned and cmd[:2] == ["study", study] and "--strict" in cmd
         assert _setting(cmd, f"{study}.configuration") == f'"{config}"'
         assert not any("tracker" in c for c in cmd)
+
+
+def test_the_stages_after_ring_partner_go_to_new_folders(run):
+    out, cmd = run.stage_command("sweep_defaults2", 18)
+    assert out == "wp7_p3_sweep_defaults2" and "--strict" in cmd
+    assert _setting(cmd, "trade_space.full.scene_dir") == '"data/reference/wp7_p3_sweep/scene_sets"'
+    assert not any("full.only" in c or "full.tracker" in c for c in cmd)
+    for m in (5, 10, 20):
+        out, cmd = run.stage_command(f"route{m}_defaults2", 18)
+        assert out == f"wp7_p3_c3_route_two_900km_{m}m_defaults2" and "--strict" in cmd
+        assert _setting(cmd, "wp5_route_two.configuration") == f'"wp7_a1_900km_{m}m"'

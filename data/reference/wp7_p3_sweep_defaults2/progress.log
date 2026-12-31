@@ -1,0 +1,96 @@
+11:29:49 scene sets ready (0.0 min)
+11:32:18 [1/78] wp7_a1_500km_5m_o1_min: 100 scenes, 0 failed, 149 s, 23.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:34:43 [2/78] wp7_a1_500km_10m_o1_min: 100 scenes, 0 failed, 145 s, 23.5 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:37:09 [3/78] wp7_a1_500km_20m_o1_min: 100 scenes, 0 failed, 145 s, 23.4 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:39:37 [4/78] wp7_a1_500km_40m_o1_min: 100 scenes, 0 failed, 148 s, 23.9 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:42:13 [5/78] wp7_a1_700km_5m_o1_min: 100 scenes, 0 failed, 156 s, 25.1 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:44:50 [6/78] wp7_a1_700km_10m_o1_min: 100 scenes, 0 failed, 158 s, 25.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:47:28 [7/78] wp7_a1_700km_20m_o1_min: 100 scenes, 0 failed, 158 s, 25.8 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:50:06 [8/78] wp7_a1_700km_40m_o1_min: 100 scenes, 0 failed, 157 s, 25.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:52:52 [9/78] wp7_a1_900km_5m_o1_min: 100 scenes, 0 failed, 166 s, 26.8 CPU-s per run, does not close
+11:55:44 [10/78] wp7_a1_900km_10m_o1_min: 100 scenes, 0 failed, 172 s, 27.9 CPU-s per run, closes at threshold where evaluated (11 of 21)
+11:58:29 [11/78] wp7_a1_900km_20m_o1_min: 100 scenes, 0 failed, 166 s, 26.9 CPU-s per run, does not close
+12:01:24 [12/78] wp7_a1_900km_40m_o1_min: 100 scenes, 0 failed, 174 s, 27.2 CPU-s per run, does not close
+12:04:00 [13/78] wp7_a1_1400km_5m_o1_min: 100 scenes, 0 failed, 157 s, 25.3 CPU-s per run, does not close; goal altitude, expected exceedance
+12:06:44 [14/78] wp7_a1_1400km_10m_o1_min: 100 scenes, 0 failed, 163 s, 26.4 CPU-s per run, does not close; goal altitude, expected exceedance
+12:09:32 [15/78] wp7_a1_1400km_20m_o1_min: 100 scenes, 0 failed, 168 s, 27.3 CPU-s per run, does not close; goal altitude, expected exceedance
+12:12:25 [16/78] wp7_a1_1400km_40m_o1_min: 100 scenes, 0 failed, 174 s, 28.4 CPU-s per run, does not close; goal altitude, expected exceedance
+12:14:48 [17/78] wp7_a1_500km_5m_o1_max: 100 scenes, 0 failed, 142 s, 22.9 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:17:13 [18/78] wp7_a1_500km_10m_o1_max: 100 scenes, 0 failed, 145 s, 23.3 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:19:39 [19/78] wp7_a1_500km_20m_o1_max: 100 scenes, 0 failed, 145 s, 23.6 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:22:04 [20/78] wp7_a1_500km_40m_o1_max: 100 scenes, 0 failed, 145 s, 23.6 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:24:55 [21/78] wp7_a1_700km_5m_o1_max: 100 scenes, 0 failed, 170 s, 26.2 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:27:47 [22/78] wp7_a1_700km_10m_o1_max: 100 scenes, 0 failed, 172 s, 25.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:30:35 [23/78] wp7_a1_700km_20m_o1_max: 100 scenes, 0 failed, 168 s, 25.9 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:33:30 [24/78] wp7_a1_700km_40m_o1_max: 100 scenes, 0 failed, 174 s, 26.3 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:36:23 [25/78] wp7_a1_900km_5m_o1_max: 100 scenes, 0 failed, 173 s, 27.9 CPU-s per run, does not close
+12:39:16 [26/78] wp7_a1_900km_10m_o1_max: 100 scenes, 0 failed, 173 s, 27.5 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:42:08 [27/78] wp7_a1_900km_20m_o1_max: 100 scenes, 0 failed, 171 s, 27.6 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:44:53 [28/78] wp7_a1_900km_40m_o1_max: 100 scenes, 0 failed, 165 s, 27.3 CPU-s per run, closes at threshold where evaluated (11 of 21)
+12:47:47 [29/78] wp7_a1_1400km_5m_o1_max: 100 scenes, 0 failed, 174 s, 28.1 CPU-s per run, does not close; goal altitude, expected exceedance
+12:50:43 [30/78] wp7_a1_1400km_10m_o1_max: 100 scenes, 0 failed, 177 s, 28.0 CPU-s per run, does not close; goal altitude, expected exceedance
+12:53:42 [31/78] wp7_a1_1400km_20m_o1_max: 100 scenes, 0 failed, 178 s, 28.7 CPU-s per run, does not close; goal altitude, expected exceedance
+12:56:39 [32/78] wp7_a1_1400km_40m_o1_max: 100 scenes, 0 failed, 177 s, 28.9 CPU-s per run, does not close; goal altitude, expected exceedance
+12:59:07 [33/78] wp7_a1_500km_5m_o2_min: 100 scenes, 0 failed, 149 s, 24.3 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:01:34 [34/78] wp7_a1_500km_10m_o2_min: 100 scenes, 0 failed, 147 s, 23.7 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:04:05 [35/78] wp7_a1_500km_20m_o2_min: 100 scenes, 0 failed, 150 s, 24.5 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:06:32 [36/78] wp7_a1_500km_40m_o2_min: 100 scenes, 0 failed, 148 s, 24.0 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:09:13 [37/78] wp7_a1_700km_5m_o2_min: 100 scenes, 0 failed, 161 s, 26.6 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:11:54 [38/78] wp7_a1_700km_10m_o2_min: 100 scenes, 0 failed, 161 s, 26.2 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:14:35 [39/78] wp7_a1_700km_20m_o2_min: 100 scenes, 0 failed, 161 s, 26.5 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:17:15 [40/78] wp7_a1_700km_40m_o2_min: 100 scenes, 0 failed, 159 s, 26.2 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:20:12 [41/78] wp7_a1_900km_5m_o2_min: 100 scenes, 0 failed, 178 s, 27.4 CPU-s per run, does not close
+13:23:13 [42/78] wp7_a1_900km_10m_o2_min: 100 scenes, 0 failed, 181 s, 28.5 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:26:13 [43/78] wp7_a1_900km_20m_o2_min: 100 scenes, 0 failed, 179 s, 27.8 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:29:11 [44/78] wp7_a1_900km_40m_o2_min: 100 scenes, 0 failed, 178 s, 27.9 CPU-s per run, does not close
+13:31:53 [45/78] wp7_a1_1400km_5m_o2_min: 100 scenes, 0 failed, 162 s, 26.7 CPU-s per run, does not close; goal altitude, expected exceedance
+13:34:40 [46/78] wp7_a1_1400km_10m_o2_min: 100 scenes, 0 failed, 167 s, 27.3 CPU-s per run, does not close; goal altitude, expected exceedance
+13:37:29 [47/78] wp7_a1_1400km_20m_o2_min: 100 scenes, 0 failed, 169 s, 27.2 CPU-s per run, does not close; goal altitude, expected exceedance
+13:40:23 [48/78] wp7_a1_1400km_40m_o2_min: 100 scenes, 0 failed, 173 s, 28.2 CPU-s per run, does not close; goal altitude, expected exceedance
+13:42:56 [49/78] wp7_a1_500km_5m_o2_max: 100 scenes, 0 failed, 154 s, 24.8 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:45:26 [50/78] wp7_a1_500km_10m_o2_max: 100 scenes, 0 failed, 150 s, 24.0 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:47:56 [51/78] wp7_a1_500km_20m_o2_max: 100 scenes, 0 failed, 150 s, 23.6 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:50:24 [52/78] wp7_a1_500km_40m_o2_max: 100 scenes, 0 failed, 149 s, 23.9 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:53:21 [53/78] wp7_a1_700km_5m_o2_max: 100 scenes, 0 failed, 176 s, 27.7 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:56:21 [54/78] wp7_a1_700km_10m_o2_max: 100 scenes, 0 failed, 180 s, 28.1 CPU-s per run, closes at threshold where evaluated (11 of 22)
+13:59:22 [55/78] wp7_a1_700km_20m_o2_max: 100 scenes, 0 failed, 181 s, 27.7 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:02:23 [56/78] wp7_a1_700km_40m_o2_max: 100 scenes, 0 failed, 181 s, 28.1 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:05:21 [57/78] wp7_a1_900km_5m_o2_max: 100 scenes, 0 failed, 178 s, 28.8 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:08:26 [58/78] wp7_a1_900km_10m_o2_max: 100 scenes, 0 failed, 185 s, 29.4 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:11:37 [59/78] wp7_a1_900km_20m_o2_max: 100 scenes, 0 failed, 191 s, 29.3 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:14:47 [60/78] wp7_a1_900km_40m_o2_max: 100 scenes, 0 failed, 190 s, 29.2 CPU-s per run, closes at threshold where evaluated (11 of 22)
+14:17:51 [61/78] wp7_a1_1400km_5m_o2_max: 100 scenes, 0 failed, 183 s, 29.7 CPU-s per run, does not close; goal altitude, expected exceedance
+14:20:55 [62/78] wp7_a1_1400km_10m_o2_max: 100 scenes, 0 failed, 184 s, 29.4 CPU-s per run, does not close; goal altitude, expected exceedance
+14:24:04 [63/78] wp7_a1_1400km_20m_o2_max: 100 scenes, 0 failed, 188 s, 30.1 CPU-s per run, does not close; goal altitude, expected exceedance
+14:27:18 [64/78] wp7_a1_1400km_40m_o2_max: 100 scenes, 0 failed, 194 s, 31.2 CPU-s per run, does not close; goal altitude, expected exceedance
+14:29:58 [65/78] wp7_a1_900km_5m_o1_min_p0.1w: 100 scenes, 0 failed, 160 s, 25.9 CPU-s per run, does not close
+14:32:36 [66/78] wp7_a1_900km_5m_o1_min_p0.25w: 100 scenes, 0 failed, 158 s, 25.3 CPU-s per run, does not close
+14:35:17 [67/78] wp7_a1_900km_5m_o1_min_p0.5w: 100 scenes, 0 failed, 161 s, 25.9 CPU-s per run, does not close
+14:37:58 [68/78] wp7_a1_900km_5m_o1_min_d13.4ms: 100 scenes, 0 failed, 161 s, 26.4 CPU-s per run, does not close
+14:40:47 [69/78] wp7_a1_900km_5m_o1_min_d40.2ms: 100 scenes, 0 failed, 169 s, 27.7 CPU-s per run, does not close
+14:43:35 [70/78] wp7_a1_900km_5m_o1_min_sky1e07k: 100 scenes, 0 failed, 168 s, 27.0 CPU-s per run, does not close
+14:46:19 [71/78] wp7_a1_900km_5m_o1_min_sky4e07k: 100 scenes, 0 failed, 164 s, 26.4 CPU-s per run, does not close
+14:49:16 [72/78] wp7_a1_900km_20m_o1_min_p0.1w: 100 scenes, 0 failed, 177 s, 26.8 CPU-s per run, does not close
+14:52:08 [73/78] wp7_a1_900km_20m_o1_min_p0.25w: 100 scenes, 0 failed, 172 s, 26.8 CPU-s per run, closes at threshold where evaluated (11 of 21)
+14:55:08 [74/78] wp7_a1_900km_20m_o1_min_p0.5w: 100 scenes, 0 failed, 180 s, 26.5 CPU-s per run, closes at threshold where evaluated (11 of 21)
+14:57:56 [75/78] wp7_a1_900km_20m_o1_min_d13.4ms: 100 scenes, 0 failed, 167 s, 26.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+15:00:38 [76/78] wp7_a1_900km_20m_o1_min_d40.2ms: 100 scenes, 0 failed, 162 s, 26.6 CPU-s per run, does not close
+15:03:21 [77/78] wp7_a1_900km_20m_o1_min_sky1e07k: 100 scenes, 0 failed, 163 s, 26.4 CPU-s per run, does not close
+15:06:06 [78/78] wp7_a1_900km_20m_o1_min_sky4e07k: 100 scenes, 0 failed, 164 s, 26.5 CPU-s per run, does not close
+15:07:13 [chapman 1/16] wp7_a1_500km_5m_o1_chapman: 60 runs, 68 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:08:21 [chapman 2/16] wp7_a1_500km_10m_o1_chapman: 60 runs, 68 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:09:28 [chapman 3/16] wp7_a1_500km_20m_o1_chapman: 60 runs, 67 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:10:36 [chapman 4/16] wp7_a1_500km_40m_o1_chapman: 60 runs, 68 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:11:54 [chapman 5/16] wp7_a1_700km_5m_o1_chapman: 60 runs, 78 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:13:13 [chapman 6/16] wp7_a1_700km_10m_o1_chapman: 60 runs, 80 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:14:31 [chapman 7/16] wp7_a1_700km_20m_o1_chapman: 60 runs, 78 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:15:50 [chapman 8/16] wp7_a1_700km_40m_o1_chapman: 60 runs, 78 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:17:13 [chapman 9/16] wp7_a1_900km_5m_o1_chapman: 60 runs, 84 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:18:40 [chapman 10/16] wp7_a1_900km_10m_o1_chapman: 60 runs, 87 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:20:05 [chapman 11/16] wp7_a1_900km_20m_o1_chapman: 60 runs, 85 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:21:33 [chapman 12/16] wp7_a1_900km_40m_o1_chapman: 60 runs, 87 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step
+15:22:51 [chapman 13/16] wp7_a1_1400km_5m_o1_chapman: 60 runs, 79 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step; goal altitude, expected exceedance
+15:24:14 [chapman 14/16] wp7_a1_1400km_10m_o1_chapman: 60 runs, 82 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step; goal altitude, expected exceedance
+15:25:39 [chapman 15/16] wp7_a1_1400km_20m_o1_chapman: 60 runs, 85 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step; goal altitude, expected exceedance
+15:27:05 [chapman 16/16] wp7_a1_1400km_40m_o1_chapman: 60 runs, 87 s, closes at threshold where evaluated (9 of 21); not scored for SCI-05/SCI-07: no coverage step; goal altitude, expected exceedance
+15:27:06 done: 8760 runs, 0 failed, 3.95 h
