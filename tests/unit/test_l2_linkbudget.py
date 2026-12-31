@@ -276,3 +276,17 @@ if __name__ == "__main__":
             print(f"  FAIL  {name}: {e}")
     print("-" * 60)
     print(f"{len(fns) - bad}/{len(fns)} passed" if bad else f"ALL {len(fns)} TESTS PASS")
+
+
+def test_the_legacy_antenna_table_is_held_below_1_mhz_and_the_instrument_does_not_use_it():
+    """Pins the facts of docs/antenna-efficiency-check.md: the held value, and that the baseline tier uses the dipole model."""
+    import numpy as np
+
+    from tss.l2_instrument.antenna import ShortDipole
+    from tss.l2_instrument.baseline import BaselineInstrument
+    from tss.l2_instrument.linkbudget import Antenna
+
+    held = np.asarray(Antenna().efficiency_db(np.array([0.33, 0.5, 1.0])))
+    assert np.allclose(held, -11.76)
+    assert isinstance(BaselineInstrument().antenna, ShortDipole)
+    assert float(ShortDipole(5.0).efficiency_db(0.33)) < -45.0

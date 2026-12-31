@@ -435,9 +435,10 @@ where Python holds the end value, and MATLAB referred the feed-loss noise to the
 review item M-13) refers it to the receiver input.  The constants agree, and the MATLAB defaults differ from the Python
 ones (`nmf2` 1e12 against 5e11), which is harmless because every case carries its whole configuration.  The pin
 `wp8_transcription` agrees in 257 of 257 quantities, with a largest relative difference of 6.8e-15 and nothing declared.
-One physical question remains, and it belongs to the Python reference (ADR 0002): the efficiency is held at its value at the
-first table point (1 MHz) below it, so the link budget treats the antenna as no worse than -11.8 dB in the band between 0.33
-and 1 MHz, where a small antenna would keep falling.  This may be optimistic at the lower band edge.
+One physical question was checked afterwards (`docs/antenna-efficiency-check.md`, 31 December 2026): the efficiency table of the
+inherited link budget is held at its 1 MHz value (-11.8 dB) below 1 MHz.  No pinned result depends on it, because the
+instrument model takes the efficiency from the short-dipole physical model and the default ionosphere of the inherited
+budget does not reflect below 1 MHz.
 
 **V2 NeQuick 2.**  Not run.  No `nequick2` L0 tier is registered, and no reference implementation was available.  The
 IRI-2020 option used by the PHaRLAP tier already takes the NeQuick topside, so a comparison would partly compare NeQuick
