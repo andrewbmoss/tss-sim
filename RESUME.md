@@ -544,6 +544,15 @@ maximum, altitude across and antenna down, the 64 crossed cells; colour and prin
 lower bound of both shares is at or above 0.95: 30 of the 42; 1400 km marked "goal" and drawn), `wp7_p3_slices` (900 km, O1, solar minimum, 5 and 20 m: SCI-07 share against power and against dwell with Wilson bars, 0.95 dashed; 5 m at 0.1 and 0.25 W 0.337 and
 0.535) and `wp7_p3_ins10` (median INS-10 level and share at or above 10 dB against altitude, O1 at solar minimum, "logged, not scored"; 900 km 10 m 8.3 dB).  `tests/unit/test_wp7_p3_close_figures.py` checks these numbers against the pin.  No run, no pin written.
 
+### WP7: the figures take the 400-scene cells (2026-12-31, branch `claude/wp7-final-cells-1798693490`)
+
+Loaders `wp7_final_cells`, `wp7_final_records` and `wp7_final_o3` (`figures.py`) give the final WP7 state: `wp7_p3_sweep_defaults2` with the 17 borderline crossed cells replaced by their rows of `wp7_p3_refine_borderline`
+(cells matched on `cell`, records dropped and taken from the refine pin, the O3 pairs remade from the final cells, which reproduces the stored pairs on defaults2: 19 of 32 close, was 20).  Slice and Chapman cells are the defaults2 rows.
+Figures that now read it: `wp7_p3_surfaces`, `wp7_p3_ins10`, `wp7_p3_slices` (the 900 km 20 m crossed point), `wp7_p3_closing`, `glance_wp7_map` and `glance_scorecard` (41 of 64).  `wp7_p3_40m_startrule` and the sweep-to-sweep part of
+`glance_defaults_timeline` stay on the stored sweeps; the timeline has a last row, 31 Dec, 42 to 41 of 64 (the final WP7 state, not a new default).  Counts asserted in `tests/unit/test_wp7_p3_close_figures.py`: closing 41 of 64, firm
+(Wilson lower bound at least 0.95 on both SCI-05 and SCI-07) 39; by antenna 9/11/11/10 and 9/11/10/9; by altitude 16/15/10/0 and 16/14/9/0; INS-10 shares and medians of the O1 solar-minimum cells.  **The Technical Volume text
+still says 42 of 64** (`tv_glance.tex`, `tv_wp7.tex` about lines 53, 126, 518) and needs the 41 and 39.  The glance scorecard foot no longer says Rev H and the SRM quote older WP6 numbers (they were updated by PRs 154 and 155).
+
 ## Next, in order
 
 1. WP3, L2: the leakage model (Phase 1) and the de-chirped residual against

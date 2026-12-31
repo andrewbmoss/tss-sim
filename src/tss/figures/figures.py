@@ -2292,8 +2292,59 @@ def _fig_offvertical_truth(out: Path, *, source: str | Path | None = None) -> li
 _WP7_SWEEP = "data/reference/wp7_p3_sweep/trade_space_cells.csv"
 _WP7_40M = "data/reference/wp7_p3_sweep_40m_startrule/trade_space_cells.csv"
 _WP7_DEFAULTS = "data/reference/wp7_p3_sweep_defaults2/trade_space_cells.csv"
+_WP7_REFINE = "data/reference/wp7_p3_refine_borderline"
+_WP7_REFINE_CELLS = f"{_WP7_REFINE}/trade_space_cells.csv"
 _WP7_ANTENNAS = (5, 10, 20, 40)
 _WP7_ALTITUDES = (500, 700, 900, 1400)
+
+
+def wp7_replace_rows(base: list[dict[str, str]], refined: list[dict[str, str]], key: tuple[str, ...]) -> list[dict[str, str]]:
+    """``base`` without the rows whose ``key`` columns match a row of ``refined``, then the ``refined`` rows."""
+    keys = {tuple(r[k] for k in key) for r in refined}
+    return [r for r in base if tuple(r[k] for k in key) not in keys] + list(refined)
+
+
+def wp7_final_cells(root: Path | None = None) -> list[dict[str, str]]:
+    """Every cell row of the final WP7 trade-space state: `wp7_p3_sweep_defaults2`, the 17 borderline crossed cells replaced by their
+    400-scene rows of `wp7_p3_refine_borderline` (matched on ``cell``).  The slice and Chapman cells are the defaults2 rows."""
+    from tss.config import repo_root
+
+    root = root or repo_root()
+    base = read_table(root / _WP7_DEFAULTS)
+    refined = {r["cell"]: r for r in read_table(root / _WP7_REFINE_CELLS)}
+    return [refined.get(r["cell"], r) for r in base]
+
+
+def wp7_final_records(root: Path | None = None) -> list[dict[str, str]]:
+    """The requirement records of the final state: every `wp7_p3_sweep_defaults2` record outside the 17 refined cells, then the
+    `wp7_p3_refine_borderline` records of those cells."""
+    from tss.config import repo_root
+
+    root = root or repo_root()
+    return wp7_replace_rows(read_table(root / _WP7_RECORDS), read_table(root / _WP7_REFINE_RECORDS), ("cell",))
+
+
+def wp7_o3_pairs(cells: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The O3 pairs (the O1 and O2 planes flown together) of a cells table, as `tss.studies.trade_space.o3_pairs` makes them: one row per
+    altitude, antenna length and solar case, closing when neither cell has a failing requirement."""
+    by = {(int(r["altitude_km"]), int(r["antenna_length_m"]), r["solar"], r["orbit_class"]): r
+          for r in cells if r["slice"] in ("False", "false", "", "0") and r["orbit_class"] in ("O1", "O2")}
+    out = []
+    for (alt, ant, solar, cls), r1 in sorted(by.items()):
+        r2 = by.get((alt, ant, solar, "O2"))
+        if cls != "O1" or r2 is None:
+            continue
+        binding = ";".join(sorted({x for x in (r1["binding"], r2["binding"]) if x}))
+        out.append({"altitude_km": str(alt), "antenna_length_m": str(ant), "solar": solar, "label_o1": r1["label"], "label_o2": r2["label"],
+                    "failing_o1": r1["failing"], "failing_o2": r2["failing"], "closes": str(not (r1["failing"] or r2["failing"])),
+                    "binding": binding})
+    return out
+
+
+def wp7_final_o3(root: Path | None = None) -> list[dict[str, str]]:
+    """The O3 pairs of the final state, made from the final cells: a pair with one refined cell (900 km 5 m O2 minimum, for one) takes that
+    cell's 400-scene row and its partner's defaults2 row, so the pair is replaced whether the refine pin holds it or not."""
+    return wp7_o3_pairs(wp7_final_cells(root))
 
 
 def wp7_crossed_cells(sweep: list[dict[str, str]], rerun: list[dict[str, str]]) -> dict[tuple[int, int, str, str], dict[str, str]]:
@@ -2319,20 +2370,21 @@ def wp7_closing_counts(cells: dict[tuple[int, int, str, str], dict[str, str]]) -
 
 @register_figure(
     "wp7_p3_closing",
-    description="WP7 P3: how many of the four orbit and solar cases close at threshold, by altitude and antenna, and the SCI-07 share at threshold, on the tracker defaults of 29 December 2026 (the stored sweep dotted).",
-    inputs=(_WP7_DEFAULTS, _WP7_SWEEP),
+    description="WP7 P3: how many of the four orbit and solar cases close at threshold, by altitude and antenna, and the SCI-07 share at threshold, on the tracker defaults of 29 December 2026 with `ring_partner` and the 17 borderline cells at 400 scenes (the stored sweep dotted).",
+    inputs=(_WP7_DEFAULTS, _WP7_REFINE_CELLS, _WP7_SWEEP),
     status="implemented",
-    produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_sweep)",
+    produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_refine_borderline, wp7_p3_sweep)",
 )
 def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Number of the four cases (O1 and O2, solar minimum and maximum) whose cell closes at threshold, altitude against antenna
-    length, on the whole sweep rerun with the tracker defaults and `ring_partner` (`wp7_p3_sweep_defaults2`).  (b) The SCI-07 share at threshold, mean of the
+    length, on the whole sweep rerun with the tracker defaults and `ring_partner` (`wp7_p3_sweep_defaults2`), the 17 borderline cells taken from
+    their 400-scene rerun (`wp7_p3_refine_borderline`).  (b) The SCI-07 share at threshold, mean of the
     four cases, against antenna length, one line per altitude: solid for the defaults, dotted for the stored sweep (`wp7_p3_sweep`)."""
     from tss.config import repo_root
     from tss.figures import style
 
     root = repo_root()
-    cells = wp7_crossed_cells(read_table(root / _WP7_DEFAULTS if source is None else source), [])
+    cells = wp7_crossed_cells(wp7_final_cells(root) if source is None else read_table(source), [])
     stored = wp7_crossed_cells(read_table(root / _WP7_SWEEP), [])
     counts = wp7_closing_counts(cells)
     style.use()
@@ -2366,6 +2418,8 @@ def _fig_wp7_p3_closing(out: Path, *, source: str | Path | None = None) -> list[
     b.set_title("(b) share, mean of four cases (dotted: stored sweep)", loc="left", fontsize=9.5)
     b.legend(frameon=False, fontsize=8, loc="lower left")
     style.grid(b)
+    fig.subplots_adjust(bottom=0.27)
+    style.caption(fig, "wp7_p3_sweep_defaults2; 17 borderline cells at 700 and 900 km are the 400-scene rows of wp7_p3_refine_borderline.", y=0.03)
     return style.savefig(fig, Path(out) / "wp7_p3_closing", formats=("pdf", "png"))
 
 
@@ -2414,6 +2468,8 @@ def root_path(source: str | Path | None, default: str) -> Path:
 
 
 _WP7_RECORDS = "data/reference/wp7_p3_sweep_defaults2/trade_space_records.csv"
+_WP7_REFINE_RECORDS = f"{_WP7_REFINE}/trade_space_records.csv"
+_WP7_REFINE_O3 = f"{_WP7_REFINE}/trade_space_o3.csv"
 _WP7_SURFACE_PANELS = (("O1", "min", "(a) O1, solar minimum"), ("O1", "max", "(b) O1, solar maximum"),
                        ("O2", "min", "(c) O2, solar minimum"), ("O2", "max", "(d) O2, solar maximum"))
 _WP7_SLICE_ANTENNAS = (5, 20)
@@ -2436,22 +2492,22 @@ def wp7_surface_cell(row: dict[str, str]) -> tuple[float, bool, bool]:
 @register_figure(
     "wp7_p3_surfaces",
     description="WP7 P3: the trade-space surfaces, altitude against antenna length for O1 and O2 at solar minimum and maximum: the lower of the SCI-05 and SCI-07 shares at threshold, the closing cells outlined, the sure ones dotted.",
-    inputs=(_WP7_DEFAULTS,),
+    inputs=(_WP7_DEFAULTS, _WP7_REFINE_CELLS),
     status="implemented",
-    produced_by="tss study trade_space (reference wp7_p3_sweep_defaults2)",
+    produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_refine_borderline)",
 )
 def _fig_wp7_p3_surfaces(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """Four panels (O1 and O2, solar minimum and maximum), altitude across and antenna length down, the 64 crossed cells of the sweep on the
-    tracker defaults and `ring_partner`.  Colour and the printed value are the lower of the SCI-05 and SCI-07 shares at threshold; a heavy
+    tracker defaults and `ring_partner`, the 17 borderline cells at their 400-scene rows.  Colour and the printed value are the lower of the SCI-05 and SCI-07 shares at threshold; a heavy
     outline marks a cell whose label starts with ``closes``, and a dot a closing cell whose Wilson 95 per cent lower bound is at or above 0.95
     on both shares.  The 1400 km column is the goal altitude and is drawn, not hidden."""
     from matplotlib.patches import Rectangle
 
     from tss.figures import style
 
-    cells = wp7_crossed_cells(read_table(root_path(source, _WP7_DEFAULTS)), [])
+    cells = wp7_crossed_cells(wp7_final_cells() if source is None else read_table(source), [])
     style.use()
-    fig, axes = style.figure(2, 2, figsize=(6.8, 6.3), gridspec_kw={"wspace": 0.12, "hspace": 0.4, "bottom": 0.16, "top": 0.96})
+    fig, axes = style.figure(2, 2, figsize=(6.8, 6.7), gridspec_kw={"wspace": 0.12, "hspace": 0.4, "bottom": 0.2, "top": 0.96})
     cmap = style.sequential("blue")
     image = None
     for ax, (orbit, solar, title) in zip(axes.ravel(), _WP7_SURFACE_PANELS, strict=True):
@@ -2479,9 +2535,10 @@ def _fig_wp7_p3_surfaces(out: Path, *, source: str | Path | None = None) -> list
     cbar = fig.colorbar(image, ax=axes.ravel().tolist(), shrink=0.8, pad=0.025, aspect=30)
     cbar.set_label("lower of the SCI-05 and SCI-07 shares at threshold", fontsize=8.5)
     cbar.outline.set_visible(False)
-    style.caption(fig, "Heavy outline: the label starts with 'closes'.  Dot: a closing cell whose Wilson 95 % lower bound is at or above 0.95\n"
-                       "on both shares.  1400 km is the goal altitude, drawn and not hidden.  The 64 crossed cells of wp7_p3_sweep_defaults2.",
-                  y=0.04)
+    style.caption(fig, "Heavy outline: the label starts with 'closes'.  Dot: a closing cell whose Wilson 95 % lower bound\n"
+                       "is at or above 0.95 on both shares.  1400 km is the goal altitude, drawn and not hidden.\n"
+                       "The 64 crossed cells of wp7_p3_sweep_defaults2; the 17 borderline cells at 700 and 900 km\n"
+                       "are the 400-scene rows of wp7_p3_refine_borderline.", y=0.03)
     return style.savefig(fig, Path(out) / "wp7_p3_surfaces", formats=("pdf", "png"))
 
 
@@ -2510,9 +2567,9 @@ def wp7_slice_series(rows: list[dict[str, str]], antenna_m: int, axis: str) -> l
 @register_figure(
     "wp7_p3_slices",
     description="WP7 P3: the one-factor slices at 900 km, O1, solar minimum: the SCI-07 share at threshold against transmit power and against dwell, 5 and 20 m antennas, Wilson 95 per cent intervals.",
-    inputs=(_WP7_DEFAULTS,),
+    inputs=(_WP7_DEFAULTS, _WP7_REFINE_CELLS),
     status="implemented",
-    produced_by="tss study trade_space (reference wp7_p3_sweep_defaults2)",
+    produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_refine_borderline)",
 )
 def _fig_wp7_p3_slices(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) SCI-07 share at threshold against transmit power (0.1, 0.25, 0.5 and 1 W at 26.8 ms) and (b) against dwell (13.4, 26.8 and 40.2 ms at
@@ -2520,9 +2577,9 @@ def _fig_wp7_p3_slices(out: Path, *, source: str | Path | None = None) -> list[P
     interval of the share; the dashed line is 0.95."""
     from tss.figures import style
 
-    rows = read_table(root_path(source, _WP7_DEFAULTS))
+    rows = wp7_final_cells() if source is None else read_table(source)
     style.use()
-    fig, (a, b) = style.figure(1, 2, figsize=(6.8, 3.4), gridspec_kw={"wspace": 0.3, "bottom": 0.27, "top": 0.9}, sharey=True)
+    fig, (a, b) = style.figure(1, 2, figsize=(6.8, 3.6), gridspec_kw={"wspace": 0.3, "bottom": 0.31, "top": 0.9}, sharey=True)
     for k, ant in enumerate(_WP7_SLICE_ANTENNAS):
         marker = ("o", "s")[k]
         for ax, axis in ((a, "power_w"), (b, "dwell_ms")):
@@ -2546,7 +2603,9 @@ def _fig_wp7_p3_slices(out: Path, *, source: str | Path | None = None) -> list[P
     a.set_title("(a) against transmit power", loc="left", fontsize=9.5)
     b.set_title("(b) against dwell", loc="left", fontsize=9.5)
     a.legend(frameon=False, fontsize=8, loc="lower right")
-    style.caption(fig, "900 km, O1, solar minimum.  Bars: Wilson 95 % interval.  Dashed: 0.95.  The 1 W, 26.8 ms point of each line is the crossed cell.", y=0.03)
+    style.caption(fig, "900 km, O1, solar minimum.  Bars: Wilson 95 % interval.  Dashed: 0.95.\n"
+                       "The 1 W, 26.8 ms point of each line is the crossed cell; the 20 m one is the 400-scene row of\n"
+                       "wp7_p3_refine_borderline, every other point is 100 scenes (wp7_p3_sweep_defaults2).", y=0.03)
     return style.savefig(fig, Path(out) / "wp7_p3_slices", formats=("pdf", "png"))
 
 
@@ -2564,21 +2623,23 @@ def wp7_ins10_series(cells: dict[tuple[int, int, str, str], dict[str, str]], rec
 @register_figure(
     "wp7_p3_ins10",
     description="WP7 P3: INS-10, logged and not scored: the median level in dB and the share of scenes at or above the 10 dB threshold against altitude, one line per antenna, O1 at solar minimum.",
-    inputs=(_WP7_DEFAULTS, _WP7_RECORDS),
+    inputs=(_WP7_DEFAULTS, _WP7_RECORDS, _WP7_REFINE_CELLS, _WP7_REFINE_RECORDS),
     status="implemented",
-    produced_by="tss study trade_space (reference wp7_p3_sweep_defaults2)",
+    produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_refine_borderline)",
 )
 def _fig_wp7_p3_ins10(out: Path, *, source: str | Path | None = None) -> list[Path]:
     """(a) Median INS-10 level (dB) of the crossed cells against altitude, one line per antenna length, O1, solar minimum, with the 10 dB threshold
     dashed.  (b) The share of scenes at or above 10 dB.  INS-10 is logged and not scored."""
     from tss.figures import style
 
-    cells_path = root_path(source, _WP7_DEFAULTS)
-    records_path = cells_path.with_name("trade_space_records.csv") if source is not None else root_path(None, _WP7_RECORDS)
-    cells = wp7_crossed_cells(read_table(cells_path), [])
-    records = read_table(records_path)
+    if source is None:
+        cells = wp7_crossed_cells(wp7_final_cells(), [])
+        records = wp7_final_records()
+    else:
+        cells = wp7_crossed_cells(read_table(source), [])
+        records = read_table(Path(source).with_name("trade_space_records.csv"))
     style.use()
-    fig, (a, b) = style.figure(1, 2, figsize=(6.8, 3.6), gridspec_kw={"wspace": 0.32, "bottom": 0.26, "top": 0.84})
+    fig, (a, b) = style.figure(1, 2, figsize=(6.8, 3.7), gridspec_kw={"wspace": 0.32, "bottom": 0.3, "top": 0.84})
     for k, ant in enumerate(_WP7_ANTENNAS):
         pts = wp7_ins10_series(cells, records, ant)
         a.plot([p[0] for p in pts], [p[1] for p in pts], "-o", color=style.SERIES[k], markersize=3.5, linewidth=1.3, label=f"{ant} m", zorder=3)
@@ -2594,7 +2655,9 @@ def _fig_wp7_p3_ins10(out: Path, *, source: str | Path | None = None) -> list[Pa
     a.set_title("(a) INS-10, logged, not scored:\nmedian level", loc="left", fontsize=9.5)
     b.set_title("(b) INS-10, logged, not scored:\nshare at or above 10 dB", loc="left", fontsize=9.5)
     a.legend(frameon=False, fontsize=8, loc="upper right", title="antenna", title_fontsize=8)
-    style.caption(fig, "O1, solar minimum, the crossed cells of wp7_p3_sweep_defaults2.  Dashed: the 10 dB threshold.", y=0.03)
+    style.caption(fig, "O1, solar minimum, the crossed cells of wp7_p3_sweep_defaults2; 700 km (5, 40 m)\n"
+                       "and 900 km (10, 20, 40 m) are the 400-scene rows of wp7_p3_refine_borderline.\n"
+                       "Dashed: the 10 dB threshold.", y=0.03)
     return style.savefig(fig, Path(out) / "wp7_p3_ins10", formats=("pdf", "png"))
 
 

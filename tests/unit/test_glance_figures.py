@@ -306,3 +306,22 @@ def test_each_figure_draws_in_both_formats_when_its_pins_are_on_this_machine(nam
         pytest.skip("a pin of this figure is not on this machine")
     paths = figures.FIGURES[name].draw(tmp_path)
     assert {p.suffix for p in paths} == {".pdf", ".png"} and all(p.stat().st_size > 1000 for p in paths)
+
+
+# -- the WP7 closing count of the glance set: the final state -------------------------------------------------------------------------------
+
+
+def test_the_glance_closing_count_is_the_final_state_and_the_timeline_keeps_the_stored_sweeps():
+    from tss.config import repo_root
+    from tss.figures import glance_limits as gl
+
+    root = repo_root()
+    if not all((root / "data/reference" / p / "trade_space_cells.csv").exists()
+               for p in ("wp7_p3_sweep", "wp7_p3_sweep_defaults", "wp7_p3_sweep_defaults2", "wp7_p3_refine_borderline")):
+        pytest.skip("a WP7 pin is not on this machine")
+    counts = gl.wp7_closing_counts(root)
+    assert [counts[k] for k in ("wp7_p3_sweep", "wp7_p3_sweep_defaults", "wp7_p3_sweep_defaults2", "final")] == [(32, 64), (42, 64), (42, 64), (41, 64)]
+    rows = gl.timeline_rows(root)
+    assert rows[-1]["date"] == "31 Dec" and "42 to 41 of 64" in rows[-1]["effect"]
+    wp7 = next(r for r in gl.scorecard_rows(root) if r["id"] == "WP7")
+    assert wp7["value"] == "41 of 64 crossed cells close at threshold"
