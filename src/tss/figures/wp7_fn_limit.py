@@ -162,6 +162,23 @@ def _share_row(g: Any, h: int, c: str, sol: str, sea: str) -> dict[str, Any]:
             "share_below_edge": float(g.loc[below, "w"].sum() / g["w"].sum())}
 
 
+def share_below_limits(df: Any, limits: dict[int, float]) -> list[dict[str, Any]]:
+    """The weighted share of the orbit samples whose ``f_N`` lies below each antenna's limit (MHz, ``limits`` by antenna), and below the 0.33 MHz band
+    edge, by altitude and solar level, both orbit classes pooled (each class weighted as its cell weights give).  All scenes count, in band or not.
+    The 1400 km limits are applied at the other altitudes, so below 1400 km the shares are an upper bound.  One antenna's scenes."""
+    one = df[df["antenna_m"] == int(df["antenna_m"].min())]
+    rows = []
+    for (h, sol), g in one.groupby(["altitude_km", "solar"]):
+        wsum = g["w"].sum()
+        f = g["fn_hz"] / 1e6
+        rows.append({"altitude_km": int(h), "solar": str(sol), "antenna_m": 0, "f_lim_mhz": BAND_EDGE_MHZ,
+                     "share_below": float(g.loc[f < BAND_EDGE_MHZ, "w"].sum() / wsum)})
+        for ant, lim in sorted(limits.items()):
+            rows.append({"altitude_km": int(h), "solar": str(sol), "antenna_m": int(ant), "f_lim_mhz": float(lim),
+                         "share_below": float(g.loc[f < lim, "w"].sum() / wsum)})
+    return sorted(rows, key=lambda r: (r["solar"], r["antenna_m"], r["altitude_km"]))
+
+
 def wquantile(x: Any, w: Any, q: float) -> float:
     """The weighted quantile ``q`` (0 to 1) of ``x``: the smallest value whose cumulative weight reaches ``q`` of the total."""
     import numpy as np
@@ -264,7 +281,8 @@ def build(root: Path | None = None, *, defaults2: Any = None, power: Any = None)
     lim90 = {r["antenna_m"]: r["f_lim_0.90_mhz"] for r in limits if r["set"].startswith("1400 km, four") and r["power_w"] == 1.0}
     bins_a = failure_by_bin(all4)
     bins_b = failure_by_bin(pd.concat([o1min[o1min["antenna_m"].isin(SURVEY_ANTENNAS_M)], pw]) if pw is not None else o1min[o1min["antenna_m"].isin(SURVEY_ANTENNAS_M)])
-    return {"limits": limits, "below_edge": below_edge_shares(d2[d2["power_w"] == 1.0]), "percentiles": pct,
+    below_limit = share_below_limits(d2[d2["power_w"] == 1.0], lim90)
+    return {"limits": limits, "below_edge": below_edge_shares(d2[d2["power_w"] == 1.0]), "percentiles": pct, "below_limit": below_limit,
             "altitudes": altitude_limits(pct, lim90), "bins_a": bins_a, "bins_b": bins_b,
             "n_scored_o1min": int(len(scored(o1min[o1min["antenna_m"] == 5]))), "has_survey": pw is not None}
 
@@ -305,76 +323,106 @@ def write_tables(out_dir: str | Path, tables: dict[str, Any]) -> list[Path]:
 
 @register_figure(
     "wp7_1400km_fn_limit",
-    description="WP7, 1400 km: the SCI-07 failure rate against the plasma frequency at the spacecraft for 5 to 40 m at 1 W and for the power survey, and the f_N percentiles against altitude with the band edge and the antennas' limits: the instrument loses the low-density returns and so has a lower bound on the density it can sense and track there.",
+    description="WP7, 1400 km: the SCI-07 failure rate against the plasma frequency at the spacecraft, the lowest plasma frequency that passes against transmit power, the f_N percentiles against altitude with the antennas' limits, and the share of orbit samples below each limit against altitude: the instrument loses the low-density returns and so has a lower bound on the density it can sense and track there.",
     inputs=(DEFAULTS2_RUNS, POWER_RUNS),
     status="implemented",
     produced_by="tss study trade_space (references wp7_p3_sweep_defaults2, wp7_p3_power_1400km), tables by tss.figures.wp7_fn_limit.build",
 )
 def _fig_wp7_1400km_fn_limit(out: Path, *, source: str | Path | None = None) -> list[Path]:
-    """(a) The weighted failure rate of SCI-07 against ``f_N`` for the four antennas at 1 W, all four 1400 km cases; (b) the same for O1 solar
-    minimum with 5, 10 and 20 m at 1, 2, 5 and 10 W; (c) the 10, 50 and 90 per cent values of ``f_N`` against altitude for solar minimum and
-    maximum, with the band edge and the 0.90 limits of the antennas."""
+    """Two rows of two panels at print width (6.8 by 5.6 in; type 8.5 pt or more as drawn).  (a) The weighted failure rate of SCI-07 against ``f_N``
+    for the four antennas at 1 W, all four 1400 km cases.  (b) ``f_lim`` (rate 0.90, O1 solar minimum) against transmit power for 5, 10 and 20 m,
+    with the band edge; the 5 m point at 1 W rests on 5 scenes (hollow).  (c) The 10, 50 and 90 per cent values of ``f_N`` against altitude for solar
+    minimum and maximum with the band edge and the four 0.90 limits.  (d) The share of the orbit samples of solar minimum below each antenna's limit and
+    below the band edge against altitude: the 1400 km limits applied at the other altitudes, so an upper bound."""
     from tss.config import repo_root
     from tss.figures import style
-    from tss.figures.glance_perf import foot
+    from tss.figures.glance_perf import source_line
 
     t = build(Path(source) if source is not None else repo_root())
     style.use()
-    fig, (a, b, c) = style.figure(1, 3, figsize=(11.6, 3.9), gridspec_kw={"wspace": 0.34})
-    xs = list(range(len(BIN_LABELS)))
-    for k, ant in enumerate(ANTENNAS_M):
-        rows = [r for r in t["bins_a"] if r["antenna_m"] == ant]
-        a.plot(xs, [next(r["failure_rate"] for r in rows if r["bin"] == lab) * 100 for lab in BIN_LABELS], "-o", color=style.SERIES[k], markersize=4, label=f"{ant} m")
-    n_a = [next(r["n"] for r in t["bins_a"] if r["antenna_m"] == ANTENNAS_M[0] and r["bin"] == lab) for lab in BIN_LABELS]
-    a.set_xticks(xs, [f"{lab}\nn={n}" for lab, n in zip(BIN_LABELS, n_a, strict=True)], fontsize=7.5)
-    a.set_xlabel("f_N (MHz), scenes per bin")
-    a.set_ylabel("SCI-07 failure rate (%, weighted)")
-    b.set_ylabel("SCI-07 failure rate (%, weighted)")
-    a.set_ylim(-2, 100)
-    a.set_title("(a) 1 W, four 1400 km cases", loc="left", fontsize=9)
-    a.legend(fontsize=7.5, loc="upper right")
-    style.grid(a)
-    ramp = style.sequential("blue")
-    shades = {p: ramp(0.25 + 0.7 * i / (len(SURVEY_POWERS_W) - 1)) for i, p in enumerate(SURVEY_POWERS_W)}
-    styles = {5: ":", 10: "--", 20: "-"}
-    for ant in SURVEY_ANTENNAS_M:
-        for p in SURVEY_POWERS_W:
-            rows = [r for r in t["bins_b"] if r["antenna_m"] == ant and r["power_w"] == p]
-            if not rows:
-                continue
-            b.plot(xs, [next(r["failure_rate"] for r in rows if r["bin"] == lab) * 100 for lab in BIN_LABELS], styles[ant], marker="o", markersize=3, color=shades[p], linewidth=1.4)
-    n_b = [next((r["n"] for r in t["bins_b"] if r["antenna_m"] == 5 and r["power_w"] == 1.0 and r["bin"] == lab), 0) for lab in BIN_LABELS]
-    b.set_xticks(xs, [f"{lab}\nn={n}" for lab, n in zip(BIN_LABELS, n_b, strict=True)], fontsize=7.5)
-    b.set_xlabel("f_N (MHz), scenes per bin (1 W row)")
-    b.set_ylim(-2, 100)
-    b.set_title("(b) O1 solar minimum, power survey", loc="left", fontsize=9)
-    from matplotlib.lines import Line2D
+    import matplotlib as mpl
 
-    handles = [Line2D([0], [0], color=shades[p], linewidth=2, label=f"{p:g} W") for p in SURVEY_POWERS_W if any(r["power_w"] == p for r in t["bins_b"])]
-    handles += [Line2D([0], [0], color=style.INK_2, linestyle=styles[m], linewidth=1.4, label=f"{m} m") for m in SURVEY_ANTENNAS_M]
-    b.legend(handles=handles, fontsize=7, loc="upper right", ncol=2)
+    mpl.rcParams.update({"font.size": 8.5, "axes.labelsize": 8.5, "axes.titlesize": 9, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
+                         "legend.fontsize": 8.5, "lines.linewidth": 1.6, "lines.markersize": 4.5})
+    fig, ((a, b), (c, d)) = style.figure(2, 2, figsize=(6.8, 5.6), gridspec_kw={"wspace": 0.3, "hspace": 0.72})
+    col = {ant: style.SERIES[k] for k, ant in enumerate(ANTENNAS_M)}
+    four = {r["antenna_m"]: r for r in t["limits"] if r["set"].startswith("1400 km, four") and r["power_w"] == 1.0}
+    # (a) failure rate against f_N bins
+    xs = list(range(len(BIN_LABELS)))
+    for ant in ANTENNAS_M:
+        rows = [r for r in t["bins_a"] if r["antenna_m"] == ant]
+        a.plot(xs, [next(r["failure_rate"] for r in rows if r["bin"] == lab) * 100 for lab in BIN_LABELS], "-o", color=col[ant], label=f"{ant} m")
+    n_a = [next(r["n"] for r in t["bins_a"] if r["antenna_m"] == ANTENNAS_M[0] and r["bin"] == lab) for lab in BIN_LABELS]
+    a.set_xticks(xs, [f"{lab}\nn={n}" for lab, n in zip(BIN_LABELS, n_a, strict=True)])
+    a.set_xlabel("f_N (MHz), scenes per bin")
+    a.set_ylabel("SCI-07 failure (%)")
+    a.set_ylim(-3, 103)
+    a.set_title("(a) 1 W, four cases", loc="left")
+    a.legend(loc="upper right", handlelength=1.6, labelspacing=0.25)
+    style.grid(a)
+    # (b) f_lim against power, O1 solar minimum
+    pw_rows = [r for r in t["limits"] if r["set"].startswith("1400 km, O1 solar minimum") and r["antenna_m"] in SURVEY_ANTENNAS_M]
+    for ant in SURVEY_ANTENNAS_M:
+        rows = sorted((r for r in pw_rows if r["antenna_m"] == ant and not math.isnan(r["f_lim_0.90_mhz"])), key=lambda r: r["power_w"])
+        b.plot([r["power_w"] for r in rows], [r["f_lim_0.90_mhz"] for r in rows], "-", color=col[ant])
+        for r in rows:
+            hollow = r["n_above_0.90"] < 10
+            b.plot([r["power_w"]], [r["f_lim_0.90_mhz"]], "o", color=col[ant], markerfacecolor="white" if hollow else col[ant], markeredgewidth=1.3, zorder=5)
+        end = rows[-1]
+        b.text(11.2, end["f_lim_0.90_mhz"] + {5: 0.0, 10: 0.028, 20: -0.028}[ant], f"{ant} m", color=col[ant], fontsize=8.5, va="center")
+    b.axhline(BAND_EDGE_MHZ, color=style.INK, linestyle="--", linewidth=1.0)
+    b.text(0.88, BAND_EDGE_MHZ * 0.96, "band edge", fontsize=8.5, va="top")
+    b.set_xscale("log")
+    b.set_xticks(list(SURVEY_POWERS_W), [f"{p:g}" for p in SURVEY_POWERS_W])
+    b.minorticks_off()
+    b.set_xlim(0.85, 16)
+    b.set_ylim(0.2, 1.05)
+    b.set_xlabel("transmit power (W)")
+    b.set_ylabel("lowest passing f_N (MHz)")
+    b.set_title("(b) f_lim vs power", loc="left")
+    b.text(0.97, 0.97, "O1 solar min.: 71 scenes\nhollow: on 5 scenes", transform=b.transAxes, fontsize=8.5, ha="right", va="top", color=style.INK_2)
     style.grid(b)
-    cols = {"min": style.SERIES[0], "max": style.SERIES[1]}
+    # (c) f_N percentiles against altitude
+    scol = {"min": style.SERIES[0], "max": style.SERIES[1]}
     for sol in ("min", "max"):
         rows = sorted((r for r in t["percentiles"] if r["solar"] == sol and r["season"] == "all"), key=lambda r: r["altitude_km"])
         alt = [r["altitude_km"] for r in rows]
-        c.fill_between(alt, [r["p10_mhz"] for r in rows], [r["p90_mhz"] for r in rows], color=cols[sol], alpha=0.18, linewidth=0)
-        c.plot(alt, [r["p50_mhz"] for r in rows], "-o", color=cols[sol], markersize=4, label=f"solar {'minimum' if sol == 'min' else 'maximum'}: median, 10 to 90 %")
+        c.fill_between(alt, [r["p10_mhz"] for r in rows], [r["p90_mhz"] for r in rows], color=scol[sol], alpha=0.18, linewidth=0)
+        c.plot(alt, [r["p50_mhz"] for r in rows], "-o", color=scol[sol])
+        c.text(alt[0] + 25, rows[0]["p90_mhz"] * 1.04, f"solar {'minimum' if sol == 'min' else 'maximum'}", color=scol[sol], fontsize=8.5, va="bottom")
     c.axhline(BAND_EDGE_MHZ, color=style.INK, linestyle="--", linewidth=1.0)
-    c.text(505, BAND_EDGE_MHZ * 0.96, "band edge 0.33 MHz", fontsize=7, va="top")
-    lims = sorted((f, ant) for ant, f in ((r["antenna_m"], r["f_lim_0.90_mhz"]) for r in t["limits"] if r["set"].startswith("1400 km, four") and r["power_w"] == 1.0) if not math.isnan(f))
-    ypos = []
-    for f, _ in lims:                                       # stagger the labels on the right so that close limits stay readable
-        ypos.append(f if not ypos else max(f, ypos[-1] * 1.13))
+    lims = sorted((r["f_lim_0.90_mhz"], ant) for ant, r in four.items() if not math.isnan(r["f_lim_0.90_mhz"]))
+    ypos: list[float] = []
+    for f, _ in lims:                                       # stagger the right-margin labels so that close limits stay readable
+        ypos.append(f if not ypos else max(f, ypos[-1] * 1.3))
     for (f, ant), y in zip(lims, ypos, strict=True):
-        c.axhline(f, color=style.SERIES[ANTENNAS_M.index(ant)], linestyle=":", linewidth=1.2)
-        c.text(1415, y, f"{ant} m {f:.2f}", fontsize=6.8, va="center", color=style.INK_2)
+        c.plot([500, 1400], [f, f], ":", color=col[ant], linewidth=1.3)
+        c.plot([1400, 1440], [f, y], "-", color=col[ant], linewidth=0.7)
+        c.text(1450, y, f"{ant} m", fontsize=8.5, va="center", color=col[ant])
+    c.text(520, BAND_EDGE_MHZ * 0.9, "band edge 0.33", fontsize=8.5, va="top", color=style.INK)
     c.set_yscale("log")
-    c.set_xlim(480, 1560)
+    c.set_xlim(450, 1700)
+    c.set_ylim(0.2, 12)
+    c.set_xticks([500, 700, 900, 1400])
     c.set_xlabel("orbit altitude (km)")
     c.set_ylabel("f_N at the spacecraft (MHz)")
-    c.set_title("(c) f_N by altitude, with the 90 % limits (dotted)", loc="left", fontsize=9)
-    c.legend(fontsize=7, loc="upper right")
+    c.set_title("(c) f_N and the limits", loc="left")
     style.grid(c)
-    foot(fig, [DEFAULTS2_RUNS, POWER_RUNS], "In-band scenes only (scene_band 1 or 2), weighted; SCI-07 is met at 20 km. INS-14 stays at 1 W: the power cells are a survey. O1 solar minimum has few in-band scenes, so panel (b) is coarse.", y=-0.04)
+    # (d) share below each limit, solar minimum
+    for ant in ANTENNAS_M:
+        rows = sorted((r for r in t["below_limit"] if r["solar"] == "min" and r["antenna_m"] == ant), key=lambda r: r["altitude_km"])
+        d.plot([r["altitude_km"] for r in rows], [r["share_below"] * 100 for r in rows], "-o", color=col[ant])
+        d.text(1425, rows[-1]["share_below"] * 100 + {5: 0.0, 10: 2.5, 20: 1.5, 40: 0.0}[ant], f"{ant} m", fontsize=8.5, va="center", color=col[ant])
+    rows = sorted((r for r in t["below_limit"] if r["solar"] == "min" and r["antenna_m"] == 0), key=lambda r: r["altitude_km"])
+    d.plot([r["altitude_km"] for r in rows], [r["share_below"] * 100 for r in rows], "--", color=style.INK, linewidth=1.2)
+    d.text(1425, rows[-1]["share_below"] * 100 - 3.5, "band edge", fontsize=8.5, va="center", color=style.INK)
+    d.set_xlim(450, 1700)
+    d.set_xticks([500, 700, 900, 1400])
+    d.set_ylim(-3, 90)
+    d.set_xlabel("orbit altitude (km)")
+    d.set_ylabel("samples below the limit (%)")
+    d.set_title("(d) share below the limit", loc="left")
+    d.text(0.03, 0.97, "1400 km limits\napplied at all\naltitudes: an\nupper bound", transform=d.transAxes, fontsize=8.5, ha="left", va="top", color=style.INK_2)
+    style.grid(d)
+    fig.text(0.0, -0.01, "Pins: " + source_line([DEFAULTS2_RUNS, POWER_RUNS]) , ha="left", va="top", fontsize=7.5, color=style.INK_MUTED)
     return style.savefig(fig, Path(out) / "wp7_1400km_fn_limit", formats=("pdf", "png"))

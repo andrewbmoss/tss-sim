@@ -108,3 +108,28 @@ def test_the_figure_is_registered_and_draws(tmp_path):
     assert rec.status == "implemented" and rec.inputs
     written = rec.draw(tmp_path)
     assert {p.suffix for p in written} == {".pdf", ".png"} and all(p.stat().st_size > 5000 for p in written)
+
+
+def test_the_share_of_samples_below_each_limit_against_altitude_is_the_panel_d_data():
+    t = fl.build()
+    share = {(r["solar"], r["antenna_m"], r["altitude_km"]): r["share_below"] for r in t["below_limit"]}
+    ants = (5, 10, 20, 40)
+    assert [round(share[("min", a, 1400)], 2) for a in ants] == [0.82, 0.43, 0.28, 0.37]
+    assert [round(share[("max", a, 1400)], 2) for a in ants] == [0.24, 0.02, 0.02, 0.02]
+    assert [round(share[("min", a, 900)], 2) for a in ants] == [0.41, 0.07, 0.03, 0.07]
+    assert share[("min", 0, 1400)] == pytest.approx(0.242, abs=1e-3) and share[("min", 0, 500)] == 0.0       # the band edge (antenna 0)
+    assert all(share[("min", a, 500)] <= share[("min", a, 700)] <= share[("min", a, 900)] <= share[("min", a, 1400)] for a in ants)
+    lims = {r["antenna_m"]: r["f_lim_mhz"] for r in t["below_limit"] if r["solar"] == "min" and r["altitude_km"] == 1400 and r["antenna_m"]}
+    assert [round(lims[a], 3) for a in ants] == [0.797, 0.435, 0.358, 0.414]
+
+
+def test_the_share_below_a_limit_counts_every_scene_weighted_and_pools_the_classes():
+    rows = []
+    for cls, f_hz in (("o1", (0.2e6, 0.5e6)), ("o2", (0.6e6, 0.9e6))):
+        for f in f_hz:
+            rows.append({"configuration": f"wp7_a1_1400km_10m_{cls}_min", "scene_band": 1 if f > 0.33e6 else 0, "scene_fn_sat_hz": f,
+                         "scene_weight": 0.5, "sci07_m": 1000.0, "epoch": "2015-01-05T00:00:00Z"})
+    df = fl.prepare(pd.DataFrame(rows))
+    out = fl.share_below_limits(df, {10: 0.55})
+    d = {r["antenna_m"]: r["share_below"] for r in out}
+    assert d[0] == pytest.approx(0.25) and d[10] == pytest.approx(0.5)        # 0.2 below the edge; 0.2 and 0.5 below 0.55
