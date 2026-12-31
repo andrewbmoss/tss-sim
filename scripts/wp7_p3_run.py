@@ -30,6 +30,11 @@ Added on 31 December 2026, the sky-noise sensitivity of the WP7 grid (Hartz 1969
             ``wp7_p3_sky_plus2p4db``.
 ``sky_offset_400``  the 17 borderline cells again at 400 scenes (``refine_borderline``) with the same offset, into ``wp7_p3_sky_plus2p4db_400``.
 
+Added on 31 December 2026, the 1400 km power survey (INS-14 stays at 1 W; this is a survey):
+
+``power_1400``      ``wp7_a1_1400km_{5,10,20}m_o1_min`` at 2, 5 and 10 W (``trade_space.full.power_w``), 100 scenes each on the stored scene sets of
+            ``wp7_p3_sweep`` (paired with the 1 W rows of ``wp7_p3_sweep_defaults2``): 9 cells, 900 runs, into ``wp7_p3_power_1400km``.
+
 Added on 30 December 2026, after ``ring_partner`` became a tracker default (the 5 m start loss of the 29 December defaults):
 
 ``sweep_defaults2``   the whole sweep again on the stored scene sets, into ``wp7_p3_sweep_defaults2``.
@@ -90,6 +95,14 @@ START_FINDER = {"ring_zero": True, "start_agree": True}
 def cells_40m() -> list[str]:
     """The 16 crossed 40 m cells of the sweep."""
     return [f"wp7_a1_{h}km_40m_{c}_{sol}" for h in (500, 700, 900, 1400) for c in ("o1", "o2") for sol in ("min", "max")]
+
+
+POWER_1400_W = (2.0, 5.0, 10.0)
+
+
+def cells_power_1400() -> list[str]:
+    """The crossed cells of the 1400 km power survey: 5, 10 and 20 m, O1, solar minimum, at 1 W (they are run at POWER_1400_W)."""
+    return [f"wp7_a1_1400km_{m}m_o1_min" for m in (5, 10, 20)]
 
 
 def cells_sky() -> list[str]:
@@ -206,6 +219,13 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
                      "--set", f"trade_space.full.only={json.dumps(cells_sky())}",
                      "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"',
                      "--set", f"trade_space.full.sky_offset_db={SKY_OFFSET_DB}"]
+    if stage == "power_1400":          # 31 Dec 2026: 1400 km, O1 solar minimum, 5/10/20 m at 2, 5 and 10 W, paired with the 1 W rows of defaults2
+        out = "wp7_p3_power_1400km"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={json.dumps(cells_power_1400())}",
+                     "--set", f"trade_space.full.power_w={json.dumps(list(POWER_1400_W))}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
     if stage == "sky_offset_400":      # the 17 borderline cells at 400 scenes (as refine_borderline) with the same offset
         out = "wp7_p3_sky_plus2p4db_400"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",

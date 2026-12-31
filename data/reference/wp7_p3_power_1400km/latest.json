@@ -1,0 +1,32 @@
+{
+  "study": "trade_space",
+  "status": "partial",
+  "run_directory": "results\\wp7_p3_power_1400km",
+  "manifest": "results\\wp7_p3_power_1400km\\manifest.json",
+  "outputs": [
+    "results\\wp7_p3_power_1400km\\trade_space_cells.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_records.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_bands.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_tilt.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_o3.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_chapman.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_runs.csv",
+    "results\\wp7_p3_power_1400km\\trade_space_levels.csv.gz",
+    "results\\wp7_p3_power_1400km\\trade_space.json",
+    "results\\wp7_p3_power_1400km\\summary.md"
+  ],
+  "metrics": {
+    "n_cells": 9,
+    "n_chapman_cells": 0,
+    "n_runs": 900,
+    "n_runs_failed": 0,
+    "cpu_s_per_run_mean": 25.92013888888889,
+    "wall_s": 1461.7832223000005
+  },
+  "work_packages": [
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

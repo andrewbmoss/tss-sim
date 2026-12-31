@@ -81,6 +81,7 @@ trade_space:
     floor: 5
     extend_total: 0                # >0: the sets are supersets of the sets drawn at this `total` and the same seed (the same scenes first, then more per band)
     extends_dir: null              # a folder of stored scene sets that a drawn set must contain (checked), for `extend_total`
+    power_w: null                  # with `only`: those crossed cells again at each of these transmit powers (the 1400 km power survey), as slice cells
     sky_offset_db: null            # dB added to the sky temperature at every frequency, every cell (the sky-noise sensitivity run of
                                    # 31 Dec 2026); null is the L2 sky as it is, and every record is as it was
     peak: {enabled: true}          # the F2 peak step, so that SCI-01 is logged

@@ -1,0 +1,11 @@
+15:03:05 scene sets ready (0.0 min)
+15:05:45 [1/9] wp7_a1_1400km_5m_o1_min_p2w: 100 scenes, 0 failed, 160 s, 25.0 CPU-s per run, does not close; goal altitude, expected exceedance
+15:08:24 [2/9] wp7_a1_1400km_5m_o1_min_p5w: 100 scenes, 0 failed, 159 s, 25.7 CPU-s per run, does not close; goal altitude, expected exceedance
+15:10:58 [3/9] wp7_a1_1400km_5m_o1_min_p10w: 100 scenes, 0 failed, 154 s, 24.9 CPU-s per run, does not close; goal altitude, expected exceedance
+15:13:35 [4/9] wp7_a1_1400km_10m_o1_min_p2w: 100 scenes, 0 failed, 157 s, 25.4 CPU-s per run, does not close; goal altitude, expected exceedance
+15:16:14 [5/9] wp7_a1_1400km_10m_o1_min_p5w: 100 scenes, 0 failed, 159 s, 25.3 CPU-s per run, does not close; goal altitude, expected exceedance
+15:18:57 [6/9] wp7_a1_1400km_10m_o1_min_p10w: 100 scenes, 0 failed, 163 s, 26.2 CPU-s per run, does not close; goal altitude, expected exceedance
+15:21:40 [7/9] wp7_a1_1400km_20m_o1_min_p2w: 100 scenes, 0 failed, 162 s, 26.3 CPU-s per run, does not close; goal altitude, expected exceedance
+15:24:32 [8/9] wp7_a1_1400km_20m_o1_min_p5w: 100 scenes, 0 failed, 172 s, 27.0 CPU-s per run, does not close; goal altitude, expected exceedance
+15:27:27 [9/9] wp7_a1_1400km_20m_o1_min_p10w: 100 scenes, 0 failed, 175 s, 27.5 CPU-s per run, does not close; goal altitude, expected exceedance
+15:27:27 done: 900 runs, 0 failed, 0.41 h
