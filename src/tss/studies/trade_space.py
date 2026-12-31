@@ -854,7 +854,11 @@ def sweep_plan(block: dict[str, Any]) -> SweepPlan:
     """What the full sweep runs.  Slices are about the governing cell and use its scene set; the Chapman cells are one per
     altitude and antenna length, in the first orbit class (the profiles carry their own position, so the class changes nothing).
 
-    ``full.only`` (a list of cell names) keeps those cells only, and the scene sets they need: for a smoke run of some of them."""
+    ``full.only`` (a list of cell names) keeps those cells only, and the scene sets they need: for a smoke run of some of them.
+
+    ``full.power_w`` (a list of transmit powers in watts, with ``full.only``) runs the cells of ``only`` at each of those powers as slice
+    cells, named like the grid's power slices (``wp7_a1_1400km_5m_o1_min_p2w``), on the scene set of the crossed cell and without the 1 W
+    crossed cell itself: the power survey of 31 December 2026 (1400 km), paired with the 1 W rows of an existing sweep."""
     from tss.studies import wp4_campaign as w
 
     grid, full = block["grid"], block.get("full") or {}
@@ -862,6 +866,17 @@ def sweep_plan(block: dict[str, Any]) -> SweepPlan:
     keep = (lambda c: c["cell"] in only) if only else (lambda c: True)  # noqa: E731
     crossed = [c for c in (_plan_cell(c, False) for c in fe.grid_cells(grid)) if keep(c)]
     slices = [c for c in (_plan_cell(c, True) for c in fe.grid_slices(grid)) if keep(c)]
+    powers = [float(p) for p in (full.get("power_w") or [])]
+    if powers:
+        if not only:
+            raise ValueError("full.power_w needs full.only (the crossed cells to run at those powers)")
+        if any(not math.isfinite(p) or p <= 0.0 or p == 1.0 for p in powers):
+            raise ValueError("full.power_w must hold finite powers above zero other than 1 W (the crossed cell is the 1 W row)")
+        base = [c for c in (_plan_cell(c, False) for c in fe.grid_cells(grid)) if c["cell"] in only]
+        if len(base) != len(only):
+            raise ValueError("full.power_w: every name of full.only must be a crossed cell")
+        crossed = []
+        slices = [{**c, "cell": f"{c['cell']}_p{p:g}w", "power_w": p, "slice": True} for c in base for p in powers]
     sets = sorted({c["set"] for c in [*crossed, *slices]})
     ch = dict(full.get("chapman") or {})
     alts = [int(h) for h in (ch.get("altitudes_km") or grid["altitudes_km"])]
