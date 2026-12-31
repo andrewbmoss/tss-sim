@@ -494,7 +494,7 @@ class BaselineInstrument:
     sky_reference
         The name of a WP12 sky level (:mod:`tss.l2_instrument.sky_reference`), or ``None`` (the default) for the model as
         it is.  It resolves to ``sky_edge_k`` and cannot be given together with it.  ``wp12_working_*`` is the
-        coordinator's choice of 30 December 2026 and not Andrew's decision.  The record carries the name when it is set.
+        range Andrew adopted on 31 December 2026; the default stays ``None``.  The record carries the name when it is set.
     quantise
         Whether to run the quantiser.  Off is useful for isolating whether an
         effect is quantisation or something else.

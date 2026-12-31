@@ -60,12 +60,12 @@ def test_the_p1_levels_reproduce_the_pinned_p1_numbers(tmp_path):
 def test_the_study_states_the_status_of_the_bracket_and_the_verdicts(tmp_path):
     res = be.run(tmp_path, config={"sweep": {"f_start_hz": 0.33e6}}, manifest=None)
     m = res.metrics
-    assert "not Andrew's decision" in m["working_bracket_status"]
+    assert "adopted by Andrew on 31 December 2026" in m["working_bracket_status"]
     assert m["verdict_working"]["5"] == "conditional on the bracket"
     assert all(m["verdict_working"][k] == "closed" for k in ("10", "20", "40"))
     low, mid, high = m["five_m_margin_db_working"]
     assert low < mid < high and low < 0.0 < high
-    assert "not Andrew's decision" in res.summary
+    assert "adopted by Andrew on 31 December 2026" in res.summary
     assert json.dumps(m["levels_k"])           # JSON-serialisable
     a = m["availability_term_10db_0p33_to_0p6mhz"]["O1_900km"]["orbit_time_loss_fraction"]["log_uniform"]
     assert 0.0 < a[0] <= a[1] < 0.01

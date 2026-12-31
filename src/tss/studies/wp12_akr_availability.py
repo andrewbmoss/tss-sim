@@ -45,7 +45,7 @@ import numpy as np
 
 from tss.studies import StudyResult, register_study
 
-#: The working sky bracket at 0.33 MHz, K: the coordinator's choice from the Wind result (WP12 P2), not Andrew's decision.
+#: The sky range at 0.33 MHz, K, that Andrew adopted on 31 December 2026 (from the Wind result, WP12 P2).
 WORKING_BRACKET_K = (1.1e7, 1.45e7, 3.3e7)
 
 #: Antenna lengths of the four declared apertures, m.
@@ -197,7 +197,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         "reason_no_fetch": ("DEMETER data are served by CDPP/CNES behind a login; this work does not register.  "
                             "The CASSIOPE RRI mirrors could not be reached from this machine (name resolution)."),
         "working_bracket_k": list(WORKING_BRACKET_K),
-        "working_bracket_is": "the coordinator's choice from the Wind/WAVES result, not Andrew's decision",
+        "working_bracket_is": "the sky range adopted by Andrew on 31 December 2026, from the Wind/WAVES result",
         "event_rate_per_crossing": {h: ni.event_rate_per_crossing(h) for h in ("both", "north", "south")},
         "event_rate_night_crossing": night,
         "event_rate_day_crossing": day,

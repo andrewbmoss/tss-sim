@@ -1,7 +1,11 @@
-# A proposal for SCI-28 (for Andrew; not set anywhere)
+# SCI-28: the value set on 31 December 2026, its basis and what scoring it needs
 
-Written 31 December 2026.  **SCI-28 stays TBD in Rev H, the SRM, `srm_catalog.yaml` and `requirements.yaml`.**  This note proposes a
-form and a candidate value so that Andrew can decide at Open Item 14.  Nothing here has been entered in a requirement file.
+Written 31 December 2026 as a proposal and amended the same day.  **Andrew accepted the proposed form and value on 31 December
+2026** ("Accept the proposed form and value").  SCI-28 is now set in Rev H, the SRM workbook, `srm_catalog.yaml` (by
+`scripts/import_srm.py`), `requirements.yaml` (category `pending`, because no run scores it yet) and `verification_status.yaml`
+(status stays `open`).  The demand side is Open Item 14, which has no number: the value stands until the oblique-link demand
+is known.  The reading of the proposal that is entered is that the goal is 99 % in every cell, and that only the threshold is
+lowered to 90 % in the auroral zone below 1.04 MHz.
 
 ## What SCI-28 says
 
@@ -55,7 +59,31 @@ state today is the supply side above and the WP7 shares of scenes that start.
    Open Item 14 ray-path demand; (c) DEMETER or e-POP event counts with an instrument-sensitivity check, which need an account
    with CNES or the University of Calgary and were not made.
 
-## Where it would be set if accepted
+## How it would be scored (not built)
 
-`config/requirements/requirements.yaml` (SCI-28 from `tbd` to a threshold), Rev H of the requirements document, the SRM
-workbook and `srm_catalog.yaml` (by `scripts/import_srm.py`, never by hand), following `docs/requirements-traceability.md`.
+SCI-28 is a table of shares, so a pass or a fail needs the shares of ionograms that deliver a valid profile (SCI-05 and SCI-07
+at threshold) in nine cells: three regions (auroral zone at or above 55 degrees invariant latitude, mid-latitude, equatorial) by
+three band segments (0.33 to 0.6, 0.6 to 1.04 and above 1.04 MHz), with the natural interference applied.  What the WP7 sweep
+reports today is close but not the same:
+
+* `trade_space_bands.csv` of each sweep pin gives `share_sci05_threshold` and `share_sci07_threshold` per band for every cell,
+  but the bands are 0.33 to 1.5, 1.5 to 2.5 MHz and so on, not the three segments above, and the shares are for scenes that
+  start.  The split at 0.6 and 1.04 MHz needs the per-frequency validity of each run, which the chain computes and the pin does
+  not keep.
+* The scenes are labelled by orbit class (O1 or O2), altitude, antenna length and solar level, not by region.  A region label
+  needs the invariant latitude of each scene's position, which L1 knows.
+* No interference is applied in the chain except the sky (a level) and the AKR model of `tss.l2_instrument.natural_interference`
+  (an availability, not yet an input to the chain).  The shares are therefore the validity without interference, and the AKR
+  loss of this note would be subtracted from them, which is at most 0.4 % in the auroral zone.
+* The cells outside the AKR (quasi-thermal noise, noise bands below the upper hybrid frequency, solar bursts, ground
+  transmitters) have no model.  The ISIS-1 noise-band census (`docs/wp12-isis1-census.md`) gives an occurrence of intense bands
+  at the sounder's altitude and would be the first input for the noise bands.
+
+So the table could be produced with a small change to the sweep (keep the per-frequency validity, add the region label) and
+the AKR subtraction, and it would then be the evidence for the cells without the unmodelled sources.  It was not built in this
+piece of work, because the supply side that is modelled is AKR alone and the result would restate the 0.4 % above.
+
+## Where it is set
+
+`config/requirements/requirements.yaml`, `verification_status.yaml`, `srm_catalog.yaml` (generated), the SRM workbook and
+Rev H (`Plans/amend_revh_wp12_decisions_2026-12-31.py` of the Dissertation), following `docs/requirements-traceability.md`.
