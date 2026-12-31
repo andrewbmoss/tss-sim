@@ -105,7 +105,7 @@
   },
   "config_sha256": "fdd6970dea76c31b9266186821be7aae2ab1f6f61e22930008dcc280f0a10ff2",
   "configuration": "",
-  "created_utc": "2026-12-31T15:39:36+00:00",
+  "created_utc": "2026-12-31T15:42:14+00:00",
   "environment": {
     "host": "HeartOfGold",
     "platform": "Windows-10-10.0.26300-SP0",
@@ -115,19 +115,19 @@
   "error": null,
   "git": {
     "branch": "claude/wp12-census-1798729616",
-    "commit": "134e9fe2656754f9908233a8102f751c9b58d144",
+    "commit": "94bbe60b4e62e6115f24b087abcd76b4930e95ec",
     "dirty": false,
     "dirty_files": []
   },
   "inputs": [],
   "notes": "Census of intense noise bands on ISIS ionograms near 1400 km, by region, band segment and year",
   "outputs": [
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_inputs.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_ionograms.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_bands.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_occurrence.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_noise_bands.png",
-    "data\\reference\\wp12_p4_isis_noise_bands\\summary.md"
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_inputs.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_ionograms.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_bands.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_occurrence.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_noise_bands.png",
+    "data\\reference\\wp12_p4_isis_census\\summary.md"
   ],
   "seed": 20260921,
   "seeds": {},

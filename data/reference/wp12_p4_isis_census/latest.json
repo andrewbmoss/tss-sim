@@ -1,15 +1,15 @@
 {
   "study": "wp12_isis_noise_bands",
   "status": "implemented",
-  "run_directory": "data\\reference\\wp12_p4_isis_noise_bands",
-  "manifest": "data\\reference\\wp12_p4_isis_noise_bands\\manifest.json",
+  "run_directory": "data\\reference\\wp12_p4_isis_census",
+  "manifest": "data\\reference\\wp12_p4_isis_census\\manifest.json",
   "outputs": [
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_inputs.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_ionograms.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_bands.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_census_occurrence.csv",
-    "data\\reference\\wp12_p4_isis_noise_bands\\wp12_isis_noise_bands.png",
-    "data\\reference\\wp12_p4_isis_noise_bands\\summary.md"
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_inputs.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_ionograms.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_bands.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_census_occurrence.csv",
+    "data\\reference\\wp12_p4_isis_census\\wp12_isis_noise_bands.png",
+    "data\\reference\\wp12_p4_isis_census\\summary.md"
   ],
   "metrics": {
     "altitude_window_km": [

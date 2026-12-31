@@ -18,4 +18,4 @@ The next step, not done here: a plasma-frequency mask for every ionogram (TOPIST
 
 ---
 
-Run 2026-12-31T15:39:37+00:00.  Provenance is in `manifest.json` next to this file.  Rerunning `tss study wp12_isis_noise_bands` from the same commit and the same configuration reproduces it.
+Run 2026-12-31T15:42:15+00:00.  Provenance is in `manifest.json` next to this file.  Rerunning `tss study wp12_isis_noise_bands` from the same commit and the same configuration reproduces it.

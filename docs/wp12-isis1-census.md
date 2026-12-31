@@ -2,7 +2,7 @@
 
 Written 31 December 2026.  Andrew answered the card on 31 December 2026 with "4. Yes, give me the citation for Hartz1969 if I need to retrieve it"; the coordinator session reported that as approval of the small census and about 20 MB of public files.  Hartz (1969) is not in `References` yet
 and is **not read or cited here**.  Study `wp12_isis_noise_bands`; data source `spdf_isis1_os2` (`src/tss/data/spdf_isis1_os2.py`);
-pin `data/reference/wp12_p4_isis_noise_bands`.  The feasibility check that led to it is `docs/wp12-p4-isis-feasibility.md`.
+pin `data/reference/wp12_p4_isis_census`.  The feasibility check that led to it is `docs/wp12-p4-isis-feasibility.md`.
 
 ## What it answers, and what it does not
 
@@ -54,7 +54,7 @@ boundary between mid-latitude and equatorial is 40 degrees and is a parameter, b
 ionograms of one year within 15 minutes of the last; the table gives shares of ionograms and of passes (the ionograms of a pass are not
 independent: 164 ionograms are 68 passes).
 
-## Results (pin `wp12_p4_isis_noise_bands`)
+## Results (pin `wp12_p4_isis_census`)
 
 **Headline numbers** (`summary.md` of the pin): 164 ionograms in 68 passes between 900 and 1,432 km (ISIS-1 18, ISIS-2 146; auroral 46, mid-latitude 52, equatorial 66); 320 bands, 52 % of them on the gyro ladder; left out: 9 outside the altitude window, 7 without a usable frequency axis, 0 unreadable.  The figure `wp12_isis_noise_bands.png` shows the band centres over the gyro-frequency (peaks at n = 1 and 2) and the shares below.
 
