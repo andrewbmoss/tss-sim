@@ -37,6 +37,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -2403,6 +2404,198 @@ def _fig_wp7_p3_40m_startrule(out: Path, *, source: str | Path | None = None) ->
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, frameon=False, fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.02))
     return style.savefig(fig, Path(out) / "wp7_p3_40m_startrule", formats=("pdf", "png"))
+
+
+def root_path(source: str | Path | None, default: str) -> Path:
+    """``source`` when given, else ``default`` under the repository root."""
+    from tss.config import repo_root
+
+    return Path(source) if source is not None else repo_root() / default
+
+
+_WP7_RECORDS = "data/reference/wp7_p3_sweep_defaults2/trade_space_records.csv"
+_WP7_SURFACE_PANELS = (("O1", "min", "(a) O1, solar minimum"), ("O1", "max", "(b) O1, solar maximum"),
+                       ("O2", "min", "(c) O2, solar minimum"), ("O2", "max", "(d) O2, solar maximum"))
+_WP7_SLICE_ANTENNAS = (5, 20)
+
+
+def wp7_ci_lower(text: str) -> float:
+    """The lower end of a Wilson interval stored as ``"[lo, hi]"`` in a cells file."""
+    return float(text.strip().strip("[]").split(",")[0])
+
+
+def wp7_surface_cell(row: dict[str, str]) -> tuple[float, bool, bool]:
+    """``(share, closes, sure)`` of one crossed cell: the lower of the SCI-05 and SCI-07 shares at threshold, whether the label starts with
+    ``closes``, and whether the cell closes with the Wilson 95 per cent lower bound of both shares at or above 0.95."""
+    share = min(float(row["sci05_share_threshold"]), float(row["sci07_share_threshold"]))
+    closes = row["label"].startswith("closes")
+    sure = closes and min(wp7_ci_lower(row["sci05_ci_threshold"]), wp7_ci_lower(row["sci07_ci_threshold"])) >= 0.95
+    return share, closes, sure
+
+
+@register_figure(
+    "wp7_p3_surfaces",
+    description="WP7 P3: the trade-space surfaces, altitude against antenna length for O1 and O2 at solar minimum and maximum: the lower of the SCI-05 and SCI-07 shares at threshold, the closing cells outlined, the sure ones dotted.",
+    inputs=(_WP7_DEFAULTS,),
+    status="implemented",
+    produced_by="tss study trade_space (reference wp7_p3_sweep_defaults2)",
+)
+def _fig_wp7_p3_surfaces(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """Four panels (O1 and O2, solar minimum and maximum), altitude across and antenna length down, the 64 crossed cells of the sweep on the
+    tracker defaults and `ring_partner`.  Colour and the printed value are the lower of the SCI-05 and SCI-07 shares at threshold; a heavy
+    outline marks a cell whose label starts with ``closes``, and a dot a closing cell whose Wilson 95 per cent lower bound is at or above 0.95
+    on both shares.  The 1400 km column is the goal altitude and is drawn, not hidden."""
+    from matplotlib.patches import Rectangle
+
+    from tss.figures import style
+
+    cells = wp7_crossed_cells(read_table(root_path(source, _WP7_DEFAULTS)), [])
+    style.use()
+    fig, axes = style.figure(2, 2, figsize=(6.8, 6.3), gridspec_kw={"wspace": 0.12, "hspace": 0.4, "bottom": 0.16, "top": 0.96})
+    cmap = style.sequential("blue")
+    image = None
+    for ax, (orbit, solar, title) in zip(axes.ravel(), _WP7_SURFACE_PANELS, strict=True):
+        grid = [[wp7_surface_cell(cells[(alt, ant, orbit, solar)])[0] for alt in _WP7_ALTITUDES] for ant in _WP7_ANTENNAS]
+        image = ax.imshow(grid, cmap=cmap, vmin=0.6, vmax=1.0, aspect="auto", origin="upper")
+        for i, ant in enumerate(_WP7_ANTENNAS):
+            for j, alt in enumerate(_WP7_ALTITUDES):
+                share, closes, sure = wp7_surface_cell(cells[(alt, ant, orbit, solar)])
+                ink = "white" if share >= 0.82 else style.INK
+                ax.text(j, i + 0.08, f"{share:.2f}", ha="center", va="center", fontsize=8.5, color=ink)
+                if closes:
+                    ax.add_patch(Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, edgecolor=style.INK, linewidth=2.0, zorder=4, clip_on=False))
+                if sure:
+                    ax.plot([j], [i - 0.27], "o", markersize=4.2, markerfacecolor="white", markeredgecolor=style.INK,
+                            markeredgewidth=0.8, zorder=5)
+        ax.set_xticks(range(len(_WP7_ALTITUDES)), [str(a) if a != 1400 else "1400\n(goal)" for a in _WP7_ALTITUDES], fontsize=8.5)
+        ax.set_yticks(range(len(_WP7_ANTENNAS)), [str(a) for a in _WP7_ANTENNAS], fontsize=8.5)
+        ax.set_xlabel("altitude (km)", fontsize=9)
+        ax.set_title(title, loc="left", fontsize=9.5)
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("antenna length (m)", fontsize=9)
+    cbar = fig.colorbar(image, ax=axes.ravel().tolist(), shrink=0.8, pad=0.025, aspect=30)
+    cbar.set_label("lower of the SCI-05 and SCI-07 shares at threshold", fontsize=8.5)
+    cbar.outline.set_visible(False)
+    style.caption(fig, "Heavy outline: the label starts with 'closes'.  Dot: a closing cell whose Wilson 95 % lower bound is at or above 0.95\n"
+                       "on both shares.  1400 km is the goal altitude, drawn and not hidden.  The 64 crossed cells of wp7_p3_sweep_defaults2.",
+                  y=0.04)
+    return style.savefig(fig, Path(out) / "wp7_p3_surfaces", formats=("pdf", "png"))
+
+
+_SLICE_SUFFIX = re.compile(r"_(p[\d.]+w|d[\d.]+ms)$")
+
+
+def wp7_slice_series(rows: list[dict[str, str]], antenna_m: int, axis: str) -> list[tuple[float, float, float, float]]:
+    """``[(x, share, lo, hi), ...]`` of the SCI-07 share at threshold at 900 km, O1, solar minimum, for one antenna: the crossed cell (1 W,
+    26.8 ms) and the one-factor slices along ``axis`` (``"power_w"`` or ``"dwell_ms"``), sorted by ``x``.  ``lo`` and ``hi`` are the Wilson 95 per cent interval."""
+    other = "dwell_ms" if axis == "power_w" else "power_w"
+    base = {"power_w": 1.0, "dwell_ms": 26.8}[other]
+    pts = []
+    for r in rows:
+        if (int(r["altitude_km"]), int(r["antenna_length_m"]), r["orbit_class"], r["solar"]) != (900, antenna_m, "O1", "min"):
+            continue
+        sliced = r["slice"] in ("True", "true", "1")
+        if sliced and not _SLICE_SUFFIX.search(r["cell"]):
+            continue
+        if abs(float(r[other]) - base) > 1.0e-9:
+            continue
+        lo, hi = (float(v) for v in r["sci07_ci_threshold"].strip().strip("[]").split(","))
+        pts.append((float(r[axis]), float(r["sci07_share_threshold"]), lo, hi))
+    return sorted(pts)
+
+
+@register_figure(
+    "wp7_p3_slices",
+    description="WP7 P3: the one-factor slices at 900 km, O1, solar minimum: the SCI-07 share at threshold against transmit power and against dwell, 5 and 20 m antennas, Wilson 95 per cent intervals.",
+    inputs=(_WP7_DEFAULTS,),
+    status="implemented",
+    produced_by="tss study trade_space (reference wp7_p3_sweep_defaults2)",
+)
+def _fig_wp7_p3_slices(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) SCI-07 share at threshold against transmit power (0.1, 0.25, 0.5 and 1 W at 26.8 ms) and (b) against dwell (13.4, 26.8 and 40.2 ms at
+    1 W), 900 km, O1, solar minimum, the 5 and 20 m antennas.  The 1 W, 26.8 ms point is the crossed cell.  Bars are the Wilson 95 per cent
+    interval of the share; the dashed line is 0.95."""
+    from tss.figures import style
+
+    rows = read_table(root_path(source, _WP7_DEFAULTS))
+    style.use()
+    fig, (a, b) = style.figure(1, 2, figsize=(6.8, 3.4), gridspec_kw={"wspace": 0.3, "bottom": 0.27, "top": 0.9}, sharey=True)
+    for k, ant in enumerate(_WP7_SLICE_ANTENNAS):
+        marker = ("o", "s")[k]
+        for ax, axis in ((a, "power_w"), (b, "dwell_ms")):
+            pts = wp7_slice_series(rows, ant, axis)
+            x = [p[0] for p in pts]
+            y = [p[1] for p in pts]
+            err = [[p[1] - p[2] for p in pts], [p[3] - p[1] for p in pts]]
+            ax.errorbar(x, y, yerr=err, fmt=f"-{marker}", color=style.SERIES[k], markersize=4, linewidth=1.3, capsize=2.5,
+                        label=f"{ant} m antenna", zorder=3)
+    for ax in (a, b):
+        ax.axhline(0.95, color=style.INK_MUTED, linestyle="--", linewidth=1.0, zorder=2)
+        style.grid(ax)
+    a.set_xscale("log")
+    a.set_xticks([0.1, 0.25, 0.5, 1.0], ["0.1", "0.25", "0.5", "1"])
+    a.minorticks_off()
+    a.set_xlabel("transmit power (W), dwell 26.8 ms")
+    b.set_xticks([13.4, 26.8, 40.2])
+    b.set_xlabel("dwell (ms), power 1 W")
+    a.set_ylabel("SCI-07 share at threshold")
+    a.set_ylim(0.15, 1.03)
+    a.set_title("(a) against transmit power", loc="left", fontsize=9.5)
+    b.set_title("(b) against dwell", loc="left", fontsize=9.5)
+    a.legend(frameon=False, fontsize=8, loc="lower right")
+    style.caption(fig, "900 km, O1, solar minimum.  Bars: Wilson 95 % interval.  Dashed: 0.95.  The 1 W, 26.8 ms point of each line is the crossed cell.", y=0.03)
+    return style.savefig(fig, Path(out) / "wp7_p3_slices", formats=("pdf", "png"))
+
+
+def wp7_ins10_series(cells: dict[tuple[int, int, str, str], dict[str, str]], records: list[dict[str, str]],
+                     antenna_m: int) -> list[tuple[int, float, float]]:
+    """``[(altitude_km, median_db, share_at_threshold), ...]`` of the INS-10 record of the O1, solar minimum crossed cells of one antenna."""
+    by_cell = {r["cell"]: r for r in records if r["requirement"] == "INS-10"}
+    pts = []
+    for alt in _WP7_ALTITUDES:
+        rec = by_cell[cells[(alt, antenna_m, "O1", "min")]["cell"]]
+        pts.append((alt, float(rec["achieved_median"]), float(rec["share_threshold"])))
+    return pts
+
+
+@register_figure(
+    "wp7_p3_ins10",
+    description="WP7 P3: INS-10, logged and not scored: the median level in dB and the share of scenes at or above the 10 dB threshold against altitude, one line per antenna, O1 at solar minimum.",
+    inputs=(_WP7_DEFAULTS, _WP7_RECORDS),
+    status="implemented",
+    produced_by="tss study trade_space (reference wp7_p3_sweep_defaults2)",
+)
+def _fig_wp7_p3_ins10(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) Median INS-10 level (dB) of the crossed cells against altitude, one line per antenna length, O1, solar minimum, with the 10 dB threshold
+    dashed.  (b) The share of scenes at or above 10 dB.  INS-10 is logged and not scored."""
+    from tss.figures import style
+
+    cells_path = root_path(source, _WP7_DEFAULTS)
+    records_path = cells_path.with_name("trade_space_records.csv") if source is not None else root_path(None, _WP7_RECORDS)
+    cells = wp7_crossed_cells(read_table(cells_path), [])
+    records = read_table(records_path)
+    style.use()
+    fig, (a, b) = style.figure(1, 2, figsize=(6.8, 3.6), gridspec_kw={"wspace": 0.32, "bottom": 0.26, "top": 0.84})
+    for k, ant in enumerate(_WP7_ANTENNAS):
+        pts = wp7_ins10_series(cells, records, ant)
+        a.plot([p[0] for p in pts], [p[1] for p in pts], "-o", color=style.SERIES[k], markersize=3.5, linewidth=1.3, label=f"{ant} m", zorder=3)
+        b.plot([p[0] for p in pts], [p[2] for p in pts], "-o", color=style.SERIES[k], markersize=3.5, linewidth=1.3, label=f"{ant} m", zorder=3)
+    a.axhline(10.0, color=style.INK_MUTED, linestyle="--", linewidth=1.0, zorder=2)
+    for ax in (a, b):
+        ax.set_xticks(_WP7_ALTITUDES, [str(x) for x in _WP7_ALTITUDES])
+        ax.set_xlabel("altitude (km)")
+        style.grid(ax)
+    a.set_ylabel("median INS-10 level (dB)")
+    b.set_ylabel("share of scenes")
+    b.set_ylim(-0.02, 1.02)
+    a.set_title("(a) INS-10, logged, not scored:\nmedian level", loc="left", fontsize=9.5)
+    b.set_title("(b) INS-10, logged, not scored:\nshare at or above 10 dB", loc="left", fontsize=9.5)
+    a.legend(frameon=False, fontsize=8, loc="upper right", title="antenna", title_fontsize=8)
+    style.caption(fig, "O1, solar minimum, the crossed cells of wp7_p3_sweep_defaults2.  Dashed: the 10 dB threshold.", y=0.03)
+    return style.savefig(fig, Path(out) / "wp7_p3_ins10", formats=("pdf", "png"))
 
 
 _WP7_C3 = (
