@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from tss.figures import figures, style  # noqa: F401
+from tss.figures import figures, glance_limits, glance_perf, glance_train, style  # noqa: F401
 from tss.figures.figures import (  # noqa: F401
     FIGURES,
     Figure,
