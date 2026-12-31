@@ -1,0 +1,30 @@
+{
+  "study": "zawdie_absorption_field",
+  "status": "implemented",
+  "run_directory": "data\\reference\\wp8_zawdie_absorption_field",
+  "manifest": "data\\reference\\wp8_zawdie_absorption_field\\manifest.json",
+  "outputs": [
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h08lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h10lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h12lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h14lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h16lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h18lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field_profile_h20lt.csv",
+    "data\\reference\\wp8_zawdie_absorption_field\\zawdie_absorption_field.json",
+    "data\\reference\\wp8_zawdie_absorption_field\\summary.md"
+  ],
+  "metrics": {
+    "items": 18,
+    "reproduced": 3,
+    "reproduced_field_free": 2,
+    "differs_cause_not_isolated": 1,
+    "not_reproduced": 14
+  },
+  "work_packages": [
+    "WP8"
+  ],
+  "claims": [
+    "C1"
+  ]
+}
