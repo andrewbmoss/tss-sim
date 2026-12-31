@@ -2861,3 +2861,24 @@ Strict at 4ba332e, clean tree, `python scripts/wp7_p3_run.py --stages route5_tru
 are pinned (one seed, 150 pairs; note in `data/reference/wp7_p3_diag_route_two_900km_truth.md`).  With the true O and X ranges inverted, the noise-free height-shift median error at 900 km is 42, 51, 45 and 53 m at 1, 2, 4.4 and 8.7 min at
 every antenna length, against 1.0 to 3.0 km with the tracker's trace (500 km, 5 m: 254, 204, 68 and 132 m), so the 900 km error is the trace the tracker reads.  The drift error improves clearly only at 5 m (median 44 to 23 m/s at 1 min),
 little at 10 m, not at 20 m.  `sigma_w` does not apply to one seed (it is the spread down the seeds, three or more needed).  This replaces the "exploratory, not pinned" bullet above.  The tracker rows inside these runs are not like for like with the pins.
+
+## At-a-glance figure set (2026-12-31): the processing train, the defaults and the performance
+Branch `claude/figure-set-1798680417`, from master (ae2679c).  Sixteen registered figures drawn from the pins and the live code, no study run; the data and the notes are in `src/tss/figures/glance_{train,perf,limits}.py`, the tests in `tests/unit/test_glance_figures.py`, the PDF and PNG in `figures_out/glance_*`.
+The Technical Volume chapter that uses them is `tv_glance.tex` in the Dissertation repository (branch `claude/figure-set-tv-1798680417`).
+
+| Figure | What it shows | Reads |
+|---|---|---|
+| `glance_chain` (A1) | L0 to L5 and the drift branch, with the live tier names | `config/default.yaml`, the tier classes |
+| `glance_case_chain` (A2) | one Chapman case through every layer | `data/reference/glance_case` |
+| `glance_tracker`, `glance_retrieval` (A3, A4) | the tracker and the retrieval step by step, same case | `glance_case` |
+| `glance_instrument` (A5) | step law, sweep time, dipole efficiency | `default.yaml`, `wp3_antenna_scale` |
+| `glance_switchboard` (B1) | every default on or off, read from the code, with the reason for each off | `TrackerSettings`, `peak.DEFAULTS`, the tier classes |
+| `glance_defaults_timeline`, `glance_defaults_effect` (B2, B3) | the defaults by date with the measured effect, cumulative on the same 400 ISIS-1 records | the WP4 to WP6 M2 pins, `wp7_p3_sweep*` |
+| `glance_scorecard` (C1) | verification status of the 78 requirements and the headline marks | `verification_status.yaml`, the WP6 and WP7 pins |
+| `glance_m2_gate`, `glance_height_budget`, `glance_wp7_map` (C2, C4, C5) | gate shares by segment, height-error terms and tilt sweep, WP7 closing map and the 900 km C3 check | `wp6_startdefaults_*`, `wp6_p6b_m2_isis1`, `wp7_p3_sweep_defaults2`, `wp7_p3_c3_*` |
+| `glance_sci01_isis`, `glance_c3_drift`, `glance_oblique`, `glance_band_edge` (C3, C6, C7, C8) | the open SCI-01 limit, drift routes one and two and the walls, oblique echoes, band edge and sky bracket | the pins named in each figure's footer |
+
+* **Pin carried from PR 151.**  `data/reference/wp6_startdefaults_tilt_sweep` (strict at c50be54) is copied unchanged from open PR 151 (head 23f34a2) so the height-budget figure can read it; if PR 151 merges first, the copy is identical.
+* **`data/reference/glance_case`** is an illustration, not a cited result: one Chapman `mid_day_min` case, seed 1, clutter on, the live defaults, made by `scripts/glance_case.py` in 15 to 25 s from a working tree (its `case.json` records the commit and whether the tree was dirty).
+* **Dropped.**  The A5 link budget at 500, 900 and 1400 km: no pin holds an altitude-by-altitude link budget for the current instrument (`wp3_link_budget` is the inherited point design); the sky bracket (C8) and the WP7 map (C5) carry that content.
+* **Limits the figures state.**  SCI-01 is not verified on ISIS data (the ISIS-1 "truth" peak is a Chapman cap, 363 of 400 runs); SCI-15 and SCI-23 open at 900 km; ox_gap costs 5 m route-two coverage (0.86 against 0.98 at 2 min, one profile); Rev H, the SRM and `srm_catalog.yaml` still quote older WP6 numbers; `verification_status.yaml` is older than the pins (the scorecard draws its counts as stored).
