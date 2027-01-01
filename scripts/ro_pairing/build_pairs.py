@@ -63,7 +63,8 @@ def average_radar(items):
     ne = np.full((len(items), len(GRID)), np.nan)
     de = np.full_like(ne, np.nan)
     for i, r in enumerate(items):
-        ok = np.isfinite(r["ne"]) & (r["ne"] > 0)
+        # Deviation 3 of the protocol: gates below 150 km are not used (the RO screen uses 150 km too)
+        ok = np.isfinite(r["ne"]) & (r["ne"] > 0) & (r["alt"] >= 150.0)
         if ok.sum() < 3:
             continue
         ne[i] = np.interp(GRID, r["alt"][ok], r["ne"][ok], left=np.nan, right=np.nan)
