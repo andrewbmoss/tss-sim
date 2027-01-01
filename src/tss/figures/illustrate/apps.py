@@ -339,8 +339,9 @@ def draw_app_geoloc(theme: Theme, *, size_in=(12.8, 7.2), dpi: int = 100):
         theme, size=8.9, color=theme.ink2)
     _frame_text(fig, theme, "RF geolocation: the ionosphere delays the signal, and the delay depends on the whole profile",
                 "A delay measured through the plasma is longer than the vacuum path; at HF it is tens of kilometres, so the ionosphere has to be modelled, topside included.",
-                "Sources: dispersive delay 40.3·TEC/f² and the broadcast GNSS correction (Klobuchar 1987; Feess & Stephens 1987); ionospheric error in HF geolocation "
-                "(Dao 2016; Nickisch 2016; Jain 2018); topside scale-height spread (Stankov 2003).",
+                "Sources: dispersive delay 40.3·TEC/f² and the broadcast GNSS correction (Klobuchar 1987; Feess & Stephens 1987); the mirror-model error in HF geolocation "
+                "(Dao 2016, which comes from neglecting the geomagnetic field and not from the density profile); HF geolocation (Nickisch 2016; Jain 2018); "
+                "topside scale-height spread (Stankov 2003).",
                 "Calculation for illustration: TEC of the at-a-glance case layer, to 2,000 km, plasmasphere neglected; skywave geolocation reflects at or below the F2 peak.")
     _route(fig, theme, "Route to the benefit: TEC-constrained models that no longer assume the topside shape, and transionospheric paths whose medium is known.")
     return fig

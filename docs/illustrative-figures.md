@@ -47,7 +47,7 @@ The calculation of the HF and geolocation figures takes the case layer, varies o
 topside scale heights for one TEC quoted in the proposal deck from Stankov 2003) and holds the TEC to 2,000 km fixed, so foF2 falls from 6.5 to 5.4 and
 4.6 MHz and the highest usable frequency on a 2,000 km hop from 20.2 to 16.8 and 14.3 MHz (mirror at hmF2, spherical Earth, no bottomside delay; a first
 estimate).  The plasmasphere is neglected.  The radar figure uses a one-hop mirror model at a fixed take-off elevation.  Sources named on the figures are context
-for the size of the ionospheric error and are listed in the notes of the Dissertation repository (branch `claude/whitepaper-framing`); read the full text
+for the size of the ionospheric error (the range error that Dao 2016 reports for HF geolocation comes from neglecting the geomagnetic field in the mirror model and not from a wrong density profile, so the geolocation figure does not use it as an ionospheric-profile error) and are listed in the notes of the Dissertation repository (branch `claude/whitepaper-framing`); read the full text
 before quoting a number from one.
 
 ## Movies
