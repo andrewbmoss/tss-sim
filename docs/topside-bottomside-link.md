@@ -87,7 +87,7 @@ RMS error at 2000 km (reference: MUF 12.0 %, skip 307 km, registration 234 km, p
 
 The typical scene is helped (the update has a smaller MUF error than the reference for 71 % of truths at 500 km and 62 % at 700 km) but the heavy tail of
 the peak errors (hmF2 errors of 100 to 300 km with foF2 errors of 25 to 80 %) makes the RMS MUF error worse than leaving the
-model alone (18.8 and 20.1 % against 12.0 %).  Skip distance improves by 47 % (500 km) of the reference's squared error, registration by 29 %, at 2000 km.  Using the
+model alone (18.8 and 20.1 % against 12.0 %).  Skip distance improves by 47 % (500 km) of the reference's squared error, registration by 29 %, at 2000 km.  At 700 km the ungated update is worse than the reference in skip (25 %) and registration (7 %: 242 km against 234 km).  Using the
 update only where the instrument reports an hmF2 sigma of at most 20 km keeps MUF at the reference's level (11.8 and 12.0 %), improves skip and registration by
 about 20 to 30 %, and discards 59 to 67 % of the scenes.  A 40 km gate does not remove the tail (MUF 17 %).  Figure `link_sim_vs_isis`.  This is the
 simulated instrument on IRI scenes; the ISIS-2 retrievals (above) are worse, so the two cases are stated separately.
@@ -125,7 +125,7 @@ modelling might improve the assimilation, which is the route tested here.
 3. The benefit requires a peak error smaller than the model's: about 3 % in foF2 and 15 km in hmF2 or better for registration; the MUF benefit is small by about
    10 % in foF2 (10.6 % against 12.0 %) and negative at 20 %.
    * With the errors of the simulated sounder (10 m, 500 and 700 km) the typical case is helped but the RMS MUF error is worse than the reference unless the update is used
-     only where the reported hmF2 sigma is at most 20 km; skip and registration improve by 20 to 30 % of the squared error.
+     only where the reported hmF2 sigma is at most 20 km; the gated update improves skip and registration by 18 to 29 % of the squared error, the ungated one at 500 km by 47 % and 29 %, and at 700 km it is worse in both.
    * With the errors measured on ISIS-2 ionograms (TOPIST and layered peaks) the update hurts MUF and registration.  SCI-01 is not verified on ISIS data (hmF2 46.6 km).
    * Through a TEC, a measured topside shape cuts the foF2 error of a TEC-inferred peak from 13 % to 2 to 6 % in simulation, and the MUF error to 6 to 8 %.
 4. Not claimed: a measured topside correlation with the bottomside; any result that carries the simulated accuracy over to real data.
