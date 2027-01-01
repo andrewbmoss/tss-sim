@@ -120,7 +120,9 @@ def peak_row(res: Any) -> dict[str, Any]:
             return float("nan")
         return x
 
+    pfl = dict((prof.flags or {}).get("peak_flag") or {})
     return {
+        "peak_unreliable": bool(pfl.get("unreliable", True)), "peak_flag_score": g(pfl, "score"),
         "peak_status": str(pf.get("status", "absent")), "peak_source": str(pk.get("source", "")), "peak_fallback": str(pf.get("fallback")),
         "nmf2_true": nm_t, "hmf2_true_m": hm_t, "fo_true_hz": float(plasma_frequency(nm_t)),
         "scale_height_true_m": g(ex, "plasma_scale_height_km") * 1.0e3,
