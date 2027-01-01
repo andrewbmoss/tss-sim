@@ -86,7 +86,7 @@ RMS error at 2000 km (reference: MUF 12.0 %, skip 307 km, registration 234 km, p
 | perfect peak | 2.3 | 61 | 124 | 117 |
 
 The typical scene is helped (the update has a smaller MUF error than the reference for 71 % of truths at 500 km and 62 % at 700 km) but the heavy tail of
-the peak errors (hmF2 errors of 100 to 300 km with foF2 errors of 25 to 80 %, at low and high latitude) makes the RMS MUF error worse than leaving the
+the peak errors (hmF2 errors of 100 to 300 km with foF2 errors of 25 to 80 %) makes the RMS MUF error worse than leaving the
 model alone (18.8 and 20.1 % against 12.0 %).  Skip distance improves by 47 % (500 km) of the reference's squared error, registration by 29 %, at 2000 km.  Using the
 update only where the instrument reports an hmF2 sigma of at most 20 km keeps MUF at the reference's level (11.8 and 12.0 %), improves skip and registration by
 about 20 to 30 %, and discards 59 to 67 % of the scenes.  A 40 km gate does not remove the tail (MUF 17 %).  Figure `link_sim_vs_isis`.  This is the
@@ -113,8 +113,8 @@ reference's hmF2 instead of the sounder's (which carries a 10 km error) raises t
 the sounder is the larger part of the registration benefit.  Figure `link_tec_route`.
 
 Limits: the measured shape is the truth's shape scaled by an error, not a retrieval, and a sounder at 500 to 900 km sees only the part of the topside below it
-(the scale error of the part above is an extrapolation); the truth's topside options are the published model spread, and IRI-2001 is a known thick-topside
-case that drives most of the 13 % model error (the NeQuick truths give 2.4 %); TEC error is one relative number.  Nickisch et al. (2016, Radio Science
+(the scale error of the part above is an extrapolation); the truth's topside options are the published model spread, and truths with another topside option
+drive most of the 13 % model error (truths sharing the reference's option give 2.4 %); TEC error is one relative number.  Nickisch et al. (2016, Radio Science
 51(3), 184 to 193) state that GNSS TEC is dominated by the topside and plasmasphere, that skywave paths stay in the lower bottomside, and that better topside
 modelling might improve the assimilation, which is the route tested here.
 
