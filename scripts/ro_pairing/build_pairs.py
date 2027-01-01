@@ -26,11 +26,11 @@ WINDOWS = {"tight": (250.0, 15.0), "primary": (500.0, 30.0), "wide": (1000.0, 60
 GRID = np.arange(100.0, 1300.0 + 1e-6, 5.0)
 
 
-def load_radar(root: Path, kindats=(1800, 1801, 1802)):
+def load_radar(root: Path, kindats=(1800, 1801, 1802), files_sub="experiments/files", madrigal_sub=None):
     """Radar integrations as a list of dicts (file, time, alt, ne, dne), from the isprint cache."""
     mad = root.parent / "madrigal"
     recs = []
-    for f in sorted((root / "experiments" / "files").glob("files_*.txt")):
+    for f in sorted((root / files_sub).glob("files_*.txt")):
         for line in f.read_text(encoding="utf8").splitlines():
             p = line.split(",")
             if len(p) < 7 or not p[1].strip().isdigit() or int(p[1]) not in kindats:
@@ -114,11 +114,15 @@ def ro_screen(p):
     return True, "ok"
 
 
-def main(root, radar, lat, lon, window):
+def main(root, radar, lat, lon, window, files_sub="experiments/files", kindats="1800,1801,1802", cache_tag="", sites_spec=""):
     root = Path(root)
     dist_km, dt_min = WINDOWS[window]
     site = (float(lat), float(lon))
-    rad = load_radar(root)
+    rad = load_radar(root, tuple(int(k) for k in kindats.split(",")), files_sub)
+    sites = {radar: site}
+    for item in [x for x in sites_spec.split(",") if x]:
+        nm, la, lo = item.split(":")
+        sites[nm] = (float(la), float(lo))
     by_day = defaultdict(list)
     for r in rad:
         by_day[r["time"].date()].append(r)
@@ -134,11 +138,11 @@ def main(root, radar, lat, lon, window):
             tar = root / "cosmic" / mission / str(day.year) / f"ion_{day.year}_{day.timetuple().tm_yday:03d}.tar.gz"
             if not tar.exists():
                 continue
-            pk = cache_dir / f"{mission}_{day.isoformat()}.pkl"
+            pk = cache_dir / (f"{mission}_{day.isoformat()}{cache_tag}.pkl")
             if pk.exists():
                 profs = pickle.loads(pk.read_bytes())
             else:
-                profs = extract_day(tar, mission, {radar: site}, keep_km=1500.0)
+                profs = extract_day(tar, mission, sites, keep_km=1500.0)
                 pk.write_bytes(pickle.dumps(profs))
             for p in profs:
                 n_ro_seen += 1
@@ -181,4 +185,4 @@ def main(root, radar, lat, lon, window):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:10])

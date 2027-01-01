@@ -1,7 +1,7 @@
 """Fetch electron-density profiles from Madrigal for the files listed under <root>/experiments/files.
 
 One isprint request per file, whole file, parameters below.  Identity comes from the TSS_MADRIGAL_*
-environment variables, never from a file.  Usage: fetch_radar_profiles.py <root> <kindat,kindat> [max_files]
+environment variables, never from a file.  Usage: fetch_radar_profiles.py <root> <kindat,kindat> [max_files] [files_sub]
 """
 from __future__ import annotations
 
@@ -14,11 +14,11 @@ from tss.data import madrigal as m
 PARMS = ["YEAR", "MONTH", "DAY", "HOUR", "MIN", "SEC", "GDALT", "GDLAT", "GLON", "AZM", "ELM", "NE", "DNE"]
 
 
-def main(root: str, kindats: str, max_files: str = "0") -> None:
+def main(root: str, kindats: str, max_files: str = "0", files_sub: str = "experiments/files") -> None:
     root_p = Path(root)
     want = {int(k) for k in kindats.split(",")}
     n = 0
-    for f in sorted((root_p / "experiments" / "files").glob("files_*.txt")):
+    for f in sorted((root_p / files_sub).glob("files_*.txt")):
         for line in f.read_text(encoding="utf8").splitlines():
             parts = line.split(",")
             if len(parts) < 7 or not parts[1].strip().isdigit() or int(parts[1]) not in want:
