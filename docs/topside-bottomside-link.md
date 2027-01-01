@@ -109,7 +109,7 @@ its bottomside part 13 km.  TEC is integrated from 80 to 2000 km; the plasmasphe
 
 With an exact TEC the foF2 errors are 13.2 % (model slab) and 2.2, 2.5 and 3.7 % (measured shape at 0, 5 and 10 % error).  The measured shape beats the model slab
 as long as its scale error stays below about 45 % (foF2 error against scale error: 6.6 % at 20 %, 12.1 % at 40 %, 14.5 % at 50 %, exact TEC).  Giving the
-reference's hmF2 instead of the sounder's (which carries a 10 km error) costs a factor of about two in MUF and leaves registration where the TEC-only update is, so hmF2 from
+reference's hmF2 instead of the sounder's (which carries a 10 km error) raises the MUF error from 6.1 to 8.6 % (10 % TEC error) and leaves registration at the TEC-only level (221 km), so hmF2 from
 the sounder is the larger part of the registration benefit.  Figure `link_tec_route`.
 
 Limits: the measured shape is the truth's shape scaled by an error, not a retrieval, and a sounder at 500 to 900 km sees only the part of the topside below it
