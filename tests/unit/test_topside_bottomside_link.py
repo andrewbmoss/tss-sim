@@ -98,3 +98,37 @@ def test_figures_are_registered():
 
     for name in ("link_peak_share", "link_update_dose", "link_isr_check"):
         assert FIGURES[name].status == "implemented"
+
+
+def test_slab_and_tec_inference_recover_an_exact_layer():
+    from tss.studies import topside_bottomside_link_tec as tec
+
+    alt = np.arange(80.0, 2000.0, 2.0)
+    z = (alt - 300.0) / 60.0
+    ne = 1e12 * np.exp(0.5 * (1.0 - z - np.exp(-z)))
+    s = tec.slab(alt, ne, 300.0, 2000.0)
+    assert math.isclose(s["nmf2"], 1e12, rel_tol=1e-3)
+    assert s["tau_top_km"] > s["tau_bot_km"] > 0
+    assert math.isclose(s["tec"], np.trapezoid(ne, alt) * 1e3, rel_tol=1e-9)
+    # the truth is the reference: every scheme gives back the reference's own peak
+    fo = math.sqrt(80.6 * 1e12) / 1e6
+    inf = tec.infer_peaks(s, s, 300.0, 300.0, fo, tec_rel_error=0.0, scale_error=0.0, hm_error_km=0.0)
+    for v in inf.values():
+        assert math.isclose(v["fof2_mhz"], fo, rel_tol=1e-6) and math.isclose(v["hmf2_km"], 300.0)
+    # a 10 per cent TEC error is a 5 per cent error in foF2 for the model scheme (foF2 goes as the square root of NmF2)
+    hi = tec.infer_peaks(s, s, 300.0, 300.0, fo, tec_rel_error=0.10, scale_error=0.0, hm_error_km=0.0)["tec_model"]
+    assert math.isclose(hi["fof2_mhz"] / fo, math.sqrt(1.10), rel_tol=1e-6)
+
+
+def test_sim_error_pool_reads_the_pinned_columns(tmp_path):
+    from tss.studies import topside_bottomside_link_sim as sim
+
+    head = "configuration,scene_band,scene_weight,peak_estimate_delivered,nmf2_error_fractional,hmf2_error_m,hmf2_sigma_m\n"
+    rows = ["wp7_a1_500km_10m_o1_min,1,0.5,True,0.21,-4000,15000\n", "wp7_a1_500km_10m_o1_max,1,0.5,False,nan,nan,nan\n",
+            "wp7_a1_500km_10m_o1_min,0,0.5,True,0.1,1000,9000\n", "wp7_a1_900km_10m_o1_min,1,0.5,True,0.1,1000,9000\n"]
+    f = tmp_path / "runs.csv"
+    f.write_text(head + "".join(rows), encoding="utf-8")
+    p = sim.error_pool(f, 500, 10, ["o1_min", "o1_max"])
+    assert p["n_scenes"] == 2 and list(p["delivered"]) == [True, False]
+    assert math.isclose(p["dfof2_pct"][0], 10.0, abs_tol=1e-9) and math.isclose(p["dhmf2_km"][0], -4.0) and math.isclose(p["sigma_km"][0], 15.0)
+    assert math.isclose(float(p["weight"].sum()), 1.0)

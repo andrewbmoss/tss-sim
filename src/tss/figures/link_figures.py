@@ -242,3 +242,89 @@ def _fig_link_isr_check(out: Path, *, source: str | Path | None = None) -> list[
     style.caption(fig, f"{s['n_windows']} radar windows (ISIS-1, ISIS-2 coincidences); {s['paired_cases_with_all_four']} ISIS-2 cases with all four profiles.  "
                   "Retrieved peaks are from the ISIS-2 ionograms, not a verification of SCI-01.  A perfect peak lowers MUF error but not registration: the measured bottomside thickness varies about twice as much as IRI's.", y=-0.03)
     return style.savefig(fig, Path(out) / "link_isr_check", formats=("pdf", "png"))
+
+
+SIM_UPD_DIR = f"{REF}/topside_bottomside_link_sim"
+TEC_DIR = f"{REF}/topside_bottomside_link_tec"
+SIM_SCENARIOS = (("reference", "IRI reference"), ("sim_500:10", "500 km"), ("sim_500:10_sig20", "500 km, σ ≤ 20 km"), ("sim_700:10", "700 km"),
+                 ("sim_700:10_sig20", "700 km, σ ≤ 20 km"))
+
+
+def sim_rms(summary: dict[str, Any], scenario: str, obs: str, rng: str = "2000") -> float:
+    return float(summary["by_scenario"][scenario][rng][obs]["rms"])
+
+
+@register_figure(
+    "link_sim_vs_isis",
+    description="The F2-peak update with the peak errors of the simulated sounder (10 m antenna at 500 and 700 km, paired foF2 and hmF2 errors of the pinned sweep) and with the ISIS-2 retrievals: the paired errors, the RMS MUF and registration error at 2 Mm against the IRI reference, and the share of truths for which the update is better or worse than the reference.",
+    inputs=(f"{SIM_UPD_DIR}/topside_bottomside_link_sim.json", f"{SIM_UPD_DIR}/sim_pairs.csv", f"{ISR_DIR}/topside_bottomside_link_isr.json"),
+    status="implemented",
+    produced_by="tss study topside_bottomside_link_sim and topside_bottomside_link_isr",
+)
+def _fig_link_sim_vs_isis(out: Path, *, source: str | Path | None = None, isr_source: str | Path | None = None) -> list[Path]:
+    """(a) The paired peak errors drawn (simulated, 500 and 700 km).  (b, c) RMS MUF and registration error at 2 Mm: IRI reference, the simulated
+    updates with and without a gate on the reported hmF2 sigma, and the ISIS-2 retrievals (different truths, so a separate group).  (d) Share of
+    truths for which the simulated update's MUF error is smaller or larger than the reference's."""
+    from tss.config import repo_root
+
+    base = Path(source or SIM_UPD_DIR)
+    base = base if base.is_absolute() else repo_root() / base
+    s = _json(base, "topside_bottomside_link_sim")
+    pairs = read_table(base / "sim_pairs.csv")
+    isr = _json(isr_source or ISR_DIR, "topside_bottomside_link_isr")
+    style = _style()
+    fig, ((a, b), (c, d)) = style.figure(2, 2, figsize=(7.6, 6.6), gridspec_kw={"wspace": 0.34, "hspace": 0.75})
+    for k, cfg in enumerate(("500:10", "700:10")):
+        pts = [(float(r["dhmf2_km"]), float(r["dfof2_pct"])) for r in pairs if r["config"] == cfg and r["delivered"] == "True" and r["pair"] == "0"]
+        a.plot([p[0] for p in pts], [p[1] for p in pts], "o", color=style.SERIES[k], markersize=3.2, alpha=0.7, label=f"{cfg.split(':')[0]} km")
+    a.axhline(0, color=style.INK_MUTED, linewidth=0.8)
+    a.axvline(0, color=style.INK_MUTED, linewidth=0.8)
+    a.set_xlabel("hmF2 error (km)")
+    a.set_ylabel("foF2 error (%)")
+    a.set_title("(a) simulated sounder's peak errors", loc="left", fontsize=8.5)
+    a.legend(loc="lower left", handlelength=1.0, frameon=False)
+    style.grid(a)
+
+    def bars(ax, obs: str, title: str, unit: str) -> None:
+        vals = [sim_rms(s, k, obs) for k, _ in SIM_SCENARIOS]
+        cols = [style.SERIES[4], style.SERIES[0], style.SERIES[0], style.SERIES[1], style.SERIES[1]]
+        xs = list(range(len(vals)))
+        bs = ax.bar(xs, vals, 0.7, color=cols, zorder=3)
+        bs[2].set_alpha(0.55)
+        bs[4].set_alpha(0.55)
+        for x, v in zip(xs, vals, strict=True):
+            ax.text(x, v, f"{v:.1f}" if unit == "%" else f"{v:.0f}", ha="center", va="bottom", fontsize=8)
+        n = len(xs)
+        pt = isr["paired_topist"]
+        iv = [float(pt[k]["2000"][obs]["rms"]) for k in ("reference", "topist", "layered")]
+        x2 = [n + 0.8, n + 1.8, n + 2.8]
+        ax.bar(x2, iv, 0.7, color=[style.SERIES[4], style.SERIES[2], style.SERIES[5]], zorder=3, hatch="//", edgecolor="white")
+        for x, v in zip(x2, iv, strict=True):
+            ax.text(x, v, f"{v:.1f}" if unit == "%" else f"{v:.0f}", ha="center", va="bottom", fontsize=8)
+        ax.set_xticks([*xs, *x2], ["IRI", "500", "500\nσ≤20", "700", "700\nσ≤20", "IRI", "TOP-\nIST", "lay-\nered"], fontsize=7.5)
+        ax.text(2, -0.2, "simulated sounder (km)", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=7.5, color=style.INK_MUTED)
+        ax.text(n + 1.8, -0.2, "ISIS-2 (radar truth)", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=7.5, color=style.INK_MUTED)
+        ax.set_ylabel(unit)
+        ax.set_title(title, loc="left", fontsize=8.5)
+        ax.set_ylim(0, max([*vals, *iv]) * 1.18)
+        style.grid(ax, "y")
+
+    bars(b, "muf_pct", "(b) MUF error, RMS, 2 Mm", "%")
+    bars(c, "reg_el_km", "(c) registration error, RMS, 2 Mm", "km")
+    better = s["better_than_reference"]
+    keys = [k for k, _ in SIM_SCENARIOS if k != "reference"]
+    xs = range(len(keys))
+    bt = [100 * better[k]["2000"]["muf_pct"]["better"] for k in keys]
+    wr = [100 * better[k]["2000"]["muf_pct"]["worse"] for k in keys]
+    d.bar(xs, bt, 0.7, color=style.SERIES[2], label="better", zorder=3)
+    d.bar(xs, wr, 0.7, bottom=bt, color=style.SERIES[7], label="worse", zorder=3)
+    d.set_xticks(list(xs), ["500 km", "500,\nσ≤20", "700 km", "700,\nσ≤20"], fontsize=8)
+    d.set_ylabel("share of truths (%)")
+    d.set_ylim(0, 118)
+    d.set_title("(d) MUF error against the reference", loc="left", fontsize=8.5)
+    d.legend(loc="upper right", ncol=2, handlelength=1.0, frameon=False)
+    style.grid(d, "y")
+    style.caption(fig, "Solid: simulated truths (1536 IRI-based cases, 3 peak-error pairs each) with the peak errors of the simulated sounder; where a gate "
+                  "fails the reference is kept.  Hatched: 22 ISIS-2 cases against radar truth.  σ ≤ 20: update used only when the "
+                  "reported hmF2 sigma is at most 20 km.", y=-0.04)
+    return style.savefig(fig, Path(out) / "link_sim_vs_isis", formats=("pdf", "png"))

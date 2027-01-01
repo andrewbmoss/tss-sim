@@ -953,6 +953,8 @@ from tss.studies import (  # noqa: E402,F401
     sw03_mislabel,
     topside_bottomside_link,
     topside_bottomside_link_isr,
+    topside_bottomside_link_sim,
+    topside_bottomside_link_tec,
     trade_space,
     transcription,
     wp2_p1_iri3d_lateral,

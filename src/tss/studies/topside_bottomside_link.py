@@ -121,13 +121,14 @@ def write_cases(path: Path, rows: list[list[float]]) -> None:
     np.savetxt(path, arr, delimiter=",", header=CASE_HEADER, comments="", fmt="%.10g")
 
 
-def run_matlab(cases: Path, out_mat: Path, *, generate: bool, root: Path) -> None:
+def run_matlab(cases: Path, out_mat: Path, *, generate: bool, root: Path, grid: tuple[float, float, int] | None = None) -> None:
+    h0, dh, nh = grid or (ALT_START, ALT_STEP, ALT_N)
     if out_mat.is_file() and out_mat.stat().st_mtime >= cases.stat().st_mtime:
         return
     if not generate:
         raise StudyInputMissing(
             f"{out_mat} is not on this machine.  Make it with MATLAB and PHaRLAP:\n    matlab -batch \"addpath('matlab/tss'); "
-            f"tss_link_profiles('{cases}', '{out_mat}', {ALT_START:g}, {ALT_STEP:g}, {ALT_N})\"\n"
+            f"tss_link_profiles('{cases}', '{out_mat}', {h0:g}, {dh:g}, {nh})\"\n"
             "or run again with --set topside_bottomside_link.generate=true.")
     from tss.data.local_models import matlab_executable
 
@@ -136,7 +137,7 @@ def run_matlab(cases: Path, out_mat: Path, *, generate: bool, root: Path) -> Non
         raise RuntimeError("no MATLAB found: put 'matlab' on PATH or set TSS_MATLAB")
     q = lambda p: str(Path(p).resolve()).replace("'", "''")  # noqa: E731
     cmd = (f"addpath('{q(root / 'matlab' / 'tss')}'); tss_link_profiles('{q(cases)}', '{q(out_mat)}', "
-           f"{ALT_START:g}, {ALT_STEP:g}, {ALT_N});")
+           f"{h0:g}, {dh:g}, {nh});")
     proc = subprocess.run([exe, "-batch", cmd], capture_output=True, text=True, cwd=str(root), check=False)
     if proc.returncode != 0:
         raise RuntimeError(f"MATLAB exited {proc.returncode} running tss_link_profiles.\n{proc.stdout}\n{proc.stderr}")
@@ -262,7 +263,7 @@ def model_scores(truth, model, ops: list[dict[str, float] | None]) -> list[dict[
     return res
 
 
-def _task(args: tuple) -> list[dict[str, Any]]:
+def score_task(args: tuple) -> list[dict[str, Any]]:
     """One truth and the model profiles to score against it: [(label, ne_row)]."""
     meta, alt, ne_truth, models, ranges, f_frac = args
     truth = make_profile(alt, ne_truth)
@@ -278,7 +279,7 @@ def _task(args: tuple) -> list[dict[str, Any]]:
 
 
 # ----------------------------------------------------------------------------- study
-def _scen(df: float, dh: float) -> str:
+def scenario_name(df: float, dh: float) -> str:
     return f"upd_f{df:g}_h{dh:g}"
 
 
@@ -347,7 +348,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                        "b1_truth": b1_t, "no_f1": f1_t, "fof2_ref": fo, "hmf2_ref": hm, "b0_ref": b0, "b1_ref": b1},
                       score_row(0, b, fof2=fo_t, hmf2=hm_t, b0=b0_t, b1=b1_t, f1=f1_t))
             for df, dh in combos:
-                add({"kind": "update", "base": b["base"], "draw": dr, "truth_id": tid, "scenario": _scen(df, dh)},
+                add({"kind": "update", "base": b["base"], "draw": dr, "truth_id": tid, "scenario": scenario_name(df, dh)},
                     score_row(0, b, fof2=float(np.clip(fo_t * (1.0 + df / 100.0 * z[4]), 1.0, 30.0)),
                          hmf2=float(np.clip(hm_t + dh * z[5], 150.0, 700.0))))
     cases_b = py / f"{tag}_cases.csv"
@@ -380,8 +381,8 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
         sens_tasks.append(({"base": b["base"], "draw": -1, "truth_id": -1}, alt, ref_ne[b["base"]], models, ranges, opts["f_frac"]))
     workers = max(1, int(opts["workers"]))
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        rows = [r for part in ex.map(_task, tasks, chunksize=4) for r in part]
-        sens_rows = [r for part in ex.map(_task, sens_tasks, chunksize=1) for r in part]
+        rows = [r for part in ex.map(score_task, tasks, chunksize=4) for r in part]
+        sens_rows = [r for part in ex.map(score_task, sens_tasks, chunksize=1) for r in part]
     t_total = time.time() - t0
 
     cols = list(rows[0])
@@ -406,7 +407,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
                        metrics={"n_truths": len(tr), "n_rows": len(rows), "peak_share_rms": summ["peak_share"]})
 
 
-def _read_rows(path: Path) -> list[dict[str, Any]]:
+def read_rows(path: Path) -> list[dict[str, Any]]:
     out = []
     with open(path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -422,9 +423,9 @@ def _read_rows(path: Path) -> list[dict[str, Any]]:
 
 def _resummarise(out_dir: Path, src: Path, opts: dict[str, Any]) -> StudyResult:
     """Rewrite the summary from the row files of an earlier run (``from_rows``): no IRI, no tracing."""
-    rows = _read_rows(src / "link_rows.csv")
-    sens_rows = _read_rows(src / "link_sensitivity_rows.csv")
-    tr = _read_rows(src / "link_truths.csv")
+    rows = read_rows(src / "link_rows.csv")
+    sens_rows = read_rows(src / "link_sensitivity_rows.csv")
+    tr = read_rows(src / "link_truths.csv")
     prev = json.loads((src / "topside_bottomside_link.json").read_text(encoding="utf-8"))
     for k, v in prev["options"].items():
         opts.setdefault(k, v) if k not in opts else None
@@ -486,7 +487,7 @@ def summarise(rows: list[dict[str, Any]], sens_rows: list[dict[str, Any]], truth
     for d in ranges:
         for k in METRICS:
             a = by_scen["reference"][f"{d:g}"][k]["rms"]
-            b = by_scen[_scen(0.0, 0.0)][f"{d:g}"][k]["rms"] if _scen(0.0, 0.0) in by_scen else float("nan")
+            b = by_scen[scenario_name(0.0, 0.0)][f"{d:g}"][k]["rms"] if scenario_name(0.0, 0.0) in by_scen else float("nan")
             share.setdefault(f"{d:g}", {})[k] = {"reference_rms": a, "oracle_rms": b,
                                                  "removed_share_of_variance": float(1.0 - (b / a) ** 2) if a > 0 else float("nan")}
     allk = [share[f"{d:g}"][k]["removed_share_of_variance"] for d in ranges for k in ("reg_el_km", "reg_delay_km", "plan_km")]
