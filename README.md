@@ -253,6 +253,8 @@ result is rebuilt from those.
 
 The WP7 close-out figures `wp7_p3_surfaces`, `wp7_p3_slices` and `wp7_p3_ins10` read the final WP7 state: the pin `data/reference/wp7_p3_sweep_defaults2` with its 17 borderline crossed cells replaced by their 400-scene rows of `data/reference/wp7_p3_refine_borderline` (`figures.wp7_final_cells()`; `tss figure <name> --out figures_out`).  `wp7_p3_closing`, `glance_wp7_map` and `glance_scorecard` take the same state (41 of 64 crossed cells close).
 
+The illustrative 3-D set (`ill_sounding`, `ill_route_one`, `ill_route_two`, `ill_route_two_walls`, `ill_orbits`, `ill_app_hf`, `ill_app_oth`, `ill_app_geoloc` and the movies `ill_movie_*`) explains the instrument, the two routes and the applications to non-specialists; see `docs/illustrative-figures.md` (what is schematic, which numbers are pinned, and that the application figures show an expected benefit, not a demonstrated one).
+
 ## Licence
 
 Code in this repository is released under the MIT licence; see `LICENSE`.

@@ -55,6 +55,7 @@ from tss.figures.figures import (  # noqa: F401
     default_figure_dir,
     register_figure,
 )
+from tss.figures.illustrate import figs as _illustrative_figures  # noqa: F401,E402
 
 __all__ = [
     "regenerate",

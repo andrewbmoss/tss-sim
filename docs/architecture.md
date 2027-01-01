@@ -294,7 +294,7 @@ A module imports only modules at its own rank or below.  From the bottom:
    `provenance`, `requirements`, `sweep_law`, `windows`, `data`, `platform`;
 2. L0 to L5, in order;
 3. `pipeline`;
-4. `studies`, `verify`, `figures`;
+4. `studies`, `verify`, `figures` (`figures` includes the illustrative 3-D renderer `scene3d` and `figures/illustrate/`, see `docs/illustrative-figures.md`);
 5. `cli`.
 
 `tests/contract/test_layering.py` enforces it, for imports at module level and
