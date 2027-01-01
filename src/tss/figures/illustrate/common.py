@@ -15,6 +15,7 @@ drawing that uses one says so; the numbers that a drawing prints come from pinne
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -100,6 +101,15 @@ class Layer:
 
 CASE_LAYER = Layer()
 
+# Public mode (environment variable TSS_FIGURE_PUBLIC=1): the stills drop the internal source footers, pin names and requirement identifiers, so that they can
+# go into a paper for readers outside the project.  The numbers are unchanged.
+PUBLIC = os.environ.get("TSS_FIGURE_PUBLIC", "") == "1"
+
+
+def pub(internal: str, public: str) -> str:
+    """The on-figure wording: ``internal`` normally, ``public`` in public mode."""
+    return public if PUBLIC else internal
+
 
 # -- the page -------------------------------------------------------------------------------------------------------------------------
 
@@ -143,6 +153,8 @@ def title_block(fig, theme: Theme, title: str, subtitle: str = "", *, y: float =
 
 
 def foot_note(fig, theme: Theme, text: str, *, y: float = 0.018, size: float = 8.2) -> None:
+    if PUBLIC:
+        return
     txt(fig, 0.02, y, text, theme, size=size, color=theme.muted, va="bottom", wrap=True)
 
 

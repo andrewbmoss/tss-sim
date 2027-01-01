@@ -38,6 +38,7 @@ from tss.figures.illustrate.common import (
     earth_patch,
     ease,
     foot_note,
+    pub,
     panel,
     title_block,
     txt,
@@ -221,12 +222,12 @@ def _inset_height(fig, theme: Theme, st: R2State) -> None:
     a.set_xlabel("time since the first look (min)", fontsize=9)
     a.set_ylabel("km", fontsize=9)
     a.text(0.2, 270.8, "slope = drift w  (25 m/s here)", color=theme.ink2, fontsize=8.5, va="top")
-    b = panel(fig, (0.70, 0.13, 0.275, 0.30), theme, title="How well route two measures the drift")
+    b = panel(fig, (0.70, 0.13, 0.275, 0.30), theme, title=pub("How well route two measures the drift", "How well a second look measures the drift"))
     b.plot([p[0] for p in r2], [p[1] for p in r2], "-o", color=theme.accent2, lw=2.0, ms=5)
     for p in r2:
         b.text(p[0], p[1] * 1.28, f"{p[1]:.1f}", ha="center", fontsize=8.2, color=theme.ink)
     b.axhline(pins.SCI15_GOAL_MPS, color=theme.warn, lw=1.1, ls="--")
-    b.text(8.8, pins.SCI15_GOAL_MPS * 1.1, "SCI-15 goal 50 m/s", color=theme.warn, fontsize=8, ha="right")
+    b.text(8.8, pins.SCI15_GOAL_MPS * 1.1, pub("SCI-15 goal 50 m/s", "goal 50 m/s"), color=theme.warn, fontsize=8, ha="right")
     b.set_xscale("log")
     b.set_yscale("log")
     b.set_xticks([1, 2, 4.4, 8.7], ["1", "2", "4.4", "8.7"])

@@ -31,6 +31,7 @@ from tss.figures.illustrate.common import (
     curtain,
     earth_patch,
     foot_note,
+    pub,
     fp_mhz,
     panel,
     title_block,
@@ -245,7 +246,7 @@ def draw_app_oth(theme: Theme, *, size_in=(12.8, 7.2), dpi: int = 100):
     # error against elevation
     ax1 = panel(fig, (0.695, 0.52, 0.28, 0.33), theme, title="Range error from a layer-height error")
     el = np.linspace(4.0, 20.0, 60)
-    for dh_k, c, lab in ((20.0, theme.accent2, "20 km (SCI-07: ±20 km)"), (50.0, theme.warn, "50 km")):
+    for dh_k, c, lab in ((20.0, theme.accent2, pub("20 km (SCI-07: ±20 km)", "20 km")), (50.0, theme.warn, "50 km")):
         err = [ground_range_km(e, h_true + dh_k) - ground_range_km(e, h_true) for e in el]
         ax1.plot(el, err, color=c, lw=2.0, label=lab)
     ax1.axvline(elev, color=theme.muted, lw=0.8, ls=":")

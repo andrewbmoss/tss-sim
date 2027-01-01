@@ -33,6 +33,7 @@ from tss.figures.illustrate.common import (
     craft,
     ease,
     foot_note,
+    pub,
     panel,
     title_block,
     txt,
@@ -202,18 +203,21 @@ def draw_route_one(theme: Theme, st: R1State, *, size_in: tuple[float, float] = 
         a2.annotate("", xy=(t_pk, -150), xytext=(t_zc, -150), arrowprops=dict(arrowstyle="<->", color=theme.warn, lw=1.6))
         a2.text(0.5 * (t_pk + t_zc), -185, f"{gap * 1e3:.0f} ms", color=theme.warn, fontsize=11, ha="center", fontweight="bold")
     # words
-    title_block(fig, theme, st.headline or spec["name"], st.sub, size=17)
+    title_block(fig, theme, pub(st.headline or spec["name"], "A tilt of 0.19° reads as a drift of 25 m/s") if still else (st.headline or spec["name"]),
+                pub(st.sub, "A tilted patch of plasma turns the power peak earlier and leaves the same 0.22 s gap as a drift does, so one pass cannot tell them apart.") if still else st.sub, size=17)
     if st.t >= 1.2 or still:
-        txt(fig, 0.03, 0.165, "\n".join(textwrap.wrap("route one reads: " + spec["read"], 62)), theme, size=11,
+        txt(fig, 0.03, 0.165, "\n".join(textwrap.wrap(pub("route one reads: ", "A single pass reads: ") + spec["read"], 62)), theme, size=11,
             color=theme.warn if sc_id == "C" else theme.good, weight="bold", linespacing=1.25)
     if still:
         pr = pins.route_one()
-        txt(fig, 0.03, 0.098, "\n".join(textwrap.wrap(f"Pinned simulation at 500 km (wp5_route_one_follow): worst RMS drift error {pr['worst_rms']:.1f} m/s against the SCI-15 goal of "
-            f"{pins.SCI15_GOAL_MPS:.0f} m/s; an extended layer's tilt still cannot be separated from drift, which is what route two is for.", 92)),
+        txt(fig, 0.03, 0.098, "\n".join(textwrap.wrap(pub(f"Pinned simulation at 500 km (wp5_route_one_follow): worst RMS drift error {pr['worst_rms']:.1f} m/s against the SCI-15 goal of "
+            f"{pins.SCI15_GOAL_MPS:.0f} m/s; an extended layer's tilt still cannot be separated from drift, which is what route two is for.",
+            f"Simulated at 500 km: worst RMS drift error {pr['worst_rms']:.1f} m/s against a goal of {pins.SCI15_GOAL_MPS:.0f} m/s.  The tilt of an extended layer still cannot be "
+            f"separated from drift by one pass, which a second look from a following spacecraft does."), 92)),
             theme, size=8.8, color=theme.ink2, va="center")
     else:
         txt(fig, 0.03, 0.095, f"t = {st.t:+.1f} s", theme, size=14, weight="bold", color=theme.ink2)
-    chip(fig, theme, 0.02, 0.043, "SCHEMATIC GEOMETRY · CLOSED FORMS OF TV FIG. c3sep", color=theme.muted, size=7.6)
+    chip(fig, theme, 0.02, 0.043, pub("SCHEMATIC GEOMETRY · CLOSED FORMS OF TV FIG. c3sep", "SCHEMATIC GEOMETRY"), color=theme.muted, size=7.6)
     foot_note(fig, theme, "Apparent range 500 km, 5 MHz, 7.6 km/s, a 2 km facet (the free-space limit of TV section 8.8). Along-track distances stretched ×6; the plate and its "
               "tilt are drawn larger than real. Doppler slope 115.5 m/s per second.", y=0.006, size=7.4)
     return fig
