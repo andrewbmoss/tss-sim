@@ -1,0 +1,27 @@
+{
+  "study": "topside_bottomside_link",
+  "status": "partial",
+  "run_directory": "results\\strict_link",
+  "manifest": "results\\strict_link\\manifest.json",
+  "outputs": [
+    "results\\strict_link\\link_rows.csv",
+    "results\\strict_link\\link_sensitivity_rows.csv",
+    "results\\strict_link\\link_truths.csv",
+    "results\\strict_link\\link_cases.csv",
+    "results\\strict_link\\topside_bottomside_link.json",
+    "results\\strict_link\\summary.md"
+  ],
+  "metrics": {
+    "n_truths": 1536,
+    "n_rows": 46449,
+    "peak_share_rms": 0.6812632318019772
+  },
+  "work_packages": [
+    "WP2",
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

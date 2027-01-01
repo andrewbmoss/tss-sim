@@ -287,3 +287,7 @@ a longitude-scale error (wall 7.9 % too far) and are not to be merged.
 `oblique_b2` (strict, 43 s, no randomness): the closure test of oblique inter-satellite links in a spherically stratified ionosphere, checked against the
 nisc-verify tracer and the PHaRLAP-IRI result of Chartier Fig. 2, the reach by altitude and profile class, and Walker constellations of 12 and 36.  `oblique_b2_128` is the same study for 128 spacecraft on 8 planes at 500, 900 and 1400 km.
 `oblique_b2_iri_profiles` holds the three IRI-2020 profiles it reads (R12 = 100, 21 September 2019 0 UT; the MATLAB script that made them is not in the repository).
+
+## The topside-to-bottomside link, `topside_bottomside_link` and `topside_bottomside_link_isr` (31 December 2026)
+
+Strict at d92f07b, clean tree, branch `claude/project-thread-g9fse4`.  `topside_bottomside_link`: 1536 simulated truths (six sites, four seasons, four local times, two solar levels, eight draws, seed 20261231), IRI-2020 through PHaRLAP, a perfect and a lossy (foF2, hmF2) update scored on MUF, skip distance, registration and pointing at 1000, 2000 and 3000 km (about 25 minutes on 6 workers).  `topside_bottomside_link_isr`: 30 radar windows of the ISIS-1 and ISIS-2 coincidences as truth, with the radar, TOPIST and layered peaks.  Both reproduce the exploratory run of the same day to every digit checked.  Read by the figures `link_peak_share`, `link_update_dose` and `link_isr_check`; the account is `docs/topside-bottomside-link.md`.  No number cited in the Technical Volume comes from them yet.

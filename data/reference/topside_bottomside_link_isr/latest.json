@@ -1,0 +1,24 @@
+{
+  "study": "topside_bottomside_link_isr",
+  "status": "partial",
+  "run_directory": "results\\strict_link_isr",
+  "manifest": "results\\strict_link_isr\\manifest.json",
+  "outputs": [
+    "results\\strict_link_isr\\isr_link_rows.csv",
+    "results\\strict_link_isr\\isr_shape_rows.csv",
+    "results\\strict_link_isr\\topside_bottomside_link_isr.json",
+    "results\\strict_link_isr\\summary.md"
+  ],
+  "metrics": {
+    "n_windows": 30,
+    "n_topist_cases": 27
+  },
+  "work_packages": [
+    "WP2",
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}
