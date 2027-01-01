@@ -1,0 +1,24 @@
+{
+  "study": "topside_bottomside_link_tec",
+  "status": "partial",
+  "run_directory": "results\\strict_tec",
+  "manifest": "results\\strict_tec\\manifest.json",
+  "outputs": [
+    "results\\strict_tec\\tec_rows.csv",
+    "results\\strict_tec\\tec_peaks.csv",
+    "results\\strict_tec\\tec_scale_sweep.csv",
+    "results\\strict_tec\\topside_bottomside_link_tec.json",
+    "results\\strict_tec\\summary.md"
+  ],
+  "metrics": {
+    "n_truths": 768
+  },
+  "work_packages": [
+    "WP2",
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

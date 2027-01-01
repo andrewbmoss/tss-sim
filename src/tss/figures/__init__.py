@@ -45,6 +45,7 @@ from tss.figures import (  # noqa: F401
     glance_limits,
     glance_perf,
     glance_train,
+    link_figures,
     style,
     wp7_fn_limit,
 )
@@ -73,6 +74,7 @@ LATER_PINS = (
     "data/reference/isr_echo_census/",
     "data/reference/wp2_raytrace_v2_rule/",
     "data/reference/wp2_p1_iri3d_lateral/",
+    "data/reference/topside_bottomside_link",
 )
 
 
