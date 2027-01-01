@@ -1,0 +1,24 @@
+{
+  "study": "topside_bottomside_link_sim",
+  "status": "partial",
+  "run_directory": "results\\strict_sim",
+  "manifest": "results\\strict_sim\\manifest.json",
+  "outputs": [
+    "results\\strict_sim\\sim_rows.csv",
+    "results\\strict_sim\\sim_pairs.csv",
+    "results\\strict_sim\\topside_bottomside_link_sim.json",
+    "results\\strict_sim\\summary.md"
+  ],
+  "metrics": {
+    "n_truths": 1536,
+    "n_pairs": 9216
+  },
+  "work_packages": [
+    "WP2",
+    "WP6",
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

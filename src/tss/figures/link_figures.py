@@ -328,3 +328,49 @@ def _fig_link_sim_vs_isis(out: Path, *, source: str | Path | None = None, isr_so
                   "fails the reference is kept.  Hatched: 22 ISIS-2 cases against radar truth.  σ ≤ 20: update used only when the "
                   "reported hmF2 sigma is at most 20 km.", y=-0.04)
     return style.savefig(fig, Path(out) / "link_sim_vs_isis", formats=("pdf", "png"))
+
+
+@register_figure(
+    "link_tec_route",
+    description="The TEC route: the foF2 inferred from a total electron content with the reference model's slab thickness and with a measured topside shape, against the error of the measured topside scale, and the MUF and registration error left at 2 Mm.",
+    inputs=(f"{TEC_DIR}/topside_bottomside_link_tec.json",),
+    status="implemented",
+    produced_by="tss study topside_bottomside_link_tec",
+)
+def _fig_link_tec_route(out: Path, *, source: str | Path | None = None) -> list[Path]:
+    """(a) RMS foF2 error against the error of the measured topside scale for a perfect and a 10 per cent TEC, with the model-only scheme as the
+    break-even.  (b, c) RMS MUF and registration error at 2 Mm with a 10 per cent TEC error: the IRI reference, the model-only TEC scheme and the
+    measured-topside scheme at three scale errors (with the sounder's hmF2) and at a perfect scale with the reference's hmF2."""
+    s = _json(source or TEC_DIR, "topside_bottomside_link_tec")
+    style = _style()
+    fig, (a, b, c) = style.figure(1, 3, figsize=(7.6, 4.0), gridspec_kw={"wspace": 0.42})
+    sw = s["scale_sweep"]
+    for k, ts in enumerate(sw):
+        xs = [100 * float(x) for x in sw[ts]]
+        a.plot(xs, [v["all"]["rms"] for v in sw[ts].values()], "-o", color=style.SERIES[k], markersize=3.5, label=f"TEC error {100 * float(ts):.0f} %")
+    model = s["peak_errors"]["tec_model|tec0.1"]["dfof2_pct"]["rms"]
+    a.axhline(model, color=style.INK, linestyle="--", linewidth=1.0)
+    a.text(1, model * 1.04, "model slab thickness", fontsize=8, va="bottom")
+    a.set_xlabel("error of measured topside scale (%)")
+    a.set_ylabel("foF2 error, rms (%)")
+    a.set_title("(a) peak from TEC", loc="left", fontsize=8.5)
+    a.legend(loc="lower right", handlelength=1.2, frameon=False, fontsize=8)
+    style.grid(a)
+    order = (("reference", "IRI"), ("tec_model|tec0.1", "TEC, model slab"), ("tec_topside_hmref|tec0.1|scale0", "TEC + shape, IRI hmF2"),
+             ("tec_topside|tec0.1|scale0", "TEC + shape, 0 % error"), ("tec_topside|tec0.1|scale0.05", "TEC + shape, 5 %"), ("tec_topside|tec0.1|scale0.1", "TEC + shape, 10 %"))
+    cols = [style.SERIES[4], style.SERIES[1], style.SERIES[3], style.SERIES[0], style.SERIES[0], style.SERIES[0]]
+    for ax, obs, title, unit in ((b, "muf_pct", "(b) MUF error, 2 Mm", "%"), (c, "reg_el_km", "(c) registration, 2 Mm", "km")):
+        vals = [float(s["by_scenario"][k]["2000"][obs]["rms"]) for k, _ in order]
+        bs = ax.bar(range(len(vals)), vals, 0.7, color=cols, zorder=3)
+        bs[4].set_alpha(0.7)
+        bs[5].set_alpha(0.5)
+        for x, v in enumerate(vals):
+            ax.text(x, v, f"{v:.1f}" if unit == "%" else f"{v:.0f}", ha="center", va="bottom", fontsize=7.5)
+        ax.set_xticks(range(len(vals)), [lab for _, lab in order], fontsize=7.5, rotation=40, ha="right", rotation_mode="anchor")
+        ax.set_ylabel(f"rms ({unit})")
+        ax.set_title(title, loc="left", fontsize=8.5)
+        ax.set_ylim(0, max(vals) * 1.18)
+        style.grid(ax, "y")
+    style.caption(fig, "Simulated truths: 768 (192 bases, four draws), with one of three IRI topside options each.  TEC to 2000 km; (b) and (c) use a 10 % TEC error.  "
+                  "The measured topside is the truth's shape scaled by the stated error; its hmF2 error is 10 km where the scale is not perfect.", y=-0.12)
+    return style.savefig(fig, Path(out) / "link_tec_route", formats=("pdf", "png"))
