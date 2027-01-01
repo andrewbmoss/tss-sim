@@ -55,4 +55,4 @@ def main(root: str, max_files: str = "0", files_sub: str = "experiments/files", 
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:5])
