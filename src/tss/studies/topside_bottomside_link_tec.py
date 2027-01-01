@@ -102,6 +102,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     for k in ("sites", "seasons", "lt_hours", "r12s", "tec_sigma", "scale_errors", "scale_sweep", "ranges_km"):
         if not isinstance(opts[k], list):
             opts[k] = [opts[k]]
+    manifest.seeds["draws"] = int(opts["seed"])
     root = repo_root()
     out_dir.mkdir(parents=True, exist_ok=True)
     bridge = Path(opts["bridge_dir"] or root / "data" / "bridge")

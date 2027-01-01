@@ -88,6 +88,7 @@ def run(out_dir: Path, *, config: dict[str, Any], manifest: Any) -> StudyResult:
     for k in ("configs", "orbits", "ranges_km", "sigma_gates_km"):
         if not isinstance(opts[k], list):
             opts[k] = [opts[k]]
+    manifest.seeds["draws"] = int(opts["seed"])
     root = repo_root()
     out_dir.mkdir(parents=True, exist_ok=True)
     pin = root / opts["pin"]
