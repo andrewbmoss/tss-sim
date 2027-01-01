@@ -1,0 +1,5 @@
+altitude_km,antenna_length_m,solar,label_o1,label_o2,failing_o1,failing_o2,closes,binding
+500,10,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+500,10,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,10,max,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,
+700,10,min,closes at threshold where evaluated (11 of 21),closes at threshold where evaluated (11 of 22),,,True,

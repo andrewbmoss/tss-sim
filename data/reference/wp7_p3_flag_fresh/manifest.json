@@ -1,0 +1,177 @@
+{
+  "config": {
+    "clutter": {
+      "climatology": false,
+      "compression_image": {
+        "enabled": true
+      },
+      "enabled": true,
+      "ground_echo": {
+        "d_region_a_db_mhz2": 100.0,
+        "d_region_f_l_mhz": 1.2,
+        "enabled": true,
+        "surface_reflection_db": -3.0
+      },
+      "interference": {
+        "carriers_per_band": 3,
+        "enabled": true,
+        "only_above_fof2": true,
+        "power_dbm_iso": -70.0,
+        "raster_hz": 5000.0,
+        "sigma_db": 6.0
+      },
+      "plasma_resonances": {
+        "enabled": true,
+        "extent_km": 1000.0,
+        "fN": {
+          "decay_ms": 0.5,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "fUH": {
+          "decay_ms": 1.0,
+          "enabled": true,
+          "level_db": -70.0
+        },
+        "floor_db": 30.0,
+        "nfH": {
+          "decay_ms": 3.0,
+          "enabled": true,
+          "harmonics": 3,
+          "level_db": -70.0
+        },
+        "row_jitter": 1.0,
+        "row_spacing_km": 3.0
+      },
+      "spread_f": {
+        "beyond_penetration_fraction": 0.05,
+        "enabled": true,
+        "extent_km": 100.0,
+        "level_db": -6.0,
+        "mean_km": 30.0,
+        "rows_per_echo": 12
+      }
+    },
+    "grid": {
+      "alt_max_m": 2000000.0,
+      "alt_min_m": 90000.0,
+      "alt_step_m": 5000.0
+    },
+    "instrument": "instrument/baseline_6u",
+    "instrument_overrides": {
+      "transmit_impairments": {
+        "doppler": true
+      }
+    },
+    "name": "default",
+    "paths": {
+      "data_external": "data/external",
+      "data_reference": "data/reference",
+      "figures": "results/figures",
+      "results": "results"
+    },
+    "peak": {
+      "enabled": true
+    },
+    "requirements": "requirements/requirements",
+    "run": {
+      "keep_intermediates": true,
+      "strict_provenance": false
+    },
+    "seed": 20260921,
+    "sweep": {
+      "direction": 1,
+      "f_start_hz": 330000.0,
+      "f_stop_hz": 20000000.0,
+      "nonlinearity_ppm": 0.0,
+      "step_cap_hz": 150000.0,
+      "step_dwell_s": 0.0268,
+      "step_fraction": 0.05,
+      "sweep_period_s": 0.0
+    },
+    "tiers": {
+      "l0": "chapman",
+      "l1": "analytic",
+      "l2": "baseline",
+      "l3": "baseline",
+      "l4": "lamination_magnetoionic",
+      "l5": "standard"
+    },
+    "trade_space": {
+      "full": {
+        "only": [
+          "wp7_a1_500km_10m_o1_min",
+          "wp7_a1_500km_10m_o1_max",
+          "wp7_a1_500km_10m_o2_min",
+          "wp7_a1_500km_10m_o2_max",
+          "wp7_a1_700km_10m_o1_min",
+          "wp7_a1_700km_10m_o1_max",
+          "wp7_a1_700km_10m_o2_min",
+          "wp7_a1_700km_10m_o2_max"
+        ],
+        "sample_seed": 2027,
+        "total": 200,
+        "workers": 10
+      },
+      "mode": "full"
+    },
+    "uncertainty": {
+      "enabled": true,
+      "field_model": true,
+      "first_lamina": true
+    }
+  },
+  "config_sha256": "6db0ac357b59477ece20b1062a60ae4f89e699f0742b1fccaf5ff6f1dc0d70b5",
+  "configuration": "",
+  "created_utc": "2027-01-01T05:07:51+00:00",
+  "environment": {
+    "host": "HeartOfGold",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.16",
+    "user": "Andrew"
+  },
+  "error": null,
+  "git": {
+    "branch": "claude/project-thread-29bq6s",
+    "commit": "f42524e22a9c72edff68a6970b144729f272e2cb",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "inputs": [],
+  "notes": "Feasibility per cell of the WP7 trade study grid (P1 smoke grid; P2 pilot on IRI scene sets, mode: pilot; P3 full sweep, mode: full)  --set created keys absent from the configuration: trade_space.mode (no key 'trade_space'); trade_space.full.workers (no key 'trade_space'); trade_space.full.only (no key 'trade_space'); trade_space.full.sample_seed (no key 'trade_space'); trade_space.full.total (no key 'trade_space').",
+  "outputs": [
+    "results\\hmf2_fresh_draw\\trade_space_cells.csv",
+    "results\\hmf2_fresh_draw\\trade_space_records.csv",
+    "results\\hmf2_fresh_draw\\trade_space_bands.csv",
+    "results\\hmf2_fresh_draw\\trade_space_tilt.csv",
+    "results\\hmf2_fresh_draw\\trade_space_o3.csv",
+    "results\\hmf2_fresh_draw\\trade_space_chapman.csv",
+    "results\\hmf2_fresh_draw\\trade_space_runs.csv",
+    "results\\hmf2_fresh_draw\\trade_space_levels.csv.gz",
+    "results\\hmf2_fresh_draw\\trade_space.json",
+    "results\\hmf2_fresh_draw\\summary.md"
+  ],
+  "seed": 20260921,
+  "seeds": {
+    "chain_noise": "scene index + 1",
+    "chapman_noise": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "orbit_sample": 2027,
+    "scene_choice": 2028
+  },
+  "study": "trade_space",
+  "tiers": {
+    "claims": [
+      "C2"
+    ],
+    "status": "partial",
+    "work_packages": [
+      "WP7"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "study": "trade_space",
+  "status": "partial",
+  "run_directory": "results\\hmf2_fresh_draw",
+  "manifest": "results\\hmf2_fresh_draw\\manifest.json",
+  "outputs": [
+    "results\\hmf2_fresh_draw\\trade_space_cells.csv",
+    "results\\hmf2_fresh_draw\\trade_space_records.csv",
+    "results\\hmf2_fresh_draw\\trade_space_bands.csv",
+    "results\\hmf2_fresh_draw\\trade_space_tilt.csv",
+    "results\\hmf2_fresh_draw\\trade_space_o3.csv",
+    "results\\hmf2_fresh_draw\\trade_space_chapman.csv",
+    "results\\hmf2_fresh_draw\\trade_space_runs.csv",
+    "results\\hmf2_fresh_draw\\trade_space_levels.csv.gz",
+    "results\\hmf2_fresh_draw\\trade_space.json",
+    "results\\hmf2_fresh_draw\\summary.md"
+  ],
+  "metrics": {
+    "n_cells": 8,
+    "n_chapman_cells": 0,
+    "n_runs": 1600,
+    "n_runs_failed": 0,
+    "cpu_s_per_run_mean": 18.440166015625,
+    "wall_s": 3979.363868499873
+  },
+  "work_packages": [
+    "WP7"
+  ],
+  "claims": [
+    "C2"
+  ]
+}

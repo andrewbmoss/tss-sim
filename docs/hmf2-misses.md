@@ -218,6 +218,28 @@ Caveats: this is the simulated sounder on IRI scenes with the simulated clutter;
 say what a correctly flagged peak is worth in that study, not on measured ionospheres.  The ISIS cases (section 4 of
 `docs/topside-bottomside-link.md`) remain the check that the flag is needed most where the tracker is least known.
 
+## 6. The flag in the code (1 January 2027)
+
+Andrew reopened the feature freeze for this flag and for nothing else: the tracker, the retrieval, every default and every pinned result stay as they were.
+
+* **What it is.**  `tss.l4_retrieval.peak_flag` reads 21 quantities the retrieval already reports (the reported hmF2 and fit sigma, the model spread, chi-square per degree of freedom, the
+  coverage gap, fit at bound, foF2 agreement, cusp-fit rms and dropped points, the fitted peak and scale height, the starting frequency, the number of traced samples, and the top of
+  the retrieved plasma frequencies against the sweep top), scores them with the fixed ridge-logistic coefficients of `peak_flag_rule.py` and sets `unreliable` when the score is over
+  the threshold of the 10 % budget.  The rule file is generated from `flag_rules_frozen.json` (`scripts/hmf2_miss_export_rule.py`; it records the SHA-256 of the JSON) and is not edited by hand.
+* **Where it shows.**  `attach_peak` adds `flags["peak_flag"]` = `{version, unreliable, score, threshold, budget, reason}` beside `flags["peak"]`; the `wp6_peak` run row gains
+  `peak_unreliable` and `peak_flag_score`.  It is on only where the peak step is on (`Pipeline(peak=...)`, off by default), as before.  A profile with no peak estimate is labelled
+  unreliable with `reason` "no peak estimate".  An error in the label is caught and recorded in `reason`; it cannot stop the estimate.
+* **It changes nothing else.**  Nothing reads the record.  A one-cell chain rerun of the fresh draw (`wp7_a1_500km_10m_o1_min`, 200 scenes, same seeds, the flag in the chain) gives
+  hmF2 error, NmF2 error, hmF2 sigma and cusp rms identical to the last digit on all 200 scenes, and the same flag on every one of the 197 scenes with an estimate (the score differs
+  by at most 0.001, the rounding of the stored run row).
+* **Tests.**  `tests/unit/test_peak_flag.py`: the rule file against the JSON, 159 rows of the fresh draw (near the threshold, random, and with missing inputs) reproduce the offline score
+  and flag, the direction of the score, missing and extreme inputs, `attach_peak` changes nothing but the new record, no-estimate and failing-label cases, the run row.  On all 1,579
+  in-band rows of the fresh draw the module gives the flag of the offline scoring (0 differences).
+* **Reference.**  The fresh draw is pinned as `data/reference/wp7_p3_flag_fresh` (strict at f42524e, before the flag existed in the chain).  The rule was fitted on
+  `wp7_p3_sweep_defaults2` only.
+* **Limits.**  The thresholds are pooled over 500 and 700 km, so at 700 km the flag costs 14 % of the good profiles at the 10 % budget (4 % at 500 km).  The rule is fitted to the simulated
+  ionosphere and clutter; it has not been tried on ISIS ionograms (open).  No number cited in the Technical Volume comes from this work.
+
 ## Reproduce
 
 ```
@@ -234,6 +256,7 @@ tss study trade_space --out results/hmf2_fresh_draw --strict --set 'trade_space.
 python scripts/hmf2_miss_fresh_score.py             # fresh_score.md, fresh_scenes.csv
 python scripts/hmf2_miss_link_gate.py --scenes data/exploratory/hmf2_misses/fresh_scenes.csv --tag fresh --generate   # needs MATLAB, about 10 min
 python scripts/hmf2_miss_fresh_figure.py
+python scripts/hmf2_miss_export_rule.py               # regenerates src/tss/l4_retrieval/peak_flag_rule.py from the frozen JSON
 ```
 
 ![where](figures/hmf2_misses_where.png)
