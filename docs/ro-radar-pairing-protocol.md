@@ -50,5 +50,5 @@ Topside metrics are reported for all pairs, and separately for pairs with a good
 
 ## Deviations
 
-1. **31 December 2026, COSMIC-1 release.**  The protocol named `repro2013` (2006 to 2014).  The archive also holds `repro2021`, which covers the full mission (2006 to 2020) and is the current reprocessing, so `repro2021` is used instead.  It was decided before any profile was paired or any error was computed.  COSMIC-2 uses the `provisional/spaceWeather` level-2 `ionPrf` files (2019 onward), the only release listed with a multi-year ionPrf archive at that date.
+1. **31 December 2026, COSMIC-1 release.**  The protocol named `repro2013` (2006 to 2014).  The archive also holds `repro2021`, which covers the full mission (2006 to 2020) and is the current reprocessing, so `repro2021` is used instead.  It was decided before any profile was paired or any error was computed.  COSMIC-2 uses the `provisional/spaceWeather` level-2 `ionPrf` files (2019 onward), the release with the longest coverage (the `rapid` archive starts in 2022).
 2. **31 December 2026, extractor check.**  The profile time is the `year` to `second` attributes of the file (the peak time), converted from GPS to UTC with the leap-second count.  This was tested on one COSMIC-1 day (2008 day 150) for file structure only, and no radar data were compared.
