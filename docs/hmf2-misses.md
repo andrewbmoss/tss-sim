@@ -105,8 +105,8 @@ throw away 20 % of the good ones, and scored on the other half, over 200 splits 
 * The fit at its bound catches a third of the misses over 50 km and three quarters of those over 100 km for almost no cost, and needs no threshold.
 * Thresholds chosen at one altitude carry to the other with some loss (cusp-fit rms chosen at 700 km: 81 % caught, 10 % lost at 500 km; chosen at
   500 km it catches 87 % at 700 km but loses 37 %).
-* Caveat: the quantities were chosen after seeing all the scenes, and the split tests the thresholds, not the choice of quantities.  A check on
-  ISIS data or a second scene draw is still needed before the flag is cited.
+* Caveat: the quantities were chosen after seeing all the scenes, and the split tests the thresholds, not the choice of quantities.  Section 5
+  answers this with rules fixed first and scored on a fresh scene draw.
 
 ## 4. Would a fix be worth reopening the freeze for?
 
@@ -129,9 +129,11 @@ shape of the trace (range against frequency) and the ground-echo range, not a ch
 
 ### Recommendation (Andrew's decision)
 
-1. **Reopen the freeze for a reporting-only quality flag**: add the fit-at-bound, cusp-fit rms and gap to the peak record and define a "peak unreliable"
-   flag from them, with the thresholds fixed from this note.  It changes no estimate and no pinned number; it gives the scoring something to exclude
-   and the occultation comparison an honest statement (the instrument knows when it may be wrong).  The work is small (a record field, a flag and a test).
+1. **Reopen the freeze for a reporting-only quality flag.**  Section 5 settles the two open points: on a fresh draw the fixed combined rule catches
+   97 % of the misses over 50 km (every one over 100 km) for 9 % of the good profiles, and a peak used only where it is not flagged improves the
+   2000 km MUF, skip and registration over IRI alone, where an unflagged peak makes the MUF worse.  The flag is a record field computed from
+   quantities the retrieval already reports (its 21 inputs are in `flag_rules_frozen.json`); it changes no estimate and no pinned number.  The work is
+   small (the field, the fixed coefficients, a test against the fresh draw), and the same fresh draw can be pinned as its reference.
 2. **Do not reopen the freeze for a tracker change yet.**  The best available settings remove a third of the big misses at the price of a tenth of the
    good scenes.  If Andrew wants the RMS cut (oracle upper bound 11.7 and 19.3 km), the next step is a design study after the white paper: a
    trace-end rule that compares the tracked path with the fitted cusp curve and the ground-echo range, developed on one half of the scenes
@@ -140,6 +142,81 @@ shape of the trace (range against frequency) and the ground-echo range, not a ch
    be reported together, with the fact that the tail is one identified failure that the instrument can flag most of the time.
 
 The literature on occultation accuracy is being assessed in a separate thread and is not part of this note.
+
+## 5. The fixed rules on a fresh scene draw, and what the flag does for the peak
+
+**Rules fixed first.**  Three rules were fitted on all 789 pinned scenes and stored with every coefficient and threshold
+(`flag_rules_frozen.json`, commit f42524e) before any fresh scene existed: **bound** (peak fit at its bound), **cusp rms** (over a threshold)
+and **combined** (the ridge logistic score on 21 reported quantities), the last two at budgets of 10 and 20 % of the good scenes.  Nothing was
+changed afterwards.
+
+**Fresh draw.**  `tss study trade_space --strict` on the commit that holds the rules (clean tree), the eight 10 m cells at 500 and 700 km, a new
+orbit sample (seed 2027, the pin used 17) and a new scene choice, 200 scenes per cell, new noise: 1600 runs, none failed, 1579 in band (796 at
+500 km, 783 at 700 km), in `results/hmf2_fresh_draw` (local, not a pin).  It is independent in scenes, positions and noise; it uses the same
+simulated ionosphere and clutter, so it does not test the physics model.  The unflagged errors on it are 24 and 66 km RMS (pin 26 and 61).
+
+Misses over 50 km, both altitudes pooled, 137 misses (95 % bootstrap over scenes in brackets; the pinned scenes, where the rules were fitted, beside it):
+
+| rule | caught, fresh | caught, pinned | good scenes thrown away, fresh | pinned | share kept, fresh |
+|---|---|---|---|---|---|
+| combined, 10 % budget | 97.0 % (94 to 99) | 95.9 % | 8.8 % (7.5 to 10.3) | 9.9 % | 83.5 % |
+| combined, 20 % budget | 98.5 % (96 to 100) | 98.6 % | 18.6 % (16.7 to 20.7) | 19.9 % | 74.5 % |
+| cusp-fit rms, 10 % | 63.8 % (54 to 71) | 67.2 % | 10.8 % | 10.0 % | 84.6 % |
+| cusp-fit rms, 20 % | 73.4 % (66 to 80) | 79.6 % | 22.0 % | 20.0 % | 73.6 % |
+| fit at its bound | 39.4 % (31 to 48) | 34.6 % | 0.6 % | 0.1 % | 96.1 % |
+
+The combined flag catches every miss over 100 km on the fresh draw (70 of 70) at either budget; the bound rule catches 77 % of them and the cusp-fit
+rms 81 to 86 %.  By altitude the combined flag at 10 % catches 100 % of 28 misses at 500 km while throwing away 4.3 % of good scenes, and 96 % of 109
+misses at 700 km at a cost of 14 %.  The thresholds are pooled over both altitudes, so the cost is higher at 700 km.  The cusp-fit rms alone
+loses 4 to 6 points on new scenes (it was the best single quantity in section 3), and the combined score does not: there is no sign of the overfit
+that 21 quantities on 789 scenes could have given.
+
+**What the flag keeps.**  hmF2 and foF2 errors of the profiles that are not flagged, fresh draw (RMS; median absolute error):
+
+| | share kept | hmF2 RMS (km) | hmF2 median (km) | foF2 RMS (%) | foF2 median (%) |
+|---|---|---|---|---|---|
+| 500 km, all profiles | 100 % | 23.9 | 3.8 | 6.0 | 0.38 |
+| 500 km, combined 10 % | 92 % | 11.1 | 3.4 | 2.0 | 0.33 |
+| 500 km, combined 20 % | 86 % | 10.4 | 3.3 | 1.9 | 0.32 |
+| 700 km, all profiles | 100 % | 66.4 | 7.9 | 17.4 | 0.71 |
+| 700 km, combined 10 % | 75 % | 16.1 | 4.2 | 3.0 | 0.41 |
+| 700 km, combined 20 % | 63 % | 13.5 | 3.8 | 2.5 | 0.37 |
+
+(The reported hmF2 sigma at most 20 km keeps 39 and 33 % of profiles for RMS 15 and 25 km on the pin; the combined flag keeps 75 % at 700 km for 16 km.)
+The median barely moves: the flag removes the tail.  `fresh_score.md` has every rule, altitude and threshold.
+
+**Does the flag make the peak useful?**  The simulated sounder's (foF2, hmF2) errors, updated into the IRI reference of the topside link study
+(`topside_bottomside_link_sim`, same truths, same random draws), with a flagged profile leaving the reference unchanged.  2000 km path, RMS error,
+fresh pool (`link_gate_fresh.md`; figure `hmf2_misses_fresh`); the IRI reference alone has MUF 12.0 %, skip 307 km, registration (elevation) 234 km,
+pointing 207 km:
+
+| update | profiles used | MUF (%) | skip (km) | registration, elevation (km) | pointing (km) |
+|---|---|---|---|---|---|
+| 500 km, every peak | 100 % | 14.3 | 190 | 183 | 190 |
+| 500 km, reported sigma at most 20 km | 39 % | 10.1 | 242 | 204 | 184 |
+| 500 km, combined flag 10 % | 92 % | 6.5 | 144 | 165 | 161 |
+| 500 km, combined flag 20 % | 85 % | 6.8 | 161 | 170 | 163 |
+| 700 km, every peak | 100 % | 20.4 | 324 | 230 | 234 |
+| 700 km, reported sigma at most 20 km | 33 % | 12.3 | 268 | 216 | 194 |
+| 700 km, combined flag 10 % | 75 % | 9.3 | 241 | 197 | 185 |
+| 700 km, combined flag 20 % | 63 % | 9.0 | 233 | 197 | 179 |
+| oracle peak (exact foF2 and hmF2) | | 2.3 | 61 | 124 | 117 |
+
+* **Without the flag the simulated peak makes the MUF worse than IRI alone** (14 and 20 % against 12 %), as the link study found.  **With the
+  combined flag it makes the MUF better** (6.5 and 9.3 % at the 10 % budget: a reduction of 46 and 22 % in RMS against IRI), the skip better (144 and
+  241 km against 307: 53 and 22 % lower), the elevation registration somewhat better (165 and 197 km against 234: 29 and 16 % lower) and the
+  pointing better (161 and 185 km against 207).  At 1000 and 3000 km the picture is the same.
+* The reported-sigma gate helps the MUF but keeps only a third to two fifths of the profiles, and its skip, registration and pointing are worse than with the combined flag.
+* The cusp-fit rms flag alone is not enough at 700 km (MUF 14 to 15 %, still worse than IRI alone at 12 %): the flag has to catch the
+  misses, and it does so only in the combined form.
+* Even with the flag the update is far from the oracle (MUF 2.3 %): the hmF2 median error of 4 km and the foF2 error of 2 to 3 % RMS still leave most of the
+  remaining error, and the bottomside shape the peak cannot fix stays.  Where the update is flagged the user has the reference ionosphere, as now.
+* The share of truths made better and worse by the update (2000 km, 700 km): every peak 61 % better in MUF and 39 % worse; combined flag at
+  10 %: 54 % better, 22 % worse (the rest unchanged, because they are flagged).
+
+Caveats: this is the simulated sounder on IRI scenes with the simulated clutter; the skywave errors use the link study's truths, so the numbers
+say what a correctly flagged peak is worth in that study, not on measured ionospheres.  The ISIS cases (section 4 of
+`docs/topside-bottomside-link.md`) remain the check that the flag is needed most where the tracker is least known.
 
 ## Reproduce
 
@@ -151,6 +228,12 @@ python scripts/hmf2_miss_follow.py                  # what the O path follows, a
 python scripts/hmf2_miss_trials.py --trial max_cut  # also no_trace_end, trim20; about 10 min each
 python scripts/hmf2_miss_trialtable.py
 python scripts/hmf2_miss_figures.py --levels data/exploratory/hmf2_misses/levels10.pkl
+python scripts/hmf2_miss_freeze.py --levels data/exploratory/hmf2_misses/levels10.pkl   # the rules of section 5 (done before the fresh draw)
+tss study trade_space --out results/hmf2_fresh_draw --strict --set 'trade_space.mode="full"' --set trade_space.full.workers=10 \
+    --set 'trade_space.full.only=[...the eight 10 m cells at 500 and 700 km...]' --set trade_space.full.sample_seed=2027 --set trade_space.full.total=200   # 46 min, 16 for the draw
+python scripts/hmf2_miss_fresh_score.py             # fresh_score.md, fresh_scenes.csv
+python scripts/hmf2_miss_link_gate.py --scenes data/exploratory/hmf2_misses/fresh_scenes.csv --tag fresh --generate   # needs MATLAB, about 10 min
+python scripts/hmf2_miss_fresh_figure.py
 ```
 
 ![where](figures/hmf2_misses_where.png)
@@ -158,3 +241,4 @@ python scripts/hmf2_miss_figures.py --levels data/exploratory/hmf2_misses/levels
 ![causes](figures/hmf2_misses_causes.png)
 ![flags](figures/hmf2_misses_flags.png)
 ![fix](figures/hmf2_misses_fix.png)
+![fresh](figures/hmf2_misses_fresh.png)
