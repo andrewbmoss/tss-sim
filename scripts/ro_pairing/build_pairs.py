@@ -11,6 +11,7 @@ Madrigal isprint cache (<root>/../madrigal).
 from __future__ import annotations
 
 import pickle
+import re
 import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -31,12 +32,23 @@ def load_radar(root: Path, kindats=(1800, 1801, 1802), files_sub="experiments/fi
     mad = root.parent / "madrigal"
     recs = []
     for f in sorted((root / files_sub).glob("files_*.txt")):
+        chosen = {}
         for line in f.read_text(encoding="utf8").splitlines():
             p = line.split(",")
             if len(p) < 7 or not p[1].strip().isdigit() or int(p[1]) not in kindats:
                 continue
+            m = re.match(r"(.*?)\.(\d+)\.hdf5$", Path(p[0]).name)
+            key = (m.group(1) if m else Path(p[0]).name, int(p[1]))
+            ver = int(m.group(2)) if m else 0
+            rank = (p[3].strip() == "1", ver)  # deviation 7: the default (category 1), highest version of a file
+            if key not in chosen or rank > chosen[key][0]:
+                chosen[key] = (rank, p)
+        for _, p in chosen.values():
             base = Path(p[0]).name
-            hits = sorted(mad.glob(f"{base}-parms-YEAR-*.txt"))
+            # the cache also holds other parameter sets of the same file (for example the F10.7 and Kp request
+            # of fetch_indices.py, 8 columns), so take the one that has the 13 columns of PARMS in fetch_radar_profiles.py
+            hits = [h for h in sorted(mad.glob(f"{base}-parms-YEAR-*.txt"))
+                    if len((h.open().readline() or "").split()) == 13]
             if not hits:
                 continue
             rows = []
