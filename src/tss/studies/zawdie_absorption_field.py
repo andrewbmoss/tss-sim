@@ -55,13 +55,13 @@ from tss.studies.zawdie_absorption import (
     PAPER_NU_FRACTION,
     PRIMARY,
     ROUGH,
-    _peak,
-    _segment,
     classify,
     collisions,
+    peak_db,
     read_profile,
     reflection_km,
     request_for,
+    segment_db,
 )
 
 #: The folder of the pinned field-free study, whose profile files this study reads.
@@ -123,12 +123,12 @@ def analyse_x_with_field(p: dict[str, np.ndarray], b_ned: np.ndarray) -> dict[st
     out["x_one_way_db"] = total
     out["height_km"], out["one_way_db_per_km"] = fine, db_km
     if total > 0:
-        out["share_d"] = _segment(fine, db_km, fine[0], D_TOP_KM) / total
-        out["share_e"] = _segment(fine, db_km, D_TOP_KM, E_TOP_KM) / total
-        out["share_f"] = _segment(fine, db_km, E_TOP_KM, top) / total
-    out["d_peak_db_per_km"], out["d_peak_km"] = _peak(fine, db_km, fine[0], min(D_TOP_KM, top - TURN_KM))
-    out["e_peak_db_per_km"], out["e_peak_km"] = _peak(fine, db_km, 80.0, min(130.0, top - TURN_KM))
-    out["f_peak_db_per_km"], out["f_peak_km"] = _peak(fine, db_km, E_TOP_KM, top - TURN_KM)
+        out["share_d"] = segment_db(fine, db_km, fine[0], D_TOP_KM) / total
+        out["share_e"] = segment_db(fine, db_km, D_TOP_KM, E_TOP_KM) / total
+        out["share_f"] = segment_db(fine, db_km, E_TOP_KM, top) / total
+    out["d_peak_db_per_km"], out["d_peak_km"] = peak_db(fine, db_km, fine[0], min(D_TOP_KM, top - TURN_KM))
+    out["e_peak_db_per_km"], out["e_peak_km"] = peak_db(fine, db_km, 80.0, min(130.0, top - TURN_KM))
+    out["f_peak_db_per_km"], out["f_peak_km"] = peak_db(fine, db_km, E_TOP_KM, top - TURN_KM)
     return out
 
 
