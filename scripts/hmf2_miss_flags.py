@@ -35,8 +35,8 @@ SWEEP_TOP_HZ = 20.0e6
 warnings.filterwarnings("ignore", message="Mean of empty slice")
 
 
-def features(d: pd.DataFrame, L: pd.DataFrame | None) -> pd.DataFrame:
-    """The instrument-side quantities of each run (no truth)."""
+def features(d: pd.DataFrame, L: pd.DataFrame | None, cusp_fill_km: float | None = None) -> pd.DataFrame:
+    """The instrument-side quantities of each run (no truth).  ``cusp_fill_km`` is the value for a run with no cusp fit (default: the table's largest)."""
     f = pd.DataFrame(index=d.index)
     f["hmf2_sigma_km"] = d.hmf2_sigma_m / 1e3
     f["fit_sigma_km"] = d.fit_sigma_hmf2_m / 1e3
@@ -48,7 +48,7 @@ def features(d: pd.DataFrame, L: pd.DataFrame | None) -> pd.DataFrame:
     f["fo_disagree_flag"] = d.fo_disagree.astype(str).eq("True").astype(float)
     fo_c, fo_g = d.fo_cusp_hz, d.fo_ground_hz
     f["fo_cusp_vs_ground"] = ((fo_c - fo_g).abs() / fo_c).fillna(1.0)
-    f["cusp_rms_km"] = (d.cusp_rms_m / 1e3).fillna(d.cusp_rms_m.max() / 1e3)
+    f["cusp_rms_km"] = (d.cusp_rms_m / 1e3).fillna(d.cusp_rms_m.max() / 1e3 if cusp_fill_km is None else cusp_fill_km)
     f["cusp_n_dropped"] = d.cusp_n_dropped.fillna(4)
     f["lowest_retrieved_km"] = d.lowest_retrieved_alt_m / 1e3
     f["hmf2_est_km"] = d.hmf2_est_m / 1e3
