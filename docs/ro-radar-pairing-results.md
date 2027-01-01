@@ -38,6 +38,26 @@ RMS dh is 41, 19 and 31 km at Jicamarca, Arecibo and Millstone Hill (31 km poole
 
 **Caveats that apply to every row.**  Radar products: Jicamarca, Faraday long pulse (kindat 1800 to 1802, 15 km gates); Millstone Hill, zenith single pulse (kindat 3420); Arecibo, kindat 2010 and 2020 (deviation 6).  Gates below 150 km were set to missing (deviation 3).  The radar profile accuracy is not independent of each site's calibration.  Where several versions of a radar file exist, the default (final) version is used (deviation 7).  COSMIC-1 for 2014 to 2019 contributes few profiles.  COSMIC-2 for Millstone Hill was not downloaded (edge of the COSMIC-2 coverage).  The solar-activity terciles use F10.7 from Madrigal.
 
+### 0.1 Radar noise floor (check added after scoring, deviation 9)
+
+The random error of the radar mean profile was estimated for every primary-window pair (alternate-half split and scatter about a quadratic, both upper bounds), and removed in quadrature from the topside RMS error.  Table: `data/reference/ro_radar_pairing/summary_noise_floor.md`.
+
+| site | local time | pairs | radar noise, median (ln) | pairs where noise alone exceeds 20 % | topside under 20 %, measured | with radar noise removed (upper bound) |
+|---|---|---|---|---|---|---|
+| Jicamarca | all | 126 | 0.06 | 2 % | 54 % (42 to 65) | 55 % (43 to 65) |
+| Arecibo | all | 136 | 0.01 | 0 % | 60 % (51 to 68) | 60 % (52 to 68) |
+| Millstone Hill | all | 476 | 0.14 | 18 % | 30 % (26 to 35) | 38 % (33 to 43) |
+| Millstone Hill | day | 183 | 0.12 | 10 % | 45 % (37 to 54) | 54 % (45 to 62) |
+| Millstone Hill | night | 144 | 0.19 | 32 % | 9 % (5 to 14) | 13 % (8 to 18) |
+| All three | all | 738 | 0.10 | 12 % | 40 % (35 to 44) | 45 % (41 to 49) |
+| All three | day | 283 | 0.07 | 7 % | 54 % (47 to 61) | 59 % (52 to 66) |
+| All three | night | 225 | 0.13 | 22 % | 20 % (14 to 27) | 22 % (16 to 29) |
+
+- At Jicamarca and Arecibo the radar random noise is 0.01 to 0.06 ln (1 to 6 %), far below the 20 % level, and accounts for 0 to 5 % of the squared topside error.  Arecibo has about 45 integrations per window, Jicamarca and Millstone Hill about 6.  The quoted Madrigal error is about the same or lower than the empirical noise, so it is not a misleading floor at these two sites.
+- At Millstone Hill the noise is 0.14 ln (median), 0.12 by day and 0.19 at night, where the topside density is low (median 2.1e10 m-3).  In 32 % of the night pairs the noise of the radar alone exceeds 20 %.  So part of the poor Millstone night result is radar scatter, but removing it raises the night share only from 9 % to 13 %.  The noise accounts for about 10 % of the squared night error (median).  Most of the Millstone night disagreement (median RMS 0.45 ln, 0.42 ln after the correction) is not random radar noise.  It is either occultation error at low nighttime density, radar systematic error (for example a calibration or range-resolution effect), or separation, and these data do not decide between them.
+- Over all three radars, the topside is under 20 % RMS for 40 % of pairs as measured and for at most 45 % (41 to 49) with the radar noise removed, so the statement that about two fifths of occultation topsides agree with radar within 20 % stands, with a ceiling of about a half.  By day the figures are 54 % and at most 59 %, and at night 20 % and at most 22 %.
+- The noise estimate does not contain radar systematic error, so the true agreement of the occultation with the ionosphere is not bounded by it from above or below.
+
 ## A. Jicamarca detail
 
 ### A1. Counts
