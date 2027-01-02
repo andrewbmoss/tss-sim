@@ -66,6 +66,15 @@ at gate M4) and to add the drift check at 700 km:
 ``dp_isis1``   the 7,790 ISIS-1 records through the chain with the 10 m antenna, clutter on, into ``dp_isis1_10m`` (the Ne file is taken from
             ``Dissertation/ISISValidation`` unless ``TSS_ISIS_NE`` is set).
 
+Added later on 2 January 2027, the checks of the alignment plan that Andrew approved (items 2 to 5):
+
+``dp_exit500``, ``dp_exit700``, ``dp_exit900``   both edges of the depletion (``wp5_route_two_walls_exit``, the mean of entry and exit), 40 cases,
+            10 m antenna, into ``dp_c3_walls_exit_<km>km_10m``: one estimator across altitudes.
+``dp_peak``   the F2 peak step (``wp6_peak``) on the 400-record ISIS-1 sample and the Chapman set, 10 m antenna at 700 km, clutter on, into ``dp_peak_10m``.
+``dp_power``  the eight crossed 10 m cells at 500 and 700 km again at 0.25 and 0.5 W on the stored scene sets, into ``dp_power_10m`` (paired with the 1 W rows).
+``dp_topside_iri2001``, ``dp_topside_iri2001c``   the same eight cells on scene sets drawn with the IRI-2001 and IRI-2001 corrected topside options, into
+            ``dp_topside_<key>_10m``: does closure rest on one topside model.
+
 RESUMING.  Run the same command again.  A stage that finished (its folder holds ``DONE``) is skipped.  A stage that stopped
 (reboot, closed session, error) carries on from what it kept: the sweep from ``cells_done``, the walls study from
 ``checkpoint.jsonl``, route two from ``checkpoint.pkl``.  A checkpoint is read only by the commit and settings that wrote it,
@@ -141,6 +150,11 @@ def cells_borderline(pin: str = "data/reference/wp7_p3_sweep_defaults2") -> list
     return out
 
 
+def cells_design_point() -> list[str]:
+    """The eight crossed 10 m cells of the design range (500 and 700 km; O1 and O2; solar minimum and maximum)."""
+    return [f"wp7_a1_{h}km_10m_{c}_{sol}" for h in (500, 700) for c in ("o1", "o2") for sol in ("min", "max")]
+
+
 def c3_command(kind: str, workers: int, configuration: str, tag: str, folder: str | None = None) -> tuple[str, list[str]]:
     """The folder name and arguments of the walls or the route-two check of ``configuration``.  ``folder`` names the output folder
     when it is not the 900 km one of ``tag``."""
@@ -163,6 +177,7 @@ def c3_command(kind: str, workers: int, configuration: str, tag: str, folder: st
 DP_ALTITUDES_KM = (500, 700, 900)
 #: The ISIS-1 retrieval at the design antenna: the configuration supplies the 10 m antenna, the records their own altitudes.
 DP_ISIS1_CONFIGURATION = "wp7_a1_700km_10m"
+DP_POWER_W = (0.25, 0.5)
 
 
 def dp_command(stage: str, workers: int) -> tuple[str, list[str]] | None:
@@ -183,6 +198,35 @@ def dp_command(stage: str, workers: int) -> tuple[str, list[str]] | None:
                      "--set", 'isis1_retrieval.clutter=["on"]',
                      "--set", f"isis1_retrieval.workers={workers}",
                      "--set", f'isis1_retrieval.checkpoint="results/{out}/checkpoint.jsonl"']
+    for km in DP_ALTITUDES_KM:
+        if stage == f"dp_exit{km}":     # both edges of the depletion, the mean of entry and exit (the estimator of the 500 km pin)
+            out = f"dp_c3_walls_exit_{km}km_10m"
+            return out, ["study", "wp5_route_two_walls_exit", "--out", f"results/{out}", "--strict",
+                         "--set", f'wp5_route_two_walls.configuration="wp7_a1_{km}km_10m"',
+                         "--set", 'wp5_route_two_walls.profiles=["eq_evening_max"]',
+                         "--set", "wp5_route_two_walls.seeds=40", "--set", "wp5_route_two_walls.headline_seeds=40",
+                         "--set", f"wp5_route_two_walls.processes={workers}",
+                         "--set", f'wp5_route_two_walls.checkpoint="results/{out}/checkpoint.jsonl"']
+    if stage == "dp_peak":              # the F2 peak step on the 400 ISIS-1 records and the Chapman set, 10 m, clutter on
+        out = "dp_peak_10m"
+        return out, ["study", "wp6_peak", "--out", f"results/{out}", "--strict",
+                     "--set", f'wp6_campaign.configuration="{DP_ISIS1_CONFIGURATION}"',
+                     "--set", 'wp6_campaign.clutter=["on"]', "--set", f"wp6_campaign.workers={workers}"]
+    tss_cells = json.dumps(cells_design_point())
+    if stage == "dp_power":             # 0.25 and 0.5 W on the eight cells, paired with the 1 W rows of defaults2 (same scenes and seeds)
+        out = "dp_power_10m"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={tss_cells}",
+                     "--set", f"trade_space.full.power_w={json.dumps(list(DP_POWER_W))}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
+    for key, topside in (("iri2001", "IRI-2001"), ("iri2001c", "IRI-2001 corrected")):
+        if stage == f"dp_topside_{key}":  # new scene sets drawn on another topside (PHaRLAP IRI-2020 option); same seed and allocation
+            out = f"dp_topside_{key}_10m"
+            return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                         "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                         "--set", f"trade_space.full.only={tss_cells}",
+                         "--set", f'trade_space.full.topside="{topside}"']
     return None
 
 

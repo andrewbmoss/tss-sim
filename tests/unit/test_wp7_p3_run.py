@@ -145,3 +145,22 @@ def test_the_design_point_configurations_are_the_10_m_antenna_at_the_stated_alti
         conf = load_yaml(REPO / "config" / "configurations" / f"wp7_a1_{km}km_10m.yaml")
         assert conf["name"] == f"wp7_a1_{km}km_10m" and conf["antenna_length_m"] == 10.0
         assert conf["orbit"]["altitude_m"] == km * 1e3 and conf["antenna_count"] == 1
+
+
+def test_the_alignment_plan_stages_use_the_10_m_antenna_and_the_eight_design_point_cells(run):
+    """2 January 2027: the both-edge drift, the peak step, the power margin and the topside check of the plan."""
+    for km in (500, 700, 900):
+        out, cmd = run.stage_command(f"dp_exit{km}", 18)
+        assert out == f"dp_c3_walls_exit_{km}km_10m" and cmd[:2] == ["study", "wp5_route_two_walls_exit"] and "--strict" in cmd
+        assert _setting(cmd, "wp5_route_two_walls.configuration") == f'"wp7_a1_{km}km_10m"'
+    cells = run.cells_design_point()
+    assert len(cells) == 8 and all("_10m_" in c and ("500km" in c or "700km" in c) for c in cells)
+    out, cmd = run.stage_command("dp_power", 18)
+    assert out == "dp_power_10m" and json.loads(_setting(cmd, "trade_space.full.power_w")) == [0.25, 0.5]
+    assert json.loads(_setting(cmd, "trade_space.full.only")) == cells and "scene_dir" in " ".join(cmd)
+    for key, topside in (("iri2001", "IRI-2001"), ("iri2001c", "IRI-2001 corrected")):
+        out, cmd = run.stage_command(f"dp_topside_{key}", 18)
+        assert out == f"dp_topside_{key}_10m" and _setting(cmd, "trade_space.full.topside") == f'"{topside}"'
+        assert "scene_dir" not in " ".join(cmd)
+    out, cmd = run.stage_command("dp_peak", 18)
+    assert out == "dp_peak_10m" and cmd[:2] == ["study", "wp6_peak"] and _setting(cmd, "wp6_campaign.configuration") == '"wp7_a1_700km_10m"'
