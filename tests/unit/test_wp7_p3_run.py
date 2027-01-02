@@ -116,3 +116,32 @@ def test_the_borderline_refinement_is_the_17_cells_of_the_rule_on_400_scenes_ext
     assert _setting(cmd, "trade_space.full.total") == "400" and _setting(cmd, "trade_space.full.extend_total") == "100"
     assert _setting(cmd, "trade_space.full.extends_dir") == '"data/reference/wp7_p3_sweep/scene_sets"'
     assert not any("full.tracker" in c for c in cmd)
+
+
+def test_the_design_point_stages_run_the_c3_checks_and_the_isis_retrieval_at_the_10_m_antenna(run):
+    """2 January 2027: each check at 500, 700 and 900 km with the 10 m antenna goes to its own folder, strict, on the current defaults."""
+    seen = set()
+    for km in (500, 700, 900):
+        for stage, study, folder in ((f"dp_walls{km}", "wp5_route_two_walls", f"dp_c3_walls_{km}km_10m"),
+                                     (f"dp_route{km}", "wp5_route_two", f"dp_c3_route_two_{km}km_10m")):
+            out, cmd = run.stage_command(stage, 18)
+            assert out == folder and cmd[:2] == ["study", study] and "--strict" in cmd and not any("tracker" in c for c in cmd)
+            assert _setting(cmd, f"{study}.configuration") == f'"wp7_a1_{km}km_10m"'
+            seen.add(out)
+    assert len(seen) == 6
+    _, walls = run.stage_command("dp_walls700", 18)
+    assert _setting(walls, "wp5_route_two_walls.seeds") == "40" and _setting(walls, "wp5_route_two_walls.profiles") == '["eq_evening_max"]'
+    _, route = run.stage_command("dp_route700", 18)
+    assert json.loads(_setting(route, "wp5_route_two.seeds")) == run.ROUTE_SEEDS
+    out, cmd = run.stage_command("dp_isis1", 18)
+    assert out == "dp_isis1_10m" and cmd[:2] == ["study", "isis1_retrieval"] and "--strict" in cmd
+    assert _setting(cmd, "isis1_retrieval.clutter") == '["on"]' and _setting(cmd, "isis1_retrieval.configuration") == '"wp7_a1_700km_10m"'
+
+
+def test_the_design_point_configurations_are_the_10_m_antenna_at_the_stated_altitude():
+    from tss.config import load_yaml
+
+    for km in (500, 700, 900):
+        conf = load_yaml(REPO / "config" / "configurations" / f"wp7_a1_{km}km_10m.yaml")
+        assert conf["name"] == f"wp7_a1_{km}km_10m" and conf["antenna_length_m"] == 10.0
+        assert conf["orbit"]["altitude_m"] == km * 1e3 and conf["antenna_count"] == 1

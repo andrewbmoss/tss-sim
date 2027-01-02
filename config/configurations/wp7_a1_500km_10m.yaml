@@ -1,0 +1,14 @@
+name: wp7_a1_500km_10m
+description: >-
+  The design point of the instrument (10 m antenna, 1 W, the A1 stepped sweep) at 500 km,
+  a circular sun-synchronous orbit.  It carries the C3 drift checks (depletion walls, route two)
+  and the ISIS-1 retrieval at the design antenna, so that the whitepaper's results are all
+  at one antenna length.  Same form as wp7_a1_900km_10m, which is the C3 check at 900 km.
+  Orbit class O1 to O3 sets local time and latitude coverage, which the Chapman cases
+  of the C3 checks override, so it is not a parameter here.
+orbit:
+  altitude_m: 500.0e3
+  inclination_deg: 97.4
+  eccentricity: 0.0
+antenna_count: 1
+antenna_length_m: 10.0

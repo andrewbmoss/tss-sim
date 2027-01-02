@@ -58,6 +58,14 @@ Added on 27 December 2026, diagnostics of the larger scatter at 900 km (not pins
             true O and X ranges (900 km at 5, 10 and 20 m; 500 km at 5 m), one noisy seed because the study needs one.
     python scripts/wp7_p3_run.py --workers 16       # fewer workers when the PC is busy
 
+Added on 2 January 2027, to put every result of the whitepaper at one design point (the 10 m antenna, 1 W, the A1 sweep, the defaults frozen
+at gate M4) and to add the drift check at 700 km:
+
+``dp_walls500``, ``dp_walls700``, ``dp_walls900``, ``dp_route500``, ``dp_route700``, ``dp_route900``   the C3 checks of ``walls10`` and ``route10``
+            (40 eq_evening_max cases, seeds 1 to 10) at 500, 700 and 900 km with the 10 m antenna (``wp7_a1_<km>km_10m``), into ``dp_c3_*_<km>km_10m``.
+``dp_isis1``   the 7,790 ISIS-1 records through the chain with the 10 m antenna, clutter on, into ``dp_isis1_10m`` (the Ne file is taken from
+            ``Dissertation/ISISValidation`` unless ``TSS_ISIS_NE`` is set).
+
 RESUMING.  Run the same command again.  A stage that finished (its folder holds ``DONE``) is skipped.  A stage that stopped
 (reboot, closed session, error) carries on from what it kept: the sweep from ``cells_done``, the walls study from
 ``checkpoint.jsonl``, route two from ``checkpoint.pkl``.  A checkpoint is read only by the commit and settings that wrote it,
@@ -133,22 +141,49 @@ def cells_borderline(pin: str = "data/reference/wp7_p3_sweep_defaults2") -> list
     return out
 
 
-def c3_command(kind: str, workers: int, configuration: str, tag: str) -> tuple[str, list[str]]:
-    """The folder name and arguments of the walls or the route-two check of ``configuration``."""
+def c3_command(kind: str, workers: int, configuration: str, tag: str, folder: str | None = None) -> tuple[str, list[str]]:
+    """The folder name and arguments of the walls or the route-two check of ``configuration``.  ``folder`` names the output folder
+    when it is not the 900 km one of ``tag``."""
     if kind == "walls":
-        out = f"wp7_p3_c3_walls_900km{tag}"
+        out = folder or f"wp7_p3_c3_walls_900km{tag}"
         return out, ["study", "wp5_route_two_walls", "--out", f"results/{out}", "--strict",
                      "--set", f'wp5_route_two_walls.configuration="{configuration}"',
                      "--set", 'wp5_route_two_walls.profiles=["eq_evening_max"]',
                      "--set", "wp5_route_two_walls.seeds=40", "--set", "wp5_route_two_walls.headline_seeds=40",
                      "--set", f"wp5_route_two_walls.processes={workers}",
                      "--set", f'wp5_route_two_walls.checkpoint="results/{out}/checkpoint.jsonl"']
-    out = f"wp7_p3_c3_route_two_900km{tag}"
+    out = folder or f"wp7_p3_c3_route_two_900km{tag}"
     return out, ["study", "wp5_route_two", "--out", f"results/{out}", "--strict",
                  "--set", f'wp5_route_two.configuration="{configuration}"',
                  "--set", f"wp5_route_two.seeds={json.dumps(ROUTE_SEEDS)}",
                  "--set", f"wp5_route_two.workers={workers}",
                  "--set", f'wp5_route_two.checkpoint="results/{out}/checkpoint.pkl"']
+
+
+DP_ALTITUDES_KM = (500, 700, 900)
+#: The ISIS-1 retrieval at the design antenna: the configuration supplies the 10 m antenna, the records their own altitudes.
+DP_ISIS1_CONFIGURATION = "wp7_a1_700km_10m"
+
+
+def dp_command(stage: str, workers: int) -> tuple[str, list[str]] | None:
+    """The design-point stages (2 January 2027): every C3 check and the ISIS-1 retrieval at the 10 m antenna, on the current defaults.
+
+    ``dp_walls<km>`` and ``dp_route<km>`` are the 900 km checks of ``walls10`` and ``route10`` (40 eq_evening_max cases; seeds 1 to 10)
+    at 500, 700 and 900 km, each into ``dp_c3_*_<km>km_10m``.  ``dp_isis1`` is the ISIS-1 retrieval of 7,790 records, clutter on, at 10 m,
+    into ``dp_isis1_10m``.  ``None`` if ``stage`` is not one of them."""
+    for kind, prefix in (("walls", "dp_walls"), ("route", "dp_route")):
+        for km in DP_ALTITUDES_KM:
+            if stage == f"{prefix}{km}":
+                name = "walls" if kind == "walls" else "route_two"
+                return c3_command(kind, workers, f"wp7_a1_{km}km_10m", "", folder=f"dp_c3_{name}_{km}km_10m")
+    if stage == "dp_isis1":
+        out = "dp_isis1_10m"
+        return out, ["study", "isis1_retrieval", "--out", f"results/{out}", "--strict",
+                     "--set", f'isis1_retrieval.configuration="{DP_ISIS1_CONFIGURATION}"',
+                     "--set", 'isis1_retrieval.clutter=["on"]',
+                     "--set", f"isis1_retrieval.workers={workers}",
+                     "--set", f'isis1_retrieval.checkpoint="results/{out}/checkpoint.jsonl"']
+    return None
 
 
 def walls_truth_command(workers: int, configuration: str, tag: str) -> tuple[str, list[str]]:
@@ -175,6 +210,9 @@ def route_truth_command(workers: int, configuration: str, tag: str) -> tuple[str
 
 def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
     """The folder name and the ``tss`` arguments of a stage."""
+    dp = dp_command(stage, workers)
+    if dp is not None:
+        return dp
     if stage == "sweep":
         out = "wp7_p3_sweep"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
@@ -266,6 +304,17 @@ def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
     raise ValueError(f"unknown stage {stage!r}")
 
 
+ISIS_NE_DEFAULT = ROOT.parent / "Dissertation" / "ISISValidation" / "isis1_ne.asc"
+
+
+def stage_env() -> dict[str, str]:
+    """The environment of a stage: this tree's source first, and the ISIS-1 Ne file where the archive is not in the data cache."""
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    if "TSS_ISIS_NE" not in env and ISIS_NE_DEFAULT.is_file():
+        env["TSS_ISIS_NE"] = str(ISIS_NE_DEFAULT)
+    return env
+
+
 def keep_awake(on: bool) -> None:
     """Ask Windows not to sleep while this process runs; a no-op elsewhere."""
     if sys.platform == "win32":
@@ -301,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
             write_state(folder, stage, cmd, "running", started)
             print(f"[{stage}] {started}: tss {' '.join(cmd)}", flush=True)
             t0 = time.perf_counter()
-            code = subprocess.call(tss + cmd, cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+            code = subprocess.call(tss + cmd, cwd=ROOT, env=stage_env())
             wall = (time.perf_counter() - t0) / 3600
             end = time.strftime("%Y-%m-%d %H:%M:%S")
             if code != 0:
