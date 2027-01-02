@@ -105,7 +105,7 @@ __all__ = [
     "TrackerSettings",
     "TrackResult",
     "Q_TRACK_ONLY", "Q_BLENDED", "Q_SPREAD", "Q_CUSP", "Q_OVER_SPAN", "Q_LOW_CONFIDENCE", "Q_REJECTED",
-    "Q_STOPPED", "Q_BELOW_START", "stop_at_loss", "trace_end", "peak_stop", "longest_echo_run",
+    "Q_STOPPED", "Q_BELOW_START", "stop_at_loss", "trace_end", "cusp_end", "peak_stop", "longest_echo_run",
     "track_traces",
     "drop_gap_x",
     "predict_x_range_m",
@@ -274,6 +274,18 @@ class TrackerSettings:
     peak_stop_snr_db: float = 10.0
     peak_stop_penalty: float = 2.0
     peak_stop_near_m: float = 200.0e3
+    # ``cusp_end`` (2 January 2027, off; exploratory, ``docs/hmf2-misses.md``): end the O trace where it leaves the cusp curve.  In
+    # frequency order, the last ``cusp_end_window`` samples up to each candidate end are fitted with the cusp model; the trace is cut
+    # after the highest sample whose window fits (rms at most ``cusp_end_rms_m``, critical frequency within the fraction
+    # ``cusp_end_fc_margin`` of the sample's own, not at the fit's lower bound) and rises (at least ``cusp_end_rise_m`` over the
+    # window, and not falling over its last three steps).  See :func:`cusp_end`.  Not written to the settings record while off.
+    cusp_end: bool = False
+    cusp_end_window: int = 8
+    cusp_end_min_window: int = 5
+    cusp_end_rms_m: float = 6.0e3
+    cusp_end_fc_margin: float = 0.05
+    cusp_end_rise_m: float = 10.0e3
+    cusp_end_min_keep: int = 5
     # ``no_echo_reject`` (23 December 2026, off): report no trace where the O path
     # does not run along an echo (see :func:`longest_echo_run`).  The path is
     # rejected unless ``no_echo_run`` samples in a row, in frequency order, have an
@@ -502,6 +514,8 @@ def settings_record(s: TrackerSettings) -> dict[str, Any]:
         off |= {"ox_switch_cost", "ox_switch_cells"}
     if not s.peak_stop:
         off |= {"peak_stop", "peak_stop_snr_db", "peak_stop_penalty", "peak_stop_near_m"}
+    if not s.cusp_end:
+        off |= {"cusp_end", "cusp_end_window", "cusp_end_min_window", "cusp_end_rms_m", "cusp_end_fc_margin", "cusp_end_rise_m", "cusp_end_min_keep"}
     if not s.start_support:
         off |= {"start_support", "start_support_columns", "start_support_floor"}
     if not s.ring_zero:
@@ -1688,6 +1702,68 @@ def trace_end(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, s: 
     return float("nan")
 
 
+def _cusp_fit_window(freq_hz: np.ndarray, range_m: np.ndarray, *, fo_hint_hz: float | None, n_grid: int = 200) -> dict[str, Any] | None:
+    """The cusp model fitted to all the given points at once (the same model and grid as :func:`_cusp_fit_once`, vectorised over foF2).
+
+    ``at_low`` says the best foF2 is the lowest allowed (just over the highest frequency), ``at_high`` the highest.
+    """
+    f = np.asarray(freq_hz, dtype=float)
+    r = np.asarray(range_m, dtype=float)
+    fmax = float(f.max())
+    lo = fmax * 1.0005
+    hi = fmax * 1.25 if fo_hint_hz is None or not np.isfinite(fo_hint_hz) else max(float(fo_hint_hz) * 1.02, lo * 1.001)
+    fc = np.linspace(lo, hi, n_grid)
+    g = _cusp_shape(f[None, :] / fc[:, None])
+    gc = g - g.mean(axis=1, keepdims=True)
+    rc = r - r.mean()
+    sgg = np.sum(gc**2, axis=1)
+    b = np.where(sgg > 0.0, np.sum(gc * rc, axis=1) / np.maximum(sgg, 1e-300), 0.0)
+    a = r.mean() - b * g.mean(axis=1)
+    sse = np.sum((r[None, :] - (a[:, None] + b[:, None] * g)) ** 2, axis=1)
+    sse = np.where(b > 0.0, sse, np.inf)
+    k = int(np.argmin(sse))
+    if not np.isfinite(sse[k]):
+        return None
+    return {"fo_hz": float(fc[k]), "a_m": float(a[k]), "b_m": float(b[k]), "rms_m": float(math.sqrt(sse[k] / max(f.size - 3, 1))),
+            "at_low": k == 0, "at_high": k == n_grid - 1}
+
+
+def cusp_end(freq_hz: np.ndarray, range_m: np.ndarray, quality: np.ndarray, s: TrackerSettings, *,
+             fo_hint_hz: float | None = None) -> float:
+    """The frequency from which the O trace has left the cusp curve; ``nan`` if it has not.
+
+    Past the O penetration frequency the tracked path runs on over echoes that are not the O echo (above all the ground return, flat
+    and strong near the spacecraft altitude).  The O trace rises into foF2 along the cusp curve; these samples do not lie on it.  In
+    frequency order, for each candidate end ``e`` from the top, the cusp model is fitted to the samples from ``e - cusp_end_window + 1``
+    to ``e`` (at least ``cusp_end_min_window`` of them).  The window fits when its rms is at most ``cusp_end_rms_m``, its critical
+    frequency is at most the fraction ``cusp_end_fc_margin`` above the frequency of sample ``e`` and not at the fit's lower bound
+    (a flat or falling run has no cusp), and the range rises: by at least ``cusp_end_rise_m`` from the first sample of the window to
+    sample ``e``, without falling over its last three steps.  The trace is ended after the highest ``e`` (at least
+    ``cusp_end_min_keep`` samples in) whose window fits; the frequency of the next sample is returned.  ``nan`` also when the
+    highest sample itself fits, when no window fits (the trace is left as it is) or there are too few samples.  Applied after
+    :func:`trace_end`, before the cusp fit, which then fits what is left.
+    """
+    ok = np.isfinite(range_m) & ((quality & Q_REJECTED) == 0)
+    idx = np.flatnonzero(ok)
+    idx = idx[np.argsort(freq_hz[idx])]
+    n = idx.size
+    if n < max(s.cusp_end_min_keep, s.cusp_end_min_window) + 1:
+        return float("nan")
+    f = freq_hz[idx].astype(float)
+    r = range_m[idx].astype(float)
+    for e in range(n - 1, s.cusp_end_min_keep - 1, -1):
+        lo = max(0, e - s.cusp_end_window + 1)
+        if e - lo + 1 < s.cusp_end_min_window:
+            continue
+        fit = _cusp_fit_window(f[lo: e + 1], r[lo: e + 1], fo_hint_hz=fo_hint_hz)
+        if fit is None or fit["at_low"] or fit["rms_m"] > s.cusp_end_rms_m or fit["fo_hz"] > f[e] * (1.0 + s.cusp_end_fc_margin):
+            continue
+        if r[e] - r[lo] < s.cusp_end_rise_m or r[e] - r[max(e - 3, lo)] < 0.0:
+            continue
+        return float(f[e + 1]) if e + 1 < n else float("nan")
+    return float("nan")
+
+
 def peak_stop(freq_hz: np.ndarray, range_m: np.ndarray, snr_db: np.ndarray, quality: np.ndarray,
               s: TrackerSettings) -> float:
     """The frequency from which the O echo is treated as lost; ``nan`` if nothing is cut.
@@ -2068,6 +2144,12 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         if np.isfinite(f_end):
             beyond = np.isfinite(rng_out[:, 0]) & (freq >= f_end)
             qual[beyond, 0] |= Q_STOPPED | Q_REJECTED
+    f_cusp_end = float("nan")
+    if s.cusp_end:
+        f_cusp_end = cusp_end(freq, rng_out[:, 0], qual[:, 0], s, fo_hint_hz=fo_ground)
+        if np.isfinite(f_cusp_end):
+            beyond = np.isfinite(rng_out[:, 0]) & (freq >= f_cusp_end)
+            qual[beyond, 0] |= Q_STOPPED | Q_REJECTED
     if s.peak_stop:
         f_peak = peak_stop(freq, rng_out[:, 0], snr_out[:, 0], qual[:, 0], s)
         if np.isfinite(f_peak):
@@ -2125,6 +2207,7 @@ def track_traces(spectra: Sequence[Any], cfars: Sequence[Any], *, h_sat_m: float
         "iterations": history,
         "cusp": cusp,
         "stop_hz": f_stop,
+        **({"cusp_end_hz": f_cusp_end} if s.cusp_end else {}),
         "n_o": int(np.count_nonzero(np.isfinite(out_rng[:, 0]))),
         "n_x": int(np.count_nonzero(np.isfinite(out_rng[:, 1]))),
         "settings": settings_record(s),
