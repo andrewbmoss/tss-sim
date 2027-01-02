@@ -240,6 +240,55 @@ Andrew reopened the feature freeze for this flag and for nothing else: the track
 * **Limits.**  The thresholds are pooled over 500 and 700 km, so at 700 km the flag costs 14 % of the good profiles at the 10 % budget (4 % at 500 km).  The rule is fitted to the simulated
   ionosphere and clutter; it has not been tried on ISIS ionograms (open).  No number cited in the Technical Volume comes from this work.
 
+## 7. Ending the trace where it leaves the cusp curve: `cusp_end` (2 January 2027)
+
+Andrew said yes to trying the trace-end fix before the white paper is finalized.  It is a tracker switch, `cusp_end`, **off by default**, on branch `claude/tracker-trace-end-1799100000`.  With it off
+nothing changes (no default, manifest key or pinned result).  Nothing here is a default until Andrew decides; making it one would change the peak-height numbers of the white paper (table below).
+
+**The rule** (`tss.l3_signal.tracker.cusp_end`, applied after `trace_end` and before the cusp fit).  In frequency order, for each candidate end `e` from the top of the O trace down, fit the cusp curve
+(`r = a + b x ln((1+x)/(1-x))/2`, `x = f/fc`) to the last eight samples up to `e`.  The window is accepted when (1) its rms is at most 6 km, (2) its fitted `fc` is at most 5 % above the
+frequency of sample `e` and not at the fit's lower bound, and (3) the range rises by at least 10 km from the window start to `e` and does not fall over its last three steps.  The trace is cut after the highest
+accepted `e`; the samples above it are left out before `cusp_fit`.  If no window is accepted, the trace is left as it was.  The ground-echo range is not used: in 31 % of the misses the tracker finds no ground echo
+onset, and where it does it is 7 % high at the median, so the check had no power.  (The rise condition does the work that the ground return, which is flat or falling, would have done.)  Section 2 showed why a local test cannot do it: the first ghost sample looks like more cusp.
+
+**How it was made.**  The tracker's O track before the cut was captured for all 789 pinned scenes (`scripts/hmf2_trace_capture.py`), the rule was designed offline on the even-numbered scenes only, and the odd-numbered
+ones were kept to check it.  The fresh 1,579-scene draw was not used until the rule and its parameters were fixed and committed (095a09a); the only earlier contact was a smoke run of two scenes per cell, which the switch did not change.  Then both sets were rerun through the whole chain with the switch on,
+same scenes and seeds, everything else as pinned (`scripts/hmf2_trace_chain.py`; 34 min and 59 min on 8 workers; tables `data/exploratory/hmf2_misses/chain_report.md`).  "Before" is the stored row, which a rerun reproduces exactly.
+
+| fresh draw (1,579 scenes, untouched by the design) | 500 km | 700 km | both |
+|---|---|---|---|
+| hmF2 RMS error, before | 23.9 km (19.3 to 28.5) | 66.4 km (58.9 to 73.5) | 49.8 km (44.4 to 54.7) |
+| hmF2 RMS error, after | 17.4 km (14.7 to 20.0) | 27.8 km (23.6 to 32.8) | 23.2 km (20.4 to 26.2) |
+| hmF2 median absolute error, before and after | 3.76, 3.76 km | 7.87, 5.66 km | 4.86, 4.47 km |
+| misses over 50 km, before and after | 28 to 14 | 109 to 48 | 137 to 62 |
+| misses over 100 km, before and after | 10 to 4 | 60 to 5 | 70 to 9 |
+| foF2 RMS error, before and after | 5.95, 4.93 % | 17.4, 6.4 % | 13.0, 5.7 % |
+
+(brackets: 95 % bootstrap over scenes, weighted.)  The pinned sweep, on which the rule was designed, gives the same picture: RMS 26.4 to 17.5 km at 500 km and 61.3 to 29.6 km at 700 km, misses over 50 km 74 to 33, over 100 km 35 to 10.
+
+**Scenes fixed.**  Fresh draw: 80 of the 137 misses over 50 km come under 50 km (78 of them under 20 km), and 60 of the 70 over 100 km.  No miss got worse by more than 10 km.  Pinned: 41 of 74, and 25 of 35 over 100 km.
+The ones that stay are sparse night and solar-minimum traces (16 to 26 samples, large steps), where no window fits.  Held-out check: on the pinned sweep the held-out half gives RMS 47.6 to 26.0 km (19 of 37 misses fixed) against 46.8 to 22.5 km (22 of 37)
+for the design half; on the fresh draw the even and odd halves give 46.4 to 23.1 and 53.0 to 23.3 km.
+
+**Scenes harmed.**  This is the cost and it is not zero.  Of the 1,442 good scenes of the fresh draw (error within 50 km), 1,368 are unchanged (within 1 km), 20 are better by over 10 km, and **21 are worse by over 10 km** (16 by over 20 km, 4 by over 50 km),
+median worsening 31 km, largest 79 km (the error of one goes from -44 to +122 km); **5 of them become misses** over 50 km.  On the pinned sweep: 7 of 715 worse by over 10 km (largest 46 km), none made a miss.  The harmed scenes are traces of 9 to 32
+samples (16 of the 21 have 25 or fewer), spread over all eight cells; on the pinned sweep the ones I looked at were cut 4 to 15 samples too early, so the fit loses the steep last part of the cusp.  The error goes both ways (13 of the 21 too high, 8 too low).  7 of the 21 carry the reliability flag.
+In the scatter plots the red points are these.
+
+![cusp_end](figures/hmf2_misses_cusp_end.png)
+
+**The peak flag on the new tracker.**  The flag was frozen on the old tracker and is not refitted.  On the fresh draw, with `cusp_end` on and the flag computed in the chain: 13.0 % of the profiles are flagged (16.5 % before), it catches 93.4 % of the 62 remaining misses
+(97.0 % of the 137 before) and throws away 9.8 % of the good profiles (8.8 % before).  The RMS of the profiles it leaves is 13.4 km (13.5 before), 11 and 16 km at 500 and 700 km.  So the flag still works, at the same cost, but most of what it used to
+catch is now fixed: with both, the kept profiles are as good as before and 3.5 % more of the profiles are kept.  At 700 km the flag still flags 20 % and its share of missed good profiles, 15.7 %, is a little higher than before (14.0 %).
+A refit on the new tracker would be a separate step; I have not done it.
+
+**What it does not show.**  It has been tried on simulated scenes only, with the simulated clutter (the ground return and the rest are the clutter model's), not on ISIS ionograms; the rule's parameters (window 8, 6 km, 5 %, 10 km) are
+from one 789-scene sample; it was not tried at altitudes other than 500 and 700 km or at range resolutions other than 10 m, and the link study (section 5) was not rerun on it.  The cost of the scan is small: at most one vectorised 200-point fit of eight samples per trace sample.
+
+**Recommendation.**  It clearly helps, on a draw the design never saw: the RMS error of the peak height halves (49.8 to 23.2 km, 66.4 to 27.8 km at 700 km), the tail of misses over 100 km falls from 70 to 9, and the foF2 RMS error at 700 km falls from 17.4 to 6.4 %.  It also does harm in about 1.5 % of the good scenes
+(21 of 1,442 worse by over 10 km, 5 becoming misses) and is not a free fix.  My recommendation is to make it the default for the peak step, because the net result is large and the harm is small, but the decision is Andrew's and it changes
+the white paper's peak-height numbers and every study that runs the peak step (the design-point reruns should then be made with it on, or the switch must be stated in the tables).  Options that would cut the harm (a cap on the fraction cut, a check against the ground-echo range) are open.
+
 ## Reproduce
 
 ```
@@ -257,6 +306,11 @@ python scripts/hmf2_miss_fresh_score.py             # fresh_score.md, fresh_scen
 python scripts/hmf2_miss_link_gate.py --scenes data/exploratory/hmf2_misses/fresh_scenes.csv --tag fresh --generate   # needs MATLAB, about 10 min
 python scripts/hmf2_miss_fresh_figure.py
 python scripts/hmf2_miss_export_rule.py               # regenerates src/tss/l4_retrieval/peak_flag_rule.py from the frozen JSON
+python scripts/hmf2_trace_capture.py --set pinned --out data/exploratory/hmf2_misses/trace_capture_pinned.pkl   # section 7: the O tracks before the cut, 29 min (not committed)
+python scripts/hmf2_trace_chain.py --set pinned --variant cusp_end --workers 8 --out data/exploratory/hmf2_misses/chain_pinned_cusp_end.csv   # 34 min
+python scripts/hmf2_trace_chain.py --set fresh --variant cusp_end --workers 8 --out data/exploratory/hmf2_misses/chain_fresh_cusp_end.csv     # 59 min
+python scripts/hmf2_trace_chain_report.py --chain pinned=...chain_pinned_cusp_end.csv --chain fresh=...chain_fresh_cusp_end.csv --out data/exploratory/hmf2_misses/chain_report.md
+python scripts/hmf2_trace_chain_figure.py
 ```
 
 ![where](figures/hmf2_misses_where.png)
@@ -265,3 +319,4 @@ python scripts/hmf2_miss_export_rule.py               # regenerates src/tss/l4_r
 ![flags](figures/hmf2_misses_flags.png)
 ![fix](figures/hmf2_misses_fix.png)
 ![fresh](figures/hmf2_misses_fresh.png)
+![cusp_end](figures/hmf2_misses_cusp_end.png)
