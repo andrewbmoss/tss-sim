@@ -164,3 +164,40 @@ def test_the_alignment_plan_stages_use_the_10_m_antenna_and_the_eight_design_poi
         assert "scene_dir" not in " ".join(cmd)
     out, cmd = run.stage_command("dp_peak", 18)
     assert out == "dp_peak_10m" and cmd[:2] == ["study", "wp6_peak"] and _setting(cmd, "wp6_campaign.configuration") == '"wp7_a1_700km_10m"'
+
+
+def test_the_fixed_tracker_stages_have_their_own_folders_and_switch_the_trace_end_on(run):
+    """2 January 2027: ``fx_<dp stage>`` is the dp stage with ``cusp_end`` on, into a ``_fix`` folder, checkpoint and all."""
+    for stage in ("dp_walls700", "dp_route500", "dp_exit700", "dp_isis1", "dp_peak"):
+        base_out, base = run.stage_command(stage, 14)
+        out, cmd = run.stage_command(f"fx_{stage}", 14)
+        assert out == base_out + "_fix" and "--strict" in cmd
+        assert json.loads(_setting(cmd, "tiers.l3")) == {"name": "baseline", "tracker": {"cusp_end": True}}
+        joined = " ".join(cmd)
+        assert f"results/{out}" in joined and f"results/{base_out}/" not in joined and f"results/{base_out} " not in joined
+        assert cmd[:-2] == [a.replace(f"results/{base_out}", f"results/{out}") for a in base] and cmd[-2] == "--set"
+    out, cmd = run.stage_command("fx_dp_closure", 14)
+    assert out == "dp_closure_10m_fix" and json.loads(_setting(cmd, "trade_space.full.tracker")) == {"cusp_end": True}
+    assert json.loads(_setting(cmd, "trade_space.full.only")) == run.cells_design_point() and "scene_dir" in " ".join(cmd)
+    assert "tiers.l3" not in " ".join(cmd)
+    # the frozen tracker's stages are untouched
+    assert "cusp_end" not in " ".join(run.stage_command("dp_walls700", 14)[1])
+    with pytest.raises(SystemExit):
+        run.stage_command("fx_sweep", 14)
+
+
+def test_a_failed_stage_is_retried_and_then_skipped_only_when_asked(run, monkeypatch, tmp_path):
+    calls: list[list[str]] = []
+
+    def fake_call(cmd, **kw):
+        calls.append(cmd)
+        return 3
+
+    monkeypatch.setattr(run.subprocess, "call", fake_call)
+    monkeypatch.setattr(run, "RESULTS", tmp_path)
+    monkeypatch.setattr(run, "keep_awake", lambda on: None)
+    assert run.main(["--stages", "dp_walls700,dp_route700", "--workers", "14", "--retries", "2"]) == 3
+    assert len(calls) == 3                                  # the first stage, three attempts, then the queue stops
+    calls.clear()
+    assert run.main(["--stages", "dp_walls700,dp_route700", "--workers", "14", "--retries", "1", "--keep-going"]) == 1
+    assert len(calls) == 4                                  # both stages, two attempts each

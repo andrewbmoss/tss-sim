@@ -75,6 +75,17 @@ Added later on 2 January 2027, the checks of the alignment plan that Andrew appr
 ``dp_topside_iri2001``, ``dp_topside_iri2001c``   the same eight cells on scene sets drawn with the IRI-2001 and IRI-2001 corrected topside options, into
             ``dp_topside_<key>_10m``: does closure rest on one topside model.
 
+``dp_closure``  the eight crossed 10 m cells of the design range again at 1 W on the stored scene sets, into ``dp_closure_10m`` (paired with the
+            rows of ``wp7_p3_sweep_defaults2``: same scenes and seeds).
+``fx_<stage>``   any ``dp_`` stage above with the tracker's ``cusp_end`` switch on (``docs/hmf2-misses.md``, section 7), into the folder of
+            the stage with ``_fix`` added (``fx_dp_walls700`` into ``dp_c3_walls_700km_10m_fix``).  The default stays off: the folders without
+            ``_fix`` are the frozen tracker.  The switch is set by ``--set tiers.l3=...`` (``trade_space.full.tracker`` for the sweeps), so it is
+            written to the manifest of the run.
+
+FAILURES.  ``--retries N`` runs a stage that stopped again, up to N more times, each time from what it kept (same worker count, so the
+checkpoint is still read).  ``--keep-going`` goes on to the next stage when a stage is still failing after its retries; the queue then ends
+with exit code 1 and lists the stages that failed.  Without it a failed stage stops the queue, as before.
+
 RESUMING.  Run the same command again.  A stage that finished (its folder holds ``DONE``) is skipped.  A stage that stopped
 (reboot, closed session, error) carries on from what it kept: the sweep from ``cells_done``, the walls study from
 ``checkpoint.jsonl``, route two from ``checkpoint.pkl``.  A checkpoint is read only by the commit and settings that wrote it,
@@ -213,6 +224,12 @@ def dp_command(stage: str, workers: int) -> tuple[str, list[str]] | None:
                      "--set", f'wp6_campaign.configuration="{DP_ISIS1_CONFIGURATION}"',
                      "--set", 'wp6_campaign.clutter=["on"]', "--set", f"wp6_campaign.workers={workers}"]
     tss_cells = json.dumps(cells_design_point())
+    if stage == "dp_closure":           # the design-range closure again at 1 W, the same scene sets and seeds as defaults2
+        out = "dp_closure_10m"
+        return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
+                     "--set", 'trade_space.mode="full"', "--set", f"trade_space.full.workers={workers}",
+                     "--set", f"trade_space.full.only={tss_cells}",
+                     "--set", f'trade_space.full.scene_dir="{SCENE_DIR}"']
     if stage == "dp_power":             # 0.25 and 0.5 W on the eight cells, paired with the 1 W rows of defaults2 (same scenes and seeds)
         out = "dp_power_10m"
         return out, ["study", "trade_space", "--out", f"results/{out}", "--strict",
@@ -252,8 +269,31 @@ def route_truth_command(workers: int, configuration: str, tag: str) -> tuple[str
                  "--set", f'wp5_route_two.checkpoint="results/{out}/checkpoint.pkl"']
 
 
+FIX_PREFIX = "fx_"
+FIX_SUFFIX = "_fix"
+FIX_TRACKER = {"cusp_end": True}
+FIX_TIER = {"name": "baseline", "tracker": FIX_TRACKER}
+
+
+def fixed_command(stage: str, workers: int) -> tuple[str, list[str]]:
+    """The folder name and arguments of a ``dp_`` stage with the tracker's ``cusp_end`` switch on, into the folder of the stage with ``_fix`` added."""
+    base = dp_command(stage, workers)
+    if base is None:
+        raise SystemExit(f"{FIX_PREFIX}{stage}: only the dp_ stages have a fixed-tracker form")
+    out, cmd = base
+    new = out + FIX_SUFFIX
+    cmd = [a.replace(f"results/{out}", f"results/{new}") for a in cmd]
+    if cmd[1] == "trade_space":
+        cmd += ["--set", f"trade_space.full.tracker={json.dumps(FIX_TRACKER)}"]
+    else:
+        cmd += ["--set", f"tiers.l3={json.dumps(FIX_TIER)}"]
+    return new, cmd
+
+
 def stage_command(stage: str, workers: int) -> tuple[str, list[str]]:
     """The folder name and the ``tss`` arguments of a stage."""
+    if stage.startswith(FIX_PREFIX):
+        return fixed_command(stage[len(FIX_PREFIX):], workers)
     dp = dp_command(stage, workers)
     if dp is not None:
         return dp
@@ -380,7 +420,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[1] if __doc__ else None)
     ap.add_argument("--stages", default="sweep,walls,route", help="comma-separated, run in the order given")
     ap.add_argument("--workers", type=int, default=18)
+    ap.add_argument("--retries", type=int, default=0, help="run a stage that stopped again, up to this many more times, from what it kept")
+    ap.add_argument("--keep-going", action="store_true", help="go on to the next stage when a stage still fails after its retries")
     args = ap.parse_args(argv)
+    failed: list[str] = []
     tss = [sys.executable, "-c", "import sys; from tss.cli import main; sys.exit(main())"]
     keep_awake(True)
     try:
@@ -394,18 +437,31 @@ def main(argv: list[str] | None = None) -> int:
             write_state(folder, stage, cmd, "running", started)
             print(f"[{stage}] {started}: tss {' '.join(cmd)}", flush=True)
             t0 = time.perf_counter()
-            code = subprocess.call(tss + cmd, cwd=ROOT, env=stage_env())
+            code = 1
+            for attempt in range(args.retries + 1):
+                if attempt:
+                    print(f"[{stage}] attempt {attempt + 1} of {args.retries + 1}, from what the stage kept", flush=True)
+                code = subprocess.call(tss + cmd, cwd=ROOT, env=stage_env())
+                if code == 0:
+                    break
+                print(f"[{stage}] exit code {code} at {time.strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
             wall = (time.perf_counter() - t0) / 3600
             end = time.strftime("%Y-%m-%d %H:%M:%S")
             if code != 0:
                 write_state(folder, stage, cmd, f"stopped with exit code {code} at {end}", started)
                 print(f"[{stage}] exit code {code} after {wall:.2f} h; run this command again to resume", flush=True)
-                return code
+                if not args.keep_going:
+                    return code
+                failed.append(stage)
+                continue
             (folder / "DONE").write_text(f"{end}\n", encoding="utf-8")
             write_state(folder, stage, cmd, f"finished {end} ({wall:.2f} h)", started)
             print(f"[{stage}] done in {wall:.2f} h", flush=True)
     finally:
         keep_awake(False)
+    if failed:
+        print(f"stages that failed: {', '.join(failed)}; run the same command again to resume them", flush=True)
+        return 1
     return 0
 
 
