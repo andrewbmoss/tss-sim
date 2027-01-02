@@ -1,0 +1,1262 @@
+{
+  "trade_space": {
+    "grid": {
+      "sweep": "A1",
+      "altitudes_km": [
+        500,
+        700,
+        900,
+        1400
+      ],
+      "antenna_lengths_m": [
+        5,
+        10,
+        20,
+        40
+      ],
+      "orbit_classes": [
+        "O1",
+        "O2"
+      ],
+      "solar": [
+        "min",
+        "max"
+      ],
+      "governing": {
+        "altitude_km": 900,
+        "orbit_class": "O1",
+        "solar": "min"
+      },
+      "slices": {
+        "antenna_lengths_m": [
+          5,
+          20
+        ],
+        "power_w": [
+          0.1,
+          0.25,
+          0.5,
+          1.0
+        ],
+        "dwell_s": [
+          0.0134,
+          0.0268,
+          0.0402
+        ],
+        "sky_k": [
+          "1.0e7",
+          "4.0e7"
+        ]
+      },
+      "inclination_deg": {
+        "O1": 80.0,
+        "O2": 30.0
+      },
+      "runs": {
+        "iri_scenes_per_set": 100,
+        "chapman_runs_per_cell": 60
+      },
+      "refine_cap_hours": 5.0
+    },
+    "verdict": {
+      "bar_threshold": 0.95,
+      "bar_goal": 0.99
+    },
+    "mode": "full",
+    "pilot": {
+      "orbit_class": "O1",
+      "solar": "min",
+      "altitudes_km": [
+        500,
+        900
+      ],
+      "antenna_lengths_m": [
+        5,
+        20
+      ],
+      "n_draw": 20000,
+      "per_band": 20,
+      "allocation": "equal",
+      "total": 100,
+      "floor": 5,
+      "sample_seed": 17,
+      "epoch0": "2015-01-01T00:00:00",
+      "topside": "NeQuick",
+      "clutter": [
+        "on"
+      ],
+      "tilts_deg": [
+        0.0,
+        0.5,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "workers": null,
+      "peak": {
+        "enabled": false
+      },
+      "sky_k": [
+        null
+      ]
+    },
+    "full": {
+      "n_draw": 20000,
+      "sample_seed": 2027,
+      "epoch0": "2015-01-01T00:00:00",
+      "topside": "NeQuick",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5,
+      "extend_total": 0,
+      "extends_dir": null,
+      "power_w": null,
+      "sky_offset_db": null,
+      "peak": {
+        "enabled": true
+      },
+      "clutter": [
+        "on"
+      ],
+      "tilts_deg": [
+        0.0,
+        0.5,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "workers": 10,
+      "chapman": {
+        "profiles": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "clutter": [
+          "on",
+          "off"
+        ],
+        "altitudes_km": null,
+        "antenna_lengths_m": null
+      },
+      "only": [
+        "wp7_a1_500km_10m_o1_min",
+        "wp7_a1_500km_10m_o1_max",
+        "wp7_a1_500km_10m_o2_min",
+        "wp7_a1_500km_10m_o2_max",
+        "wp7_a1_700km_10m_o1_min",
+        "wp7_a1_700km_10m_o1_max",
+        "wp7_a1_700km_10m_o2_min",
+        "wp7_a1_700km_10m_o2_max"
+      ]
+    },
+    "smoke": {
+      "cells": [
+        "leo_500km_single",
+        "wp7_a1_900km_20m"
+      ],
+      "profiles": [
+        "mid_day_max",
+        "eq_evening_max"
+      ],
+      "seeds": [
+        1,
+        2
+      ],
+      "clutter": [
+        "on"
+      ],
+      "reference": "wp6_p6d_budget"
+    }
+  },
+  "subset": [
+    "INS-01a",
+    "INS-01b",
+    "INS-02",
+    "INS-03",
+    "INS-04",
+    "INS-05",
+    "INS-07",
+    "INS-08",
+    "INS-09",
+    "INS-10",
+    "INS-11",
+    "INS-14",
+    "INS-15",
+    "INS-18",
+    "INS-23",
+    "INS-24",
+    "INS-26",
+    "INS-29",
+    "INS-30",
+    "INS-31",
+    "SCI-01",
+    "SCI-05",
+    "SCI-07",
+    "SCI-09",
+    "SCI-15",
+    "SCI-18",
+    "SCI-23"
+  ],
+  "subset_sha256": "414c5c8d07e4b55994af3f83fcf71c932b61e027f7a61b1fd5ad6895603be45d",
+  "groups": {
+    "A": [
+      "INS-01a",
+      "INS-01b",
+      "INS-02",
+      "INS-03",
+      "INS-04",
+      "INS-05",
+      "INS-07",
+      "INS-10",
+      "INS-14",
+      "SCI-01",
+      "SCI-05",
+      "SCI-07",
+      "SCI-09",
+      "SCI-18"
+    ],
+    "C": [
+      "SCI-15",
+      "SCI-23",
+      "INS-09",
+      "INS-15",
+      "INS-26"
+    ],
+    "D": [
+      "INS-11",
+      "INS-23",
+      "INS-24",
+      "INS-29",
+      "INS-30",
+      "INS-31"
+    ],
+    "E": [
+      "INS-08",
+      "INS-18"
+    ]
+  },
+  "run_arithmetic": {
+    "crossed_iri": 1600,
+    "slices": 0,
+    "chapman": 0,
+    "total": 1600
+  },
+  "scene_sets": {
+    "o1_500km_max": {
+      "name": "o1_500km_max",
+      "altitude_km": 500.0,
+      "orbit_class": "O1",
+      "solar": "max",
+      "r12": 120.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 20000,
+      "coverage": 1.0,
+      "per_band": 20,
+      "band_prob": [
+        0.0,
+        0.00525,
+        0.0726,
+        0.30625,
+        0.6159
+      ],
+      "band_available": [
+        0,
+        105,
+        1452,
+        6125,
+        12318
+      ],
+      "scenes_per_band": [
+        0,
+        5,
+        14,
+        60,
+        121
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o1_500km_min": {
+      "name": "o1_500km_min",
+      "altitude_km": 500.0,
+      "orbit_class": "O1",
+      "solar": "min",
+      "r12": 10.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 20000,
+      "coverage": 1.0,
+      "per_band": 20,
+      "band_prob": [
+        0.0,
+        0.31235,
+        0.4274,
+        0.175,
+        0.08525
+      ],
+      "band_available": [
+        0,
+        6247,
+        8548,
+        3500,
+        1705
+      ],
+      "scenes_per_band": [
+        0,
+        62,
+        86,
+        35,
+        17
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o2_500km_max": {
+      "name": "o2_500km_max",
+      "altitude_km": 500.0,
+      "orbit_class": "O2",
+      "solar": "max",
+      "r12": 120.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 20000,
+      "coverage": 1.0,
+      "per_band": 20,
+      "band_prob": [
+        0.0,
+        0.0033,
+        0.0294,
+        0.13815,
+        0.82915
+      ],
+      "band_available": [
+        0,
+        66,
+        588,
+        2763,
+        16583
+      ],
+      "scenes_per_band": [
+        0,
+        5,
+        6,
+        27,
+        162
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o2_500km_min": {
+      "name": "o2_500km_min",
+      "altitude_km": 500.0,
+      "orbit_class": "O2",
+      "solar": "min",
+      "r12": 10.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 20000,
+      "coverage": 1.0,
+      "per_band": 20,
+      "band_prob": [
+        0.0,
+        0.19355,
+        0.29295,
+        0.3117,
+        0.2018
+      ],
+      "band_available": [
+        0,
+        3871,
+        5859,
+        6234,
+        4036
+      ],
+      "scenes_per_band": [
+        0,
+        39,
+        59,
+        62,
+        40
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o1_700km_max": {
+      "name": "o1_700km_max",
+      "altitude_km": 700.0,
+      "orbit_class": "O1",
+      "solar": "max",
+      "r12": 120.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 20000,
+      "coverage": 1.0,
+      "per_band": 20,
+      "band_prob": [
+        0.0,
+        0.0878,
+        0.37945,
+        0.4132,
+        0.11955
+      ],
+      "band_available": [
+        0,
+        1756,
+        7589,
+        8264,
+        2391
+      ],
+      "scenes_per_band": [
+        0,
+        17,
+        76,
+        83,
+        24
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o1_700km_min": {
+      "name": "o1_700km_min",
+      "altitude_km": 700.0,
+      "orbit_class": "O1",
+      "solar": "min",
+      "r12": 10.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 19964,
+      "coverage": 0.9982,
+      "per_band": 20,
+      "band_prob": [
+        0.0018,
+        0.7577,
+        0.19345,
+        0.04705,
+        0.0
+      ],
+      "band_available": [
+        36,
+        15154,
+        3869,
+        941,
+        0
+      ],
+      "scenes_per_band": [
+        5,
+        148,
+        38,
+        9,
+        0
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o2_700km_max": {
+      "name": "o2_700km_max",
+      "altitude_km": 700.0,
+      "orbit_class": "O2",
+      "solar": "max",
+      "r12": 120.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 19999,
+      "coverage": 0.99995,
+      "per_band": 20,
+      "band_prob": [
+        5e-05,
+        0.0386,
+        0.18235,
+        0.49855,
+        0.28045
+      ],
+      "band_available": [
+        1,
+        772,
+        3647,
+        9971,
+        5609
+      ],
+      "scenes_per_band": [
+        1,
+        8,
+        36,
+        99,
+        56
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    },
+    "o2_700km_min": {
+      "name": "o2_700km_min",
+      "altitude_km": 700.0,
+      "orbit_class": "O2",
+      "solar": "min",
+      "r12": 10.0,
+      "seed": 2027,
+      "n_draw": 20000,
+      "n_finite": 20000,
+      "covered": 19997,
+      "coverage": 0.99985,
+      "per_band": 20,
+      "band_prob": [
+        0.00015,
+        0.5165,
+        0.37215,
+        0.1112,
+        0.0
+      ],
+      "band_available": [
+        3,
+        10330,
+        7443,
+        2224,
+        0
+      ],
+      "scenes_per_band": [
+        3,
+        102,
+        73,
+        22,
+        0
+      ],
+      "n_scenes": 200,
+      "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+      "allocation": "proportional",
+      "total": 200,
+      "floor": 5
+    }
+  },
+  "draw_s": {
+    "o1_500km_max": 118.69546580011956,
+    "o1_500km_min": 105.2753325002268,
+    "o2_500km_max": 115.83150080009364,
+    "o2_500km_min": 116.86007840000093,
+    "o1_700km_max": 117.3631103001535,
+    "o1_700km_min": 119.25620559998788,
+    "o2_700km_max": 118.76141329994425,
+    "o2_700km_min": 110.69137119990773
+  },
+  "workers": 10,
+  "tilts_deg": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0
+  ],
+  "reference_tilt_deg": 10.0,
+  "cells": {
+    "wp7_a1_500km_10m_o1_min": {
+      "cell": {
+        "cell": "wp7_a1_500km_10m_o1_min",
+        "altitude_km": 500,
+        "antenna_length_m": 10,
+        "orbit_class": "O1",
+        "solar": "min",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 21)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 21,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05",
+          "SCI-07"
+        ]
+      },
+      "scene_set": {
+        "name": "o1_500km_min",
+        "altitude_km": 500.0,
+        "orbit_class": "O1",
+        "solar": "min",
+        "r12": 10.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 20000,
+        "coverage": 1.0,
+        "per_band": 20,
+        "band_prob": [
+          0.0,
+          0.31235,
+          0.4274,
+          0.175,
+          0.08525
+        ],
+        "band_available": [
+          0,
+          6247,
+          8548,
+          3500,
+          1705
+        ],
+        "scenes_per_band": [
+          0,
+          62,
+          86,
+          35,
+          17
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 344.4463680998888
+    },
+    "wp7_a1_700km_10m_o1_min": {
+      "cell": {
+        "cell": "wp7_a1_700km_10m_o1_min",
+        "altitude_km": 700,
+        "antenna_length_m": 10,
+        "orbit_class": "O1",
+        "solar": "min",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 21)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 21,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05"
+        ]
+      },
+      "scene_set": {
+        "name": "o1_700km_min",
+        "altitude_km": 700.0,
+        "orbit_class": "O1",
+        "solar": "min",
+        "r12": 10.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 19964,
+        "coverage": 0.9982,
+        "per_band": 20,
+        "band_prob": [
+          0.0018,
+          0.7577,
+          0.19345,
+          0.04705,
+          0.0
+        ],
+        "band_available": [
+          36,
+          15154,
+          3869,
+          941,
+          0
+        ],
+        "scenes_per_band": [
+          5,
+          148,
+          38,
+          9,
+          0
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 371.0000328000169
+    },
+    "wp7_a1_500km_10m_o1_max": {
+      "cell": {
+        "cell": "wp7_a1_500km_10m_o1_max",
+        "altitude_km": 500,
+        "antenna_length_m": 10,
+        "orbit_class": "O1",
+        "solar": "max",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 21)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 21,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05",
+          "SCI-07"
+        ]
+      },
+      "scene_set": {
+        "name": "o1_500km_max",
+        "altitude_km": 500.0,
+        "orbit_class": "O1",
+        "solar": "max",
+        "r12": 120.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 20000,
+        "coverage": 1.0,
+        "per_band": 20,
+        "band_prob": [
+          0.0,
+          0.00525,
+          0.0726,
+          0.30625,
+          0.6159
+        ],
+        "band_available": [
+          0,
+          105,
+          1452,
+          6125,
+          12318
+        ],
+        "scenes_per_band": [
+          0,
+          5,
+          14,
+          60,
+          121
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 345.9482154001016
+    },
+    "wp7_a1_700km_10m_o1_max": {
+      "cell": {
+        "cell": "wp7_a1_700km_10m_o1_max",
+        "altitude_km": 700,
+        "antenna_length_m": 10,
+        "orbit_class": "O1",
+        "solar": "max",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 21)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 21,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05",
+          "SCI-07"
+        ]
+      },
+      "scene_set": {
+        "name": "o1_700km_max",
+        "altitude_km": 700.0,
+        "orbit_class": "O1",
+        "solar": "max",
+        "r12": 120.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 20000,
+        "coverage": 1.0,
+        "per_band": 20,
+        "band_prob": [
+          0.0,
+          0.0878,
+          0.37945,
+          0.4132,
+          0.11955
+        ],
+        "band_available": [
+          0,
+          1756,
+          7589,
+          8264,
+          2391
+        ],
+        "scenes_per_band": [
+          0,
+          17,
+          76,
+          83,
+          24
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 418.47864590003155
+    },
+    "wp7_a1_500km_10m_o2_min": {
+      "cell": {
+        "cell": "wp7_a1_500km_10m_o2_min",
+        "altitude_km": 500,
+        "antenna_length_m": 10,
+        "orbit_class": "O2",
+        "solar": "min",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 22)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 22,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15",
+          "SCI-23"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05",
+          "SCI-07"
+        ]
+      },
+      "scene_set": {
+        "name": "o2_500km_min",
+        "altitude_km": 500.0,
+        "orbit_class": "O2",
+        "solar": "min",
+        "r12": 10.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 20000,
+        "coverage": 1.0,
+        "per_band": 20,
+        "band_prob": [
+          0.0,
+          0.19355,
+          0.29295,
+          0.3117,
+          0.2018
+        ],
+        "band_available": [
+          0,
+          3871,
+          5859,
+          6234,
+          4036
+        ],
+        "scenes_per_band": [
+          0,
+          39,
+          59,
+          62,
+          40
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 356.7191989000421
+    },
+    "wp7_a1_700km_10m_o2_min": {
+      "cell": {
+        "cell": "wp7_a1_700km_10m_o2_min",
+        "altitude_km": 700,
+        "antenna_length_m": 10,
+        "orbit_class": "O2",
+        "solar": "min",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 22)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 22,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15",
+          "SCI-23"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05"
+        ]
+      },
+      "scene_set": {
+        "name": "o2_700km_min",
+        "altitude_km": 700.0,
+        "orbit_class": "O2",
+        "solar": "min",
+        "r12": 10.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 19997,
+        "coverage": 0.99985,
+        "per_band": 20,
+        "band_prob": [
+          0.00015,
+          0.5165,
+          0.37215,
+          0.1112,
+          0.0
+        ],
+        "band_available": [
+          3,
+          10330,
+          7443,
+          2224,
+          0
+        ],
+        "scenes_per_band": [
+          3,
+          102,
+          73,
+          22,
+          0
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=10) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 379.82533209980465
+    },
+    "wp7_a1_500km_10m_o2_max": {
+      "cell": {
+        "cell": "wp7_a1_500km_10m_o2_max",
+        "altitude_km": 500,
+        "antenna_length_m": 10,
+        "orbit_class": "O2",
+        "solar": "max",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 22)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 22,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15",
+          "SCI-23"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05",
+          "SCI-07"
+        ]
+      },
+      "scene_set": {
+        "name": "o2_500km_max",
+        "altitude_km": 500.0,
+        "orbit_class": "O2",
+        "solar": "max",
+        "r12": 120.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 20000,
+        "coverage": 1.0,
+        "per_band": 20,
+        "band_prob": [
+          0.0,
+          0.0033,
+          0.0294,
+          0.13815,
+          0.82915
+        ],
+        "band_available": [
+          0,
+          66,
+          588,
+          2763,
+          16583
+        ],
+        "scenes_per_band": [
+          0,
+          5,
+          6,
+          27,
+          162
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 364.8563926999923
+    },
+    "wp7_a1_700km_10m_o2_max": {
+      "cell": {
+        "cell": "wp7_a1_700km_10m_o2_max",
+        "altitude_km": 700,
+        "antenna_length_m": 10,
+        "orbit_class": "O2",
+        "solar": "max",
+        "sweep": "A1",
+        "power_w": 1.0,
+        "dwell_ms": 26.8,
+        "sky_k": null
+      },
+      "label": {
+        "label": "closes at threshold where evaluated (11 of 22)",
+        "failing": [],
+        "binding": "",
+        "n_in_scope": 22,
+        "n_evaluated": 11,
+        "not_evaluated": [
+          "INS-09",
+          "INS-11",
+          "INS-15",
+          "INS-23",
+          "INS-24",
+          "INS-26",
+          "INS-29",
+          "INS-30",
+          "INS-31",
+          "SCI-15",
+          "SCI-23"
+        ],
+        "logged": [
+          "INS-10",
+          "SCI-01",
+          "SCI-18"
+        ],
+        "note": "",
+        "marginal": [
+          "SCI-05",
+          "SCI-07"
+        ]
+      },
+      "scene_set": {
+        "name": "o2_700km_max",
+        "altitude_km": 700.0,
+        "orbit_class": "O2",
+        "solar": "max",
+        "r12": 120.0,
+        "seed": 2027,
+        "n_draw": 20000,
+        "n_finite": 20000,
+        "covered": 19999,
+        "coverage": 0.99995,
+        "per_band": 20,
+        "band_prob": [
+          5e-05,
+          0.0386,
+          0.18235,
+          0.49855,
+          0.28045
+        ],
+        "band_available": [
+          1,
+          772,
+          3647,
+          9971,
+          5609
+        ],
+        "scenes_per_band": [
+          1,
+          8,
+          36,
+          99,
+          56
+        ],
+        "n_scenes": 200,
+        "label": "IRI-2020(topside=NeQuick, R12=120) [l0/iri model=pharlap]",
+        "allocation": "proportional",
+        "total": 200,
+        "floor": 5
+      },
+      "wall_s": 473.9959441998508
+    }
+  }
+}

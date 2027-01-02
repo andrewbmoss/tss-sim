@@ -1,0 +1,10 @@
+22:23:14 scene sets ready (15.4 min)
+22:28:58 [1/8] wp7_a1_500km_10m_o1_min: 200 scenes, 0 failed, 344 s, 16.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+22:35:10 [2/8] wp7_a1_700km_10m_o1_min: 200 scenes, 0 failed, 371 s, 18.1 CPU-s per run, closes at threshold where evaluated (11 of 21)
+22:40:56 [3/8] wp7_a1_500km_10m_o1_max: 200 scenes, 0 failed, 346 s, 16.7 CPU-s per run, closes at threshold where evaluated (11 of 21)
+22:47:54 [4/8] wp7_a1_700km_10m_o1_max: 200 scenes, 0 failed, 418 s, 20.1 CPU-s per run, closes at threshold where evaluated (11 of 21)
+22:53:51 [5/8] wp7_a1_500km_10m_o2_min: 200 scenes, 0 failed, 357 s, 17.2 CPU-s per run, closes at threshold where evaluated (11 of 22)
+23:00:11 [6/8] wp7_a1_700km_10m_o2_min: 200 scenes, 0 failed, 380 s, 18.4 CPU-s per run, closes at threshold where evaluated (11 of 22)
+23:06:16 [7/8] wp7_a1_500km_10m_o2_max: 200 scenes, 0 failed, 365 s, 17.6 CPU-s per run, closes at threshold where evaluated (11 of 22)
+23:14:10 [8/8] wp7_a1_700km_10m_o2_max: 200 scenes, 0 failed, 474 s, 22.7 CPU-s per run, closes at threshold where evaluated (11 of 22)
+23:14:10 done: 1600 runs, 0 failed, 1.11 h

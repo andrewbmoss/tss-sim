@@ -565,7 +565,8 @@ def attach_peak(profile: DensityProfile, ionogram: Ionogram, **kwargs: Any) -> D
 
     ``flags["peak"]`` is :meth:`PeakEstimate.as_dict` and ``flags["peak_completion"]`` the model points
     (``alt_m``, ``ne``, ``alt_sigma_m``, ``ne_sigma``).  ``DensityProfile`` and every number scored from
-    the measured points are as they were.
+    the measured points are as they were.  ``flags["peak_flag"]`` is the reliability label of :mod:`tss.l4_retrieval.peak_flag`
+    (reporting only).
     """
     comp, est = complete_to_peak(profile, ionogram, **kwargs)
     flags = dict(profile.flags or {})
@@ -576,4 +577,12 @@ def attach_peak(profile: DensityProfile, ionogram: Ionogram, **kwargs: Any) -> D
             "alt_m": comp.alt_m[mask].tolist(), "ne": comp.ne[mask].tolist(),
             "alt_sigma_m": np.asarray(comp.alt_sigma_m)[mask].tolist(), "ne_sigma": np.asarray(comp.ne_sigma)[mask].tolist(),
         }
+    out = replace(profile, flags=flags)
+    # the reliability label (1 January 2027): reporting only, nothing above reads it
+    from tss.l4_retrieval import peak_flag
+
+    try:
+        flags["peak_flag"] = peak_flag.evaluate(out, ionogram)
+    except Exception as exc:  # noqa: BLE001  (a label must never stop the estimate; the error is in the record)
+        flags["peak_flag"] = {"version": peak_flag.VERSION, "unreliable": True, "score": float("nan"), "reason": f"flag failed: {type(exc).__name__}: {exc}"}
     return replace(profile, flags=flags)

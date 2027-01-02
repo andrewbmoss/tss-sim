@@ -1753,3 +1753,8 @@ decision to keep `ox_gap` on is the coordinator's, which Andrew may change.  `ox
 
 The 40 m rerun with the start rules on is the stage `s40_start` of `scripts/wp7_p3_run.py` (`trade_space.full.tracker` sets tracker options for every cell of
 the sweep; none set, the sweep is unchanged): `ring_zero` and `start_agree` on, `start_support_floor` at its default, `ox_gap` off; folder `wp7_p3_sweep_40m_startfinder`.
+
+
+## `cusp_end`: end the O trace where it leaves the cusp curve (2 January 2027, off by default, exploratory)
+
+See `docs/hmf2-misses.md` section 7.  After `trace_end` and before `cusp_fit`, the trace is cut after the highest sample whose last-eight-sample window fits the cusp curve (rms at most `cusp_end_rms_m`, critical frequency within `cusp_end_fc_margin` of the sample, not at the lower bound) and rises by at least `cusp_end_rise_m` without falling over its last three steps (`cusp_end`, `_cusp_fit_window`).  The ground return and other clutter past foF2, which the tracked path runs onto, are left out of the cusp fit.  On simulated scenes it halves the peak-height RMS error; it harms about 1.5 % of good scenes.  It is not a default and is not in the settings record while off.

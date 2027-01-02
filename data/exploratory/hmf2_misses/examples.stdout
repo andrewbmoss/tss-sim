@@ -1,0 +1,5 @@
+wp7_a1_500km_10m_o1_min 96 rerun hmF2 error -150.0 km; stored -150.0 km; difference 0.0 m
+wp7_a1_700km_10m_o1_max 59 rerun hmF2 error -163.55 km; stored -163.55 km; difference 0.0 m
+wp7_a1_700km_10m_o1_min 4 rerun hmF2 error 57.99 km; stored 57.99 km; difference 0.0 m
+wp7_a1_700km_10m_o2_max 0 rerun hmF2 error -1.59 km; stored -1.59 km; difference 0.0 m
+wp7_a1_700km_10m_o2_max 88 rerun hmF2 error -290.0 km; stored -290.0 km; difference 0.0 m
