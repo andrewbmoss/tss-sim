@@ -152,7 +152,10 @@ def test_the_alignment_plan_stages_use_the_10_m_antenna_and_the_eight_design_poi
     for km in (500, 700, 900):
         out, cmd = run.stage_command(f"dp_exit{km}", 18)
         assert out == f"dp_c3_walls_exit_{km}km_10m" and cmd[:2] == ["study", "wp5_route_two_walls_exit"] and "--strict" in cmd
-        assert _setting(cmd, "wp5_route_two_walls.configuration") == f'"wp7_a1_{km}km_10m"'
+        assert _setting(cmd, "wp5_route_two_walls_exit.configuration") == f'"wp7_a1_{km}km_10m"'
+        # the study reads its own block: a key of the walls block would leave the default configuration, and no checkpoint
+        assert not any(c.startswith("wp5_route_two_walls.") for c in cmd)
+        assert _setting(cmd, "wp5_route_two_walls_exit.checkpoint") == f'"results/{out}/checkpoint.jsonl"'
     cells = run.cells_design_point()
     assert len(cells) == 8 and all("_10m_" in c and ("500km" in c or "700km" in c) for c in cells)
     out, cmd = run.stage_command("dp_power", 18)

@@ -213,11 +213,11 @@ def dp_command(stage: str, workers: int) -> tuple[str, list[str]] | None:
         if stage == f"dp_exit{km}":     # both edges of the depletion, the mean of entry and exit (the estimator of the 500 km pin)
             out = f"dp_c3_walls_exit_{km}km_10m"
             return out, ["study", "wp5_route_two_walls_exit", "--out", f"results/{out}", "--strict",
-                         "--set", f'wp5_route_two_walls.configuration="wp7_a1_{km}km_10m"',
-                         "--set", 'wp5_route_two_walls.profiles=["eq_evening_max"]',
-                         "--set", "wp5_route_two_walls.seeds=40", "--set", "wp5_route_two_walls.headline_seeds=40",
-                         "--set", f"wp5_route_two_walls.processes={workers}",
-                         "--set", f'wp5_route_two_walls.checkpoint="results/{out}/checkpoint.jsonl"']
+                         "--set", f'wp5_route_two_walls_exit.configuration="wp7_a1_{km}km_10m"',
+                         "--set", 'wp5_route_two_walls_exit.profiles=["eq_evening_max"]',
+                         "--set", "wp5_route_two_walls_exit.seeds=40", "--set", "wp5_route_two_walls_exit.headline_seeds=40",
+                         "--set", f"wp5_route_two_walls_exit.processes={workers}",
+                         "--set", f'wp5_route_two_walls_exit.checkpoint="results/{out}/checkpoint.jsonl"']
     if stage == "dp_peak":              # the F2 peak step on the 400 ISIS-1 records and the Chapman set, 10 m, clutter on
         out = "dp_peak_10m"
         return out, ["study", "wp6_peak", "--out", f"results/{out}", "--strict",
